@@ -441,3 +441,34 @@ footer.site a { color: var(--brass); }
   header.site .kicker, header.site .tagline:not(.plain), nav.crumbs { letter-spacing: 0.16em; }
   ol.episodes li { grid-template-columns: 2.9rem 1fr; padding-right: 0.9rem; }
 }
+
+/* ---------- Carved walnut cabinet frame ---------- */
+
+header.site::before,
+footer.site::after {
+  content: "";
+  display: block;
+  height: 40px;
+  background: url("img/rail.jpg") repeat-x center / auto 100%;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.7), inset 0 -1px 0 rgba(201, 160, 99, 0.35);
+}
+
+header.site::before { margin: -2.25rem 0 2.25rem; }
+footer.site::after { margin: 2rem 0 -2.75rem; box-shadow: 0 -6px 16px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(201, 160, 99, 0.35); }
+
+@media (min-width: 820px) {
+  html::before,
+  html::after {
+    content: "";
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    width: 72px;
+    z-index: 2;
+    pointer-events: none;
+    background: url("img/pilaster.jpg") repeat-y center top / 100% auto;
+  }
+  html::before { left: 0; box-shadow: 8px 0 20px rgba(0, 0, 0, 0.75); }
+  html::after { right: 0; box-shadow: -8px 0 20px rgba(0, 0, 0, 0.75); }
+  body { padding: 0 72px; }
+}
