@@ -14,7 +14,7 @@ import html
 import os
 import re
 
-CSS_VERSION = "4"
+CSS_VERSION = "5"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FONTS = ('<link href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=IM+Fell+English:ital@0;1'
          '&family=IM+Fell+English+SC&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400'
@@ -336,6 +336,10 @@ NEW_EPISODES = {
 }
 
 
+import json as _json
+MORE_LINKS = _json.load(open(os.path.join(ROOT, "tools", "more_links.json")))
+
+
 def chapters_html(chs):
     rows = "\n".join(f'        <li><span class="t">{t}</span> {E(name)}</li>' for t, name in chs)
     return f"""    <details class="chapters" open>
@@ -376,6 +380,12 @@ def build_episode(slug, d):
         h, body = d["callout"]
         parts.append(f'    <h2>{E(h)}</h2>\n    <div class="callout">{body}</div>\n')
     parts.append(f"    <h2>Visit</h2>\n    <p>{E(d['visit'])}</p>\n")
+    more = MORE_LINKS.get(slug)
+    if more:
+        parts.append('    <h2>See more online</h2>\n    <ul class="more-links">\n')
+        for n, u, w in more:
+            parts.append(f'      <li><a href="{E(u)}">{E(n)}</a><br><span class="why">{E(w)}</span></li>\n')
+        parts.append('    </ul>\n')
     parts.append('    <h2>Sources</h2>\n    <ol class="sources">\n')
     for name, url in d["sources"]:
         parts.append(f'      <li><a href="{E(url)}">{E(name)}</a></li>\n' if url else f"      <li>{E(name)}</li>\n")

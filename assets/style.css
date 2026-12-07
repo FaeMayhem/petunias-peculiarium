@@ -578,3 +578,7 @@ ol.tx-list .title a { color: var(--ink); text-decoration: none; }
 ol.tx-list .title a:hover { color: var(--accent-soft); }
 ol.tx-list .meta { font-size: 0.82rem; color: var(--ink-soft); }
 details.chapters li { display: grid; grid-template-columns: 3.4rem 1fr; }
+
+ul.more-links { list-style: none; padding: 0; }
+ul.more-links li { padding: 0.6rem 0 0.7rem; border-bottom: 1px dotted var(--rule); margin: 0; }
+ul.more-links .why { font-size: 0.88rem; color: var(--ink-soft); }
