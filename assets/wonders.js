@@ -56,9 +56,9 @@
   }
   var SEASON = season();
   var OUTFIT = {
-    winter: { jar: "santa-hat", plain: "santa-hat", petunia: "holly", atticus: "scarf" },
-    halloween: { jar: "witch-hat", plain: "witch-hat", petunia: "pumpkin", atticus: "pumpkin" },
-    valentine: { jar: "heart", plain: "heart", petunia: "heart", atticus: "heart" }
+    winter: { jar: ["xmas-tree", "present"], plain: "santa-hat", petunia: "holly", atticus: "scarf" },
+    halloween: { jar: ["pumpkin"], plain: "witch-hat", petunia: "pumpkin", atticus: "pumpkin" },
+    valentine: { jar: ["heart"], plain: "heart", petunia: "heart", atticus: "heart" }
   };
   function accessory(name) {
     if (name === "holly") return root + "assets/stickers/holly.svg";
@@ -77,17 +77,22 @@
     a.alt = "";
     el.appendChild(a);
   }
+  // seasonal things sit beside the jar, not on it
+  function jarDecor() {
+    var w = jarWrap();
+    if (!w || !SEASON) return;
+    OUTFIT[SEASON].jar.forEach(function (name) {
+      var a = document.createElement("img");
+      a.className = "jar-acc acc-" + name;
+      a.src = accessory(name);
+      a.alt = "";
+      w.appendChild(a);
+    });
+  }
   function seasons() {
     if (!SEASON) return;
     html.classList.add("season-" + SEASON);
-    var w = jarWrap();
-    if (w) {
-      var a = document.createElement("img");
-      a.className = "jar-acc acc-" + OUTFIT[SEASON].jar;
-      a.src = accessory(OUTFIT[SEASON].jar);
-      a.alt = "";
-      w.appendChild(a);
-    }
+    jarDecor();
     // dress every ghost that appears from now on
     new MutationObserver(function (list) {
       list.forEach(function (m) {
@@ -298,8 +303,7 @@
       ["winter", "halloween", "valentine"].forEach(function (s) { html.classList.remove("season-" + s); });
       if (!SEASON) return;
       html.classList.add("season-" + SEASON);
-      var w = jarWrap();
-      if (w) { var a = document.createElement("img"); a.className = "jar-acc acc-" + OUTFIT[SEASON].jar; a.src = accessory(OUTFIT[SEASON].jar); a.alt = ""; w.appendChild(a); }
+      jarDecor();
       document.querySelectorAll(".drifting-ghost, .companion").forEach(dress);
     },
     weather: function (t, code, wind) {

@@ -1267,8 +1267,10 @@ ul.beyond-log .none { color: var(--ink-soft); font-style: italic; }
 .jar-wrap.small { width: 84px; margin-bottom: 0.8rem; }
 .jar-wrap .medallion { margin: 0; }
 .jar-acc { position: absolute; pointer-events: none; }
-.jar-acc.acc-santa-hat, .jar-acc.acc-witch-hat { left: 33%; top: 18%; width: 40%; transform: rotate(-14deg); }
-.jar-acc.acc-heart { left: 60%; top: 52%; width: 18%; }
+.jar-acc.acc-xmas-tree { right: -40%; bottom: -2%; width: 36%; }
+.jar-acc.acc-present { left: -30%; bottom: 0; width: 28%; transform: rotate(-6deg); }
+.jar-acc.acc-pumpkin { right: -34%; bottom: 0; width: 30%; }
+.jar-acc.acc-heart { right: -26%; bottom: 4%; width: 22%; }
 .season-acc { position: absolute; pointer-events: none; }
 .season-acc.acc-plain.acc-santa-hat, .season-acc.acc-plain.acc-witch-hat { left: 14%; top: -18%; width: 70%; transform: rotate(-12deg); }
 .season-acc.acc-plain.acc-heart { left: 62%; top: 52%; width: 22%; }
@@ -1280,8 +1282,8 @@ ul.beyond-log .none { color: var(--ink-soft); font-style: italic; }
 @keyframes shiver { 50% { transform: translateX(1px); } }
 .jar-wrap.wx-wind .medallion { animation: sway 3s ease-in-out infinite; transform-origin: 50% 0; }
 @keyframes sway { 50% { transform: rotate(3deg); } }
-.wx-umbrella { position: absolute; left: 22%; top: -14%; width: 58%; transform: rotate(-12deg); pointer-events: none; }
-.wx-scarf { position: absolute; left: 34%; top: 54%; width: 34%; pointer-events: none; }
+.wx-umbrella { position: absolute; left: 37%; top: 30%; width: 26%; transform: rotate(-10deg); pointer-events: none; opacity: 0.92; }
+.wx-scarf { position: absolute; left: 40%; top: 55%; width: 20%; pointer-events: none; }
 .wx-sweat { position: absolute; left: 60%; top: 28%; font-size: 0.8rem; animation: sweat 1.6s ease-in infinite; }
 @keyframes sweat { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(14px); opacity: 0; } }
 .wx-flakes { position: absolute; inset: -10% -20% 0; pointer-events: none; overflow: hidden; }
