@@ -384,8 +384,9 @@
       var cx = dir > 0 ? -140 + p * (W + 280) : W + 140 - p * (W + 280), y0 = H * 0.38;
       var turn = p * 8 * Math.PI, beat = (p * 24) % 3, dip = beat < 1 ? Math.sin(beat * Math.PI) * 14 : 0;
       return [0, Math.PI].map(function (off) {
-        var a = turn + off;
-        return { x: cx + Math.cos(a) * 34 - 40, y: y0 + Math.sin(a) * 12 + dip - 50, r: Math.sin(a) * 10, flip: Math.cos(a) > 0, z: Math.sin(a) > 0 ? 71 : 70 };
+        // they sway around each other as a pair but never pass through each other
+        var a = Math.sin(turn) * 0.75 + off;
+        return { x: cx + Math.cos(a) * 70 - 45, y: y0 + Math.sin(a) * 30 + dip - 50, r: Math.sin(a) * 10, flip: Math.cos(a) > 0, z: off ? 71 : 70 };
       });
     } },
     // side by side, tumbling head over heels in little hops
