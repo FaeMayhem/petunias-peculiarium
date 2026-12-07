@@ -1490,3 +1490,14 @@ html.calm .seance-waiting-btn { animation: none; }
 .ws-item p { margin: 0.4rem 0; font-size: 0.93rem; }
 .ws-kind { font-family: "Courier Prime", monospace; font-size: 0.72rem !important; letter-spacing: 0.14em; text-transform: uppercase; color: var(--brass); margin: 0 !important; }
 .ws-skills { font-size: 0.82rem !important; color: var(--ink-soft); font-style: italic; }
+
+/* séance table drawer: stands out, glows while a message waits (7 Dec evening) */
+.cabinet a.drawer.has-icon .drawer-note:empty { display: none; }
+.cabinet a.drawer.has-icon .drawer-note { grid-column: 2; display: block; margin-top: 0.35rem; color: #e8c27a; font-style: italic; }
+.cabinet a.drawer.seance-link strong { font-size: 1.15em; }
+.cabinet a.drawer.is-waiting { border-color: #e0a84a; box-shadow: 0 0 0 1px rgba(224,168,74,0.6), 0 0 22px rgba(255,170,70,0.35); animation: seance-glow 2.4s ease-in-out infinite; }
+.cabinet a.drawer.is-waiting .drawer-icon { animation: seance-twitch 3s ease-in-out infinite; }
+.cabinet a.drawer .drawer-note .nav-candle { display: inline-block; vertical-align: middle; margin: 0 0.2rem 0 0; }
+@keyframes seance-glow { 50% { box-shadow: 0 0 0 1px rgba(224,168,74,0.9), 0 0 34px rgba(255,170,70,0.55); } }
+@keyframes seance-twitch { 0%, 80%, 100% { transform: none; } 85% { transform: rotate(-8deg); } 90% { transform: rotate(6deg) translateX(2px); } 95% { transform: rotate(-3deg); } }
+@media (prefers-reduced-motion: reduce) { .cabinet a.drawer.is-waiting, .cabinet a.drawer.is-waiting .drawer-icon { animation: none; } }

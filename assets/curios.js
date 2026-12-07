@@ -1075,7 +1075,12 @@
       if (!on && c) { c.remove(); var sr = a.querySelector(".sr-only"); if (sr) sr.remove(); }
     });
     var d = document.getElementById("seance-drawer-note");
-    if (d) d.textContent = on ? (waiting.length === 1 ? "A message is waiting." : waiting.length + " messages are waiting.") : "";
+    if (d) {
+      var n = MESSAGES.filter(function (m) { return got[m.id]; }).length;
+      d.innerHTML = on ? '<span class="nav-candle" aria-hidden="true"></span> ' + (waiting.length === 1 ? "A message is waiting for you." : waiting.length + " messages are waiting for you.")
+        : (n ? n + " of " + MESSAGES.length + " messages received so far." : "");
+      var link = d.closest("a"); if (link) link.classList.toggle("is-waiting", on);
+    }
     buildSeance();
   }
   var LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
