@@ -955,3 +955,22 @@ fieldset.papers input:focus-visible + .sw { outline: 2px solid var(--accent); ou
 .sw.blue, .paper-preview.blue { background: repeating-linear-gradient(90deg, #d6dde0 0 3px, #c3ccd1 3px 4px); }
 .note.lilac { --rules: none; }
 .note.lilac .paper { box-shadow: inset 0 0 0 6px #2a211b, inset 0 0 0 8px #e4dce4, inset 0 0 18px rgba(110, 70, 30, 0.35); }
+
+/* ---------- Menu stays at the top while you scroll ---------- */
+nav.site-nav {
+  position: sticky;
+  top: 0;
+  z-index: 15;
+  max-width: none;
+  margin: 0;
+  padding: 0.55rem 12px 0.45rem;
+  background: rgba(13, 17, 16, 0.92);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--brass-dim);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+  gap: 0.2rem 1.1rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+}
+@media (min-width: 820px) { nav.site-nav { margin: 0 72px; } }
