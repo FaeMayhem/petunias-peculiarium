@@ -32,6 +32,28 @@
   <main class="wrap backstage">
     <p class="small">This page isn't linked anywhere and search engines are told to skip it. Buttons act on this page; the jar above shows weather and seasons.</p>
 
+    <h2>Weather in the jar</h2>
+    <div class="bs-row">
+      <button data-do="wx" data-a="55,0,5">Mild and clear</button>
+      <button data-do="wx" data-a="25,2,5">Freezing</button>
+      <button data-do="wx" data-a="28,73,8">Snow</button>
+      <button data-do="wx" data-a="48,63,10">Rain</button>
+      <button data-do="wx" data-a="50,45,3">Fog</button>
+      <button data-do="wx" data-a="70,1,30">Windy</button>
+      <button data-do="wx" data-a="92,0,5">Heat wave</button>
+    </div>
+
+    <h2>Seasons</h2>
+    <div class="bs-row">
+      <button data-do="season" data-a="">No season</button>
+      <button data-do="season" data-a="winter">December</button>
+      <button data-do="season" data-a="halloween">Halloween</button>
+      <button data-do="season" data-a="valentine">Valentine's week</button>
+    </div>
+
+    <h2>After midnight</h2>
+    <div class="bs-row"><button data-do="witching">Toggle the witching hours</button></div>
+
     <h2>Companions</h2>
     <div class="bs-row">
       <button data-do="summon" data-a="petunia">Summon Petunia</button>
@@ -84,28 +106,6 @@
     <h2>Messages from beyond</h2>
     <div class="bs-row" id="bs-messages"></div>
 
-    <h2>Seasons</h2>
-    <div class="bs-row">
-      <button data-do="season" data-a="">No season</button>
-      <button data-do="season" data-a="winter">December</button>
-      <button data-do="season" data-a="halloween">Halloween</button>
-      <button data-do="season" data-a="valentine">Valentine's week</button>
-    </div>
-
-    <h2>Weather in the jar</h2>
-    <div class="bs-row">
-      <button data-do="wx" data-a="55,0,5">Mild and clear</button>
-      <button data-do="wx" data-a="25,2,5">Freezing</button>
-      <button data-do="wx" data-a="28,73,8">Snow</button>
-      <button data-do="wx" data-a="48,63,10">Rain</button>
-      <button data-do="wx" data-a="50,45,3">Fog</button>
-      <button data-do="wx" data-a="70,1,30">Windy</button>
-      <button data-do="wx" data-a="92,0,5">Heat wave</button>
-    </div>
-
-    <h2>After midnight</h2>
-    <div class="bs-row"><button data-do="witching">Toggle the witching hours</button></div>
-
     <h2>Your progress (on this phone)</h2>
     <div class="bs-row">
       <button data-do="found" data-a="0">Found none</button>
@@ -120,6 +120,6 @@
   <script src="assets/cabinet.js?v=4" defer></script>
   <script src="assets/curios.js?v=29" defer></script>
   <script src="assets/wonders.js?v=6" defer></script>
-  <script src="assets/backstage.js?v=4" defer></script>
+  <script src="assets/backstage.js?v=5" defer></script>
 </body>
 </html>
