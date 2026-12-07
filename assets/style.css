@@ -1240,7 +1240,7 @@ html.easyfont .beyond-toast { font-family: var(--body); font-style: italic; }
 .planchette.rest { animation: planrest 1.4s ease-in-out infinite; }
 @keyframes planrest { 50% { margin-top: -3px; } }
 .beyond-text { min-height: 3rem; font-family: var(--mono); font-size: 1rem; letter-spacing: 0.06em; color: var(--ink); margin: 0.4rem 0; }
-.phone-text { font-family: "Homemade Apple", cursive; font-size: 0.9rem; letter-spacing: 0; line-height: 2; text-align: left; }
+.phone-text { font-family: var(--body); font-size: 1.05rem; letter-spacing: 0; line-height: 1.7; text-align: left; }
 html.easyfont .phone-text { font-family: var(--body); }
 .beyond-from { font-family: "Homemade Apple", cursive; color: #b99a6a; text-align: right; margin: 0 0 0.6rem; }
 .necro { display: flex; align-items: center; justify-content: center; gap: 0.6rem; }
