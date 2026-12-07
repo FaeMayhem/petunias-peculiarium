@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/style.css?v=55">
+  <link rel="stylesheet" href="assets/style.css?v=57">
   <script src="assets/access.js?v=1"></script>
 </head>
 <body>
@@ -29,12 +29,18 @@
   <nav class="site-nav" aria-label="Site"><a href="./">&#8962; Home</a><a href="petunia.html">Meet Petunia</a><a href="transcripts.html">Transcripts</a><a href="noticeboard.html">Notice Board</a><a href="extras.html" aria-current="page">Extras</a><a href="mailto:petunia@petuniaspeculiarium.com">Write to Petunia</a></nav>
 
   <main class="wrap">
-    <p class="lede">Things that don't fit in an episode: music, little ghost cartoons, a story you can play, and a way to take the notice board with you.</p>
+    <p class="lede">Things that don't fit in an episode: a séance table, music, little ghost cartoons, a story you can play, and a way to take the notice board with you.</p>
     <div class="cabinet">
       <a class="drawer has-icon" href="ledger.html">
         <img class="drawer-icon" src="assets/stickers/heart-jar.png" alt="" width="56" height="56">
         <strong>The Collector's Ledger</strong>
         <span>Ten specimens are hidden behind brass keyholes around this site. Petunia leaves hints. Find them all.</span>
+      </a>
+      <a class="drawer has-icon" href="seance.html">
+        <img class="drawer-icon" src="assets/icons/planchette.svg" alt="" width="56" height="56">
+        <strong>The séance table</strong>
+        <span>Atticus's spirit board and Petunia's necrophone. Their messages wait here for you, and you can ask the board a question of your own.</span>
+        <span class="drawer-note" id="seance-drawer-note"></span>
       </a>
       <a class="drawer has-icon" href="music.html">
         <img class="drawer-icon" src="assets/icons/gramophone.svg?v=2" alt="" width="56" height="56">
@@ -69,7 +75,7 @@
     </div>
   </footer>
   <script src="assets/cabinet.js?v=4" defer></script>
-  <script src="assets/curios.js?v=31" defer></script>
+  <script src="assets/curios.js?v=32" defer></script>
   <script src="assets/wonders.js?v=9" defer></script>
 </body>
 </html>

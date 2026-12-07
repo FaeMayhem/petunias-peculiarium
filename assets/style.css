@@ -1437,3 +1437,28 @@ html.calm .jar-glass .jar-item { animation: none; }
 .anim-card .song-title { font-family: var(--display); font-size: 1.05rem; color: var(--ink); }
 .anim-card .song-tag { font-family: var(--mono); font-size: .72rem; color: var(--brass); text-transform: uppercase; letter-spacing: .05em; }
 .anim-card .song-desc { color: var(--ink-soft); }
+
+/* ---------- the seance table (7 Dec) ---------- */
+.nav-candle { display: inline-block; width: 7px; height: 11px; margin-left: 5px; vertical-align: 1px; border-radius: 50% 50% 45% 45% / 65% 65% 35% 35%; background: radial-gradient(ellipse at 50% 70%, #fff6d8 0 25%, #f2b24a 45%, rgba(230,120,40,0) 75%); box-shadow: 0 0 8px 2px rgba(242,178,74,0.55); animation: navflicker 1.3s ease-in-out infinite alternate; }
+@keyframes navflicker { 0% { transform: scale(1, 1) rotate(-3deg); opacity: 0.85; } 50% { transform: scale(0.92, 1.08) rotate(2deg); opacity: 1; } 100% { transform: scale(1.04, 0.95) rotate(-1deg); opacity: 0.9; } }
+html.calm .nav-candle { animation: none; }
+.sc-beyond { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; margin: 0.9rem 0 0.2rem; padding: 0.6rem 0.75rem; border-top: 1px dashed rgba(59,42,28,0.35); font-size: 0.86rem; color: #4a3826; }
+.sc-beyond img { flex: none; opacity: 0.85; }
+.sc-beyond span { font-style: italic; }
+.sc-beyond em { flex-basis: 100%; font-style: normal; }
+.sc-beyond em.board-text { font-family: "Courier Prime", monospace; letter-spacing: 0.08em; }
+.seance-candles { display: flex; justify-content: center; align-items: flex-start; gap: 2.2rem; height: 62px; margin: 0.6rem 0 1.4rem; }
+.seance-candles span { width: 10px; height: 16px; border-radius: 50% 50% 45% 45% / 65% 65% 35% 35%; background: radial-gradient(ellipse at 50% 70%, #fff6d8 0 25%, #f2b24a 45%, rgba(230,120,40,0) 75%); box-shadow: 0 0 18px 6px rgba(242,178,74,0.35); animation: navflicker 1.5s ease-in-out infinite alternate; position: relative; }
+.seance-candles span::after { content: ""; position: absolute; left: 50%; top: 15px; width: 12px; height: 40px; transform: translateX(-50%); background: linear-gradient(90deg, #cdbf9f, #efe5cc 45%, #bfae8a); border-radius: 2px; }
+.seance-candles span:nth-child(2) { animation-delay: -0.6s; }
+html.calm .seance-candles span { animation: none; }
+.ask-board { display: flex; gap: 0.5rem; flex-wrap: wrap; margin: 0.6rem 0 0.4rem; }
+.ask-board input { flex: 1 1 14rem; min-width: 0; padding: 0.6rem 0.75rem; font: inherit; color: var(--ink); background: rgba(0,0,0,0.35); border: 1px solid var(--brass-dim); border-radius: 3px; }
+.ask-board input::placeholder { color: var(--ink-soft); font-style: italic; }
+.seance-waiting { list-style: none; padding: 0; margin: 0.6rem 0 1.4rem; }
+.seance-waiting li { margin: 0.4rem 0; }
+.seance-waiting .none { color: var(--ink-soft); font-size: 0.9rem; font-style: italic; }
+.seance-waiting-btn { display: flex; align-items: center; gap: 0.6rem; width: 100%; padding: 0.6rem 0.8rem; font: inherit; text-align: left; color: #3b2a1c; background: #ece2c8; border: 0; border-radius: 3px; box-shadow: 0 6px 16px rgba(0,0,0,0.45); cursor: pointer; animation: toastglow 1.6s ease-in-out infinite; }
+html.calm .seance-waiting-btn { animation: none; }
+.drawer-note { display: block; margin-top: 0.3rem; color: var(--brass) !important; font-style: italic; }
+.drawer-note:empty { display: none; }

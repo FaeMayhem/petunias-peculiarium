@@ -154,6 +154,7 @@
           var w = WHISPERS.filter(function (x) { return x.at === n; })[0];
           return w ? '<p class="sc-whisper"><span>Petunia leans close and whispers:</span> ' + w.text + "</p>" : "";
         })() : "") +
+        (fresh ? messageForCard(n) : "") +
         '<p class="sc-count">Specimen ' + n + " of " + SPECIMENS.length + " found." +
           (complete() ? " <strong>Your collection is complete.</strong>" : "") + "</p>" +
         '<p class="sc-actions"><a href="' + root + 'ledger.html">Open the ledger</a><button type="button" class="sc-close">Close the drawer</button></p>' +
@@ -1035,25 +1036,47 @@
   var got = {};
   try { got = JSON.parse(localStorage.getItem(MKEY) || "{}") || {}; } catch (e) { got = {}; }
   var saveMsgs = function () { try { localStorage.setItem(MKEY, JSON.stringify(got)); } catch (e) {} };
-  var queue = [], showing = false;
+  // Messages no longer pop up (Marie, 7 Dec). They wait at the seance table (seance.html, from Extras);
+  // a small candle by Extras in the menu says one is waiting. A message earned by finding a specimen
+  // is also read out on that specimen's card, right there.
+  var WKEY = "pec-waiting";
+  var waiting = [];
+  try { waiting = JSON.parse(localStorage.getItem(WKEY) || "[]") || []; } catch (e) { waiting = []; }
+  var saveWaiting = function () { try { localStorage.setItem(WKEY, JSON.stringify(waiting)); } catch (e) {} };
+  var showing = false;
   function emit(when) {
     if (location.pathname.indexOf("backstage") > -1) return; // testing doesn't use up real messages
+    var added = false;
     MESSAGES.forEach(function (m) {
-      if (m.when === when && !got[m.id] && queue.indexOf(m) < 0) queue.push(m);
+      if (m.when === when && !got[m.id] && waiting.indexOf(m.id) < 0) { waiting.push(m.id); added = true; }
     });
-    if (queue.length) setTimeout(stir, 2500);
+    if (added) { saveWaiting(); candle(); }
   }
-  function stir() {
-    if (showing || !queue.length || document.querySelector(".beyond-toast")) return;
-    var m = queue[0];
-    var toast = document.createElement("button");
-    toast.type = "button";
-    toast.className = "beyond-toast";
-    toast.innerHTML = '<img src="' + root + 'assets/icons/' + (m.via === "board" ? "planchette" : "necrophone") + '.svg" alt="" width="34" height="34"><span>' +
-      (m.via === "board" ? "The spirit board is moving…" : "The necrophone is crackling…") + "</span>";
-    toast.addEventListener("click", function () { toast.remove(); queue.shift(); receive(m, true); });
-    document.body.appendChild(toast);
-    if (m.via === "phone" && !calm()) { try { var a = new Audio(root + "assets/audio/crackle.mp3"); a.volume = 0.25; a.play().catch(function () {}); } catch (e) {} }
+  function markReceived(m) {
+    got[m.id] = Date.now(); saveMsgs();
+    var i = waiting.indexOf(m.id);
+    if (i > -1) { waiting.splice(i, 1); saveWaiting(); }
+    candle();
+  }
+  // the message (if any) that this specimen count earns, to read on the card
+  function messageForCard(n) {
+    var m = MESSAGES.filter(function (x) { return x.when === "found" + n && !got[x.id]; })[0];
+    if (!m) return "";
+    markReceived(m);
+    return '<p class="sc-beyond"><img src="' + root + "assets/icons/" + (m.via === "board" ? "planchette" : "necrophone") + '.svg" alt="" width="30" height="30"><span>' +
+      (m.via === "board" ? "Meanwhile, Atticus's spirit board twitches:" : "Meanwhile, Petunia's necrophone crackles:") + '</span> <em class="' + (m.via === "board" ? "board-text" : "phone-text") + '">' + m.text + "</em></p>";
+  }
+  // a candle by Extras in the menu while anything waits at the table
+  function candle() {
+    var on = waiting.length > 0;
+    document.querySelectorAll('nav.site-nav a[href$="extras.html"]').forEach(function (a) {
+      var c = a.querySelector(".nav-candle");
+      if (on && !c) { a.insertAdjacentHTML("beforeend", '<span class="nav-candle" aria-hidden="true"></span><span class="sr-only"> (a message is waiting)</span>'); }
+      if (!on && c) { c.remove(); var sr = a.querySelector(".sr-only"); if (sr) sr.remove(); }
+    });
+    var d = document.getElementById("seance-drawer-note");
+    if (d) d.textContent = on ? (waiting.length === 1 ? "A message is waiting." : waiting.length + " messages are waiting.") : "";
+    buildSeance();
   }
   var LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
   function boardHTML() {
@@ -1069,9 +1092,9 @@
       arc(row1, 46, 40) + arc(row2, 62, 34) + nums +
       '<span class="bl bye" data-l="GOODBYE" style="left:50%;top:88%">GOODBYE</span><img class="planchette" src="' + root + 'assets/icons/planchette.svg" alt=""></div>';
   }
-  function receive(m, fresh) {
+  function receive(m, fresh, onClose) {
     showing = true;
-    if (fresh) { got[m.id] = Date.now(); saveMsgs(); }
+    if (fresh) markReceived(m);
     var wrap = document.createElement("div");
     wrap.className = "beyond-wrap";
     wrap.setAttribute("role", "dialog");
@@ -1082,7 +1105,7 @@
       : '<p class="sc-kicker">The necrophone</p><div class="necro"><img src="' + root + 'assets/icons/necrophone.svg" alt="" width="120" height="120"><div class="signal"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><p class="beyond-text phone-text" aria-live="polite"></p><p class="beyond-from">— P. P.</p>';
     wrap.innerHTML = '<div class="beyond-card">' + inner + '<button type="button" class="sc-close">Close</button></div>';
     var closed = false;
-    var close = function () { closed = true; wrap.remove(); showing = false; buildMessages(); setTimeout(stir, 1500); };
+    var close = function () { closed = true; wrap.remove(); showing = false; buildMessages(); if (onClose) setTimeout(onClose, 500); };
     wrap.querySelector(".sc-close").addEventListener("click", close);
     wrap.addEventListener("click", function (e) { if (e.target === wrap) close(); });
     document.body.appendChild(wrap);
@@ -1139,6 +1162,55 @@
     var more = document.getElementById("beyond-count");
     if (more) more.textContent = have.length + " of " + MESSAGES.length + " messages received";
   }
+  // ---------- the seance table (seance.html) ----------
+  var ANSWERS = ["YES", "NO", "PERHAPS", "ASK HER", "NOT TONIGHT", "THE SPIDERS KNOW", "ASK AGAIN AFTER MIDNIGHT",
+    "I WAS NOT LISTENING", "YES BUT DONT TELL HER", "NO AND DONT ASK HER EITHER", "WHO WANTS TO KNOW", "IT IS IN THE DRAWER",
+    "SOONER THAN YOU THINK", "LOOK BEHIND YOU. ONLY JOKING", "THE BOARD IS TIRED. GOODBYE"];
+  var KEYWORDS = [
+    [/petunia|pickman/i, "SHE IS LISTENING"], [/atticus/i, "PRESENT"], [/love|marry|kiss/i, "ASK HER YOURSELF"],
+    [/ghost|haunt|spirit/i, "WE PREFER RESIDENTS"], [/dead|die|death/i, "IT IS NOT SO BAD. THE HOURS ARE GOOD"],
+    [/episode|next|when/i, "SUNDAY. ALWAYS SUNDAY"], [/^\s*(hi|hello|hey)\b/i, "HELLO"]
+  ];
+  var INTERRUPT = [
+    "That board is a parlour game. If you want a real answer, ask me. I won't give you one, but it will be real.",
+    "Atticus, stop pushing the little pointer. I can hear it scraping from here.",
+    "For the record, I disagree with whatever he just said.",
+    "He spelt that correctly for once. I'm almost proud.",
+    "Please don't encourage him. He'll be at it all night."
+  ];
+  var asked = 0;
+  function askBoard(q) {
+    if (showing) return;
+    q = (q || "").trim();
+    var text = !q ? "ASK ME SOMETHING" : null;
+    if (!text) KEYWORDS.some(function (k) { if (k[0].test(q)) { text = k[1]; return true; } return false; });
+    if (!text || Math.random() < 0.35) text = ANSWERS[Math.floor(Math.random() * ANSWERS.length)];
+    asked++;
+    var interrupt = q && (asked === 2 || Math.random() < 0.2);
+    receive({ id: "ask", via: "board", text: text }, false, interrupt ? function () {
+      receive({ id: "interrupt", via: "phone", text: INTERRUPT[Math.floor(Math.random() * INTERRUPT.length)] }, false);
+    } : null);
+  }
+  function buildSeance() {
+    var box = document.getElementById("seance-waiting");
+    if (!box) return;
+    box.innerHTML = "";
+    var ms = waiting.map(function (id) { return MESSAGES.filter(function (x) { return x.id === id; })[0]; }).filter(Boolean);
+    if (!ms.length) { box.innerHTML = '<li class="none">Nothing is waiting. The candle by Extras in the menu lights up when something comes through.</li>'; return; }
+    ms.forEach(function (m) {
+      var li = document.createElement("li");
+      li.innerHTML = '<button type="button" class="seance-waiting-btn"><img src="' + root + "assets/icons/" + (m.via === "board" ? "planchette" : "necrophone") + '.svg" alt="" width="30" height="30"> ' +
+        (m.via === "board" ? "The spirit board is moving…" : "The necrophone is crackling…") + "</button>";
+      li.querySelector("button").addEventListener("click", function () { receive(m, true); });
+      box.appendChild(li);
+    });
+  }
+  function seanceTable() {
+    var f = document.getElementById("ask-board");
+    if (!f) return;
+    f.addEventListener("submit", function (e) { e.preventDefault(); var i = f.querySelector("input"); askBoard(i.value); i.value = ""; });
+  }
+  window.PeculiariumCurios.ask = askBoard;
   window.PeculiariumCurios.emit = emit;
   window.PeculiariumCurios.receiveById = function (id) { var m = MESSAGES.filter(function (x) { return x.id === id; })[0]; if (m) receive(m, false); };
   window.PeculiariumCurios.messages = MESSAGES;
@@ -1198,6 +1270,8 @@
     buildMessages();
     // catch up on anything already earned (for example, specimens found before messages existed)
     for (var n = 1; n <= count(); n++) emit("found" + n);
+    candle();
+    seanceTable();
     bell();
     themeToggle();
     themePlayer();
