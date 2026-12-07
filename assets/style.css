@@ -1152,3 +1152,5 @@ html { touch-action: manipulation; }
 .glass-tag { display: inline-block; margin: -0.4rem auto 1.1rem; max-width: 17rem; padding: 0.35rem 0.8rem; font-family: "Homemade Apple", "Segoe Script", cursive; font-size: 0.66rem; line-height: 1.9; color: #3b2a1c; background: #ece2c8; border-radius: 2px; transform: rotate(-2deg); box-shadow: 0 4px 10px rgba(0,0,0,0.45); }
 .glass-tag em { font-style: normal; text-decoration: line-through; text-decoration-color: #9b2f35; }
 html.easyfont .glass-tag { font-family: var(--body); font-style: italic; }
+/* Ep 4's images are bright white trial-report pages: age them to sit with the rest */
+main figure img[src*="/ep04/"] { filter: sepia(0.45) brightness(0.82) contrast(1.05); }
