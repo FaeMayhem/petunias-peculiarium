@@ -1007,3 +1007,20 @@ a.host-card img { width: 96px; height: 128px; object-fit: cover; border-radius: 
 a.host-card strong { display: block; font-family: var(--display); font-weight: 400; font-size: 1.3rem; color: var(--accent); }
 a.host-card span { font-size: 0.9rem; color: var(--ink-soft); }
 a.host-card:hover strong { color: var(--accent-soft); }
+
+/* ---------- Music page ---------- */
+.song-embed { border: 1px solid var(--brass-dim); border-radius: 4px; overflow: hidden; background: var(--night-deep); box-shadow: 0 0 0 4px var(--card), 0 0 0 5px var(--rule); margin: 1rem 0 0.5rem; }
+.song-embed iframe { display: block; border: 0; }
+p.small { font-size: 0.9rem; color: var(--ink-soft); }
+.ai-notice { border: 1px dashed var(--brass-dim); background: rgba(74,31,39,0.28); padding: 0.9rem 1.1rem; border-radius: 3px; margin: 1rem 0 1.4rem; }
+.ai-notice p { margin: 0.3rem 0; color: var(--ink-soft); font-size: 0.95rem; }
+.ai-notice .ai-notice-title { font-family: var(--display); color: var(--accent); font-size: 1.15rem; margin-top: 0; }
+.song-shelf { display: grid; gap: 0.9rem; }
+a.song-card { display: flex; gap: 1rem; align-items: center; text-decoration: none; background: var(--card); border: 1px solid var(--card-edge); border-radius: 4px; padding: 0.7rem; color: var(--ink); }
+a.song-card:hover { border-color: var(--brass-dim); }
+a.song-card img { width: 84px; height: 84px; object-fit: cover; border-radius: 3px; filter: sepia(0.35) saturate(0.8); flex: none; background: var(--night-deep); }
+.song-meta { display: flex; flex-direction: column; gap: 0.2rem; }
+.song-title { font-family: var(--display); font-size: 1.2rem; color: var(--accent); }
+a.song-card:hover .song-title { color: var(--accent-soft); }
+.song-desc { font-size: 0.92rem; color: var(--ink-soft); }
+.song-tag { font-family: "Courier Prime", monospace; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fluid); }
