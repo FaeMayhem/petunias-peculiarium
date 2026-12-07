@@ -1224,3 +1224,32 @@ html.paradox-flash body { animation: pflash 0.45s steps(3) 1; }
 .scream-waves i:nth-child(3) { animation-delay: 0.5s; }
 .companion[style*="scaleX(-1)"] .scream-waves { transform: scaleX(1); }
 @keyframes screamwave { 0% { opacity: 0.9; transform: translateX(24px) rotate(45deg) scale(0.5); } 100% { opacity: 0; transform: translateX(70px) rotate(45deg) scale(2.2); } }
+
+/* ---------- messages from beyond ---------- */
+.beyond-toast { position: fixed; left: 50%; top: 84px; transform: translateX(-50%); z-index: 66; display: flex; align-items: center; gap: 0.6rem; max-width: calc(100vw - 24px); padding: 0.5rem 1rem 0.5rem 0.6rem; font-family: "Homemade Apple", cursive; font-size: 0.8rem; color: #3b2a1c; background: #ece2c8; border: 0; border-radius: 3px; box-shadow: 0 8px 20px rgba(0,0,0,0.5); cursor: pointer; animation: toastglow 1.6s ease-in-out infinite; }
+@keyframes toastglow { 50% { box-shadow: 0 0 22px rgba(127, 220, 180, 0.7); } }
+html.easyfont .beyond-toast { font-family: var(--body); font-style: italic; }
+.beyond-wrap { position: fixed; inset: 0; z-index: 75; display: flex; align-items: center; justify-content: center; padding: 1rem; background: rgba(5,7,6,0.82); animation: fadein 0.3s ease; }
+.beyond-card { width: min(26rem, 100%); max-height: 92vh; overflow-y: auto; background: #1b1512; border: 1px solid var(--brass-dim); border-radius: 6px; padding: 1rem; text-align: center; box-shadow: 0 0 40px rgba(127,220,180,0.12); }
+.beyond-card .sc-kicker { color: var(--brass); }
+.spirit-board { position: relative; aspect-ratio: 1.55; margin: 0.4rem 0 0.8rem; border-radius: 14px; background: radial-gradient(ellipse at 50% 40%, #e2cfa2, #b89a64 75%, #8a6c3e); box-shadow: inset 0 0 0 3px #4a3418, inset 0 0 30px rgba(60,40,10,0.6); overflow: hidden; }
+.spirit-board .bl { position: absolute; transform: translate(-50%, -50%); font-family: var(--display); font-size: clamp(0.8rem, 3.6vw, 1.1rem); color: #2a1c0c; transition: color 0.2s, text-shadow 0.2s; }
+.spirit-board .yes, .spirit-board .no, .spirit-board .bye { font-family: var(--sc); font-size: clamp(0.7rem, 3vw, 0.9rem); letter-spacing: 0.1em; }
+.spirit-board .bl.lit { color: #7a1520; text-shadow: 0 0 8px rgba(255,240,200,0.9); }
+.planchette { position: absolute; left: 50%; top: 92%; width: 15%; transform: translate(-50%, -38%); transition: left 0.28s ease-in-out, top 0.28s ease-in-out; filter: drop-shadow(0 4px 4px rgba(0,0,0,0.45)); }
+.planchette.rest { animation: planrest 1.4s ease-in-out infinite; }
+@keyframes planrest { 50% { margin-top: -3px; } }
+.beyond-text { min-height: 3rem; font-family: var(--mono); font-size: 1rem; letter-spacing: 0.06em; color: var(--ink); margin: 0.4rem 0; }
+.phone-text { font-family: "Homemade Apple", cursive; font-size: 0.9rem; letter-spacing: 0; line-height: 2; text-align: left; }
+html.easyfont .phone-text { font-family: var(--body); }
+.beyond-from { font-family: "Homemade Apple", cursive; color: #b99a6a; text-align: right; margin: 0 0 0.6rem; }
+.necro { display: flex; align-items: center; justify-content: center; gap: 0.6rem; }
+.necro .signal { display: flex; gap: 3px; align-items: center; height: 40px; }
+.necro .signal i { width: 4px; height: 10px; background: #7fae9a; border-radius: 2px; animation: sig 0.5s ease-in-out infinite alternate; }
+.necro .signal i:nth-child(2n) { animation-delay: 0.15s; } .necro .signal i:nth-child(3n) { animation-delay: 0.3s; }
+.necro.done .signal i { animation: none; height: 3px; }
+@keyframes sig { to { height: 34px; } }
+ul.beyond-log { list-style: none; padding: 0; }
+ul.beyond-log li { margin: 0 0 0.5rem; }
+ul.beyond-log button { display: flex; align-items: center; gap: 0.6rem; width: 100%; min-height: 44px; padding: 0.3rem 0.8rem; font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--card-edge); border-radius: 4px; cursor: pointer; text-align: left; }
+ul.beyond-log .none { color: var(--ink-soft); font-style: italic; }

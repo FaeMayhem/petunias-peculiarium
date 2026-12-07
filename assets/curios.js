@@ -162,6 +162,7 @@
         var fresh = !found[s.id];
         if (fresh) {
           found[s.id] = Date.now(); save(); k.classList.add("opened");
+          emit("found" + count());
           if (count() >= BELL_AT) bell();
           if (note) { note.classList.add("found"); note.insertAdjacentHTML("beforeend", '<span class="found-stamp">Found</span>'); }
         }
@@ -432,6 +433,7 @@
     lastDance = name;
     var dance = DANCES[name];
     waltzing = true;
+    setTimeout(function () { emit("waltz"); }, 6000);
     var dir = Math.random() < 0.5 ? 1 : -1, t0 = null;
     var frame = function (t) {
       if (!t0) t0 = t;
@@ -477,6 +479,7 @@
   function paradox(kinds) {
     if (paradoxing) return;
     paradoxing = true;
+    setTimeout(function () { emit("paradox"); }, 4000);
     kinds = kinds || ["petunia", "atticus"];
     var W = window.innerWidth, H = window.innerHeight, dir = Math.random() < 0.5 ? 1 : -1;
     var meet = [];
@@ -626,6 +629,7 @@
   function scream(c) {
     if (c.kind !== "petunia" || c.screaming) return;
     c.screaming = true;
+    setTimeout(function () { emit("scream"); }, 2500);
     c.hold = Date.now() + 2200;
     c.tx = c.x; c.ty = c.y;
     setExpr(c, "scream");
@@ -775,6 +779,7 @@
       var b = e.target.closest("button"); if (!b) return;
       bellMenu.hidden = true; bellBtn.setAttribute("aria-expanded", "false");
       summon(b.getAttribute("data-c") ? b.getAttribute("data-c").split(",") : []);
+      if (b.getAttribute("data-c")) emit("bell");
       if (b.getAttribute("data-c")) { try { var r = new Audio(root + "assets/audio/drawer.mp3"); r.volume = 0.3; r.play().catch(function () {}); } catch (err) {} }
     });
     bellBtn.addEventListener("click", function () {
@@ -790,6 +795,131 @@
   window.PeculiariumCurios.bell = bell;
   window.PeculiariumCurios.scream = function () { comps.forEach(scream); };
 
+
+  /* ---------- messages from beyond: Atticus's spirit board, Petunia's necrophone ---------- */
+  // Each message arrives once, when its moment comes. Lines are drafts for Marie to approve.
+  // via "board": spelled out letter by letter (Atticus). via "phone": typed through crackle (Petunia).
+  var MESSAGES = [
+    { id: "a-hello", via: "board", when: "found1", text: "HELLO. DONT TELL HER I USE THIS." },
+    { id: "p-hello", via: "phone", when: "found2", text: "This is an acoustic instrument, not an occult one. Can you hear me? Good. Ignore the board. Atticus believes in it, which is his business." },
+    { id: "p-bell", via: "phone", when: "bell", text: "You rang. Please do not let Atticus tap the glass. He fogs it." },
+    { id: "a-board", via: "board", when: "found4", text: "SHE SAYS IT IS NONSENSE. SHE OWNS TWO." },
+    { id: "p-waltz", via: "phone", when: "waltz", text: "He trod on my hem twice. Do not mention it to him." },
+    { id: "p-edison", via: "phone", when: "found6", text: "Mr. Edison never finished his apparatus. I finished mine. Mostly." },
+    { id: "a-paradox", via: "board", when: "paradox", text: "WHICH OF US WAS THE REAL ONE" },
+    { id: "p-scream", via: "phone", when: "scream", text: "I apologise for nothing. Good acoustics demand volume." },
+    { id: "a-night", via: "board", when: "witching", text: "STILL UP? SO AM I. ALWAYS." },
+    { id: "a-proud", via: "board", when: "found10", text: "SHE IS PROUD OF YOU. SHE WONT SAY IT. GOODBYE" }
+  ];
+  var MKEY = "pec-messages";
+  var got = {};
+  try { got = JSON.parse(localStorage.getItem(MKEY) || "{}") || {}; } catch (e) { got = {}; }
+  var saveMsgs = function () { try { localStorage.setItem(MKEY, JSON.stringify(got)); } catch (e) {} };
+  var queue = [], showing = false;
+  function emit(when) {
+    MESSAGES.forEach(function (m) {
+      if (m.when === when && !got[m.id] && queue.indexOf(m) < 0) queue.push(m);
+    });
+    if (queue.length) setTimeout(stir, 2500);
+  }
+  function stir() {
+    if (showing || !queue.length || document.querySelector(".beyond-toast")) return;
+    var m = queue[0];
+    var toast = document.createElement("button");
+    toast.type = "button";
+    toast.className = "beyond-toast";
+    toast.innerHTML = '<img src="' + root + 'assets/icons/' + (m.via === "board" ? "planchette" : "necrophone") + '.svg" alt="" width="34" height="34"><span>' +
+      (m.via === "board" ? "The spirit board is moving…" : "The necrophone is crackling…") + "</span>";
+    toast.addEventListener("click", function () { toast.remove(); queue.shift(); receive(m, true); });
+    document.body.appendChild(toast);
+    if (m.via === "phone" && !calm()) { try { var a = new Audio(root + "assets/audio/crackle.mp3"); a.volume = 0.25; a.play().catch(function () {}); } catch (e) {} }
+  }
+  var LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+  function boardHTML() {
+    var row1 = LETTERS.slice(0, 13), row2 = LETTERS.slice(13);
+    var arc = function (row, cy, r) {
+      return row.map(function (L, i) {
+        var a = Math.PI * (0.85 - 0.7 * i / (row.length - 1));
+        return '<span class="bl" data-l="' + L + '" style="left:' + (50 + Math.cos(a) * r).toFixed(1) + "%;top:" + (cy - Math.sin(a) * r * 0.55).toFixed(1) + '%">' + L + "</span>";
+      }).join("");
+    };
+    var nums = "1234567890".split("").map(function (n, i) { return '<span class="bl" data-l="' + n + '" style="left:' + (22 + i * 6.2) + '%;top:74%">' + n + "</span>"; }).join("");
+    return '<div class="spirit-board"><span class="bl yes" data-l="YES" style="left:12%;top:12%">YES</span><span class="bl no" data-l="NO" style="left:88%;top:12%">NO</span>' +
+      arc(row1, 46, 40) + arc(row2, 62, 34) + nums +
+      '<span class="bl bye" data-l="GOODBYE" style="left:50%;top:88%">GOODBYE</span><img class="planchette" src="' + root + 'assets/icons/planchette.svg" alt=""></div>';
+  }
+  function receive(m, fresh) {
+    showing = true;
+    if (fresh) { got[m.id] = Date.now(); saveMsgs(); }
+    var wrap = document.createElement("div");
+    wrap.className = "beyond-wrap";
+    wrap.setAttribute("role", "dialog");
+    wrap.setAttribute("aria-modal", "true");
+    wrap.setAttribute("aria-label", m.via === "board" ? "A message on the spirit board" : "A message on the necrophone");
+    var inner = m.via === "board"
+      ? '<p class="sc-kicker">The spirit board</p>' + boardHTML() + '<p class="beyond-text board-text" aria-live="polite"></p><p class="beyond-from">— A.</p>'
+      : '<p class="sc-kicker">The necrophone</p><div class="necro"><img src="' + root + 'assets/icons/necrophone.svg" alt="" width="120" height="120"><div class="signal"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><p class="beyond-text phone-text" aria-live="polite"></p><p class="beyond-from">— P. P.</p>';
+    wrap.innerHTML = '<div class="beyond-card">' + inner + '<button type="button" class="sc-close">Close</button></div>';
+    var closed = false;
+    var close = function () { closed = true; wrap.remove(); showing = false; buildMessages(); setTimeout(stir, 1500); };
+    wrap.querySelector(".sc-close").addEventListener("click", close);
+    wrap.addEventListener("click", function (e) { if (e.target === wrap) close(); });
+    document.body.appendChild(wrap);
+    var out = wrap.querySelector(".beyond-text");
+    if (calm()) { out.textContent = m.text; return; }
+    if (m.via === "phone") {
+      try { var cr = new Audio(root + "assets/audio/crackle.mp3"); cr.volume = 0.2; cr.play().catch(function () {}); } catch (e) {}
+      var k = 0;
+      var type = function () { if (closed) return; out.textContent = m.text.slice(0, ++k); if (k < m.text.length) setTimeout(type, 38 + Math.random() * 50); else wrap.querySelector(".necro").classList.add("done"); };
+      setTimeout(type, 700);
+      return;
+    }
+    // the planchette glides from letter to letter
+    var board = wrap.querySelector(".spirit-board"), pl = board.querySelector(".planchette");
+    var steps = [], words = m.text.split(" ");
+    words.forEach(function (w, wi) {
+      if (w === "YES" || w === "NO" || w === "GOODBYE") steps.push({ l: w, show: w + (wi < words.length - 1 ? " " : "") });
+      else w.split("").forEach(function (ch, ci) {
+        var L = ch.toUpperCase();
+        var show = ch + (ci === w.length - 1 && wi < words.length - 1 ? " " : "");
+        if (/[A-Z0-9]/.test(L)) steps.push({ l: L, show: show }); else steps.push({ l: null, show: show });
+      });
+    });
+    var s = 0, shown = "";
+    var move = function () {
+      if (closed) return;
+      if (s >= steps.length) { pl.classList.add("rest"); return; }
+      var st = steps[s++];
+      shown += st.show;
+      if (!st.l) { out.textContent = shown; setTimeout(move, 80); return; }
+      var target = board.querySelector('[data-l="' + st.l + '"]');
+      pl.style.left = target.style.left; pl.style.top = target.style.top;
+      setTimeout(function () { if (!skipped) out.textContent = shown; target.classList.add("lit"); setTimeout(function () { target.classList.remove("lit"); }, 250); }, 280);
+      setTimeout(move, skipped ? 0 : 450);
+    };
+    // tap the board to let the spirit hurry up
+    var skipped = false;
+    board.addEventListener("click", function () { skipped = true; out.textContent = m.text; pl.classList.add("rest"); s = steps.length; });
+    setTimeout(move, 600);
+  }
+  // the ledger lists every message received, to read again
+  function buildMessages() {
+    var box = document.getElementById("beyond-log");
+    if (!box) return;
+    var have = MESSAGES.filter(function (m) { return got[m.id]; });
+    box.innerHTML = have.length ? "" : '<li class="none">Nothing yet. Keep looking, and keep listening.</li>';
+    have.forEach(function (m) {
+      var li = document.createElement("li");
+      li.innerHTML = '<button type="button"><img src="' + root + "assets/icons/" + (m.via === "board" ? "planchette" : "necrophone") + '.svg" alt="" width="26" height="26"> ' +
+        (m.via === "board" ? "From Atticus, on the spirit board" : "From Petunia, on the necrophone") + "</button>";
+      li.querySelector("button").addEventListener("click", function () { receive(m, false); });
+      box.appendChild(li);
+    });
+    var more = document.getElementById("beyond-count");
+    if (more) more.textContent = have.length + " of " + MESSAGES.length + " messages received";
+  }
+  window.PeculiariumCurios.emit = emit;
+
   /* ---------- after midnight in Boston ---------- */
   function witching() {
     var h;
@@ -797,6 +927,7 @@
     catch (e) { h = new Date().getHours(); }
     if (h >= 0 && h < 4) {
       html.classList.add("witching");
+      emit("witching");
       var foot = document.querySelector("footer.site .wrap");
       if (foot) {
         var n = document.createElement("p");
@@ -837,6 +968,9 @@
   }
 
   function start() {
+    buildMessages();
+    // catch up on anything already earned (for example, specimens found before messages existed)
+    for (var n = 1; n <= count(); n++) emit("found" + n);
     bell();
     themeToggle();
     themePlayer();
