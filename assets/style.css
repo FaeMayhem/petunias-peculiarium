@@ -1481,3 +1481,12 @@ html.calm .seance-waiting-btn { animation: none; }
 .bc-list li { margin: 0.25rem 0; color: var(--ink-soft); }
 .bc-list li strong { color: var(--ink); font-weight: 400; }
 .bc-list li.got strong::after { content: " ✓"; color: var(--brass); }
+
+/* ---------- the workshop (portfolio page, 7 Dec) ---------- */
+.ws-list { display: grid; gap: 1rem; margin: 1.4rem 0 2rem; }
+@media (min-width: 760px) { .ws-list { grid-template-columns: 1fr 1fr; } }
+.ws-item { padding: 1rem 1.1rem 0.8rem; background: rgba(0,0,0,0.25); border: 1px solid rgba(201,160,99,0.25); border-top: 2px solid var(--brass-dim); border-radius: 3px; }
+.ws-item h3 { margin: 0.15rem 0 0.5rem; font-family: var(--display); font-weight: 400; font-size: 1.2rem; color: var(--accent); }
+.ws-item p { margin: 0.4rem 0; font-size: 0.93rem; }
+.ws-kind { font-family: "Courier Prime", monospace; font-size: 0.72rem !important; letter-spacing: 0.14em; text-transform: uppercase; color: var(--brass); margin: 0 !important; }
+.ws-skills { font-size: 0.82rem !important; color: var(--ink-soft); font-style: italic; }
