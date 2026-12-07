@@ -1,0 +1,11 @@
+{
+  // Cloudflare serves this repo as a static site at petuniaspeculiarium.com.
+  // GitHub Pages keeps serving the same files at faemayhem.github.io/petunias-peculiarium.
+  "name": "petunias-peculiarium",
+  "compatibility_date": "2026-12-07",
+  "assets": {
+    "directory": ".",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}
