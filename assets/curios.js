@@ -150,6 +150,7 @@
       if (!onPage(s)) return;
       var a = anchorFor(s.where);
       if (!a) return;
+      var note = null;
       var k = document.createElement("button");
       k.type = "button";
       k.className = "keyhole" + (found[s.id] ? " opened" : "");
@@ -158,7 +159,10 @@
       k.addEventListener("click", function (e) {
         e.preventDefault(); e.stopPropagation();
         var fresh = !found[s.id];
-        if (fresh) { found[s.id] = Date.now(); save(); k.classList.add("opened"); }
+        if (fresh) {
+          found[s.id] = Date.now(); save(); k.classList.add("opened");
+          if (note) { note.classList.add("found"); note.insertAdjacentHTML("beforeend", '<span class="found-stamp">Found</span>'); }
+        }
         drawerSound();
         showCard(s, fresh);
       });
@@ -167,11 +171,13 @@
       // the hint, in Petunia's hand, near the top of the page
       var main = document.querySelector("main");
       var spot = main && (main.querySelector(":scope > h2") || main.querySelector("h2"));
-      if (spot && !found[s.id] && !s.nohint) {
+      if (spot && !s.nohint) {
         var h = document.createElement("p");
-        h.className = "margin-note";
-        h.innerHTML = '<span class="sr-only">A handwritten note: </span>' + s.hint;
+        h.className = "margin-note" + (found[s.id] ? " found" : "");
+        h.innerHTML = '<span class="sr-only">A handwritten note: </span>' + s.hint +
+          (found[s.id] ? '<span class="found-stamp">Found</span>' : "");
         spot.parentNode.insertBefore(h, spot);
+        note = h;
       }
     });
   }

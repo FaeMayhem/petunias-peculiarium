@@ -518,7 +518,11 @@ details.chapters .t { display: inline-block; min-width: 3.2rem; font-family: var
 .gallery { display: grid; grid-template-columns: 1fr; gap: 1rem; }
 @media (min-width: 640px) {
   .gallery { grid-template-columns: 1fr 1fr; }
-  .gallery figure.wide { grid-column: 1 / -1; }
+  /* the same layout on every episode: the first image large, the rest in pairs,
+     and a last image without a partner also runs full width */
+  .gallery figure.wide { grid-column: auto; }
+  .gallery figure:first-child,
+  .gallery figure:last-child:nth-child(even) { grid-column: 1 / -1; }
 }
 .gallery figure { margin: 0; }
 .gallery figure img { max-height: 70vh; object-fit: contain; background: #0b0e0d; }
@@ -1154,3 +1158,6 @@ html { touch-action: manipulation; }
 html.easyfont .glass-tag { font-family: var(--body); font-style: italic; }
 /* Ep 4's images are bright white trial-report pages: age them to sit with the rest */
 main figure img[src*="/ep04/"] { filter: sepia(0.45) brightness(0.82) contrast(1.05); }
+.margin-note.found { opacity: 0.75; }
+.found-stamp { position: absolute; right: 0.8rem; bottom: 0.5rem; font-family: var(--mono); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: #8f1f27; border: 2px solid #8f1f27; border-radius: 3px; padding: 0.05rem 0.4rem; transform: rotate(-8deg); opacity: 0.85; line-height: 1.6; }
+.margin-note.found { padding-bottom: 1.9rem; }
