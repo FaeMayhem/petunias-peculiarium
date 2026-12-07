@@ -1211,3 +1211,7 @@ main figure img[src*="/ep04/"] { filter: sepia(0.45) brightness(0.82) contrast(1
 @keyframes puff { from { transform: translate(0, 0) scale(1.4); opacity: 1; } to { transform: translate(var(--dx), var(--dy)) scale(0.4); opacity: 0; } }
 html.paradox-flash body { animation: pflash 0.45s steps(3) 1; }
 @keyframes pflash { 33% { filter: invert(1) hue-rotate(180deg); } 66% { filter: none; transform: skewX(2deg); } }
+.companion.leaving { pointer-events: none; animation: ghostleave 2.2s ease forwards; }
+.companion.leaving > img { animation: ghostwave 0.45s ease-in-out infinite alternate; transform-origin: 50% 85%; }
+@keyframes ghostwave { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
+@keyframes ghostleave { 0% { opacity: 0.92; } 30% { opacity: 0.92; } 100% { opacity: 0; margin-top: -40px; } }

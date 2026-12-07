@@ -704,10 +704,23 @@
     };
     tick = requestAnimationFrame(step);
   }
+  function goodbye(c) {
+    // a happy little wave, then they fade away where they are
+    c.leaving = true;
+    setExpr(c, "happy");
+    c.el.classList.add("leaving");
+    setTimeout(function () { c.el.remove(); }, 2300);
+  }
   function summon(list) {
-    comps.forEach(function (c) { c.el.remove(); });
-    comps = [];
-    list.forEach(function (k, i) { comps.push(makeCompanion(k, i)); });
+    var stay = [];
+    comps.forEach(function (c) {
+      if (list.indexOf(c.kind) > -1) stay.push(c); else goodbye(c);
+    });
+    comps = stay;
+    list.forEach(function (k) {
+      if (!comps.some(function (c) { return c.kind === k; })) comps.push(makeCompanion(k, comps.length));
+    });
+    comps.forEach(function (c, i) { c.i = i; });
     setLS(CKEY, list.join(","));
     if (bellBtn) bellBtn.classList.toggle("on", list.length > 0);
     if (comps.length) { animateCompanions(); nosy(); }
