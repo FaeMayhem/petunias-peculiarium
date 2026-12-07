@@ -14,6 +14,11 @@
   var html = document.documentElement;
 
   var SPECIMENS = [
+    { id: "cabinet-key", page: "index.html", where: "h2:Season 1", nohint: true,
+      label: "The key to the cabinet", ep: "the front page",
+      hint: "The first keyhole is on the front page, beside Season 1.",
+      line: "Ah. You found the key to the cabinet itself. Now the real looking begins. Mind the jars.",
+      fact: "Every episode page lists its sources, so you can check Petunia's work for yourself." },
     { id: "splinter", page: "episodes/ep01-forty-feet-down.html", where: "lastfig",
       label: "A splinter of Pickwick floor", ep: "Episode 1",
       hint: "Something fell forty feet. Look under the last photograph.",
@@ -149,7 +154,7 @@
       // the hint, in Petunia's hand, near the top of the page
       var main = document.querySelector("main");
       var spot = main && (main.querySelector(":scope > h2") || main.querySelector("h2"));
-      if (spot && !found[s.id]) {
+      if (spot && !found[s.id] && !s.nohint) {
         var h = document.createElement("p");
         h.className = "margin-note";
         h.innerHTML = '<span class="sr-only">A handwritten note: </span>' + s.hint;
@@ -280,7 +285,7 @@
     h.className = "margin-note invite-note";
     h.innerHTML = '<span class="sr-only">A handwritten note: </span>' +
       (n ? "You have found " + word(n) + " of my " + word(SPECIMENS.length) + " specimens. The rest are still hiding. " :
-           "I have hidden " + word(SPECIMENS.length) + " specimens around this cabinet, each behind a little brass keyhole. Every page that hides one has a note from me. ") +
+           "I have hidden " + word(SPECIMENS.length) + " specimens around this cabinet, each behind a little brass keyhole. The first is on this very page, beside Season 1. Every other page that hides one has a note from me. ") +
       '<a href="' + root + 'ledger.html">The ledger keeps count.</a>';
     spot.parentNode.insertBefore(h, spot);
   }
