@@ -1226,7 +1226,7 @@ html.paradox-flash body { animation: pflash 0.45s steps(3) 1; }
 @keyframes screamwave { 0% { opacity: 0.9; transform: translateX(24px) rotate(45deg) scale(0.5); } 100% { opacity: 0; transform: translateX(70px) rotate(45deg) scale(2.2); } }
 
 /* ---------- messages from beyond ---------- */
-.beyond-toast { position: fixed; left: 50%; top: 84px; transform: translateX(-50%); z-index: 66; display: flex; align-items: center; gap: 0.6rem; max-width: calc(100vw - 24px); padding: 0.5rem 1rem 0.5rem 0.6rem; font-family: "Homemade Apple", cursive; font-size: 0.8rem; color: #3b2a1c; background: #ece2c8; border: 0; border-radius: 3px; box-shadow: 0 8px 20px rgba(0,0,0,0.5); cursor: pointer; animation: toastglow 1.6s ease-in-out infinite; }
+.beyond-toast { position: fixed; left: 50%; bottom: 116px; transform: translateX(-50%); z-index: 66; display: flex; align-items: center; gap: 0.6rem; max-width: calc(100vw - 24px); padding: 0.5rem 1rem 0.5rem 0.6rem; font-family: "Homemade Apple", cursive; font-size: 0.8rem; color: #3b2a1c; background: #ece2c8; border: 0; border-radius: 3px; box-shadow: 0 8px 20px rgba(0,0,0,0.5); cursor: pointer; animation: toastglow 1.6s ease-in-out infinite; }
 @keyframes toastglow { 50% { box-shadow: 0 0 22px rgba(127, 220, 180, 0.7); } }
 html.easyfont .beyond-toast { font-family: var(--body); font-style: italic; }
 .beyond-wrap { position: fixed; inset: 0; z-index: 75; display: flex; align-items: center; justify-content: center; padding: 1rem; background: rgba(5,7,6,0.82); animation: fadein 0.3s ease; }
