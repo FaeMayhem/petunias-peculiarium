@@ -367,6 +367,7 @@
       return;
     }
     if (!forceName && Math.random() < 0.12) { waltz(); return; }
+    if (!forceName && !comps.length && Math.random() < 0.06) { shoo(); return; }
     var name = forceName;
     if (!ESCAPES[name]) do { name = NAMES[Math.floor(Math.random() * NAMES.length)]; } while (name === lastEscape && NAMES.length > 1);
     lastEscape = name;
@@ -416,6 +417,25 @@
       });
     } }
   };
+  // a game of tag around the screen: Atticus is "it", then tags her and she chases him back
+  DANCES.tag = { dur: 12000, place: function (p, W, H, dir) {
+    var path = function (q) {
+      return { x: W * 0.5 + Math.sin(q * Math.PI * 2 * 2) * W * 0.36 - 45, y: H * 0.45 + Math.sin(q * Math.PI * 2 * 3) * H * 0.22 - 50 };
+    };
+    var lag = 0.07, q = p * 1.0;
+    var chaserIsAtticus = p < 0.5;
+    var lead = path(q), follow = path(q - lag);
+    var ahead = path(q + 0.01), dx = ahead.x - lead.x;
+    var flip = dx < 0;
+    var pet = chaserIsAtticus ? lead : follow, att = chaserIsAtticus ? follow : lead;
+    return [
+      { x: pet.x, y: pet.y, r: Math.sin(p * 60) * 6, flip: flip, z: 71 },
+      { x: att.x, y: att.y, r: Math.sin(p * 60 + 1) * 6, flip: flip, z: 70 }
+    ];
+  }, faces: function (p) {
+    // the one being chased looks alarmed, the chaser grins; at the halfway "tag!" they swap
+    return p < 0.5 ? ["surprised", "happy"] : ["happy", "surprised"];
+  } };
   var DANCE_NAMES = Object.keys(DANCES), lastDance = "";
   function waltz(which, noParadox) {
     if (waltzing) return;
@@ -447,6 +467,13 @@
       if (p >= 1) { p1.remove(); a1.remove(); waltzing = false; return; }
       var o = 0.95 * fade(p, 0.06, 0.92);
       var pos = dance.place(p, W, H, dir);
+      if (dance.faces) {
+        var fz = dance.faces(p);
+        [["petunia", p1, fz[0]], ["atticus", a1, fz[1]]].forEach(function (x) {
+          var src = root + "assets/stickers/ghost-" + x[0] + "-" + x[2] + ".svg";
+          if (x[1].img.getAttribute("src") !== src) x[1].img.setAttribute("src", src);
+        });
+      }
       [p1, a1].forEach(function (g, i) {
         var f = pos[i];
         g.style.transform = "translate(" + f.x + "px," + f.y + "px) rotate(" + (f.r || 0) + "deg) scale(" + (f.flip ? -1 : 1) + ",1)";
@@ -458,6 +485,47 @@
     requestAnimationFrame(frame);
   }
   window.PeculiariumCurios.waltz = waltz;
+
+  /* ---------- shoo! the two of them chase a gang of stray ghosts off the page ---------- */
+  var shooing = false;
+  function shoo() {
+    if (shooing || calm()) return;
+    shooing = true;
+    var W = window.innerWidth, H = window.innerHeight, dir = Math.random() < 0.5 ? 1 : -1, t0 = null, dur = 9000;
+    var strays = [0, 1, 2].map(function (i) { var g = makeGhost(0.6 + Math.random() * 0.2, "plain"); g.style.zIndex = 69; return { el: g, off: i * 0.07, y: H * (0.3 + i * 0.13) }; });
+    var pet = makeGhost(0, "petunia"), att = makeGhost(0, "atticus");
+    pet.img.src = root + "assets/stickers/ghost-petunia-cross.svg";
+    att.img.src = root + "assets/stickers/ghost-atticus-cross.svg";
+    pet.classList.add("g-fan");
+    var X = function (q) { return dir > 0 ? -160 + q * (W + 320) : W + 160 - q * (W + 320); };
+    var frame = function (t) {
+      if (!t0) t0 = t;
+      var p = (t - t0) / dur;
+      if (p >= 1) { strays.forEach(function (s) { s.el.remove(); }); pet.remove(); att.remove(); shooing = false; return; }
+      var o = 0.95 * fade(p, 0.05, 0.93);
+      strays.forEach(function (s, i) {
+        var q = p * 1.25 - s.off + 0.12;
+        // they zig and zag, and look back over their shoulders
+        var y = s.y + Math.sin(q * 22 + i) * 30;
+        s.el.style.transform = "translate(" + X(q) + "px," + y + "px) scaleX(" + ((Math.sin(q * 7 + i) > 0.85 ? -1 : 1) * dir) + ",1) rotate(" + Math.sin(q * 30) * 10 + "deg)";
+        s.el.style.opacity = o;
+      });
+      var py = H * 0.4 + Math.sin(p * 18) * 40, ay = H * 0.52 + Math.sin(p * 16 + 2) * 40;
+      pet.style.transform = "translate(" + X(p * 1.1 - 0.02) + "px," + py + "px) scaleX(" + (dir > 0 ? 1 : -1) + ",1)";
+      att.style.transform = "translate(" + X(p * 1.1 - 0.08) + "px," + ay + "px) scaleX(" + (dir > 0 ? 1 : -1) + ",1) rotate(" + Math.sin(p * 40) * 5 + "deg)";
+      pet.style.opacity = att.style.opacity = o;
+      // halfway, Petunia lets out a scream for good measure
+      if (p > 0.45 && !pet.screamed) {
+        pet.screamed = true;
+        pet.img.src = root + "assets/stickers/ghost-petunia-scream.svg";
+        var wv = document.createElement("span"); wv.className = "scream-waves"; wv.innerHTML = "<i></i><i></i><i></i>"; pet.appendChild(wv);
+        setTimeout(function () { wv.remove(); pet.img.src = root + "assets/stickers/ghost-petunia-cross.svg"; }, 1200);
+      }
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  }
+  window.PeculiariumCurios.shoo = shoo;
 
   /* ---------- a paradox: the companions meet their own doubles ---------- */
   function zap() {
@@ -758,7 +826,9 @@
     nosyT = setTimeout(function () {
       if (!comps.length) return;
       var idle = Date.now() - lastTouch;
-      if (idle > 30000) {
+      if (comps.length >= 2 && idle < 30000 && Math.random() < 0.12 && !calm()) {
+        companionTag();
+      } else if (idle > 30000) {
         comps.forEach(function (c, i) { var h = homeSpot(i); c.tx = h.x; c.ty = h.y; setExpr(c, "sleepy"); });
       } else {
         var c = comps[Math.floor(Math.random() * comps.length)];
@@ -782,6 +852,24 @@
       nosy();
     }, 6000 + Math.random() * 5000);
   }
+  // the two companions play tag around the screen for a while
+  function companionTag() {
+    var it = comps[Math.floor(Math.random() * 2)], other = comps[0] === it ? comps[1] : comps[0];
+    var W = window.innerWidth, H = window.innerHeight, end = Date.now() + 9000, swapAt = Date.now() + 4500, swapped = false;
+    [it, other].forEach(function (c) { c.hold = end; });
+    var run = setInterval(function () {
+      if (Date.now() > end || comps.indexOf(it) < 0 || comps.indexOf(other) < 0) {
+        clearInterval(run);
+        [it, other].forEach(function (c, i) { var h = homeSpot(i); c.tx = h.x; c.ty = h.y; c.hold = 0; setExpr(c, "happy", 1500); });
+        return;
+      }
+      if (!swapped && Date.now() > swapAt) { swapped = true; var tmp = it; it = other; other = tmp; gesture(other, "hop"); }
+      // the one being chased darts somewhere new; "it" heads straight for them
+      other.tx = 20 + Math.random() * (W - 120); other.ty = 80 + Math.random() * (H - 300);
+      it.tx = other.x; it.ty = other.y;
+      setExpr(other, "surprised"); setExpr(it, "happy");
+    }, 700);
+  }
   var tick = null;
   function animateCompanions() {
     if (tick) return;
@@ -792,7 +880,8 @@
         if (still) { var h = homeSpot(i); c.x = h.x; c.y = h.y; }
         else {
           var dx = c.tx - c.x;
-          c.x += dx * 0.035; c.y += (c.ty - c.y) * 0.035;
+          var k = c.hold > Date.now() ? 0.07 : 0.035;
+          c.x += dx * k; c.y += (c.ty - c.y) * k;
           if (Math.abs(dx) > 2) c.face = dx > 0 ? -1 : 1;
         }
         var bob = still ? 0 : Math.sin(t / 600 + i * 2) * 6;
@@ -898,6 +987,7 @@
   }
   window.PeculiariumCurios.bell = bell;
   window.PeculiariumCurios.summon = summon;
+  window.PeculiariumCurios.tag = function () { if (comps.length >= 2) companionTag(); };
   window.PeculiariumCurios.scream1 = function () { comps.forEach(function (c) { if (c.kind === "petunia") { c.screaming = false; scream(c); } }); };
   window.PeculiariumCurios.companions = function () { return comps; };
   window.PeculiariumCurios.setExpr = setExpr;
@@ -928,6 +1018,7 @@
   var saveMsgs = function () { try { localStorage.setItem(MKEY, JSON.stringify(got)); } catch (e) {} };
   var queue = [], showing = false;
   function emit(when) {
+    if (location.pathname.indexOf("backstage") > -1) return; // testing doesn't use up real messages
     MESSAGES.forEach(function (m) {
       if (m.when === when && !got[m.id] && queue.indexOf(m) < 0) queue.push(m);
     });
