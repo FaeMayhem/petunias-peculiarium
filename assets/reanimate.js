@@ -163,5 +163,5 @@
       cap.innerHTML = "<em>One day you'll gather every bone and organ yourself. Then we'll see what happens.</em>";
     });
   }
-  window.PeculiariumReanimate = { play: play };
+  window.PeculiariumReanimate = { play: play, bones: BONES, organs: ORGANS, skin: skinSVG };
 })();

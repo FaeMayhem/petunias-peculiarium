@@ -1462,3 +1462,22 @@ html.calm .seance-candles span { animation: none; }
 html.calm .seance-waiting-btn { animation: none; }
 .drawer-note { display: block; margin-top: 0.3rem; color: var(--brass) !important; font-style: italic; }
 .drawer-note:empty { display: none; }
+
+/* ---------- body chart sketch (backstage, 7 Dec) ---------- */
+.bc-plate { margin: 1rem auto 0.6rem; padding: 0.9rem 0.6rem 0.7rem; max-width: 400px; background: #e9dfc6; color: #3b2a1c; border: 1px solid #8c7350; box-shadow: 0 10px 28px rgba(0,0,0,0.55), inset 0 0 0 6px #e9dfc6, inset 0 0 0 7px #8c7350; }
+.bc-title { text-align: center; font-family: var(--display); font-size: 1.05rem; margin: 0 0 0.5rem; }
+.bc-box { position: relative; margin: 0 auto; overflow: hidden; }
+.bc-stage { position: absolute; left: 0; top: 0; width: 360px; height: 580px; transform-origin: 0 0; }
+.bc-outline { position: absolute; inset: 0; width: 360px; height: 580px; }
+.bc-outline path { fill: rgba(120,95,60,0.06); stroke: #8c7350; stroke-width: 1.2; stroke-dasharray: 3 4; }
+.bc-part { position: absolute; opacity: 0.13; filter: grayscale(1) sepia(0.4); transition: opacity 0.6s ease, filter 0.6s ease; }
+.bc-part.got { opacity: 1; filter: none; }
+.bc-skin { opacity: 0 !important; transition: opacity 1.2s ease; }
+.bc-skin.got { opacity: 1 !important; }
+.bc-count { text-align: center; font-family: "Courier Prime", monospace; font-size: 0.8rem; letter-spacing: 0.06em; margin: 0.5rem 0 0; }
+.bc-slider { display: block; max-width: 400px; margin: 0.9rem auto; font-size: 0.85rem; color: var(--ink-soft); }
+.bc-slider input { width: 100%; accent-color: #c9a063; }
+.bc-list { padding-left: 1.4rem; font-size: 0.9rem; }
+.bc-list li { margin: 0.25rem 0; color: var(--ink-soft); }
+.bc-list li strong { color: var(--ink); font-weight: 400; }
+.bc-list li.got strong::after { content: " ✓"; color: var(--brass); }

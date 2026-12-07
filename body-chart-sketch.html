@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Body chart sketch | Petunia's Peculiarium</title>
+  <meta name="description" content="Music, an interactive story, and other curiosities from Petunia's Peculiarium.">
+  <meta name="theme-color" content="#111614">
+  <meta property="og:title" content="Extras from the Peculiarium">
+  <meta property="og:image" content="https://petuniaspeculiarium.com/assets/img/show-art-1200.jpg">
+  <link rel="icon" type="image/png" href="assets/img/favicon.png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css?v=58">
+  <script src="assets/access.js?v=1"></script>
+  <meta name="robots" content="noindex, nofollow">
+</head>
+<body>
+  <header class="site">
+    <div class="wrap">
+      <span class="corners"></span>
+      <p class="kicker">Backstage sketch, for Marie</p>
+      <h1>The body chart</h1>
+      <p class="tagline plain">How the ledger could fill in, piece by piece</p>
+    </div>
+  </header>
+  <nav class="site-nav" aria-label="Site"><a href="./">&#8962; Home</a><a href="petunia.html">Meet Petunia</a><a href="transcripts.html">Transcripts</a><a href="noticeboard.html">Notice Board</a><a href="extras.html">Extras</a><a href="mailto:petunia@petuniaspeculiarium.com">Write to Petunia</a></nav>
+
+  <main class="wrap">
+    <p class="small"><a href="backstage-7q2x.html">Back to backstage</a>. Not linked anywhere public. Drag the slider to see the chart fill in as a visitor collects parts. At the end, the lever unlocks the reanimation.</p>
+
+    <div class="bc-plate">
+      <p class="bc-title">Plate I. <em>The Subject, in Progress</em></p>
+      <div class="bc-box"><div class="bc-stage" id="bc-stage"></div></div>
+      <p class="bc-count" id="bc-count"></p>
+    </div>
+
+    <label class="bc-slider"><span>Preview: parts collected</span>
+      <input type="range" id="bc-range" min="0" max="22" value="7">
+    </label>
+    <div class="drawer-row" id="bc-lever-row" hidden><button type="button" class="drawer-btn" id="bc-lever"><span class="knob"></span>Pull the lever</button></div>
+
+    <h2>Where each part could come from</h2>
+    <p class="small">A first proposal, to change freely. The idea: nothing new to hunt. Everything visitors already find also brings Petunia a piece of her subject.</p>
+    <ol class="bc-list" id="bc-list"></ol>
+  </main>
+
+  <footer class="site"><div class="wrap"><p><a href="./">All episodes</a></p></div></footer>
+  <script src="assets/cabinet.js?v=4" defer></script>
+  <script src="assets/reanimate.js?v=6" defer></script>
+  <script>
+  document.addEventListener("DOMContentLoaded", function () {
+    var R = window.PeculiariumReanimate, S = "assets/stickers/";
+    // the order a visitor collects them: the frame, then the works, then the skin
+    var PARTS = [
+      ["Skull", ["skull.png"], "The key to the cabinet (home page)"],
+      ["Ribcage", ["ribcage.png"], "Episode 1: the splinter"],
+      ["Spine", ["spine.png"], "Footnotes: the notebook"],
+      ["Pelvis", ["pelvis.png"], "The Spider Diary: spiders in a pillbox"],
+      ["Upper arms", ["humerus.png"], "Episode 2: the sentry's lantern"],
+      ["Lower arms", ["forearm.png"], "Episode 3: the orange oil"],
+      ["Hands", ["hand-bones.png"], "Episode 4: the false teeth"],
+      ["Upper legs", ["femur.png"], "Padihershef: the broom handle"],
+      ["Lower legs", ["shin.png"], "Episode 5: the worn dime"],
+      ["Feet", ["foot.png"], "Meet Petunia: the amber spectacles"],
+      ["Brain", ["brain.png"], "Episode 6's specimen"],
+      ["Eyes", ["eyeball.png"], "January's green visitor"],
+      ["Heart", ["heart.png"], "Episode 7's specimen"],
+      ["Lungs", ["lungs.png"], "Episode 8's specimen"],
+      ["Tongue", ["tongue.png"], "February's green visitor"],
+      ["Larynx", ["larynx.png"], "Episode 9's specimen"],
+      ["Liver", ["liver.png"], "Episode 10's specimen"],
+      ["Stomach", ["stomach.png"], "March's green visitor"],
+      ["Spleen", ["spleen.png"], "Episode 11's specimen"],
+      ["Kidneys", ["kidneys.png"], "Episode 12's specimen"],
+      ["Guts", ["guts.png"], "April's green visitor"],
+      ["The skin", [], "Everything else found: the locked drawer"]
+    ];
+    var stage = document.getElementById("bc-stage");
+    // faint dotted outline of the finished subject
+    var tmp = document.createElement("div"); tmp.innerHTML = R.skin();
+    var d = tmp.querySelector("#raSkinP").getAttribute("d");
+    stage.insertAdjacentHTML("beforeend", '<svg class="bc-outline" viewBox="0 0 360 580"><path d="' + d + '"/></svg>');
+    var all = R.bones.concat(R.organs), imgs = {};
+    all.forEach(function (p) {
+      var im = document.createElement("img");
+      im.src = S + p[0]; im.alt = ""; im.className = "bc-part";
+      im.style.left = p[1] + "px"; im.style.top = p[2] + "px"; im.style.width = p[3] + "px";
+      im.style.transform = "rotate(" + p[4] + "deg)" + (p[5] ? " " + p[5] : "");
+      stage.appendChild(im);
+      (imgs[p[0]] = imgs[p[0]] || []).push(im);
+    });
+    tmp.querySelector(".ra-skin").classList.add("bc-skin");
+    stage.appendChild(tmp.querySelector(".ra-skin"));
+    var list = document.getElementById("bc-list");
+    PARTS.forEach(function (p) { var li = document.createElement("li"); li.innerHTML = "<strong>" + p[0] + "</strong> <span>" + p[2] + "</span>"; list.appendChild(li); });
+    var range = document.getElementById("bc-range"), count = document.getElementById("bc-count"), lever = document.getElementById("bc-lever-row");
+    function show(n) {
+      PARTS.forEach(function (p, i) {
+        p[1].forEach(function (f) { (imgs[f] || []).forEach(function (im) { im.classList.toggle("got", i < n); }); });
+        list.children[i].classList.toggle("got", i < n);
+      });
+      stage.querySelector(".bc-skin").classList.toggle("got", n >= PARTS.length);
+      count.textContent = n >= PARTS.length ? "Complete. The subject is ready." : n + " of " + PARTS.length + " parts collected";
+      lever.hidden = n < PARTS.length;
+    }
+    range.addEventListener("input", function () { show(+range.value); });
+    document.getElementById("bc-lever").addEventListener("click", function () { R.play(); });
+    var box = stage.parentNode;
+    function fit() { var w = Math.min(box.parentNode.clientWidth - 24, 360), s = w / 360; stage.style.transform = "scale(" + s + ")"; box.style.width = w + "px"; box.style.height = (580 * s) + "px"; }
+    fit(); window.addEventListener("resize", fit);
+    show(+range.value);
+  });
+  </script>
+</body>
+</html>
