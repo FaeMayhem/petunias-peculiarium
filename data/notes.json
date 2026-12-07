@@ -1,19 +1,20 @@
 {
-  "form_url": "",
-  "notes": [
-    {
-      "name": "P. Pickman",
-      "message": "Pin your notes here, dears. Questions, a story your grandmother swore was true, the odd thing you found behind a wall in the cellar. I read every one, though I may take my time about answering.",
-      "link": "",
-      "date": "2026-12-07",
-      "colour": "bone"
-    },
-    {
-      "name": "Marie",
-      "message": "Is there a Boston or New England story you think belongs in the drawer? Tell me. And if you came to the podcast from one of my tours, hello again.",
-      "link": "",
-      "date": "2026-12-07",
-      "colour": "sage"
-    }
-  ]
+ "form_url": "",
+ "notes": [
+  {
+   "name": "P. Pickman",
+   "message": "Pin your notes here, dears. Questions, a story your grandmother swore was true, the odd thing you found behind a wall in the cellar. I read every one, though I may take my time about answering.",
+   "link": "",
+   "date": "2026-12-07",
+   "colour": "bone"
+  },
+  {
+   "name": "Marie",
+   "message": "Is there a Boston or New England story you think belongs in the drawer? Tell me. And if you came to the podcast from one of my tours, hello again.",
+   "link": "",
+   "date": "2026-12-07",
+   "colour": "sage"
+  }
+ ],
+ "api_url": "https://peculiarium-board.mv-alessandro.workers.dev"
 }
