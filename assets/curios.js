@@ -253,9 +253,14 @@
       if (link) timer = setTimeout(function () { location.href = link.href; }, 650);
     }, true);
   }
-  function makeGhost(scale) {
+  var GHOSTS = { plain: "drifting-ghost", petunia: "ghost-petunia", atticus: "ghost-atticus" };
+  function pickKind() { var r = Math.random(); return r < 0.5 ? "plain" : r < 0.75 ? "petunia" : "atticus"; }
+  function makeGhost(scale, kind) {
+    kind = kind || "plain";
     var g = document.createElement("img");
-    g.src = root + "assets/stickers/drifting-ghost.svg";
+    g.dataset.kind = kind;
+    g.src = root + "assets/stickers/" + GHOSTS[kind] + ".svg";
+    if (kind !== "plain") g.classList.add("tall");
     g.alt = "";
     g.className = "drifting-ghost";
     if (scale) g.style.width = (80 * scale) + "px";
@@ -270,7 +275,7 @@
       var p = (t - t0) / dur;
       if (p >= 1) { g.remove(); return; }
       var f = fn(p);
-      if (!!f.wave !== waving) {
+      if (g.dataset.kind === "plain" && !!f.wave !== waving) {
         waving = !!f.wave;
         g.src = root + "assets/stickers/drifting-ghost" + (waving ? "-wave" : "") + ".svg";
       }
@@ -347,17 +352,116 @@
       setTimeout(function () { g0.remove(); }, 2600);
       return;
     }
+    if (Math.random() < 0.12) { waltz(); return; }
     var name;
     do { name = NAMES[Math.floor(Math.random() * NAMES.length)]; } while (name === lastEscape && NAMES.length > 1);
     lastEscape = name;
     var dir = Math.random() < 0.5 ? 1 : -1;
     var plan = ESCAPES[name](W, H, dir);
-    run(makeGhost(), plan.dur, plan.fn);
+    run(makeGhost(0, pickKind()), plan.dur, plan.fn);
     // now and then a little one follows
     if (Math.random() < 0.12 && name !== "peekaboo") {
       var small = ESCAPES[name](W, H, dir);
       run(makeGhost(0.55), small.dur, function (p) { var f = small.fn(p); f.y += 30; f.s = (f.s || 1); return f; }, 650);
     }
+  }
+
+  /* ---------- Petunia and Atticus waltz ---------- */
+  var waltzing = false;
+  function waltz() {
+    if (waltzing) return;
+    var W = window.innerWidth, H = window.innerHeight;
+    var p1 = makeGhost(0, "petunia"), a1 = makeGhost(0, "atticus");
+    if (calm()) {
+      p1.style.left = (W / 2 - 90) + "px"; a1.style.left = (W / 2 + 10) + "px";
+      p1.style.top = a1.style.top = (H / 3) + "px";
+      p1.classList.add("still"); a1.classList.add("still");
+      setTimeout(function () { p1.remove(); a1.remove(); }, 2600);
+      return;
+    }
+    waltzing = true;
+    var dir = Math.random() < 0.5 ? 1 : -1, dur = 11000, y0 = H * 0.38, beats = 3, bars = 8, t0 = null;
+    var frame = function (t) {
+      if (!t0) t0 = t;
+      var p = (t - t0) / dur;
+      if (p >= 1) { p1.remove(); a1.remove(); waltzing = false; return; }
+      var cx = dir > 0 ? -140 + p * (W + 280) : W + 140 - p * (W + 280);
+      var turn = p * bars * Math.PI * 2 / 2;            // half a turn every bar
+      var beat = (p * bars * beats) % beats;             // 0..3 within the bar
+      var dip = beat < 1 ? Math.sin(beat * Math.PI) * 14 : 0; // dip on "one"
+      var R = 34;
+      var o = 0.95 * fade(p, 0.06, 0.92);
+      [[p1, 0], [a1, Math.PI]].forEach(function (g) {
+        var ang = turn + g[1];
+        var x = cx + Math.cos(ang) * R - 40, y = y0 + Math.sin(ang) * R * 0.35 + dip - 50;
+        var faceRight = Math.cos(ang) < 0;
+        g[0].style.transform = "translate(" + x + "px," + y + "px) rotate(" + (Math.sin(ang) * 10) + "deg) scale(" + (faceRight ? 1 : -1) + ",1)";
+        g[0].style.opacity = o;
+        g[0].style.zIndex = Math.sin(ang) > 0 ? 71 : 70;
+      });
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  }
+  window.PeculiariumCurios.waltz = waltz;
+
+  /* ---------- the theme, softly, in the background ---------- */
+  var bg = null, BGKEY = "pec-theme-bg", HEARD = "pec-theme-heard";
+  var getLS = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  var setLS = function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} };
+  function bgAudio() {
+    if (!bg) {
+      bg = new Audio(root + "assets/audio/theme-soft.mp3");
+      bg.loop = true; bg.volume = 0.14;
+      try { var at = parseFloat(sessionStorage.getItem("pec-theme-at") || "0"); if (at) bg.currentTime = at; } catch (e) {}
+      window.addEventListener("pagehide", function () { try { sessionStorage.setItem("pec-theme-at", String(bg.currentTime || 0)); } catch (e) {} });
+    }
+    return bg;
+  }
+  var themeBtn = null;
+  function setThemeBtn(on) {
+    if (!themeBtn) return;
+    themeBtn.classList.toggle("on", on);
+    themeBtn.setAttribute("aria-pressed", on ? "true" : "false");
+  }
+  function themeToggle() {
+    if (getLS(HEARD) !== "1" || themeBtn) return;
+    themeBtn = document.createElement("button");
+    themeBtn.type = "button";
+    themeBtn.className = "room-tone theme-toggle";
+    themeBtn.innerHTML = '<span class="dot"></span>&#9835; Theme, softly';
+    themeBtn.title = "The Peculiarium theme, very quietly, while you look around";
+    themeBtn.addEventListener("click", function () {
+      var a = bgAudio();
+      if (a.paused) { a.play().catch(function () {}); setLS(BGKEY, "1"); setThemeBtn(true); }
+      else { a.pause(); setLS(BGKEY, "0"); setThemeBtn(false); }
+    });
+    document.body.appendChild(themeBtn);
+    // remembered as on: start again at the first touch (browsers won't play sound before one)
+    if (getLS(BGKEY) === "1") {
+      setThemeBtn(true);
+      var go = function (e) {
+        document.removeEventListener("pointerdown", go, true);
+        if (e && themeBtn.contains(e.target)) return;
+        if (getLS(BGKEY) === "1") bgAudio().play().catch(function () {});
+      };
+      document.addEventListener("pointerdown", go, true);
+    }
+  }
+  // the theme player on the Music page: the two of them dance, and the soft theme is unlocked
+  function themePlayer() {
+    var a = document.querySelector('audio[src*="peculiarium-theme"]');
+    if (!a) return;
+    a.addEventListener("play", function () {
+      if (bg && !bg.paused) { bg.pause(); }
+      setTimeout(waltz, 600);
+      if (getLS(HEARD) !== "1") {
+        setLS(HEARD, "1");
+        themeToggle();
+        if (themeBtn) { themeBtn.classList.add("new"); }
+      }
+    });
+    a.addEventListener("ended", function () { if (getLS(BGKEY) === "1") bgAudio().play().catch(function () {}); });
   }
 
   /* ---------- after midnight in Boston ---------- */
@@ -407,6 +511,8 @@
   }
 
   function start() {
+    themeToggle();
+    themePlayer();
     invite();
     placeKeyholes();
     buildLedger();

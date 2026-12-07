@@ -1161,3 +1161,7 @@ main figure img[src*="/ep04/"] { filter: sepia(0.45) brightness(0.82) contrast(1
 .margin-note.found { opacity: 0.75; }
 .found-stamp { position: absolute; right: 0.8rem; bottom: 0.5rem; font-family: var(--mono); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: #8f1f27; border: 2px solid #8f1f27; border-radius: 3px; padding: 0.05rem 0.4rem; transform: rotate(-8deg); opacity: 0.85; line-height: 1.6; }
 .margin-note.found { padding-bottom: 1.9rem; }
+.drifting-ghost.tall { width: 86px; }
+.theme-toggle { bottom: 56px; }
+.theme-toggle.new { animation: themenew 1.2s ease 3; }
+@keyframes themenew { 50% { box-shadow: 0 0 14px var(--brass); color: var(--accent); } }
