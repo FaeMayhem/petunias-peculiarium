@@ -251,18 +251,18 @@
 
   /* ---------- a visiting specimen, the first week of each month ---------- */
   var VISITORS = [
-    { m: 1, page: "episodes/ep02-lady-in-black.html", label: "A frozen mitten", line: "Left on the Fort Warren walls by somebody who never came back for it. I didn't ask whose." },
-    { m: 2, page: "petunia.html", label: "A pressed red rose", line: "From an admirer. Possibly. The card was signed only with a drawing of a skull." },
-    { m: 3, page: "episodes/ep03-ether-dome.html", label: "A cork that smells of oranges", line: "Don't sniff it. I said don't." },
-    { m: 4, page: "noticeboard.html", label: "A brass drawing pin", line: "It holds up notes. It has held up worse." },
-    { m: 5, page: "episodes/bonus-spider-diary.html", label: "An empty eggshell, very small", line: "Whatever hatched out of it is somewhere in the linen cupboard." },
-    { m: 6, page: "music.html", label: "A broken wax cylinder", line: "It plays three seconds of somebody laughing, and then nothing at all." },
-    { m: 7, page: "episodes/ep01-forty-feet-down.html", label: "A spent firecracker", line: "Picked up on Beach Street on the Fourth of July. It went off, and so did everything else." },
-    { m: 8, page: "episodes/bonus-padihershef.html", label: "A strip of old linen", line: "Two thousand years old and still better made than my curtains." },
-    { m: 9, page: "extras.html", label: "A ticket stub", line: "Admit one. To what, it does not say. I keep meaning to go." },
-    { m: 10, page: "episodes/ep04-turkey-for-mr-littlefield.html", label: "A wishbone", line: "From a Thanksgiving turkey. Nobody got their wish." },
-    { m: 11, page: "transcripts.html", label: "A dried ink blot shaped like a moth", line: "Or a moth shaped like an ink blot. It moves when you aren't looking." },
-    { m: 12, page: "episodes/ep05-worth-his-weight-in-dimes.html", label: "A silver dime, warm to the touch", line: "It was cold when I put it in the drawer. I've stopped asking." }
+    { m: 1, page: "episodes/ep02-lady-in-black.html", label: "A frozen mitten", line: "Left on the Fort Warren walls by somebody who never came back for it. I didn't ask whose.", riddle: "A woman in black once walked the walls of a fort in the harbor. Somebody left a mitten up there." },
+    { m: 2, page: "petunia.html", label: "A pressed red rose", line: "From an admirer. Possibly. The card was signed only with a drawing of a skull.", riddle: "I've taken it with me. Come and meet me properly, and look about." },
+    { m: 3, page: "episodes/ep03-ether-dome.html", label: "A cork that smells of oranges", line: "Don't sniff it. I said don't.", riddle: "Look under the dome, where they first put a man to sleep for the knife." },
+    { m: 4, page: "noticeboard.html", label: "A brass drawing pin", line: "It holds up notes. It has held up worse.", riddle: "It's pinned up with everybody else's notes." },
+    { m: 5, page: "episodes/bonus-spider-diary.html", label: "An empty eggshell, very small", line: "Whatever hatched out of it is somewhere in the linen cupboard.", riddle: "Ask the president who kept spiders in a box." },
+    { m: 6, page: "music.html", label: "A broken wax cylinder", line: "It plays three seconds of somebody laughing, and then nothing at all.", riddle: "It's somewhere near the gramophone." },
+    { m: 7, page: "episodes/ep01-forty-feet-down.html", label: "A spent firecracker", line: "Picked up on Beach Street on the Fourth of July. It went off, and so did everything else.", riddle: "Forty feet down, off Beach Street." },
+    { m: 8, page: "episodes/bonus-padihershef.html", label: "A strip of old linen", line: "Two thousand years old and still better made than my curtains.", riddle: "It's with my oldest guest. He came wrapped." },
+    { m: 9, page: "extras.html", label: "A ticket stub", line: "Admit one. To what, it does not say. I keep meaning to go.", riddle: "It's in with the odds and ends." },
+    { m: 10, page: "episodes/ep04-turkey-for-mr-littlefield.html", label: "A wishbone", line: "From a Thanksgiving turkey. Nobody got their wish.", riddle: "Somebody was given a turkey and started to wonder why." },
+    { m: 11, page: "transcripts.html", label: "A dried ink blot shaped like a moth", line: "Or a moth shaped like an ink blot. It moves when you aren't looking.", riddle: "Every word we've ever said is written down somewhere. Look there." },
+    { m: 12, page: "episodes/ep05-worth-his-weight-in-dimes.html", label: "A silver dime, warm to the touch", line: "It was cold when I put it in the drawer. I've stopped asking.", riddle: "It's sitting with the money." }
   ];
   function visiting() {
     if (now.d > 7) return;
@@ -302,8 +302,16 @@
     var got = {};
     try { got = JSON.parse(getLS("pec-visitors") || "{}") || {}; } catch (e) {}
     var keys = Object.keys(got).sort();
-    box.innerHTML = keys.length ? keys.map(function (k) { return "<li><span class=\"jar-where\">" + k + "</span> " + got[k] + "</li>"; }).join("") :
-      '<li class="none">None yet. For the first week of every month, something new stops by somewhere on the site, behind a little green keyhole.</li>';
+    var slip = "";
+    if (now.d <= 7) {
+      var cur = VISITORS.filter(function (x) { return x.m === now.m; })[0];
+      var ck = now.y + "-" + ("0" + now.m).slice(-2);
+      if (cur && cur.riddle && !got[ck]) {
+        slip = '<li class="visitor-riddle"><span class="jar-where">This week</span> Something is visiting. Where to look: <em>' + cur.riddle + '</em> It leaves on the 8th.</li>';
+      }
+    }
+    box.innerHTML = slip + (keys.length ? keys.map(function (k) { return "<li><span class=\"jar-where\">" + k + "</span> " + got[k] + "</li>"; }).join("") :
+      (slip ? '' : '<li class="none">None yet. For the first week of every month, something new stops by somewhere on the site, behind a little green keyhole.</li>'));
   }
 
   /* ---------- the next episode's locked drawer ---------- */
