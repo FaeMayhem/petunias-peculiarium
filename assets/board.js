@@ -18,10 +18,16 @@
     "Into the cabinet's memory it goes."
   ];
   var STICKERS = [
-    ["jar-ghost", "The ghost in the jar", "png"], ["candle", "Candle"], ["key", "Cabinet key"], ["moth", "Moth"],
-    ["spider", "Mr. Adams's spider"], ["dime", "A dime"], ["pocket-watch", "Pocket watch"], ["cannonball", "Fort Warren cannonball"],
-    ["dance-card", "Pickwick dance card"], ["raven", "Raven"], ["skull-ornament", "Skull ornament"], ["holly", "Holly"],
-    ["snowflake", "Snowflake"]
+    ["heart", "Anatomical heart", "png"], ["brain", "Brain", "png"], ["eyeball", "Eyeball", "png"], ["skull", "Skull", "png"],
+    ["lungs", "Lungs", "png"], ["kidneys", "Kidneys", "png"], ["liver", "Liver", "png"], ["stomach", "Stomach", "png"],
+    ["hand-bones", "Bones of the hand", "png"], ["spine", "Spine", "png"], ["ribcage", "Ribcage", "png"], ["uterus", "Uterus", "png"],
+    ["eyeball-jar", "Eyeball in a jar", "png"], ["heart-jar", "Heart in a jar", "png"], ["jar-ghost", "The ghost in the jar", "png"],
+    ["gravestone-death-head", "Death's-head gravestone", "png"], ["gravestone-willow", "Willow gravestone", "png"],
+    ["gravestone-cross", "Mossy cross", "png"], ["gravestone-leaning", "Leaning headstone", "png"], ["obelisk", "Obelisk", "png"],
+    ["coffin", "Coffin", "png"], ["raven-perched", "Raven", "png"], ["cemetery-lantern", "Cemetery lantern", "png"],
+    ["candle", "Candle"], ["key", "Cabinet key"], ["moth", "Moth"], ["spider", "Mr. Adams's spider"], ["dime", "A dime"],
+    ["pocket-watch", "Pocket watch"], ["cannonball", "Fort Warren cannonball"], ["dance-card", "Pickwick dance card"],
+    ["raven", "Little raven"], ["skull-ornament", "Skull ornament"], ["holly", "Holly"], ["snowflake", "Snowflake"]
   ];
   var stickerSrc = function (name) {
     for (var k = 0; k < STICKERS.length; k++) if (STICKERS[k][0] === name) return here + "assets/stickers/" + name + "." + (STICKERS[k][2] || "svg");
