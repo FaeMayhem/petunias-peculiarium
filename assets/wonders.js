@@ -137,7 +137,11 @@
       if (w.classList.contains("wx-fog")) w.insertAdjacentHTML("beforeend", '<span class="wx-mist" aria-hidden="true"><i></i><i></i><i></i></span>');
       if (w.classList.contains("wx-wind")) w.insertAdjacentHTML("beforeend", '<span class="wx-gusts" aria-hidden="true"><i></i><i></i><i></i><b>\u{1F342}</b></span>');
       if (w.classList.contains("wx-snow")) w.insertAdjacentHTML("beforeend", '<span class="wx-flakes" aria-hidden="true">' + new Array(9).join("<i>❄</i>") + "</span>");
-      if (w.classList.contains("wx-cold") && !(SEASON === "winter")) w.insertAdjacentHTML("beforeend", '<img class="wx-scarf" src="' + root + 'assets/icons/scarf.svg" alt="">');
+      if (w.classList.contains("wx-cold")) {
+        // frost on the glass and icicles hanging from the lid
+        w.insertAdjacentHTML("beforeend", '<span class="wx-frost" aria-hidden="true"></span><img class="wx-icicles" src="' + root + 'assets/icons/icicles.svg" alt="">');
+        if (SEASON !== "winter") w.insertAdjacentHTML("beforeend", '<img class="wx-scarf" src="' + root + 'assets/icons/scarf.svg" alt="">');
+      }
       if (w.classList.contains("wx-hot")) w.insertAdjacentHTML("beforeend", '<img class="wx-sun" src="' + root + 'assets/icons/sun.svg" alt=""><span class="wx-heat" aria-hidden="true"><i></i><i></i><i></i></span><span class="wx-sweat" aria-hidden="true">\u{1F4A7}</span>');
       // the reveal: once the whisper is earned, a brass label tells you what the jar is feeling
       var n = C().count ? C().count() : 0;
@@ -348,7 +352,7 @@
     weather: function (t, code, wind) {
       var w = jarWrap(); if (!w) return;
       w.className = w.className.replace(/\bwx-\S+/g, "").trim();
-      w.querySelectorAll(".wx-umbrella, .wx-flakes, .wx-scarf, .wx-sweat, .wx-cloud, .wx-drops, .wx-mist, .wx-gusts, .wx-sun, .wx-heat").forEach(function (e) { e.remove(); });
+      w.querySelectorAll(".wx-umbrella, .wx-flakes, .wx-scarf, .wx-sweat, .wx-frost, .wx-icicles, .wx-cloud, .wx-drops, .wx-mist, .wx-gusts, .wx-sun, .wx-heat").forEach(function (e) { e.remove(); });
       document.querySelectorAll(".wx-label").forEach(function (e) { e.remove(); });
       try { sessionStorage.setItem("pec-weather", JSON.stringify({ at: Date.now(), cur: { temperature_2m: t, weather_code: code, wind_speed_10m: wind } })); } catch (e) {}
       weather();
