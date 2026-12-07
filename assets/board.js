@@ -1,7 +1,10 @@
 /* Notice board: pins approved notes from data/notes.json onto the cork. */
 (function () {
   var board = document.getElementById("cork");
-  if (!board) return;
+  var mini = document.getElementById("cork-mini");
+  if (!board && !mini) return;
+  if (mini) { board = mini; }
+  var LIMIT = mini ? 3 : 1e9;
   var COLOURS = ["bone", "sage", "rose", "ochre", "lilac", "blue"];
   var esc = function (s) {
     return String(s || "").replace(/[&<>"']/g, function (c) {
@@ -9,7 +12,7 @@
     });
   };
   var safeLink = function (u) { return /^https?:\/\//i.test(u || "") ? u : ""; };
-  fetch("data/notes.json", { cache: "no-store" })
+  fetch((mini ? "" : "") + "data/notes.json", { cache: "no-store" })
     .then(function (r) { return r.json(); })
     .then(function (data) {
       var form = document.getElementById("pin-a-note");
@@ -19,7 +22,9 @@
           form.href = "mailto:petunia@petuniaspeculiarium.com?subject=A%20note%20for%20the%20board";
         }
       }
-      (data.notes || []).forEach(function (n, i) {
+      var notes = (data.notes || []).slice();
+      if (mini) notes = notes.slice(-LIMIT).reverse();
+      notes.forEach(function (n, i) {
         var el = document.createElement("article");
         var colour = COLOURS.indexOf(n.colour) >= 0 ? n.colour : COLOURS[i % COLOURS.length];
         var tilt = ((i * 37) % 9) - 4;
@@ -32,6 +37,14 @@
           '<p class="sig">' + esc(n.name || "Anonymous") + "</p>";
         board.appendChild(el);
       });
+      if (mini) {
+        var invite = document.createElement("article");
+        invite.className = "note invite";
+        invite.style.setProperty("--tilt", "3deg");
+        invite.style.setProperty("--delay", (notes.length * 0.12) + "s");
+        invite.innerHTML = '<p class="msg">Leave your greeting here!</p><p class="sig">you?</p>';
+        board.appendChild(invite);
+      }
     })
     .catch(function () {
       board.innerHTML = '<p class="empty">The board is being re-pinned. Do come back.</p>';

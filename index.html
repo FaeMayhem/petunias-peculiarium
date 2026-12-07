@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/style.css?v=6">
+  <link rel="stylesheet" href="assets/style.css?v=7">
 </head>
 <body>
   <header class="site">
@@ -32,6 +32,11 @@
 
   <main class="wrap">
     <p class="lede">Each episode, Petunia Pickman takes a true story from the past out of her drawer and lays it on the table. Season 1 begins at home, in Boston, and ventures out across New England. This site holds what wouldn't fit in your ears: the images, the documents, and every source, so you can check the record yourself.</p>
+
+    <a class="mini-board" href="noticeboard.html" aria-label="Open the Notice Board and leave a greeting">
+      <span class="mini-label">&#128204; Leave your greeting</span>
+      <span class="corkboard mini"><span id="cork-mini" class="cork"></span></span>
+    </a>
 
     <div class="listen">
       <p><strong>Listen:</strong> <a href="https://open.spotify.com/show/64ww9guxLLeLLj0aD7bXne">Petunia's Peculiarium on Spotify</a></p>
@@ -76,6 +81,7 @@
       <p>Images are public domain or openly licensed and credited on each page.</p>
     </div>
   </footer>
+  <script src="assets/board.js?v=2" defer></script>
   <script src="assets/cabinet.js?v=2" defer></script>
 </body>
 </html>
