@@ -195,6 +195,8 @@ NEW_EPISODES = {
             ("../images/ep03/board-morton-giving-ether-wellcome.jpg", "Morton giving ether, imagined by the painter Ernest Board in the early twentieth century.", "Ernest Board, oil painting. Wellcome Collection, CC BY 4.0.", "wide"),
             ("../images/ep03/warren-daguerreotype-met.jpg", "Dr. John Collins Warren, the surgeon who told the gallery, “Gentlemen, this is no humbug.”", "Southworth & Hawes, daguerreotype, about 1850. The Metropolitan Museum of Art, public domain.", ""),
             ("../images/ep03/morton-nlm.jpg", "William T. G. Morton, the dentist who held the globe.", "Courtesy of the National Library of Medicine.", ""),
+            ("../images/ep03/jackson-engraving.jpg", "Charles T. Jackson, the chemist who said Morton stole the idea from him.", "Engraving. Openly licensed image via Wikimedia Commons.", ""),
+            ("../images/ep03/wells-engraving.jpg", "Horace Wells, the Hartford dentist who tried laughing gas first.", "Engraving. Openly licensed image via Wikimedia Commons.", ""),
             ("../images/ep03/first-ether-demonstration-nlm.jpg", "A nineteenth-century print of the first ether demonstration.", "Courtesy of the National Library of Medicine.", ""),
             ("../images/ep03/ether-monument-1874-bpl.jpg", "The Ether Monument in the Public Garden, photographed in 1874. It names no one.", "Boston Public Library.", "wide"),
         ],
