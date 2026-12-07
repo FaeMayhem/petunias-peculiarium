@@ -267,7 +267,26 @@
     document.addEventListener("pointerdown", once, true);
   }
 
+  /* ---------- the invitation, on the home page ---------- */
+  function invite() {
+    if (!/(^|\/)(index\.html)?$/.test(location.pathname) || complete()) return;
+    var main = document.querySelector("main");
+    var spot = main && main.querySelector("h2");
+    if (!spot) return;
+    var n = count();
+    var W = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+    var word = function (k) { return W[k] || String(k); };
+    var h = document.createElement("p");
+    h.className = "margin-note invite-note";
+    h.innerHTML = '<span class="sr-only">A handwritten note: </span>' +
+      (n ? "You have found " + word(n) + " of my " + word(SPECIMENS.length) + " specimens. The rest are still hiding. " :
+           "I have hidden " + word(SPECIMENS.length) + " specimens around this cabinet, each behind a little brass keyhole. Every page that hides one has a note from me. ") +
+      '<a href="' + root + 'ledger.html">The ledger keeps count.</a>';
+    spot.parentNode.insertBefore(h, spot);
+  }
+
   function start() {
+    invite();
     placeKeyholes();
     buildLedger();
     lockedDrawer();
