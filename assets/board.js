@@ -27,8 +27,12 @@
     ["coffin", "Coffin", "png"], ["raven-perched", "Raven", "png"], ["cemetery-lantern", "Cemetery lantern", "png"],
     ["candle", "Candle"], ["key", "Cabinet key"], ["moth", "Moth"], ["spider", "Mr. Adams's spider"], ["dime", "A dime"],
     ["pocket-watch", "Pocket watch"], ["cannonball", "Fort Warren cannonball"], ["dance-card", "Pickwick dance card"],
-    ["raven", "Little raven"], ["skull-ornament", "Skull ornament"], ["holly", "Holly"], ["snowflake", "Snowflake"]
+    ["raven", "Little raven"], ["skull-ornament", "Skull ornament"], ["holly", "Holly"], ["snowflake", "Snowflake"],
+    // collectors only: unlocked by finding every hidden specimen
+    ["wax-seal", "Collector's wax seal", "svg", true], ["drifting-ghost", "The ghost who got out", "svg", true]
   ];
+  var SEAL = " \u2766";
+  var isCollector = function () { try { return localStorage.getItem("pec-collector") === "1"; } catch (e) { return false; } };
   var stickerSrc = function (name) {
     for (var k = 0; k < STICKERS.length; k++) if (STICKERS[k][0] === name) return here + "assets/stickers/" + name + "." + (STICKERS[k][2] || "svg");
     return "";
@@ -76,10 +80,14 @@
     el.style.setProperty("--fx", (20 + (seed * 13) % 60) + "%");
     el.style.setProperty("--fy", (15 + (seed * 29) % 70) + "%");
     var link = safeLink(n.link);
+    var name = String(n.name || "");
+    var sealed = name.slice(-SEAL.length) === SEAL;
+    if (sealed) name = name.slice(0, -SEAL.length);
     el.innerHTML = '<div class="paper" style="clip-path:' + deckle(seed) + '">' +
       '<p class="msg">' + esc(n.message) + "</p>" +
       (link ? '<p class="att"><a href="' + esc(link) + '" rel="nofollow noopener ugc" target="_blank">&#128206; See what they pinned</a></p>' : "") +
-      '<p class="sig"><span class="sr-only">Signed </span>' + esc(n.name || "A visitor") + "</p></div>";
+      '<p class="sig"><span class="sr-only">Signed </span>' + esc(name || "A visitor") + "</p></div>" +
+      (sealed ? '<img class="seal" src="' + here + 'assets/stickers/wax-seal.svg" alt="Sealed with a collector\'s wax seal">' : "");
     return el;
   }
 
@@ -208,6 +216,13 @@
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !dlg.hidden) close(); });
     if (location.hash === "#pin") open();
 
+    if (isCollector()) {
+      var opt = document.createElement("label");
+      opt.className = "seal-opt";
+      opt.innerHTML = '<input type="checkbox" name="seal" checked> <img src="' + here + 'assets/stickers/wax-seal.svg" alt=""> Seal it with my collector\'s seal';
+      var submit = form.querySelector("button[type=submit]");
+      submit.parentNode.insertBefore(opt, submit);
+    }
     msg.addEventListener("input", function () { left.textContent = 400 - msg.value.length; });
     form.querySelectorAll("[name=colour]").forEach(function (r) {
       r.addEventListener("change", function () { paper.className = "paper-preview " + r.value; });
@@ -216,8 +231,9 @@
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       err.textContent = "";
+      var sealIt = form.querySelector("[name=seal]");
       var data = {
-        name: form.name.value,
+        name: sealIt && sealIt.checked ? (form.name.value.trim().slice(0, 38) || "A collector") + SEAL : form.name.value,
         message: msg.value,
         link: form.link.value,
         colour: (form.querySelector("[name=colour]:checked") || {}).value,
@@ -267,6 +283,7 @@
     var grid = tray.querySelector(".tray-grid");
     var chosen = null, hint = document.getElementById("sticker-hint");
     STICKERS.forEach(function (s) {
+      if (s[3] && !isCollector()) return;
       var b = document.createElement("button");
       b.type = "button"; b.className = "tray-item"; b.title = s[1]; b.setAttribute("aria-label", s[1]);
       b.innerHTML = '<img src="' + stickerSrc(s[0]) + '" alt="">';

@@ -1,0 +1,280 @@
+/* Petunia's Peculiarium: hidden specimens and other curiosities.
+   - Nine specimens hide behind small brass keyholes around the site.
+     Each page also carries a handwritten hint in Petunia's hand.
+   - Finds are kept on this device. The ledger (ledger.html) shows them.
+   - Find all nine: a secret sticker, a collector's wax seal for notes,
+     and the key to the locked drawer.
+   - Tap the jar ghost three times and it gets out.
+   - After midnight in Boston the cabinet changes. */
+(function () {
+  "use strict";
+  var me = document.currentScript;
+  var root = me ? me.src.replace(/assets\/curios\.js.*$/, "") : "/";
+  var KEY = "pec-specimens";
+  var html = document.documentElement;
+
+  var SPECIMENS = [
+    { id: "splinter", page: "episodes/ep01-forty-feet-down.html", where: "lastfig",
+      label: "A splinter of Pickwick floor", ep: "Episode 1",
+      hint: "Something fell forty feet. Look under the last photograph.",
+      line: "Forty-four dead, twelve men indicted, and not one convicted. I kept the splinter because somebody ought to keep... Something.",
+      fact: "The civil suits asked for about $6.1 million. They were settled, all of them together, for $40,000." },
+    { id: "notebook", page: "episodes/ep01-footnotes-pickwick.html", where: "h2:Sources",
+      label: "A policeman's notebook", ep: "Pickwick Footnotes",
+      hint: "The officer was chasing a thief. His trail ends where the sources begin.",
+      line: "He went in after a jewel thief, and the floor came down on both of them. Marie has the rest. She always does.",
+      fact: "A police officer was inside the Pickwick Club tracking a jewel thief when the building collapsed." },
+    { id: "spiders", page: "episodes/bonus-spider-diary.html", where: "h2:Further material",
+      label: "Spiders in a pillbox", ep: "The Spider Diary",
+      hint: "Mr. Adams found his in the linen. Mine are tucked in the further material.",
+      line: "He found them in his linen, took a warm bath, and went to the office. I would have kept a few. For... Study.",
+      fact: "John Quincy Adams kept his diary for more than sixty years. The Massachusetts Historical Society holds it, and it is free to read online." },
+    { id: "lantern", page: "episodes/ep02-lady-in-black.html", where: "h2:Record and legend",
+      label: "A sentry's lantern", ep: "Episode 2",
+      hint: "A white shape passed the sentry twice. Look where the record meets the legend.",
+      line: "He saw a white shape pass him twice and never called out. Very sensible. Ghosts so rarely know the password.",
+      fact: "A sentinel near the Fort Warren graveyard reported a white form passing him twice, and admitted he did not challenge it for fear it was a ghost." },
+    { id: "orange-oil", page: "episodes/ep03-ether-dome.html", where: "h2:Visit",
+      label: "A phial of orange oil", ep: "Episode 3",
+      hint: "Follow your nose to the place you can still visit.",
+      line: "Mr. Morton scented his ether with orange oil so nobody would guess what was in the globe. I would have guessed. I would have... Sniffed.",
+      fact: "Morton called his secret preparation \"Letheon\" and disguised the smell of the ether with orange oil." },
+    { id: "teeth", page: "episodes/ep04-turkey-for-mr-littlefield.html", where: "h2:Read the trial for yourself",
+      label: "A set of false teeth", ep: "Episode 4",
+      hint: "The evidence went to court. So should you.",
+      line: "The dentist who made them knew them again among the furnace ashes. Teeth are terribly loyal.",
+      fact: "Dr. Parkman's false teeth were the first dental evidence offered in an American murder trial." },
+    { id: "broom", page: "episodes/bonus-padihershef.html", where: "h2:Visit",
+      label: "A broom handle", ep: "Padihershef",
+      hint: "He stood in a corner of the operating theater for years. Find where you can visit him.",
+      line: "When they scanned him in 2013 they found a broom handle holding him together. I have used worse.",
+      fact: "A CT scan of Padihershef in 2013 found a broom handle inside the mummy, put there long ago to hold him upright." },
+    { id: "dime", page: "episodes/ep05-worth-his-weight-in-dimes.html", where: "lastfig",
+      label: "A worn dime", ep: "Episode 5",
+      hint: "Ten cents gets you in. Look beside Mr. Barnum.",
+      line: "Ten cents at the door, and Mr. Barnum paid Mr. Sprague eighty dollars a week. Which tells you who the attraction was.",
+      fact: "P. T. Barnum hired Isaac W. Sprague in 1866 at eighty dollars a week. Sprague got out of the fire that burned Barnum's American Museum in 1868." },
+    { id: "spectacles", page: "petunia.html", where: "figcap",
+      label: "Petunia's amber spectacles", ep: "Meet Petunia",
+      hint: "I've mislaid my spectacles. They were right under my portrait.",
+      line: "You found my spare pair. I shall want them back. Eventually.",
+      fact: "Petunia wears amber lenses. She says the lamplight is kinder through them." }
+  ];
+
+  var found = {};
+  try { found = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { found = {}; }
+  var count = function () { return SPECIMENS.filter(function (s) { return found[s.id]; }).length; };
+  var complete = function () { return count() >= SPECIMENS.length; };
+  var save = function () {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(found));
+      if (complete()) localStorage.setItem("pec-collector", "1");
+    } catch (e) {}
+  };
+  window.PeculiariumCurios = { specimens: SPECIMENS, found: found, complete: complete, count: count, root: root };
+
+  var calm = function () { return html.classList.contains("calm"); };
+  var path = location.pathname.replace(/\/+$/, "/index.html");
+  var onPage = function (s) { return path.slice(-s.page.length) === s.page; };
+
+  // handwriting for the hints
+  var font = document.createElement("link");
+  font.rel = "stylesheet";
+  font.href = "https://fonts.googleapis.com/css2?family=Homemade+Apple&display=swap";
+  document.head.appendChild(font);
+
+  function anchorFor(where) {
+    var main = document.querySelector("main");
+    if (!main) return null;
+    if (where === "lastfig") { var caps = main.querySelectorAll("figcaption"); return caps[caps.length - 1] || null; }
+    if (where === "figcap") return main.querySelector("figcaption");
+    if (where.indexOf("h2:") === 0) {
+      var want = where.slice(3).toLowerCase();
+      var hs = main.querySelectorAll("h2");
+      for (var i = 0; i < hs.length; i++) if (hs[i].textContent.trim().toLowerCase().indexOf(want) === 0) return hs[i];
+    }
+    return null;
+  }
+
+  function drawerSound() {
+    try { var a = new Audio(root + "assets/audio/drawer.mp3"); a.volume = 0.5; a.play().catch(function () {}); } catch (e) {}
+  }
+
+  function showCard(s, fresh) {
+    var old = document.querySelector(".specimen-card-wrap");
+    if (old) old.remove();
+    var wrap = document.createElement("div");
+    wrap.className = "specimen-card-wrap";
+    wrap.setAttribute("role", "dialog");
+    wrap.setAttribute("aria-modal", "true");
+    wrap.setAttribute("aria-label", "Specimen: " + s.label);
+    var n = count();
+    wrap.innerHTML =
+      '<div class="specimen-card">' +
+        '<p class="sc-kicker">' + (fresh ? "A hidden drawer slides open" : "From your ledger") + "</p>" +
+        '<p class="sc-label">' + s.label + "</p>" +
+        '<p class="sc-line">“' + s.line + '”<span class="sc-sig">P. P.</span></p>' +
+        '<p class="sc-fact">' + s.fact + "</p>" +
+        '<p class="sc-count">Specimen ' + n + " of " + SPECIMENS.length + " found." +
+          (complete() ? " <strong>Your collection is complete.</strong>" : "") + "</p>" +
+        '<p class="sc-actions"><a href="' + root + 'ledger.html">Open the ledger</a><button type="button" class="sc-close">Close the drawer</button></p>' +
+      "</div>";
+    var close = function () { wrap.remove(); };
+    wrap.addEventListener("click", function (e) { if (e.target === wrap) close(); });
+    wrap.querySelector(".sc-close").addEventListener("click", close);
+    document.addEventListener("keydown", function esc(e) { if (e.key === "Escape") { close(); document.removeEventListener("keydown", esc); } });
+    document.body.appendChild(wrap);
+    wrap.querySelector(".sc-close").focus();
+  }
+
+  function placeKeyholes() {
+    SPECIMENS.forEach(function (s) {
+      if (!onPage(s)) return;
+      var a = anchorFor(s.where);
+      if (!a) return;
+      var k = document.createElement("button");
+      k.type = "button";
+      k.className = "keyhole" + (found[s.id] ? " opened" : "");
+      k.setAttribute("aria-label", found[s.id] ? "Hidden drawer, already opened: " + s.label : "A small brass keyhole");
+      k.innerHTML = '<img src="' + root + 'assets/icons/keyhole.svg" alt="" width="14" height="18">';
+      k.addEventListener("click", function (e) {
+        e.preventDefault(); e.stopPropagation();
+        var fresh = !found[s.id];
+        if (fresh) { found[s.id] = Date.now(); save(); k.classList.add("opened"); }
+        drawerSound();
+        showCard(s, fresh);
+      });
+      a.appendChild(document.createTextNode(" "));
+      a.appendChild(k);
+      // the hint, in Petunia's hand, near the top of the page
+      var main = document.querySelector("main");
+      var spot = main && (main.querySelector(":scope > h2") || main.querySelector("h2"));
+      if (spot && !found[s.id]) {
+        var h = document.createElement("p");
+        h.className = "margin-note";
+        h.innerHTML = '<span class="sr-only">A handwritten note: </span>' + s.hint;
+        spot.parentNode.insertBefore(h, spot);
+      }
+    });
+  }
+
+  /* ---------- the ledger page ---------- */
+  function buildLedger() {
+    var box = document.getElementById("ledger");
+    if (!box) return;
+    var n = count();
+    var prog = document.getElementById("ledger-progress");
+    if (prog) prog.textContent = n + " of " + SPECIMENS.length + " specimens found";
+    box.innerHTML = "";
+    SPECIMENS.forEach(function (s) {
+      var got = !!found[s.id];
+      var li = document.createElement("li");
+      li.className = "jar" + (got ? " got" : "");
+      if (got) {
+        li.innerHTML = '<button type="button" class="jar-btn"><span class="jar-glass" aria-hidden="true"></span><span class="jar-label">' + s.label + '</span><span class="jar-where">' + s.ep + "</span></button>";
+        li.querySelector("button").addEventListener("click", function () { showCard(s, false); });
+      } else {
+        li.innerHTML = '<div class="jar-btn"><span class="jar-glass empty" aria-hidden="true">?</span><span class="jar-label">Somewhere in <a href="' + root + s.page + '">' + s.ep + '</a></span><span class="jar-hint">' + s.hint + "</span></div>";
+      }
+      box.appendChild(li);
+    });
+    var prize = document.getElementById("ledger-prize");
+    if (prize) prize.hidden = !complete();
+    var locked = document.getElementById("ledger-locked");
+    if (locked) locked.hidden = complete();
+  }
+
+  /* ---------- the locked drawer ---------- */
+  function lockedDrawer() {
+    var inside = document.getElementById("drawer-inside");
+    var shut = document.getElementById("drawer-shut");
+    if (!inside || !shut) return;
+    inside.hidden = !complete();
+    shut.hidden = complete();
+    var c = document.getElementById("drawer-count");
+    if (c) c.textContent = count() + " of " + SPECIMENS.length;
+  }
+
+  /* ---------- the ghost gets out ---------- */
+  function ghostTrick() {
+    var jar = document.querySelector(".medallion");
+    if (!jar) return;
+    var taps = [], timer = null;
+    jar.addEventListener("click", function (e) {
+      var now = Date.now();
+      taps = taps.filter(function (t) { return now - t < 2000; });
+      taps.push(now);
+      var link = jar.closest("a");
+      if (link) { e.preventDefault(); clearTimeout(timer); }
+      if (taps.length >= 3) { taps = []; letGhostOut(); return; }
+      // the jar is also the way home on inner pages: go there if no more taps come
+      if (link) timer = setTimeout(function () { location.href = link.href; }, 650);
+    }, true);
+  }
+  function letGhostOut() {
+    var g = document.createElement("img");
+    g.src = root + "assets/stickers/drifting-ghost.svg";
+    g.alt = "";
+    g.className = "drifting-ghost";
+    document.body.appendChild(g);
+    var W = window.innerWidth, H = window.innerHeight;
+    if (calm()) {
+      g.style.left = (W / 2 - 40) + "px"; g.style.top = (H / 3) + "px";
+      g.classList.add("still");
+      setTimeout(function () { g.remove(); }, 2600);
+      return;
+    }
+    var t0 = null, dur = 7000, dir = Math.random() < 0.5 ? 1 : -1, baseY = H * (0.25 + Math.random() * 0.4);
+    var step = function (t) {
+      if (!t0) t0 = t;
+      var p = (t - t0) / dur;
+      if (p >= 1) { g.remove(); return; }
+      var x = dir > 0 ? -100 + p * (W + 200) : W + 100 - p * (W + 200);
+      var y = baseY + Math.sin(p * Math.PI * 4) * 40 - p * 60;
+      var o = p < 0.1 ? p * 10 : p > 0.85 ? (1 - p) / 0.15 : 1;
+      g.style.transform = "translate(" + x + "px," + y + "px) scaleX(" + (dir > 0 ? 1 : -1) + ") rotate(" + Math.sin(p * 20) * 6 + "deg)";
+      g.style.opacity = o * 0.9;
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  /* ---------- after midnight in Boston ---------- */
+  function witching() {
+    var h;
+    try { h = parseInt(new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", hourCycle: "h23" }).format(new Date()), 10); }
+    catch (e) { h = new Date().getHours(); }
+    if (h >= 0 && h < 4) {
+      html.classList.add("witching");
+      var foot = document.querySelector("footer.site .wrap");
+      if (foot) {
+        var n = document.createElement("p");
+        n.className = "margin-note witching-note";
+        n.textContent = "After midnight the cabinet is never quite still.";
+        foot.insertBefore(n, foot.firstChild);
+      }
+    }
+  }
+
+  /* ---------- a crackle from the record cabinet ---------- */
+  function crackle() {
+    if (path.slice(-"music.html".length) !== "music.html") return;
+    var once = function () {
+      document.removeEventListener("pointerdown", once, true);
+      if (calm() || Math.random() > 0.5) return;
+      try { var a = new Audio(root + "assets/audio/crackle.mp3"); a.volume = 0.35; a.play().catch(function () {}); } catch (e) {}
+    };
+    document.addEventListener("pointerdown", once, true);
+  }
+
+  function start() {
+    placeKeyholes();
+    buildLedger();
+    lockedDrawer();
+    ghostTrick();
+    witching();
+    crackle();
+  }
+  if (document.readyState !== "loading") start();
+  else document.addEventListener("DOMContentLoaded", start);
+})();

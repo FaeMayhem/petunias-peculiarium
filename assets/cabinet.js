@@ -125,6 +125,11 @@
       tone = new Audio(root + "assets/audio/cabinet-room-tone.mp3");
       tone.loop = true;
       tone.volume = 0.5;
+      if (document.documentElement.classList.contains("witching")) {
+        // after midnight the clock runs slow and low
+        tone.preservesPitch = false; tone.mozPreservesPitch = false; tone.webkitPreservesPitch = false;
+        tone.playbackRate = 0.8;
+      }
     }
     if (tone.paused) {
       tone.play();
