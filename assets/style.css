@@ -1175,3 +1175,26 @@ main figure img[src*="/ep04/"] { filter: sepia(0.45) brightness(0.82) contrast(1
 .fan-hold { position: absolute; left: -8px; top: 62%; width: 30px; height: 22px; transform-origin: 90% 100%; animation: fanflutter 0.5s ease-in-out infinite alternate; }
 .fan-hold .fan { width: 100%; height: auto; display: block; }
 @keyframes fanflutter { from { transform: rotate(-18deg); } to { transform: rotate(14deg); } }
+
+/* ---------- companions (the bell) ---------- */
+.companion { position: fixed; left: 0; top: 0; width: 66px; z-index: 65; opacity: 0.92; cursor: pointer; filter: drop-shadow(0 0 12px rgba(239,230,208,0.45)); -webkit-tap-highlight-color: transparent; }
+.companion.ghost-petunia { width: 80px; }
+.companion > img { display: block; width: 100%; height: auto; }
+.companion .cane-orbit .cane { left: 32px; width: 9px; height: 42px; top: -21px; }
+.companion .fan-hold { width: 24px; height: 18px; }
+.companion.g-twirl > img { animation: gtwirl 1.1s ease; }
+.companion.g-bow > img { animation: gbow 1.1s ease; transform-origin: 50% 90%; }
+.companion.g-hop > img { animation: ghop 0.9s ease; }
+.companion.g-twirl .fan-hold, .companion.g-hop .fan-hold { animation-duration: 0.15s; }
+.companion.g-bow .cane-orbit { animation-duration: 0.7s; }
+@keyframes gtwirl { to { transform: rotate(360deg); } }
+@keyframes gbow { 40%, 60% { transform: rotate(-22deg) translateY(6px); } }
+@keyframes ghop { 30% { transform: translateY(-18px); } 55% { transform: translateY(0); } 75% { transform: translateY(-8px); } }
+.bell-btn { position: fixed; left: 12px; bottom: 64px; z-index: 31; width: 44px; height: 44px; border-radius: 50%; background: rgba(17,22,20,0.92); border: 1px solid var(--brass-dim); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.bell-btn.on { border-color: var(--brass); box-shadow: 0 0 10px rgba(201,160,99,0.45); }
+.bell-btn.ring img { animation: bellring 0.7s ease; transform-origin: 50% 10%; }
+@keyframes bellring { 20% { transform: rotate(18deg); } 40% { transform: rotate(-16deg); } 60% { transform: rotate(10deg); } 80% { transform: rotate(-6deg); } }
+.bell-menu { position: fixed; left: 12px; bottom: 116px; z-index: 31; width: 13rem; background: #141a18; border: 1px solid var(--brass-dim); border-radius: 6px; padding: 0.7rem 0.8rem; box-shadow: 0 10px 30px rgba(0,0,0,0.6); }
+.bell-menu[hidden] { display: none; }
+.bell-menu button { display: block; width: 100%; min-height: 42px; margin: 0.25rem 0; text-align: left; padding: 0 0.7rem; font: inherit; font-size: 0.95rem; color: var(--ink); background: var(--card); border: 1px solid var(--card-edge); border-radius: 4px; cursor: pointer; }
+.bell-menu button:last-child { color: var(--ink-soft); font-style: italic; }

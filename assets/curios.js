@@ -69,6 +69,7 @@
   // Petunia's whispers: one secret revealed for every two specimens found
   var WHISPERS = [
     { at: 2, text: "Tap the ghost in my jar three times, quickly. He has been waiting to get out." },
+    { at: 3, text: "Take this little brass bell. Ring it, and one of us will keep you company while you look. We are very nosy." },
     { at: 4, text: "Come back after midnight, Boston time. The cabinet is not the same in the small hours." },
     { at: 6, text: "On the Music page, listen when you first touch the screen. The record cabinet does not always keep quiet." },
     { at: 8, text: "Turn on the cabinet sounds after midnight. The clock runs slow then. I've never found out why." },
@@ -161,6 +162,7 @@
         var fresh = !found[s.id];
         if (fresh) {
           found[s.id] = Date.now(); save(); k.classList.add("opened");
+          if (count() >= BELL_AT) bell();
           if (note) { note.classList.add("found"); note.insertAdjacentHTML("beforeend", '<span class="found-stamp">Found</span>'); }
         }
         drawerSound();
@@ -505,6 +507,170 @@
     a.addEventListener("ended", function () { if (getLS(BGKEY) === "1") bgAudio().play().catch(function () {}); });
   }
 
+  /* ---------- companions: ring the bell and a ghost keeps you company ---------- */
+  // To add a ghost later: draw ghost-<name>-<expression>.svg files and add it here.
+  var COMPANIONS = {
+    petunia: { label: "Petunia", gesture: "twirl" },
+    atticus: { label: "Atticus", gesture: "bow" }
+  };
+  var EXPR = ["normal", "happy", "curious", "surprised", "sleepy", "wink"];
+  var BELL_AT = 3, CKEY = "pec-companions";
+  var comps = [], bellBtn = null, bellMenu = null, lastTouch = Date.now();
+  function chosen() { var v = getLS(CKEY); return v ? v.split(",").filter(function (k) { return COMPANIONS[k]; }) : []; }
+  function homeSpot(i) {
+    var W = window.innerWidth, H = window.innerHeight;
+    return { x: W - 86 - i * 72, y: H - 210 };
+  }
+  function setExpr(c, ex, ms) {
+    if (EXPR.indexOf(ex) < 0) ex = "normal";
+    c.img.src = root + "assets/stickers/ghost-" + c.kind + "-" + ex + ".svg";
+    clearTimeout(c.exprT);
+    if (ms) c.exprT = setTimeout(function () { setExpr(c, "normal"); }, ms);
+  }
+  function gesture(c, name) {
+    name = name || COMPANIONS[c.kind].gesture;
+    c.el.classList.remove("g-twirl", "g-bow", "g-hop");
+    void c.el.offsetWidth;
+    c.el.classList.add("g-" + name);
+    setTimeout(function () { c.el.classList.remove("g-" + name); }, 1300);
+  }
+  function makeCompanion(kind, i) {
+    var el = document.createElement("div");
+    el.className = "companion ghost-" + kind;
+    el.setAttribute("role", "img");
+    el.setAttribute("aria-label", COMPANIONS[kind].label + ", a small ghost keeping you company");
+    var img = document.createElement("img");
+    img.alt = "";
+    el.appendChild(img);
+    if (kind === "atticus") el.insertAdjacentHTML("beforeend", '<span class="cane-orbit"><img class="cane" src="' + root + 'assets/stickers/cane.svg" alt=""></span>');
+    if (kind === "petunia") el.insertAdjacentHTML("beforeend", '<span class="fan-hold"><img class="fan" src="' + root + 'assets/stickers/fan.svg" alt=""></span>');
+    document.body.appendChild(el);
+    var h = homeSpot(i);
+    var c = { kind: kind, i: i, el: el, img: img, x: h.x, y: h.y + 120, tx: h.x, ty: h.y, face: 1, hold: 0, exprT: null };
+    setExpr(c, "happy", 1800);
+    el.addEventListener("click", function () {
+      lastTouch = Date.now();
+      setExpr(c, Math.random() < 0.5 ? "happy" : "wink", 1600);
+      gesture(c);
+    });
+    return c;
+  }
+  function interesting() {
+    var H = window.innerHeight, W = window.innerWidth, list = [];
+    var pick = function (sel, weight, kind) {
+      document.querySelectorAll(sel).forEach(function (el) {
+        var r = el.getBoundingClientRect();
+        if (r.bottom > 60 && r.top < H - 120 && r.right > 0 && r.left < W && r.width > 0) list.push({ r: r, w: weight, kind: kind });
+      });
+    };
+    pick(".keyhole:not(.opened)", 6, "keyhole");
+    pick("main figure img, main iframe, .note, .song-card, .medallion", 1, "thing");
+    if (!list.length) return null;
+    var total = list.reduce(function (s, a) { return s + a.w; }, 0), r = Math.random() * total;
+    for (var k = 0; k < list.length; k++) { r -= list[k].w; if (r <= 0) return list[k]; }
+    return list[0];
+  }
+  var nosyT = null;
+  function nosy() {
+    clearTimeout(nosyT);
+    nosyT = setTimeout(function () {
+      if (!comps.length) return;
+      var idle = Date.now() - lastTouch;
+      if (idle > 30000) {
+        comps.forEach(function (c, i) { var h = homeSpot(i); c.tx = h.x; c.ty = h.y; setExpr(c, "sleepy"); });
+      } else {
+        var c = comps[Math.floor(Math.random() * comps.length)];
+        var it = interesting();
+        if (it && Math.random() < 0.75) {
+          var leftSide = it.r.left > 90;
+          c.tx = leftSide ? it.r.left - 70 : it.r.right + 6;
+          c.ty = Math.max(70, Math.min(window.innerHeight - 200, it.r.top + it.r.height / 2 - 40));
+          c.hold = Date.now() + 3500;
+          setExpr(c, it.kind === "keyhole" ? "surprised" : "curious", 2600);
+          if (it.kind === "keyhole") setTimeout(function () { setExpr(c, "curious", 2500); gesture(c, "hop"); }, 1200);
+        } else if (Math.random() < 0.5) {
+          setExpr(c, Math.random() < 0.5 ? "wink" : "happy", 1500);
+          gesture(c);
+        }
+      }
+      nosy();
+    }, 6000 + Math.random() * 5000);
+  }
+  var tick = null;
+  function animateCompanions() {
+    if (tick) return;
+    var step = function (t) {
+      if (!comps.length) { tick = null; return; }
+      var still = calm();
+      comps.forEach(function (c, i) {
+        if (still) { var h = homeSpot(i); c.x = h.x; c.y = h.y; }
+        else {
+          var dx = c.tx - c.x;
+          c.x += dx * 0.035; c.y += (c.ty - c.y) * 0.035;
+          if (Math.abs(dx) > 2) c.face = dx > 0 ? -1 : 1;
+        }
+        var bob = still ? 0 : Math.sin(t / 600 + i * 2) * 6;
+        c.el.style.transform = "translate(" + c.x + "px," + (c.y + bob) + "px) scaleX(" + c.face + ")";
+      });
+      tick = requestAnimationFrame(step);
+    };
+    tick = requestAnimationFrame(step);
+  }
+  function summon(list) {
+    comps.forEach(function (c) { c.el.remove(); });
+    comps = [];
+    list.forEach(function (k, i) { comps.push(makeCompanion(k, i)); });
+    setLS(CKEY, list.join(","));
+    if (bellBtn) bellBtn.classList.toggle("on", list.length > 0);
+    if (comps.length) { animateCompanions(); nosy(); }
+  }
+  document.addEventListener("pointerdown", function (e) {
+    lastTouch = Date.now();
+    if (!comps.length || calm()) return;
+    if (e.target.closest && e.target.closest(".companion, .bell-menu, .bell-btn, .access-panel, .access-btn, .room-tone")) return;
+    comps.forEach(function (c, i) {
+      if (c.hold > Date.now()) return;
+      var side = i === 0 ? -1 : 1;
+      c.tx = Math.max(4, Math.min(window.innerWidth - 80, e.clientX + side * 70 - 40));
+      c.ty = Math.max(60, Math.min(window.innerHeight - 190, e.clientY - 110));
+      if (Math.random() < 0.3) setExpr(c, "curious", 1400);
+      else if (c.img.src.indexOf("sleepy") > -1) setExpr(c, "surprised", 1000);
+    });
+  }, true);
+  window.addEventListener("resize", function () { comps.forEach(function (c, i) { var h = homeSpot(i); c.tx = h.x; c.ty = h.y; }); });
+  function bell() {
+    if (count() < BELL_AT || bellBtn) return;
+    bellBtn = document.createElement("button");
+    bellBtn.type = "button";
+    bellBtn.className = "bell-btn";
+    bellBtn.setAttribute("aria-label", "Ring for a ghost");
+    bellBtn.setAttribute("aria-expanded", "false");
+    bellBtn.innerHTML = '<img src="' + root + 'assets/icons/bell.svg" alt="" width="22" height="24">';
+    bellMenu = document.createElement("div");
+    bellMenu.className = "bell-menu";
+    bellMenu.hidden = true;
+    var opts = [["petunia", "Petunia"], ["atticus", "Atticus"], ["petunia,atticus", "Both of them"], ["", "Send them home"]];
+    bellMenu.innerHTML = '<p class="access-title">Ring for a ghost</p>' + opts.map(function (o) {
+      return '<button type="button" data-c="' + o[0] + '">' + o[1] + "</button>";
+    }).join("");
+    bellMenu.addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      bellMenu.hidden = true; bellBtn.setAttribute("aria-expanded", "false");
+      summon(b.getAttribute("data-c") ? b.getAttribute("data-c").split(",") : []);
+      if (b.getAttribute("data-c")) { try { var r = new Audio(root + "assets/audio/drawer.mp3"); r.volume = 0.3; r.play().catch(function () {}); } catch (err) {} }
+    });
+    bellBtn.addEventListener("click", function () {
+      bellMenu.hidden = !bellMenu.hidden;
+      bellBtn.setAttribute("aria-expanded", bellMenu.hidden ? "false" : "true");
+      bellBtn.classList.add("ring"); setTimeout(function () { bellBtn.classList.remove("ring"); }, 700);
+    });
+    document.body.appendChild(bellMenu);
+    document.body.appendChild(bellBtn);
+    var keep = chosen();
+    if (keep.length) summon(keep);
+  }
+  window.PeculiariumCurios.bell = bell;
+
   /* ---------- after midnight in Boston ---------- */
   function witching() {
     var h;
@@ -552,6 +718,7 @@
   }
 
   function start() {
+    bell();
     themeToggle();
     themePlayer();
     invite();

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -20 144 170">
+  <!-- body -->
+  <path d="M60 36C38 36 26 54 26 76v52c6-6 10-6 14 0s10 6 14 0 10-6 14 0 10 6 14 0 8-6 12 0V76C94 54 82 36 60 36z" fill="#f4f0e4" stroke="#2a211b" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M36 62c4-9 11-14 18-15" fill="none" stroke="#fff" stroke-width="3" opacity=".8"/>
+  <path d="M40 80q7-10 14 0M66 80q7-10 14 0" fill="none" stroke="#1b1512" stroke-width="3.6" stroke-linecap="round"/><path d="M51 94q9 10 18 0z" fill="#1b1512" stroke="#1b1512" stroke-width="2" stroke-linejoin="round"/><ellipse cx="38" cy="92" rx="5" ry="3" fill="#f3b0a8" opacity=".8"/><ellipse cx="82" cy="92" rx="5" ry="3" fill="#f3b0a8" opacity=".8"/>
+  <!-- a big, dramatic, ruffled picture hat, tilted -->
+  <g transform="rotate(-9 60 44)">
+    <!-- tall sweeping feathers -->
+    <path d="M44 30C30 18 20 2 24 -14c6 14 16 26 26 36z" fill="#141010" stroke="#000" stroke-width="1"/>
+    <path d="M50 26C44 10 46 -6 56 -16c-4 16-2 28 2 40z" fill="#1d1717" stroke="#000" stroke-width="1"/>
+    <path d="M30 0c4 8 10 16 16 22M50 -6c0 10 2 20 4 28" fill="none" stroke="#3a3232" stroke-width="1"/>
+    <path d="M58 22c12-18 30-26 52-24" fill="none" stroke="#141010" stroke-width="2.2" stroke-linecap="round"/>
+    <!-- sweeping ruffled brim, much wider than the ghost -->
+    <path d="M-6 50c4-6 10-3 14-8 5 4 9-2 15-1 4-5 10-3 15-5 5 3 10-1 16 0 5-4 11-2 16 0 6-2 11 1 16 2 6-1 10 3 15 5 5 0 10 3 12 7-5 3-9 1-14 5-5-3-10 2-15 0-5 4-11 0-16 3-5-3-11 1-16-1-6 3-11-1-16 1-5-3-11 0-16-3-6 2-11-2-17-2-4-2-10-1-13-6z" fill="#7d1b26" stroke="#3d0a10" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M2 50c20 6 90 8 112 2" fill="none" stroke="#a83340" stroke-width="2" opacity=".8"/>
+    <!-- piled organza ruffles on the crown -->
+    <g stroke="#4a0f14" stroke-width="1.8" stroke-linejoin="round">
+      <path d="M24 46c-4-12 4-22 16-22 2-8 14-12 22-6 10-6 24 0 24 10 10 2 14 12 10 20-12 4-60 4-72-2z" fill="#93202d"/>
+      <path d="M30 40c0-8 8-14 16-12 4-6 14-6 18 0 8-2 16 4 14 12-10 4-38 4-48 0z" fill="#ab2c3a"/>
+      <path d="M38 30c4-6 12-8 18-4 6-4 14-2 16 4-6 4-26 4-34 0z" fill="#c03a49"/>
+      <path d="M20 44c6-2 10 0 14 4M88 40c6 0 10 4 12 8M46 22c-2-4 0-8 4-10M70 20c2-4 6-6 10-4" fill="none" stroke="#d8606c" stroke-width="1.4"/>
+    </g>
+    <!-- tiny skull and pearls -->
+    <g transform="translate(60 36)"><ellipse cx="0" cy="0" rx="7" ry="6.5" fill="#f2ece0" stroke="#2a211b" stroke-width="1.2"/><rect x="-3.8" y="4.5" width="7.6" height="4.2" rx="1" fill="#f2ece0" stroke="#2a211b" stroke-width="1"/><circle cx="-2.6" cy="-0.5" r="1.8" fill="#2a211b"/><circle cx="2.6" cy="-0.5" r="1.8" fill="#2a211b"/></g>
+    <g fill="#f6f1e6" stroke="#9a8a70" stroke-width=".5"><circle cx="44" cy="32" r="1.8"/><circle cx="76" cy="28" r="1.8"/><circle cx="84" cy="38" r="1.8"/><circle cx="36" cy="40" r="1.8"/><circle cx="68" cy="24" r="1.8"/></g>
+  </g>
+</svg>
