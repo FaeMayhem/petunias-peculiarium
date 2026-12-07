@@ -66,6 +66,15 @@
       fact: "Petunia wears amber lenses. She says the lamplight is kinder through them." }
   ];
 
+  // Petunia's whispers: one secret revealed for every two specimens found
+  var WHISPERS = [
+    { at: 2, text: "Tap the ghost in my jar three times, quickly. He has been waiting to get out." },
+    { at: 4, text: "Come back after midnight, Boston time. The cabinet is not the same in the small hours." },
+    { at: 6, text: "On the Music page, listen when you first touch the screen. The record cabinet does not always keep quiet." },
+    { at: 8, text: "Turn on the cabinet sounds after midnight. The clock runs slow then. I've never found out why." },
+    { at: 10, text: "Your wax seal and two secret stickers are waiting on the notice board. And the locked drawer... Is open." }
+  ];
+
   var found = {};
   try { found = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { found = {}; }
   var count = function () { return SPECIMENS.filter(function (s) { return found[s.id]; }).length; };
@@ -120,6 +129,10 @@
         '<p class="sc-label">' + s.label + "</p>" +
         '<p class="sc-line">“' + s.line + '”<span class="sc-sig">P. P.</span></p>' +
         '<p class="sc-fact">' + s.fact + "</p>" +
+        (fresh ? (function () {
+          var w = WHISPERS.filter(function (x) { return x.at === n; })[0];
+          return w ? '<p class="sc-whisper"><span>Petunia leans close and whispers:</span> ' + w.text + "</p>" : "";
+        })() : "") +
         '<p class="sc-count">Specimen ' + n + " of " + SPECIMENS.length + " found." +
           (complete() ? " <strong>Your collection is complete.</strong>" : "") + "</p>" +
         '<p class="sc-actions"><a href="' + root + 'ledger.html">Open the ledger</a><button type="button" class="sc-close">Close the drawer</button></p>' +
@@ -183,6 +196,16 @@
       }
       box.appendChild(li);
     });
+    var wl = document.getElementById("whispers");
+    if (wl) {
+      wl.innerHTML = "";
+      WHISPERS.forEach(function (w) {
+        var li = document.createElement("li");
+        if (n >= w.at) { li.className = "known"; li.textContent = w.text; }
+        else { var more = w.at - n; li.innerHTML = '<span class="sealed-text">Sealed.</span> Find ' + more + " more specimen" + (more === 1 ? "" : "s") + " to hear this one."; }
+        wl.appendChild(li);
+      });
+    }
     var prize = document.getElementById("ledger-prize");
     if (prize) prize.hidden = !complete();
     var locked = document.getElementById("ledger-locked");
