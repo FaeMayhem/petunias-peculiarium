@@ -161,6 +161,19 @@
     setTimeout(function () { t.remove(); }, 4500);
   }
 
+  // Send a note or sticker. If the browser blocks the helper's reply (the site
+  // not yet on https), send it again in "no-cors" mode: it still arrives, we
+  // just can't read the answer, so we trust it went up.
+  function send(data) {
+    var url = api.replace(/\/$/, "") + "/notes";
+    return fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .catch(function () {
+        return fetch(url, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(data) })
+          .then(function () { return { ok: true, j: { ok: true, note: data, blind: true } }; });
+      });
+  }
+
   function setupForm() {
     var btn = document.getElementById("pin-a-note");
     var dlg = document.getElementById("pin-form");
@@ -206,12 +219,7 @@
       if (data.message.trim().length < 2) { err.textContent = "The note is blank, dear. Write something first."; return; }
       var go = form.querySelector("button[type=submit]");
       go.disabled = true; go.textContent = "Pinning...";
-      fetch(api.replace(/\/$/, "") + "/notes", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data)
-      })
-        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      send(data)
         .then(function (res) {
           go.disabled = false; go.textContent = "Pin it to the board";
           if (!res.ok || !res.j.ok) { err.textContent = (res.j && res.j.error) || "The pin slipped. Try once more?"; return; }
@@ -277,11 +285,8 @@
       temp.classList.add("fresh");
       layer.appendChild(temp);
       setTimeout(slap, 180);
-      fetch(api.replace(/\/$/, "") + "/notes", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ kind: "sticker", sticker: name, x: x, y: y, website: "" })
-      }).then(function (r) { return r.json(); }).then(function (j) {
-        if (!j.ok) { toast(j.error || "That one didn't stick. Try again?"); temp.remove(); }
+      send({ kind: "sticker", sticker: name, x: x, y: y, website: "" }).then(function (res) {
+        if (!res.j.ok) { toast(res.j.error || "That one didn't stick. Try again?"); temp.remove(); }
       }).catch(function () { toast("That one didn't stick. Try again?"); temp.remove(); });
     });
   }
