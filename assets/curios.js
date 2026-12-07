@@ -234,37 +234,119 @@
       taps.push(now);
       var link = jar.closest("a");
       if (link) { e.preventDefault(); clearTimeout(timer); }
+      if (taps.length === 2) {
+        try { var ooo = new Audio(root + "assets/audio/ghost-ooo.mp3"); ooo.volume = 0.55; ooo.play().catch(function () {}); } catch (err) {}
+      }
       if (taps.length >= 3) { taps = []; letGhostOut(); return; }
       // the jar is also the way home on inner pages: go there if no more taps come
       if (link) timer = setTimeout(function () { location.href = link.href; }, 650);
     }, true);
   }
-  function letGhostOut() {
+  function makeGhost(scale) {
     var g = document.createElement("img");
     g.src = root + "assets/stickers/drifting-ghost.svg";
     g.alt = "";
     g.className = "drifting-ghost";
+    if (scale) g.style.width = (80 * scale) + "px";
     document.body.appendChild(g);
-    var W = window.innerWidth, H = window.innerHeight;
-    if (calm()) {
-      g.style.left = (W / 2 - 40) + "px"; g.style.top = (H / 3) + "px";
-      g.classList.add("still");
-      setTimeout(function () { g.remove(); }, 2600);
-      return;
-    }
-    var t0 = null, dur = 7000, dir = Math.random() < 0.5 ? 1 : -1, baseY = H * (0.25 + Math.random() * 0.4);
-    var step = function (t) {
+    return g;
+  }
+  // run one animation: fn(p) returns {x, y, r, s, flip, o, wave}
+  function run(g, dur, fn, delay) {
+    var t0 = null, waving = false;
+    var frame = function (t) {
       if (!t0) t0 = t;
       var p = (t - t0) / dur;
       if (p >= 1) { g.remove(); return; }
-      var x = dir > 0 ? -100 + p * (W + 200) : W + 100 - p * (W + 200);
-      var y = baseY + Math.sin(p * Math.PI * 4) * 40 - p * 60;
-      var o = p < 0.1 ? p * 10 : p > 0.85 ? (1 - p) / 0.15 : 1;
-      g.style.transform = "translate(" + x + "px," + y + "px) scaleX(" + (dir > 0 ? 1 : -1) + ") rotate(" + Math.sin(p * 20) * 6 + "deg)";
-      g.style.opacity = o * 0.9;
-      requestAnimationFrame(step);
+      var f = fn(p);
+      if (!!f.wave !== waving) {
+        waving = !!f.wave;
+        g.src = root + "assets/stickers/drifting-ghost" + (waving ? "-wave" : "") + ".svg";
+      }
+      g.style.transform = "translate(" + f.x + "px," + f.y + "px) rotate(" + (f.r || 0) + "deg) scale(" + ((f.flip ? -1 : 1) * (f.s || 1)) + "," + (f.s || 1) + ")";
+      g.style.opacity = f.o == null ? 0.92 : f.o;
+      requestAnimationFrame(frame);
     };
-    requestAnimationFrame(step);
+    setTimeout(function () { requestAnimationFrame(frame); }, delay || 0);
+  }
+  var fade = function (p, a, b) { return p < a ? p / a : p > b ? (1 - p) / (1 - b) : 1; };
+
+  var ESCAPES = {
+    // the original: a wavy drift across the screen
+    drift: function (W, H, dir) {
+      var y0 = H * (0.25 + Math.random() * 0.4);
+      return { dur: 7000, fn: function (p) {
+        return { x: dir > 0 ? -100 + p * (W + 200) : W + 100 - p * (W + 200), y: y0 + Math.sin(p * Math.PI * 4) * 40 - p * 60,
+                 r: Math.sin(p * 20) * 6, flip: dir < 0, o: 0.92 * fade(p, 0.1, 0.85) };
+      } };
+    },
+    // rises out of the jar, loops once, and flies off
+    outOfJar: function (W, H, dir) {
+      var jar = document.querySelector(".medallion"), r = jar ? jar.getBoundingClientRect() : { left: W / 2 - 40, top: H / 3, width: 80, height: 80 };
+      var cx = r.left + r.width / 2 - 40, cy = r.top + r.height * 0.45 - 48;
+      return { dur: 6500, fn: function (p) {
+        var x, y, s = 1;
+        if (p < 0.25) { var q = p / 0.25; x = cx; y = cy - q * 90; s = 0.35 + q * 0.65; }
+        else if (p < 0.6) { var a = (p - 0.25) / 0.35 * Math.PI * 2; x = cx + Math.sin(a) * 60 * dir; y = cy - 90 - 60 + Math.cos(a) * 60; }
+        else { var q2 = (p - 0.6) / 0.4; x = cx + dir * q2 * (W * 0.8); y = cy - 90 - q2 * 140 + Math.sin(q2 * 9) * 20; }
+        return { x: x, y: y, s: s, r: p > 0.6 ? Math.sin(p * 30) * 8 : 0, flip: dir < 0, o: 0.92 * fade(p, 0.08, 0.9) };
+      } };
+    },
+    // pops in from the side, looks around, and ducks back
+    peekaboo: function (W, H, dir) {
+      var y0 = H * (0.3 + Math.random() * 0.4), side = dir > 0 ? -80 : W, inX = dir > 0 ? -18 : W - 62;
+      return { dur: 4200, fn: function (p) {
+        var x;
+        if (p < 0.2) x = side + (inX - side) * (p / 0.2);
+        else if (p < 0.78) x = inX;
+        else x = inX + (side - inX) * ((p - 0.78) / 0.22);
+        var look = p > 0.25 && p < 0.75 ? Math.sin((p - 0.25) * 24) * 14 : 0;
+        return { x: x, y: y0, r: (dir > 0 ? 18 : -18) + look, flip: dir < 0, o: 0.95 };
+      } };
+    },
+    // tumbles across with a spin
+    somersault: function (W, H, dir) {
+      var y0 = H * (0.3 + Math.random() * 0.3);
+      return { dur: 5200, fn: function (p) {
+        return { x: dir > 0 ? -100 + p * (W + 200) : W + 100 - p * (W + 200), y: y0 - Math.sin(p * Math.PI) * 120,
+                 r: dir * p * 720, flip: dir < 0, o: 0.92 * fade(p, 0.08, 0.9) };
+      } };
+    },
+    // drifts across, stops at the far edge, turns and waves goodbye
+    wave: function (W, H, dir) {
+      var y0 = H * (0.3 + Math.random() * 0.35), stopX = dir > 0 ? W - 110 : 30;
+      var startX = dir > 0 ? -100 : W + 100;
+      return { dur: 7500, fn: function (p) {
+        if (p < 0.5) { var q = p / 0.5; return { x: startX + (stopX - startX) * q, y: y0 + Math.sin(q * 12) * 18, flip: dir < 0, o: 0.92 * Math.min(1, q * 6) }; }
+        if (p < 0.82) { return { x: stopX, y: y0, flip: dir > 0, wave: true, r: Math.sin((p - 0.5) * 40) * 6 }; }
+        var q3 = (p - 0.82) / 0.18;
+        return { x: stopX + (dir > 0 ? 1 : -1) * q3 * 160, y: y0 - q3 * 40, flip: dir < 0, o: 0.92 * (1 - q3) };
+      } };
+    }
+  };
+  var NAMES = Object.keys(ESCAPES);
+  var lastEscape = "";
+
+  function letGhostOut() {
+    var W = window.innerWidth, H = window.innerHeight;
+    if (calm()) {
+      var g0 = makeGhost();
+      g0.style.left = (W / 2 - 40) + "px"; g0.style.top = (H / 3) + "px";
+      g0.classList.add("still");
+      setTimeout(function () { g0.remove(); }, 2600);
+      return;
+    }
+    var name;
+    do { name = NAMES[Math.floor(Math.random() * NAMES.length)]; } while (name === lastEscape && NAMES.length > 1);
+    lastEscape = name;
+    var dir = Math.random() < 0.5 ? 1 : -1;
+    var plan = ESCAPES[name](W, H, dir);
+    run(makeGhost(), plan.dur, plan.fn);
+    // now and then a little one follows
+    if (Math.random() < 0.12 && name !== "peekaboo") {
+      var small = ESCAPES[name](W, H, dir);
+      run(makeGhost(0.55), small.dur, function (p) { var f = small.fn(p); f.y += 30; f.s = (f.s || 1); return f; }, 650);
+    }
   }
 
   /* ---------- after midnight in Boston ---------- */
