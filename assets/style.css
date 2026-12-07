@@ -1198,3 +1198,16 @@ main figure img[src*="/ep04/"] { filter: sepia(0.45) brightness(0.82) contrast(1
 .bell-menu[hidden] { display: none; }
 .bell-menu button { display: block; width: 100%; min-height: 42px; margin: 0.25rem 0; text-align: left; padding: 0 0.7rem; font: inherit; font-size: 0.95rem; color: var(--ink); background: var(--card); border: 1px solid var(--card-edge); border-radius: 4px; cursor: pointer; }
 .bell-menu button:last-child { color: var(--ink-soft); font-style: italic; }
+/* a paradox */
+.drifting-ghost.double { filter: drop-shadow(0 0 14px rgba(160, 220, 255, 0.8)) hue-rotate(160deg) saturate(0.7); }
+.drifting-ghost.popped { transition: transform 0.4s ease, opacity 0.4s ease; transform: scale(0.1) rotate(200deg) !important; opacity: 0 !important; }
+.companion.bristle > img { animation: bristle 0.12s linear infinite; }
+@keyframes bristle { 50% { transform: translate(2px, -1px) rotate(2deg); } }
+.companion.dizzy > img { animation: dizzy 0.5s linear 4; }
+.companion.dizzy::after { content: "\2605 \2726 \2605"; position: absolute; left: 50%; top: -6px; transform: translateX(-50%); color: #f0d6a6; font-size: 0.8rem; letter-spacing: 0.2em; white-space: nowrap; animation: stars 0.7s linear infinite; }
+@keyframes dizzy { 25% { transform: rotate(-10deg); } 75% { transform: rotate(10deg); } }
+@keyframes stars { 50% { transform: translateX(-50%) scaleX(-1); } }
+.paradox-puff { position: fixed; z-index: 80; pointer-events: none; color: #bfe8ff; font-size: 1.1rem; text-shadow: 0 0 8px #8fd3ff; animation: puff 0.9s ease-out forwards; }
+@keyframes puff { from { transform: translate(0, 0) scale(1.4); opacity: 1; } to { transform: translate(var(--dx), var(--dy)) scale(0.4); opacity: 0; } }
+html.paradox-flash body { animation: pflash 0.45s steps(3) 1; }
+@keyframes pflash { 33% { filter: invert(1) hue-rotate(180deg); } 66% { filter: none; transform: skewX(2deg); } }

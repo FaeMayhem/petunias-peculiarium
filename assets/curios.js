@@ -370,7 +370,9 @@
     lastEscape = name;
     var dir = Math.random() < 0.5 ? 1 : -1;
     var plan = ESCAPES[name](W, H, dir);
-    run(makeGhost(0, pickKind()), plan.dur, plan.fn);
+    var kind = pickKind();
+    if (kind !== "plain" && comps.some(function (c) { return c.kind === kind; })) { paradox([kind]); return; }
+    run(makeGhost(0, kind), plan.dur, plan.fn);
     // now and then a little one follows
     if (Math.random() < 0.12 && name !== "peekaboo") {
       var small = ESCAPES[name](W, H, dir);
@@ -415,6 +417,7 @@
   var DANCE_NAMES = Object.keys(DANCES), lastDance = "";
   function waltz(which) {
     if (waltzing) return;
+    if (comps.length && !calm()) { paradox(); return; }
     var W = window.innerWidth, H = window.innerHeight;
     var p1 = makeGhost(0, "petunia"), a1 = makeGhost(0, "atticus");
     if (calm()) {
@@ -447,6 +450,91 @@
     requestAnimationFrame(frame);
   }
   window.PeculiariumCurios.waltz = waltz;
+
+  /* ---------- a paradox: the companions meet their own doubles ---------- */
+  function zap() {
+    try {
+      var A = window.AudioContext || window.webkitAudioContext, ctx = new A(), t0 = ctx.currentTime;
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "sawtooth"; o.frequency.setValueAtTime(900, t0); o.frequency.exponentialRampToValueAtTime(60, t0 + 0.5);
+      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.18, t0 + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.55);
+      o.connect(g).connect(ctx.destination); o.start(t0); o.stop(t0 + 0.6);
+    } catch (e) {}
+  }
+  function puff(x, y) {
+    for (var k = 0; k < 14; k++) {
+      var s = document.createElement("span");
+      s.className = "paradox-puff";
+      s.style.left = x + "px"; s.style.top = y + "px";
+      var a = Math.random() * Math.PI * 2, d = 30 + Math.random() * 60;
+      s.style.setProperty("--dx", Math.cos(a) * d + "px"); s.style.setProperty("--dy", Math.sin(a) * d + "px");
+      s.textContent = ["\u2726", "\u2727", "\u2735", "\u00b7"][k % 4];
+      document.body.appendChild(s);
+      setTimeout(function (el) { return function () { el.remove(); }; }(s), 900);
+    }
+  }
+  var paradoxing = false;
+  function paradox(kinds) {
+    if (paradoxing) return;
+    paradoxing = true;
+    kinds = kinds || ["petunia", "atticus"];
+    var W = window.innerWidth, H = window.innerHeight, dir = Math.random() < 0.5 ? 1 : -1;
+    var meet = [];
+    kinds.forEach(function (k, i) {
+      var c = comps.filter(function (x) { return x.kind === k; })[0];
+      var d = makeGhost(0, k);
+      d.classList.add("double");
+      var y = H * (0.3 + i * 0.22);
+      var sx = dir > 0 ? -120 : W + 40;
+      var st = { el: d, c: c, x: sx, y: y, tx: c ? (dir > 0 ? W * 0.5 - 110 : W * 0.5 + 30) : W * 0.5, ty: y };
+      if (c) { c.hold = Date.now() + 6000; c.tx = dir > 0 ? W * 0.5 + 10 : W * 0.5 - 130; c.ty = y; }
+      meet.push(st);
+    });
+    var t0 = null;
+    var place = function (s, x, y, flip, extra) {
+      s.el.style.transform = "translate(" + x + "px," + y + "px) scaleX(" + flip + ")" + (extra || "");
+      s.el.style.opacity = 0.92;
+    };
+    var frame = function (t) {
+      if (!t0) t0 = t;
+      var e = t - t0;
+      meet.forEach(function (s) {
+        var c = s.c;
+        if (e < 1400) {                       // the doubles drift in, humming along
+          s.x += (s.tx - s.x) * 0.06;
+          place(s, s.x, s.y + Math.sin(e / 200) * 6, dir > 0 ? 1 : -1);
+        } else if (e < 1500) {
+          if (c && !s.seen) { s.seen = 1; setExpr(c, "surprised"); }
+          if (!c && !s.seen) { s.seen = 1; }
+        } else if (e < 2600) {                // they stare, then bristle
+          if (c && !s.cross && e > 2000) { s.cross = 1; setExpr(c, "cross"); }
+          var j = e > 2000 ? (Math.random() - 0.5) * 6 : 0;
+          place(s, s.x + j, s.y + j, dir > 0 ? 1 : -1);
+          if (c) c.el.classList.add("bristle");
+          if (!c) { s.x += dir * 6; place(s, s.x, s.y - (e - 1500) / 20, dir > 0 ? 1 : -1); }
+        } else if (e < 3000) {                // charge!
+          if (c) { var mx = (s.x + c.x) / 2; s.x += (mx - s.x) * 0.3; c.x += (mx - c.x) * 0.3; place(s, s.x, s.y, dir > 0 ? 1 : -1); }
+        } else if (!s.boom) {                 // paradox
+          s.boom = 1;
+          if (c) {
+            c.el.classList.remove("bristle");
+            puff(s.x + 40, s.y + 50);
+            document.documentElement.classList.add("paradox-flash");
+            setTimeout(function () { document.documentElement.classList.remove("paradox-flash"); }, 450);
+            zap();
+            s.el.classList.add("popped");
+            c.el.classList.add("dizzy");
+            setExpr(c, "sleepy");
+            setTimeout(function () { c.el.classList.remove("dizzy"); setExpr(c, "surprised", 900); c.hold = 0; }, 2200);
+          }
+          setTimeout(function () { s.el.remove(); }, 500);
+        }
+      });
+      if (e < 3600) requestAnimationFrame(frame);
+      else { paradoxing = false; meet.forEach(function (s) { s.el.remove(); }); }
+    };
+    requestAnimationFrame(frame);
+  }
 
   /* ---------- the theme, softly, in the background ---------- */
   var bg = null, BGKEY = "pec-theme-bg", HEARD = "pec-theme-heard";
@@ -513,7 +601,7 @@
     petunia: { label: "Petunia", gesture: "twirl" },
     atticus: { label: "Atticus", gesture: "bow" }
   };
-  var EXPR = ["normal", "happy", "curious", "surprised", "sleepy", "wink"];
+  var EXPR = ["normal", "happy", "curious", "surprised", "sleepy", "wink", "cross"];
   var BELL_AT = 3, CKEY = "pec-companions";
   var comps = [], bellBtn = null, bellMenu = null, lastTouch = Date.now();
   function chosen() { var v = getLS(CKEY); return v ? v.split(",").filter(function (k) { return COMPANIONS[k]; }) : []; }
