@@ -1146,3 +1146,6 @@ ol.whispers { padding-left: 1.4rem; }
 ol.whispers li { margin: 0 0 0.6rem; color: var(--ink-soft); }
 ol.whispers li.known { color: var(--ink); font-style: italic; }
 ol.whispers .sealed-text { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: #c96a6f; }
+/* stop double-tap zoom stealing quick taps (pinch zoom still works) */
+html { touch-action: manipulation; }
+.medallion { touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
