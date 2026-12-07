@@ -1070,3 +1070,5 @@ html.calm .lamplight, html.calm .spark { display: none !important; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   .lamplight { display: none !important; }
 }
+pre.embed-code { white-space: pre-wrap; word-break: break-all; font-family: var(--mono); font-size: 0.8rem; color: var(--ink); background: var(--card); border: 1px solid var(--card-edge); border-radius: 4px; padding: 0.8rem; }
+.drawer span a { color: var(--accent); }
