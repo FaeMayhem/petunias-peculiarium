@@ -17,6 +17,27 @@
     "Oh, I do like that one. Pinned.",
     "Into the cabinet's memory it goes."
   ];
+  var STICKERS = [
+    ["jar-ghost", "The ghost in the jar", "png"], ["candle", "Candle"], ["key", "Cabinet key"], ["moth", "Moth"],
+    ["spider", "Mr. Adams's spider"], ["dime", "A dime"], ["pocket-watch", "Pocket watch"], ["cannonball", "Fort Warren cannonball"],
+    ["dance-card", "Pickwick dance card"], ["raven", "Raven"], ["skull-ornament", "Skull ornament"], ["holly", "Holly"],
+    ["snowflake", "Snowflake"]
+  ];
+  var stickerSrc = function (name) {
+    for (var k = 0; k < STICKERS.length; k++) if (STICKERS[k][0] === name) return here + "assets/stickers/" + name + "." + (STICKERS[k][2] || "svg");
+    return "";
+  };
+  var layer = null;
+  function stickerEl(s) {
+    var src = stickerSrc(s.sticker);
+    if (!src) return null;
+    var img = document.createElement("img");
+    img.className = "sticker";
+    img.src = src; img.alt = "";
+    img.style.left = s.x + "%"; img.style.top = s.y + "%";
+    img.style.setProperty("--r", ((((s.id || 1) * 53) % 31) - 15) + "deg");
+    return img;
+  }
   var api = "";
   var count = 0;
 
@@ -41,8 +62,15 @@
     return el;
   }
 
-  function render(notes) {
+  function render(all) {
     board.innerHTML = "";
+    layer = document.createElement("div");
+    layer.className = "sticker-layer";
+    board.appendChild(layer);
+    var notes = all.filter(function (n) { return n.kind !== "sticker"; });
+    all.filter(function (n) { return n.kind === "sticker"; }).slice(0, mini ? 8 : 80).forEach(function (s) {
+      var el = stickerEl(s); if (el) layer.appendChild(el);
+    });
     var list = notes.slice(0, mini ? 3 : 200);
     list.forEach(function (n, i) { board.appendChild(noteEl(n, i)); });
     if (mini) {
@@ -178,7 +206,7 @@
           var el = noteEl(n, 0);
           el.classList.add("fresh");
           el.style.setProperty("--delay", "0s");
-          board.insertBefore(el, board.firstChild);
+          board.insertBefore(el, layer ? layer.nextSibling : board.firstChild);
           el.scrollIntoView({ behavior: "smooth", block: "center" });
           setTimeout(function () { thunk(); sparkle(el); }, 520);
           setTimeout(function () { toast(REPLIES[Math.floor(Math.random() * REPLIES.length)]); }, 700);
@@ -187,6 +215,59 @@
           go.disabled = false; go.textContent = "Pin it to the board";
           err.textContent = "The pin slipped. Try once more?";
         });
+    });
+    setupStickers();
+  }
+
+  function slap() {
+    try {
+      var A = window.AudioContext || window.webkitAudioContext, ctx = new A(), t = ctx.currentTime;
+      var len = Math.floor(ctx.sampleRate * 0.18), buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+      for (var k = 0; k < len; k++) d[k] = (Math.random() * 2 - 1) * Math.pow(1 - k / len, 3);
+      var src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+      f.type = "bandpass"; f.frequency.setValueAtTime(2400, t); f.frequency.exponentialRampToValueAtTime(500, t + 0.15);
+      g.gain.value = 0.6; src.buffer = buf; src.connect(f).connect(g).connect(ctx.destination); src.start(t);
+    } catch (e) {}
+  }
+
+  function setupStickers() {
+    var btn = document.getElementById("add-sticker");
+    var tray = document.getElementById("sticker-tray");
+    if (!btn || !tray) return;
+    var grid = tray.querySelector(".tray-grid");
+    var chosen = null, hint = document.getElementById("sticker-hint");
+    STICKERS.forEach(function (s) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "tray-item"; b.title = s[1]; b.setAttribute("aria-label", s[1]);
+      b.innerHTML = '<img src="' + stickerSrc(s[0]) + '" alt="">';
+      b.addEventListener("click", function () {
+        chosen = s[0];
+        tray.hidden = true;
+        board.classList.add("placing");
+        hint.hidden = false;
+        board.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+      grid.appendChild(b);
+    });
+    btn.addEventListener("click", function () { tray.hidden = !tray.hidden; });
+    tray.querySelector(".close").addEventListener("click", function () { tray.hidden = true; });
+    board.addEventListener("click", function (e) {
+      if (!chosen) return;
+      var r = board.getBoundingClientRect();
+      var x = Math.round(((e.clientX - r.left) / r.width) * 1000) / 10;
+      var y = Math.round(((e.clientY - r.top) / r.height) * 1000) / 10;
+      var name = chosen; chosen = null;
+      board.classList.remove("placing"); hint.hidden = true;
+      var temp = stickerEl({ sticker: name, x: x, y: y, id: Date.now() % 97 });
+      temp.classList.add("fresh");
+      layer.appendChild(temp);
+      setTimeout(slap, 180);
+      fetch(api.replace(/\/$/, "") + "/notes", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ kind: "sticker", sticker: name, x: x, y: y, website: "" })
+      }).then(function (r) { return r.json(); }).then(function (j) {
+        if (!j.ok) { toast(j.error || "That one didn't stick. Try again?"); temp.remove(); }
+      }).catch(function () { toast("That one didn't stick. Try again?"); temp.remove(); });
     });
   }
 })();
