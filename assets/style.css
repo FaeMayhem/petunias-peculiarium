@@ -1428,3 +1428,12 @@ ol.ledger li:nth-child(3n) .jar-item { animation-delay: -3.1s; }
 .jar-glass.filled.big .jar-item { width: 74px; height: 74px; margin-bottom: 10px; }
 .jar-glass.filled.big .jar-shine { left: 12px; top: 10px; width: 9px; }
 html.calm .jar-glass .jar-item { animation: none; }
+
+/* ---------- Animations page ---------- */
+.anim-shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: .8rem; margin: 1rem 0 2rem; }
+.anim-card { margin: 0; background: var(--card); border: 1px solid var(--card-edge); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
+.anim-card video { width: 100%; aspect-ratio: 9 / 16; display: block; background: #000; }
+.anim-card figcaption { padding: .6rem .75rem .8rem; display: flex; flex-direction: column; gap: .2rem; font-size: .85rem; }
+.anim-card .song-title { font-family: var(--display); font-size: 1.05rem; color: var(--ink); }
+.anim-card .song-tag { font-family: var(--mono); font-size: .72rem; color: var(--brass); text-transform: uppercase; letter-spacing: .05em; }
+.anim-card .song-desc { color: var(--ink-soft); }
