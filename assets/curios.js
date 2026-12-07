@@ -71,6 +71,7 @@
     { at: 2, text: "Tap the ghost in my jar three times, quickly. He has been waiting to get out." },
     { at: 3, text: "Take this little brass bell. Ring it, and one of us will keep you company while you look. We are very nosy." },
     { at: 4, text: "Come back after midnight, Boston time. The cabinet is not the same in the small hours." },
+    { at: 5, text: "My ghost in the jar feels the Boston weather. Look in on it on a cold day, or a wet one. On the front page, I'll tell you what it's feeling." },
     { at: 6, text: "On the Music page, listen when you first touch the screen. The record cabinet does not always keep quiet." },
     { at: 8, text: "Turn on the cabinet sounds after midnight. The clock runs slow then. I've never found out why." },
     { at: 10, text: "Your wax seal and two secret stickers are waiting on the notice board. And the locked drawer... Is open." }
@@ -372,7 +373,7 @@
     var dir = Math.random() < 0.5 ? 1 : -1;
     var plan = ESCAPES[name](W, H, dir);
     var kind = pickKind();
-    if (kind !== "plain" && comps.some(function (c) { return c.kind === kind; })) { paradox([kind]); return; }
+    if (kind !== "plain" && comps.length && !calm()) { paradox([kind]); return; }
     run(makeGhost(0, kind), plan.dur, plan.fn);
     // now and then a little one follows
     if (Math.random() < 0.12 && name !== "peekaboo") {
@@ -418,7 +419,12 @@
   var DANCE_NAMES = Object.keys(DANCES), lastDance = "";
   function waltz(which) {
     if (waltzing) return;
-    if (comps.length && !calm()) { paradox(); return; }
+    if (comps.length && !calm()) {
+      // both out: each meets their own double. One out: only the other's double turns up, and gets chased off.
+      if (comps.length >= 2) paradox(["petunia", "atticus"]);
+      else paradox([comps[0].kind === "petunia" ? "atticus" : "petunia"]);
+      return;
+    }
     var W = window.innerWidth, H = window.innerHeight;
     var p1 = makeGhost(0, "petunia"), a1 = makeGhost(0, "atticus");
     if (calm()) {
@@ -489,7 +495,10 @@
       d.classList.add("double");
       var y = H * (0.3 + i * 0.22);
       var sx = dir > 0 ? -120 : W + 40;
-      var st = { el: d, c: c, x: sx, y: y, tx: c ? (dir > 0 ? W * 0.5 - 110 : W * 0.5 + 30) : W * 0.5, ty: y };
+      // if this ghost's original isn't out, the other companion chases the double off instead
+      var chaser = c ? null : comps.filter(function (x) { return x.kind !== k; })[0] || null;
+      var st = { el: d, c: c, chaser: chaser, x: sx, y: y, tx: c ? (dir > 0 ? W * 0.5 - 110 : W * 0.5 + 30) : W * 0.5, ty: y };
+      if (chaser) chaser.hold = Date.now() + 6000;
       if (c) { c.hold = Date.now() + 6000; c.tx = dir > 0 ? W * 0.5 + 10 : W * 0.5 - 130; c.ty = y; }
       meet.push(st);
     });
@@ -514,26 +523,78 @@
           var j = e > 2000 ? (Math.random() - 0.5) * 6 : 0;
           place(s, s.x + j, s.y + j, dir > 0 ? 1 : -1);
           if (c) c.el.classList.add("bristle");
-          if (!c) { s.x += dir * 6; place(s, s.x, s.y - (e - 1500) / 20, dir > 0 ? 1 : -1); }
-        } else if (e < 3000) {                // charge!
-          if (c) { var mx = (s.x + c.x) / 2; s.x += (mx - s.x) * 0.3; c.x += (mx - c.x) * 0.3; place(s, s.x, s.y, dir > 0 ? 1 : -1); }
-        } else if (!s.boom) {                 // paradox
-          s.boom = 1;
+          if (!c) {
+            if (s.chaser) {
+              if (!s.chased) { s.chased = 1; setExpr(s.chaser, "cross"); s.chaser.el.classList.add("bristle"); }
+              s.chaser.tx = s.x - dir * 70; s.chaser.ty = s.y;
+              s.x += dir * 9;
+              place(s, s.x, s.y - Math.abs(Math.sin(e / 90)) * 14, dir > 0 ? 1 : -1);
+            } else { s.x += dir * 6; place(s, s.x, s.y - (e - 1500) / 20, dir > 0 ? 1 : -1); }
+          }
+        } else if (!s.attack) {              // the original deals with the impostor
+          s.attack = 1;
           if (c) {
             c.el.classList.remove("bristle");
-            puff(s.x + 40, s.y + 50);
-            document.documentElement.classList.add("paradox-flash");
-            setTimeout(function () { document.documentElement.classList.remove("paradox-flash"); }, 450);
-            zap();
-            s.el.classList.add("popped");
-            c.el.classList.add("dizzy");
-            setExpr(c, "sleepy");
-            setTimeout(function () { c.el.classList.remove("dizzy"); setExpr(c, "surprised", 900); c.hold = 0; }, 2200);
+            var implode = function () {
+              puff(s.x + 40, s.y + 50);
+              document.documentElement.classList.add("paradox-flash");
+              setTimeout(function () { document.documentElement.classList.remove("paradox-flash"); }, 450);
+              zap();
+              s.el.classList.add("imploding");
+              setExpr(c, "happy", 1800);
+              setTimeout(function () { c.hold = 0; }, 1600);
+              setTimeout(function () { s.el.remove(); }, 900);
+            };
+            if (c.kind === "petunia") {
+              // she screams at it until it folds in on itself
+              setExpr(c, "scream");
+              c.el.classList.add("screaming");
+              var wv = document.createElement("span"); wv.className = "scream-waves"; wv.innerHTML = "<i></i><i></i><i></i>"; c.el.appendChild(wv);
+              s.el.classList.add("shaken");
+              setTimeout(function () { wv.remove(); c.el.classList.remove("screaming"); s.el.classList.remove("shaken"); implode(); }, 1200);
+            } else {
+              // he flings his spinning cane at it
+              var cane = c.el.querySelector(".cane-orbit");
+              if (cane) cane.style.visibility = "hidden";
+              var fl = document.createElement("img");
+              fl.src = root + "assets/stickers/cane.svg"; fl.alt = ""; fl.className = "flung-cane";
+              document.body.appendChild(fl);
+              var x0 = c.x + 30, y0 = c.y + 40, x1 = s.x + 34, y1 = s.y + 30, f0 = null;
+              var fly = function (tt) {
+                if (!f0) f0 = tt;
+                var q = Math.min(1, (tt - f0) / 450);
+                var out = q;
+                fl.style.transform = "translate(" + (x0 + (x1 - x0) * out) + "px," + (y0 + (y1 - y0) * out - Math.sin(out * Math.PI) * 40) + "px) rotate(" + (q * 900) + "deg)";
+                if (q < 1) requestAnimationFrame(fly);
+                else {
+                  implode();
+                  // and it boomerangs home
+                  var b0 = null;
+                  var back = function (tb) {
+                    if (!b0) b0 = tb;
+                    var r = Math.min(1, (tb - b0) / 500);
+                    fl.style.transform = "translate(" + (x1 + (c.x + 30 - x1) * r) + "px," + (y1 + (c.y + 40 - y1) * r - Math.sin(r * Math.PI) * 30) + "px) rotate(" + (900 + r * 900) + "deg)";
+                    if (r < 1) requestAnimationFrame(back);
+                    else { fl.remove(); if (cane) cane.style.visibility = ""; }
+                  };
+                  requestAnimationFrame(back);
+                }
+              };
+              requestAnimationFrame(fly);
+            }
+          } else {
+            if (s.chaser) {
+              var ch = s.chaser;
+              ch.el.classList.remove("bristle");
+              setExpr(ch, "happy", 1600);
+              gesture(ch, ch.kind === "atticus" ? "tip" : "fan");
+              setTimeout(function () { ch.hold = 0; }, 1200);
+            }
+            setTimeout(function () { s.el.remove(); }, 600);
           }
-          setTimeout(function () { s.el.remove(); }, 500);
         }
       });
-      if (e < 3600) requestAnimationFrame(frame);
+      if (e < 5200) requestAnimationFrame(frame);
       else { paradoxing = false; meet.forEach(function (s) { s.el.remove(); }); }
     };
     requestAnimationFrame(frame);
@@ -620,6 +681,20 @@
   }
   function gesture(c, name) {
     name = name || COMPANIONS[c.kind].gesture;
+    if (name === "tip") {
+      // Atticus lifts his hat, smiles, and puts it back
+      if (c.kind !== "atticus") return;
+      clearTimeout(c.exprT);
+      c.img.src = root + "assets/stickers/ghost-atticus-tip-happy.svg";
+      c.exprT = setTimeout(function () { setExpr(c, "normal"); }, 1400);
+      return;
+    }
+    if (name === "fan") {
+      if (c.kind !== "petunia") return;
+      c.el.classList.add("g-fan");
+      setTimeout(function () { c.el.classList.remove("g-fan"); }, 2600);
+      return;
+    }
     c.el.classList.remove("g-twirl", "g-bow", "g-hop");
     void c.el.offsetWidth;
     c.el.classList.add("g-" + name);
@@ -697,6 +772,8 @@
           if (it.kind === "keyhole") setTimeout(function () { setExpr(c, "curious", 2500); gesture(c, "hop"); }, 1200);
         } else if (c.kind === "petunia" && Math.random() < 0.15) {
           scream(c);
+        } else if (Math.random() < 0.35) {
+          gesture(c, c.kind === "atticus" ? "tip" : "fan");
         } else if (Math.random() < 0.5) {
           setExpr(c, Math.random() < 0.5 ? "wink" : "happy", 1500);
           gesture(c);
@@ -790,9 +867,41 @@
     document.body.appendChild(bellMenu);
     document.body.appendChild(bellBtn);
     var keep = chosen();
-    if (keep.length) summon(keep);
+    if (keep.length) { summon(keep); setTimeout(pageReaction, 3500); }
+  }
+  // the companions have opinions about certain pages
+  var REACTIONS = [
+    ["ep01-forty-feet-down", { petunia: ["hop", "happy"], atticus: ["tip"] }],          // a Charleston, and a hat tipped to the dancers
+    ["ep01-footnotes-pickwick", { atticus: ["tip"], petunia: [null, "curious"] }],      // to Lieutenant Alexander
+    ["bonus-spider-diary", { petunia: [null, "happy"], atticus: ["bristle", "cross"] }],// she likes spiders; he itches
+    ["ep02-lady-in-black", { petunia: [null, "wink"], atticus: [null, "surprised"] }],
+    ["ep03-ether-dome", { petunia: ["fan"], atticus: [null, "sleepy"] }],               // the fumes
+    ["ep04-turkey-for-mr-littlefield", { atticus: ["tip"], petunia: ["fan", "surprised"] }],
+    ["bonus-padihershef", { petunia: [null, "surprised"], atticus: ["tip"] }],          // a bow to a gentleman of 2,600 years
+    ["ep05-worth-his-weight-in-dimes", { atticus: ["tip"], petunia: [null, "happy"] }], // to Mr. Sprague
+    ["noticeboard.html", { atticus: ["tip"], petunia: ["fan"] }],
+    ["music.html", { petunia: ["hop", "happy"], atticus: ["bow"] }],
+    ["ledger.html", { petunia: [null, "wink"], atticus: [null, "curious"] }]
+  ];
+  function pageReaction() {
+    var r = REACTIONS.filter(function (x) { return location.pathname.indexOf(x[0]) > -1; })[0];
+    if (!r || calm()) return;
+    comps.forEach(function (c, i) {
+      var what = r[1][c.kind];
+      if (!what) return;
+      setTimeout(function () {
+        if (what[1]) setExpr(c, what[1], 2200);
+        if (what[0] === "bristle") { c.el.classList.add("bristle"); setTimeout(function () { c.el.classList.remove("bristle"); }, 1400); }
+        else if (what[0]) gesture(c, what[0]);
+      }, i * 900);
+    });
   }
   window.PeculiariumCurios.bell = bell;
+  window.PeculiariumCurios.companions = function () { return comps; };
+  window.PeculiariumCurios.setExpr = setExpr;
+  window.PeculiariumCurios.gesture = gesture;
+  window.PeculiariumCurios.calm = calm;
+  window.PeculiariumCurios.whispers = WHISPERS;
   window.PeculiariumCurios.scream = function () { comps.forEach(scream); };
 
 

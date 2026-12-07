@@ -1,0 +1,304 @@
+/* Petunia's Peculiarium: more wonders.
+   - Seasonal outfits for the ghosts (by the date in Boston)
+   - The jar ghost feels the Boston weather (revealed by a whisper at five specimens)
+   - Petunia greets returning visitors
+   - Little spiders dangle here and there; tap one and it climbs away
+   - Collector ranks for notes on the board (see board.js)
+   - A visiting specimen in the first week of each month
+   - A locked drawer for the next episode that opens on release day
+   Loaded after curios.js. */
+(function () {
+  "use strict";
+  var me = document.currentScript;
+  var root = me ? me.src.replace(/assets\/wonders\.js.*$/, "") : "/";
+  var html = document.documentElement;
+  var C = function () { return window.PeculiariumCurios || {}; };
+  var calm = function () { return html.classList.contains("calm"); };
+  var getLS = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  var setLS = function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} };
+  var path = location.pathname;
+  var isHome = /(^|\/)(index\.html)?$/.test(path);
+
+  // today's date in Boston, as YYYY-MM-DD, and the hour
+  function bostonNow() {
+    var parts = {};
+    try {
+      new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit", hour: "numeric", hourCycle: "h23" })
+        .formatToParts(new Date()).forEach(function (p) { parts[p.type] = p.value; });
+    } catch (e) {
+      var d = new Date();
+      parts = { year: String(d.getFullYear()), month: ("0" + (d.getMonth() + 1)).slice(-2), day: ("0" + d.getDate()).slice(-2), hour: String(d.getHours()) };
+    }
+    return { ymd: parts.year + "-" + parts.month + "-" + parts.day, y: +parts.year, m: +parts.month, d: +parts.day, h: +parts.hour };
+  }
+  var now = bostonNow();
+
+  /* ---------- the jar, wrapped so things can sit on it ---------- */
+  function jarWrap() {
+    var jar = document.querySelector("header.site .medallion");
+    if (!jar) return null;
+    if (jar.parentNode.classList && jar.parentNode.classList.contains("jar-wrap")) return jar.parentNode;
+    var holder = jar.closest("a") || jar;
+    var w = document.createElement("span");
+    w.className = "jar-wrap" + (jar.classList.contains("small") ? " small" : "");
+    holder.parentNode.insertBefore(w, holder);
+    w.appendChild(holder);
+    return w;
+  }
+
+  /* ---------- seasons ---------- */
+  function season() {
+    var m = now.m, d = now.d;
+    if ((m === 12) || (m === 1 && d <= 6)) return "winter";
+    if ((m === 10 && d >= 15) || (m === 11 && d <= 1)) return "halloween";
+    if (m === 2 && d >= 7 && d <= 14) return "valentine";
+    return "";
+  }
+  var SEASON = season();
+  var OUTFIT = {
+    winter: { jar: "santa-hat", plain: "santa-hat", petunia: "holly", atticus: "scarf" },
+    halloween: { jar: "witch-hat", plain: "witch-hat", petunia: "pumpkin", atticus: "pumpkin" },
+    valentine: { jar: "heart", plain: "heart", petunia: "heart", atticus: "heart" }
+  };
+  function accessory(name) {
+    if (name === "holly") return root + "assets/stickers/holly.svg";
+    if (name === "heart") return root + "assets/stickers/heart.png";
+    if (name === "pumpkin") return root + "assets/icons/pumpkin.svg";
+    return root + "assets/icons/" + name + ".svg";
+  }
+  function dress(el) {
+    if (!SEASON || el.querySelector(".season-acc")) return;
+    var kind = el.dataset.kind || (el.classList.contains("ghost-petunia") ? "petunia" : el.classList.contains("ghost-atticus") ? "atticus" : "plain");
+    var name = OUTFIT[SEASON][kind];
+    if (!name) return;
+    var a = document.createElement("img");
+    a.className = "season-acc acc-" + kind + " acc-" + name;
+    a.src = accessory(name);
+    a.alt = "";
+    el.appendChild(a);
+  }
+  function seasons() {
+    if (!SEASON) return;
+    html.classList.add("season-" + SEASON);
+    var w = jarWrap();
+    if (w) {
+      var a = document.createElement("img");
+      a.className = "jar-acc acc-" + OUTFIT[SEASON].jar;
+      a.src = accessory(OUTFIT[SEASON].jar);
+      a.alt = "";
+      w.appendChild(a);
+    }
+    // dress every ghost that appears from now on
+    new MutationObserver(function (list) {
+      list.forEach(function (m) {
+        m.addedNodes.forEach(function (n) {
+          if (n.nodeType === 1 && (n.classList.contains("drifting-ghost") || n.classList.contains("companion"))) dress(n);
+        });
+      });
+    }).observe(document.body, { childList: true });
+  }
+
+  /* ---------- the Boston weather in the jar ---------- */
+  var WEATHER_AT = 5;
+  function describe(code) {
+    if ([0].indexOf(code) > -1) return "clear";
+    if ([1, 2].indexOf(code) > -1) return "partly cloudy";
+    if (code === 3) return "overcast";
+    if (code === 45 || code === 48) return "fog";
+    if (code >= 51 && code <= 57) return "drizzle";
+    if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return "rain";
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return "snow";
+    if (code >= 95) return "thunderstorms";
+    return "unsettled";
+  }
+  function weather() {
+    var w = jarWrap();
+    if (!w) return;
+    var cached = null;
+    try { cached = JSON.parse(sessionStorage.getItem("pec-weather") || "null"); } catch (e) {}
+    var apply = function (cur) {
+      if (!cur) return;
+      var t = cur.temperature_2m, code = cur.weather_code, wind = cur.wind_speed_10m;
+      var kind = describe(code);
+      var cls = [];
+      if (t <= 35) cls.push("wx-cold");
+      if (t >= 85) cls.push("wx-hot");
+      if (kind === "rain" || kind === "drizzle" || kind === "thunderstorms") cls.push("wx-rain");
+      if (kind === "snow") cls.push("wx-snow");
+      if (kind === "fog") cls.push("wx-fog");
+      if (wind >= 22) cls.push("wx-wind");
+      cls.forEach(function (c) { w.classList.add(c); });
+      if (w.classList.contains("wx-rain")) w.insertAdjacentHTML("beforeend", '<img class="wx-umbrella" src="' + root + 'assets/icons/umbrella.svg" alt="">');
+      if (w.classList.contains("wx-snow")) w.insertAdjacentHTML("beforeend", '<span class="wx-flakes" aria-hidden="true">' + new Array(9).join("<i>❄</i>") + "</span>");
+      if (w.classList.contains("wx-cold") && !(SEASON === "winter")) w.insertAdjacentHTML("beforeend", '<img class="wx-scarf" src="' + root + 'assets/icons/scarf.svg" alt="">');
+      if (w.classList.contains("wx-hot")) w.insertAdjacentHTML("beforeend", '<span class="wx-sweat" aria-hidden="true">\u{1F4A7}</span>');
+      // the reveal: once the whisper is earned, a brass label tells you what the jar is feeling
+      var n = C().count ? C().count() : 0;
+      if (isHome && n >= WEATHER_AT) {
+        var lab = document.createElement("p");
+        lab.className = "wx-label";
+        lab.textContent = "The jar reports from Boston: " + Math.round(t) + "°F, " + kind + (wind >= 22 ? ", windy" : "") + ".";
+        var tag = document.querySelector(".glass-tag");
+        (tag || w).insertAdjacentElement("afterend", lab);
+      }
+    };
+    if (cached && Date.now() - cached.at < 30 * 60 * 1000) { apply(cached.cur); return; }
+    fetch("https://api.open-meteo.com/v1/forecast?latitude=42.3601&longitude=-71.0589&current=temperature_2m,weather_code,wind_speed_10m&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FNew_York")
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        try { sessionStorage.setItem("pec-weather", JSON.stringify({ at: Date.now(), cur: j.current })); } catch (e) {}
+        apply(j.current);
+      })
+      .catch(function () {});
+  }
+
+  /* ---------- Petunia greets returning visitors ---------- */
+  function greet() {
+    var last = parseInt(getLS("pec-last") || "0", 10), t = Date.now();
+    setLS("pec-last", String(t));
+    if (!isHome || !last) return;
+    var gap = (t - last) / 36e5; // hours
+    if (gap < 12) return;
+    var days = Math.round(gap / 24);
+    var lines = [
+      "Back again? The spiders missed you.",
+      "Ah, you. I kept your chair warm. Well. I kept your chair.",
+      "Welcome back. Nothing in the jars has moved. Probably.",
+      "There you are. The ghost in the jar has been asking. Silently. With its face."
+    ];
+    if (days >= 2) lines.push("You've been gone " + days + " days. I counted. I count everything.");
+    if (days >= 14) lines = ["There you are. I was beginning to file you under “missing.”"];
+    if (now.h >= 0 && now.h < 5) lines = ["Up at this hour? So is everything else in this house."];
+    var main = document.querySelector("main");
+    var spot = main && main.querySelector("h2");
+    if (!spot) return;
+    var g = document.createElement("p");
+    g.className = "margin-note greet-note";
+    g.innerHTML = '<span class="sr-only">A handwritten note: </span>' + lines[Math.floor(Math.random() * lines.length)];
+    var invite = main.querySelector(".invite-note");
+    (invite || spot).parentNode.insertBefore(g, invite || spot);
+  }
+
+  /* ---------- little spiders ---------- */
+  function spiders() {
+    var main = document.querySelector("main");
+    if (!main) return;
+    var hs = Array.prototype.slice.call(main.querySelectorAll("h2")).slice(1);
+    if (!hs.length) return;
+    var n = Math.min(hs.length, Math.random() < 0.5 ? 1 : 2);
+    for (var k = 0; k < n; k++) {
+      var h = hs.splice(Math.floor(Math.random() * hs.length), 1)[0];
+      var s = document.createElement("button");
+      s.type = "button";
+      s.className = "dangle";
+      s.setAttribute("aria-label", "A small spider on a thread");
+      s.style.setProperty("--drop", (40 + Math.random() * 60) + "px");
+      s.style.setProperty("--side", (10 + Math.random() * 70) + "%");
+      s.style.setProperty("--delay", (Math.random() * 2) + "s");
+      s.innerHTML = '<span class="thread"></span><img src="' + root + 'assets/icons/dangle-spider.svg" alt="">';
+      s.addEventListener("click", function (e) { e.currentTarget.classList.add("climb"); });
+      h.style.position = "relative";
+      h.appendChild(s);
+    }
+  }
+
+  /* ---------- a visiting specimen, the first week of each month ---------- */
+  var VISITORS = [
+    { m: 1, page: "episodes/ep02-lady-in-black.html", label: "A frozen mitten", line: "Left on the Fort Warren walls by somebody who never came back for it. I didn't ask whose." },
+    { m: 2, page: "petunia.html", label: "A pressed red rose", line: "From an admirer. Possibly. The card was signed only with a drawing of a skull." },
+    { m: 3, page: "episodes/ep03-ether-dome.html", label: "A cork that smells of oranges", line: "Don't sniff it. I said don't." },
+    { m: 4, page: "noticeboard.html", label: "A brass drawing pin", line: "It holds up notes. It has held up worse." },
+    { m: 5, page: "episodes/bonus-spider-diary.html", label: "An empty eggshell, very small", line: "Whatever hatched out of it is somewhere in the linen cupboard." },
+    { m: 6, page: "music.html", label: "A broken wax cylinder", line: "It plays three seconds of somebody laughing, and then nothing at all." },
+    { m: 7, page: "episodes/ep01-forty-feet-down.html", label: "A spent firecracker", line: "Picked up on Beach Street on the Fourth of July. It went off, and so did everything else." },
+    { m: 8, page: "episodes/bonus-padihershef.html", label: "A strip of old linen", line: "Two thousand years old and still better made than my curtains." },
+    { m: 9, page: "extras.html", label: "A ticket stub", line: "Admit one. To what, it does not say. I keep meaning to go." },
+    { m: 10, page: "episodes/ep04-turkey-for-mr-littlefield.html", label: "A wishbone", line: "From a Thanksgiving turkey. Nobody got their wish." },
+    { m: 11, page: "transcripts.html", label: "A dried ink blot shaped like a moth", line: "Or a moth shaped like an ink blot. It moves when you aren't looking." },
+    { m: 12, page: "episodes/ep05-worth-his-weight-in-dimes.html", label: "A silver dime, warm to the touch", line: "It was cold when I put it in the drawer. I've stopped asking." }
+  ];
+  function visiting() {
+    if (now.d > 7) return;
+    var v = VISITORS.filter(function (x) { return x.m === now.m; })[0];
+    if (!v || path.slice(-v.page.length) !== v.page) return;
+    var key = now.y + "-" + ("0" + now.m).slice(-2);
+    var got = {};
+    try { got = JSON.parse(getLS("pec-visitors") || "{}") || {}; } catch (e) {}
+    var main = document.querySelector("main");
+    var spot = main && (main.querySelectorAll("h2")[1] || main.querySelector("h2"));
+    if (!spot) return;
+    var k = document.createElement("button");
+    k.type = "button";
+    k.className = "keyhole visiting" + (got[key] ? " opened" : "");
+    k.setAttribute("aria-label", "A small green keyhole that wasn't here before");
+    k.innerHTML = '<img src="' + root + 'assets/icons/keyhole.svg" alt="" width="14" height="18">';
+    k.addEventListener("click", function () {
+      got[key] = v.label; setLS("pec-visitors", JSON.stringify(got));
+      k.classList.add("opened");
+      var wrap = document.createElement("div");
+      wrap.className = "specimen-card-wrap";
+      wrap.setAttribute("role", "dialog");
+      wrap.setAttribute("aria-modal", "true");
+      wrap.innerHTML = '<div class="specimen-card visiting-card"><p class="sc-kicker">A visiting specimen</p><p class="sc-label">' + v.label + '</p><p class="sc-line">“' + v.line +
+        '”<span class="sc-sig">P. P.</span></p><p class="sc-fact">Visiting specimens only stay for the first week of the month. This one leaves on the 8th. Next month, something else will take its place, somewhere else.</p><p class="sc-actions"><a href="' + root + 'ledger.html">Open the ledger</a><button type="button" class="sc-close">Close the drawer</button></p></div>';
+      wrap.querySelector(".sc-close").addEventListener("click", function () { wrap.remove(); });
+      wrap.addEventListener("click", function (e) { if (e.target === wrap) wrap.remove(); });
+      document.body.appendChild(wrap);
+      try { var a = new Audio(root + "assets/audio/drawer.mp3"); a.volume = 0.5; a.play().catch(function () {}); } catch (e) {}
+    });
+    spot.appendChild(document.createTextNode(" "));
+    spot.appendChild(k);
+  }
+  function visitingLedger() {
+    var box = document.getElementById("visitors");
+    if (!box) return;
+    var got = {};
+    try { got = JSON.parse(getLS("pec-visitors") || "{}") || {}; } catch (e) {}
+    var keys = Object.keys(got).sort();
+    box.innerHTML = keys.length ? keys.map(function (k) { return "<li><span class=\"jar-where\">" + k + "</span> " + got[k] + "</li>"; }).join("") :
+      '<li class="none">None yet. For the first week of every month, something new stops by somewhere on the site, behind a little green keyhole.</li>';
+  }
+
+  /* ---------- the next episode's locked drawer ---------- */
+  var COMING = [
+    { date: "2026-12-13", label: "Episode 6", tease: "Fourteen sailors, one rock in the sea, and a very hard winter." },
+    { date: "2026-12-16", label: "A bonus", tease: "Something hot off the presses." },
+    { date: "2026-12-20", label: "Episode 7", tease: "A Christmas story about a bottle that should never have been opened." },
+    { date: "2026-12-27", label: "Episode 8", tease: "Where Boston kept its dead when the ground froze." },
+    { date: "2027-01-03", label: "Episode 9", tease: "A medium, a message, and a visitor who keeps coming back." }
+  ];
+  function nextDrawer() {
+    if (!isHome) return;
+    var up = COMING.filter(function (c) { return c.date >= now.ymd; })[0];
+    var cab = document.querySelector("main .cabinet");
+    if (!up || !cab) return;
+    var d = new Date(up.date + "T12:00:00");
+    var nice = d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+    var today = up.date === now.ymd;
+    var el = document.createElement(today ? "a" : "button");
+    el.className = "drawer has-icon next-drawer" + (today ? " open" : "");
+    if (today) el.href = "https://open.spotify.com/show/64ww9guxLLeLLj0aD7bXne";
+    else el.type = "button";
+    el.innerHTML = '<img class="drawer-icon" src="' + root + 'assets/icons/keyhole.svg" alt="" width="56" height="56"><strong>' +
+      (today ? up.label + " is out today" : "Locked: " + up.label) + "</strong><span>" +
+      (today ? "The drawer is open. Listen on Spotify." : "Something rattles inside. It opens " + nice + ". " + '<em class="tease" hidden>' + up.tease + "</em>") + "</span>";
+    if (!today) el.addEventListener("click", function () {
+      el.classList.remove("rattle"); void el.offsetWidth; el.classList.add("rattle");
+      var t = el.querySelector(".tease"); if (t) t.hidden = false;
+      try { var a = new Audio(root + "assets/audio/drawer.mp3"); a.volume = 0.4; a.play().catch(function () {}); } catch (e) {}
+    });
+    cab.insertBefore(el, cab.firstChild);
+  }
+
+  function start() {
+    seasons();
+    weather();
+    greet();
+    spiders();
+    visiting();
+    visitingLedger();
+    nextDrawer();
+  }
+  if (document.readyState !== "loading") start();
+  else document.addEventListener("DOMContentLoaded", start);
+})();

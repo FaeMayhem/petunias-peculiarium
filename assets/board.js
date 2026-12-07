@@ -32,6 +32,12 @@
     ["wax-seal", "Collector's wax seal", "svg", true], ["drifting-ghost", "The ghost who got out", "svg", true]
   ];
   var SEAL = " \u2766";
+  // collector ranks travel in the name as a small mark: " \u2767" + 1, 2 or 3
+  var RANKS = ["", "Apprentice", "Anatomist", "Curator"];
+  var rankFor = function () {
+    var n = window.PeculiariumCurios && window.PeculiariumCurios.count ? window.PeculiariumCurios.count() : 0;
+    return n >= 10 ? 3 : n >= 6 ? 2 : n >= 3 ? 1 : 0;
+  };
   var isCollector = function () { try { return localStorage.getItem("pec-collector") === "1"; } catch (e) { return false; } };
   var stickerSrc = function (name) {
     for (var k = 0; k < STICKERS.length; k++) if (STICKERS[k][0] === name) return here + "assets/stickers/" + name + "." + (STICKERS[k][2] || "svg");
@@ -83,10 +89,13 @@
     var name = String(n.name || "");
     var sealed = name.slice(-SEAL.length) === SEAL;
     if (sealed) name = name.slice(0, -SEAL.length);
+    var rank = 0, rm = name.match(/ \u2767([123])$/);
+    if (rm) { rank = +rm[1]; name = name.slice(0, -3); }
+    if (sealed) rank = 3;
     el.innerHTML = '<div class="paper" style="clip-path:' + deckle(seed) + '">' +
       '<p class="msg">' + esc(n.message) + "</p>" +
       (link ? '<p class="att"><a href="' + esc(link) + '" rel="nofollow noopener ugc" target="_blank">&#128206; See what they pinned</a></p>' : "") +
-      '<p class="sig"><span class="sr-only">Signed </span>' + esc(name || "A visitor") + "</p></div>" +
+      '<p class="sig"><span class="sr-only">Signed </span>' + esc(name || "A visitor") + (rank ? ' <span class="rank r' + rank + '">' + RANKS[rank] + "</span>" : "") + "</p></div>" +
       (sealed ? '<img class="seal" src="' + here + 'assets/stickers/wax-seal.svg" alt="Sealed with a collector\'s wax seal">' : "");
     return el;
   }
@@ -233,7 +242,8 @@
       err.textContent = "";
       var sealIt = form.querySelector("[name=seal]");
       var data = {
-        name: sealIt && sealIt.checked ? (form.name.value.trim().slice(0, 38) || "A collector") + SEAL : form.name.value,
+        name: sealIt && sealIt.checked ? (form.name.value.trim().slice(0, 38) || "A collector") + SEAL :
+              rankFor() ? (form.name.value.trim().slice(0, 37) || "A visitor") + " \u2767" + rankFor() : form.name.value,
         message: msg.value,
         link: form.link.value,
         colour: (form.querySelector("[name=colour]:checked") || {}).value,
