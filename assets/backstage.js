@@ -44,6 +44,7 @@
         case "escape": P.escape(a, document.getElementById("bs-kind").value); break;
         case "dance": P.waltz(a, true); break;
         case "shoo": P.shoo(); break;
+        case "reanimate": window.PeculiariumReanimate && window.PeculiariumReanimate.play(); break;
         case "ctag": if (P.companions().length < 2) { alert("Summon both first."); break; } P.tag(); break;
         case "paradox": if (!comps().length) { alert("Summon a companion first."); break; } P.paradox(a.split(",")); break;
         case "msg": P.receiveById(a); break;
