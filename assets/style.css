@@ -1011,6 +1011,7 @@ a.host-card:hover strong { color: var(--accent-soft); }
 /* ---------- Music page ---------- */
 .song-embed { border: 1px solid var(--brass-dim); border-radius: 4px; overflow: hidden; background: var(--night-deep); box-shadow: 0 0 0 4px var(--card), 0 0 0 5px var(--rule); margin: 1rem 0 0.5rem; }
 .song-embed iframe { display: block; border: 0; }
+.song-embed audio { display: block; width: 100%; padding: 0.8rem; box-sizing: border-box; color-scheme: dark; }
 p.small { font-size: 0.9rem; color: var(--ink-soft); }
 .ai-notice { border: 1px dashed var(--brass-dim); background: rgba(74,31,39,0.28); padding: 0.9rem 1.1rem; border-radius: 3px; margin: 1rem 0 1.4rem; }
 .ai-notice p { margin: 0.3rem 0; color: var(--ink-soft); font-size: 0.95rem; }
