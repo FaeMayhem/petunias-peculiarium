@@ -1268,7 +1268,8 @@ ul.beyond-log .none { color: var(--ink-soft); font-style: italic; }
 .jar-wrap .medallion { margin: 0; }
 .jar-acc { position: absolute; pointer-events: none; }
 .jar-acc.acc-xmas-tree { right: -40%; bottom: -2%; width: 36%; }
-.jar-acc.acc-present { left: -30%; bottom: 0; width: 28%; transform: rotate(-6deg); }
+.jar-acc.acc-present { right: -22%; bottom: -4%; width: 20%; transform: rotate(-6deg); z-index: 2; }
+.jar-acc.acc-present-green { right: -52%; bottom: -3%; width: 16%; transform: rotate(5deg); z-index: 2; }
 .jar-acc.acc-pumpkin { right: -34%; bottom: 0; width: 30%; }
 .jar-acc.acc-heart { right: -26%; bottom: 4%; width: 22%; }
 .season-acc { position: absolute; pointer-events: none; }
@@ -1359,4 +1360,3 @@ button.dangle.climb { animation: climb 1.4s ease-in forwards; }
 @keyframes clockglow { 50% { opacity: 0.7; } }
 .witch-clock .pendulum { transform-origin: 30px 68px; animation: pendulum 2s ease-in-out infinite; }
 @keyframes pendulum { 0%, 100% { transform: rotate(-12deg); } 50% { transform: rotate(12deg); } }
-html.witching .jar-acc.acc-present { display: none; }

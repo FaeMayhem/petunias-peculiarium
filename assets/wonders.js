@@ -56,7 +56,7 @@
   }
   var SEASON = season();
   var OUTFIT = {
-    winter: { jar: ["xmas-tree", "present"], plain: "santa-hat", petunia: "holly", atticus: "scarf" },
+    winter: { jar: ["xmas-tree", "present", "present-green"], plain: "santa-hat", petunia: "holly", atticus: "scarf" },
     halloween: { jar: ["pumpkin"], plain: "witch-hat", petunia: "pumpkin", atticus: "pumpkin" },
     valentine: { jar: ["heart"], plain: "heart", petunia: "heart", atticus: "heart" }
   };
