@@ -507,12 +507,12 @@
         var q = p * 1.25 - s.off + 0.12;
         // they zig and zag, and look back over their shoulders
         var y = s.y + Math.sin(q * 22 + i) * 30;
-        s.el.style.transform = "translate(" + X(q) + "px," + y + "px) scaleX(" + ((Math.sin(q * 7 + i) > 0.85 ? -1 : 1) * dir) + ",1) rotate(" + Math.sin(q * 30) * 10 + "deg)";
+        s.el.style.transform = "translate(" + X(q) + "px," + y + "px) scale(" + ((Math.sin(q * 7 + i) > 0.85 ? -1 : 1) * dir) + ",1) rotate(" + Math.sin(q * 30) * 10 + "deg)";
         s.el.style.opacity = o;
       });
       var py = H * 0.4 + Math.sin(p * 18) * 40, ay = H * 0.52 + Math.sin(p * 16 + 2) * 40;
-      pet.style.transform = "translate(" + X(p * 1.1 - 0.02) + "px," + py + "px) scaleX(" + (dir > 0 ? 1 : -1) + ",1)";
-      att.style.transform = "translate(" + X(p * 1.1 - 0.08) + "px," + ay + "px) scaleX(" + (dir > 0 ? 1 : -1) + ",1) rotate(" + Math.sin(p * 40) * 5 + "deg)";
+      pet.style.transform = "translate(" + X(p * 1.1 - 0.02) + "px," + py + "px) scale(" + (dir > 0 ? 1 : -1) + ",1)";
+      att.style.transform = "translate(" + X(p * 1.1 - 0.08) + "px," + ay + "px) scale(" + (dir > 0 ? 1 : -1) + ",1) rotate(" + Math.sin(p * 40) * 5 + "deg)";
       pet.style.opacity = att.style.opacity = o;
       // halfway, Petunia lets out a scream for good measure
       if (p > 0.45 && !pet.screamed) {
