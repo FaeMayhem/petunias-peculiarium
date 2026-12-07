@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Petunia's Peculiarium notice board</title>
+  <base target="_top">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=Homemade+Apple&family=IM+Fell+English:ital@0;1&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/style.css?v=10">
+  <style>
+    html, body { background: transparent; min-height: 0; }
+    body { background: none; padding: 8px; }
+    body::before { display: none; }
+    html::before, html::after { display: none; }
+    .embed-head { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin: 0 0 8px; padding: 0.5rem 0.8rem; background: #111614; border: 1px solid #7d6440; }
+    .embed-head img { width: 30px; height: auto; }
+    .embed-head .t { font-family: "IM Fell English", Georgia, serif; font-size: 1.05rem; color: #ece3d0; flex: 1; }
+    .embed-head a.pin-btn { font-size: 0.6rem; padding: 0.45rem 0.7rem; }
+    .corkboard { padding: 12px; }
+    .cork { min-height: 260px; max-height: 70vh; overflow: auto; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+  </style>
+</head>
+<body>
+  <div class="embed-head">
+    <img src="../assets/img/jar-medallion.png" alt="">
+    <span class="t">Petunia's Notice Board</span>
+    <a class="pin-btn" href="https://petuniaspeculiarium.com/noticeboard.html">&#128204; Pin a note</a>
+  </div>
+  <div class="corkboard"><div id="cork" class="cork"></div></div>
+  <script src="../assets/board.js?v=7" defer></script>
+</body>
+</html>
