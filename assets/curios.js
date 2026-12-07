@@ -269,6 +269,10 @@
       // his cane twirls around him
       g.insertAdjacentHTML("beforeend", '<span class="cane-orbit"><img class="cane" src="' + root + 'assets/stickers/cane.svg" alt=""></span>');
     }
+    if (kind === "petunia") {
+      // her little folding fan, fluttering
+      g.insertAdjacentHTML("beforeend", '<span class="fan-hold"><img class="fan" src="' + root + 'assets/stickers/fan.svg" alt=""></span>');
+    }
     if (scale) g.style.width = (80 * scale) + "px";
     document.body.appendChild(g);
     return g;
@@ -374,7 +378,39 @@
 
   /* ---------- Petunia and Atticus waltz ---------- */
   var waltzing = false;
-  function waltz() {
+  // each dance: given progress p (0..1), the screen size and a direction, place both ghosts
+  var DANCES = {
+    waltz: { dur: 11000, place: function (p, W, H, dir) {
+      var cx = dir > 0 ? -140 + p * (W + 280) : W + 140 - p * (W + 280), y0 = H * 0.38;
+      var turn = p * 8 * Math.PI, beat = (p * 24) % 3, dip = beat < 1 ? Math.sin(beat * Math.PI) * 14 : 0;
+      return [0, Math.PI].map(function (off) {
+        var a = turn + off;
+        return { x: cx + Math.cos(a) * 34 - 40, y: y0 + Math.sin(a) * 12 + dip - 50, r: Math.sin(a) * 10, flip: Math.cos(a) > 0, z: Math.sin(a) > 0 ? 71 : 70 };
+      });
+    } },
+    // side by side, tumbling head over heels in little hops
+    tumble: { dur: 8000, place: function (p, W, H, dir) {
+      var y0 = H * 0.42;
+      return [0, 1].map(function (k) {
+        var q = Math.max(0, Math.min(1, p * 1.08 - k * 0.06));
+        var x = dir > 0 ? -120 + q * (W + 240) : W + 120 - q * (W + 240);
+        var hop = Math.abs(Math.sin(q * Math.PI * 5)) * 70;
+        return { x: x - 40 - k * dir * 70, y: y0 - hop - 50, r: dir * q * 1800, flip: dir < 0, z: 70 + k };
+      });
+    } },
+    // follow the leader through big loop-de-loops
+    loops: { dur: 10000, place: function (p, W, H, dir) {
+      var y0 = H * 0.55, R = Math.min(90, W * 0.2);
+      return [0, 1].map(function (k) {
+        var q = p - k * 0.05;
+        var cx = dir > 0 ? -160 + q * (W + 320) : W + 160 - q * (W + 320);
+        var a = q * Math.PI * 2 * 3;
+        return { x: cx + dir * Math.sin(a) * R - 40, y: y0 - R * (1 - Math.cos(a)) - 50, r: dir * (a * 180 / Math.PI) * 0.15, flip: dir < 0, z: 70 + k };
+      });
+    } }
+  };
+  var DANCE_NAMES = Object.keys(DANCES), lastDance = "";
+  function waltz(which) {
     if (waltzing) return;
     var W = window.innerWidth, H = window.innerHeight;
     var p1 = makeGhost(0, "petunia"), a1 = makeGhost(0, "atticus");
@@ -385,25 +421,23 @@
       setTimeout(function () { p1.remove(); a1.remove(); }, 2600);
       return;
     }
+    var name = which;
+    if (!DANCES[name]) { do { name = DANCE_NAMES[Math.floor(Math.random() * DANCE_NAMES.length)]; } while (name === lastDance && DANCE_NAMES.length > 1); }
+    lastDance = name;
+    var dance = DANCES[name];
     waltzing = true;
-    var dir = Math.random() < 0.5 ? 1 : -1, dur = 11000, y0 = H * 0.38, beats = 3, bars = 8, t0 = null;
+    var dir = Math.random() < 0.5 ? 1 : -1, t0 = null;
     var frame = function (t) {
       if (!t0) t0 = t;
-      var p = (t - t0) / dur;
+      var p = (t - t0) / dance.dur;
       if (p >= 1) { p1.remove(); a1.remove(); waltzing = false; return; }
-      var cx = dir > 0 ? -140 + p * (W + 280) : W + 140 - p * (W + 280);
-      var turn = p * bars * Math.PI * 2 / 2;            // half a turn every bar
-      var beat = (p * bars * beats) % beats;             // 0..3 within the bar
-      var dip = beat < 1 ? Math.sin(beat * Math.PI) * 14 : 0; // dip on "one"
-      var R = 34;
       var o = 0.95 * fade(p, 0.06, 0.92);
-      [[p1, 0], [a1, Math.PI]].forEach(function (g) {
-        var ang = turn + g[1];
-        var x = cx + Math.cos(ang) * R - 40, y = y0 + Math.sin(ang) * R * 0.35 + dip - 50;
-        var faceRight = Math.cos(ang) < 0;
-        g[0].style.transform = "translate(" + x + "px," + y + "px) rotate(" + (Math.sin(ang) * 10) + "deg) scale(" + (faceRight ? 1 : -1) + ",1)";
-        g[0].style.opacity = o;
-        g[0].style.zIndex = Math.sin(ang) > 0 ? 71 : 70;
+      var pos = dance.place(p, W, H, dir);
+      [p1, a1].forEach(function (g, i) {
+        var f = pos[i];
+        g.style.transform = "translate(" + f.x + "px," + f.y + "px) rotate(" + (f.r || 0) + "deg) scale(" + (f.flip ? -1 : 1) + ",1)";
+        g.style.opacity = o;
+        g.style.zIndex = f.z;
       });
       requestAnimationFrame(frame);
     };

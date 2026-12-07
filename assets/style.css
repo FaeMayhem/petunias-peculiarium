@@ -1172,3 +1172,6 @@ main figure img[src*="/ep04/"] { filter: sepia(0.45) brightness(0.82) contrast(1
 .cane-orbit .cane { position: absolute; left: 40px; top: -26px; width: 11px; height: 52px; animation: canetwirl 0.9s linear infinite; }
 @keyframes caneorbit { to { transform: rotate(360deg); } }
 @keyframes canetwirl { to { transform: rotate(-720deg); } }
+.fan-hold { position: absolute; left: -8px; top: 62%; width: 30px; height: 22px; transform-origin: 90% 100%; animation: fanflutter 0.5s ease-in-out infinite alternate; }
+.fan-hold .fan { width: 100%; height: auto; display: block; }
+@keyframes fanflutter { from { transform: rotate(-18deg); } to { transform: rotate(14deg); } }
