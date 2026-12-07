@@ -1165,3 +1165,10 @@ main figure img[src*="/ep04/"] { filter: sepia(0.45) brightness(0.82) contrast(1
 .theme-toggle { bottom: 56px; }
 .theme-toggle.new { animation: themenew 1.2s ease 3; }
 @keyframes themenew { 50% { box-shadow: 0 0 14px var(--brass); color: var(--accent); } }
+.drifting-ghost img { display: block; width: 100%; height: auto; }
+.drifting-ghost.ghost-atticus { width: 86px; }
+.drifting-ghost.ghost-petunia { width: 104px; }
+.cane-orbit { position: absolute; left: 50%; top: 58%; width: 0; height: 0; animation: caneorbit 2.6s linear infinite; }
+.cane-orbit .cane { position: absolute; left: 40px; top: -26px; width: 11px; height: 52px; animation: canetwirl 0.9s linear infinite; }
+@keyframes caneorbit { to { transform: rotate(360deg); } }
+@keyframes canetwirl { to { transform: rotate(-720deg); } }

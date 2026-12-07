@@ -257,12 +257,18 @@
   function pickKind() { var r = Math.random(); return r < 0.5 ? "plain" : r < 0.75 ? "petunia" : "atticus"; }
   function makeGhost(scale, kind) {
     kind = kind || "plain";
-    var g = document.createElement("img");
+    var g = document.createElement("div");
+    g.className = "drifting-ghost ghost-" + kind;
     g.dataset.kind = kind;
-    g.src = root + "assets/stickers/" + GHOSTS[kind] + ".svg?v=2";
-    if (kind !== "plain") g.classList.add("tall");
-    g.alt = "";
-    g.className = "drifting-ghost";
+    var img = document.createElement("img");
+    img.alt = "";
+    img.src = root + "assets/stickers/" + GHOSTS[kind] + ".svg?v=3";
+    g.appendChild(img);
+    g.img = img;
+    if (kind === "atticus") {
+      // his cane twirls around him
+      g.insertAdjacentHTML("beforeend", '<span class="cane-orbit"><img class="cane" src="' + root + 'assets/stickers/cane.svg" alt=""></span>');
+    }
     if (scale) g.style.width = (80 * scale) + "px";
     document.body.appendChild(g);
     return g;
@@ -277,7 +283,7 @@
       var f = fn(p);
       if (g.dataset.kind === "plain" && !!f.wave !== waving) {
         waving = !!f.wave;
-        g.src = root + "assets/stickers/drifting-ghost" + (waving ? "-wave" : "") + ".svg";
+        g.img.src = root + "assets/stickers/drifting-ghost" + (waving ? "-wave" : "") + ".svg";
       }
       g.style.transform = "translate(" + f.x + "px," + f.y + "px) rotate(" + (f.r || 0) + "deg) scale(" + ((f.flip ? -1 : 1) * (f.s || 1)) + "," + (f.s || 1) + ")";
       g.style.opacity = f.o == null ? 0.92 : f.o;
