@@ -1,153 +1,375 @@
-:root {
-  --paper: #f4ede0;
-  --paper-deep: #e9dfcc;
-  --ink: #2a211b;
-  --ink-soft: #5c4d42;
-  --rule: #c9b89c;
-  --accent: #7a2430;
-  --accent-soft: #a8505b;
-  --card: #fbf7ef;
-  --display: "IM Fell English", Georgia, serif;
-  --body: "Source Serif 4", Georgia, serif;
-}
+/* Petunia's Peculiarium — a cabinet of curiosities, lit by one lamp.
+   Colours are taken from the show art: near-black green, oxblood glow,
+   brass, bone, and the jar's preserving fluid. */
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #17120f;
-    --paper-deep: #211a16;
-    --ink: #ece2d2;
-    --ink-soft: #b8a996;
-    --rule: #4a3d33;
-    --accent: #d07a83;
-    --accent-soft: #e29aa2;
-    --card: #1e1814;
-  }
+:root {
+  --night: #111614;
+  --night-deep: #0b0e0d;
+  --oxblood: #4a1f27;
+  --card: #171d1b;
+  --card-edge: #23302b;
+  --ink: #ece3d0;
+  --ink-soft: #b3a892;
+  --brass: #c9a063;
+  --brass-dim: #7d6440;
+  --rule: #3a3227;
+  --fluid: #7fae9a;
+  --accent: #d9b77e;
+  --accent-soft: #f0d6a6;
+
+  --t-medical: #7fae9a;
+  --t-folklore: #9d8cc4;
+  --t-dark: #c96a6f;
+  --t-bonus: #c9a063;
+
+  --display: "IM Fell English", Georgia, serif;
+  --sc: "IM Fell English SC", "IM Fell English", Georgia, serif;
+  --body: "Source Serif 4", Georgia, serif;
+  --mono: "Courier Prime", "Courier New", monospace;
+
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
 
-html { font-size: 18px; }
+html { font-size: 18px; background: var(--night-deep); }
 
 body {
   margin: 0;
-  background: var(--paper);
+  min-height: 100vh;
   color: var(--ink);
   font-family: var(--body);
-  line-height: 1.6;
+  line-height: 1.65;
+  background:
+    radial-gradient(ellipse 90% 55% at 50% 0%, rgba(74, 31, 39, 0.85), transparent 70%),
+    radial-gradient(ellipse 120% 90% at 50% 40%, transparent 55%, rgba(0, 0, 0, 0.55) 100%),
+    var(--night);
+  background-attachment: fixed;
 }
 
-a { color: var(--accent); text-underline-offset: 3px; }
-a:hover { color: var(--accent-soft); }
+/* Paper grain over everything, very faint. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
 
-.wrap { max-width: 46rem; margin: 0 auto; padding: 0 16px; }
+body > * { position: relative; z-index: 1; }
+
+a { color: var(--accent); text-underline-offset: 3px; text-decoration-color: var(--brass-dim); }
+a:hover { color: var(--accent-soft); text-decoration-color: var(--accent-soft); }
+
+::selection { background: var(--oxblood); color: var(--ink); }
+
+.wrap { max-width: 46rem; margin: 0 auto; padding: 0 18px; }
+
+/* ---------- Header: the frame from the show art ---------- */
 
 header.site {
-  border-bottom: 1px solid var(--rule);
-  padding: 2.5rem 0 1.75rem;
+  padding: 2.25rem 0 1.5rem;
   text-align: center;
 }
 
+header.site .wrap {
+  position: relative;
+  border: 1px solid var(--brass-dim);
+  outline: 1px solid var(--brass);
+  outline-offset: 6px;
+  padding: 2rem 1.25rem 1.75rem;
+  width: calc(100% - 44px);
+  max-width: calc(46rem - 36px);
+  margin: 10px auto 0;
+}
+
+/* diamond corners */
+header.site .wrap::before,
+header.site .wrap::after,
+header.site .corners::before,
+header.site .corners::after {
+  content: "";
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid var(--brass);
+  background: var(--night);
+  transform: rotate(45deg);
+}
+header.site .wrap::before { top: -14px; left: -14px; }
+header.site .wrap::after { top: -14px; right: -14px; }
+header.site .corners::before { bottom: -14px; left: -14px; }
+header.site .corners::after { bottom: -14px; right: -14px; }
+
+.medallion {
+  display: block;
+  width: 132px;
+  height: auto;
+  margin: 0 auto 1.1rem;
+  filter: drop-shadow(0 0 28px rgba(201, 160, 99, 0.28));
+  animation: lamp 7s ease-in-out infinite;
+}
+
+.medallion.small { width: 84px; margin-bottom: 0.8rem; }
+
+@keyframes lamp {
+  0%, 100% { filter: drop-shadow(0 0 26px rgba(201, 160, 99, 0.26)); }
+  45% { filter: drop-shadow(0 0 34px rgba(201, 160, 99, 0.36)); }
+  55% { filter: drop-shadow(0 0 22px rgba(201, 160, 99, 0.22)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .medallion { animation: none; }
+}
+
 header.site .kicker {
-  font-size: 0.8rem;
-  letter-spacing: 0.18em;
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.32em;
   text-transform: uppercase;
-  color: var(--ink-soft);
-  margin: 0 0 0.5rem;
+  color: var(--brass);
+  margin: 0 0 0.6rem;
 }
 
 header.site h1 {
   font-family: var(--display);
   font-weight: 400;
-  font-size: clamp(2.2rem, 7vw, 3.4rem);
-  line-height: 1.1;
+  font-size: clamp(2.1rem, 7.5vw, 3.5rem);
+  line-height: 1.08;
   margin: 0;
+  color: var(--ink);
+  text-shadow: 0 2px 0 #000, 0 0 30px rgba(236, 227, 208, 0.08);
 }
 
 header.site h1 a { color: inherit; text-decoration: none; }
+header.site h1 .possessive { display: block; font-style: italic; font-size: 0.62em; }
+header.site h1 .sc { font-family: var(--sc); letter-spacing: 0.04em; }
 
 header.site .tagline {
-  font-style: italic;
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
   color: var(--ink-soft);
-  margin: 0.75rem 0 0;
+  margin: 1.1rem 0 0;
+  padding-top: 0.9rem;
+  border-top: 1px solid;
+  border-image: linear-gradient(90deg, transparent, var(--brass), transparent) 1;
 }
 
-main { padding: 2rem 0 3rem; }
+header.site .tagline.plain {
+  font-family: var(--body);
+  font-style: italic;
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 1rem;
+}
+
+nav.crumbs {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin: 1.6rem 0 0;
+}
+nav.crumbs a { text-decoration: none; color: var(--brass); }
+nav.crumbs a:hover { color: var(--accent-soft); }
+
+/* ---------- Body text ---------- */
+
+main { padding: 1.5rem 0 3rem; }
 
 h2 {
   font-family: var(--display);
   font-weight: 400;
-  font-size: 1.7rem;
-  margin: 2.5rem 0 0.75rem;
-  border-bottom: 1px solid var(--rule);
-  padding-bottom: 0.3rem;
+  font-size: 1.75rem;
+  color: var(--ink);
+  margin: 2.75rem 0 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
 }
 
-h3 { font-size: 1.1rem; margin: 1.5rem 0 0.4rem; }
+h2::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--brass-dim), transparent);
+}
+
+h3 { font-size: 1.05rem; margin: 1.5rem 0 0.4rem; color: var(--accent); font-weight: 600; }
+
+/* Drop cap: the first paragraph of the home page, and the first paragraph
+   after the first heading on an episode page. */
+main > p.lede::first-letter,
+main > h2:first-of-type + p::first-letter {
+  font-family: var(--display);
+  float: left;
+  font-size: 3.6em;
+  line-height: 0.82;
+  padding: 0.08em 0.12em 0 0;
+  margin-right: 0.04em;
+  color: var(--brass);
+  text-shadow: 0 0 18px rgba(201, 160, 99, 0.25);
+}
+
+ul li, ol li { margin-bottom: 0.35rem; }
+
+/* ---------- Listen box with Spotify player ---------- */
 
 .listen {
-  background: var(--card);
+  background: linear-gradient(180deg, rgba(74, 31, 39, 0.35), rgba(23, 29, 27, 0.9));
   border: 1px solid var(--rule);
-  border-left: 4px solid var(--accent);
-  padding: 1rem 1.25rem;
-  margin: 1.5rem 0;
+  border-top: 2px solid var(--brass);
+  padding: 1rem 1rem 0.9rem;
+  margin: 1.5rem 0 0.5rem;
+  border-radius: 2px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
 }
 
 .listen p { margin: 0; }
+.listen p + iframe, .listen iframe { margin-top: 0.8rem; }
 
-ol.episodes { list-style: none; padding: 0; margin: 0; }
+.listen iframe {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 12px;
+}
+
+/* ---------- Specimen-label episode cards ---------- */
+
+ol.episodes {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 0;
+  display: grid;
+  gap: 1rem;
+}
 
 ol.episodes li {
+  --t: var(--t-bonus);
+  position: relative;
   display: grid;
-  grid-template-columns: 3rem 1fr;
-  gap: 0 0.75rem;
-  padding: 0.9rem 0;
-  border-bottom: 1px dotted var(--rule);
+  grid-template-columns: 3.4rem 1fr;
+  gap: 0.1rem 0.9rem;
+  align-items: start;
+  margin: 0;
+  padding: 1rem 1.1rem 1rem 0.9rem;
+  background:
+    linear-gradient(135deg, rgba(236, 227, 208, 0.045), transparent 45%),
+    var(--card);
+  border: 1px solid var(--card-edge);
+  border-left: 3px solid var(--t);
+  border-radius: 3px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
 }
 
+ol.episodes li:hover {
+  transform: translateY(-2px);
+  border-color: var(--brass-dim);
+  border-left-color: var(--t);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(201, 160, 99, 0.12);
+}
+
+ol.episodes li.medical { --t: var(--t-medical); }
+ol.episodes li.folklore { --t: var(--t-folklore); }
+ol.episodes li.dark { --t: var(--t-dark); }
+ol.episodes li.bonus { --t: var(--t-bonus); }
+
+/* the little "No." tag, like the one on the jar */
 ol.episodes .num {
+  grid-row: span 2;
+  align-self: center;
+  justify-self: center;
+  min-width: 2.9rem;
+  padding: 0.35rem 0.3rem 0.25rem;
+  background: var(--ink);
+  color: #1b1712;
   font-family: var(--display);
-  font-size: 1.5rem;
-  color: var(--accent);
-  line-height: 1.2;
+  font-style: italic;
+  font-size: 1.05rem;
+  line-height: 1.1;
+  text-align: center;
+  transform: rotate(-5deg);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
 }
 
-ol.episodes .title { font-weight: 600; }
+ol.episodes .num small {
+  display: block;
+  font-family: var(--mono);
+  font-style: normal;
+  font-size: 0.55rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #5c4d42;
+}
+
+ol.episodes .title { font-family: var(--display); font-size: 1.2rem; line-height: 1.25; }
+ol.episodes .title a { color: var(--ink); text-decoration: none; }
+ol.episodes .title a::after { content: ""; position: absolute; inset: 0; }
+ol.episodes li:hover .title a { color: var(--accent-soft); }
 
 ol.episodes .meta {
   grid-column: 2;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   color: var(--ink-soft);
 }
 
 .tag {
   display: inline-block;
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  border: 1px solid var(--rule);
-  padding: 0 0.45rem;
-  margin-right: 0.4rem;
+  color: var(--t, var(--brass));
+  border: 1px solid currentColor;
+  padding: 0.05rem 0.45rem;
+  margin-right: 0.5rem;
+  border-radius: 2px;
+  vertical-align: 1px;
 }
+
+header.site .tag { color: var(--brass); }
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.2rem;
+  margin: 0.25rem 0 0;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+.legend .tag.medical { --t: var(--t-medical); }
+.legend .tag.folklore { --t: var(--t-folklore); }
+.legend .tag.dark { --t: var(--t-dark); }
+.legend .tag.bonus { --t: var(--t-bonus); }
+
+/* ---------- Figures, panels ---------- */
 
 figure {
   margin: 1.5rem 0;
   background: var(--card);
-  border: 1px solid var(--rule);
+  border: 1px solid var(--card-edge);
   padding: 0.75rem;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
 }
 
-figure img { display: block; width: 100%; height: auto; }
+figure img { display: block; width: 100%; height: auto; filter: sepia(0.08); }
 
 figcaption { font-size: 0.85rem; margin-top: 0.6rem; }
-
 figcaption .credit { display: block; color: var(--ink-soft); font-size: 0.78rem; margin-top: 0.25rem; }
 
 .placeholder {
   border: 1px dashed var(--rule);
   color: var(--ink-soft);
   font-style: italic;
-  padding: 2rem 1rem;
+  padding: 1.75rem 1rem;
   text-align: center;
+  background: rgba(0, 0, 0, 0.18);
 }
 
 .record-legend {
@@ -162,18 +384,60 @@ figcaption .credit { display: block; color: var(--ink-soft); font-size: 0.78rem;
 
 .record-legend > div {
   background: var(--card);
-  border: 1px solid var(--rule);
-  padding: 0.75rem 1rem;
+  border: 1px solid var(--card-edge);
+  padding: 0.85rem 1.1rem;
 }
+.record-legend > div:first-child { border-top: 2px solid var(--fluid); }
+.record-legend > div:last-child { border-top: 2px solid var(--t-dark); }
 
 .record-legend h3 { margin-top: 0; }
 
-ol.sources li { margin-bottom: 0.6rem; }
+ol.sources li { margin-bottom: 0.6rem; overflow-wrap: anywhere; }
+
+/* ---------- "More from the cabinet" ---------- */
+
+.cabinet {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 1fr;
+}
+
+.cabinet a.drawer {
+  display: block;
+  padding: 1rem 1.1rem;
+  background: var(--card);
+  border: 1px solid var(--card-edge);
+  border-top: 2px solid var(--fluid);
+  text-decoration: none;
+  color: var(--ink);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+.cabinet a.drawer:hover { transform: translateY(-2px); border-color: var(--brass-dim); }
+.cabinet .drawer strong { font-family: var(--display); font-weight: 400; font-size: 1.2rem; display: block; color: var(--accent); }
+.cabinet .drawer span { font-size: 0.88rem; color: var(--ink-soft); }
+
+/* ---------- Footer ---------- */
 
 footer.site {
-  border-top: 1px solid var(--rule);
-  padding: 1.5rem 0 2.5rem;
-  font-size: 0.82rem;
+  padding: 1.75rem 0 2.75rem;
+  font-size: 0.8rem;
   color: var(--ink-soft);
   text-align: center;
+}
+
+footer.site .wrap::before {
+  content: "\25C6";
+  display: block;
+  color: var(--brass);
+  font-size: 0.7rem;
+  margin-bottom: 1rem;
+  letter-spacing: 1rem;
+}
+
+footer.site a { color: var(--brass); }
+
+@media (max-width: 480px) {
+  header.site .kicker, header.site .tagline:not(.plain), nav.crumbs { letter-spacing: 0.16em; }
+  ol.episodes li { grid-template-columns: 2.9rem 1fr; padding-right: 0.9rem; }
 }

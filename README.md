@@ -2,7 +2,7 @@
 
 Companion resource site for the podcast *Petunia's Peculiarium*: true stories from macabre history, beginning in Boston, told by Petunia Pickman.
 
-Live site: https://faemayhem.github.io/petunias-peculiarium/
+Live site: https://petuniaspeculiarium.com (GitHub Pages; the old faemayhem.github.io address forwards there)
 
 ## Layout
 
