@@ -1215,3 +1215,12 @@ html.paradox-flash body { animation: pflash 0.45s steps(3) 1; }
 .companion.leaving > img { animation: ghostwave 0.45s ease-in-out infinite alternate; transform-origin: 50% 85%; }
 @keyframes ghostwave { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
 @keyframes ghostleave { 0% { opacity: 0.92; } 30% { opacity: 0.92; } 100% { opacity: 0; margin-top: -40px; } }
+/* Petunia's scream */
+.companion.screaming > img { animation: screamshake 0.08s linear infinite; }
+@keyframes screamshake { 50% { transform: translate(1px, -1px) scale(1.04); } }
+.scream-waves { position: absolute; left: 50%; top: 52%; width: 0; height: 0; pointer-events: none; }
+.scream-waves i { position: absolute; left: -14px; top: -14px; width: 28px; height: 28px; border-radius: 50%; border: 3px solid rgba(240, 214, 166, 0.9); border-left-color: transparent; border-bottom-color: transparent; transform: rotate(45deg) scale(0.4); opacity: 0; animation: screamwave 0.75s ease-out infinite; }
+.scream-waves i:nth-child(2) { animation-delay: 0.25s; }
+.scream-waves i:nth-child(3) { animation-delay: 0.5s; }
+.companion[style*="scaleX(-1)"] .scream-waves { transform: scaleX(1); }
+@keyframes screamwave { 0% { opacity: 0.9; transform: translateX(24px) rotate(45deg) scale(0.5); } 100% { opacity: 0; transform: translateX(70px) rotate(45deg) scale(2.2); } }

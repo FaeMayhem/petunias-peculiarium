@@ -601,7 +601,7 @@
     petunia: { label: "Petunia", gesture: "twirl" },
     atticus: { label: "Atticus", gesture: "bow" }
   };
-  var EXPR = ["normal", "happy", "curious", "surprised", "sleepy", "wink", "cross"];
+  var EXPR = ["normal", "happy", "curious", "surprised", "sleepy", "wink", "cross", "scream"];
   var BELL_AT = 3, CKEY = "pec-companions";
   var comps = [], bellBtn = null, bellMenu = null, lastTouch = Date.now();
   function chosen() { var v = getLS(CKEY); return v ? v.split(",").filter(function (k) { return COMPANIONS[k]; }) : []; }
@@ -622,6 +622,20 @@
     c.el.classList.add("g-" + name);
     setTimeout(function () { c.el.classList.remove("g-" + name); }, 1300);
   }
+  // Petunia's tour scream: she stops, squeezes her eyes shut, opens wide, and the sound rings out
+  function scream(c) {
+    if (c.kind !== "petunia" || c.screaming) return;
+    c.screaming = true;
+    c.hold = Date.now() + 2200;
+    c.tx = c.x; c.ty = c.y;
+    setExpr(c, "scream");
+    c.el.classList.add("screaming");
+    var w = document.createElement("span");
+    w.className = "scream-waves";
+    w.innerHTML = "<i></i><i></i><i></i>";
+    c.el.appendChild(w);
+    setTimeout(function () { w.remove(); c.el.classList.remove("screaming"); setExpr(c, "happy", 1200); c.screaming = false; }, 1900);
+  }
   function makeCompanion(kind, i) {
     var el = document.createElement("div");
     el.className = "companion ghost-" + kind;
@@ -638,6 +652,7 @@
     setExpr(c, "happy", 1800);
     el.addEventListener("click", function () {
       lastTouch = Date.now();
+      if (kind === "petunia" && Math.random() < 0.25) { scream(c); return; }
       setExpr(c, Math.random() < 0.5 ? "happy" : "wink", 1600);
       gesture(c);
     });
@@ -676,6 +691,8 @@
           c.hold = Date.now() + 3500;
           setExpr(c, it.kind === "keyhole" ? "surprised" : "curious", 2600);
           if (it.kind === "keyhole") setTimeout(function () { setExpr(c, "curious", 2500); gesture(c, "hop"); }, 1200);
+        } else if (c.kind === "petunia" && Math.random() < 0.15) {
+          scream(c);
         } else if (Math.random() < 0.5) {
           setExpr(c, Math.random() < 0.5 ? "wink" : "happy", 1500);
           gesture(c);
@@ -771,6 +788,7 @@
     if (keep.length) summon(keep);
   }
   window.PeculiariumCurios.bell = bell;
+  window.PeculiariumCurios.scream = function () { comps.forEach(scream); };
 
   /* ---------- after midnight in Boston ---------- */
   function witching() {
