@@ -9,6 +9,8 @@ const ALLOWED = [
   "https://petuniaspeculiarium.com",
   "https://www.petuniaspeculiarium.com",
   "https://faemayhem.github.io",
+  "http://petuniaspeculiarium.com",
+  "http://www.petuniaspeculiarium.com",
   "http://localhost:8765",
 ];
 const COLOURS = ["bone", "sage", "rose", "ochre", "lilac", "blue"];
@@ -20,7 +22,7 @@ const HOLD_WORDS = [
 ];
 
 function cors(origin) {
-  const ok = ALLOWED.includes(origin) ? origin : ALLOWED[0];
+  const ok = ALLOWED.includes(origin) ? origin : "*";
   return {
     "Access-Control-Allow-Origin": ok,
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
