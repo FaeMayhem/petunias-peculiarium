@@ -240,8 +240,13 @@
       taps.push(now);
       var link = jar.closest("a");
       if (link) { e.preventDefault(); clearTimeout(timer); }
-      if (taps.length === 2) {
-        try { var ooo = new Audio(root + "assets/audio/ghost-ooo.mp3"); ooo.volume = 0.55; ooo.play().catch(function () {}); } catch (err) {}
+      // two taps (and no third) sometimes earn a little "oooh"
+      clearTimeout(jar._ooo);
+      if (taps.length === 2 && Math.random() < 0.5) {
+        jar._ooo = setTimeout(function () {
+          if (taps.length !== 2) return;
+          try { var ooo = new Audio(root + "assets/audio/ghost-ooo.mp3"); ooo.volume = 0.55; ooo.play().catch(function () {}); } catch (err) {}
+        }, 500);
       }
       if (taps.length >= 3) { taps = []; letGhostOut(); return; }
       // the jar is also the way home on inner pages: go there if no more taps come
