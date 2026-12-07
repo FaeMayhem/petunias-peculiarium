@@ -48,17 +48,32 @@
   };
   var safeLink = function (u) { return /^https?:\/\//i.test(u || "") ? u : ""; };
 
+  function deckle(seed) {
+    // a slightly torn, irregular paper edge, the same for the same note every time
+    var s = seed * 9301 + 49297, rnd = function () { s = (s * 9301 + 49297) % 233280; return s / 233280; };
+    var pts = [], k, n = 9;
+    for (k = 0; k <= n; k++) pts.push((k / n * 100).toFixed(1) + "% " + (rnd() * 2.2).toFixed(1) + "%");
+    for (k = 1; k <= n; k++) pts.push((100 - rnd() * 1.8).toFixed(1) + "% " + (k / n * 100).toFixed(1) + "%");
+    for (k = n - 1; k >= 0; k--) pts.push((k / n * 100).toFixed(1) + "% " + (100 - rnd() * 2.6).toFixed(1) + "%");
+    for (k = n - 1; k >= 1; k--) pts.push((rnd() * 1.8).toFixed(1) + "% " + (k / n * 100).toFixed(1) + "%");
+    return "polygon(" + pts.join(",") + ")";
+  }
+
   function noteEl(n, i) {
     var el = document.createElement("article");
     var colour = COLOURS.indexOf(n.colour) >= 0 ? n.colour : COLOURS[i % COLOURS.length];
+    var seed = (n.id || i + 1) + (n.message || "").length;
     var tilt = (((n.id || i) * 37) % 9) - 4;
     el.className = "note " + colour;
     el.style.setProperty("--tilt", tilt + "deg");
     el.style.setProperty("--delay", Math.min(i, 12) * 0.08 + "s");
+    el.style.setProperty("--fx", (20 + (seed * 13) % 60) + "%");
+    el.style.setProperty("--fy", (15 + (seed * 29) % 70) + "%");
     var link = safeLink(n.link);
-    el.innerHTML = '<p class="msg">' + esc(n.message) + "</p>" +
+    el.innerHTML = '<div class="paper" style="clip-path:' + deckle(seed) + '">' +
+      '<p class="msg">' + esc(n.message) + "</p>" +
       (link ? '<p class="att"><a href="' + esc(link) + '" rel="nofollow noopener ugc" target="_blank">&#128206; See what they pinned</a></p>' : "") +
-      '<p class="sig">' + esc(n.name || "A visitor") + "</p>";
+      '<p class="sig">' + esc(n.name || "A visitor") + "</p></div>";
     return el;
   }
 
@@ -78,7 +93,7 @@
       invite.className = "note invite";
       invite.style.setProperty("--tilt", "3deg");
       invite.style.setProperty("--delay", list.length * 0.08 + "s");
-      invite.innerHTML = '<p class="msg">Leave your greeting here!</p><p class="sig">you?</p>';
+      invite.innerHTML = '<div class="paper" style="clip-path:' + deckle(7) + '"><p class="msg">Leave your greeting here!</p><p class="sig">you?</p></div>';
       board.appendChild(invite);
     }
     count = notes.length;

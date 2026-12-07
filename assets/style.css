@@ -892,3 +892,66 @@ fieldset.papers input:focus-visible + .sw { outline: 2px solid var(--accent); ou
 .tray-item img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff); }
 .tray-item:hover, .tray-item:focus-visible { transform: rotate(-4deg) scale(1.06); outline: 2px solid var(--brass); }
 .sticker-hint { text-align: center; color: var(--accent); font-family: var(--display); font-size: 1.1rem; animation: fadein 0.3s; }
+
+/* ---------- Victorian paper scraps (replace the sticky-note look) ---------- */
+
+.note {
+  padding: 0;
+  background: none !important;
+  box-shadow: none;
+  filter: drop-shadow(0 8px 10px rgba(30, 15, 5, 0.45)) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
+}
+.note::before { z-index: 2; }
+.note .paper {
+  position: relative;
+  padding: 1.6rem 1.1rem 1.1rem;
+  min-height: 7rem;
+  background-color: var(--p, #ece0c4);
+  background-image:
+    radial-gradient(circle at var(--fx, 70%) var(--fy, 30%), rgba(150, 95, 40, 0.18), transparent 22%),
+    radial-gradient(circle at calc(100% - var(--fx, 70%)) calc(100% - var(--fy, 30%)), rgba(150, 95, 40, 0.12), transparent 14%),
+    radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(120, 80, 35, 0.32) 100%),
+    var(--rules, none);
+  box-shadow: inset 0 0 18px rgba(110, 70, 30, 0.35), inset 0 0 2px rgba(90, 55, 20, 0.5);
+}
+/* the curled lower corner */
+.note .paper::after {
+  content: "";
+  position: absolute;
+  right: 0; bottom: 0;
+  width: 26px; height: 26px;
+  background: linear-gradient(315deg, transparent 50%, rgba(255, 250, 235, 0.55) 52%, var(--p2, #d4c29c) 70%, rgba(80, 50, 20, 0.35) 100%);
+  box-shadow: -2px -2px 4px rgba(60, 35, 10, 0.25);
+  border-top-left-radius: 70% 40%;
+}
+.note.curl-l .paper::after { right: auto; left: 0; transform: scaleX(-1); }
+.note:nth-child(3n) .paper { border-top-right-radius: 3px 14px; }
+
+/* six papers, keeping the old colour names */
+.note.bone  { --p: #eadcbc; --p2: #cdb98f; }                                     /* old parchment */
+.note.sage  { --p: #dfe0c4; --p2: #bfc19c;                                         /* ledger page */
+  --rules: repeating-linear-gradient(transparent 0 21px, rgba(70, 100, 140, 0.28) 21px 22px), linear-gradient(90deg, transparent 22px, rgba(160, 40, 40, 0.35) 22px 23px, transparent 23px); }
+.note.rose  { --p: #e8cfc0; --p2: #c9a996; }                                       /* faded rose letter paper */
+.note.ochre { --p: #e3c98c; --p2: #c2a464; }                                       /* buff telegram form */
+.note.lilac { --p: #e4dce4; --p2: #c4b8c4;                                         /* mourning stationery, black border */
+  --rules: linear-gradient(#2a211b, #2a211b) top / 100% 5px no-repeat, linear-gradient(#2a211b, #2a211b) bottom / 100% 5px no-repeat, linear-gradient(#2a211b, #2a211b) left / 5px 100% no-repeat, linear-gradient(#2a211b, #2a211b) right / 5px 100% no-repeat; }
+.note.blue  { --p: #d6dde0; --p2: #b4bfc4;                                         /* blue laid paper */
+  --rules: repeating-linear-gradient(90deg, transparent 0 5px, rgba(80, 100, 120, 0.09) 5px 6px); }
+.note.ochre .paper .msg::before { content: "TELEGRAM \00B7 "; font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.15em; color: #6b4e24; }
+.note.lilac .paper { padding-left: 1.4rem; padding-right: 1.4rem; }
+
+.corkboard.mini .note .paper { padding: 1.1rem 0.6rem 0.6rem; min-height: 0; max-height: 9.5rem; overflow: hidden; }
+.corkboard.mini .note .paper::after { width: 14px; height: 14px; }
+.corkboard.mini .note.ochre .paper .msg::before { content: ""; }
+.note.invite { background: none !important; font-size: 0.8rem !important; display: block; }
+.note.invite .paper { --p: #e3c98c; --p2: #c2a464; display: flex; flex-direction: column; justify-content: center; text-align: center; }
+
+/* form swatches and preview to match */
+.sw.bone, .paper-preview.bone { background: #eadcbc; }
+.sw.sage, .paper-preview.sage { background: repeating-linear-gradient(#dfe0c4 0 7px, #9fb0c4 7px 8px); }
+.sw.rose, .paper-preview.rose { background: #e8cfc0; }
+.sw.ochre, .paper-preview.ochre { background: #e3c98c; }
+.sw.lilac, .paper-preview.lilac { background: #e4dce4; box-shadow: inset 0 0 0 3px #2a211b, 0 2px 4px rgba(0,0,0,0.5); }
+.sw.blue, .paper-preview.blue { background: repeating-linear-gradient(90deg, #d6dde0 0 3px, #c3ccd1 3px 4px); }
+.note.lilac { --rules: none; }
+.note.lilac .paper { box-shadow: inset 0 0 0 6px #2a211b, inset 0 0 0 8px #e4dce4, inset 0 0 18px rgba(110, 70, 30, 0.35); }
