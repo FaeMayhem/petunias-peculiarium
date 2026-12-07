@@ -1,52 +1,192 @@
-/* Notice board: pins approved notes from data/notes.json onto the cork. */
+/* Petunia's Peculiarium: the notice board.
+   Notes come from the board helper (api_url in data/notes.json) when it is set,
+   otherwise from the notes listed in data/notes.json.
+   On noticeboard.html visitors can pin a note; it lands with a thunk and a sparkle. */
 (function () {
-  var board = document.getElementById("cork");
+  var full = document.getElementById("cork");
   var mini = document.getElementById("cork-mini");
-  if (!board && !mini) return;
-  if (mini) { board = mini; }
-  var LIMIT = mini ? 3 : 1e9;
+  var board = full || mini;
+  if (!board) return;
+  var here = document.currentScript ? document.currentScript.src.replace(/assets\/board\.js.*$/, "") : "";
   var COLOURS = ["bone", "sage", "rose", "ochre", "lilac", "blue"];
+  var REPLIES = [
+    "Pinned. I shall read it by lamplight.",
+    "There. Fixed fast with a good brass pin.",
+    "Splendid. The board is better dressed already.",
+    "Received, and pinned where the draught can't take it.",
+    "Oh, I do like that one. Pinned.",
+    "Into the cabinet's memory it goes."
+  ];
+  var api = "";
+  var count = 0;
+
   var esc = function (s) {
     return String(s || "").replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   };
   var safeLink = function (u) { return /^https?:\/\//i.test(u || "") ? u : ""; };
-  fetch((mini ? "" : "") + "data/notes.json", { cache: "no-store" })
+
+  function noteEl(n, i) {
+    var el = document.createElement("article");
+    var colour = COLOURS.indexOf(n.colour) >= 0 ? n.colour : COLOURS[i % COLOURS.length];
+    var tilt = (((n.id || i) * 37) % 9) - 4;
+    el.className = "note " + colour;
+    el.style.setProperty("--tilt", tilt + "deg");
+    el.style.setProperty("--delay", Math.min(i, 12) * 0.08 + "s");
+    var link = safeLink(n.link);
+    el.innerHTML = '<p class="msg">' + esc(n.message) + "</p>" +
+      (link ? '<p class="att"><a href="' + esc(link) + '" rel="nofollow noopener ugc" target="_blank">&#128206; See what they pinned</a></p>' : "") +
+      '<p class="sig">' + esc(n.name || "A visitor") + "</p>";
+    return el;
+  }
+
+  function render(notes) {
+    board.innerHTML = "";
+    var list = notes.slice(0, mini ? 3 : 200);
+    list.forEach(function (n, i) { board.appendChild(noteEl(n, i)); });
+    if (mini) {
+      var invite = document.createElement("article");
+      invite.className = "note invite";
+      invite.style.setProperty("--tilt", "3deg");
+      invite.style.setProperty("--delay", list.length * 0.08 + "s");
+      invite.innerHTML = '<p class="msg">Leave your greeting here!</p><p class="sig">you?</p>';
+      board.appendChild(invite);
+    }
+    count = notes.length;
+  }
+
+  fetch(here + "data/notes.json", { cache: "no-store" })
     .then(function (r) { return r.json(); })
-    .then(function (data) {
-      var form = document.getElementById("pin-a-note");
-      if (form) {
-        if (data.form_url) { form.href = data.form_url; form.removeAttribute("aria-disabled"); }
-        else {
-          form.href = "mailto:petunia@petuniaspeculiarium.com?subject=A%20note%20for%20the%20board";
-        }
-      }
-      var notes = (data.notes || []).slice();
-      if (mini) notes = notes.slice(-LIMIT).reverse();
-      notes.forEach(function (n, i) {
-        var el = document.createElement("article");
-        var colour = COLOURS.indexOf(n.colour) >= 0 ? n.colour : COLOURS[i % COLOURS.length];
-        var tilt = ((i * 37) % 9) - 4;
-        el.className = "note " + colour;
-        el.style.setProperty("--tilt", tilt + "deg");
-        el.style.setProperty("--delay", (i * 0.12) + "s");
-        var link = safeLink(n.link);
-        el.innerHTML = '<p class="msg">' + esc(n.message) + "</p>" +
-          (link ? '<p class="att"><a href="' + esc(link) + '" rel="nofollow noopener" target="_blank">&#128206; See what they pinned</a></p>' : "") +
-          '<p class="sig">' + esc(n.name || "Anonymous") + "</p>";
-        board.appendChild(el);
-      });
-      if (mini) {
-        var invite = document.createElement("article");
-        invite.className = "note invite";
-        invite.style.setProperty("--tilt", "3deg");
-        invite.style.setProperty("--delay", (notes.length * 0.12) + "s");
-        invite.innerHTML = '<p class="msg">Leave your greeting here!</p><p class="sig">you?</p>';
-        board.appendChild(invite);
-      }
+    .then(function (cfg) {
+      api = cfg.api_url || "";
+      var local = (cfg.notes || []).slice().reverse();
+      if (!api) { render(local); return setupForm(); }
+      return fetch(api.replace(/\/$/, "") + "/notes")
+        .then(function (r) { return r.json(); })
+        .then(function (d) { render(d.notes && d.notes.length ? d.notes : local); })
+        .catch(function () { render(local); })
+        .then(setupForm);
     })
     .catch(function () {
       board.innerHTML = '<p class="empty">The board is being re-pinned. Do come back.</p>';
     });
+
+  /* ---------- the pinning ---------- */
+
+  function thunk() {
+    try {
+      var A = window.AudioContext || window.webkitAudioContext;
+      var ctx = new A();
+      var t = ctx.currentTime;
+      // the pin going into cork: a short, low knock
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "triangle"; o.frequency.setValueAtTime(190, t); o.frequency.exponentialRampToValueAtTime(70, t + 0.12);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+      o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 0.2);
+      // a little brass ting after
+      [1318.5, 1975.5].forEach(function (f, k) {
+        var o2 = ctx.createOscillator(), g2 = ctx.createGain(), s = t + 0.14 + k * 0.09;
+        o2.type = "sine"; o2.frequency.value = f;
+        g2.gain.setValueAtTime(0.0001, s); g2.gain.exponentialRampToValueAtTime(0.12, s + 0.01); g2.gain.exponentialRampToValueAtTime(0.0001, s + 0.6);
+        o2.connect(g2).connect(ctx.destination); o2.start(s); o2.stop(s + 0.7);
+      });
+    } catch (e) {}
+  }
+
+  function sparkle(el) {
+    var r = el.getBoundingClientRect();
+    var cx = r.left + r.width / 2, cy = r.top + 14;
+    for (var k = 0; k < 14; k++) {
+      var s = document.createElement("span");
+      s.className = "spark";
+      var ang = (Math.PI * 2 * k) / 14, d = 40 + Math.random() * 40;
+      s.style.left = cx + "px"; s.style.top = cy + "px";
+      s.style.setProperty("--dx", Math.cos(ang) * d + "px");
+      s.style.setProperty("--dy", Math.sin(ang) * d + "px");
+      document.body.appendChild(s);
+      setTimeout(function (n) { return function () { n.remove(); }; }(s), 900);
+    }
+  }
+
+  function toast(text) {
+    var t = document.createElement("div");
+    t.className = "petunia-toast";
+    t.innerHTML = '<span class="pp">P.P.</span> ' + esc(text);
+    document.body.appendChild(t);
+    setTimeout(function () { t.classList.add("bye"); }, 3800);
+    setTimeout(function () { t.remove(); }, 4500);
+  }
+
+  function setupForm() {
+    var btn = document.getElementById("pin-a-note");
+    var dlg = document.getElementById("pin-form");
+    if (!btn || !dlg) return;
+    if (!api) {
+      btn.textContent = "Pinning opens very soon";
+      btn.classList.add("waiting");
+      btn.removeAttribute("href");
+      return;
+    }
+    var form = dlg.querySelector("form");
+    var msg = form.querySelector("[name=message]");
+    var left = form.querySelector(".left");
+    var err = form.querySelector(".err");
+    var paper = form.querySelector(".paper-preview");
+    var open = function () {
+      dlg.hidden = false;
+      document.body.classList.add("pinning");
+      setTimeout(function () { form.querySelector("[name=name]").focus(); }, 50);
+    };
+    var close = function () { dlg.hidden = true; document.body.classList.remove("pinning"); };
+    btn.addEventListener("click", function (e) { e.preventDefault(); open(); });
+    dlg.querySelector(".close").addEventListener("click", close);
+    dlg.addEventListener("click", function (e) { if (e.target === dlg) close(); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !dlg.hidden) close(); });
+    if (location.hash === "#pin") open();
+
+    msg.addEventListener("input", function () { left.textContent = 400 - msg.value.length; });
+    form.querySelectorAll("[name=colour]").forEach(function (r) {
+      r.addEventListener("change", function () { paper.className = "paper-preview " + r.value; });
+    });
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      err.textContent = "";
+      var data = {
+        name: form.name.value,
+        message: msg.value,
+        link: form.link.value,
+        colour: (form.querySelector("[name=colour]:checked") || {}).value,
+        website: form.website.value
+      };
+      if (data.message.trim().length < 2) { err.textContent = "The note is blank, dear. Write something first."; return; }
+      var go = form.querySelector("button[type=submit]");
+      go.disabled = true; go.textContent = "Pinning...";
+      fetch(api.replace(/\/$/, "") + "/notes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      })
+        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+        .then(function (res) {
+          go.disabled = false; go.textContent = "Pin it to the board";
+          if (!res.ok || !res.j.ok) { err.textContent = (res.j && res.j.error) || "The pin slipped. Try once more?"; return; }
+          var n = res.j.note || data;
+          close();
+          form.reset(); left.textContent = "400"; paper.className = "paper-preview bone";
+          var el = noteEl(n, 0);
+          el.classList.add("fresh");
+          el.style.setProperty("--delay", "0s");
+          board.insertBefore(el, board.firstChild);
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+          setTimeout(function () { thunk(); sparkle(el); }, 520);
+          setTimeout(function () { toast(REPLIES[Math.floor(Math.random() * REPLIES.length)]); }, 700);
+        })
+        .catch(function () {
+          go.disabled = false; go.textContent = "Pin it to the board";
+          err.textContent = "The pin slipped. Try once more?";
+        });
+    });
+  }
 })();
