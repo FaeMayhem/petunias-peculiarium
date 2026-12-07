@@ -39,9 +39,9 @@
         case "ctag": if (P.companions().length < 2) { alert("Summon both first."); break; } P.tag(); break;
         case "paradox": if (!comps().length) { alert("Summon a companion first."); break; } P.paradox(a.split(",")); break;
         case "msg": P.receiveById(a); break;
-        case "season": W && W.season(a); break;
-        case "wx": var v = a.split(",").map(Number); W && W.weather(v[0], v[1], v[2]); break;
-        case "witching": document.documentElement.classList.toggle("witching"); break;
+        case "season": W && W.season(a); window.scrollTo({ top: 0, behavior: "smooth" }); break;
+        case "wx": var v = a.split(",").map(Number); W && W.weather(v[0], v[1], v[2]); window.scrollTo({ top: 0, behavior: "smooth" }); break;
+        case "witching": var on = !document.documentElement.classList.contains("witching"); if (W) W.witching(on); else document.documentElement.classList.toggle("witching"); window.scrollTo({ top: 0, behavior: "smooth" }); break;
         case "found":
           var f = {}; P.specimens.slice(0, +a).forEach(function (s) { f[s.id] = Date.now(); });
           try { localStorage.setItem("pec-specimens", JSON.stringify(f)); if (+a >= P.specimens.length) localStorage.setItem("pec-collector", "1"); else localStorage.removeItem("pec-collector"); } catch (err) {}

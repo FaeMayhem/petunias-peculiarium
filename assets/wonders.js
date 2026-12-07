@@ -133,10 +133,12 @@
       if (kind === "fog") cls.push("wx-fog");
       if (wind >= 22) cls.push("wx-wind");
       cls.forEach(function (c) { w.classList.add(c); });
-      if (w.classList.contains("wx-rain")) w.insertAdjacentHTML("beforeend", '<img class="wx-umbrella" src="' + root + 'assets/icons/umbrella.svg" alt="">');
+      if (w.classList.contains("wx-rain")) w.insertAdjacentHTML("beforeend", '<img class="wx-cloud" src="' + root + 'assets/icons/cloud.svg" alt=""><span class="wx-drops" aria-hidden="true">' + new Array(9).join("<i></i>") + "</span>");
+      if (w.classList.contains("wx-fog")) w.insertAdjacentHTML("beforeend", '<span class="wx-mist" aria-hidden="true"><i></i><i></i><i></i></span>');
+      if (w.classList.contains("wx-wind")) w.insertAdjacentHTML("beforeend", '<span class="wx-gusts" aria-hidden="true"><i></i><i></i><i></i><b>\u{1F342}</b></span>');
       if (w.classList.contains("wx-snow")) w.insertAdjacentHTML("beforeend", '<span class="wx-flakes" aria-hidden="true">' + new Array(9).join("<i>❄</i>") + "</span>");
       if (w.classList.contains("wx-cold") && !(SEASON === "winter")) w.insertAdjacentHTML("beforeend", '<img class="wx-scarf" src="' + root + 'assets/icons/scarf.svg" alt="">');
-      if (w.classList.contains("wx-hot")) w.insertAdjacentHTML("beforeend", '<span class="wx-sweat" aria-hidden="true">\u{1F4A7}</span>');
+      if (w.classList.contains("wx-hot")) w.insertAdjacentHTML("beforeend", '<img class="wx-sun" src="' + root + 'assets/icons/sun.svg" alt=""><span class="wx-heat" aria-hidden="true"><i></i><i></i><i></i></span><span class="wx-sweat" aria-hidden="true">\u{1F4A7}</span>');
       // the reveal: once the whisper is earned, a brass label tells you what the jar is feeling
       var n = C().count ? C().count() : 0;
       if (isHome && n >= WEATHER_AT) {
@@ -155,6 +157,42 @@
         apply(j.current);
       })
       .catch(function () {});
+  }
+
+  /* ---------- the witching hours: a glowing grandfather clock beside the jar ---------- */
+  function clockSVG() {
+    var d = new Date(), t;
+    try { t = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "numeric", hourCycle: "h23" }).formatToParts(d); } catch (e) { t = null; }
+    var hh = t ? +t.filter(function (x) { return x.type === "hour"; })[0].value : d.getHours();
+    var mm = t ? +t.filter(function (x) { return x.type === "minute"; })[0].value : d.getMinutes();
+    var ha = ((hh % 12) + mm / 60) * 30, ma = mm * 6;
+    var ticks = "";
+    for (var k = 0; k < 12; k++) { var a = k * 30 * Math.PI / 180; ticks += '<line x1="' + (30 + Math.sin(a) * 15) + '" y1="' + (34 - Math.cos(a) * 15) + '" x2="' + (30 + Math.sin(a) * 17.5) + '" y2="' + (34 - Math.cos(a) * 17.5) + '" stroke="#2a211b" stroke-width="' + (k % 3 ? 1 : 2) + '"/>'; }
+    return '<svg viewBox="0 0 60 150" xmlns="http://www.w3.org/2000/svg">' +
+      '<path d="M8 14 Q30 -2 52 14 V60 H8z" fill="#3a1d12" stroke="#1b0f08" stroke-width="2"/>' +
+      '<rect x="12" y="60" width="36" height="66" fill="#4a2616" stroke="#1b0f08" stroke-width="2"/>' +
+      '<rect x="18" y="68" width="24" height="48" rx="12" fill="#0d1a14" stroke="#c9a063" stroke-width="1.5"/>' +
+      '<g class="pendulum"><line x1="30" y1="68" x2="30" y2="102" stroke="#c9a063" stroke-width="1.5"/><circle cx="30" cy="104" r="6" fill="#c9a063" stroke="#7d5a2c"/></g>' +
+      '<rect x="6" y="126" width="48" height="16" rx="2" fill="#3a1d12" stroke="#1b0f08" stroke-width="2"/>' +
+      '<circle cx="30" cy="34" r="20" fill="#e6f5ea" stroke="#c9a063" stroke-width="3"/>' + ticks +
+      '<line x1="30" y1="34" x2="' + (30 + Math.sin(ha * Math.PI / 180) * 9) + '" y2="' + (34 - Math.cos(ha * Math.PI / 180) * 9) + '" stroke="#1b1512" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<line x1="30" y1="34" x2="' + (30 + Math.sin(ma * Math.PI / 180) * 14) + '" y2="' + (34 - Math.cos(ma * Math.PI / 180) * 14) + '" stroke="#1b1512" stroke-width="1.6" stroke-linecap="round"/>' +
+      '<circle cx="30" cy="34" r="1.8" fill="#9b2f35"/></svg>';
+  }
+  var clockTimer = null;
+  function witchingClock(on) {
+    var w = jarWrap();
+    if (!w) return;
+    var old = w.querySelector(".witch-clock");
+    if (!on) { if (old) old.remove(); clearInterval(clockTimer); return; }
+    if (old) return;
+    var c = document.createElement("span");
+    c.className = "witch-clock";
+    c.setAttribute("role", "img");
+    c.setAttribute("aria-label", "A grandfather clock glowing green. It is after midnight in Boston.");
+    c.innerHTML = clockSVG();
+    w.appendChild(c);
+    clockTimer = setInterval(function () { c.innerHTML = clockSVG(); }, 30000);
   }
 
   /* ---------- Petunia greets returning visitors ---------- */
@@ -297,6 +335,7 @@
 
   // for the backstage page
   window.PeculiariumWonders = {
+    witching: function (on) { html.classList.toggle("witching", on); witchingClock(on); },
     season: function (name) {
       SEASON = name || "";
       document.querySelectorAll(".jar-acc, .season-acc").forEach(function (e) { e.remove(); });
@@ -309,7 +348,7 @@
     weather: function (t, code, wind) {
       var w = jarWrap(); if (!w) return;
       w.className = w.className.replace(/\bwx-\S+/g, "").trim();
-      w.querySelectorAll(".wx-umbrella, .wx-flakes, .wx-scarf, .wx-sweat").forEach(function (e) { e.remove(); });
+      w.querySelectorAll(".wx-umbrella, .wx-flakes, .wx-scarf, .wx-sweat, .wx-cloud, .wx-drops, .wx-mist, .wx-gusts, .wx-sun, .wx-heat").forEach(function (e) { e.remove(); });
       document.querySelectorAll(".wx-label").forEach(function (e) { e.remove(); });
       try { sessionStorage.setItem("pec-weather", JSON.stringify({ at: Date.now(), cur: { temperature_2m: t, weather_code: code, wind_speed_10m: wind } })); } catch (e) {}
       weather();
@@ -317,6 +356,7 @@
   };
   function start() {
     seasons();
+    if (html.classList.contains("witching")) witchingClock(true);
     weather();
     greet();
     spiders();
