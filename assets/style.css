@@ -1360,3 +1360,8 @@ button.dangle.climb { animation: climb 1.4s ease-in forwards; }
 @keyframes clockglow { 50% { opacity: 0.7; } }
 .witch-clock .pendulum { transform-origin: 30px 68px; animation: pendulum 2s ease-in-out infinite; }
 @keyframes pendulum { 0%, 100% { transform: rotate(-12deg); } 50% { transform: rotate(12deg); } }
+/* a tiny heart in the corner of Meet Petunia */
+footer.site { position: relative; }
+.secret-heart { position: absolute; right: 10px; top: 10px; width: 14px; height: 14px; opacity: 0.35; transition: opacity 0.3s, transform 0.3s; }
+.secret-heart img { display: block; width: 14px; height: 14px; }
+.secret-heart:hover, .secret-heart:focus-visible { opacity: 1; transform: scale(1.6); }
