@@ -357,7 +357,7 @@
   var NAMES = Object.keys(ESCAPES);
   var lastEscape = "";
 
-  function letGhostOut() {
+  function letGhostOut(forceName, forceKind) {
     var W = window.innerWidth, H = window.innerHeight;
     if (calm()) {
       var g0 = makeGhost();
@@ -366,14 +366,14 @@
       setTimeout(function () { g0.remove(); }, 2600);
       return;
     }
-    if (Math.random() < 0.12) { waltz(); return; }
-    var name;
-    do { name = NAMES[Math.floor(Math.random() * NAMES.length)]; } while (name === lastEscape && NAMES.length > 1);
+    if (!forceName && Math.random() < 0.12) { waltz(); return; }
+    var name = forceName;
+    if (!ESCAPES[name]) do { name = NAMES[Math.floor(Math.random() * NAMES.length)]; } while (name === lastEscape && NAMES.length > 1);
     lastEscape = name;
     var dir = Math.random() < 0.5 ? 1 : -1;
     var plan = ESCAPES[name](W, H, dir);
-    var kind = pickKind();
-    if (kind !== "plain" && comps.length && !calm()) { paradox([kind]); return; }
+    var kind = forceKind || pickKind();
+    if (!forceName && kind !== "plain" && comps.length && !calm()) { paradox([kind]); return; }
     run(makeGhost(0, kind), plan.dur, plan.fn);
     // now and then a little one follows
     if (Math.random() < 0.12 && name !== "peekaboo") {
@@ -417,9 +417,9 @@
     } }
   };
   var DANCE_NAMES = Object.keys(DANCES), lastDance = "";
-  function waltz(which) {
+  function waltz(which, noParadox) {
     if (waltzing) return;
-    if (comps.length && !calm()) {
+    if (!noParadox && comps.length && !calm()) {
       // both out: each meets their own double. One out: only the other's double turns up, and gets chased off.
       if (comps.length >= 2) paradox(["petunia", "atticus"]);
       else paradox([comps[0].kind === "petunia" ? "atticus" : "petunia"]);
@@ -897,6 +897,8 @@
     });
   }
   window.PeculiariumCurios.bell = bell;
+  window.PeculiariumCurios.summon = summon;
+  window.PeculiariumCurios.scream1 = function () { comps.forEach(function (c) { if (c.kind === "petunia") { c.screaming = false; scream(c); } }); };
   window.PeculiariumCurios.companions = function () { return comps; };
   window.PeculiariumCurios.setExpr = setExpr;
   window.PeculiariumCurios.gesture = gesture;
@@ -1028,6 +1030,8 @@
     if (more) more.textContent = have.length + " of " + MESSAGES.length + " messages received";
   }
   window.PeculiariumCurios.emit = emit;
+  window.PeculiariumCurios.receiveById = function (id) { var m = MESSAGES.filter(function (x) { return x.id === id; })[0]; if (m) receive(m, false); };
+  window.PeculiariumCurios.messages = MESSAGES;
 
   /* ---------- after midnight in Boston ---------- */
   function witching() {
@@ -1076,6 +1080,10 @@
     spot.parentNode.insertBefore(h, spot);
   }
 
+  window.PeculiariumCurios.escape = letGhostOut;
+  window.PeculiariumCurios.escapes = function () { return Object.keys(ESCAPES); };
+  window.PeculiariumCurios.paradox = function (k) { paradoxing = false; paradox(k); };
+  window.PeculiariumCurios.ooo = function () { try { var o = new Audio(root + "assets/audio/ghost-ooo.mp3"); o.volume = 0.55; o.play(); } catch (e) {} };
   function start() {
     buildMessages();
     // catch up on anything already earned (for example, specimens found before messages existed)

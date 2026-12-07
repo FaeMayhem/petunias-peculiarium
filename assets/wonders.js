@@ -290,6 +290,27 @@
     cab.insertBefore(el, cab.firstChild);
   }
 
+  // for the backstage page
+  window.PeculiariumWonders = {
+    season: function (name) {
+      SEASON = name || "";
+      document.querySelectorAll(".jar-acc, .season-acc").forEach(function (e) { e.remove(); });
+      ["winter", "halloween", "valentine"].forEach(function (s) { html.classList.remove("season-" + s); });
+      if (!SEASON) return;
+      html.classList.add("season-" + SEASON);
+      var w = jarWrap();
+      if (w) { var a = document.createElement("img"); a.className = "jar-acc acc-" + OUTFIT[SEASON].jar; a.src = accessory(OUTFIT[SEASON].jar); a.alt = ""; w.appendChild(a); }
+      document.querySelectorAll(".drifting-ghost, .companion").forEach(dress);
+    },
+    weather: function (t, code, wind) {
+      var w = jarWrap(); if (!w) return;
+      w.className = w.className.replace(/\bwx-\S+/g, "").trim();
+      w.querySelectorAll(".wx-umbrella, .wx-flakes, .wx-scarf, .wx-sweat").forEach(function (e) { e.remove(); });
+      document.querySelectorAll(".wx-label").forEach(function (e) { e.remove(); });
+      try { sessionStorage.setItem("pec-weather", JSON.stringify({ at: Date.now(), cur: { temperature_2m: t, weather_code: code, wind_speed_10m: wind } })); } catch (e) {}
+      weather();
+    }
+  };
   function start() {
     seasons();
     weather();

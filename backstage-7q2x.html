@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Backstage | Petunia's Peculiarium</title>
+  <meta name="description" content="Music, an interactive story, and other curiosities from Petunia's Peculiarium.">
+  <meta name="theme-color" content="#111614">
+  <meta property="og:title" content="Extras from the Peculiarium">
+  <meta property="og:image" content="https://petuniaspeculiarium.com/assets/img/show-art-1200.jpg">
+  <link rel="icon" type="image/png" href="assets/img/favicon.png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css?v=40">
+  <script src="assets/access.js?v=1"></script>
+  <meta name="robots" content="noindex, nofollow">
+</head>
+<body>
+  <header class="site">
+    <div class="wrap">
+      <span class="corners"></span>
+      <img class="medallion" src="assets/img/jar-medallion.png" alt="The jar ghost" width="370" height="437">
+      <p class="kicker">For Marie only</p>
+      <h1>Backstage</h1>
+      <p class="tagline plain">Every trick in the cabinet, on a button</p>
+    </div>
+  </header>
+  <nav class="site-nav" aria-label="Site"><a href="./">&#8962; Home</a><a href="petunia.html">Meet Petunia</a><a href="transcripts.html">Transcripts</a><a href="noticeboard.html">Notice Board</a><a href="extras.html">Extras</a><a href="mailto:petunia@petuniaspeculiarium.com">Write to Petunia</a></nav>
+
+  <main class="wrap backstage">
+    <p class="small">This page isn't linked anywhere and search engines are told to skip it. Buttons act on this page; the jar above shows weather and seasons.</p>
+
+    <h2>Companions</h2>
+    <div class="bs-row">
+      <button data-do="summon" data-a="petunia">Summon Petunia</button>
+      <button data-do="summon" data-a="atticus">Summon Atticus</button>
+      <button data-do="summon" data-a="petunia,atticus">Summon both</button>
+      <button data-do="summon" data-a="">Send them home</button>
+    </div>
+    <h3>Gestures</h3>
+    <div class="bs-row">
+      <button data-do="gesture" data-a="twirl">Petunia twirls</button>
+      <button data-do="gesture" data-a="fan">Petunia fans herself</button>
+      <button data-do="scream">Petunia screams</button>
+      <button data-do="gesture" data-a="tip">Atticus tips his hat</button>
+      <button data-do="gesture" data-a="bow">Atticus bows</button>
+      <button data-do="gesture" data-a="hop">Both hop</button>
+    </div>
+    <h3>Expressions</h3>
+    <div class="bs-row" id="bs-expr"></div>
+
+    <h2>The jar ghost</h2>
+    <div class="bs-row">
+      <button data-do="ooo">The “oooh”</button>
+    </div>
+    <h3>Escapes</h3>
+    <div class="bs-row">
+      <label class="bs-pick">Who escapes:
+        <select id="bs-kind"><option value="plain">The jar ghost</option><option value="petunia">Petunia</option><option value="atticus">Atticus</option></select>
+      </label>
+    </div>
+    <div class="bs-row" id="bs-escapes"></div>
+
+    <h2>Dances</h2>
+    <div class="bs-row">
+      <button data-do="dance" data-a="waltz">Waltz</button>
+      <button data-do="dance" data-a="tumble">Tumble</button>
+      <button data-do="dance" data-a="loops">Loop-de-loops</button>
+    </div>
+
+    <h2>Paradoxes</h2>
+    <p class="small">Summon companions first. Petunia's double needs Petunia out to fight; with only one companion out, the other's double gets chased away.</p>
+    <div class="bs-row">
+      <button data-do="paradox" data-a="petunia,atticus">Both doubles</button>
+      <button data-do="paradox" data-a="petunia">Petunia's double</button>
+      <button data-do="paradox" data-a="atticus">Atticus's double</button>
+    </div>
+
+    <h2>Messages from beyond</h2>
+    <div class="bs-row" id="bs-messages"></div>
+
+    <h2>Seasons</h2>
+    <div class="bs-row">
+      <button data-do="season" data-a="">No season</button>
+      <button data-do="season" data-a="winter">December</button>
+      <button data-do="season" data-a="halloween">Halloween</button>
+      <button data-do="season" data-a="valentine">Valentine's week</button>
+    </div>
+
+    <h2>Weather in the jar</h2>
+    <div class="bs-row">
+      <button data-do="wx" data-a="55,0,5">Mild and clear</button>
+      <button data-do="wx" data-a="25,2,5">Freezing</button>
+      <button data-do="wx" data-a="28,73,8">Snow</button>
+      <button data-do="wx" data-a="48,63,10">Rain</button>
+      <button data-do="wx" data-a="50,45,3">Fog</button>
+      <button data-do="wx" data-a="70,1,30">Windy</button>
+      <button data-do="wx" data-a="92,0,5">Heat wave</button>
+    </div>
+
+    <h2>After midnight</h2>
+    <div class="bs-row"><button data-do="witching">Toggle the witching hours</button></div>
+
+    <h2>Your progress (on this phone)</h2>
+    <div class="bs-row">
+      <button data-do="found" data-a="0">Found none</button>
+      <button data-do="found" data-a="3">Found 3 (the bell)</button>
+      <button data-do="found" data-a="5">Found 5 (weather)</button>
+      <button data-do="found" data-a="10">Found all 10</button>
+      <button data-do="reset">Forget everything</button>
+    </div>
+  </main>
+
+  <footer class="site"><div class="wrap"><p><a href="./">Back to the cabinet</a></p></div></footer>
+  <script src="assets/cabinet.js?v=4" defer></script>
+  <script src="assets/curios.js?v=26" defer></script>
+  <script src="assets/wonders.js?v=2" defer></script>
+  <script src="assets/backstage.js?v=1" defer></script>
+</body>
+</html>
