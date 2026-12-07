@@ -1414,3 +1414,17 @@ footer.site { position: relative; }
 .ra-caption { position: absolute; left: 10px; right: 10px; bottom: 10px; margin: 0; min-height: 2.4em; z-index: 15; text-align: center; font-family: var(--body); font-size: 15px; color: #ece3d0; text-shadow: 0 1px 3px #000; }
 .ra-caption em { color: var(--accent); }
 .ra-close { margin-top: 10px; }
+
+/* specimens sit inside their jars once found */
+.jar-glass.filled { width: 58px; height: 72px; overflow: hidden; display: flex; align-items: flex-end; justify-content: center; }
+.jar-glass.filled::after { display: none; }
+.jar-glass.filled .jar-item { width: 44px; height: 44px; margin-bottom: 6px; animation: jar-bob 4.5s ease-in-out infinite; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.35)); }
+ol.ledger li:nth-child(2n) .jar-item { animation-delay: -1.7s; }
+ol.ledger li:nth-child(3n) .jar-item { animation-delay: -3.1s; }
+.jar-shine { position: absolute; left: 7px; top: 6px; width: 6px; height: 70%; border-radius: 4px; background: linear-gradient(180deg, rgba(255,255,255,0.35), rgba(255,255,255,0)); pointer-events: none; }
+@keyframes jar-bob { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-5px) rotate(3deg); } }
+.sc-jar { display: flex; justify-content: center; margin: 0.2rem 0 0.6rem; }
+.jar-glass.filled.big { width: 96px; height: 120px; border-top-width: 12px; border-radius: 16px 16px 22px 22px; }
+.jar-glass.filled.big .jar-item { width: 74px; height: 74px; margin-bottom: 10px; }
+.jar-glass.filled.big .jar-shine { left: 12px; top: 10px; width: 9px; }
+html.calm .jar-glass .jar-item { animation: none; }
