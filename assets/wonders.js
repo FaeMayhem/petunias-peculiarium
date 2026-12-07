@@ -317,7 +317,6 @@
   /* ---------- the next episode's locked drawer ---------- */
   var COMING = [
     { date: "2026-12-13", label: "Episode 6", tease: "Fourteen sailors, one rock in the sea, and a very hard winter." },
-    { date: "2026-12-16", label: "A bonus", tease: "Something hot off the presses." },
     { date: "2026-12-20", label: "Episode 7", tease: "A Christmas story about a bottle that should never have been opened." },
     { date: "2026-12-27", label: "Episode 8", tease: "Where Boston kept its dead when the ground froze." },
     { date: "2027-01-03", label: "Episode 9", tease: "A medium, a message, and a visitor who keeps coming back." }
