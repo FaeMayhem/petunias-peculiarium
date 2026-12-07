@@ -1,0 +1,396 @@
+#!/usr/bin/env python3
+"""Builds the Peculiarium site pages that are generated from data:
+
+- transcript pages (transcripts/*.html) from the plain-text exports in tools/transcripts/
+- the Transcripts list (transcripts.html)
+- full episode pages for the episodes listed in NEW_EPISODES
+
+Run from the repo root:  python3 tools/build_pages.py
+Hand-written episode pages (Ep 1, Footnotes, Spider Diary, Ep 2) are left alone.
+To add an episode: export its transcript as text into tools/transcripts/,
+add it to TRANSCRIPTS, and add its page data to NEW_EPISODES.
+"""
+import html
+import os
+import re
+
+CSS_VERSION = "4"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FONTS = ('<link href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=IM+Fell+English:ital@0;1'
+         '&family=IM+Fell+English+SC&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400'
+         '&display=swap" rel="stylesheet">')
+MAIL = "petunia@petuniaspeculiarium.com"
+E = html.escape
+
+
+def head(title, desc, up):
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{E(title)}</title>
+  <meta name="description" content="{E(desc)}">
+  <meta name="theme-color" content="#111614">
+  <meta property="og:title" content="{E(title)}">
+  <meta property="og:description" content="{E(desc)}">
+  <meta property="og:image" content="https://petuniaspeculiarium.com/assets/img/show-art-1200.jpg">
+  <link rel="icon" type="image/png" href="{up}assets/img/favicon.png">
+  <link rel="apple-touch-icon" href="{up}assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  {FONTS}
+  <link rel="stylesheet" href="{up}assets/style.css?v={CSS_VERSION}">
+</head>
+<body>
+"""
+
+
+def nav(up, here=""):
+    def item(href, label, key):
+        cur = ' aria-current="page"' if key == here else ""
+        return f'<a href="{href}"{cur}>{label}</a>'
+    return ('  <nav class="site-nav" aria-label="Site">'
+            + item(up or "./", "Episodes", "episodes")
+            + item(f"{up}transcripts.html", "Transcripts", "transcripts")
+            + item(f"mailto:{MAIL}", "Write to Petunia", "mail")
+            + "</nav>\n")
+
+
+def header(up, kicker, title, tagline):
+    return f"""  <header class="site">
+    <div class="wrap">
+      <span class="corners"></span>
+      <a href="{up or './'}"><img class="medallion small" src="{up}assets/img/jar-medallion.png" alt="Petunia's Peculiarium home" width="370" height="437"></a>
+      <p class="kicker">{kicker}</p>
+      <h1>{title}</h1>
+      <p class="tagline plain">{tagline}</p>
+    </div>
+  </header>
+"""
+
+
+def footer(up):
+    return f"""  <footer class="site">
+    <div class="wrap">
+      <p><a href="{up or './'}">All episodes</a> · Petunia's Peculiarium is written and performed by Marie Alessandro. Petunia Pickman is a character created by Marie Alessandro.</p>
+      <p>Write to Petunia: <a href="mailto:{MAIL}">{MAIL}</a></p>
+    </div>
+  </footer>
+</body>
+</html>
+"""
+
+
+# ---------------------------------------------------------------- transcripts
+
+TRANSCRIPTS = [
+    # (text file, page slug, display title, label, episode page, spotify id)
+    ("ep01.txt", "ep01-forty-feet-down", "Forty Feet Down From Forever", "Episode 1",
+     "episodes/ep01-forty-feet-down.html", "7bC6HznMn5VA8LCRyGICCZ"),
+    ("ep01fn.txt", "ep01-footnotes-pickwick", "Footnotes: The Pickwick Club", "Episode 1 Footnotes",
+     "episodes/ep01-footnotes-pickwick.html", "2uhnKZG4rZEW8IVbMVgzVX"),
+    ("spider.txt", "bonus-spider-diary", "The Spider Diary of John Quincy Adams", "Bonus",
+     "episodes/bonus-spider-diary.html", "4SubniQyx1roM9YhWF8esh"),
+    ("ep02.txt", "ep02-lady-in-black", "The Lady in Black", "Episode 2",
+     "episodes/ep02-lady-in-black.html", "4BzCZl1ynhln3G3rdPc6S2"),
+    ("ep03.txt", "ep03-ether-dome", "Welcome to the Ether Dome", "Episode 3",
+     "episodes/ep03-ether-dome.html", "1LIvuc7Ao5WZkWPs2lvqbA"),
+    ("ep04.txt", "ep04-turkey-for-mr-littlefield", "A Turkey for Mr. Littlefield", "Episode 4",
+     "episodes/ep04-turkey-for-mr-littlefield.html", "4rNZ58xMLPW69aYAWz4ha2"),
+    ("padi.txt", "bonus-padihershef", "Padihershef, the Mummy of the Ether Dome", "Bonus",
+     "episodes/bonus-padihershef.html", "0liGEsS58scAmuc09cfaEM"),
+    ("ep05.txt", "ep05-worth-his-weight-in-dimes", "Worth His Weight in Dimes", "Episode 5",
+     "episodes/ep05-worth-his-weight-in-dimes.html", "3oNqITQ03BxLQNaYP7NaDj"),
+]
+
+SPEAKER = re.compile(r"^([A-Z][A-Z .'\-]{1,40}):\s*(.*)$")
+
+
+def transcript_body(path):
+    raw = open(path, encoding="utf-8-sig").read().replace("\r", "")
+    lines = [l.strip() for l in raw.split("\n") if l.strip()]
+    # first three lines are the doc's own title block
+    lines = lines[3:]
+    out, last = [], None
+    for l in lines:
+        if l.startswith("[") and l.endswith("]"):
+            out.append(f'      <p class="sfx">{E(l)}</p>')
+            continue
+        m = SPEAKER.match(l)
+        if m:
+            who, text = m.group(1).title(), m.group(2)
+            cls = "who-" + re.sub(r"[^a-z]", "", who.lower())
+            show = who != last
+            last = who
+            label = f'<span class="who {cls}">{E(who)}</span> ' if show else ""
+            out.append(f'      <p class="line {cls}">{label}{E(text)}</p>')
+        else:
+            cls = "who-" + re.sub(r"[^a-z]", "", (last or "").lower()) if last else ""
+            out.append(f'      <p class="line {cls}">{E(l)}</p>')
+    return "\n".join(out)
+
+
+def build_transcripts():
+    os.makedirs(os.path.join(ROOT, "transcripts"), exist_ok=True)
+    for fn, slug, title, label, ep_page, sid in TRANSCRIPTS:
+        body = transcript_body(os.path.join(ROOT, "tools", "transcripts", fn))
+        up = "../"
+        page = (head(f"{title}: transcript | Petunia's Peculiarium",
+                     f"Full transcript of {label}, {title}, from Petunia's Peculiarium.", up)
+                + header(up, f"{label} · Transcript", E(title),
+                         "Every word of the episode, with sounds and music described in square brackets.")
+                + nav(up, "transcripts")
+                + f"""  <main class="wrap transcript">
+    <div class="listen">
+      <p><a href="{up}{ep_page}">&larr; Episode page: images and sources</a> · <a href="https://open.spotify.com/episode/{sid}">Listen on Spotify</a></p>
+    </div>
+    <article class="script">
+{body}
+    </article>
+  </main>
+"""
+                + footer(up))
+        open(os.path.join(ROOT, "transcripts", f"{slug}.html"), "w").write(page)
+
+    items = "\n".join(
+        f'      <li><span class="title"><a href="transcripts/{slug}.html">{E(title)}</a></span>'
+        f'<span class="meta">{E(label)} · <a href="{ep_page}">episode page</a></span></li>'
+        for fn, slug, title, label, ep_page, sid in reversed(TRANSCRIPTS))
+    page = (head("Transcripts | Petunia's Peculiarium",
+                 "Full transcripts of every episode of Petunia's Peculiarium.", "")
+            + header("", "Petunia's Peculiarium", "Transcripts",
+                     "Every episode in full text, for reading along, searching, or listening another way.")
+            + nav("", "transcripts")
+            + f"""  <main class="wrap">
+    <p>Each transcript follows the episode as recorded, with speakers named and sounds and music described in square brackets.</p>
+    <ol class="tx-list">
+{items}
+    </ol>
+  </main>
+"""
+            + footer(""))
+    open(os.path.join(ROOT, "transcripts.html"), "w").write(page)
+
+
+# --------------------------------------------------------------- new episodes
+
+NEW_EPISODES = {
+    "ep03-ether-dome": dict(
+        kicker='Season 1, Episode 3 · <span class="tag">Medical history</span>',
+        title="Welcome to the Ether Dome",
+        tagline="16 October 1846, Massachusetts General Hospital, Boston",
+        desc="Sources, images and transcript for Episode 3: the first public ether surgery and the three men who claimed it.",
+        spotify="1LIvuc7Ao5WZkWPs2lvqbA", transcript="ep03-ether-dome",
+        chapters=[("0:00", "The inhaler"), ("2:48", "The Ether Dome"), ("3:46", "Morton's secret ingredient"),
+                  ("4:23", "Jackson against Morton"), ("4:50", "Ether frolics"), ("5:35", "Jackson's end"),
+                  ("6:09", "Morton's end"), ("6:59", "Horace Wells"), ("10:29", "What didn't fit in the story"),
+                  ("13:52", "The patient, the word, and the monument"), ("17:38", "Goodnight"),
+                  ("19:16", "From the archive: “Hard Times, Come Again No More”"), ("21:37", "Credits")],
+        story=["October 1846 at Massachusetts General Hospital, when a dentist named William Morton held a glass globe of ether to a patient's mouth, Dr. Warren cut into him, and the man did not scream. Morton's secret “Letheon” and the orange oil that disguised it. The patent that put Morton's name beside his bitter rival's, Charles T. Jackson. Ether frolics. Then the three men end: Jackson's seven silent years at McLean Hospital, Morton's leap from a carriage in Central Park in 1868, and Horace Wells, the Hartford dentist who threw acid at two women on Broadway and died by his own hand in the Tombs.",
+               "In the second half, Marie on what didn't fit: Wells's failed laughing gas demonstration, the Paris honors he never heard about, the patient Edward Gilbert Abbott, how Oliver Wendell Holmes gave anaesthesia its name, and Boston's Ether Monument, which names no one."],
+        note="This episode describes surgery before anesthesia, an acid attack, and a suicide.",
+        images=[
+            ("../images/ep03/hinckley-first-operation-under-ether.jpg", "The first operation under ether, as Robert C. Hinckley painted it decades later (1882–1893): Morton with the inhaler, Warren at the patient's head, the gallery packed with students.", "Robert C. Hinckley, The First Operation with Ether. Public domain. Original at the Boston Medical Library, Francis A. Countway Library of Medicine.", "wide"),
+            ("../images/ep03/board-morton-giving-ether-wellcome.jpg", "Morton giving ether, imagined by the painter Ernest Board in the early twentieth century.", "Ernest Board, oil painting. Wellcome Collection, CC BY 4.0.", "wide"),
+            ("../images/ep03/warren-daguerreotype-met.jpg", "Dr. John Collins Warren, the surgeon who told the gallery, “Gentlemen, this is no humbug.”", "Southworth & Hawes, daguerreotype, about 1850. The Metropolitan Museum of Art, public domain.", ""),
+            ("../images/ep03/morton-nlm.jpg", "William T. G. Morton, the dentist who held the globe.", "Courtesy of the National Library of Medicine.", ""),
+            ("../images/ep03/first-ether-demonstration-nlm.jpg", "A nineteenth-century print of the first ether demonstration.", "Courtesy of the National Library of Medicine.", ""),
+            ("../images/ep03/ether-monument-1874-bpl.jpg", "The Ether Monument in the Public Garden, photographed in 1874. It names no one.", "Boston Public Library.", "wide"),
+        ],
+        visit="The Ether Dome is in the Bulfinch Building at Massachusetts General Hospital. The Ether Monument stands in the Boston Public Garden. Horace Wells's statue is in Bushnell Park, Hartford.",
+        sources=[
+            ("Wood Library-Museum, US Patent 4848", "https://woodlibrarymuseum.org/?p=2602"),
+            ("Pilgrim Hall Museum, “The Ether War”", "https://www.pilgrimhall.org/the-ether-war/"),
+            ("Hektoen International, “The ether controversy”", "https://hekint.org/2021/06/28/the-ether-controversy/"),
+            ("Smithsonian Magazine, the Ether Dome", "https://www.smithsonianmag.com/science-nature/operating-room-where-anesthesia-first-demonstrated-now-landmark-men-claimed-credit-much-misery-180988842/"),
+            ("American Medical Biographies, “Jackson, Charles Thomas”", "https://en.wikisource.org/wiki/American_Medical_Biographies/Jackson,_Charles_Thomas"),
+            ("General-anaesthesia.com, “Charles Jackson”", "https://general-anaesthesia.com/people/charles-jackson.html"),
+            ("Cedar Hill Foundation, “Dr. Horace Wells”", "https://cedarhillfoundation.org/notable-resident/dr-horace-wells/"),
+            ("Victorian CSI, Wells's letters from the Tombs", "https://victorian-csi.blogspot.com"),
+            ("Hartford Medical Society, Horace Wells walk", "https://hartfordmedicalsociety.org/take-a-walk-through-hartford-with-horace-wells-founder-of-anesthesia/"),
+            ("Hartford Stage, Horace Wells in Hartford", "https://www.hartfordstage.org/stagenotes/ether-dome/tour"),
+            ("Wikipedia, “Statue of Horace Wells”", "https://en.wikipedia.org/wiki/Statue_of_Horace_Wells"),
+            ("Massachusetts Historical Society, the 1850 Montyon Prize", "https://www.masshist.org/database/3298"),
+            ("HiMeTop, Wells and Bert monument, Paris", "https://himetop.unicampus.it/list-of-countries/france/paris/horace-wells-and-paul-bert-monument/"),
+            ("Wikipedia, “Edward Gilbert Abbott”", "https://en.wikipedia.org/wiki/Edward_Gilbert_Abbott"),
+            ("Massachusetts Historical Society, Object of the Month, October 2016", "https://masshist.org/object-of-the-month/october-2016"),
+            ("Amusing Planet, “The Ether Monument in Boston”", "https://amusingplanet.com/2023/06/the-ether-monument-in-boston.html"),
+            ("Wikiwand, “Stephen Foster”", "https://wikiwand.com/en/articles/Stephen_Foster"),
+        ],
+        music=["“Petunia's Peculiarium” theme.",
+               "“Hard Times, Come Again No More” (Stephen Foster), Edison Male Quartet, Edison Gold Moulded Record 9120, 1905. Courtesy of University of California, Santa Barbara Library.",
+               "Drawer, clock and water drip sounds: BigSoundBank (CC0).",
+               "Glove snap, lecture hall, bench creak, carriage, splash, glass and cell door sounds: Pixabay."],
+        extra=("More from the cabinet", '<p>Step into the aftermath yourself: <a href="https://faemayhem.github.io/Ether-Dome-Twine-/">The Ether Dome: A Tale of Three Fates</a>, Marie\'s interactive story about Morton, Jackson and Wells.</p>'),
+    ),
+    "ep04-turkey-for-mr-littlefield": dict(
+        kicker='Season 1, Episode 4 · <span class="tag">Dark history</span>',
+        title="A Turkey for Mr. Littlefield",
+        tagline="November 1849, the Medical College, North Grove Street, Boston",
+        desc="Sources, images and transcript for Episode 4: the disappearance of Dr. George Parkman and the trial of Professor John White Webster.",
+        spotify="4rNZ58xMLPW69aYAWz4ha2", transcript="ep04-turkey-for-mr-littlefield",
+        chapters=[("0:00", "The drawer opens"), ("1:55", "The man who walked"), ("4:01", "The professor's debts"),
+                  ("6:45", "Friday the 23rd"), ("8:49", "The janitor"), ("12:11", "Thanksgiving Day"),
+                  ("13:12", "Behind the wall"), ("14:10", "The arrest"), ("15:55", "The trial"),
+                  ("18:19", "The confession"), ("19:28", "Footnotes"), ("23:37", "Goodnight"),
+                  ("24:51", "From the archive: “The Prisoner's Song”")],
+        story=["In November of 1849, Dr. George Parkman, one of the richest men in Boston, walked into the Medical College on North Grove Street to collect a debt, and never walked out. Petunia tells the story of the professor who owed him money, the janitor who lived in the cellar next door to the professor's laboratory, a Thanksgiving turkey nobody expected, a wall that was warm when it should have been cold, and the false teeth that went to court.",
+               "In the footnotes, Marie looks at the reward money, the rumors about the janitor, the first dental evidence in an American murder trial, and the judge's words on reasonable doubt that were quoted in courtrooms for more than a century."],
+        note="",
+        images=[
+            ("../images/ep04/parkman-likeness-nlm.jpg", "“A correct likeness of Dr. Parkman, as last seen previous to the murder.” He walked everywhere, and everyone in Boston knew that walk.", "From the New York Globe's 1850 trial report. Courtesy of the National Library of Medicine.", ""),
+            ("../images/ep04/webster-trial-title-nlm.jpg", "Professor John White Webster on the title page of a trial report rushed out in 1850.", "Trial of Professor John W. Webster, Stringer & Townsend, New York, 1850. Courtesy of the National Library of Medicine.", ""),
+            ("../images/ep04/littlefield-and-articles-nlm.jpg", "Ephraim Littlefield, the janitor, above drawings of the tea chest, knives, hatchet and fish hooks produced in court.", "From the New York Globe's 1850 trial report. Courtesy of the National Library of Medicine.", ""),
+            ("../images/ep04/medical-college-floor-plan-nlm.jpg", "The Medical College on North Grove Street, with a plan of the ground floor: the dissecting room, the passage, and Littlefield's store room.", "From an 1850 trial report. Courtesy of the National Library of Medicine.", "wide"),
+        ],
+        visit="The Medical College stood on North Grove Street, beside Massachusetts General Hospital. Dr. Parkman is buried at King's Chapel Burying Ground.",
+        callout=("Read the trial for yourself", '<p>The full 1850 court report, George Bemis\'s <em>Report of the Case of John W. Webster</em>, is free to read and download: <a href="https://archive.org/download/reportcasejohnw00courgoog/reportcasejohnw00courgoog.pdf">download the PDF (about 22 MB)</a>, <a href="https://archive.org/details/reportcasejohnw00courgoog">read or search it online at the Internet Archive</a>, or see <a href="https://wellcomecollection.org/works/knwn3pmg">another scanned copy at the Wellcome Collection</a>.</p>'),
+        sources=[
+            ("George Bemis, ed., Report of the Case of John W. Webster (Boston, 1850)", "https://archive.org/details/reportcasejohnw00courgoog"),
+            ("Countway Library of Medicine, “Nathan Cooley Keep and the Parkman-Webster Murder Trial”", "https://countway.harvard.edu/news/nathan-cooley-keep-parkman-webster-murder-trial"),
+            ("Massachusetts Historical Society, Object of the Month, November 2001 (the reward broadside)", "https://masshist.org/object-of-the-month/objects/november-2001-2001-11-01"),
+            ("Mass Moments, “Professor's Murder Trial Begins”", "https://www.massmoments.org/moment-details/professors-murder-trial-begins/submoment/dr-george-parkman-disappears.html"),
+            ("Harvard Magazine, “An Aristocrat's Killing” (2003)", "https://www.harvardmagazine.com/index%2Ephp/2003/07/an-aristocrats-killing-html"),
+            ("American Experience, “Murder of Dr. Parkman” (PBS)", "https://www.pbs.org/wgbh/americanexperience/features/murder-dr-parkman"),
+            ("American Experience, “Ephraim Littlefield” (PBS)", "https://www.pbs.org/wgbh/americanexperience/features/murder-ephraim-littlefield/"),
+            ("Sam Kean, “The Harvard Medical School janitor who solved a murder,” Science History Institute", "https://www.sciencehistory.org/stories/disappearing-pod/the-harvard-medical-school-janitor-who-solved-a-murder/"),
+            ("JSTOR Daily, “The Infamous Tale of the Murderous Chemistry Professor” (2017)", "https://daily.jstor.org/the-infamous-tale-of-the-murderous-chemistry-professor"),
+            ("West End Museum, “George Parkman” (2021)", "https://thewestendmuseum.org/?p=2615"),
+        ],
+        music=["“Petunia's Peculiarium” theme.",
+               "“The Prisoner's Song,” Vernon Dalhart, Columbia 257-D, recorded November 25, 1924. Courtesy of University of California, Santa Barbara Library.",
+               "Horse and carriage: Owl, Freesound (CC BY 4.0).",
+               "Turkey gobble: klankbeeld / freesound.org (CC BY 4.0).",
+               "Chisel on brick: dheming, Freesound (CC BY 4.0).",
+               "Cellar door and crowbar: kyles, Freesound (CC0). Trapdoor: BehanSean, Freesound (CC0).",
+               "Drawer, church bells and courtroom crowd: BigSoundBank (CC0).",
+               "Lamp and cabinet sounds: Pixabay."],
+    ),
+    "bonus-padihershef": dict(
+        kicker='Bonus · <span class="tag">Medical history</span>',
+        title="Padihershef, the Mummy of the Ether Dome",
+        tagline="Boston Harbor, 1823, to Massachusetts General Hospital today",
+        desc="Sources and transcript for the bonus episode on Padihershef, the Egyptian mummy at Massachusetts General Hospital.",
+        spotify="0liGEsS58scAmuc09cfaEM", transcript="bonus-padihershef",
+        chapters=[("0:00", "The ticket"), ("1:25", "A crate from Smyrna"), ("2:14", "An ornament for the operating room"),
+                  ("3:23", "The mummy on tour"), ("4:28", "Back in the Ether Dome"), ("5:40", "The scan"),
+                  ("6:50", "Footnotes"), ("9:05", "Goodnight"), ("9:25", "From the archive: “Old King Tut”")],
+        story=["The Egyptian mummy who arrived in Boston Harbor in a crate in 1823 and was put on show at a quarter a look to help pay the bills of the brand-new Massachusetts General Hospital. Dr. John Collins Warren's unwrapping, and the head that came off. Two years on the road from New York to Savannah.",
+               "The corner of the operating room where he watched the first public ether surgery in 1846. The writing on his coffin that finally gave back his name, the 2013 CT scan, and the broom handle."],
+        note="",
+        images=[
+            ("../images/padihershef/hinckley-first-operation-under-ether.jpg", "The operating theater where Padihershef stood through the first public ether surgery in 1846, as Robert C. Hinckley painted the scene.", "Robert C. Hinckley, The First Operation with Ether, 1882–1893. Public domain. Original at the Boston Medical Library, Francis A. Countway Library of Medicine.", "wide"),
+            ("../images/ep03/warren-daguerreotype-met.jpg", "Dr. John Collins Warren, who unwrapped the mummy's head in 1823.", "Southworth & Hawes, daguerreotype, about 1850. The Metropolitan Museum of Art, public domain.", ""),
+        ],
+        visit="Padihershef lies in the Ether Dome at Massachusetts General Hospital in Boston, which is open to the public.",
+        sources=[
+            ("Mummy Mania, “An Appropriate Ornament of the Operating Room”", "https://mummymania.omeka.net/exhibits/show/in-the-beginning/an-approprate-ornament-of-the-"),
+            ("Mummy Mania, “Padihershef on the Road”", "https://mummymania.omeka.net/exhibits/show/in-the-beginning/padihershef-on-the-road"),
+            ("Harvard Magazine, “From Egypt to the Ether Dome” (2014)", "https://www.harvardmagazine.com/2014/01/from-egypt-to-the-ether-dome"),
+            ("Atlas Obscura", "https://www.atlasobscura.com/articles/3006"),
+            ("Readex Report, “American Peregrinations of a Blockhead Mummy”", "https://www.readex.com/readex-report/american-peregrinations-blockhead-mummy-not-so-eternal-rest"),
+            ("N. I. Bowditch, A History of the Massachusetts General Hospital (1872)", ""),
+            ("The Christian Journal and Literary Register, November 1823", ""),
+        ],
+        music=["“Petunia's Peculiarium” theme.",
+               "“Old King Tut,” Billy Jones and Ernest Hare, Columbia A3876, 1923. Courtesy of University of California, Santa Barbara Library.",
+               "Drawer, coin and bone sounds: BigSoundBank (CC0).",
+               "Water lapping: ceich93, Freesound. Crowbar on wood: craigsmith, Freesound.",
+               "Crowd, carriage, knock, paper, lamp, cabinet and floorboard sounds: Pixabay."],
+    ),
+    "ep05-worth-his-weight-in-dimes": dict(
+        kicker='Season 1, Episode 5 · <span class="tag">Dark history</span>',
+        title="Worth His Weight in Dimes",
+        tagline="Austin and Stone's, Scollay Square, Boston",
+        desc="Sources, images and transcript for Episode 5: Scollay Square's dime museums and Isaac W. Sprague, the Living Skeleton.",
+        spotify="3oNqITQ03BxLQNaYP7NaDj", transcript="ep05-worth-his-weight-in-dimes",
+        chapters=[("0:00", "The drawer opens"), ("1:34", "A dime at the door"), ("6:19", "Up the narrow staircase"),
+                  ("7:58", "Sword swallowers and the minstrel show"), ("10:52", "The curtain parts"),
+                  ("15:14", "Back out into the cold"), ("16:01", "Marie steps out"), ("16:39", "Isaac Sprague, on the record"),
+                  ("18:43", "Austin and Stone's"), ("19:46", "Goodnight"), ("20:52", "From the archive: “Vesti la giubba”")],
+        story=["Petunia pays her ten cents and walks you through a Scollay Square dime museum, past the jars, the waxworks, the phrenologist, the dancers and the minstrel show, to the little stage at the back where Isaac W. Sprague, the Living Skeleton, stands and bows.",
+               "Then Marie looks at the record. Sprague was born in East Bridgewater in 1841 and began losing weight at twelve, after a swim. P. T. Barnum hired him in 1866 at eighty dollars a week, and he got out of the fire that burned Barnum's American Museum in 1868. He married Tamar Moore and had three sons. In 1883 doctors at Rush Medical College in Chicago called his condition progressive muscular atrophy. He died in Chicago in 1887, at forty-five. And Austin and Stone's, the Scollay Square dime museum that opened in 1883 and closed in 1911."],
+        note="This episode describes a preserved infant specimen, the public display of disabled people, and what a minstrel show is.",
+        images=[
+            ("../images/ep05/sprague-npg.jpg", "Isaac W. Sprague, photographed in the 1860s, around the time Barnum hired him.", "National Portrait Gallery, Smithsonian Institution; Frederick Hill Meserve Collection.", ""),
+            ("../images/ep05/barnum-nga.jpg", "P. T. Barnum, who paid Sprague eighty dollars a week in 1866.", "Charles D. Fredricks, carte de visite, 1860s. National Gallery of Art, Washington, Gift of Funds from Robert B. Menschel and the Vital Projects Fund.", ""),
+        ],
+        visit="Austin and Stone's stood at 4 Tremont Row in Scollay Square, near today's New Sudbury Street. Scollay Square itself is gone; Government Center stands where it was.",
+        sources=[
+            ("Wikipedia, “Isaac W. Sprague”", "https://en.wikipedia.org/wiki/Isaac_W._Sprague"),
+            ("“A Talking Skeleton,” Brooklyn Daily Eagle, 1883, reprinted by Afflictor", "https://afflictor.com/?p=32363"),
+            ("Wikipedia, “Austin and Stone's Dime Museum”", "https://en.wikipedia.org/wiki/Austin_and_Stone%27s_Dime_Museum"),
+            ("When and Where in Boston, Austin and Stone's", "https://whenandwhereinboston.org/?p=40610"),
+            ("ShowHistory, “Life of Isaac W. Sprague” pamphlet", "https://showhistory.com/node/1799"),
+            ("Fred Allen, Much Ado About Me (1956)", ""),
+        ],
+        music=["“Petunia's Peculiarium” theme.",
+               "“Vesti la giubba” (Ruggero Leoncavallo, from Pagliacci), Carlo Albani with the Victor Orchestra, Victor 74097, 1907. Courtesy of University of California, Santa Barbara Library.",
+               "“Maple Leaf Rag” (Scott Joplin), Fred Van Eps, banjo, Indestructible 823, about 1908. Courtesy of University of California, Santa Barbara Library.",
+               "Drawer and wind sounds: BigSoundBank (CC0). Gas hiss: kyles, Freesound (CC0).",
+               "Carriage, crowd, door knock, lamp, cabinet, footstep and stair sounds: Pixabay."],
+    ),
+}
+
+
+def chapters_html(chs):
+    rows = "\n".join(f'        <li><span class="t">{t}</span> {E(name)}</li>' for t, name in chs)
+    return f"""    <details class="chapters" open>
+      <summary>Chapters</summary>
+      <ol>
+{rows}
+      </ol>
+    </details>
+"""
+
+
+def figure(src, cap, credit, cls):
+    c = f' class="{cls}"' if cls else ""
+    return (f'      <figure{c}><a href="{src}"><img src="{src}" alt="{E(cap)}" loading="lazy"></a>'
+            f'<figcaption>{E(cap)}<span class="credit">{E(credit)}</span></figcaption></figure>')
+
+
+def build_episode(slug, d):
+    up = "../"
+    parts = [head(f"{d['title']} | Petunia's Peculiarium", d["desc"], up),
+             header(up, d["kicker"], f'<a href="../">{E(d["title"])}</a>', E(d["tagline"])),
+             nav(up),
+             '  <main class="wrap">\n',
+             f"""    <div class="listen">
+      <p><strong>Listen:</strong> <a href="https://open.spotify.com/episode/{d['spotify']}">Listen to this episode on Spotify</a> · <a href="../transcripts/{d['transcript']}.html">Read the transcript</a></p>
+      <iframe title="Play this episode on Spotify" src="https://open.spotify.com/embed/episode/{d['spotify']}?utm_source=generator&amp;theme=0" height="152" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+""",
+             chapters_html(d["chapters"]),
+             "    <h2>The story</h2>\n"]
+    parts += [f"    <p>{E(p)}</p>\n" for p in d["story"]]
+    if d.get("note"):
+        parts.append(f'    <p class="content-note"><strong>Content note:</strong> {E(d["note"])}</p>\n')
+    if d.get("images"):
+        parts.append('    <h2>Images</h2>\n    <div class="gallery">\n')
+        parts.append("\n".join(figure(*i) for i in d["images"]) + "\n    </div>\n")
+    if d.get("callout"):
+        h, body = d["callout"]
+        parts.append(f'    <h2>{E(h)}</h2>\n    <div class="callout">{body}</div>\n')
+    parts.append(f"    <h2>Visit</h2>\n    <p>{E(d['visit'])}</p>\n")
+    parts.append('    <h2>Sources</h2>\n    <ol class="sources">\n')
+    for name, url in d["sources"]:
+        parts.append(f'      <li><a href="{E(url)}">{E(name)}</a></li>\n' if url else f"      <li>{E(name)}</li>\n")
+    parts.append("    </ol>\n")
+    parts.append('    <h2>Music and sound</h2>\n    <ul class="credits">\n'
+                 + "".join(f"      <li>{E(m)}</li>\n" for m in d["music"]) + "    </ul>\n")
+    if d.get("extra"):
+        h, body = d["extra"]
+        parts.append(f"    <h2>{E(h)}</h2>\n    {body}\n")
+    parts.append(f'    <p class="tx-link"><a href="../transcripts/{d["transcript"]}.html">Read the full transcript &rarr;</a></p>\n')
+    parts.append("  </main>\n")
+    parts.append(footer(up))
+    open(os.path.join(ROOT, "episodes", f"{slug}.html"), "w").write("".join(parts))
+
+
+if __name__ == "__main__":
+    build_transcripts()
+    for slug, d in NEW_EPISODES.items():
+        build_episode(slug, d)
+    print("built", len(TRANSCRIPTS), "transcripts and", len(NEW_EPISODES), "episode pages")

@@ -12,3 +12,9 @@ Live site: https://petuniaspeculiarium.com (GitHub Pages; the old faemayhem.gith
 - `assets/style.css`: shared styles, with light and dark themes
 
 Plain HTML and CSS, no build step. GitHub Pages serves the `main` branch root.
+
+## Generated pages
+
+`python3 tools/build_pages.py` rebuilds the transcript pages (`transcripts/`), the Transcripts list,
+and the episode pages for Ep 3 onward from the data in that script. Transcript text comes from the
+Google Doc transcripts, exported as plain text into `tools/transcripts/`.
