@@ -1365,3 +1365,4 @@ footer.site { position: relative; }
 .secret-heart { position: absolute; right: 10px; top: 10px; width: 14px; height: 14px; opacity: 0.35; transition: opacity 0.3s, transform 0.3s; }
 .secret-heart img { display: block; width: 14px; height: 14px; }
 .secret-heart:hover, .secret-heart:focus-visible { opacity: 1; transform: scale(1.6); }
+.backstage .bs-row button:disabled { opacity: 0.4; cursor: not-allowed; }

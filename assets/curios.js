@@ -84,7 +84,7 @@
   var save = function () {
     try {
       localStorage.setItem(KEY, JSON.stringify(found));
-      if (complete()) localStorage.setItem("pec-collector", "1");
+      if (complete()) { localStorage.setItem("pec-collector", "1"); localStorage.setItem("pec-earned", "1"); }
     } catch (e) {}
   };
   window.PeculiariumCurios = { specimens: SPECIMENS, found: found, complete: complete, count: count, root: root };

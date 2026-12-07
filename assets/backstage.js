@@ -5,6 +5,14 @@
     var P = window.PeculiariumCurios, W = window.PeculiariumWonders;
     if (!P) return setTimeout(go, 200);
     var comps = function () { return P.companions(); };
+    // the progress buttons only open for someone who has already earned the whole collection
+    var gl = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    if (gl("pec-collector") === "1") { try { localStorage.setItem("pec-earned", "1"); } catch (e) {} }
+    var earned = gl("pec-earned") === "1";
+    if (!earned) {
+      document.getElementById("bs-locked").hidden = false;
+      document.querySelectorAll('#bs-progress button[data-do="found"]').forEach(function (b) { b.disabled = true; b.title = "Locked"; });
+    }
     var ex = document.getElementById("bs-expr");
     ["normal", "happy", "curious", "surprised", "sleepy", "wink", "cross", "scream"].forEach(function (e) {
       ex.insertAdjacentHTML("beforeend", '<button data-do="expr" data-a="' + e + '">' + e.charAt(0).toUpperCase() + e.slice(1) + "</button>");
@@ -43,12 +51,13 @@
         case "wx": var v = a.split(",").map(Number); W && W.weather(v[0], v[1], v[2]); break;
         case "witching": var on = !document.documentElement.classList.contains("witching"); if (W) W.witching(on); else document.documentElement.classList.toggle("witching"); break;
         case "found":
+          if (!earned) break;
           var f = {}; P.specimens.slice(0, +a).forEach(function (s) { f[s.id] = Date.now(); });
           try { localStorage.setItem("pec-specimens", JSON.stringify(f)); if (+a >= P.specimens.length) localStorage.setItem("pec-collector", "1"); else localStorage.removeItem("pec-collector"); } catch (err) {}
           location.reload(); break;
         case "reset":
           if (confirm("Forget all finds, messages, companions and settings on this phone?")) {
-            ["pec-specimens", "pec-collector", "pec-messages", "pec-companions", "pec-visitors", "pec-theme-heard", "pec-theme-bg", "pec-last"].forEach(function (k) { try { localStorage.removeItem(k); } catch (err) {} });
+            ["pec-specimens", "pec-collector", "pec-earned", "pec-messages", "pec-companions", "pec-visitors", "pec-theme-heard", "pec-theme-bg", "pec-last"].forEach(function (k) { try { localStorage.removeItem(k); } catch (err) {} });
             location.reload();
           }
           break;
