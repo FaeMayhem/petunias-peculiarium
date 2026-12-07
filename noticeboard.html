@@ -12,7 +12,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=Homemade+Apple&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/style.css?v=13">
+  <link rel="stylesheet" href="assets/style.css?v=16">
+  <script src="assets/access.js?v=1"></script>
 </head>
 <body>
   <header class="site">
@@ -29,33 +30,33 @@
   <main class="wrap wide-board">
     <p class="board-intro">Leave a note for Petunia or Marie: a question about an episode, a story you think belongs in the drawer, or a link to something strange you found. Write it, choose your paper, and pin it. It goes straight up.</p>
     <p class="board-actions"><a id="pin-a-note" class="pin-btn" href="#pin">&#128204; Pin a note</a> <button id="add-sticker" type="button" class="pin-btn sticker-btn">&#10022; Add a sticker</button></p>
-    <div id="sticker-tray" class="sticker-tray" hidden>
+    <div id="sticker-tray" class="sticker-tray" role="region" aria-label="Sticker tray" hidden>
       <button type="button" class="close" aria-label="Close">&times;</button>
       <p class="tray-title">Choose a sticker, then tap the board where you want it.</p>
       <div class="tray-grid"></div>
     </div>
     <p id="sticker-hint" class="sticker-hint" hidden>Now tap anywhere on the cork to stick it.</p>
     <div class="corkboard">
-      <div id="cork" class="cork"></div>
+      <div id="cork" class="cork" role="region" aria-label="Notes pinned to the board" aria-live="polite"></div>
     </div>
     <p class="board-small">Be kind. Petunia keeps sharp instruments, and unkind notes are quietly taken down.</p>
   </main>
 
-  <div id="pin-form" class="pin-dialog" hidden>
+  <div id="pin-form" class="pin-dialog" role="dialog" aria-modal="true" aria-labelledby="pin-title" hidden>
     <form class="pin-card" autocomplete="off">
       <button type="button" class="close" aria-label="Close">&times;</button>
-      <h2>Pin a note</h2>
+      <h2 id="pin-title">Pin a note</h2>
       <div class="paper-preview bone" aria-hidden="true"></div>
       <label>Your name or initials<input name="name" maxlength="40" placeholder="A. Visitor"></label>
       <label>Your note<textarea name="message" maxlength="400" rows="4" required placeholder="Hello from the second row of the trolley..."></textarea><span class="count"><span class="left">400</span> letters left</span></label>
       <label>A link to pin with it <em>(optional)</em><input name="link" type="url" maxlength="300" placeholder="https://"></label>
       <fieldset class="papers"><legend>Choose your paper: parchment, ledger, rose letter, telegram, mourning card, blue laid</legend>
-        <label><input type="radio" name="colour" value="bone" checked><span class="sw bone" title="Old parchment"></span></label>
-        <label><input type="radio" name="colour" value="sage"><span class="sw sage" title="Ledger page"></span></label>
-        <label><input type="radio" name="colour" value="rose"><span class="sw rose" title="Rose letter paper"></span></label>
-        <label><input type="radio" name="colour" value="ochre"><span class="sw ochre" title="Telegram"></span></label>
-        <label><input type="radio" name="colour" value="lilac"><span class="sw lilac" title="Mourning card"></span></label>
-        <label><input type="radio" name="colour" value="blue"><span class="sw blue" title="Blue laid paper"></span></label>
+        <label><input type="radio" name="colour" value="bone" checked><span class="sw bone" title="Old parchment"></span><span class="sr-only">Old parchment</span></label>
+        <label><input type="radio" name="colour" value="sage"><span class="sw sage" title="Ledger page"></span><span class="sr-only">Ledger page</span></label>
+        <label><input type="radio" name="colour" value="rose"><span class="sw rose" title="Rose letter paper"></span><span class="sr-only">Rose letter paper</span></label>
+        <label><input type="radio" name="colour" value="ochre"><span class="sw ochre" title="Telegram"></span><span class="sr-only">Telegram</span></label>
+        <label><input type="radio" name="colour" value="lilac"><span class="sw lilac" title="Mourning card"></span><span class="sr-only">Mourning card</span></label>
+        <label><input type="radio" name="colour" value="blue"><span class="sw blue" title="Blue laid paper"></span><span class="sr-only">Blue laid paper</span></label>
       </fieldset>
       <input name="website" class="hp" tabindex="-1" aria-hidden="true">
       <p class="err" role="alert"></p>
@@ -69,7 +70,7 @@
       <p>Write to Petunia: <a href="mailto:petunia@petuniaspeculiarium.com">petunia@petuniaspeculiarium.com</a></p>
     </div>
   </footer>
-  <script src="assets/board.js?v=7" defer></script>
-  <script src="assets/cabinet.js?v=2" defer></script>
+  <script src="assets/board.js?v=8" defer></script>
+  <script src="assets/cabinet.js?v=3" defer></script>
 </body>
 </html>

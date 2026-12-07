@@ -79,7 +79,7 @@
     el.innerHTML = '<div class="paper" style="clip-path:' + deckle(seed) + '">' +
       '<p class="msg">' + esc(n.message) + "</p>" +
       (link ? '<p class="att"><a href="' + esc(link) + '" rel="nofollow noopener ugc" target="_blank">&#128206; See what they pinned</a></p>' : "") +
-      '<p class="sig">' + esc(n.name || "A visitor") + "</p></div>";
+      '<p class="sig"><span class="sr-only">Signed </span>' + esc(n.name || "A visitor") + "</p></div>";
     return el;
   }
 
@@ -87,6 +87,7 @@
     board.innerHTML = "";
     layer = document.createElement("div");
     layer.className = "sticker-layer";
+    layer.setAttribute("aria-hidden", "true");
     board.appendChild(layer);
     var notes = all.filter(function (n) { return n.kind !== "sticker"; });
     all.filter(function (n) { return n.kind === "sticker"; }).slice(0, mini ? 8 : 80).forEach(function (s) {

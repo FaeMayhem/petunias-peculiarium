@@ -34,7 +34,10 @@
       }, 140);
     };
     var idle = function () {
-      setTimeout(function () { blink(Math.random() < 0.3); idle(); }, 5000 + Math.random() * 7000);
+      setTimeout(function () {
+        if (!document.documentElement.classList.contains("calm")) blink(Math.random() < 0.3);
+        idle();
+      }, 5000 + Math.random() * 7000);
     };
     idle();
     if (!jar.closest("a")) {
@@ -78,12 +81,15 @@
     box = document.createElement("div");
     box.className = "lightbox";
     box.setAttribute("role", "dialog");
+    box.setAttribute("aria-modal", "true");
+    box.setAttribute("aria-label", "Enlarged image");
     box.innerHTML = '<button class="lb-close" aria-label="Close">&times;</button>' +
       '<img src="' + a.getAttribute("href") + '" alt="">' +
       (cap ? '<div class="lb-cap">' + cap.innerHTML + "</div>" : "");
     box.querySelector("img").alt = a.querySelector("img").alt;
     box.addEventListener("click", function (ev) { if (ev.target.tagName !== "A") closeBox(); });
     document.body.appendChild(box);
+    box.querySelector(".lb-close").focus();
   });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeBox(); });
 

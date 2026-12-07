@@ -14,7 +14,7 @@ import html
 import os
 import re
 
-CSS_VERSION = "13"
+CSS_VERSION = "16"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FONTS = ('<link href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=IM+Fell+English:ital@0;1'
          '&family=IM+Fell+English+SC&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400'
@@ -41,6 +41,7 @@ def head(title, desc, up):
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   {FONTS}
   <link rel="stylesheet" href="{up}assets/style.css?v={CSS_VERSION}">
+  <script src="{up}assets/access.js?v=1"></script>
 </head>
 <body>
 """
@@ -80,7 +81,7 @@ def footer(up):
       <p>Write to Petunia: <a href="mailto:{MAIL}">{MAIL}</a></p>
     </div>
   </footer>
-  <script src="{up}assets/cabinet.js?v=2" defer></script>
+  <script src="{up}assets/cabinet.js?v=3" defer></script>
 </body>
 </html>
 """
