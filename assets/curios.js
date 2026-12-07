@@ -259,7 +259,7 @@
     kind = kind || "plain";
     var g = document.createElement("img");
     g.dataset.kind = kind;
-    g.src = root + "assets/stickers/" + GHOSTS[kind] + ".svg";
+    g.src = root + "assets/stickers/" + GHOSTS[kind] + ".svg?v=2";
     if (kind !== "plain") g.classList.add("tall");
     g.alt = "";
     g.className = "drifting-ghost";
