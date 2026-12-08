@@ -1,0 +1,26 @@
+{
+  "socials": [
+    { "name": "Spotify", "url": "https://open.spotify.com/show/64ww9guxLLeLLj0aD7bXne" },
+    { "name": "TikTok", "url": "https://www.tiktok.com/@petuniaspeculiarium" },
+    { "name": "Instagram", "url": "https://www.instagram.com/petuniaspeculiarium/" },
+    { "name": "Threads", "url": "https://www.threads.net/@petuniaspeculiarium" }
+  ],
+  "programmes": [
+    { "id": "jars-all-the-way-down", "file": "tv-jars-all-the-way-down", "title": "Jars All the Way Down", "kind": "Oddity", "desc": "Found a jar in Petunia's cabinet. There was a jar in it.", "release": "2026-12-08" },
+    { "id": "my-therapist-1840", "file": "tv-my-therapist-1840", "title": "My Therapist (1840)", "kind": "Oddity", "desc": "A great listener. Bills by the pint.", "release": "2026-12-08" },
+    { "id": "full-price", "file": "tv-full-price", "title": "Full Price", "kind": "Sketch", "desc": "Petunia brings the curio dealer a customer. She gets her cut.", "release": "2026-12-08" },
+    { "id": "christmas-party", "file": "tv-nobody-christmas-party", "title": "Petunia at the Christmas Party", "kind": "Sketch", "desc": "Nobody asked about the wishbone.", "release": "2026-12-08" },
+    { "id": "skull-on-the-shelf", "file": "tv-skull-on-the-shelf", "title": "Skull on the Shelf", "kind": "Sketch", "desc": "Atticus thought he was finally rid of Uncle Mortimer.", "release": "2026-12-08" },
+    { "id": "brr-basket", "file": "tv-brr-basket", "title": "Brr Baskets", "kind": "Sketch", "desc": "His keeps you warm. Hers keeps things cold.", "release": "2026-12-08" },
+    { "id": "decorate-my-lab", "file": "tv-decorate-my-lab", "title": "Decorate My Lab With Me", "kind": "Sketch", "desc": "Rib wreath, skull garland. Don't ask what's under the sheet.", "release": "2026-12-08" },
+    { "id": "wipe-the-lens", "file": "tv-wipe-the-lens", "title": "Wait, Let Me Wipe the Lens", "kind": "Sketch", "desc": "It was not the lens.", "release": "2026-12-08" },
+    { "id": "the-hat", "file": "ghost-the-hat", "title": "The Hat", "kind": "Early sketch", "desc": "Atticus tips his hat. Petunia is not impressed.", "release": "2026-11-20" },
+    { "id": "distracted", "file": "ghost-distracted", "title": "Distracted", "kind": "Early sketch", "desc": "Atticus, Petunia, and a heart in a jar.", "release": "2026-11-20" },
+    { "id": "gifts", "file": "ghost-gifts", "title": "Gifts", "kind": "Early sketch", "desc": "He brings roses. She brings him a femur.", "release": "2026-11-20" },
+    { "id": "three-am", "file": "ghost-three-am", "title": "Petunia at 3 a.m.", "kind": "Early sketch", "desc": "Nobody: … Petunia at 3 a.m.:", "release": "2026-11-20" },
+    { "id": "ep07-advert", "file": "promo-ep07-advert", "title": "A Long Winter's Nap", "kind": "Episode 7", "desc": "Genuine French whiskey, imported direct from Brooklyn. Stick to the eggnog.", "release": "2026-12-20", "spotify": "https://open.spotify.com/show/64ww9guxLLeLLj0aD7bXne" },
+    { "id": "ep08-in-this-town", "file": "promo-ep08-in-this-town", "title": "In This Town", "kind": "Episode 8", "desc": "The dead wait for spring. The phone never rang.", "release": "2026-12-21", "spotify": "https://open.spotify.com/show/64ww9guxLLeLLj0aD7bXne" },
+    { "id": "ep08-texting", "file": "promo-ep08-texting", "title": "Atticus Is Coming Over", "kind": "Episode 8", "desc": "Last seen: dead again.", "release": "2026-12-27", "spotify": "https://open.spotify.com/show/64ww9guxLLeLLj0aD7bXne" },
+    { "id": "ep09-seance", "file": "promo-ep09-seance", "title": "A Séance with Mrs. Piper", "kind": "Episode 9", "desc": "Bonjour?", "release": "2027-01-03", "spotify": "https://open.spotify.com/show/64ww9guxLLeLLj0aD7bXne" }
+  ]
+}

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Televisor | Petunia's Peculiarium</title>
+  <meta name="description" content="Little cartoons from Petunia's Peculiarium, on a 1920s television set. Switch it on and watch one after another.">
+  <meta name="theme-color" content="#111614">
+  <meta property="og:title" content="The Peculiarium Televisor">
+  <meta property="og:description" content="Ghost cartoons from Petunia's Peculiarium. Switch it on.">
+  <meta property="og:image" content="https://petuniaspeculiarium.com/assets/img/show-art-1200.jpg">
+  <link rel="icon" type="image/png" href="assets/img/favicon.png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css?v=67">
+  <script src="assets/access.js?v=2"></script>
+  <style>
+    .tv-wrap { display: flex; flex-direction: column; align-items: center; margin: 1rem 0 2rem; }
+    .televisor {
+      position: relative; width: min(92vw, 430px); padding: 26px 26px 20px;
+      border-radius: 28px 28px 14px 14px;
+      background:
+        repeating-linear-gradient(92deg, rgba(0,0,0,.08) 0 3px, rgba(255,255,255,.03) 3px 7px, rgba(0,0,0,.06) 7px 12px),
+        linear-gradient(180deg, #6b3f22, #4a2a16 55%, #3a2010);
+      box-shadow: 0 18px 40px rgba(0,0,0,.6), inset 0 0 0 3px #2a170b, inset 0 0 0 9px #7a4c2a, inset 0 0 0 11px #2a170b;
+    }
+    .televisor::before { /* arched crown */
+      content: ""; position: absolute; left: 18%; right: 18%; top: -26px; height: 40px;
+      background: linear-gradient(180deg, #7a4826, #5a341b); border-radius: 60px 60px 0 0;
+      box-shadow: inset 0 0 0 3px #2a170b;
+    }
+    .tv-plate { text-align: center; font-family: var(--display, 'IM Fell English SC', serif); color: #f0d79a;
+      background: linear-gradient(180deg, #c9a24f, #8a6524); color: #2a1a08; border-radius: 6px;
+      width: 72%; margin: 0 auto 14px; padding: .25rem .5rem; font-size: .95rem; letter-spacing: .08em;
+      box-shadow: 0 1px 0 #f6dc93 inset, 0 2px 4px rgba(0,0,0,.5); }
+    .tv-bezel { position: relative; margin: 0 auto; width: 74%; aspect-ratio: 9 / 16; border-radius: 26px;
+      padding: 10px; background: radial-gradient(circle at 30% 20%, #e8c873, #8a6524 70%);
+      box-shadow: 0 3px 8px rgba(0,0,0,.6), inset 0 0 6px rgba(0,0,0,.6); }
+    .tv-screen { position: relative; width: 100%; height: 100%; border-radius: 20px; overflow: hidden; background: #0b0a08; }
+    .tv-screen video { width: 100%; height: 100%; object-fit: cover; display: block; filter: sepia(.12) contrast(1.03); }
+    .tv-screen::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: 20px;
+      background: repeating-linear-gradient(0deg, rgba(0,0,0,.10) 0 1px, transparent 1px 3px),
+                  radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.55) 100%); }
+    .tv-static { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .15s; pointer-events: none; }
+    .tv-static.on { opacity: 1; }
+    .tv-off { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column;
+      color: #e9dcc0; font-family: 'IM Fell English', serif; text-align: center; padding: 1rem; cursor: pointer;
+      background: radial-gradient(circle, rgba(60,50,40,.35), rgba(0,0,0,.85)); }
+    .tv-off b { font-family: 'IM Fell English SC', serif; font-size: 1.3rem; display: block; margin-bottom: .4rem; }
+    .tv-controls { display: flex; align-items: center; justify-content: space-between; margin: 16px 6px 4px; gap: 10px; }
+    .tv-knob { width: 64px; height: 64px; border-radius: 50%; border: 0; cursor: pointer; position: relative;
+      background: radial-gradient(circle at 35% 30%, #5a4a3e, #1d1612 70%); box-shadow: 0 3px 6px rgba(0,0,0,.7), inset 0 0 0 3px #0e0a08;
+      color: #e8cf8f; font: 600 1.4rem 'IM Fell English', serif; transition: transform .25s; }
+    .tv-knob:active { transform: rotate(35deg); }
+    .tv-knob small { position: absolute; left: 50%; bottom: -1.3rem; transform: translateX(-50%); font: .7rem 'IM Fell English SC', serif; color: #e8cf8f; white-space: nowrap; }
+    .tv-grille { flex: 1; height: 54px; border-radius: 10px; background: repeating-linear-gradient(90deg, #2a1a10 0 4px, #8a6a4a 4px 6px);
+      box-shadow: inset 0 0 0 3px #2a170b; opacity: .9; }
+    .tv-now { margin: 2rem 0 .3rem; text-align: center; }
+    .tv-now .song-title { font-family: var(--display, 'IM Fell English', serif); font-size: 1.35rem; display: block; }
+    .tv-now .song-tag { font-family: var(--mono, monospace); font-size: .75rem; color: var(--brass, #c9a24f); text-transform: uppercase; letter-spacing: .06em; }
+    .tv-now .song-desc { display: block; color: var(--ink-soft, #bbb); margin-top: .2rem; }
+    .tv-opts { display: flex; gap: 1rem; justify-content: center; align-items: center; font-size: .9rem; margin: .5rem 0; flex-wrap: wrap; }
+    .tv-opts button { background: none; border: 1px solid var(--card-edge, #555); color: inherit; border-radius: 20px; padding: .35rem .9rem; cursor: pointer; font: inherit; }
+    .tv-guide { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: .8rem; margin: 1rem 0 2rem; }
+    .tv-card { background: var(--card, #1c1a18); border: 1px solid var(--card-edge, #333); border-radius: 10px; overflow: hidden; cursor: pointer; text-align: left; padding: 0; color: inherit; font: inherit; }
+    .tv-card img { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; display: block; }
+    .tv-card span { display: block; padding: .45rem .6rem .1rem; font-family: var(--display, serif); font-size: .95rem; }
+    .tv-card em { display: block; padding: 0 .6rem .55rem; font-style: normal; font-size: .7rem; color: var(--brass, #c9a24f); text-transform: uppercase; letter-spacing: .05em; }
+    .tv-card.playing { outline: 2px solid var(--brass, #c9a24f); }
+    .tv-socials { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: center; margin: .5rem 0 2rem; }
+    .tv-socials a { border: 1px solid var(--card-edge, #555); border-radius: 20px; padding: .4rem 1rem; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header class="site">
+    <div class="wrap">
+      <span class="corners"></span>
+      <a href="./"><img class="medallion small" src="assets/img/jar-medallion.png" alt="Petunia's Peculiarium home" width="370" height="437"></a>
+      <p class="kicker">From the bottom drawer</p>
+      <h1>The Televisor</h1>
+      <p class="tagline plain">Ghost cartoons from the Peculiarium. Switch it on.</p>
+    </div>
+  </header>
+  <nav class="site-nav" aria-label="Site"><a href="./">&#8962; Home</a><a href="petunia.html">Meet Petunia</a><a href="transcripts.html">Transcripts</a><a href="noticeboard.html">Notice Board</a><a href="extras.html" aria-current="page">Extras</a><a href="mailto:petunia@petuniaspeculiarium.com">Write to Petunia</a></nav>
+
+  <main class="wrap">
+    <div class="tv-wrap">
+      <div class="televisor">
+        <div class="tv-plate">THE PECULIARIUM TELEVISOR</div>
+        <div class="tv-bezel">
+          <div class="tv-screen">
+            <video id="tv-video" playsinline preload="metadata"></video>
+            <canvas class="tv-static" id="tv-static" width="90" height="160"></canvas>
+            <div class="tv-off" id="tv-off" role="button" tabindex="0" aria-label="Switch on the televisor">
+              <b>Switch on</b>
+              <span>Tap the screen. Turn the knobs to change the programme.</span>
+            </div>
+          </div>
+        </div>
+        <div class="tv-controls">
+          <button class="tv-knob" id="tv-prev" aria-label="Previous programme">&lsaquo;<small>back</small></button>
+          <div class="tv-grille" aria-hidden="true"></div>
+          <button class="tv-knob" id="tv-next" aria-label="Next programme">&rsaquo;<small>next</small></button>
+        </div>
+      </div>
+      <div class="tv-now" id="tv-now" aria-live="polite"></div>
+      <div class="tv-opts">
+        <label><input type="checkbox" id="tv-binge" checked> Keep watching (play the next one by itself)</label>
+        <button id="tv-share" type="button">Copy a link to this one</button>
+      </div>
+    </div>
+
+    <h2>Programme guide</h2>
+    <p class="small">Newest first. Tap one to tune in.</p>
+    <div class="tv-guide" id="tv-guide"></div>
+
+    <h2>Follow Petunia</h2>
+    <p class="small">New cartoons go up on TikTok and Instagram first. The stories themselves are on Spotify.</p>
+    <div class="tv-socials" id="tv-socials"></div>
+  </main>
+
+  <footer class="site">
+    <div class="wrap">
+      <p><a href="./">All episodes</a> · Petunia's Peculiarium is written and performed by Marie Alessandro.</p>
+    </div>
+  </footer>
+  <script src="assets/cabinet.js?v=4" defer></script>
+  <script src="assets/curios.js?v=35" defer></script>
+  <script src="assets/wonders.js?v=10" defer></script>
+  <script src="assets/tv.js?v=1" defer></script>
+</body>
+</html>
