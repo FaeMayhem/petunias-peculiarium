@@ -1,0 +1,346 @@
+/* Petunia's study: the scene around the jar portrait on the home page.
+   A desk at a window. Things on it change by the day (Boston time), more on weekends, and for holidays.
+   Most things answer a tap. Art: assets/scene/*.png, drawn by tools/scene_art.py.
+   Coordinates below are "design pixels" on an 824 x 820 canvas (2x a 412px phone). */
+(function () {
+  var header = document.querySelector('header.site .wrap');
+  var jarImg = document.querySelector('header.site .medallion');
+  if (!header || !jarImg || jarImg.classList.contains('small')) return;
+  var SW = 824, SH = 820, A = 'assets/scene/';
+  var html = document.documentElement;
+  var calm = function () { return html.classList.contains('calm') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); };
+
+  /* ---------- Boston date and time ---------- */
+  function boston() {
+    var d = new Date(), o = {};
+    try {
+      new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric', weekday: 'short', hourCycle: 'h23' })
+        .formatToParts(d).forEach(function (p) { o[p.type] = p.value; });
+    } catch (e) { o = { year: d.getFullYear(), month: d.getMonth() + 1, day: d.getDate(), hour: d.getHours(), minute: d.getMinutes(), second: d.getSeconds(), weekday: ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()] }; }
+    var y = +o.year, m = +o.month, day = +o.day;
+    var fake = /[?&]scene-day=(\d{4})-(\d{2})-(\d{2})/.exec(location.search);   // preview any day's desk
+    if (fake) { y = +fake[1]; m = +fake[2]; day = +fake[3]; o.weekday = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date(Date.UTC(y, m - 1, day)).getUTCDay()]; }
+    return { y: y, m: m, d: day, h: +o.hour, min: +o.minute, s: +o.second, wd: o.weekday,
+      dayNum: Math.floor(Date.UTC(y, m - 1, day) / 864e5) };
+  }
+  var T = boston();
+  var weekend = T.wd === 'Sat' || T.wd === 'Sun';
+  function pick(list, salt, every) { var n = Math.floor(T.dayNum / (every || 1)); var h = Math.abs(Math.sin(n * 12.9898 + salt * 78.233) * 43758.5453); return list[Math.floor((h % 1) * list.length)]; }
+  var season = (T.m === 12 || (T.m === 1 && T.d <= 6)) ? 'winter' : (T.m === 10 ? 'halloween' : (T.m === 2 && T.d <= 14 ? 'valentine' : ''));
+
+  /* ---------- building blocks ---------- */
+  var study = document.createElement('div');
+  study.className = 'study' + (weekend ? ' weekend' : '') + (season ? ' st-' + season : '');
+  study.setAttribute('role', 'group');
+  study.setAttribute('aria-label', "Petunia's study. Tap things on the desk, the shelf and the window.");
+  function pct(v, of) { return (v / of * 100) + '%'; }
+  // place by centre x, bottom y and width (all design pixels)
+  function place(el, x, yb, w) { el.style.left = pct(x - w / 2, SW); el.style.bottom = pct(SH - yb, SH); el.style.width = pct(w, SW); return el; }
+  function img(src, cls) { var i = document.createElement('img'); i.src = A + src + '.png'; i.alt = ''; i.draggable = false; if (cls) i.className = cls; return i; }
+  function thing(name, label, x, yb, w, src) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'st st-' + name; b.setAttribute('aria-label', label);
+    if (src) b.appendChild(img(src));
+    study.appendChild(place(b, x, yb, w)); return b;
+  }
+  var noteEl = null, noteTimer = null;
+  function note(text, near, html_) {
+    if (!noteEl) { noteEl = document.createElement('div'); noteEl.className = 'st-note'; noteEl.setAttribute('role', 'status'); study.appendChild(noteEl); }
+    if (html_) noteEl.innerHTML = text; else noteEl.textContent = text;
+    var r = near.getBoundingClientRect(), s = study.getBoundingClientRect();
+    var cx = (r.left + r.width / 2 - s.left) / s.width * 100;
+    noteEl.style.left = Math.min(78, Math.max(22, cx)) + '%';
+    noteEl.style.bottom = Math.min(80, (s.bottom - r.top) / s.height * 100 + 2) + '%';
+    noteEl.classList.add('on'); clearTimeout(noteTimer);
+    noteTimer = setTimeout(function () { noteEl.classList.remove('on'); }, html_ ? 6500 : 4200);
+  }
+  function cycle(list, key) { var i = 0; try { i = (+sessionStorage.getItem(key) || 0); sessionStorage.setItem(key, i + 1); } catch (e) { i = Math.floor(Math.random() * list.length); } return list[i % list.length]; }
+  var ac = null;
+  function audio() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) {} return ac; }
+  function chime(n) {
+    var c = audio(); if (!c) return;
+    for (var k = 0; k < (n || 1); k++) [1, 2.76, 5.4].forEach(function (mult, j) {
+      var o = c.createOscillator(), g = c.createGain(), t0 = c.currentTime + k * 0.9;
+      o.frequency.value = 880 * mult; g.gain.setValueAtTime(0.08 / (j + 1), t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.6);
+      o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0 + 1.7);
+    });
+  }
+  function hush(except) { document.querySelectorAll('audio, video').forEach(function (m) { if (m !== except && !m.muted) try { m.pause(); } catch (e) {} }); }
+
+  /* ---------- the window: sky, moon, weather, branch, raven ---------- */
+  var sky = document.createElement('div'); sky.className = 'st-sky';
+  sky.style.left = pct(430, SW); sky.style.top = pct(80, SH); sky.style.width = pct(370, SW); sky.style.height = pct(468, SH);
+  var h = T.h + T.min / 60;
+  var tod = h < 5.5 || h >= 19 ? 'night' : h < 7.5 ? 'dawn' : h < 16 ? 'day' : 'dusk';
+  sky.classList.add('sky-' + tod);
+  if (tod === 'night' || tod === 'dusk') {
+    // moon phase: days since a known new moon (6 Jan 2000), 29.53-day cycle
+    var age = ((Date.now() / 864e5 - 10962.75) % 29.530588 + 29.530588) % 29.530588, ph = age / 29.530588;
+    var moon = document.createElement('span'); moon.className = 'st-moon';
+    var lit = ph < 0.5 ? ph * 2 : (1 - ph) * 2;                          // 0 new .. 1 full
+    var shade = document.createElement('i'); shade.style.left = (ph < 0.5 ? -1 : 1) * Math.round(lit * 100) + '%'; moon.appendChild(shade);
+    if (lit > 0.06) sky.appendChild(moon);
+    if (tod === 'night') { var stars = document.createElement('span'); stars.className = 'st-stars'; sky.appendChild(stars); }
+  }
+  study.appendChild(sky);
+  var wx = document.createElement('div'); wx.className = 'st-wx'; sky.appendChild(wx);
+  var branch = img('branch', 'st-branch'); study.appendChild(place(branch, 650, 268, 300));
+  var ledge = img('snowledge', 'st-ledge'); study.appendChild(place(ledge, 615, 552, 370));
+  var raven = thing('raven', 'A raven on the window ledge', 735, 548, 104, 'raven');
+  raven.classList.add('away');
+  raven.addEventListener('click', function () { raven.classList.add('fly'); setTimeout(function () { raven.classList.remove('fly'); raven.classList.add('away'); }, 1400); });
+  function ravenVisit() { if (!raven.classList.contains('away') || calm()) return; raven.classList.remove('away'); setTimeout(function () { if (!raven.classList.contains('fly')) raven.classList.add('away'); }, 20000 + Math.random() * 25000); }
+  if (Math.random() < 0.6) setTimeout(ravenVisit, 4000 + Math.random() * 12000);
+  setInterval(function () { if (Math.random() < 0.25) ravenVisit(); }, 30000);
+
+  function applyWeather(cur) {
+    if (!cur) return;
+    var c = cur.weather_code, t = cur.temperature_2m, w = cur.wind_speed_10m;
+    var kind = c >= 95 ? 'storm' : (c >= 71 && c <= 77) || c === 85 || c === 86 ? 'snow' : (c >= 51 && c <= 67) || (c >= 80 && c <= 82) ? 'rain' : (c === 45 || c === 48) ? 'fog' : c === 3 ? 'overcast' : '';
+    if (kind) study.classList.add('wx-' + kind);
+    if (w >= 18) study.classList.add('wx-windy');
+    if (t <= 32 || kind === 'snow') study.classList.add('wx-frost');
+    if (kind === 'rain' || kind === 'storm') wx.innerHTML = new Array(18).join('<i class="drop"></i>');
+    if (kind === 'snow') wx.innerHTML = new Array(26).join('<i class="flake"></i>');
+    Array.prototype.forEach.call(wx.children, function (e, i) { e.style.left = (Math.random() * 100) + '%'; e.style.animationDelay = (Math.random() * 3) + 's'; e.style.animationDuration = (kind === 'snow' ? 4 + Math.random() * 3 : 0.7 + Math.random() * 0.5) + 's'; });
+  }
+  (function weather() {
+    var cached = null;
+    try { cached = JSON.parse(sessionStorage.getItem('pec-weather') || 'null'); } catch (e) {}
+    if (cached && Date.now() - cached.at < 30 * 60 * 1000) return applyWeather(cached.cur);
+    fetch('https://api.open-meteo.com/v1/forecast?latitude=42.3601&longitude=-71.0589&current=temperature_2m,weather_code,wind_speed_10m&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FNew_York')
+      .then(function (r) { return r.json(); }).then(function (j) { try { sessionStorage.setItem('pec-weather', JSON.stringify({ at: Date.now(), cur: j.current })); } catch (e) {} applyWeather(j.current); }).catch(function () {});
+  })();
+
+  /* ---------- the room itself ---------- */
+  study.appendChild(img(weekend ? 'backdrop-weekend' : 'backdrop', 'st-backdrop'));
+  if (season === 'winter') study.appendChild(place(img('garland', 'st-garland'), 610, 118, 400));
+
+  // the portrait: the jar medallion, hung on the wall by a wire
+  var wire = document.createElement('span'); wire.className = 'st-wire'; wire.innerHTML = '<svg viewBox="0 0 250 90" preserveAspectRatio="none"><path d="M10 88 L125 6 L240 88" fill="none" stroke="#a8823e" stroke-width="3"/><circle cx="125" cy="6" r="5" fill="#c9a063"/></svg>';
+  study.appendChild(place(wire, 200, 150, 220));
+  var portrait = document.createElement('div'); portrait.className = 'st-portrait';
+  study.appendChild(place(portrait, 200, 400, 250));
+  function hang() {
+    var wrap = jarImg.parentNode.classList.contains('jar-wrap') ? jarImg.parentNode : jarImg;
+    portrait.appendChild(wrap);
+  }
+  thing('plate', 'A brass plate: No. 1', 200, 432, 66, 'plate').addEventListener('click', function (e) { note('Specimen No. 1. The first thing I ever kept. It kept me back.', e.currentTarget); });
+
+  // wall gallery
+  var silP = thing('silp', 'A silhouette of Petunia', 378, 186, 66, 'sil-p');
+  var silA = thing('sila', 'A silhouette of Atticus', 378, 292, 66, 'sil-a');
+  [silP, silA].forEach(function (b) { b.addEventListener('click', function () { silP.classList.toggle('turned'); silA.classList.toggle('turned'); }); });
+  thing('wreath', 'A mourning wreath woven from hair, under glass', 38, 262, 62, 'wreath').addEventListener('click', function (e) { note('Hair from four generations of Pickmans. Please don’t touch it. They notice.', e.currentTarget); });
+
+  // the shelf under the portrait
+  thing('bottles', 'Apothecary bottles: laudanum, arsenic and tonic', 345, 472, 96, 'bottles').addEventListener('click', function (e) {
+    note(cycle(['Arsenic. It’s what made Victorian wallpaper that lovely green. Lick at your own risk.', 'Laudanum. For guests who won’t leave.', 'Petunia’s Patent Tonic. Do not ask what’s in it. I’ve stopped asking.'], 'st-bottles'), e.currentTarget);
+  });
+  var SHELF = ['belljar', 'phreno', 'skull', 'shell'];
+  var s1 = pick(SHELF, 1, 3), s2 = pick(SHELF.filter(function (n) { return n !== s1; }), 2, 3);
+  [[s1, 140], [s2, 258]].forEach(function (p) { shelfThing(p[0], p[1]); });
+  function shelfThing(n, x) {
+    if (n === 'belljar') {
+      var b = thing('belljar', 'Pinned moths under a bell jar', x, 472, 64, 'belljar');
+      b.addEventListener('click', function () { mothFlight(b); });
+      setInterval(function () { if (Math.random() < 0.12 && !calm()) mothFlight(b); }, 20000);
+    } else if (n === 'phreno') {
+      thing('phreno', 'A phrenology head', x, 472, 60, 'phreno').addEventListener('click', function (e) {
+        note(cycle(['Organ of Secretiveness: enlarged. Naturally.', 'Organ of Hope: absent. Replaced with a spare.', 'Organ of Curiosity: bulging. Dangerously.', 'Organ of Tidiness: not found. We looked.', 'Organ of Patience: worn smooth. Atticus.'], 'st-phreno'), e.currentTarget);
+      });
+    } else if (n === 'skull') {
+      thing('skull', 'A skull', x, 472, 62, 'skull').addEventListener('click', function (e) { e.currentTarget.classList.add('nod'); setTimeout(function () { e.currentTarget.classList.remove('nod'); }, 700); note(cycle(['Uncle Mortimer says hello.', 'Uncle Mortimer is not taking visitors.', 'Uncle Mortimer has been moved again. He moves himself.'], 'st-skull'), e.currentTarget); });
+    } else {
+      var sh = thing('shell', 'A nautilus shell with an air plant', x, 472, 72, 'shell');
+      var ap = img('airplant-s', 'st-curl'); ap.style.cssText = 'position:absolute;left:30%;bottom:58%;width:70%'; sh.appendChild(ap);
+      sh.addEventListener('click', function (e) { note('Hold it to your ear and you’ll hear the harbour. Or someone calling your name.', e.currentTarget); });
+    }
+  }
+  function mothFlight(from) {
+    if (calm()) return;
+    var m = img('moth', 'st-moth'); var r = from.style;
+    m.style.left = r.left; m.style.bottom = r.bottom; study.appendChild(m);
+    requestAnimationFrame(function () { m.classList.add('go'); });
+    setTimeout(function () { m.remove(); }, 6200);
+  }
+
+  // the window: radio on the sill, air plants hanging in glass globes
+  var radio = thing('radio', 'A radio. Tap to tune in.', 500, 552, 104, 'radio');
+  var dial = document.createElement('span'); dial.className = 'st-dial'; radio.appendChild(dial);
+  [[482, 250, 92, 'airplant-s', 238], [772, 214, 78, 'airplant-s', 200]].forEach(function (g) {
+    var s = document.createElement('span'); s.className = 'st-string'; s.style.left = pct(g[0], SW); s.style.top = pct(84, SH); s.style.height = pct(g[1] - 84 - g[2] * 1.1, SH); study.appendChild(s);
+    var gl = thing('globe', 'An air plant in a hanging glass globe', g[0], g[1], g[2], null);
+    gl.appendChild(img(g[3], 'st-curl')); gl.appendChild(img('globe'));
+    gl.addEventListener('click', function (e) { e.currentTarget.classList.add('swing'); setTimeout(function () { e.currentTarget.classList.remove('swing'); }, 1600); note(cycle(['Air plants. They don’t need soil. They need something, though.', 'Don’t put your finger too close. It remembers.'], 'st-air'), e.currentTarget); });
+  });
+
+  // the spider, now and then
+  var spider = thing('spider', 'A spider on a thread', 360, 120, 46, 'spider'); spider.classList.add('up');
+  var thread = document.createElement('span'); thread.className = 'st-thread'; spider.appendChild(thread);
+  function spiderDown() { if (calm() || !spider.classList.contains('up')) return; spider.classList.remove('up'); setTimeout(function () { spider.classList.add('up'); }, 9000 + Math.random() * 8000); }
+  spider.addEventListener('click', function () { spider.classList.add('up'); });
+  setTimeout(function () { if (Math.random() < 0.7) spiderDown(); }, 7000 + Math.random() * 15000);
+  setInterval(function () { if (Math.random() < 0.3) spiderDown(); }, 40000);
+
+  /* ---------- the desk ---------- */
+  var DESK = 640;
+  // the little television: the newest cartoon, silent, on a loop
+  var tv = thing('tv', 'The Televisor. Tap to watch.', 75, DESK, 110, null);
+  var scr = document.createElement('span'); scr.className = 'st-screen'; tv.appendChild(scr); tv.appendChild(img('tv'));
+  tv.addEventListener('click', function () { location.href = 'tv.html' + (tv.dataset.id ? '#' + tv.dataset.id : ''); });
+  fetch('data/tv.json?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (data) {
+    var today = T.y + '-' + ('0' + T.m).slice(-2) + '-' + ('0' + T.d).slice(-2);
+    var on = (data.programmes || []).map(function (p, i) { return [p, i]; }).filter(function (x) { return x[0].release <= today; })
+      .sort(function (a, b) { return a[0].release === b[0].release ? a[1] - b[1] : (a[0].release < b[0].release ? 1 : -1); });
+    if (!on.length) return; var p = on[0][0]; tv.dataset.id = p.id;
+    var v = document.createElement('video'); v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', '');
+    v.preload = 'metadata'; v.poster = 'assets/video/' + p.file + '.jpg';
+    if (!calm()) { v.autoplay = true; v.src = 'assets/video/' + p.file + '.mp4'; }
+    scr.appendChild(v); if (!calm()) v.play().catch(function () {});
+  }).catch(function () {});
+
+  // jars: a small eye jar in front, a tall heart jar behind, and a middle one that changes daily
+  function jar(name, size, organ, x, yb, w, orgW, orgY) {
+    var b = thing(name, 'A specimen jar', x, yb, w, null);
+    b.appendChild(img('jar-' + size + '-back'));
+    var o = img('org-' + organ, 'st-organ'); o.style.maxWidth = orgW + '%'; o.style.maxHeight = (orgW * 0.62) + '%'; o.style.width = 'auto'; o.style.top = orgY + '%'; b.appendChild(o);
+    b.appendChild(img('jar-' + size + '-front'));
+    return b;
+  }
+  var ORG = ['brain', 'kidneys', 'tongue', 'larynx', 'spleen', 'hand-bones', 'stomach', 'lungs'];
+  var midOrgan = ORG[((T.dayNum % ORG.length) + ORG.length) % ORG.length];      // a new one every day
+  var mid = jar('jarm', 'm', midOrgan, 318, DESK - 2, 78, 66, 44);
+  mid.addEventListener('click', function (e) { var o = e.currentTarget.querySelector('.st-organ'); o.classList.add('bob'); setTimeout(function () { o.classList.remove('bob'); }, 1200); note('Today’s jar: ' + midOrgan.replace('-', ' ') + '. Tomorrow’s is a surprise, even to me.', e.currentTarget); });
+  var heart = jar('heart', 'l', 'heart', 252, DESK - 4, 98, 70, 40);
+  heart.addEventListener('click', function (e) { heart.classList.add('racing'); setTimeout(function () { heart.classList.remove('racing'); }, 4000); note(cycle(['Still beating. Don’t ask whose.', 'It speeds up when you look at it. So do I.'], 'st-heart'), e.currentTarget); });
+  var eye = jar('eye', 's', 'eyeball', 192, DESK + 12, 80, 62, 46);
+  var eyeball = eye.querySelector('.st-organ');
+  function look(cx, cy) {
+    var r = eye.getBoundingClientRect(); var dx = cx - (r.left + r.width / 2), dy = cy - (r.top + r.height * .6);
+    var d = Math.max(1, Math.hypot(dx, dy)), k = Math.min(1, d / 300);
+    eyeball.style.transform = 'translate(calc(-50% + ' + (dx / d * 9 * k) + '%), ' + (dy / d * 7 * k) + '%) rotate(' + (dx / d * 14 * k) + 'deg)';
+  }
+  document.addEventListener('pointermove', function (e) { if (!calm()) look(e.clientX, e.clientY); }, { passive: true });
+  document.addEventListener('pointerdown', function (e) { look(e.clientX, e.clientY); }, { passive: true });
+  setInterval(function () { if (calm()) return; var r = eye.getBoundingClientRect(); look(r.left + Math.random() * 600 - 300, r.top + Math.random() * 400 - 200); }, 3500);
+  eye.addEventListener('click', function (e) { eye.classList.add('blink'); setTimeout(function () { eye.classList.remove('blink'); }, 500); note('It sees you. It always has.', e.currentTarget); });
+
+  // the rotating middle of the desk: notebook most days, the frog some weekends
+  var SLOT_B = ['notebook', 'letter', 'stereoscope', 'planchette', 'notebook', 'musicbox'];
+  var slotB = pick(SLOT_B, 3, 2);
+  var weekN = Math.floor((T.dayNum + 4) / 7);
+  if (T.wd === 'Sat' && weekN % 2 === 0) slotB = 'frog';
+  if (T.wd === 'Sun' && weekN % 3 === 0) slotB = 'frog';
+  var SLOT_C = season === 'winter' ? ['xmas'] : season === 'halloween' ? ['pumpkin'] : ['wardian', 'musicbox', 'airshell'];
+  var slotC = pick(SLOT_C, 4, 3);
+  if (slotB === 'musicbox' && slotC === 'musicbox') slotC = 'wardian';
+  deskThing(slotB, 440); deskThing(slotC, 748);
+  function deskThing(n, x) {
+    if (n === 'notebook') {
+      thing('notebook', 'Petunia’s notebook', x, DESK + 6, 176, 'notebook').addEventListener('click', function (e) {
+        note(cycle(['Bought more jars. Need more jars.', 'The raven came back. I have decided not to name it. (Edgar.)', 'Atticus says the wallpaper is “a lot.” Atticus is a lot.', 'Feed the plants. Remember which plants eat what.', 'The clock is wrong again after midnight. I’ve stopped arguing with it.', 'Ether: excellent. Chloroform: also excellent. Dentists: insufferable.'], 'st-nb'), e.currentTarget);
+      });
+    } else if (n === 'letter') {
+      thing('letter', 'A sealed letter from Atticus', x, DESK + 4, 140, 'letter').addEventListener('click', function (e) {
+        note(cycle(['P. — Don’t open the bottom drawer. I mean it this time. — A.', 'P. — Your raven followed me home. Please collect it. — A.', 'P. — I have returned your femur. — A.', 'P. — Dinner Thursday? Somewhere without specimens. — A.'], 'st-letter'), e.currentTarget);
+      });
+    } else if (n === 'stereoscope') {
+      var CARDS = [['images/ep03/board-morton-giving-ether-wellcome.jpg', 'episodes/ep03-ether-dome.html', 'The first public operation under ether'],
+        ['images/ep05/barnum-nga.jpg', 'episodes/ep05-worth-his-weight-in-dimes.html', 'Mr. Barnum, who sold Boston its wonders'],
+        ['images/ep04/littlefield-and-articles-nlm.jpg', 'episodes/ep04-turkey-for-mr-littlefield.html', 'Ephraim Littlefield, janitor and detective'],
+        ['images/ep02/dimick-portrait.jpg', 'episodes/ep02-lady-in-black.html', 'Colonel Dimick of Fort Warren'],
+        ['images/padihershef/hinckley-first-operation-under-ether.jpg', 'episodes/bonus-padihershef.html', 'The Ether Dome, where Padihershef stands']];
+      thing('stereoscope', 'A stereoscope. Tap to look through it.', x, DESK + 2, 140, 'stereoscope').addEventListener('click', function (e) {
+        var c = cycle(CARDS, 'st-stereo');
+        note('<img src="' + c[0] + '" alt=""><span>' + c[2] + '</span><a href="' + c[1] + '">Hear the story</a>', e.currentTarget, true);
+      });
+    } else if (n === 'planchette') {
+      var pl = thing('planchette', 'A planchette on a little spirit board. Tap to visit the séance table.', x, DESK + 4, 150, 'planchette');
+      pl.addEventListener('click', function () { pl.classList.add('glide'); setTimeout(function () { location.href = 'seance.html'; }, 900); });
+    } else if (n === 'frog') {
+      thing('frog', 'A frog, mid-dissection, pinned in a wax tray', x, DESK + 6, 190, 'frog').addEventListener('click', function (e) {
+        note(cycle(['Rana pipiens, day three. He has stopped objecting.', 'Weekend project. Don’t tell Atticus, he’s fond of frogs.', 'Look at that liver. Magnificent.'], 'st-frog'), e.currentTarget);
+      });
+    } else if (n === 'musicbox') {
+      var mb = thing('musicbox', 'A music box. Tap to open it.', x, DESK + 2, 112, 'musicbox');
+      var tune = null;
+      mb.addEventListener('click', function () {
+        var open = mb.classList.toggle('open'); mb.querySelector('img').src = A + (open ? 'musicbox-open' : 'musicbox') + '.png';
+        if (open) { hush(); tune = new Audio('assets/audio/theme-soft.mp3'); tune.volume = 0.6; tune.play().catch(function () {}); setTimeout(function () { if (tune) { tune.pause(); mb.classList.remove('open'); mb.querySelector('img').src = A + 'musicbox.png'; } }, 22000); }
+        else if (tune) { tune.pause(); tune = null; }
+      });
+    } else if (n === 'wardian') {
+      var wc = thing('wardian', 'A Wardian case full of ferns', x, DESK + 2, 150, 'wardian');
+      var tend = document.createElement('span'); tend.className = 'st-tendril'; wc.appendChild(tend);
+      wc.addEventListener('click', function (e) { wc.classList.add('stir'); setTimeout(function () { wc.classList.remove('stir'); }, 2400); note('Something is growing in there. It wasn’t on the seed packet.', e.currentTarget); });
+    } else if (n === 'airshell') {
+      var as = thing('airshell', 'An air plant curling out of a seashell', x, DESK + 4, 130, 'shell');
+      var ap2 = img('airplant', 'st-curl'); ap2.style.cssText = 'position:absolute;left:18%;bottom:40%;width:80%'; as.appendChild(ap2);
+      as.addEventListener('click', function (e) { note('Don’t put your finger too close. It remembers.', e.currentTarget); });
+    } else if (n === 'xmas') {
+      thing('tree', 'A little Christmas tree', x + 6, DESK, 96, 'xmas-tree');
+      thing('present', 'A present', x + 52, DESK + 8, 50, 'present').addEventListener('click', function (e) { note(cycle(['Not until the 25th.', 'It’s a femur. Don’t tell him.'], 'st-gift'), e.currentTarget); });
+    } else if (n === 'pumpkin') {
+      thing('pumpkin', 'A carved pumpkin', x, DESK + 4, 96, 'pumpkin');
+    }
+  }
+
+  // the candle: the room's light. Blow it out and the room goes dark.
+  var candle = thing('candle', 'A candle. Tap to blow it out.', 560, DESK + 2, 60, 'candle');
+  var flame = document.createElement('span'); flame.className = 'st-flame'; candle.appendChild(flame);
+  var glow = document.createElement('div'); glow.className = 'st-glow'; study.appendChild(glow);
+  var dark = document.createElement('div'); dark.className = 'st-dark'; study.appendChild(dark);
+  var eyes = thing('eyes', 'Two eyes under the desk', 222, 770, 70, null); eyes.innerHTML = '<i></i><i></i>';
+  eyes.addEventListener('click', function () { eyes.classList.add('gone'); });
+  candle.addEventListener('click', function () {
+    var out = study.classList.toggle('candle-out');
+    candle.setAttribute('aria-label', out ? 'A candle, blown out. Tap to light it again.' : 'A candle. Tap to blow it out.');
+    if (out) { eyes.classList.remove('gone'); var p = document.createElement('span'); p.className = 'st-smoke'; candle.appendChild(p); setTimeout(function () { p.remove(); }, 2200); }
+  });
+
+  // the carriage clock: real Boston time; glows green from midnight to four
+  var clock = thing('clock', 'A carriage clock', 642, DESK + 2, 78, 'clock');
+  var hh = document.createElement('i'), mm = document.createElement('i'); hh.className = 'hand h'; mm.className = 'hand m'; clock.appendChild(hh); clock.appendChild(mm);
+  function tick() { var t = boston(); hh.style.transform = 'rotate(' + ((t.h % 12) * 30 + t.min / 2) + 'deg)'; mm.style.transform = 'rotate(' + (t.min * 6) + 'deg)'; study.classList.toggle('witching-hour', t.h < 4); }
+  tick(); setInterval(tick, 20000);
+  clock.addEventListener('click', function (e) { var t = boston(); chime(1); var hr = t.h % 12 || 12; note((t.h < 4 ? 'It’s ' + hr + ' in the morning in Boston. The clock is running slow again. Or you are.' : 'It’s ' + hr + ':' + ('0' + t.min).slice(-2) + (t.h < 12 ? ' a.m.' : ' p.m.') + ' in Boston.'), e.currentTarget); });
+
+  // the drawer: the site's "Open a drawer"
+  var drawer = thing('drawer', 'The desk drawer. Tap to open it and find an episode.', 535, 768, 230, null);
+  drawer.style.height = pct(66, SH);
+  drawer.addEventListener('click', function () { drawer.classList.add('pulled'); var d = document.querySelector('[data-drawer]'); setTimeout(function () { if (d) d.click(); else location.href = 'episodes/ep01-forty-feet-down.html'; }, 350); });
+
+  /* ---------- the radio ---------- */
+  var stations = [], playing = null, stTimer = null;
+  fetch('data/radio.json?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : []; }).then(function (j) { stations = j.stations || j || []; }).catch(function () {});
+  function staticNoise(sec, sweep) {
+    var c = audio(); if (!c) return;
+    var n = c.createBufferSource(), b = c.createBuffer(1, c.sampleRate * sec, c.sampleRate), d = b.getChannelData(0);
+    for (var i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * 0.35;
+    n.buffer = b; var f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1800; f.Q.value = 0.7;
+    var g = c.createGain(); g.gain.setValueAtTime(0.0, c.currentTime); g.gain.linearRampToValueAtTime(0.18, c.currentTime + 0.1); g.gain.linearRampToValueAtTime(0.0, c.currentTime + sec);
+    n.connect(f); f.connect(g); g.connect(c.destination); n.start();
+    if (sweep) { var o = c.createOscillator(), og = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(400, c.currentTime); o.frequency.exponentialRampToValueAtTime(2400, c.currentTime + sec * 0.6); o.frequency.exponentialRampToValueAtTime(700, c.currentTime + sec);
+      og.gain.setValueAtTime(0.025, c.currentTime); og.gain.linearRampToValueAtTime(0, c.currentTime + sec); o.connect(og); og.connect(c.destination); o.start(); o.stop(c.currentTime + sec); }
+  }
+  radio.addEventListener('click', function (e) {
+    var target = e.currentTarget;
+    if (playing) { playing.pause(); playing = null; }
+    clearTimeout(stTimer); radio.classList.add('on'); hush(); staticNoise(1.6, true);
+    if (!stations.length) { stTimer = setTimeout(function () { radio.classList.remove('on'); }, 1800); note('Nothing but static tonight. Something is trying to come through. Try again soon.', target); return; }
+    var s = cycle(stations, 'st-radio');
+    stTimer = setTimeout(function () {
+      playing = new Audio(s.file); playing.volume = 0; playing.play().catch(function () {});
+      var v = 0, fade = setInterval(function () { v = Math.min(1, v + 0.1); if (playing) playing.volume = v; if (v >= 1) clearInterval(fade); }, 80);
+      note('Station ' + (stations.indexOf(s) + 1) + ' · ' + s.title + (s.link ? ' <a href="' + s.link + '">Hear the whole story</a>' : ''), target, true);
+      playing.onended = function () { staticNoise(1.2, false); setTimeout(function () { radio.classList.remove('on'); }, 1200); playing = null; };
+    }, 1300);
+  });
+
+  /* ---------- assemble ---------- */
+  header.insertBefore(study, jarImg.parentNode.classList.contains('jar-wrap') ? jarImg.parentNode : jarImg);
+  hang();
+  // wonders.js may wrap the jar after us: keep it in the frame
+  new MutationObserver(function () { if (!portrait.contains(jarImg)) hang(); }).observe(header, { childList: true, subtree: false });
+  setTimeout(hang, 600);
+})();

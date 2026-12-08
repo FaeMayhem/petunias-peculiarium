@@ -1571,3 +1571,122 @@ html.calm .parade-ghost { display: none; }
 .mini-tv-label { position: absolute; left: 50%; top: -1.2rem; transform: translateX(-50%) rotate(3deg); white-space: nowrap;
   font-family: var(--mono); font-size: .58rem; letter-spacing: .12em; text-transform: uppercase; color: var(--brass); }
 .mini-tv:hover, .mini-tv:focus-visible { transform: rotate(-3deg) scale(1.06); }
+
+/* ===== Petunia's study: the scene around the jar portrait (assets/scene.js) ===== */
+.study { position: relative; width: 100%; max-width: 520px; aspect-ratio: 824 / 820; margin: 0 auto 1rem; overflow: hidden; border-radius: 6px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.55); background: #2e282c; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.study img { user-select: none; -webkit-user-select: none; -webkit-user-drag: none; }
+.study .st-backdrop { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.study .st { position: absolute; padding: 0; margin: 0; border: 0; background: none; cursor: pointer; line-height: 0; transform-origin: 50% 100%; }
+.study .st > img { width: 100%; height: auto; display: block; }
+.study .st:focus-visible { outline: 2px dashed var(--brass); outline-offset: 2px; }
+.study .st:active { transform: scale(.97); }
+.study .st::after { content: ""; position: absolute; left: 12%; right: 12%; bottom: -3%; height: 8%; border-radius: 50%; background: rgba(8,4,2,.55); filter: blur(4px); z-index: -1; }
+.study .st-globe::after, .study .st-spider::after, .study .st-raven::after, .study .st-silp::after, .study .st-sila::after, .study .st-wreath::after,
+.study .st-plate::after, .study .st-eyes::after, .study .st-drawer::after { display: none; }
+/* window */
+.study .st-sky { position: absolute; overflow: hidden; background: linear-gradient(#0e1630, #1d2a4e); }
+.study .st-sky.sky-day { background: linear-gradient(#8fb4d8, #c9dbe6); }
+.study .st-sky.sky-dawn { background: linear-gradient(#5b5a8a, #e2a27e 70%, #f2c890); }
+.study .st-sky.sky-dusk { background: linear-gradient(#2b2a5a, #a0587a 65%, #e48a5a); }
+.study.wx-overcast .st-sky.sky-day { background: linear-gradient(#8e979e, #b7bdc0); }
+.study .st-moon { position: absolute; left: 14%; top: 8%; width: 17%; aspect-ratio: 1; border-radius: 50%; background: #ece6cc; overflow: hidden; box-shadow: 0 0 18px rgba(236,230,204,.5); }
+.study .st-moon i { position: absolute; top: 0; width: 100%; height: 100%; border-radius: 50%; background: #121a36; }
+.study .st-stars { position: absolute; inset: 0; background-image: radial-gradient(1.5px 1.5px at 20% 30%, #fff, transparent), radial-gradient(1.5px 1.5px at 60% 18%, #fff, transparent), radial-gradient(1px 1px at 80% 50%, #fff, transparent), radial-gradient(1px 1px at 35% 62%, #fff, transparent), radial-gradient(1.5px 1.5px at 72% 75%, #fff, transparent), radial-gradient(1px 1px at 12% 80%, #fff, transparent); opacity: .8; }
+.study .st-wx { position: absolute; inset: 0; pointer-events: none; }
+.study .st-wx .drop { position: absolute; top: -12%; width: 2px; height: 12%; background: linear-gradient(transparent, rgba(200,220,240,.7)); animation: st-rain 1s linear infinite; }
+.study .st-wx .flake { position: absolute; top: -4%; width: 6px; height: 6px; border-radius: 50%; background: #f2f4f8; opacity: .9; animation: st-snow 5s linear infinite; }
+@keyframes st-rain { to { transform: translate(-10px, 1000%); } }
+@keyframes st-snow { to { transform: translate(-20px, 1700%); } }
+.study.wx-fog .st-wx { background: radial-gradient(ellipse at 50% 60%, rgba(220,224,226,.65), rgba(200,206,210,.35)); }
+.study .st-ledge { position: absolute; pointer-events: none; display: none; }
+.study.wx-frost .st-ledge, .study.wx-snow .st-ledge { display: block; }
+.study .st-branch { position: absolute; pointer-events: none; transform-origin: 100% 30%; animation: st-sway 6s ease-in-out infinite; }
+.study.wx-windy .st-branch { animation-duration: 1.6s; }
+@keyframes st-sway { 50% { transform: rotate(-3deg); } }
+.study .st-raven { transition: transform 1.2s ease-in, opacity .6s; }
+.study .st-raven.away { opacity: 0; pointer-events: none; transform: translateY(10%); }
+.study .st-raven.fly { transform: translate(60%, -160%) rotate(-20deg); opacity: 0; }
+.study .st-garland { position: absolute; pointer-events: none; }
+/* wall */
+.study .st-wire { position: absolute; pointer-events: none; aspect-ratio: 250 / 90; }
+.study .st-wire svg { width: 100%; height: 100%; display: block; }
+.study .st-portrait { position: absolute; aspect-ratio: 370 / 437; }
+.study .st-portrait .jar-wrap { width: 100% !important; margin: 0 !important; }
+.study .st-portrait .medallion { width: 100%; height: auto; margin: 0; filter: drop-shadow(4px 8px 8px rgba(0,0,0,.6)); }
+.study .jar-acc, .study .witch-clock { display: none !important; }
+.study .st-silp, .study .st-sila { transition: transform .6s; }
+.study .st-silp.turned img, .study .st-sila.turned img { transform: scaleX(-1); transition: transform .6s; }
+/* window things */
+.study .st-string { position: absolute; width: 1.5px; background: rgba(200,190,170,.7); pointer-events: none; }
+.study .st-globe { transform-origin: 50% -40%; animation: st-hang 7s ease-in-out infinite; }
+.study .st-globe img { position: absolute; left: 0; bottom: 0; width: 100%; }
+.study .st-globe .st-curl { left: 12%; bottom: 14%; width: 76%; }
+.study .st-globe { aspect-ratio: 110 / 130; }
+.study .st-globe.swing { animation: st-swing 1.6s ease-out; }
+@keyframes st-hang { 50% { transform: rotate(2deg); } }
+@keyframes st-swing { 20% { transform: rotate(10deg); } 45% { transform: rotate(-7deg); } 70% { transform: rotate(4deg); } }
+.study .st-curl { animation: st-curl 5s ease-in-out infinite; transform-origin: 50% 70%; }
+@keyframes st-curl { 50% { transform: rotate(-4deg) scale(1.03); } }
+.study .st-radio .st-dial { position: absolute; left: 38.7%; top: 72.8%; width: 22.6%; aspect-ratio: 1; border-radius: 50%; }
+.study .st-radio.on .st-dial { background: radial-gradient(circle, #ffd88a, #e89a30 70%); box-shadow: 0 0 10px #ffb84a; }
+.study .st-spider { transition: transform 3s ease-in-out; transform-origin: 50% 0; }
+.study .st-spider.up { transform: translateY(-260%); transition-duration: 1.2s; }
+.study .st-spider .st-thread { position: absolute; left: 50%; bottom: 80%; width: 1px; height: 600%; background: rgba(230,230,230,.6); }
+.study .st-moth { position: absolute; width: 5%; pointer-events: none; transition: transform 6s cubic-bezier(.4,.1,.6,.9), opacity 6s; }
+.study .st-moth.go { transform: translate(900%, -500%) rotate(30deg); opacity: 0; animation: st-flutter .2s steps(2) infinite; }
+@keyframes st-flutter { 50% { scale: 1 .6; } }
+/* desk */
+.study .st-tv .st-screen { position: absolute; left: 15%; right: 15%; top: 9.7%; bottom: 26.9%; overflow: hidden; border-radius: 8%; background: #0b0a08; }
+.study .st-tv .st-screen video { width: 100%; height: 100%; object-fit: cover; filter: sepia(.15); }
+.study .st-tv > img { position: relative; }
+.study .st-eye, .study .st-heart, .study .st-jarm { aspect-ratio: auto; }
+.study .st-eye > img, .study .st-heart > img, .study .st-jarm > img { position: relative; }
+.study .st .st-organ { position: absolute; left: 50%; transform: translateX(-50%); height: auto; z-index: 0; }
+.study .st-eye > img:last-child, .study .st-heart > img:last-child, .study .st-jarm > img:last-child { position: absolute; left: 0; top: 0; z-index: 1; }
+.study .st-eye .st-organ { transition: transform .5s ease-out; }
+.study .st-eye.blink .st-organ { transform: translateX(-50%) scaleY(.1) !important; transition-duration: .12s; }
+.study .st-heart .st-organ { animation: st-beat 1.4s ease-in-out infinite; }
+.study .st-heart.racing .st-organ { animation-duration: .45s; }
+@keyframes st-beat { 0%, 60%, 100% { transform: translateX(-50%) scale(1); } 15% { transform: translateX(-50%) scale(1.08); } 30% { transform: translateX(-50%) scale(1.02); } 45% { transform: translateX(-50%) scale(1.06); } }
+.study .st-jarm .st-organ.bob { animation: st-bob 1.2s ease-in-out; }
+@keyframes st-bob { 50% { transform: translateX(-50%) translateY(-10%) rotate(8deg); } }
+.study .st-candle .st-flame { position: absolute; left: 41%; top: 1%; width: 18%; height: 18%; border-radius: 50% 50% 50% 50% / 70% 70% 30% 30%;
+  background: radial-gradient(circle at 50% 70%, #fff6c8, #ffc040 45%, rgba(255,120,20,.5) 75%, transparent); animation: st-flick .18s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+@keyframes st-flick { to { transform: scaleY(1.12) rotate(2deg); } }
+.study.candle-out .st-flame { display: none; }
+.study .st-smoke { position: absolute; left: 42%; top: -10%; width: 16%; height: 30%; border-radius: 50%; background: rgba(200,200,200,.45); filter: blur(4px); animation: st-smoke 2.2s ease-out forwards; }
+@keyframes st-smoke { to { transform: translateY(-200%) scale(2.4); opacity: 0; } }
+.study .st-glow { position: absolute; left: 30%; top: 30%; width: 80%; height: 90%; pointer-events: none; background: radial-gradient(circle at 50% 50%, rgba(255,180,90,.28), transparent 60%); mix-blend-mode: screen; transition: opacity .6s; }
+.study .st-dark { position: absolute; inset: 0; pointer-events: none; background: rgba(4,4,10,.62); opacity: 0; transition: opacity .8s; }
+.study.candle-out .st-glow { opacity: 0; }
+.study.candle-out .st-dark { opacity: 1; }
+.study.candle-out .st-eye, .study.candle-out .st-heart, .study.candle-out .st-jarm { z-index: 5; filter: drop-shadow(0 0 10px rgba(120,230,180,.8)); }
+.study.candle-out .st-candle, .study.candle-out .st-radio.on { z-index: 5; }
+.study .st-eyes { display: flex; justify-content: space-around; opacity: 0; pointer-events: none; height: 5%; z-index: 6; }
+.study .st-eyes i { width: 14%; aspect-ratio: 1.2; border-radius: 50%; background: #cfef80; box-shadow: 0 0 6px #cfef80; animation: st-eyeblink 4s infinite; }
+@keyframes st-eyeblink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+.study.candle-out .st-eyes { opacity: 1; pointer-events: auto; transition: opacity 2s 1.5s; }
+.study.candle-out .st-eyes.gone { opacity: 0; pointer-events: none; transition: opacity .3s; }
+.study .st-clock .hand { position: absolute; left: 49%; bottom: 50%; width: 3%; background: #1b1512; border-radius: 2px; transform-origin: 50% 100%; }
+.study .st-clock .hand.h { height: 13%; } .study .st-clock .hand.m { height: 19%; width: 2%; }
+.study.witching-hour .st-clock, html.witching .study .st-clock { filter: drop-shadow(0 0 12px rgba(127,220,180,.9)) hue-rotate(60deg); }
+.study .st-drawer { transition: transform .35s; }
+.study .st-drawer.pulled { transform: translateY(6%) scale(1.02); }
+.study .st-planchette.glide img { animation: st-glide .9s ease-in-out forwards; }
+@keyframes st-glide { to { transform: translate(-20%, -6%) rotate(-8deg); } }
+.study .st-musicbox.open img { animation: st-tinkle 1s ease-in-out infinite; }
+@keyframes st-tinkle { 50% { transform: translateY(-2%); } }
+.study .st-wardian .st-tendril { position: absolute; left: 44%; bottom: 20%; width: 8%; height: 34%; border-radius: 50% 50% 0 0; background: linear-gradient(#5aa070, #2e6a40); transform-origin: 50% 100%; opacity: 0; }
+.study .st-wardian.stir .st-tendril { opacity: 1; animation: st-tendril 2.4s ease-in-out; }
+@keyframes st-tendril { 0% { transform: scaleY(.1); } 30% { transform: scaleY(1) rotate(12deg); } 60% { transform: rotate(-14deg); } 100% { transform: scaleY(.1); } }
+.study .st-skull.nod img { animation: st-nod .7s ease-in-out; }
+@keyframes st-nod { 50% { transform: rotate(-10deg); } }
+/* notes */
+.study .st-note { position: absolute; z-index: 20; transform: translateX(-50%) scale(.9); max-width: 64%; padding: .55rem .75rem; border-radius: 4px;
+  background: #efe4c6; color: #2a1c12; font: italic .85rem/1.35 'IM Fell English', serif; box-shadow: 0 6px 16px rgba(0,0,0,.5); opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; }
+.study .st-note.on { opacity: 1; transform: translateX(-50%) scale(1); pointer-events: auto; }
+.study .st-note img { display: block; width: 100%; border-radius: 3px; margin-bottom: .35rem; filter: sepia(.5); }
+.study .st-note a { display: block; margin-top: .25rem; font-style: normal; color: #7a2a20; }
+.study.weekend .st-backdrop { filter: saturate(1.05); }
+html.calm .study *, html.calm .study { animation: none !important; transition: none !important; }
