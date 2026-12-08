@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/style.css?v=62">
+  <link rel="stylesheet" href="assets/style.css?v=63">
   <script src="assets/access.js?v=2"></script>
   <meta name="robots" content="noindex, nofollow">
 </head>
@@ -37,6 +37,31 @@
     <div class="bs-row">
       <button type="button" id="bs-curator">Remember this device as mine</button>
     </div>
+    <p class="small">Curator key (lets you tidy stickers on the notice board from this device):</p>
+    <form class="bs-row" id="bs-keyform" autocomplete="off">
+      <label class="sr-only" for="bs-key">Curator key</label>
+      <input id="bs-key" type="password" placeholder="curator-..." style="font-size:16px;min-height:40px;padding:0 10px">
+      <button type="submit">Save key</button>
+      <span class="small" id="bs-keysay"></span>
+    </form>
+    <script>
+    (function () {
+      var f = document.getElementById("bs-keyform"), i = document.getElementById("bs-key"), say = document.getElementById("bs-keysay");
+      try { if (localStorage.getItem("pec-curator-key")) say.textContent = "A key is saved on this device."; } catch (e) {}
+      f.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var k = i.value.trim();
+        try { if (k) localStorage.setItem("pec-curator-key", k); else localStorage.removeItem("pec-curator-key"); } catch (er) {}
+        i.value = ""; say.textContent = k ? "Saved. Checking it..." : "Key removed from this device.";
+        if (!k) return;
+        fetch("data/notes.json", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (c) {
+          return fetch(String(c.api_url || "").replace(/\/$/, "") + "/tidy", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key: k, action: "check" }) });
+        }).then(function (r) { return r.json(); }).then(function (j) {
+          say.textContent = j.ok ? "Saved, and the board recognises it." : "Saved, but the board didn't accept it (" + (j.error || "no reply") + ").";
+        }).catch(function () { say.textContent = "Saved. The board couldn't be reached to check it yet."; });
+      });
+    })();
+    </script>
     <ul class="curator-links">
       <li><a href="https://claude.ai/artifact/HmLrG5enBzuUJ1PZX9pG79" target="_blank" rel="noopener">The lore bible</a> <span class="small">family, triad, Petunia, Atticus, timeline, open threads</span></li>
       <li><a href="https://claude.ai/artifact/HM8SgmrjtWEgABoXAJMpXV" target="_blank" rel="noopener">The lore map (whiteboard)</a></li>

@@ -3,6 +3,7 @@
 // GET  /notes  -> the newest live notes
 // POST /notes  -> pin a note: {name, message, link, colour, website}
 //                or a sticker: {kind: "sticker", sticker, x, y, website}
+// POST /tidy   -> curator only: {key, action: "hide"|"move", id, x, y} for stickers
 // Notes that look like spam or abuse are stored as "held" and never shown.
 
 const ALLOWED = [
@@ -13,6 +14,8 @@ const ALLOWED = [
   "http://www.petuniaspeculiarium.com",
   "http://localhost:8765",
 ];
+// SHA-256 of the curator key. The key itself lives only on Marie's devices; this hash is safe to publish.
+const CURATOR_HASH = "9091ee56b50749382c2ea81fb6f1ee1e7b40e7a3d086dfcc45f0588d2876b826";
 const COLOURS = ["bone", "sage", "rose", "ochre", "lilac", "blue"];
 const STICKERS = /^[a-z0-9-]{1,30}$/;   // sticker names match image files on the site
 const HOLD_WORDS = [
@@ -62,6 +65,27 @@ export default {
     const url = new URL(request.url);
     const origin = request.headers.get("Origin") || "";
     if (request.method === "OPTIONS") return new Response(null, { headers: cors(origin) });
+    if (url.pathname === "/tidy" && request.method === "POST") {
+      let b;
+      try { b = await request.json(); } catch (e) { return json({ error: "Smudged." }, 400, origin); }
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(b.key || "")));
+      const h = [...new Uint8Array(buf)].map((x) => x.toString(16).padStart(2, "0")).join("");
+      if (h !== CURATOR_HASH) return json({ error: "That key doesn't fit." }, 403, origin);
+      const id = Math.floor(Number(b.id) || 0);
+      if (b.action === "check") return json({ ok: true }, 200, origin);
+      if (!id) return json({ error: "Which sticker?" }, 400, origin);
+      if (b.action === "hide") {
+        await env.DB.prepare("UPDATE notes SET status = 'held' WHERE id = ? AND kind = 'sticker'").bind(id).run();
+        return json({ ok: true }, 200, origin);
+      }
+      if (b.action === "move") {
+        const x = Math.max(0, Math.min(100, Number(b.x) || 50));
+        const y = Math.max(0, Math.min(100, Number(b.y) || 50));
+        await env.DB.prepare("UPDATE notes SET x = ?, y = ? WHERE id = ? AND kind = 'sticker'").bind(x, y, id).run();
+        return json({ ok: true, x, y }, 200, origin);
+      }
+      return json({ error: "Hide or move only." }, 400, origin);
+    }
     if (url.pathname !== "/notes") return json({ error: "Nothing in this drawer." }, 404, origin);
 
     if (request.method === "GET") {

@@ -50,6 +50,7 @@
     var img = document.createElement("img");
     img.className = "sticker";
     img.src = src; img.alt = "";
+    if (s.id) img.dataset.id = s.id;
     img.style.left = s.x + "%"; img.style.top = s.y + "%";
     img.style.setProperty("--r", ((((s.id || 1) * 53) % 31) - 15) + "deg");
     return img;
@@ -305,6 +306,69 @@
   }
   setupPeel();
 
+  // Curator only: tap a sticker to remove it or move it. Needs the curator key saved on backstage.
+  function setupTidy() {
+    var key = "";
+    try { key = localStorage.getItem("pec-curator-key") || ""; } catch (e) {}
+    var actions = document.querySelector(".board-actions");
+    if (!full || !key || !actions) return;
+    var tb = document.createElement("button");
+    tb.type = "button"; tb.className = "pin-btn tidy-btn"; tb.innerHTML = "&#128477; Tidy stickers";
+    actions.appendChild(document.createTextNode(" ")); actions.appendChild(tb);
+    var bar = document.createElement("div");
+    bar.className = "tidy-bar"; bar.hidden = true;
+    bar.innerHTML = '<span class="tidy-say">Tap a sticker.</span> <button type="button" class="pin-btn" data-t="hide" disabled>Remove it</button> <button type="button" class="pin-btn" data-t="move" disabled>Move it</button>';
+    actions.parentNode.insertBefore(bar, actions.nextSibling);
+    var say = bar.querySelector(".tidy-say"), bHide = bar.querySelector('[data-t="hide"]'), bMove = bar.querySelector('[data-t="move"]');
+    var on = false, sel = null, moving = false;
+    var tidyUrl = function () { return api.replace(/\/$/, "") + "/tidy"; };
+    var post = function (body) {
+      body.key = key;
+      return fetch(tidyUrl(), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+        .then(function (r) { return r.json(); });
+    };
+    var pick = function (el) {
+      if (sel) sel.classList.remove("sel");
+      sel = el; moving = false;
+      if (sel) sel.classList.add("sel");
+      bHide.disabled = bMove.disabled = !sel;
+      say.textContent = sel ? "Remove it, or move it?" : "Tap a sticker.";
+    };
+    tb.addEventListener("click", function () {
+      on = !on; full.classList.toggle("tidying", on); bar.hidden = !on;
+      tb.innerHTML = on ? "&#10003; Done tidying" : "&#128477; Tidy stickers";
+      if (!on) pick(null);
+    });
+    bHide.addEventListener("click", function () {
+      if (!sel) return;
+      var el = sel; if (!el.dataset.id) { el.remove(); pick(null); return; }
+      say.textContent = "Peeling...";
+      post({ action: "hide", id: el.dataset.id }).then(function (j) {
+        if (j.ok) { el.remove(); pick(null); say.textContent = "Gone. Tap another, or Done."; }
+        else say.textContent = j.error || "It wouldn't come off.";
+      }).catch(function () { say.textContent = "It wouldn't come off. Try again?"; });
+    });
+    bMove.addEventListener("click", function () { if (sel) { moving = true; say.textContent = "Now tap where it should go."; } });
+    full.addEventListener("click", function (e) {
+      if (!on) return;
+      var st = e.target.closest && e.target.closest(".sticker");
+      if (st && !moving) { e.preventDefault(); pick(st); return; }
+      if (!moving || !sel) return;
+      e.preventDefault();
+      var r = full.getBoundingClientRect();
+      var x = Math.round(((e.clientX - r.left) / r.width) * 1000) / 10;
+      var y = Math.round(((e.clientY - r.top) / r.height) * 1000) / 10;
+      var el = sel, ox = el.style.left, oy = el.style.top;
+      el.style.left = x + "%"; el.style.top = y + "%"; moving = false;
+      say.textContent = "Moving...";
+      post({ action: "move", id: el.dataset.id, x: x, y: y }).then(function (j) {
+        if (j.ok) { pick(null); say.textContent = "Moved. Tap another, or Done."; }
+        else { el.style.left = ox; el.style.top = oy; say.textContent = j.error || "It wouldn't budge."; }
+      }).catch(function () { el.style.left = ox; el.style.top = oy; say.textContent = "It wouldn't budge. Try again?"; });
+    }, true);
+  }
+  setupTidy();
+
   function setupStickers() {
     var btn = document.getElementById("add-sticker");
     var tray = document.getElementById("sticker-tray");
@@ -334,9 +398,8 @@
       var y = Math.round(((e.clientY - r.top) / r.height) * 1000) / 10;
       var name = chosen; chosen = null;
       board.classList.remove("placing"); hint.hidden = true;
-      if (full && full.classList.contains("peeled")) { var pb = document.getElementById("peel-stickers"); if (pb) pb.click(); }
       var temp = stickerEl({ sticker: name, x: x, y: y, id: Date.now() % 97 });
-      temp.classList.add("fresh");
+      temp.classList.add("fresh", "mine");   // stays visible even when the others are peeled off
       layer.appendChild(temp);
       setTimeout(slap, 180);
       send({ kind: "sticker", sticker: name, x: x, y: y, website: "" }).then(function (res) {
