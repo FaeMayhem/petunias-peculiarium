@@ -29,6 +29,11 @@
   <nav class="site-nav" aria-label="Site"><a href="./">&#8962; Home</a><a href="petunia.html">Meet Petunia</a><a href="transcripts.html">Transcripts</a><a href="noticeboard.html">Notice Board</a><a href="extras.html" aria-current="page">Extras</a><a href="mailto:petunia@petuniaspeculiarium.com">Write to Petunia</a></nav>
 
   <main class="wrap">
+    <section id="promo-section" hidden>
+      <h2>Fresh from the drawer</h2>
+      <p class="lede">A new little cartoon for each new episode.</p>
+      <div class="anim-shelf" id="promo-shelf"></div>
+    </section>
     <h2>How was your day?</h2>
     <p class="lede">Never ask Petunia how her day was. Atticus did, once for every episode.</p>
     <div class="anim-shelf">
@@ -100,6 +105,7 @@
   <script src="assets/cabinet.js?v=4" defer></script>
   <script src="assets/curios.js?v=35" defer></script>
   <script src="assets/wonders.js?v=10" defer></script>
+  <script src="assets/promos.js?v=1" defer></script>
   <script>
   // only one video plays at a time
   document.addEventListener('play',e=>{document.querySelectorAll('.anim-card video').forEach(v=>{if(v!==e.target)v.pause();});},true);
