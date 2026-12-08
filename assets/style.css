@@ -1702,3 +1702,10 @@ html.calm .study *, html.calm .study { animation: none !important; transition: n
 
 .study .st-hang { transform-origin: 50% 0; animation: st-hang 7s ease-in-out infinite; }
 .study .st-hang.swing { animation: st-swing 1.6s ease-out; }
+
+.study .st-tv .st-knob { position: absolute; left: 19%; top: 82%; width: 18%; aspect-ratio: 1; border-radius: 50%; cursor: pointer; z-index: 3; }
+.study .st-tv .st-knob:focus-visible { outline: 2px dashed var(--brass); }
+.study .st-tv .st-screen::after { content: ""; position: absolute; inset: 0; background: #0b0a08; opacity: 0; pointer-events: none; transition: opacity .35s; }
+.study .st-tv.off .st-screen::after { opacity: 1; }
+.study .st-tv.off .st-screen::before { content: ""; position: absolute; left: 50%; top: 50%; height: 3%; border-radius: 2px; background: #fff; z-index: 1; transform: translate(-50%, -50%); animation: st-tvoff 1s ease-out forwards; }
+@keyframes st-tvoff { 0% { width: 90%; opacity: 1; } 60% { width: 6%; opacity: 1; } 100% { width: 0; opacity: 0; } }

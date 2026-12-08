@@ -45,7 +45,7 @@
   }
 
   function switchOn() {
-    if (on) return; on = true; off.style.display = 'none'; video.controls = true;
+    if (on) return; on = true; off.style.display = 'none'; video.controls = true; var pb = document.getElementById('tv-power'); if (pb) pb.innerHTML = '&#x23FB; Switch off';
     staticBurst(500); setTimeout(function () { video.play().catch(function () {}); }, 450);
   }
   off.addEventListener('click', switchOn);
@@ -63,6 +63,11 @@
     video.play().catch(function () {});
   }
   document.getElementById('tv-full').addEventListener('click', full);
+  var pbtn = document.getElementById('tv-power');
+  pbtn.addEventListener('click', function () {
+    if (!on) { switchOn(); pbtn.innerHTML = '&#x23FB; Switch off'; return; }
+    video.pause(); on = false; off.style.display = ''; video.controls = false; staticBurst(250); pbtn.innerHTML = '&#x23FB; Switch on';
+  });
   video.addEventListener('dblclick', full);
   var lastTap = 0;
   video.addEventListener('touchend', function (e) { var n = Date.now(); if (n - lastTap < 320) { e.preventDefault(); full(); } lastTap = n; });

@@ -420,3 +420,42 @@ hangpot('hangpot-a', 3); hangpot('hangpot-b', 8)
 for nm, w, seed in (('airplant', 160, 11), ('airplant-s', 128, 12)):
     save(leafy(w, seed), nm)
 print('hanging pots drawn')
+
+# ---------------- v2 hairwork (Marie, 8 Dec): make it unmistakably HAIR, with a plaque saying so ----------------
+def hairwork():
+    w, h = 120, 170; im, d = blank(w, h)
+    d.rectangle((0, 0, w - 1, h - 1), fill=(196, 156, 70, 255)); d.rectangle((6, 6, w - 7, h - 7), fill=(150, 110, 44, 255))
+    d.rectangle((12, 12, w - 13, h - 40), fill=(22, 18, 20, 255))                         # deep black shadow box
+    rnd = random.Random(21)
+    cols = [(122, 72, 40), (150, 96, 54), (196, 150, 90), (80, 50, 34), (170, 70, 40)]   # browns, blond, auburn
+    cx, cy = w / 2, (12 + h - 40) / 2
+    # flowers made of looped strands of hair around the wreath
+    for k in range(9):
+        a = k / 9 * math.tau; fx, fy = cx + math.cos(a) * 30, cy + math.sin(a) * 30
+        col = cols[k % len(cols)]
+        for p in range(5):                                                               # five petals, each a loop of fine strands
+            pa = a + p / 5 * math.tau
+            for s in range(5):
+                pts = []
+                for i in range(21):
+                    t = i / 20 * math.pi
+                    r = 8 * math.sin(t) + s * 0.4
+                    pts.append((fx + math.cos(pa) * r * 1.4 + math.cos(pa + math.pi / 2) * math.sin(t * 2) * (2 + s * .3),
+                                fy + math.sin(pa) * r * 1.4 + math.sin(pa + math.pi / 2) * math.sin(t * 2) * (2 + s * .3)))
+                d.line(pts, fill=tuple(min(255, c + s * 8) for c in col) + (255,), width=1)
+    # a braided ring of hair in the middle
+    for i in range(40):
+        a = i / 40 * math.tau
+        x, y = cx + math.cos(a) * 14, cy + math.sin(a) * 14
+        d.ellipse((x - 3, y - 2, x + 3, y + 2), outline=(160, 100, 60, 255), width=1)
+    # loose wavy strands trailing down
+    for s in range(7):
+        pts = [(cx - 10 + s * 3 + math.sin(i / 3 + s) * 3, cy + 40 + i * 1.6) for i in range(12)]
+        d.line(pts, fill=cols[s % 5] + (255,), width=1)
+    # engraved plaque
+    d.rectangle((14, h - 34, w - 15, h - 12), fill=(214, 182, 110, 255), outline=(90, 60, 20, 255), width=1)
+    d.text((w / 2, h - 28), 'IN MEMORIAM', font=F('fellsc.ttf', 11), fill=(50, 30, 10, 255), anchor='mm')
+    d.text((w / 2, h - 18), 'wrought in their hair', font=F('fell-i.ttf', 10), fill=(50, 30, 10, 255), anchor='mm')
+    save(im, 'wreath')
+hairwork()
+print('hairwork redrawn')

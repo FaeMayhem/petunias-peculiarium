@@ -130,7 +130,7 @@
   var silP = thing('silp', 'A silhouette of Petunia', 378, 186, 66, 'sil-p');
   var silA = thing('sila', 'A silhouette of Atticus', 378, 292, 66, 'sil-a');
   [silP, silA].forEach(function (b) { b.addEventListener('click', function () { silP.classList.toggle('turned'); silA.classList.toggle('turned'); }); });
-  thing('wreath', 'A mourning wreath woven from hair, under glass', 38, 262, 62, 'wreath').addEventListener('click', function (e) { note('Hair from four generations of Pickmans. Please don’t touch it. They notice.', e.currentTarget); });
+  thing('wreath', 'A Victorian mourning wreath, its flowers made from the hair of dead relatives', 40, 300, 76, 'wreath').addEventListener('click', function (e) { note(cycle(['A mourning wreath. Every flower is made of hair, cut from the family’s dead and woven into loops. Victorians did this to keep their people close.', 'Four generations of Pickmans, in their own hair. Please don’t touch it. They notice.'], 'st-wreath'), e.currentTarget); });
 
   // the shelf under the portrait
   thing('bottles', 'Apothecary bottles: laudanum, arsenic and tonic', 345, 472, 96, 'bottles').addEventListener('click', function (e) {
@@ -186,7 +186,16 @@
   // the little television: the newest cartoon, silent, on a loop
   var tv = thing('tv', 'The Televisor. Tap to watch.', 75, DESK, 110, null);
   var scr = document.createElement('span'); scr.className = 'st-screen'; tv.appendChild(scr); tv.appendChild(img('tv'));
-  tv.addEventListener('click', function () { location.href = 'tv.html' + (tv.dataset.id ? '#' + tv.dataset.id : ''); });
+  var knob = document.createElement('span'); knob.className = 'st-knob'; knob.setAttribute('role', 'button'); knob.setAttribute('tabindex', '0'); knob.setAttribute('aria-label', 'Switch the television off or on'); tv.appendChild(knob);
+  var tvOff = false; try { tvOff = sessionStorage.getItem('st-tv-off') === '1'; } catch (e) {}
+  function tvPower(off) {
+    tvOff = off; tv.classList.toggle('off', off); var v = scr.querySelector('video');
+    if (v) { if (off) v.pause(); else if (!calm()) v.play().catch(function () {}); }
+    try { sessionStorage.setItem('st-tv-off', off ? '1' : '0'); } catch (e) {}
+  }
+  function knobHit(e) { e.stopPropagation(); e.preventDefault(); tvPower(!tvOff); }
+  knob.addEventListener('click', knobHit); knob.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') knobHit(e); });
+  tv.addEventListener('click', function () { if (tvOff) { tvPower(false); return; } location.href = 'tv.html' + (tv.dataset.id ? '#' + tv.dataset.id : ''); });
   fetch('data/tv.json?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (data) {
     var today = T.y + '-' + ('0' + T.m).slice(-2) + '-' + ('0' + T.d).slice(-2);
     var on = (data.programmes || []).map(function (p, i) { return [p, i]; }).filter(function (x) { return x[0].release <= today; })
@@ -195,7 +204,7 @@
     var v = document.createElement('video'); v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', '');
     v.preload = 'metadata'; v.poster = 'assets/video/' + p.file + '.jpg';
     if (!calm()) { v.autoplay = true; v.src = 'assets/video/' + p.file + '.mp4'; }
-    scr.appendChild(v); if (!calm()) v.play().catch(function () {});
+    scr.appendChild(v); if (tvOff) tvPower(true); else if (!calm()) v.play().catch(function () {});
   }).catch(function () {});
 
   // jars: a small eye jar in front, a tall heart jar behind, and a middle one that changes daily
