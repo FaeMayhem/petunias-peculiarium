@@ -310,6 +310,32 @@
   drawer.style.height = pct(66, SH);
   drawer.addEventListener('click', function () { drawer.classList.add('pulled'); var d = document.querySelector('[data-drawer]'); setTimeout(function () { if (d) d.click(); else location.href = 'episodes/ep01-forty-feet-down.html'; }, 350); });
 
+  /* ---------- Vesalius, Petunia's cat. Where he is depends on the day. ---------- */
+  var catSpot = pick(['sill', 'sill', 'curl', 'away'], 5, 1);
+  var purr = function () {
+    var c = audio(); if (!c) return;
+    var o = c.createOscillator(), lfo = c.createOscillator(), lg = c.createGain(), g = c.createGain(), f = c.createBiquadFilter();
+    o.type = 'sawtooth'; o.frequency.value = 26; f.type = 'lowpass'; f.frequency.value = 220;
+    lfo.frequency.value = 2.2; lg.gain.value = 0.05; lfo.connect(lg); lg.connect(g.gain);
+    g.gain.setValueAtTime(0.06, c.currentTime); g.gain.linearRampToValueAtTime(0, c.currentTime + 2.6);
+    o.connect(f); f.connect(g); g.connect(c.destination); o.start(); lfo.start(); o.stop(c.currentTime + 2.7); lfo.stop(c.currentTime + 2.7);
+  };
+  if (catSpot === 'sill') {
+    var cat = thing('cat', 'Vesalius the cat, on the windowsill, watching', 606, 552, 92, 'cat-sit');
+    var tail = img('cat-tail', 'st-tail'); cat.appendChild(tail);
+    cat.addEventListener('click', function (e) { cat.classList.add('swish'); setTimeout(function () { cat.classList.remove('swish'); }, 1500);
+      note(cycle(['Vesalius. Named for the anatomist. He has opinions about the raven.', 'He is not allowed on the sill. He has never once cared.', 'Mrrp.'], 'st-cat'), e.currentTarget); });
+    // when the raven lands, he leans in
+    new MutationObserver(function () { cat.classList.toggle('stalk', !raven.classList.contains('away')); }).observe(raven, { attributes: true, attributeFilter: ['class'] });
+  } else if (catSpot === 'curl') {
+    var cc = thing('cat', 'Vesalius the cat, asleep on the windowsill', 690, 552, 120, 'cat-curl');
+    cc.addEventListener('click', function (e) { purr(); cc.classList.add('purring'); setTimeout(function () { cc.classList.remove('purring'); }, 2600);
+      note(cycle(['Vesalius, asleep. Don\u2019t. He bites.', 'He\u2019s purring. That\u2019s worse.'], 'st-catc'), e.currentTarget); });
+  }
+  // the eyes under the desk are his
+  eyes.setAttribute('aria-label', 'Two eyes under the desk');
+  eyes.addEventListener('click', function (e) { note(catSpot === 'away' ? 'Vesalius. He prefers the dark.' : 'Those aren\u2019t Vesalius\u2019s. He\u2019s on the sill.', e.currentTarget); });
+
   /* ---------- the radio ---------- */
   var stations = [], playing = null, stTimer = null;
   fetch('data/radio.json?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : []; }).then(function (j) { stations = j.stations || j || []; }).catch(function () {});

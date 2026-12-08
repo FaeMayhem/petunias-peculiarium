@@ -1690,3 +1690,12 @@ html.calm .parade-ghost { display: none; }
 .study .st-note a { display: block; margin-top: .25rem; font-style: normal; color: #7a2a20; }
 .study.weekend .st-backdrop { filter: saturate(1.05); }
 html.calm .study *, html.calm .study { animation: none !important; transition: none !important; }
+
+.study .st-cat { z-index: 2; transition: transform .8s; }
+.study .st-cat .st-tail { position: absolute; left: 62%; bottom: 0; width: 62%; transform-origin: 6% 90%; animation: st-tail 5s ease-in-out infinite; }
+@keyframes st-tail { 0%, 70%, 100% { transform: rotate(0); } 80% { transform: rotate(-14deg); } 90% { transform: rotate(6deg); } }
+.study .st-cat.swish .st-tail { animation: st-tail .5s ease-in-out 3; }
+.study .st-cat.stalk { transform: translateY(-3%) scaleY(1.05); }
+.study .st-cat.stalk .st-tail { animation: st-tail .9s ease-in-out infinite; }
+.study .st-cat.purring img { animation: st-purr .12s linear infinite; }
+@keyframes st-purr { 50% { transform: translateY(1px); } }

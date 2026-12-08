@@ -353,3 +353,29 @@ d.line(pts, fill=(40, 100, 50, 255), width=14)
 for x in range(20, 400, 50): y = 18 + math.sin(x / 400 * math.pi * 3) * 14; d.ellipse((x - 7, y + 4, x + 7, y + 18), fill=(200, 30, 40, 255))
 save(im, 'garland')
 print('scene art written to', OUT, len(os.listdir(OUT)), 'files')
+
+# ---------------- Vesalius, Petunia's cat ----------------
+CAT = (24, 22, 26, 255); CAT_HI = (52, 48, 56, 255)
+def cat_sit():
+    """sitting, seen from behind, watching the window; tail drawn separately so it can swish"""
+    im, d = blank(120, 150)
+    d.ellipse((14, 56, 106, 148), fill=CAT)                     # body
+    d.ellipse((30, 14, 90, 70), fill=CAT)                       # head
+    d.polygon([(32, 34), (36, 2), (54, 22)], fill=CAT); d.polygon([(88, 34), (84, 2), (66, 22)], fill=CAT)   # ears
+    d.polygon([(38, 28), (40, 10), (50, 22)], fill=(70, 50, 56, 255)); d.polygon([(82, 28), (80, 10), (70, 22)], fill=(70, 50, 56, 255))
+    d.arc((22, 64, 98, 140), 200, 250, fill=CAT_HI, width=4)
+    save(im, 'cat-sit')
+    t, td = blank(80, 60)
+    td.line((6, 52, 30, 50, 52, 40, 64, 22, 60, 8), fill=CAT, width=12, joint='curve')
+    save(t, 'cat-tail')
+def cat_curl():
+    im, d = blank(150, 90)
+    d.ellipse((6, 20, 144, 88), fill=CAT)                       # curled body
+    d.ellipse((90, 18, 140, 62), fill=CAT)                      # head tucked
+    d.polygon([(96, 30), (98, 4), (114, 20)], fill=CAT); d.polygon([(132, 30), (134, 6), (120, 20)], fill=CAT)
+    d.arc((100, 34, 116, 46), 20, 160, fill=(90, 90, 96, 255), width=3); d.arc((118, 34, 134, 46), 20, 160, fill=(90, 90, 96, 255), width=3)   # closed eyes
+    d.arc((10, 40, 120, 92), 150, 330, fill=CAT_HI, width=5)    # tail wrapped round
+    d.ellipse((40, 30, 90, 50), fill=CAT_HI)
+    save(im, 'cat-curl')
+cat_sit(); cat_curl()
+print('cat drawn')
