@@ -149,7 +149,7 @@
     out.push({ group: "Site words", ref: "workshop:ai-line", label: "Workshop page credit", text: "Designed, written and directed by Marie, and built with the help of an AI coding assistant." });
     return out;
   }
-  var lineFilter = "todo";
+  var lineFilter = "todo", openGroups = {};
   function drawLines() {
     var box = $("desk-lines"); if (!box) return;
     var all = lines(), groups = {};
@@ -163,16 +163,19 @@
       (groups[l.group] = groups[l.group] || []).push({ l: l, v: v });
     });
     var html = Object.keys(groups).map(function (g) {
-      return '<h4>' + esc(g) + '</h4>' + groups[g].map(function (x) {
+      return '<details class="line-group"' + (openGroups[g] ? " open" : "") + ' data-g="' + esc(g) + '"><summary>' + esc(g) + ' <span class="small">(' + groups[g].length + ')</span></summary>' + groups[g].map(function (x) {
         var l = x.l, v = x.v;
         return '<div class="line-card' + (v ? " " + v.verdict : "") + '" data-ref="' + esc(l.ref) + '"><p class="small">' + esc(l.label) + '</p>' +
           '<p class="line-text">' + esc(l.text) + '</p>' +
           (v && v.verdict === "change" ? '<p class="line-new">Change to: ' + esc(v.text) + '</p>' : "") +
           '<p><button type="button" data-a="keep">' + (v && v.verdict === "keep" ? "Kept ✓" : "Keep") + '</button> <button type="button" data-a="change">Change</button></p>' +
           '<div class="line-edit" hidden><textarea rows="3">' + esc(v && v.text ? v.text : l.text) + '</textarea><button type="button" data-a="save">Save the change</button></div></div>';
-      }).join("");
+      }).join("") + '</details>';
     }).join("");
     box.innerHTML = html || '<p class="small">' + (lineFilter === "todo" ? "All looked at. Claude can apply your changes next time you ask." : "Nothing here.") + '</p>';
+    box.querySelectorAll(".line-group").forEach(function (d) {
+      d.addEventListener("toggle", function () { openGroups[d.dataset.g] = d.open; });
+    });
     box.querySelectorAll(".line-card").forEach(function (c) {
       var ref = c.dataset.ref;
       c.querySelector('[data-a="keep"]').addEventListener("click", function () { set("line:" + ref, JSON.stringify({ verdict: "keep" })); drawLines(); });
