@@ -19,7 +19,7 @@
   <style>
     .tv-wrap { display: flex; flex-direction: column; align-items: center; margin: 1rem 0 2rem; }
     .televisor {
-      position: relative; width: min(92vw, 430px); padding: 26px 26px 20px;
+      position: relative; width: min(96vw, 520px); padding: 22px 16px 18px;
       border-radius: 28px 28px 14px 14px;
       background:
         repeating-linear-gradient(92deg, rgba(0,0,0,.08) 0 3px, rgba(255,255,255,.03) 3px 7px, rgba(0,0,0,.06) 7px 12px),
@@ -35,7 +35,7 @@
       background: linear-gradient(180deg, #c9a24f, #8a6524); color: #2a1a08; border-radius: 6px;
       width: 72%; margin: 0 auto 14px; padding: .25rem .5rem; font-size: .95rem; letter-spacing: .08em;
       box-shadow: 0 1px 0 #f6dc93 inset, 0 2px 4px rgba(0,0,0,.5); }
-    .tv-bezel { position: relative; margin: 0 auto; width: 74%; aspect-ratio: 9 / 16; border-radius: 26px;
+    .tv-bezel { position: relative; margin: 0 auto; width: 88%; aspect-ratio: 9 / 16; border-radius: 26px;
       padding: 10px; background: radial-gradient(circle at 30% 20%, #e8c873, #8a6524 70%);
       box-shadow: 0 3px 8px rgba(0,0,0,.6), inset 0 0 6px rgba(0,0,0,.6); }
     .tv-screen { position: relative; width: 100%; height: 100%; border-radius: 20px; overflow: hidden; background: #0b0a08; }
@@ -62,6 +62,7 @@
     .tv-now .song-tag { font-family: var(--mono, monospace); font-size: .75rem; color: var(--brass, #c9a24f); text-transform: uppercase; letter-spacing: .06em; }
     .tv-now .song-desc { display: block; color: var(--ink-soft, #bbb); margin-top: .2rem; }
     .tv-opts { display: flex; gap: 1rem; justify-content: center; align-items: center; font-size: .9rem; margin: .5rem 0; flex-wrap: wrap; }
+    #tv-full { border-color: var(--brass, #c9a24f); color: var(--brass, #c9a24f); font-weight: 600; }
     .tv-opts button { background: none; border: 1px solid var(--card-edge, #555); color: inherit; border-radius: 20px; padding: .35rem .9rem; cursor: pointer; font: inherit; }
     .tv-guide { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: .8rem; margin: 1rem 0 2rem; }
     .tv-card { background: var(--card, #1c1a18); border: 1px solid var(--card-edge, #333); border-radius: 10px; overflow: hidden; cursor: pointer; text-align: left; padding: 0; color: inherit; font: inherit; }
@@ -95,7 +96,7 @@
             <canvas class="tv-static" id="tv-static" width="90" height="160"></canvas>
             <div class="tv-off" id="tv-off" role="button" tabindex="0" aria-label="Switch on the televisor">
               <b>Switch on</b>
-              <span>Tap the screen. Turn the knobs to change the programme.</span>
+              <span>Tap the screen. Turn the knobs to change the programme. Double-tap the picture for full screen.</span>
             </div>
           </div>
         </div>
@@ -108,6 +109,7 @@
       <div class="tv-now" id="tv-now" aria-live="polite"></div>
       <div class="tv-opts">
         <label><input type="checkbox" id="tv-binge" checked> Keep watching (play the next one by itself)</label>
+        <button id="tv-full" type="button">&#x26F6; Full screen</button>
         <button id="tv-share" type="button">Copy a link to this one</button>
       </div>
     </div>
@@ -129,6 +131,6 @@
   <script src="assets/cabinet.js?v=4" defer></script>
   <script src="assets/curios.js?v=35" defer></script>
   <script src="assets/wonders.js?v=10" defer></script>
-  <script src="assets/tv.js?v=1" defer></script>
+  <script src="assets/tv.js?v=2" defer></script>
 </body>
 </html>

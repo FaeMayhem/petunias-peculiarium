@@ -52,6 +52,20 @@
   off.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); switchOn(); } });
   document.getElementById('tv-next').addEventListener('click', function () { if (!on) { on = true; off.style.display = 'none'; video.controls = true; } show(cur + 1, true); });
   document.getElementById('tv-prev').addEventListener('click', function () { if (!on) { on = true; off.style.display = 'none'; video.controls = true; } show(cur - 1, true); });
+  function full() {
+    if (!on) switchOn();
+    var el = video;
+    try {
+      if (el.requestFullscreen) el.requestFullscreen().then(function () { try { screen.orientation.lock('portrait').catch(function () {}); } catch (e) {} }).catch(function () {});
+      else if (el.webkitEnterFullscreen) el.webkitEnterFullscreen();
+      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+    } catch (e) {}
+    video.play().catch(function () {});
+  }
+  document.getElementById('tv-full').addEventListener('click', full);
+  video.addEventListener('dblclick', full);
+  var lastTap = 0;
+  video.addEventListener('touchend', function (e) { var n = Date.now(); if (n - lastTap < 320) { e.preventDefault(); full(); } lastTap = n; });
   video.addEventListener('ended', function () { if (binge.checked) show(cur + 1, true); });
   share.addEventListener('click', function () {
     var url = location.href.split('#')[0] + '#' + (list[cur] ? list[cur].id : '');
