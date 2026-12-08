@@ -358,6 +358,58 @@ def chapters_html(chs):
 """
 
 
+# ---------------------------------------------------------------------------
+# PENDING: episodes that are finished but not released yet. Not built.
+# On release day: add its Spotify episode id and transcript, then move the entry
+# into NEW_EPISODES, build, and do the rest of the new-episode checklist.
+PENDING_EPISODES = {
+    "ep07-a-long-winters-nap": dict(
+        release="2026-12-20",
+        kicker='Season 1, Episode 7 · <span class="tag">Dark history</span>',
+        title="A Long Winter's Nap",
+        tagline="Christmas Eve 1919, the American House, Chicopee Falls, Massachusetts",
+        desc="Sources, images and transcript for Episode 7: the poisoned Christmas whiskey of 1919 and the Brooklyn undertaker who sold it.",
+        spotify="TODO", transcript="ep07-a-long-winters-nap",
+        chapters=[("0:00", "The drawer opens"), ("1:27", "A dry Christmas"), ("3:09", "The American House"),
+                  ("4:20", "The waiting"), ("4:54", "Christmas Day"), ("6:18", "What it does"),
+                  ("7:52", "Back down the river"), ("8:50", "The undertaker"), ("9:24", "The fight on the canal"),
+                  ("11:47", "Who paid"), ("12:45", "Marie's footnotes"), ("16:35", "Christmas, 1926"),
+                  ("19:11", "Goodnight"), ("20:16", "From the archive: “Just a Little Drink”")],
+        story=["On Christmas Eve, 1919, three weeks before national Prohibition, word went up the Connecticut River that good French whiskey had come in. At the American House in Chicopee Falls, men off their shifts at the Fisk tire plant stopped in for one. By Christmas Day they were going blind, and within the week dozens were dead in Chicopee, Holyoke, Springfield and Hartford. Petunia follows the bottle back down the river to New Haven, New York, and a Brooklyn undertaker named John Romanelli, who knew exactly what wood alcohol was for.",
+               "In the footnotes, Marie looks at why every death toll is different, the dates, the American House, the trials nobody can find, Romanelli's later life, the government's own poisoned alcohol, Christmas Eve 1926 at Bellevue Hospital, Dr. Charles Norris, and the cure nobody knew about in 1919."],
+        note="This episode describes a mass poisoning, deaths at Christmas, blindness, and a street fight with gunfire.",
+        images=[],  # TODO: Marie's downloads go in images/ep07/
+        visit="The American House stood at Main and Court Streets in Chicopee Falls, roughly where the district court building is today.",
+        sources=[
+            ("New England Historical Society, “The 1919 Christmas Eve Massacre and the Mobster Who Got Away With Murder”", "https://newenglandhistoricalsociety.com/1919-christmas-eve-massacre-and-mobster-got-away-murder/"),
+            ("U.S. Deadly Events, “1919, Dec 25-30, Wood Alcohol Poisoning”", "https://www.usdeadlyevents.com/?p=4963"),
+            ("Harrisburg Telegraph, 27 December 1919, page 1", "https://panewsarchive.psu.edu/lccn/sn85038411/1919-12-27/ed-1/seq-1/ocr/"),
+            ("Harrisburg Telegraph, 27 December 1919, page 5", "https://panewsarchive.psu.edu/lccn/sn85038411/1919-12-27/ed-1/seq-5/ocr/"),
+            ("Smithfield Herald, 30 December 1919, page 1", "https://newspapers.digitalnc.org/lccn/sn92073982/1919-12-30/ed-1/seq-1/ocr/"),
+            ("Chicago Sunday Tribune, 28 December 1919, “Fight Poison Liquor; 91 Die In 13 Cities”", "https://ecuip.lib.uchicago.edu/diglib/social/chi1919/aline/a3/7deaths.html"),
+            ("The Dominion (Wellington), 30 December 1919, “Wood-Alcohol Poisoning”", "https://paperspast.natlib.govt.nz/newspapers/DOM19191230.2.41"),
+            ("Chicopee Archives Online, The American House, 1919", "https://www.chicopeepubliclibrary.org/archives/items/show/9285"),
+            ("Jacqueline T. Lynch, A Tragic Toast to Christmas (2024)", ""),
+            ("Joseph Alexiou, Gowanus: Brooklyn's Curious Canal (NYU Press, 2015)", ""),
+            ("Rob Stephenson, The Neighborhoods, “Gowanus - Brooklyn”", "https://theneighborhoods.substack.com/p/gowanus-brooklyn"),
+            ("Federal Judicial Center, “Prohibition in the Federal Courts: A Timeline”", "https://www.fjc.gov/history/exhibits/prohibition-in-federal-courts-timeline"),
+            ("Cornell LII, “Eighteenth Amendment: Proposal and Ratification”", "https://www.law.cornell.edu/constitution-conan/amendment-18/proposal-and-ratification-of-the-eighteenth-amendment"),
+            ("StatPearls, “Methanol Toxicity”", "https://www.ncbi.nlm.nih.gov/books/NBK482121/"),
+            ("American Academy of Clinical Toxicology, treatment of methanol poisoning", "https://pubmed.ncbi.nlm.nih.gov/12216995/"),
+            ("Deborah Blum, “How the Government Poisoned People During Prohibition,” History News Network", "https://historynewsnetwork.org/article/123659"),
+            ("Deborah Blum, “The Chemist's War,” Slate", "https://www.slate.com/id/2245188/"),
+            ("National Geographic, “Americans knew their booze was poisoned, and drank it anyway”", "https://www.nationalgeographic.com/history/article/government-poison-alcohol-prohibition"),
+            ("Atlas Obscura, poison alcohol during Prohibition", "https://atlasobscura.com/articles/poison-alcohol-prohibition"),
+            ("JSTOR Daily, “The Darker Side of Prohibition”", "https://daily.jstor.org/darker-side-prohibition"),
+        ],
+        music=["“Petunia's Peculiarium” theme.",
+               "“Just a Little Drink,” Paul Whiteman and His Orchestra, 1925. Public domain.",
+               "Drawer, cork, pour, wind, clock and church bell sounds: BigSoundBank (CC0).",
+               "Bar chatter, footsteps in snow, lamp and cabinet sounds: Pixabay."],
+    ),
+}
+
+
 def figure(src, cap, credit, cls):
     c = f' class="{cls}"' if cls else ""
     return (f'      <figure{c}><a href="{src}"><img src="{src}" alt="{E(cap)}" loading="lazy"></a>'
