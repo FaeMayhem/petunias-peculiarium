@@ -3,7 +3,9 @@
 // GET  /notes  -> the newest live notes
 // POST /notes  -> pin a note: {name, message, link, colour, website}
 //                or a sticker: {kind: "sticker", sticker, x, y, website}
-// POST /tidy   -> curator only: {key, action: "hide"|"move", id, x, y} for stickers
+// POST /tidy   -> curator only, {key, action, ...}:
+//                 hide / move (stickers), held (list held notes and stickers), approve / bin (held items),
+//                 kv_get {prefix} / kv_set {k, v} (backstage checklists and draft-line verdicts; table curator_kv)
 // Notes that look like spam or abuse are stored as "held" and never shown.
 
 const ALLOWED = [
@@ -73,9 +75,28 @@ export default {
       if (h !== CURATOR_HASH) return json({ error: "That key doesn't fit." }, 403, origin);
       const id = Math.floor(Number(b.id) || 0);
       if (b.action === "check") return json({ ok: true }, 200, origin);
+      if (b.action === "held") {
+        const { results } = await env.DB.prepare(
+          "SELECT id, kind, name, message, link, sticker, created_at FROM notes WHERE status = 'held' ORDER BY id DESC LIMIT 100"
+        ).all();
+        return json({ ok: true, held: results }, 200, origin);
+      }
+      if (b.action === "kv_get") {
+        const prefix = String(b.prefix || "").slice(0, 60);
+        const { results } = await env.DB.prepare("SELECT k, v, updated_at FROM curator_kv WHERE k LIKE ? ORDER BY k LIMIT 500")
+          .bind(prefix + "%").all();
+        return json({ ok: true, items: results }, 200, origin);
+      }
+      if (b.action === "kv_set") {
+        const k = String(b.k || "").slice(0, 120), v = String(b.v == null ? "" : b.v).slice(0, 4000);
+        if (!k) return json({ error: "No label." }, 400, origin);
+        await env.DB.prepare("INSERT INTO curator_kv (k, v, updated_at) VALUES (?, ?, datetime('now')) ON CONFLICT(k) DO UPDATE SET v = excluded.v, updated_at = excluded.updated_at")
+          .bind(k, v).run();
+        return json({ ok: true }, 200, origin);
+      }
       if (!id) return json({ error: "Which sticker?" }, 400, origin);
       if (b.action === "hide") {
-        await env.DB.prepare("UPDATE notes SET status = 'held' WHERE id = ? AND kind = 'sticker'").bind(id).run();
+        await env.DB.prepare("UPDATE notes SET status = 'removed' WHERE id = ? AND kind = 'sticker'").bind(id).run();
         return json({ ok: true }, 200, origin);
       }
       if (b.action === "move") {
@@ -84,7 +105,12 @@ export default {
         await env.DB.prepare("UPDATE notes SET x = ?, y = ? WHERE id = ? AND kind = 'sticker'").bind(x, y, id).run();
         return json({ ok: true, x, y }, 200, origin);
       }
-      return json({ error: "Hide or move only." }, 400, origin);
+      if (b.action === "approve" || b.action === "bin") {
+        await env.DB.prepare("UPDATE notes SET status = ? WHERE id = ? AND status = 'held'")
+          .bind(b.action === "approve" ? "live" : "binned", id).run();
+        return json({ ok: true }, 200, origin);
+      }
+      return json({ error: "Unknown tidy job." }, 400, origin);
     }
     if (url.pathname !== "/notes") return json({ error: "Nothing in this drawer." }, 404, origin);
 

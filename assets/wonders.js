@@ -264,6 +264,8 @@
     { m: 11, page: "transcripts.html", label: "A dried ink blot shaped like a moth", line: "Or a moth shaped like an ink blot. It moves when you aren't looking.", riddle: "Every word we've ever said is written down somewhere. Look there." },
     { m: 12, page: "episodes/ep05-worth-his-weight-in-dimes.html", label: "A silver dime, warm to the touch", line: "It was cold when I put it in the drawer. I've stopped asking.", riddle: "It's sitting with the money." }
   ];
+  window.PeculiariumWonders = window.PeculiariumWonders || {};
+  window.PeculiariumWonders.visitors = VISITORS;
   function visiting() {
     if (now.d > 7) return;
     var v = VISITORS.filter(function (x) { return x.m === now.m; })[0];

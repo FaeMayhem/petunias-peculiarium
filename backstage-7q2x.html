@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/style.css?v=65">
+  <link rel="stylesheet" href="assets/style.css?v=66">
   <script src="assets/access.js?v=2"></script>
   <meta name="robots" content="noindex, nofollow">
 </head>
@@ -117,6 +117,29 @@
       </section>
     </div>
 
+    <h2>This week</h2>
+    <p class="small" id="desk-status"></p>
+    <div class="wk" id="desk-week"></div>
+    <details class="wk-season"><summary>The whole season</summary><ul id="desk-season"></ul></details>
+
+    <h2>Notice board inbox</h2>
+    <p class="small">Notes and stickers the spam filter held back. Put the good ones on the board; bin the rest.</p>
+    <p><button type="button" id="desk-inbox-refresh">Check again</button></p>
+    <div id="desk-inbox"></div>
+
+    <h2>Draft lines</h2>
+    <p class="small">Every line Claude wrote for the site. Keep it, or type your own. Ask Claude to "apply my draft-line changes" and they go live. <span id="desk-lines-count"></span></p>
+    <div class="bs-row">
+      <button type="button" data-lines="todo" aria-pressed="true">Still to look at</button>
+      <button type="button" data-lines="change" aria-pressed="false">My changes</button>
+      <button type="button" data-lines="all" aria-pressed="false">Everything</button>
+    </div>
+    <div id="desk-lines"></div>
+
+    <h2>Story backlog</h2>
+    <p class="small">Candidates for the open Sundays (Feb 21 to Apr 4). Star the ones you like. <span id="desk-backlog-note"></span></p>
+    <ul class="backlog" id="desk-backlog"></ul>
+
     <h2>Song sketches (hidden from the public site)</h2>
     <p class="small">Taken off the Music page on 8 Dec while the music is still being made. As songs are finished, they go back on the Music page.</p>
     <aside class="ai-notice" role="note">
@@ -218,6 +241,10 @@
       <button data-do="parade" data-a="conga">Conga line</button>
       <button data-do="parade" data-a="chase">Chase</button>
     </div>
+    <p class="small">The cast. Tap one to send it out at the front of a parade.</p>
+    <div class="roster" id="desk-roster"></div>
+    <label class="small" for="desk-wish">Who should join next?</label>
+    <textarea id="desk-wish" rows="2" placeholder="A chimney sweep, a nurse with a lamp..." style="width:100%;font-size:16px"></textarea>
 
     <h2>Paradoxes</h2>
     <p class="small">Summon companions first. Petunia's double needs Petunia out to fight; with only one companion out, the other's double gets chased away.</p>
@@ -243,9 +270,10 @@
 
   <footer class="site"><div class="wrap"><p><a href="./">Back to the cabinet</a></p></div></footer>
   <script src="assets/cabinet.js?v=4" defer></script>
-  <script src="assets/curios.js?v=34" defer></script>
-  <script src="assets/wonders.js?v=9" defer></script>
+  <script src="assets/curios.js?v=35" defer></script>
+  <script src="assets/wonders.js?v=10" defer></script>
   <script src="assets/reanimate.js?v=6" defer></script>
   <script src="assets/backstage.js?v=8" defer></script>
+  <script src="assets/curator.js?v=1" defer></script>
 </body>
 </html>

@@ -551,14 +551,16 @@
   // Add a character: draw assets/ghosts/parade/<id>.svg and add its id here.
   var PARADE = ["undertaker", "lamplighter", "sailor", "newsboy", "diva", "lady-in-black", "mummy", "surgeon", "spider-keeper", "barker", "resurrectionist"];
   var PARADE_KINDS = ["march", "conga", "chase"];
+  window.PeculiariumCurios.paradeCast = PARADE;
   var parading = false;
-  function parade(kind) {
+  function parade(kind, leader) {
     if (parading || shooing || calm()) return;
     parading = true;
     kind = kind || PARADE_KINDS[Math.floor(Math.random() * PARADE_KINDS.length)];
     var W = window.innerWidth, H = window.innerHeight, dir = Math.random() < 0.5 ? 1 : -1;
     var size = Math.max(46, Math.min(70, W / 14)), gap = size * 0.95;
     var cast = PARADE.slice().sort(function () { return Math.random() - 0.5; }).slice(0, kind === "chase" ? 4 : 5 + Math.floor(Math.random() * 3));
+    if (leader && PARADE.indexOf(leader) > -1) { cast = cast.filter(function (c) { return c !== leader; }); cast.unshift(leader); }
     var els = cast.map(function (id) {
       var im = document.createElement("img");
       im.src = root + "assets/ghosts/parade/" + id + ".svg"; im.alt = "";
@@ -567,7 +569,7 @@
       return im;
     });
     // now and then Petunia or Atticus joins in at the front
-    if (kind !== "chase" && Math.random() < 0.4) {
+    if (kind !== "chase" && !leader && Math.random() < 0.4) {
       var lead = Math.random() < 0.5 ? "petunia-happy" : "atticus-tip-happy";
       var li = document.createElement("img"); li.src = root + "assets/stickers/ghost-" + lead + ".svg"; li.alt = "";
       li.className = "parade-ghost"; li.style.width = (size * 1.1) + "px";
@@ -1254,6 +1256,8 @@
     "He spelt that correctly for once. I'm almost proud.",
     "Please don't encourage him. He'll be at it all night."
   ];
+  // backstage reads these to list draft lines for Marie's Keep / Change pass
+  window.PeculiariumCurios.drafts = { messages: MESSAGES, answers: ANSWERS, keywords: KEYWORDS.map(function (k) { return [String(k[0]), k[1]]; }), interrupt: INTERRUPT };
   var asked = 0;
   function askBoard(q) {
     if (showing) return;

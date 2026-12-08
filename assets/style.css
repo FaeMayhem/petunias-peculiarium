@@ -1530,3 +1530,24 @@ html.calm .parade-ghost { display: none; }
 .desk h3 { font-family: var(--display); color: var(--brass); font-size: 1.05rem; margin: 0.8rem 0 0.3rem; }
 .desk ul { margin: 0; padding-left: 1.1rem; }
 .desk li { margin: 0.35rem 0; }
+
+/* curator's desk panels on backstage (8 Dec) */
+.wk { border: 1px solid var(--brass); border-radius: 10px; padding: 0.9rem 1rem; margin-bottom: 0.8rem; background: rgba(0,0,0,0.18); }
+.wk-date { font-family: var(--display); font-size: 1.4rem; margin: 0; color: var(--brass); }
+.wk-date span { font-size: 0.9rem; color: inherit; opacity: 0.8; margin-left: 0.4rem; }
+.wk-title { font-weight: 600; margin: 0.2rem 0; }
+.wk-count { margin: 0.4rem 0 0; font-size: 0.9rem; }
+.wk-list { list-style: none; padding: 0; margin: 0.6rem 0 0; columns: 2 220px; }
+.wk-list li { margin: 0.25rem 0; break-inside: avoid; }
+.wk-list input { width: 1.2rem; height: 1.2rem; vertical-align: -0.2rem; }
+.wk-season ul { padding-left: 1.1rem; } .wk-season li.now { color: var(--brass); font-weight: 600; } .wk-season .sd { display: inline-block; min-width: 7.5em; }
+.inbox-item, .line-card { border: 1px solid rgba(201,164,92,0.4); border-radius: 8px; padding: 0.6rem 0.8rem; margin: 0.5rem 0; }
+.inbox-msg, .line-text { margin: 0.2rem 0; }
+.line-card.keep { opacity: 0.65; } .line-card.change { border-color: var(--brass); }
+.line-new { color: var(--brass); margin: 0.2rem 0; }
+.line-edit textarea { width: 100%; font-size: 16px; margin: 0.3rem 0; }
+#desk-lines h4 { font-family: var(--display); color: var(--brass); margin: 1rem 0 0.2rem; }
+.roster { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.4rem 0 0.8rem; }
+.roster-ghost { display: flex; flex-direction: column; align-items: center; gap: 0.1rem; min-width: 84px; padding: 0.4rem; background: rgba(0,0,0,0.2); border: 1px solid rgba(201,164,92,0.4); border-radius: 8px; color: inherit; font: inherit; font-size: 0.85rem; text-transform: capitalize; cursor: pointer; }
+.backlog { list-style: none; padding: 0; } .backlog li { margin: 0.6rem 0; }
+.backlog .star { background: none; border: 0; color: var(--brass); font-size: 1.4rem; cursor: pointer; padding: 0 0.2rem; min-width: 44px; min-height: 44px; }
