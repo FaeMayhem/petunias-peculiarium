@@ -547,6 +547,77 @@
   }
   window.PeculiariumCurios.shoo = shoo;
 
+  /* ---------- the ghost parade: a growing cast of little ghosts who knew Petunia and Atticus ---------- */
+  // Add a character: draw assets/ghosts/parade/<id>.svg and add its id here.
+  var PARADE = ["undertaker", "lamplighter", "sailor", "newsboy", "diva", "lady-in-black", "mummy", "surgeon", "spider-keeper", "barker", "resurrectionist"];
+  var PARADE_KINDS = ["march", "conga", "chase"];
+  var parading = false;
+  function parade(kind) {
+    if (parading || shooing || calm()) return;
+    parading = true;
+    kind = kind || PARADE_KINDS[Math.floor(Math.random() * PARADE_KINDS.length)];
+    var W = window.innerWidth, H = window.innerHeight, dir = Math.random() < 0.5 ? 1 : -1;
+    var size = Math.max(46, Math.min(70, W / 14)), gap = size * 0.95;
+    var cast = PARADE.slice().sort(function () { return Math.random() - 0.5; }).slice(0, kind === "chase" ? 4 : 5 + Math.floor(Math.random() * 3));
+    var els = cast.map(function (id) {
+      var im = document.createElement("img");
+      im.src = root + "assets/ghosts/parade/" + id + ".svg"; im.alt = "";
+      im.className = "parade-ghost"; im.style.width = size + "px";
+      document.body.appendChild(im);
+      return im;
+    });
+    // now and then Petunia or Atticus joins in at the front
+    if (kind !== "chase" && Math.random() < 0.4) {
+      var lead = Math.random() < 0.5 ? "petunia-happy" : "atticus-tip-happy";
+      var li = document.createElement("img"); li.src = root + "assets/stickers/ghost-" + lead + ".svg"; li.alt = "";
+      li.className = "parade-ghost"; li.style.width = (size * 1.1) + "px";
+      document.body.appendChild(li); els.unshift(li);
+    }
+    try { var seen = JSON.parse(localStorage.getItem("pec-ghosts-seen") || "{}"); cast.forEach(function (c) { seen[c] = (seen[c] || 0) + 1; }); localStorage.setItem("pec-ghosts-seen", JSON.stringify(seen)); } catch (e) {}
+    var span = W + els.length * gap + size * 2, dur = Math.max(9000, span * 11), t0 = null, base = H - size * 1.25 - 8;
+    var X = function (q, i) { var x = -size - i * gap + q * span; return dir > 0 ? x : W - x - size; };
+    var frame = function (t) {
+      if (!t0) t0 = t;
+      var p = (t - t0) / dur;
+      if (p >= 1) { els.forEach(function (e) { e.remove(); }); parading = false; return; }
+      els.forEach(function (e, i) {
+        var q = p, x, y, r = 0, flip = dir > 0 ? 1 : -1;
+        if (kind === "march") {
+          var step = Math.abs(Math.sin(p * 60 + i * 0.6));
+          y = base - step * 10; r = Math.sin(p * 60 + i * 0.6) * 4; x = X(q, i);
+        } else if (kind === "conga") {
+          // one, two, three, KICK
+          var beat = (p * 40 + i * 0.25) % 4;
+          y = base - Math.sin(p * 30 + i * 0.9) * 14; r = beat > 3 ? 14 : Math.sin(p * 30 + i * 0.9) * 6; x = X(q, i) * 1;
+        } else {
+          // chase: the first one runs off with something; halfway they turn and the rest are chased back
+          var back = p > 0.55, k = back ? (1 - (p - 0.55) / 0.45) * 0.55 + 0 : p;
+          var lead2 = i === 0 ? 0 : 1;
+          x = X(k * (back ? 1.6 : 1.6), i + (lead2 ? 1.2 : 0));
+          y = base - Math.abs(Math.sin(p * 80 + i)) * 18; r = Math.sin(p * 80 + i) * 10;
+          if (back) flip = -flip;
+        }
+        e.style.transform = "translate(" + x + "px," + y + "px) rotate(" + r + "deg) scaleX(" + flip + ")";
+        e.style.opacity = 0.95 * fade(p, 0.03, 0.97);
+      });
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  }
+  window.PeculiariumCurios.parade = parade;
+  // a parade passes now and then: at most once per visit, more likely after midnight
+  (function () {
+    if (location.pathname.indexOf("backstage") > -1) return;
+    var done = false; try { done = sessionStorage.getItem("pec-paraded") === "1"; } catch (e) {}
+    var odds = document.documentElement.classList.contains("witching") ? 0.3 : 0.12;
+    if (done || Math.random() > odds) return;
+    setTimeout(function () {
+      if (document.hidden) return;
+      try { sessionStorage.setItem("pec-paraded", "1"); } catch (e) {}
+      parade();
+    }, 8000 + Math.random() * 17000);
+  })();
+
   /* ---------- a paradox: the companions meet their own doubles ---------- */
   function zap() {
     try {
