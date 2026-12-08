@@ -167,11 +167,10 @@
   // the window: radio on the sill, air plants hanging in glass globes
   var radio = thing('radio', 'A radio. Tap to tune in.', 500, 552, 104, 'radio');
   var dial = document.createElement('span'); dial.className = 'st-dial'; radio.appendChild(dial);
-  [[482, 250, 92, 'airplant-s', 238], [772, 214, 78, 'airplant-s', 200]].forEach(function (g) {
-    var s = document.createElement('span'); s.className = 'st-string'; s.style.left = pct(g[0], SW); s.style.top = pct(84, SH); s.style.height = pct(g[1] - 84 - g[2] * 1.1, SH); study.appendChild(s);
-    var gl = thing('globe', 'An air plant in a hanging glass globe', g[0], g[1], g[2], null);
-    gl.appendChild(img(g[3], 'st-curl')); gl.appendChild(img('globe'));
-    gl.addEventListener('click', function (e) { e.currentTarget.classList.add('swing'); setTimeout(function () { e.currentTarget.classList.remove('swing'); }, 1600); note(cycle(['Air plants. They don’t need soil. They need something, though.', 'Don’t put your finger too close. It remembers.'], 'st-air'), e.currentTarget); });
+  [[482, 262, 86, 'hangpot-a'], [772, 228, 74, 'hangpot-b']].forEach(function (g) {
+    var s = document.createElement('span'); s.className = 'st-string'; s.style.left = pct(g[0], SW); s.style.top = pct(84, SH); s.style.height = pct(Math.max(4, g[1] - 84 - g[2] * 1.35), SH); study.appendChild(s);
+    var gl = thing('hang', 'An air plant in a little hanging pot', g[0], g[1], g[2], g[3]);
+    gl.addEventListener('click', function (e) { e.currentTarget.classList.add('swing'); setTimeout(function () { e.currentTarget.classList.remove('swing'); }, 1600); note(cycle(['Air plants. They don\u2019t need soil. They need something, though.', 'Don\u2019t put your finger too close. It remembers.'], 'st-air'), e.currentTarget); });
   });
 
   // the spider, now and then

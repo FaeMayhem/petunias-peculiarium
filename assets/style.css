@@ -1582,7 +1582,7 @@ html.calm .parade-ghost { display: none; }
 .study .st:focus-visible { outline: 2px dashed var(--brass); outline-offset: 2px; }
 .study .st:active { transform: scale(.97); }
 .study .st::after { content: ""; position: absolute; left: 12%; right: 12%; bottom: -3%; height: 8%; border-radius: 50%; background: rgba(8,4,2,.55); filter: blur(4px); z-index: -1; }
-.study .st-globe::after, .study .st-spider::after, .study .st-raven::after, .study .st-silp::after, .study .st-sila::after, .study .st-wreath::after,
+.study .st-hang::after, .study .st-globe::after, .study .st-spider::after, .study .st-raven::after, .study .st-silp::after, .study .st-sila::after, .study .st-wreath::after,
 .study .st-plate::after, .study .st-eyes::after, .study .st-drawer::after { display: none; }
 /* window */
 .study .st-sky { position: absolute; overflow: hidden; background: linear-gradient(#0e1630, #1d2a4e); }
@@ -1699,3 +1699,6 @@ html.calm .study *, html.calm .study { animation: none !important; transition: n
 .study .st-cat.stalk .st-tail { animation: st-tail .9s ease-in-out infinite; }
 .study .st-cat.purring img { animation: st-purr .12s linear infinite; }
 @keyframes st-purr { 50% { transform: translateY(1px); } }
+
+.study .st-hang { transform-origin: 50% 0; animation: st-hang 7s ease-in-out infinite; }
+.study .st-hang.swing { animation: st-swing 1.6s ease-out; }

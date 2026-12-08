@@ -379,3 +379,44 @@ def cat_curl():
     save(im, 'cat-curl')
 cat_sit(); cat_curl()
 print('cat drawn')
+
+# ---------------- v2 air plants (Marie, 8 Dec): dark green, thick aloe-like leaves, in small hanging pots ----------------
+def leafy(w, seed):
+    """a tuft of thick, tapering dark-green leaves, some curling like tentacles"""
+    im, d = blank(w, w)
+    rnd = random.Random(seed); cx, cy = w / 2, w * .78
+    leaves = []
+    for k in range(9):
+        a = math.radians(-160 + k * 17.5 + rnd.uniform(-6, 6)); L = w * rnd.uniform(.38, .5)
+        curl = rnd.choice((-1, 1)) * rnd.uniform(.3, 1.3); leaves.append((a, L, curl))
+    leaves.sort(key=lambda l: abs(l[0] + math.pi / 2), reverse=True)   # back leaves first
+    for a, L, curl in leaves:
+        steps = 16; left, right = [], []
+        for i in range(steps + 1):
+            u = i / steps; ang = a + curl * u * u * 1.5
+            x = cx + math.cos(ang) * L * u; y = cy + math.sin(ang) * L * u * .95
+            half = w * .055 * (1 - u) ** 0.8 + 1
+            nx, ny = -math.sin(ang), math.cos(ang)
+            left.append((x + nx * half, y + ny * half)); right.append((x - nx * half, y - ny * half))
+        d.polygon(left + right[::-1], fill=(34, 74, 46, 255), outline=(18, 44, 26, 255))
+        d.line(left[2:-3], fill=(70, 120, 78, 255), width=2)      # pale edge
+    save(im, 'aloe-' + str(seed)) if False else None
+    return im
+def hangpot(name, seed, w=120):
+    h = int(w * 1.35); im, d = blank(w, h)
+    cx = w / 2; top = 4; py = h * .64                                   # pot rim height
+    # three strings from the hook down to the pot
+    for x in (cx - w * .3, cx, cx + w * .3): d.line((cx, top, x, py + 4), fill=(200, 184, 150, 255), width=2)
+    d.ellipse((cx - 5, 0, cx + 5, 10), outline=(170, 140, 80, 255), width=2)
+    plant = leafy(int(w * .95), seed)
+    im.alpha_composite(plant, (int(cx - plant.width / 2), int(py - plant.height * .8)))
+    d = ImageDraw.Draw(im)
+    d.polygon([(cx - w * .32, py), (cx + w * .32, py), (cx + w * .24, h - 4), (cx - w * .24, h - 4)], fill=(150, 78, 50, 255), outline=(70, 34, 20, 255))
+    d.rectangle((cx - w * .35, py - 6, cx + w * .35, py + 6), fill=(170, 92, 60, 255), outline=(70, 34, 20, 255), width=2)
+    for x in (cx - w * .3, cx, cx + w * .3): d.line((x, py + 4, x, h - 8), fill=(200, 184, 150, 200), width=2)   # strings cradle the pot
+    save(im, name)
+hangpot('hangpot-a', 3); hangpot('hangpot-b', 8)
+# the free-standing plants (shell, shelf) get the same dark green leaves
+for nm, w, seed in (('airplant', 160, 11), ('airplant-s', 128, 12)):
+    save(leafy(w, seed), nm)
+print('hanging pots drawn')
