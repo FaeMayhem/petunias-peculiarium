@@ -88,7 +88,7 @@
   var raven = thing('raven', 'A raven on the window ledge', 735, 548, 104, 'raven');
   raven.classList.add('away');
   raven.addEventListener('click', function () { raven.classList.add('fly'); setTimeout(function () { raven.classList.remove('fly'); raven.classList.add('away'); }, 1400); });
-  function ravenVisit() { if (!raven.classList.contains('away') || calm()) return; raven.classList.remove('away'); setTimeout(function () { if (!raven.classList.contains('fly')) raven.classList.add('away'); }, 20000 + Math.random() * 25000); }
+  function ravenVisit() { if (!raven.classList.contains('away') || calm() || (typeof spider !== 'undefined' && !spider.classList.contains('up'))) return; raven.classList.remove('away'); setTimeout(function () { if (!raven.classList.contains('fly')) raven.classList.add('away'); }, 20000 + Math.random() * 25000); }
   if (Math.random() < 0.6) setTimeout(ravenVisit, 4000 + Math.random() * 12000);
   setInterval(function () { if (Math.random() < 0.25) ravenVisit(); }, 30000);
 
@@ -176,7 +176,7 @@
   // the spider, now and then
   var spider = thing('spider', 'A spider on a thread', 360, 120, 46, 'spider'); spider.classList.add('up');
   var thread = document.createElement('span'); thread.className = 'st-thread'; spider.appendChild(thread);
-  function spiderDown() { if (calm() || !spider.classList.contains('up')) return; spider.classList.remove('up'); setTimeout(function () { spider.classList.add('up'); }, 9000 + Math.random() * 8000); }
+  function spiderDown() { if (calm() || !spider.classList.contains('up') || !raven.classList.contains('away')) return;   // one visitor at a time spider.classList.remove('up'); setTimeout(function () { spider.classList.add('up'); }, 9000 + Math.random() * 8000); }
   spider.addEventListener('click', function () { spider.classList.add('up'); });
   setTimeout(function () { if (Math.random() < 0.7) spiderDown(); }, 7000 + Math.random() * 15000);
   setInterval(function () { if (Math.random() < 0.3) spiderDown(); }, 40000);
