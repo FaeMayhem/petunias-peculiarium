@@ -1524,3 +1524,9 @@ nav.site-nav a.nav-curator { color: var(--brass); border: 1px dashed var(--brass
 /* the ghost parade (8 Dec) */
 .parade-ghost { position: fixed; left: 0; top: 0; z-index: 69; pointer-events: none; opacity: 0; filter: drop-shadow(0 0 12px rgba(239,230,208,0.5)); will-change: transform; }
 html.calm .parade-ghost { display: none; }
+
+/* the curator's desk on backstage (8 Dec) */
+.desk { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 0.6rem 2rem; margin-bottom: 1.6rem; }
+.desk h3 { font-family: var(--display); color: var(--brass); font-size: 1.05rem; margin: 0.8rem 0 0.3rem; }
+.desk ul { margin: 0; padding-left: 1.1rem; }
+.desk li { margin: 0.35rem 0; }
