@@ -1506,3 +1506,8 @@ html.calm .seance-waiting-btn { animation: none; }
 .peel-btn { background: linear-gradient(180deg, #e6d6bd, #bfa57e); border-color: #6b5236; }
 .sticker-layer .sticker { transition: opacity 0.35s ease, transform 0.35s ease; }
 .peeled .sticker-layer .sticker { opacity: 0; transform: translate(-50%, -120%) rotate(calc(var(--r, 0deg) + 25deg)) scale(0.6); }
+
+/* curator menu link and backstage lore links (7 Dec evening) */
+nav.site-nav a.nav-curator { color: var(--brass); border: 1px dashed var(--brass); border-radius: 999px; }
+.curator-links { margin: 0.6rem 0 1.4rem; padding-left: 1.2rem; }
+.curator-links li { margin: 0.35rem 0; }

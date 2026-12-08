@@ -13,8 +13,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/style.css?v=61">
-  <script src="assets/access.js?v=1"></script>
+  <link rel="stylesheet" href="assets/style.css?v=62">
+  <script src="assets/access.js?v=2"></script>
   <meta name="robots" content="noindex, nofollow">
 </head>
 <body>
@@ -31,6 +31,31 @@
 
   <main class="wrap backstage">
     <p class="small">This page isn't linked anywhere and search engines are told to skip it. Buttons act on this page; the jar above shows weather and seasons.</p>
+
+    <h2>Curator's drawer</h2>
+    <p class="small">Mark this phone or computer as yours and a Backstage link appears in the menu on every page, for you only. It's a shortcut, not a lock. The lore itself opens only when you're signed in to Claude.</p>
+    <div class="bs-row">
+      <button type="button" id="bs-curator">Remember this device as mine</button>
+    </div>
+    <ul class="curator-links">
+      <li><a href="https://claude.ai/artifact/HmLrG5enBzuUJ1PZX9pG79" target="_blank" rel="noopener">The lore bible</a> <span class="small">family, triad, Petunia, Atticus, timeline, open threads</span></li>
+      <li><a href="https://claude.ai/artifact/HM8SgmrjtWEgABoXAJMpXV" target="_blank" rel="noopener">The lore map (whiteboard)</a></li>
+      <li><a href="https://claude.ai/artifact/RTcsn8xqMFAJQUnsTBwenU" target="_blank" rel="noopener">The lore map in 3D (and VR)</a></li>
+      <li><a href="body-chart-sketch.html">Body chart sketch</a></li>
+    </ul>
+    <script>
+    (function () {
+      var b = document.getElementById("bs-curator"), on = false;
+      try { on = localStorage.getItem("pec-curator") === "1"; } catch (e) {}
+      var paint = function () { b.textContent = on ? "This device is yours. Forget it" : "Remember this device as mine"; b.setAttribute("aria-pressed", on ? "true" : "false"); };
+      b.addEventListener("click", function () {
+        on = !on;
+        try { if (on) localStorage.setItem("pec-curator", "1"); else localStorage.removeItem("pec-curator"); } catch (e) {}
+        paint(); location.reload();
+      });
+      paint();
+    })();
+    </script>
 
     <h2>Weather in the jar</h2>
     <div class="bs-row">

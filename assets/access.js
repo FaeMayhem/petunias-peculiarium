@@ -42,6 +42,20 @@
     else document.addEventListener("DOMContentLoaded", fn);
   }
 
+  // Curator menu: on a device Marie has marked from backstage, every page gets a Backstage link.
+  // Convenience only, not a lock: the private lore itself lives in Marie's own Claude artifacts.
+  ready(function () {
+    var cur = false;
+    try { cur = localStorage.getItem("pec-curator") === "1"; } catch (e) {}
+    if (!cur) return;
+    document.querySelectorAll("nav.site-nav").forEach(function (nav) {
+      if (nav.querySelector(".nav-curator")) return;
+      var a = document.createElement("a");
+      a.className = "nav-curator"; a.href = "/backstage-7q2x.html"; a.innerHTML = "&#128477; Backstage";
+      if (location.pathname.indexOf("backstage") > -1) a.setAttribute("aria-current", "page");
+      nav.appendChild(a);
+    });
+  });
   ready(function () {
     var main = document.querySelector("main");
     if (main && !main.id) main.id = "main";

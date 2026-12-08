@@ -14,7 +14,7 @@ import html
 import os
 import re
 
-CSS_VERSION = "61"
+CSS_VERSION = "62"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FONTS = ('<link href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=IM+Fell+English:ital@0;1'
          '&family=IM+Fell+English+SC&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400'
@@ -41,7 +41,7 @@ def head(title, desc, up):
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   {FONTS}
   <link rel="stylesheet" href="{up}assets/style.css?v={CSS_VERSION}">
-  <script src="{up}assets/access.js?v=1"></script>
+  <script src="{up}assets/access.js?v=2"></script>
 </head>
 <body>
 """
