@@ -107,7 +107,7 @@
     layer.setAttribute("aria-hidden", "true");
     board.appendChild(layer);
     var notes = all.filter(function (n) { return n.kind !== "sticker"; });
-    all.filter(function (n) { return n.kind === "sticker"; }).slice(0, mini ? 8 : 80).forEach(function (s) {
+    all.filter(function (n) { return n.kind === "sticker"; }).slice(0, mini ? 8 : 30).forEach(function (s) { // newest first; older ones fall off
       var el = stickerEl(s); if (el) layer.appendChild(el);
     });
     var list = notes.slice(0, mini ? 3 : 200);
@@ -286,6 +286,25 @@
     } catch (e) {}
   }
 
+  // Peel the stickers off (or put them back) so they never hide a note. Remembered on this device.
+  function setupPeel() {
+    var b = document.getElementById("peel-stickers");
+    if (!b || !full) return;
+    var KEY = "pec-peeled", on = false;
+    try { on = localStorage.getItem(KEY) === "1"; } catch (e) {}
+    var paint = function () {
+      full.classList.toggle("peeled", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      b.innerHTML = on ? "&#10022; Put the stickers back" : "&#9851; Peel off the stickers";
+    };
+    b.addEventListener("click", function () {
+      on = !on; paint();
+      try { localStorage.setItem(KEY, on ? "1" : "0"); } catch (e) {}
+    });
+    paint();
+  }
+  setupPeel();
+
   function setupStickers() {
     var btn = document.getElementById("add-sticker");
     var tray = document.getElementById("sticker-tray");
@@ -315,6 +334,7 @@
       var y = Math.round(((e.clientY - r.top) / r.height) * 1000) / 10;
       var name = chosen; chosen = null;
       board.classList.remove("placing"); hint.hidden = true;
+      if (full && full.classList.contains("peeled")) { var pb = document.getElementById("peel-stickers"); if (pb) pb.click(); }
       var temp = stickerEl({ sticker: name, x: x, y: y, id: Date.now() % 97 });
       temp.classList.add("fresh");
       layer.appendChild(temp);
