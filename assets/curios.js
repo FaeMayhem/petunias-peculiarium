@@ -549,7 +549,7 @@
 
   /* ---------- the ghost parade: a growing cast of little ghosts who knew Petunia and Atticus ---------- */
   // Add a character: draw assets/ghosts/parade/<id>.svg and add its id here.
-  var PARADE = ["undertaker", "lamplighter", "sailor", "newsboy", "diva", "lady-in-black", "mummy", "surgeon", "spider-keeper", "barker", "resurrectionist"];
+  var PARADE = ["undertaker", "lamplighter", "sailor", "newsboy", "diva", "lady-in-black", "mummy", "surgeon", "spider-keeper", "barker", "resurrectionist", "cancan"];
   var PARADE_KINDS = ["march", "conga", "chase"];
   window.PeculiariumCurios.paradeCast = PARADE;
   var parading = false;
