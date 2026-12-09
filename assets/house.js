@@ -149,7 +149,7 @@
       [['right', 'nightmare', 605, 90, 815, 264, 'Henry Fuseli, The Nightmare, 1781', 'I sleep on my back on purpose. Let him try.'],
        ['right', 'isle', 625, 286, 815, 429, 'Arnold Böcklin, Isle of the Dead, 1880', 'He painted it five times. I like to think he was trying to get it right for someone.'],
        ['right', 'vangogh', 650, 460, 760, 602, 'Vincent van Gogh, Head of a Skeleton with a Burning Cigarette, 1886', 'A student’s joke about the drawing-class skeleton. I approve of the joke. Not the cigarette. The pipe is different.'],
-       ['right', 'burial', 12, 392, 182, 515, 'Antoine Wiertz, The Premature Burial', '“Died of cholera. Certified by us, doctors.” Always check twice.'],
+       ['right', 'burial', 12, 350, 182, 473, 'Antoine Wiertz, The Premature Burial', '“Died of cholera. Certified by us, doctors.” Always check twice.'],
        ['left', 'vesalius', 12, 96, 116, 266, 'Andreas Vesalius, De humani corporis fabrica, 1543', 'My cat’s namesake. “Genius lives on; all else is mortal.” He would know.'],
        ['left', 'gravedigger', 12, 296, 116, 438, 'Carlos Schwabe, The Death of the Gravedigger', 'He spent his life putting people in the ground. She came to tuck him in.'],
        ['left', 'fiddle', 710, 74, 814, 200, 'Arnold Böcklin, Self-Portrait with Death Playing the Fiddle, 1872', 'Death only knows one string. It’s enough.'],

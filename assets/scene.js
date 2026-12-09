@@ -232,7 +232,7 @@
   var ORG = ['brain', 'kidneys', 'tongue', 'larynx', 'spleen', 'hand-bones', 'stomach', 'lungs'];
   var midOrgan = ORG[((T.dayNum % ORG.length) + ORG.length) % ORG.length];      // a new one every day
   var mid = jar('jarm', 'm', midOrgan, 318, DESK - 2, 78, 66, 44);
-  mid.addEventListener('click', function (e) { var o = e.currentTarget.querySelector('.st-organ'); o.classList.add('bob'); setTimeout(function () { o.classList.remove('bob'); }, 1200); note('Today’s jar: ' + midOrgan.replace('-', ' ') + '. Tomorrow’s is a surprise, even to me.', e.currentTarget); });
+  mid.addEventListener('click', function (e) { var o = e.currentTarget.querySelector('.st-organ'); o.classList.add('bob'); setTimeout(function () { o.classList.remove('bob'); }, 1200); note('Today’s jar: ' + (LABELS[midOrgan] || midOrgan).toLowerCase() + '. Tomorrow’s is a surprise, even to me.', e.currentTarget); });
   var heart = jar('heart', 'l', 'heart', 252, DESK - 4, 98, 70, 40);
   heart.addEventListener('click', function (e) { heart.classList.add('racing'); setTimeout(function () { heart.classList.remove('racing'); }, 4000); note(cycle(['Still beating. Don’t ask whose.', 'It speeds up when you look at it. So do I.'], 'st-heart'), e.currentTarget); });
   var eye = jar('eye', 's', 'eyeball', 192, DESK + 12, 80, 62, 46);
