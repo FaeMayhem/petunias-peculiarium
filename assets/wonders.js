@@ -34,12 +34,12 @@
   var now = bostonNow();
 
   /* ---------- the jar, wrapped so things can sit on it ---------- */
-  // a tiny knitted scarf and a mitten beside the jar on cold days: tap one and it goes on, and the ghost stops shivering
+  // a tiny knitted scarf beside the jar on cold days: tap and it goes on, and the ghost stops shivering (the mitten was tried and dropped, 8 Dec)
   function warmers(w) {
     var today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date());
     var saved = {}; try { saved = JSON.parse(localStorage.getItem("pec-jar-warm") || "{}"); } catch (e) {}
     if (saved.day !== today) saved = { day: today };
-    [["scarf", "A tiny knitted scarf. Tap to wrap it round the jar.", "scarf.svg"], ["mitten", "A mitten. Tap to pop it over the lid.", "mitten.svg"]].forEach(function (it) {
+    [["scarf", "A tiny knitted scarf. Tap to wrap it round the jar.", "scarf.svg"]].forEach(function (it) {
       var b = document.createElement("button");
       b.type = "button"; b.className = "jar-warm jar-warm-" + it[0]; b.setAttribute("aria-label", it[1]);
       b.innerHTML = '<img src="' + root + 'assets/icons/' + it[2] + '" alt="">';
