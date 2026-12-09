@@ -352,30 +352,59 @@
         if (r < .55) { pkEyes.classList.remove('on'); pkLater(function () { pkHide(); }, 900); }          // just goes
         else if (r < .8) { pkAt(x + (x < 615 ? -230 : 230), 1, 5200); pkLater(function () { pkHide(); }, 4800); }   // walks out of the window
         else { pkEyes.classList.remove('on'); pkAt(x, 0, 2400); pkLater(function () { pkHide(); }, 2400); }       // sinks below the sill
-      }, (writes ? 9000 : 6000) + Math.random() * 9000);
+      }, (writes ? 12000 : 6000) + Math.random() * 9000);
     }, 30);
   }
   // something silly, written with a finger in the frost, in the pane above where it stands. It stays on the glass
   // after the thing has gone, and fogs over slowly.
+  // Each note is finger strokes (one 'M' per stroke), drawn in order with a fingertip pressed to the glass.
   var FROST_NOTES = [
-    { t: 'hello' }, { t: 'hi!' }, { t: 'boo' }, { t: 'let me in?' },
-    { d: 'M50 78 C20 56 10 40 22 28 C32 18 46 22 50 34 C54 22 68 18 78 28 C90 40 80 56 50 78 Z' },                  // a heart
-    { d: 'M50 12 A34 34 0 1 1 49.9 12 M38 40 L38 44 M62 40 L62 44 M34 58 Q50 74 66 58' },                         // a smiling face
-    { d: 'M38 14 L34 86 M64 14 L60 86 M14 38 L86 34 M14 62 L86 58 M18 18 L30 30 M30 18 L18 30' },                 // noughts and crosses, one X
-    { d: 'M30 82 L30 40 Q30 14 50 14 Q70 14 70 40 L70 82 L63 74 L57 82 L50 74 L43 82 L37 74 Z M42 40 L42 44 M58 40 L58 44' }  // a little ghost
+    'M22 20 L22 80 M22 56 Q22 42 34 42 Q46 42 46 56 L46 80 M66 46 L66 80 M66 30 L66.6 31.4',                                   // hi
+    'M50 78 C20 56 10 40 22 28 C32 18 46 22 50 34 C54 22 68 18 78 28 C90 40 80 56 50 78',                                       // a heart
+    'M14 18 L14 80 M14 52 A12 14 0 0 1 14 80 M46 52 A10 13 0 1 1 46 78 A10 13 0 1 1 46 52 M76 52 A10 13 0 1 1 76 78 A10 13 0 1 1 76 52', // boo
+    'M50 14 A34 34 0 1 1 49.9 14 M38 40 L38 45 M62 40 L62 45 M34 58 Q50 74 66 58',                                             // a smiling face
+    'M18 20 L18 80 M18 56 Q18 42 30 42 Q42 42 42 56 L42 80 M60 46 L60 80 M60 30 L60.6 31.4 M80 20 L80 64 M80 78 L80.6 79.4',    // hi!
+    'M30 84 L30 40 Q30 14 50 14 Q70 14 70 40 L70 84 L63 76 L57 84 L50 76 L43 84 L37 76 L30 84 M42 40 L42 45 M58 40 L58 45',     // a little ghost
+    'M38 14 L34 86 M64 14 L60 86 M14 38 L86 34 M14 62 L86 58 M17 17 L29 29 M29 17 L17 29'                                       // noughts and crosses, one X
   ];
+  var SVGNS = 'http://www.w3.org/2000/svg';
   function frostWrite(x) {
     var old = sky.querySelector('.st-frostnote'); if (old) old.remove();
-    var n = cycle(FROST_NOTES, 'st-frostnote');
+    var d = cycle(FROST_NOTES, 'st-frostnote');
     var box = document.createElement('div'); box.className = 'st-frostnote';
-    var left = x < 615 ? 446 : 631, w = 154;                       // upper pane on the same side
-    box.style.left = pct(left - 430, 370); box.style.top = pct(108 - 80, 468); box.style.width = pct(w, 370); box.style.height = pct(176, 468);
-    if (n.t) box.innerHTML = '<svg viewBox="0 0 100 100"><text x="50" y="58" text-anchor="middle"' + (n.t.length > 5 ? ' textLength="92" lengthAdjust="spacingAndGlyphs"' : '') + '>' + n.t + '</text></svg>';
-    else box.innerHTML = '<svg viewBox="0 0 100 100"><path class="rim" d="' + n.d + '"/><path class="line" pathLength="1" d="' + n.d + '"/></svg>';
-    if (calm()) box.classList.add('done');
-    sky.appendChild(box);
-    requestAnimationFrame(function () { box.classList.add('go'); });
-    frostNote = box;
+    var left = x < 615 ? 452 : 637, w = 142;                       // the upper pane on the same side as the visitor
+    box.style.left = pct(left - 430, 370); box.style.top = pct(112 - 80, 468); box.style.width = pct(w, 370); box.style.height = pct(160, 468);
+    var svg = document.createElementNS(SVGNS, 'svg'); svg.setAttribute('viewBox', '0 0 100 100'); box.appendChild(svg);
+    sky.appendChild(box); frostNote = box;
+    var strokes = d.split(/(?=M)/).map(function (part) {
+      var rim = document.createElementNS(SVGNS, 'path'), line = document.createElementNS(SVGNS, 'path');
+      rim.setAttribute('class', 'rim'); line.setAttribute('class', 'line'); rim.setAttribute('d', part); line.setAttribute('d', part);
+      svg.appendChild(rim); svg.appendChild(line);
+      var len = Math.max(1, line.getTotalLength());
+      [rim, line].forEach(function (p) { p.style.strokeDasharray = len + ' ' + len; p.style.strokeDashoffset = calm() ? 0 : len; });
+      return { rim: rim, line: line, len: len };
+    });
+    if (calm()) return;
+    // the fingertip: dark, pressed against the outside of the glass
+    var tip = document.createElementNS(SVGNS, 'circle'); tip.setAttribute('r', '5.5'); tip.setAttribute('class', 'tip'); svg.appendChild(tip);
+    var i = 0;
+    (function stroke() {
+      if (i >= strokes.length || !box.parentNode) { tip.classList.remove('down'); return; }
+      var st = strokes[i++], t0 = null, dur = 260 + st.len * 15;     // slow, like a finger squeaking on cold glass
+      var p0 = st.line.getPointAtLength(0); tip.setAttribute('cx', p0.x); tip.setAttribute('cy', p0.y); tip.classList.add('down');
+      setTimeout(function () {
+        requestAnimationFrame(function step(ts) {
+          if (!box.parentNode) return;
+          if (t0 === null) t0 = ts;
+          var k = Math.min(1, (ts - t0) / dur), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+          var off = st.len * (1 - e), pt = st.line.getPointAtLength(st.len * e);
+          st.line.style.strokeDashoffset = off; st.rim.style.strokeDashoffset = off;
+          tip.setAttribute('cx', pt.x); tip.setAttribute('cy', pt.y);
+          if (k < 1) requestAnimationFrame(step);
+          else { tip.classList.remove('down'); setTimeout(stroke, 280); }   // lift, then the next stroke
+        });
+      }, 180);
+    })();
   }
   function frostFade() { if (!frostNote) return; var b = frostNote; frostNote = null; setTimeout(function () { b.classList.add('fog'); setTimeout(function () { b.remove(); }, 9000); }, 3000); }
   candle.addEventListener('click', function () {
