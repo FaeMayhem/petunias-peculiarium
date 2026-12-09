@@ -6,6 +6,10 @@
 // POST /tidy   -> curator only, {key, action, ...}:
 //                 hide / move (stickers), held (list held notes and stickers), approve / bin (held items),
 //                 kv_get {prefix} / kv_set {k, v} (backstage checklists and draft-line verdicts; table curator_kv)
+//                 ledger (visitor log summary + letters), letter_mark {id, status} (read / binned / new)
+// POST /visit  -> the house's visitor log: one anonymous summary per visit (sent as text by sendBeacon).
+//                 No IP address, no name: a random visitor id made on the visitor's own phone.
+// POST /letter -> a note through the letter slot in the study door: {vid, name, message, trail, website}
 // Notes that look like spam or abuse are stored as "held" and never shown.
 
 const ALLOWED = [
@@ -62,6 +66,71 @@ function shouldHold(name, message, link) {
   return false;
 }
 
+
+// ---------- the house's visitor log and letter slot (tables: visits, letters) ----------
+const VID = /^[a-z0-9]{8,24}$/;
+const TAPNAME = /^[a-z0-9 .,'’:!?()-]{1,48}$/i;
+function counts(o, maxKeys) {
+  const out = {};
+  if (!o || typeof o !== "object") return out;
+  for (const k of Object.keys(o).slice(0, maxKeys)) {
+    const n = Math.max(0, Math.min(999, Math.floor(Number(o[k]) || 0)));
+    if (n && TAPNAME.test(k)) out[k.toLowerCase()] = n;
+  }
+  return out;
+}
+async function logVisit(request, env, origin) {
+  let b;
+  try { b = JSON.parse(await request.text()); } catch (e) { return json({ error: "Smudged." }, 400, origin); }
+  const vid = String(b.vid || "");
+  if (!VID.test(vid)) return json({ error: "Who goes there?" }, 400, origin);
+  const recent = await env.DB.prepare("SELECT COUNT(*) AS n FROM visits WHERE vid = ? AND created_at > datetime('now', '-1 hour')").bind(vid).first();
+  if (recent && recent.n >= 40) return json({ ok: true }, 200, origin);       // quietly ignore floods
+  const page = clean(b.page, 60) || "/";
+  const seconds = Math.max(0, Math.min(7200, Math.floor(Number(b.seconds) || 0)));
+  const entered = b.entered ? 1 : 0;
+  const walls = JSON.stringify(counts(b.walls, 8));
+  const taps = JSON.stringify(counts(b.taps, 60));
+  const finds = JSON.stringify(counts(b.finds, 20));
+  const last = clean(b.last, 60);
+  const device = b.device === "phone" ? "phone" : "desktop";
+  await env.DB.prepare("INSERT INTO visits (vid, page, seconds, entered, walls, taps, finds, last, device) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
+    .bind(vid, page, seconds, entered, walls, taps, finds, last, device).run();
+  return json({ ok: true }, 200, origin);
+}
+async function takeLetter(request, env, origin) {
+  let b;
+  try { b = await request.json(); } catch (e) { return json({ error: "That letter was smudged. Try again?" }, 400, origin); }
+  if (b.website) return json({ ok: true }, 200, origin);                        // honeypot
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  const ipHash = await sha(ip + "|peculiarium");
+  const recent = await env.DB.prepare("SELECT COUNT(*) AS n FROM letters WHERE ip_hash = ? AND created_at > datetime('now', '-10 minutes')").bind(ipHash).first();
+  if (recent && recent.n >= 3) return json({ error: "Three letters in ten minutes. Let the ink dry, dear." }, 429, origin);
+  const vid = VID.test(String(b.vid || "")) ? String(b.vid) : "";
+  const name = clean(b.name, 40);
+  const message = clean(b.message, 1000);
+  if (message.length < 2) return json({ error: "The letter is blank. Write something first." }, 400, origin);
+  const trail = JSON.stringify(counts(b.trail, 40));
+  const status = shouldHold(name, message, "") ? "held" : "new";
+  await env.DB.prepare("INSERT INTO letters (vid, name, message, trail, status, ip_hash) VALUES (?, ?, ?, ?, ?, ?)")
+    .bind(vid, name, message, trail, status, ipHash).run();
+  return json({ ok: true }, 200, origin);
+}
+async function ledger(env) {
+  const days = await env.DB.prepare(
+    "SELECT date(created_at, '-5 hours') AS day, COUNT(*) AS visits, COUNT(DISTINCT vid) AS people, SUM(entered) AS entered, CAST(AVG(seconds) AS INTEGER) AS avg_seconds " +
+    "FROM visits WHERE created_at > datetime('now', '-30 days') GROUP BY day ORDER BY day DESC").all();
+  const rows = await env.DB.prepare("SELECT vid, page, seconds, entered, walls, taps, finds, last, device, created_at FROM visits ORDER BY id DESC LIMIT 600").all();
+  const tapTotals = {}, wallTotals = {}, lastTotals = {};
+  for (const r of rows.results) {
+    for (const [k, n] of Object.entries(JSON.parse(r.taps || "{}"))) tapTotals[k] = (tapTotals[k] || 0) + n;
+    for (const k of Object.keys(JSON.parse(r.walls || "{}"))) wallTotals[k] = (wallTotals[k] || 0) + 1;
+    if (r.last) lastTotals[r.last] = (lastTotals[r.last] || 0) + 1;
+  }
+  const letters = await env.DB.prepare("SELECT id, vid, name, message, trail, status, created_at FROM letters WHERE status != 'binned' ORDER BY id DESC LIMIT 200").all();
+  return { days: days.results, recent: rows.results.slice(0, 60), taps: tapTotals, walls: wallTotals, lastTaps: lastTotals, sample: rows.results.length, letters: letters.results };
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -75,6 +144,12 @@ export default {
       if (h !== CURATOR_HASH) return json({ error: "That key doesn't fit." }, 403, origin);
       const id = Math.floor(Number(b.id) || 0);
       if (b.action === "check") return json({ ok: true }, 200, origin);
+      if (b.action === "ledger") return json({ ok: true, ...(await ledger(env)) }, 200, origin);
+      if (b.action === "letter_mark") {
+        const st = ["read", "binned", "new"].includes(b.status) ? b.status : "read";
+        await env.DB.prepare("UPDATE letters SET status = ? WHERE id = ?").bind(st, id).run();
+        return json({ ok: true }, 200, origin);
+      }
       if (b.action === "held") {
         const { results } = await env.DB.prepare(
           "SELECT id, kind, name, message, link, sticker, created_at FROM notes WHERE status = 'held' ORDER BY id DESC LIMIT 100"
@@ -112,6 +187,8 @@ export default {
       }
       return json({ error: "Unknown tidy job." }, 400, origin);
     }
+    if (url.pathname === "/visit" && request.method === "POST") return logVisit(request, env, origin);
+    if (url.pathname === "/letter" && request.method === "POST") return takeLetter(request, env, origin);
     if (url.pathname !== "/notes") return json({ error: "Nothing in this drawer." }, 404, origin);
 
     if (request.method === "GET") {

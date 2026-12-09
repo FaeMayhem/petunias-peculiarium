@@ -424,7 +424,7 @@
   var rounds = 0;
   function itWrites(d, first, then) {
     if (!pkOn) return;
-    if (first) rounds = 0;
+    if (first) { rounds = 0; try { window.dispatchEvent(new CustomEvent('pec-find', { detail: 'frost note' })); } catch (e) {} }
     talking = true;
     drawNote(d, false, function (box) {
       if (then) { talking = false; pkLater(function () { fog(box); pkGo(then); }, 1600); return; }

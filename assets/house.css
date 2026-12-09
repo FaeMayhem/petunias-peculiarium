@@ -107,3 +107,24 @@ html.calm .house .h-under, html.calm .study .st-key { animation: none !important
 .house .h-strip { position: absolute; top: 0; width: calc(12.5% + 1px); height: 100%; background-size: 800% 100%; transform: translateZ(0); backface-visibility: hidden; -webkit-backface-visibility: hidden; pointer-events: none; }
 .house .h-tiled .h-hot, .house .h-tiled .h-under, .house .h-tiled .h-transom { transform: translateZ(.5px); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .house .h-tiled .h-wip { transform: translateZ(.6px) rotate(2.5deg); }
+
+/* the letter slot on the door, and the note you post through it */
+.house .h-tiled .h-slot { transform: translateZ(.8px); border-radius: 2px; background: linear-gradient(#d9b46a, #a77d34); box-shadow: inset 0 0 0 1px #6e5020, 0 1px 2px rgba(0,0,0,.6); }
+.house .h-slot::after { content: ""; position: absolute; left: 12%; right: 12%; top: 38%; height: 26%; border-radius: 2px; background: #120a05; box-shadow: inset 0 1px 1px rgba(0,0,0,.9); }
+.house .h-letter { position: absolute; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 1rem; background: rgba(5,3,2,.55); opacity: 0; transition: opacity .3s; cursor: auto; touch-action: auto; -webkit-user-select: text; user-select: text; }
+.house .h-letter.on { opacity: 1; }
+.house .h-paper { width: min(92vw, 26rem); padding: 1.1rem 1.1rem .9rem; background: #efe4c6; color: #2a1c12; border-radius: 3px; box-shadow: 0 12px 30px rgba(0,0,0,.6);
+  font: 1rem/1.4 'IM Fell English', serif; transform: rotate(-.6deg); transition: transform .8s cubic-bezier(.6,0,.4,1), opacity .8s; }
+.house .h-paper h2 { margin: 0 0 .6rem; font: italic 1.3rem 'IM Fell English', serif; color: #3a2414; }
+.house .h-paper textarea, .house .h-paper input { display: block; width: 100%; box-sizing: border-box; margin: 0 0 .6rem; padding: .5rem .6rem; border: 1px solid #b59a6a; border-radius: 3px;
+  background: #f8f1df; color: #2a1c12; font: 16px/1.4 'IM Fell English', serif; }
+.house .h-paper label { display: block; font-style: italic; font-size: .9rem; margin-bottom: .2rem; }
+.house .h-paper .h-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.house .h-paper .h-small { margin: 0 0 .4rem; font-size: .8rem; color: #6a4e34; }
+.house .h-paper .h-err { margin: 0 0 .4rem; min-height: 1em; font-size: .85rem; color: #9a2a1c; }
+.house .h-paper .h-btns { display: flex; justify-content: space-between; gap: .5rem; }
+.house .h-paper button { min-height: 40px; padding: .4rem .8rem; border: 1px solid #8a6a3a; border-radius: 3px; background: #e2d2a8; color: #2a1c12; font: italic .95rem 'IM Fell English', serif; cursor: pointer; }
+.house .h-paper button[type=submit] { background: #7a2a20; color: #f4ead2; border-color: #5a1a14; }
+.house .h-paper.sending { opacity: .7; pointer-events: none; }
+.house .h-letter.posted .h-paper { transform: translateY(30vh) scale(.15) rotate(8deg); opacity: 0; }
+html.calm .house .h-paper { transition: none; }

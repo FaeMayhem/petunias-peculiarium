@@ -133,6 +133,19 @@
       </div>
     </details>
 
+    <h2>The house ledger</h2>
+    <p class="small">Letters posted through the study door, and the anonymous visitor log: what people tap, which walls they turn to, how long they stay, where they stop.</p>
+    <p><button type="button" id="house-ledger-open">Open the ledger</button></p>
+    <div id="house-ledger"></div>
+    <style>
+      #house-ledger h3 { margin: 1.2rem 0 .4rem; }
+      #house-ledger .ledger-letter { margin: .6rem 0; padding: .6rem .8rem; background: #efe4c6; color: #2a1c12; border-radius: 3px; }
+      #house-ledger .ledger-letter .small { color: #6a4e34; }
+      #house-ledger .ledger-letter.is-new { box-shadow: inset 4px 0 0 #7a2a20; }
+      #house-ledger .ledger-letter button { min-height: 36px; }
+      #house-ledger table { border-collapse: collapse; } #house-ledger td, #house-ledger th { padding: .2rem .5rem; border-bottom: 1px solid rgba(201,160,99,.25); text-align: left; }
+    </style>
+
     <h2>Notice board inbox</h2>
     <p class="small">Notes and stickers the spam filter held back. Put the good ones on the board; bin the rest.</p>
     <p><button type="button" id="desk-inbox-refresh">Check again</button></p>
@@ -286,6 +299,7 @@
   <script src="assets/reanimate.js?v=6" defer></script>
   <script src="assets/backstage.js?v=8" defer></script>
   <script src="assets/curator.js?v=2" defer></script>
+  <script src="assets/houselog.js?v=1" defer></script>
   <script src="assets/promos.js?v=2" defer></script>
 </body>
 </html>

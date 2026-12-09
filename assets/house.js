@@ -10,7 +10,7 @@
   var html = document.documentElement;
   function calm() { return html.classList.contains('calm') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
-  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/house.css?v=4'; document.head.appendChild(link);
+  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/house.css?v=5'; document.head.appendChild(link);
 
   function start() {
     var study = document.querySelector('header.site .study');
@@ -30,7 +30,7 @@
 
     /* ---------- the room (built once, on first entry) ---------- */
     var stage, world, cube, veil, faces = {}, holder, noteEl, noteT, tone, raf = 0;
-    var yaw = 0, pitch = 0, tYaw = 0, tPitch = 0, dragYaw = 0, dragPitch = 0, gyro = null, gyroOn = false, inside = false, busy = false;
+    var lastFacing = '', yaw = 0, pitch = 0, tYaw = 0, tPitch = 0, dragYaw = 0, dragPitch = 0, gyro = null, gyroOn = false, inside = false, busy = false;
     var S = 0, HH = 0;
 
     function el(tag, cls, parent) { var e = document.createElement(tag); if (cls) e.className = cls; if (parent) parent.appendChild(e); return e; }
@@ -87,6 +87,10 @@
         ev.stopPropagation(); peek();
       });
       door.classList.add('h-door'); hole.classList.add('h-hole');
+      // the letter slot: leave a note for Miss Pickman (goes to the board worker's letters; Marie reads them on backstage)
+      var slot = el('button', 'h-hot h-slot', faces.back); slot.type = 'button'; pos(slot, 352, 432, 472, 452);
+      slot.setAttribute('aria-label', 'A brass letter slot in the door. Tap to leave a note for Miss Pickman.');
+      slot.addEventListener('click', function (ev) { ev.stopPropagation(); letterForm(); });
       setInterval(function () { if (inside && !calm() && facing() === 'back' && Math.random() < .35) { light.classList.add('step'); setTimeout(function () { light.classList.remove('step'); }, 2600); } }, 12000);
 
       noteEl = el('div', 'h-note', stage); noteEl.setAttribute('role', 'status');
@@ -100,6 +104,7 @@
       window.addEventListener('resize', function () { if (inside) size(); });
       document.addEventListener('keydown', function (e) {
         if (!inside) return;
+        if (formEl) { if (e.key === 'Escape') { e.preventDefault(); closeForm(); } return; }
         if (e.key === 'Escape') { e.preventDefault(); out.click(); }
         else if (e.key === 'ArrowLeft') { dragYaw -= 30; } else if (e.key === 'ArrowRight') { dragYaw += 30; }
         else if (e.key === 'ArrowUp') { dragPitch = Math.min(30, dragPitch + 10); } else if (e.key === 'ArrowDown') { dragPitch = Math.max(-30, dragPitch - 10); }
@@ -123,6 +128,43 @@
       say('A hallway. A gas lamp. The bottom of a staircase. Something on the stairs just moved.');
       setTimeout(function () { if (p.parentNode) { p.classList.remove('on'); setTimeout(function () { p.remove(); }, 500); } }, 5200);
     }
+
+    var formEl = null;
+    function letterForm() {
+      if (formEl) return;
+      formEl = el('div', 'h-letter', stage);
+      formEl.innerHTML = '<form class="h-paper" autocomplete="off">' +
+        '<h2>A note for Miss Pickman</h2>' +
+        '<label for="h-msg" class="sr-only">Your note</label><textarea id="h-msg" maxlength="1000" rows="6" placeholder="Dear Miss Pickman,"></textarea>' +
+        '<label for="h-name">Sign it, if you like</label><input id="h-name" maxlength="40" placeholder="(you may stay a mystery)">' +
+        '<input class="h-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">' +
+        '<p class="h-small">Only Petunia (and Marie) will read it. Please leave out addresses and phone numbers.</p>' +
+        '<p class="h-err" role="alert"></p>' +
+        '<div class="h-btns"><button type="button" class="h-cancel">Not now</button><button type="submit">Post it through the slot</button></div></form>';
+      var f = formEl.querySelector('form'), msg = f.querySelector('#h-msg'), nm = f.querySelector('#h-name'), err = f.querySelector('.h-err');
+      formEl.addEventListener('pointerdown', function (e) { e.stopPropagation(); });   // typing isn't turning
+      f.querySelector('.h-cancel').addEventListener('click', closeForm);
+      msg.addEventListener('input', function () { err.textContent = ''; });
+      f.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (msg.value.trim().length < 2) { err.textContent = 'Write something first, dear.'; msg.focus(); return; }
+        var T = window.PeculiariumTraces, api = T && T.api();
+        var send = api ? Promise.resolve(api) : fetch('data/notes.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (c) { return String(c.api_url || '').replace(/\/$/, ''); });
+        f.classList.add('sending');
+        send.then(function (a) {
+          return fetch(a + '/letter', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ vid: T ? T.vid() : '', name: nm.value, message: msg.value, trail: T ? T.trail() : {}, website: f.querySelector('.h-hp').value }) });
+        }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok && j.ok, j: j }; }); }).then(function (res) {
+          f.classList.remove('sending');
+          if (!res.ok) { err.textContent = (res.j && res.j.error) || 'The slot is stuck. Try again in a moment.'; return; }
+          formEl.classList.add('posted'); thunk(300, 0, .06); thunk(180, .25, .09);
+          try { window.dispatchEvent(new CustomEvent('pec-find', { detail: 'posted a letter' })); } catch (er) {}
+          setTimeout(function () { closeForm(); say('Received. I read everything, eventually.'); }, 900);
+        }).catch(function () { f.classList.remove('sending'); err.textContent = 'The slot is stuck. Try again in a moment.'; });
+      });
+      setTimeout(function () { formEl && formEl.classList.add('on'); msg.focus(); }, 20);
+    }
+    function closeForm() { if (!formEl) return; var x = formEl; formEl = null; x.classList.remove('on'); setTimeout(function () { x.remove(); }, 350); }
 
     /* ---------- sound: a latch going in and out, the house's ticking clock, a knock ---------- */
     var ac = null;
@@ -162,6 +204,7 @@
       tYaw = dragYaw + (gyroOn && gyro ? gyro.yaw : 0);
       tPitch = Math.max(-35, Math.min(35, dragPitch + (gyroOn && gyro ? gyro.pitch : 0)));
       render(); raf = inside ? requestAnimationFrame(loop) : 0;
+      var f = facing(); if (f !== lastFacing) { lastFacing = f; try { window.dispatchEvent(new CustomEvent('pec-facing', { detail: f })); } catch (e) {} }
     }
     function facing() { var a = ((Math.round(yaw / 90) % 4) + 4) % 4; return ['front', 'right', 'back', 'left'][a]; }
     function dragging() {
@@ -219,7 +262,7 @@
       render();
       faces.front.appendChild(study);
       document.body.classList.add('in-house'); stage.classList.add('open');
-      inside = true; loop(); latch(); ambience(true);
+      inside = true; lastFacing = ''; loop(); latch(); ambience(true);
       try { history.pushState({ pecHouse: 1 }, '', location.pathname + location.search + '#study'); } catch (e) {}
       var quick = calm();
       world.style.transition = 'none'; world.style.transform = flipFrom(r);
@@ -238,7 +281,7 @@
       }); });
     }
     function leave() {
-      if (!inside || busy) return; busy = true;
+      if (!inside || busy) return; busy = true; closeForm();
       gyroOn = false; window.removeEventListener('deviceorientation', orient);
       var quick = calm();
       dragYaw = Math.round(yaw / 360) * 360; dragPitch = 0;        // turn back to face the desk by the short way
