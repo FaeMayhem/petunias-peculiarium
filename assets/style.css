@@ -1842,11 +1842,11 @@ html.calm .study .st-lights i { animation: none; }
 .study.candle-out .st-radio.on .st-dial { box-shadow: 0 0 10px 3px #ffb84a, 0 0 30px 10px rgba(255,170,70,.35); }
 .study.candle-out .st-radio:not(.on) .st-dial { background: radial-gradient(circle, rgba(255,200,120,.25), transparent 70%); }
 html.calm .study .st-screen { animation: none !important; }
-/* Petunia's desk chair at the kneehole (9 Dec) */
-.study .st-chair { transform-origin: 50% 100%; }
-.study .st-chair.creak { animation: st-creak .7s ease-in-out; }
+/* Petunia's workbench stool at the kneehole (9 Dec) */
+.study .st-stool { transform-origin: 50% 100%; }
+.study .st-stool.creak { animation: st-creak .7s ease-in-out; }
 @keyframes st-creak { 30% { transform: rotate(-2deg) translateX(-1%); } 65% { transform: rotate(1.5deg); } }
-html.calm .study .st-chair.creak { animation: none; }
+html.calm .study .st-stool.creak { animation: none; }
 /* handwritten names on the specimen-jar labels (9 Dec) */
 .study { container-type: inline-size; }
 .study .st-jlabel { position: absolute; z-index: 2; left: 55%; top: 22%; width: 35%; height: 12%; display: flex; align-items: center; justify-content: center; overflow: hidden;
