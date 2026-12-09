@@ -96,7 +96,7 @@
       var d = document.querySelector('.soc-drawer'); if (d && d._close) d._close();
       setTimeout(function () { haze(packed); }, 350);
     });
-    function ember() { pipe.style.setProperty('--ember', BLENDS[packed].ember); pipe.setAttribute('aria-label', 'Petunia’s pipe, packed with ' + BLENDS[packed].name + '. Tap to take a puff.'); }
+    function ember() { pipe.style.setProperty('--ember', BLENDS[packed].ember); pipe.classList.remove('packed'); void pipe.offsetWidth; pipe.classList.add('packed'); pipe.setAttribute('aria-label', 'Petunia’s pipe, packed with ' + BLENDS[packed].name + '. Tap to take a puff.'); }
     ember();
     try { if (!sessionStorage.getItem('pec-pipe-hint')) { sessionStorage.setItem('pec-pipe-hint', '1'); setTimeout(function () { say('Her pipe. Tap one of the tins to fill it, then tap the pipe to take a puff.'); }, 900); } } catch (e) {}
     list.forEach(function (k, i) {
@@ -116,8 +116,10 @@
     '.soc-item.pot-pipe,.soc-item.pot-tin{background:none;border:0;padding:0;cursor:pointer;filter:drop-shadow(2px 5px 4px rgba(0,0,0,.55))}' +
     '.soc-item.pot-pipe svg,.soc-item.pot-tin svg{display:block;width:100%;height:auto}' +
     '.soc-item.pot-pipe{transform:rotate(-8deg);position:absolute}.soc-item.pot-tin{transform:rotate(6deg)}' +
-    '.pot-ember{position:absolute;left:62%;top:17%;width:14%;height:9%;border-radius:50%;background:radial-gradient(var(--ember,#ffb060),#c03a10 60%,transparent 70%);opacity:.0;animation:pot-ember 3s ease-in-out infinite}' +
-    '@keyframes pot-ember{50%{opacity:.55}}' +
+    '.pot-ember{position:absolute;left:59%;top:15%;width:20%;height:13%;border-radius:50%;background:radial-gradient(#fff6d0 0,var(--ember,#ffb060) 35%,rgba(160,40,10,.9) 62%,transparent 72%);box-shadow:0 0 14px 4px var(--ember,#ffb060);opacity:.8;animation:pot-ember 2.4s ease-in-out infinite;pointer-events:none}' +
+    '@keyframes pot-ember{50%{opacity:1;transform:scale(1.12)}}' +
+    '.soc-item.pot-pipe.packed .pot-ember{animation:pot-flare .9s ease-out}@keyframes pot-flare{0%{transform:scale(1);opacity:.8}30%{transform:scale(1.8);opacity:1}100%{transform:scale(1);opacity:.8}}' +
+    'html.calm .pot-ember{animation:none!important}' +
     '.soc-item.pot-tin.wiggle{animation:pot-wiggle .5s ease-in-out}@keyframes pot-wiggle{30%{transform:rotate(-2deg)}60%{transform:rotate(10deg)}}' +
     '.pot-haze{position:fixed;inset:0;z-index:9800;pointer-events:none;opacity:0;transition:opacity 2.5s ease}' +
     '.pot-haze.on{opacity:1}' +
