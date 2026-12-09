@@ -49,7 +49,9 @@
     if (html_) noteEl.innerHTML = text; else noteEl.textContent = text;
     var r = near.getBoundingClientRect(), s = study.getBoundingClientRect();
     var cx = (r.left + r.width / 2 - s.left) / s.width * 100;
-    noteEl.style.left = Math.min(78, Math.max(22, cx)) + '%';
+    var half = noteEl.offsetWidth / s.width * 50 + 2;            // keep the whole note inside the picture
+    half = Math.min(50, Math.max(22, half));
+    noteEl.style.left = Math.min(100 - half, Math.max(half, cx)) + '%';
     noteEl.style.bottom = Math.min(80, (s.bottom - r.top) / s.height * 100 + 2) + '%';
     noteEl.classList.add('on'); clearTimeout(noteTimer);
     noteTimer = setTimeout(function () { noteEl.classList.remove('on'); }, html_ ? 6500 : 4200);
