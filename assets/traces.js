@@ -62,7 +62,7 @@
   // one plain line in the footer, so nobody is counted without being told
   var f = document.querySelector('footer.site .wrap');
   if (f) { var p = document.createElement('p'); p.className = 'small traces-note';
-    p.textContent = 'The house keeps an anonymous tally of what gets tapped and how long people stay (no names, no addresses), so it can get better.';
+    p.textContent = 'The house keeps a tally of what gets tapped and how long people stay, so it can get better. It keeps no addresses, and no names except for the few people helping test it.';
     f.appendChild(p); }
 
   window.PeculiariumTraces = { vid: function () { return vid; }, trail: function () { return all; }, api: function () { return api; } };
