@@ -24,6 +24,7 @@
       dayNum: Math.floor(Date.UTC(y, m - 1, day) / 864e5) };
   }
   var T = boston();
+  window.PeculiariumScene = window.PeculiariumScene || {}; window.PeculiariumScene.T = T;   // potions.js reads the day too
   var weekend = T.wd === 'Sat' || T.wd === 'Sun';
   function pick(list, salt, every) { var n = Math.floor(T.dayNum / (every || 1)); var h = Math.abs(Math.sin(n * 12.9898 + salt * 78.233) * 43758.5453); return list[Math.floor((h % 1) * list.length)]; }
   var season = (T.m === 12 || (T.m === 1 && T.d <= 6)) ? 'winter' : (T.m === 10 ? 'halloween' : (T.m === 2 && T.d <= 14 ? 'valentine' : ''));
@@ -244,8 +245,9 @@
   eye.addEventListener('click', function (e) { eye.classList.add('blink'); setTimeout(function () { eye.classList.remove('blink'); }, 500); note('It sees you. It always has.', e.currentTarget); });
 
   // the rotating middle of the desk: notebook most days, the frog some weekends
-  var SLOT_B = ['notebook', 'letter', 'stereoscope', 'planchette', 'notebook', 'musicbox'];
+  var SLOT_B = ['notebook', 'letter', 'stereoscope', 'planchette', 'notebook', 'musicbox', 'flask'];
   var slotB = pick(SLOT_B, 3, 2);
+  if (/[?&]flask=1/.test(location.search)) slotB = 'flask';      // preview
   var weekN = Math.floor((T.dayNum + 4) / 7);
   if (T.wd === 'Sat' && weekN % 2 === 0) slotB = 'frog';
   if (T.wd === 'Sun' && weekN % 3 === 0) slotB = 'frog';
@@ -281,12 +283,66 @@
       });
     } else if (n === 'musicbox') {
       var mb = thing('musicbox', 'A music box. Tap to open it.', x, DESK + 2, 112, 'musicbox');
-      var tune = null;
+      var tune = null, boxImg = mb.querySelector('img');
+      // little Petunia on her turntable: her own image so she can turn while the tune plays
+      var dancer = img('musicbox-petunia', 'st-mb-dancer'); dancer.alt = ''; mb.appendChild(dancer);
+      if (!document.getElementById('st-mb-css')) {
+        var mbcss = document.createElement('style'); mbcss.id = 'st-mb-css';
+        mbcss.textContent = '.study .st-musicbox .st-mb-dancer{position:absolute;left:35.33%;top:11.67%;width:29.33%;display:none;transform-origin:50% 100%;animation:none!important}' +
+          '.study .st-musicbox.open .st-mb-dancer{display:block;animation:st-mb-turn 3.2s linear infinite!important}' +
+          '@keyframes st-mb-turn{0%{transform:scaleX(1) translateY(0)}25%{transform:scaleX(.08) translateY(-3%)}50%{transform:scaleX(-1) translateY(0)}75%{transform:scaleX(-.08) translateY(-3%)}100%{transform:scaleX(1) translateY(0)}}' +
+          'html.calm .study .st-musicbox.open .st-mb-dancer{animation:none!important}' +
+          '@media (prefers-reduced-motion: reduce){.study .st-musicbox.open .st-mb-dancer{animation:none!important}}';
+        document.head.appendChild(mbcss);
+      }
+      function closeBox() { mb.classList.remove('open'); boxImg.src = A + 'musicbox.png'; }
       mb.addEventListener('click', function () {
-        var open = mb.classList.toggle('open'); mb.querySelector('img').src = A + (open ? 'musicbox-open' : 'musicbox') + '.png';
-        if (open) { hush(); tune = new Audio('assets/audio/theme-soft.mp3'); tune.volume = 0.6; tune.play().catch(function () {}); setTimeout(function () { if (tune) { tune.pause(); mb.classList.remove('open'); mb.querySelector('img').src = A + 'musicbox.png'; } }, 22000); }
+        var open = mb.classList.toggle('open'); boxImg.src = A + (open ? 'musicbox-open' : 'musicbox') + '.png';
+        if (open) { hush(); var t = tune = new Audio('assets/audio/theme-soft.mp3'); tune.volume = 0.6; tune.play().catch(function () {}); setTimeout(function () { if (tune === t) { tune.pause(); tune = null; closeBox(); } }, 22000); }
         else if (tune) { tune.pause(); tune = null; }
       });
+    } else if (n === 'flask') {
+      // an Erlenmeyer flask of something glowing; the brew changes every day
+      var BREWS = [
+        ['#86e04f', 'Absinthe, more or less. Mostly less.', 'Wormwood, anise, and one ingredient I won’t write down.'],
+        ['#d0182f', 'Not blood. Probably not blood.', 'It was blue this morning. I don’t like that it changed.'],
+        ['#9548ff', 'Tincture of nightshade. For the moths. Not for you.', 'It hums if you hold it to your ear. Don’t.'],
+        ['#ffb22e', 'Amber tonic. Restores vigour, or removes it, depending.', 'Smells of burnt sugar and a closed church.'],
+        ['#3c86ff', 'Prussian blue, dissolved. It stains everything it touches, including Atticus.', 'The glow is a side effect. So is the humming.'],
+        ['#d6e03a', 'Bile, distilled. It’s for science. It’s always for science.', 'Don’t let Vesalius near it. He got near it.'],
+        ['#ff5fa5', 'Rose water and laudanum. A lady’s restorative.', 'Two drops for nerves. Three for Thursdays.'],
+        ['#cfdbe8', 'Quicksilver tonic. It moves on its own when nobody’s looking.', 'Victorian doctors swore by mercury. Swore at it, too.'],
+        ['#2fd6b2', 'Verdigris and something luminous from the harbour.', 'It’s brighter at night. It was brighter last night than tonight.']];
+      var br = BREWS[((T.dayNum % BREWS.length) + BREWS.length) % BREWS.length], col = br[0];
+      var fl = thing('flask', 'A glowing flask on the desk. Tap it.', x, DESK + 2, 96, null);
+      fl.style.setProperty('--brew', col);
+      fl.innerHTML = '<span class="st-flask-glow"></span>' +
+        '<svg viewBox="0 0 60 84" aria-hidden="true"><defs><clipPath id="st-fl-in"><path d="M25 30 V12 h10 V30 L53 72 q2 7 -5 8 H12 q-7 -1 -5 -8 Z"/></clipPath></defs>' +
+        '<g clip-path="url(#st-fl-in)"><path class="st-flask-liq" d="M0 48 q15 -3 30 0 t30 0 V84 H0 Z" fill="' + col + '"/>' +
+        '<circle class="st-fb st-fb1" cx="24" cy="76" r="1.8"/><circle class="st-fb st-fb2" cx="33" cy="78" r="1.3"/><circle class="st-fb st-fb3" cx="38" cy="75" r="2.1"/><circle class="st-fb st-fb4" cx="28" cy="79" r="1.1"/></g>' +
+        '<path d="M25 30 V12 h10 V30 L53 72 q2 7 -5 8 H12 q-7 -1 -5 -8 Z" fill="rgba(210,230,236,.14)" stroke="rgba(235,244,248,.8)" stroke-width="1.6"/>' +
+        '<path d="M14 70 L27 40" stroke="rgba(255,255,255,.55)" stroke-width="1.6" stroke-linecap="round"/>' +
+        '<path d="M40 58 h5 M42 64 h5 M44 52 h3" stroke="rgba(235,244,248,.6)" stroke-width="1"/>' +
+        '<rect x="23" y="3" width="14" height="11" rx="2" fill="#8a5a32" stroke="#3a2412" stroke-width="1.2"/><path d="M23 6 h14" stroke="#5e3a1e" stroke-width="1"/></svg>';
+      fl.addEventListener('click', function (e) {
+        fl.classList.remove('stirred'); void fl.offsetWidth; fl.classList.add('stirred');
+        note(cycle([br[1], br[2]], 'st-flask'), e.currentTarget);
+      });
+      if (!document.getElementById('st-flask-css')) {
+        var fcss = document.createElement('style'); fcss.id = 'st-flask-css';
+        fcss.textContent =
+          '.study .st-flask{overflow:visible}.study .st-flask svg{position:relative;display:block;width:100%;height:auto;filter:drop-shadow(0 0 6px var(--brew)) drop-shadow(0 0 2px var(--brew))}' +
+          '.study .st-flask-glow{position:absolute;left:-40%;right:-40%;top:15%;bottom:-25%;border-radius:50%;background:radial-gradient(closest-side,var(--brew),transparent);opacity:.32;animation:st-flask-pulse 3.4s ease-in-out infinite;pointer-events:none}' +
+          '.study.candle-out .st-flask-glow{opacity:.75}.study.candle-out .st-flask svg{filter:drop-shadow(0 0 10px var(--brew)) drop-shadow(0 0 4px var(--brew))}' +
+          '@keyframes st-flask-pulse{50%{opacity:.5;transform:scale(1.08)}}' +
+          '.study .st-flask-liq{animation:st-flask-wave 2.8s ease-in-out infinite;transform-box:fill-box}@keyframes st-flask-wave{50%{transform:translateX(-12%)}}' +
+          '.study .st-fb{fill:rgba(255,255,255,.75);animation:st-flask-bub 2.6s ease-in infinite;transform-box:fill-box}.study .st-fb2{animation-delay:.7s}.study .st-fb3{animation-delay:1.4s}.study .st-fb4{animation-delay:2s}' +
+          '@keyframes st-flask-bub{0%{transform:translateY(0);opacity:0}15%{opacity:1}80%{opacity:.9}100%{transform:translateY(-26px);opacity:0}}' +
+          '.study .st-flask.stirred svg{animation:st-flask-shake .7s ease-in-out}.study .st-flask.stirred .st-fb{animation-duration:.8s}' +
+          '@keyframes st-flask-shake{20%{transform:rotate(-7deg)}45%{transform:rotate(6deg)}70%{transform:rotate(-3deg)}}' +
+          'html.calm .study .st-flask *{animation:none!important}@media (prefers-reduced-motion: reduce){.study .st-flask *{animation:none!important}}';
+        document.head.appendChild(fcss);
+      }
     } else if (n === 'wardian') {
       var wc = thing('wardian', 'A Wardian case full of ferns', x, DESK + 2, 150, 'wardian');
       var tend = document.createElement('span'); tend.className = 'st-tendril'; wc.appendChild(tend);
@@ -497,7 +553,7 @@
     o.connect(f); f.connect(g); g.connect(c.destination); o.start(); lfo.start(); o.stop(c.currentTime + 2.7); lfo.stop(c.currentTime + 2.7);
   };
   function sillCat(arriving) {
-    var cat = thing('cat', 'Vesalius the cat, on the windowsill, watching', 606, 558, 86, 'cat-sit');
+    var cat = thing('cat', 'Vesalius the cat, on the windowsill, watching', 632, 558, 130, 'cat-sit');
     study.insertBefore(cat, tv);                   // sits back on the sill, behind what's on the desk
     var tail = img('cat-tail', 'st-tail'); cat.appendChild(tail);
     if (arriving) { cat.classList.add('arriving'); setTimeout(function () { cat.classList.remove('arriving'); }, 1600); }
@@ -508,7 +564,7 @@
   }
   if (catSpot === 'sill') sillCat(false);
   else if (catSpot === 'curl') {
-    var cc = thing('cat', 'Vesalius the cat, asleep on the windowsill', 690, 558, 112, 'cat-curl');
+    var cc = thing('cat', 'Vesalius the cat, asleep on the windowsill', 684, 558, 165, 'cat-curl');
     study.insertBefore(cc, tv);
     cc.addEventListener('click', function (e) { purr(); cc.classList.add('purring'); setTimeout(function () { cc.classList.remove('purring'); }, 2600);
       note(cycle(['Vesalius, asleep. Don\u2019t. He bites.', 'He\u2019s purring. That\u2019s worse.'], 'st-catc'), e.currentTarget); });

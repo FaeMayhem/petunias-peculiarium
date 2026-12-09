@@ -195,7 +195,9 @@ def musicbox(opened):
         d.polygon([(10, 60), (140, 60), (134, 4), (16, 4)], fill=(120, 72, 38, 255), outline=(40, 22, 10, 255))
         d.rectangle((26, 14, 124, 54), fill=(150, 40, 60, 255))
         d.rectangle((16, 54, 134, 62), fill=(200, 160, 70, 255))
-        g = sticker('ghost-petunia-happy.svg', 44); im.alpha_composite(g, (53, 14))
+        # little gold turntable; the Petunia figure is its own PNG (musicbox-petunia) so it can turn
+        d.ellipse((55, 51, 95, 59), fill=(212, 172, 80, 255), outline=(120, 86, 30, 255), width=1)
+        g = sticker('ghost-petunia-happy.svg', 44); save(g, 'musicbox-petunia')
     else:
         d.rectangle((6, 44, 144, 62), fill=(124, 74, 40, 255), outline=(40, 22, 10, 255), width=3)
     d.rectangle((140, 82, 148, 90), fill=(200, 160, 70, 255))
