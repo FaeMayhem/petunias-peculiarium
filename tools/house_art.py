@@ -304,3 +304,88 @@ def wall_fire_open():
             x, y = pts[j]; d.ellipse((x - 3, y - 4, x + 3, y + 4), fill=(126, 98, 44, 255), outline=(80, 58, 24, 255))
     save(im, 'wall-fire-open')
 wall_fire_open()
+
+# ---------------- paintings (9 Dec): Uncle Mortimer (eyes follow you; pupils are added by house.js) ----------------
+MORT_EYES = [(83, 118), (117, 118)]          # eye centres in the 200 x 290 portrait, design px (pupils placed from these)
+def portrait_mortimer():
+    S = 4; W0, H0 = 200, 290
+    im = Image.new('RGBA', (W0 * S, H0 * S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    def B(x0, y0, x1, y1): return (x0 * S, y0 * S, x1 * S, y1 * S)
+    # gilt oval frame
+    d.ellipse(B(0, 0, 200, 290), fill=(120, 88, 36, 255)); d.ellipse(B(6, 6, 194, 284), fill=(196, 156, 74, 255))
+    d.ellipse(B(12, 12, 188, 278), fill=(98, 70, 28, 255)); d.ellipse(B(18, 18, 182, 272), fill=(28, 26, 30, 255))
+    # canvas: murky green-brown background with a vignette
+    bg = Image.new('RGBA', im.size, (0, 0, 0, 0)); bd = ImageDraw.Draw(bg)
+    for r in range(40, 0, -1):
+        t = r / 40; c = (int(30 + 40 * (1 - t)), int(34 + 34 * (1 - t)), int(26 + 18 * (1 - t)), 255)
+        bd.ellipse(B(100 - 82 * t, 145 - 125 * t, 100 + 82 * t, 145 + 125 * t), fill=c)
+    mask = Image.new('L', im.size, 0); ImageDraw.Draw(mask).ellipse(B(18, 18, 182, 272), fill=255)
+    im.paste(bg, (0, 0), mask); d = ImageDraw.Draw(im)
+    SKIN, SKIN_D, SKIN_L = (196, 168, 140, 255), (150, 120, 96, 255), (222, 200, 176, 255)
+    # coat and shoulders
+    d.polygon([(30 * S, 272 * S), (40 * S, 210 * S), (72 * S, 188 * S), (128 * S, 188 * S), (160 * S, 210 * S), (170 * S, 272 * S)], fill=(18, 16, 20, 255))
+    # high white collar, black cravat, a pin
+    d.polygon([(78 * S, 178 * S), (100 * S, 206 * S), (122 * S, 178 * S), (126 * S, 196 * S), (100 * S, 224 * S), (74 * S, 196 * S)], fill=(226, 220, 204, 255))
+    d.polygon([(88 * S, 200 * S), (112 * S, 200 * S), (106 * S, 236 * S), (94 * S, 236 * S)], fill=(30, 22, 30, 255))
+    d.ellipse(B(97, 212, 103, 218), fill=(150, 30, 40, 255))
+    # neck and head (long, gaunt, bald), mutton-chop whiskers
+    d.rectangle(B(86, 160, 114, 186), fill=SKIN_D)
+    d.ellipse(B(62, 60, 138, 178), fill=SKIN)
+    d.ellipse(B(70, 62, 120, 96), fill=SKIN_L)                          # shine on the dome
+    for side in (-1, 1):
+        cx = 100 + side * 34
+        d.polygon([(cx * S, 112 * S), ((cx + side * 6) * S, 120 * S), ((cx + side * 4) * S, 162 * S), ((100 + side * 14) * S, 172 * S), ((100 + side * 22) * S, 150 * S)], fill=(176, 172, 164, 255))
+    # brows, eye whites (the pupils are separate), bags, nose, a thin unhappy mouth
+    for (ex, ey) in MORT_EYES:
+        d.polygon([((ex - 12) * S, (ey - 9) * S), ((ex + 12) * S, (ey - 12) * S), ((ex + 12) * S, (ey - 8) * S), ((ex - 12) * S, (ey - 5) * S)], fill=(150, 146, 140, 255))
+        d.ellipse(B(ex - 9, ey - 5, ex + 9, ey + 5), fill=(226, 222, 206, 255), outline=SKIN_D, width=S)
+        d.arc(B(ex - 9, ey + 2, ex + 9, ey + 10), 20, 160, fill=SKIN_D, width=S)
+    d.polygon([(100 * S, 120 * S), (94 * S, 146 * S), (104 * S, 148 * S)], fill=SKIN_D)
+    d.line([(88 * S, 160 * S), (112 * S, 158 * S)], fill=(110, 60, 56, 255), width=2 * S)
+    # craquelure: fine cracks over the paint
+    rnd = random.Random(5)
+    for _ in range(70):
+        x, y = rnd.randint(24, 176), rnd.randint(24, 266)
+        if ((x - 100) / 82) ** 2 + ((y - 145) / 125) ** 2 < 1:
+            d.line([(x * S, y * S), ((x + rnd.randint(-6, 6)) * S, (y + rnd.randint(-6, 6)) * S)], fill=(0, 0, 0, 60), width=1)
+    # brass plate
+    d.rounded_rectangle(B(66, 276, 134, 290), 2 * S, fill=(196, 156, 74, 255), outline=(98, 70, 28, 255), width=S)
+    im = im.resize((W0 * 2, H0 * 2), Image.LANCZOS)
+    ImageDraw.Draw(im).text((200, 566), 'MORTIMER', fill=(70, 46, 16, 255), anchor='mm', font=__import__('PIL.ImageFont', fromlist=['x']).truetype('/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf', 15))
+    save(im, 'portrait-mortimer')
+
+# ---------------- paintings: Boon Island light at sea (the sea changes whenever you look away; house.js swaps the 4 states) ----------------
+def seascape(state):
+    S = 4; W0, H0 = 220, 170
+    im = Image.new('RGBA', (W0 * S, H0 * S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    def B(x0, y0, x1, y1): return (x0 * S, y0 * S, x1 * S, y1 * S)
+    d.rectangle(B(0, 0, 220, 170), fill=(42, 26, 14, 255)); d.rectangle(B(5, 5, 215, 165), fill=(150, 112, 50, 255)); d.rectangle(B(10, 10, 210, 160), fill=(70, 46, 20, 255))
+    sky = {'calm': (120, 128, 140), 'storm': (46, 50, 62), 'ship': (100, 104, 120), 'empty': (150, 140, 130)}[state]
+    sea = {'calm': (60, 84, 96), 'storm': (30, 42, 50), 'ship': (50, 70, 84), 'empty': (90, 96, 98)}[state]
+    for i in range(70):
+        t = i / 70; c = tuple(int(sky[k] * (1 - .35 * t)) for k in range(3)) + (255,)
+        d.rectangle(B(14, 14 + i, 206, 15 + i), fill=c)
+    d.rectangle(B(14, 84, 206, 156), fill=sea + (255,))
+    rnd = random.Random(7 if state != 'storm' else 9)
+    for _ in range(60 if state == 'storm' else 30):
+        x, y = rnd.randint(16, 200), rnd.randint(88, 152); l = rnd.randint(4, 14)
+        d.line([(x * S, y * S), ((x + l) * S, y * S)], fill=(200, 210, 214, 120 if state != 'storm' else 200), width=S)
+    # the rock and the lighthouse
+    d.polygon([(120 * S, 100 * S), (150 * S, 86 * S), (186 * S, 92 * S), (200 * S, 104 * S)], fill=(40, 36, 34, 255))
+    d.polygon([(156 * S, 88 * S), (160 * S, 44 * S), (170 * S, 44 * S), (174 * S, 88 * S)], fill=(214, 206, 190, 255))
+    d.rectangle(B(158, 36, 172, 44), fill=(30, 30, 30, 255)); d.polygon([(156 * S, 36 * S), (165 * S, 28 * S), (174 * S, 36 * S)], fill=(30, 30, 30, 255))
+    lit = state in ('storm', 'ship')
+    d.rectangle(B(160, 38, 170, 43), fill=(255, 226, 120, 255) if lit else (90, 90, 90, 255))
+    if lit:
+        beam = Image.new('RGBA', im.size, (0, 0, 0, 0)); ImageDraw.Draw(beam).polygon([(165 * S, 40 * S), (40 * S, 24 * S), (40 * S, 58 * S)], fill=(255, 230, 150, 60))
+        im.alpha_composite(beam); d = ImageDraw.Draw(im)
+    if state == 'storm':
+        d.line([(60 * S, 14 * S), (52 * S, 40 * S), (64 * S, 44 * S), (54 * S, 74 * S)], fill=(236, 236, 255, 255), width=2 * S)
+    if state == 'ship':                                                  # a small ship, coming too close
+        d.polygon([(54 * S, 104 * S), (96 * S, 104 * S), (90 * S, 112 * S), (60 * S, 112 * S)], fill=(30, 22, 18, 255))
+        d.line([(74 * S, 104 * S), (74 * S, 64 * S)], fill=(30, 22, 18, 255), width=2 * S)
+        d.polygon([(76 * S, 68 * S), (92 * S, 84 * S), (76 * S, 98 * S)], fill=(200, 194, 176, 255))
+    if state == 'empty':                                                  # someone standing on the rock
+        d.rectangle(B(140, 76, 143, 90), fill=(16, 14, 14, 255)); d.ellipse(B(139, 72, 144, 77), fill=(16, 14, 14, 255))
+    im = im.resize((W0 * 2, H0 * 2), Image.LANCZOS)
+    save(im, 'seascape-' + state)

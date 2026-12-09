@@ -17,7 +17,7 @@
   }
   var DAY = bostonDay();
   var FIRE_OPEN = DAY >= '2026-12-13';          // Ep 6, Boon Appétit: the fireplace sheet comes off
-  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/house.css?v=8'; document.head.appendChild(link);
+  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/house.css?v=9'; document.head.appendChild(link);
 
   function start() {
     var study = document.querySelector('header.site .study');
@@ -127,6 +127,42 @@
         say(pickLine('keys', ['Not yours. Not yet.', 'The cellar, the attic, the jar cabinet, and one nobody remembers.', 'Every key in the house but the one you want.', 'They’re warm. Someone was just holding them.']));
       });
       ring.classList.add('h-keyring'); ring.innerHTML = '<img src="assets/house/keyring.png" alt="">';
+      // PAINTINGS (9 Dec). Uncle Mortimer, right of the door: his eyes follow you.
+      var mort = hot(faces.back, 'A portrait of Uncle Mortimer in an oval gilt frame. His eyes follow you.', 612, 402, 772, 634, function (b) {
+        b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge');
+        say(pickLine('mort', ['Uncle Mortimer. You’ve met his skull. It’s on the shelf.', 'He never liked visitors. He still doesn’t.', 'Painted the week before he died. He sat very still for it. Practice, perhaps.', 'Don’t stare back. He wins.']));
+      });
+      mort.classList.add('h-painting', 'h-mort');
+      mort.innerHTML = '<img src="assets/house/portrait-mortimer.png" alt=""><i class="h-pupil" style="left:41.5%;top:40.7%"></i><i class="h-pupil" style="left:58.5%;top:40.7%"></i>';
+      var pupils = mort.querySelectorAll('.h-pupil'), wander = 0;
+      function lookAt(x, y) {
+        if (calm()) return;
+        var r = mort.getBoundingClientRect(); if (!r.width) return;
+        var dx = x - (r.left + r.width / 2), dy = y - (r.top + r.height * .41), m = Math.sqrt(dx * dx + dy * dy) || 1;
+        var ox = dx / m * Math.min(1, m / 200) * 2.2, oy = dy / m * Math.min(1, m / 200) * 1.1;
+        for (var i = 0; i < pupils.length; i++) pupils[i].style.transform = 'translate(calc(-50% + ' + ox + 'cqw), calc(-50% + ' + oy + 'cqw))';
+      }
+      stage.addEventListener('pointermove', function (e) { lookAt(e.clientX, e.clientY); }, { passive: true });
+      stage.addEventListener('pointerdown', function (e) { lookAt(e.clientX, e.clientY); }, { passive: true });
+      window.addEventListener('pec-facing', function () { lookAt(innerWidth / 2, innerHeight / 2); });   // turn round, and he's already looking at you
+      // Boon Island light, left of the door, above the keys: the sea is different every time you look back at it.
+      var SEA = ['calm', 'storm', 'ship', 'empty'], seaI = 0;
+      var sea = hot(faces.back, 'A small painting of a lighthouse on a rock at sea', 40, 150, 240, 305, function () {
+        say(pickLine('sea-' + SEA[seaI], {
+          calm: ['Boon Island light. A calm day, for once.', 'Look away and look back. Go on.'],
+          storm: ['It was calm a moment ago. I’m sure it was.', 'The light is lit. Someone out there needs it.'],
+          ship: ['A ship. Far too close to the rocks.', 'The Nottingham Galley, 1710. Don’t watch. It doesn’t end well.'],
+          empty: ['Someone is standing on the rock. There’s nobody on Boon Island.', 'He’s waving. Don’t wave back.']
+        }[SEA[seaI]]));
+      });
+      sea.classList.add('h-painting', 'h-sea');
+      sea.innerHTML = '<img src="assets/house/seascape-calm.png" alt="">';
+      var seaImg = sea.querySelector('img');
+      window.addEventListener('pec-facing', function (e) {
+        if (e.detail === 'back') return;                     // changes only while your back is turned
+        seaI = (seaI + 1 + Math.floor(Math.random() * 3)) % SEA.length;
+        seaImg.src = 'assets/house/seascape-' + SEA[seaI] + '.png';
+      });
       // the letter slot: leave a note for Miss Pickman (goes to the board worker's letters; Marie reads them on backstage)
       var slot = el('button', 'h-hot h-slot', faces.back); slot.type = 'button'; pos(slot, 352, 432, 472, 452);
       slot.setAttribute('aria-label', 'A brass letter slot in the door. Tap to leave a note for Miss Pickman.');

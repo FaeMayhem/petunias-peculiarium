@@ -155,3 +155,8 @@ html.calm .house .h-fire i, html.calm .house .h-fire b, html.calm .house .h-fire
 @keyframes hKeyJingle { 15% { transform: rotate(-14deg); } 35% { transform: rotate(11deg); } 55% { transform: rotate(-7deg); } 75% { transform: rotate(4deg); } }
 html.calm .house .h-keyring img { animation: none; }
 @media (prefers-reduced-motion: reduce) { .house .h-keyring img { animation: none; } }
+/* paintings on the walls (9 Dec) */
+.house .h-painting img { display: block; width: 100%; height: auto; pointer-events: none; filter: drop-shadow(3px 6px 4px rgba(0,0,0,.6)); }
+.house .h-mort { container-type: inline-size; }
+.house .h-pupil { position: absolute; width: 3.6%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #4a3a30, #120c0a 70%);
+  transform: translate(-50%, -50%); transition: transform .35s ease-out; pointer-events: none; }
