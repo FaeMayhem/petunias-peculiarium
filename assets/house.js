@@ -17,7 +17,7 @@
   }
   var DAY = bostonDay();
   var FIRE_OPEN = DAY >= '2026-12-13';          // Ep 6, Boon Appétit: the fireplace sheet comes off
-  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/house.css?v=17'; document.head.appendChild(link);
+  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/house.css?v=18'; document.head.appendChild(link);
 
   function start() {
     var study = document.querySelector('header.site .study');
@@ -29,6 +29,8 @@
     key.setAttribute('aria-label', 'A brass key on a hook. Tap to step into the study.');
     var ki = document.createElement('img'); ki.src = A + 'key.png'; ki.alt = ''; ki.draggable = false; key.appendChild(ki);
     key.style.left = ((40 - 26) / SW * 100) + '%'; key.style.bottom = ((SH - 452) / SH * 100) + '%'; key.style.width = (52 / SW * 100) + '%';
+    // a little paper tag on the key, in Petunia's hand
+    var tag = document.createElement('span'); tag.className = 'st-key-tag'; tag.setAttribute('aria-hidden', 'true'); tag.textContent = 'Come in'; key.appendChild(tag);
     study.appendChild(key);
     // a glint now and then, and one swing on a first visit so people notice it
     // until someone has stepped in once, the key keeps catching the eye: a swing every so often, and a
@@ -37,9 +39,28 @@
     function swing() { if (calm() || document.body.classList.contains('in-house')) return; key.classList.remove('swing'); void key.offsetWidth; key.classList.add('swing'); setTimeout(function () { key.classList.remove('swing'); }, 2400); }
     var unseen = function () { return !store('pec-house-seen') || /[?&]house=1/.test(location.search); };
     setInterval(function () { if (!document.body.classList.contains('in-house') && Math.random() < (unseen() ? .8 : .5)) glint(); }, 9000);
+    // the ghost in the jar wants out too: it drifts to the side of the jar nearest the key, presses a little
+    // arm against the glass toward it, and the key swings as if it felt that.
+    var jar = study.querySelector('.medallion'), jarOpen = jar && jar.getAttribute('src'), reachBox, reachImg, R;
+    if (jar && /jar-medallion\.png/.test(jarOpen) && jar.parentNode) {
+      R = { empty: jarOpen.replace('jar-medallion.png', 'jar-medallion-empty.png'), alone: jarOpen.replace('jar-medallion.png', 'jar-ghost-alone.png'), reach: jarOpen.replace('jar-medallion.png', 'jar-ghost-reach.png') };
+      [R.empty, R.alone, R.reach].forEach(function (u) { new Image().src = u; });
+      reachBox = document.createElement('span'); reachBox.className = 'jar-reach'; reachBox.setAttribute('aria-hidden', 'true');
+      reachImg = document.createElement('img'); reachImg.alt = ''; reachImg.draggable = false; reachBox.appendChild(reachImg);
+      jar.parentNode.appendChild(reachBox);
+    }
+    function reach() {
+      if (!reachBox || calm() || document.hidden || document.body.classList.contains('in-house') || jar.classList.contains('reaching')) return false;
+      jar.classList.add('reaching'); reachImg.src = R.alone; jar.src = R.empty; reachBox.classList.add('on');
+      setTimeout(function () { reachImg.src = R.reach; swing(); }, 1100);
+      setTimeout(function () { reachImg.src = R.alone; }, 3300);
+      setTimeout(function () { reachBox.classList.remove('on'); jar.src = jarOpen; jar.classList.remove('reaching'); }, 4300);
+      return true;
+    }
+    function cue() { if (!reach()) swing(); }
     if (unseen()) {
-      setTimeout(swing, 6000);
-      var swings = setInterval(function () { if (!unseen()) return clearInterval(swings); swing(); }, 22000);
+      setTimeout(cue, 6000);
+      var swings = setInterval(function () { if (!unseen()) return clearInterval(swings); cue(); }, 22000);
     }
     study.addEventListener('pointermove', function (e) {
       if (e.pointerType !== 'mouse' || document.body.classList.contains('in-house')) return;

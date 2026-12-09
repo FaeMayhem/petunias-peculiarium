@@ -27,8 +27,10 @@
     var shut = open.replace("jar-medallion.png", "jar-medallion-blink.png");
     new Image().src = shut;
     var blink = function (twice) {
+      if (jar.classList.contains("reaching")) return;   // the ghost is out at the glass, reaching for the key
       jar.src = shut;
       setTimeout(function () {
+        if (jar.classList.contains("reaching")) return;
         jar.src = open;
         if (twice) setTimeout(function () { blink(false); }, 160);
       }, twice ? 240 : 140);

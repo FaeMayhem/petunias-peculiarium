@@ -8,6 +8,18 @@
 .study .st-key.glint::before { content: ""; position: absolute; inset: 15% 10% 50% 10%; background: linear-gradient(115deg, transparent 35%, rgba(255,240,200,.85) 50%, transparent 65%);
   background-size: 250% 100%; animation: hGlint 1.3s ease-out; mix-blend-mode: screen; pointer-events: none; border-radius: 40%; }
 .study .st-key:active { transform: rotate(-8deg) scale(.97); }
+.study .st-key .st-key-tag { position: absolute; left: 58%; top: 47%; z-index: 1; white-space: nowrap; pointer-events: none;
+  font-family: "Homemade Apple", "Segoe Script", cursive; font-size: clamp(7px, 1.45vw, 11px); line-height: 1.5; color: #3b2a1c;
+  padding: .2em .55em .05em 1.15em; background: #ece2c8; border-radius: 1px; transform: rotate(9deg); transform-origin: 0 50%;
+  box-shadow: 1px 2px 3px rgba(0,0,0,.5); clip-path: polygon(14% 0, 100% 0, 100% 100%, 14% 100%, 0 50%); }
+.study .st-key .st-key-tag::before { content: ""; position: absolute; left: .42em; top: 50%; width: .32em; height: .32em; margin-top: -.16em; border-radius: 50%; background: #8f7b52; }
+/* the ghost reaching for the key: an overlay on the jar's liquid while it presses against the glass */
+.jar-reach { position: absolute; left: 30.27%; top: 41.4%; width: 39.46%; height: 36.3%; overflow: hidden; pointer-events: none; display: none; border-radius: 0 0 14% 14% / 0 0 11% 11%; }
+.jar-reach.on { display: block; }
+.jar-reach img { position: absolute; left: 9.59%; top: 5.77%; width: 65.75%; height: auto; margin: 0; filter: none; }
+.jar-reach.on img { animation: jarReach 4.3s ease-in-out both; }
+@keyframes jarReach { 0% { transform: none; } 22% { transform: translate(-16.7%, 6.4%) rotate(-5deg); } 40% { transform: translate(-17.5%, 7%) rotate(-7deg); }
+  55% { transform: translate(-16.2%, 6%) rotate(-4deg); } 70% { transform: translate(-17.5%, 7%) rotate(-7deg); } 78% { transform: translate(-16.7%, 6.4%) rotate(-5deg); } 100% { transform: none; } }
 @keyframes hKeySwing { 0%,100% { transform: rotate(0); } 15% { transform: rotate(12deg); } 35% { transform: rotate(-9deg); } 55% { transform: rotate(6deg); } 75% { transform: rotate(-3deg); } }
 @keyframes hGlint { from { background-position: 120% 0; } to { background-position: -120% 0; } }
 

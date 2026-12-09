@@ -81,7 +81,7 @@ def footer(up):
       <p>Write to Petunia: <a href="mailto:{MAIL}">{MAIL}</a></p>
     </div>
   </footer>
-  <script src="{up}assets/cabinet.js?v=5" defer></script>
+  <script src="{up}assets/cabinet.js?v=6" defer></script>
   <script src="{up}assets/curios.js?v=40" defer></script>
   <script src="{up}assets/wonders.js?v=15" defer></script>
 </body>
