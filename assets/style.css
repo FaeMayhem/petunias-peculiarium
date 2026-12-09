@@ -1880,3 +1880,4 @@ html.calm .study .st-stool.creak { animation: none; }
 @keyframes drawer-open { 0% { box-shadow: 0 0 0 1px rgba(224,168,74,0.7), 0 0 26px rgba(255,190,90,0.45); transform: translateY(-3px); } 100% { box-shadow: 0 6px 18px rgba(0,0,0,0.35); transform: none; } }
 html.calm .cabinet a.drawer.rattle, html.calm .cabinet a.drawer.just-opened { animation: none; }
 @media (prefers-reduced-motion: reduce) { .cabinet a.drawer.rattle, .cabinet a.drawer.just-opened { animation: none; } }
+.medallion:focus-visible { outline: 2px solid var(--brass); outline-offset: 4px; border-radius: 50%; }

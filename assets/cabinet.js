@@ -44,6 +44,12 @@
     idle();
     if (!jar.closest("a")) {
       jar.style.cursor = "pointer";
+      // keyboard: the jar is a button too, so Enter or Space taps the glass
+      jar.setAttribute("tabindex", "0"); jar.setAttribute("role", "button");
+      jar.setAttribute("aria-label", "A specimen jar holding a small ghost. Tap the glass.");
+      jar.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); jar.click(); }
+      });
       jar.addEventListener("click", function () {
         blink(true);
         if (!reduce) {
