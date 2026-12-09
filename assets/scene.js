@@ -306,6 +306,61 @@
     if (out) { eyes.classList.remove('gone'); var p = document.createElement('span'); p.className = 'st-smoke'; candle.appendChild(p); setTimeout(function () { p.remove(); }, 2200); }
   });
 
+  // something at the window: only ever with the candle out, not every time. It goes the moment the light comes back.
+  // The shape sits in the sky behind the glass and mullions; its eyes sit above the darkness so they can glow.
+  var PK = { y0: 548, h: 176, w: 128 };
+  var pkFig = document.createElement('span'); pkFig.className = 'st-peeper';
+  pkFig.innerHTML = '<svg viewBox="0 0 128 176" preserveAspectRatio="none"><path d="M64 8 C40 8 32 28 33 50 C34 70 42 84 50 92 C30 98 10 110 4 132 L0 176 L128 176 L124 132 C118 110 98 98 78 92 C88 84 96 68 95 48 C94 26 86 8 64 8 Z" fill="#04050b" stroke="rgba(150,162,210,.55)" stroke-width="2.5"/></svg>';
+  sky.appendChild(pkFig);
+  var pkEyes = document.createElement('button'); pkEyes.type = 'button'; pkEyes.className = 'st-peeper-eyes'; pkEyes.setAttribute('aria-label', 'Something looking in at the window');
+  pkEyes.innerHTML = '<i></i><i></i>'; study.appendChild(pkEyes);
+  var pkTimers = [], pkOn = false, pkSeen = false;
+  try { pkSeen = localStorage.getItem('pec-peeper') === '1'; } catch (e) {}
+  function pkAt(x, lift, ms) {                       // x: centre in design px; lift: how far up out of the sill (0..1)
+    var dur = calm() ? 0 : ms || 0;
+    [pkFig, pkEyes].forEach(function (e) { e.style.transition = 'left ' + dur + 'ms linear, bottom ' + dur + 'ms ease-in-out, opacity ' + (calm() ? 300 : 1800) + 'ms'; });
+    var bottomY = PK.y0 + PK.h * (1 - lift);         // design px of the figure's bottom edge (below the sill when lift < 1)
+    pkFig.style.left = pct(x - PK.w / 2 - 430, 370); pkFig.style.width = pct(PK.w, 370); pkFig.style.height = pct(PK.h, 468);
+    pkFig.style.bottom = pct(548 - bottomY, 468);
+    pkEyes.style.left = pct(x - 13, SW); pkEyes.style.width = pct(26, SW); pkEyes.style.height = pct(8, SH);
+    pkEyes.style.bottom = pct(SH - (bottomY - PK.h + 48), SH);
+  }
+  function pkClear() { pkTimers.forEach(clearTimeout); pkTimers = []; }
+  function pkLater(fn, ms) { pkTimers.push(setTimeout(fn, ms)); }
+  function pkHide(fast) {
+    pkOn = false; pkClear();
+    [pkFig, pkEyes].forEach(function (e) { e.style.transition = 'opacity ' + (fast ? 250 : 1600) + 'ms'; e.classList.remove('on'); });
+    study.classList.remove('peeped');
+    var c = study.querySelector('.st-cat'); if (c && raven.classList.contains('away')) c.classList.remove('stalk');
+  }
+  function pkShow() {
+    if (pkOn || !study.classList.contains('candle-out')) return;
+    pkOn = true;
+    var x = Math.random() < .5 ? 528 : 712;          // lower left pane or lower right pane
+    pkAt(x, 0, 0);
+    pkLater(function () {
+      pkFig.classList.add('on'); pkAt(x, 1, 3200);                 // rises slowly from under the sill
+      pkLater(function () { pkEyes.classList.add('on'); study.classList.add('peeped'); var c = study.querySelector('.st-cat'); if (c) c.classList.add('stalk'); }, calm() ? 0 : 2600);
+      try { localStorage.setItem('pec-peeper', '1'); } catch (e) {}
+      pkLater(function () {                                        // then, sometimes, it leaves on its own
+        var r = Math.random();
+        if (r < .3) return;                                        // stays and watches
+        if (r < .55) { pkEyes.classList.remove('on'); pkLater(function () { pkHide(); }, 900); }          // just goes
+        else if (r < .8) { pkAt(x + (x < 615 ? -230 : 230), 1, 5200); pkLater(function () { pkHide(); }, 4800); }   // walks out of the window
+        else { pkEyes.classList.remove('on'); pkAt(x, 0, 2400); pkLater(function () { pkHide(); }, 2400); }       // sinks below the sill
+      }, 6000 + Math.random() * 9000);
+    }, 30);
+  }
+  candle.addEventListener('click', function () {
+    if (!study.classList.contains('candle-out')) return pkHide(true);
+    var odds = /[?&]peeper=1/.test(location.search) ? 1 : (pkSeen ? .35 : .6);   // not every time; more likely the first time
+    if (Math.random() < odds) pkLater(pkShow, 1800 + Math.random() * 3500);
+  });
+  pkEyes.addEventListener('click', function (e) {
+    note(cycle(['There’s no one out there. We’re on the second floor.', 'Don’t wave. It takes that as an invitation.', 'It comes when the candle’s out. Light it, and it remembers it has somewhere else to be.'], 'st-peeper'), e.currentTarget);
+    pkEyes.classList.remove('on'); pkLater(function () { pkHide(); }, 700);
+  });
+
   // the carriage clock: real Boston time; glows green from midnight to four
   var clock = thing('clock', 'A carriage clock', 642, DESK + 2, 78, 'clock');
   var hh = document.createElement('i'), mm = document.createElement('i'); hh.className = 'hand h'; mm.className = 'hand m'; clock.appendChild(hh); clock.appendChild(mm);

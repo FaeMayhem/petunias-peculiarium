@@ -10,7 +10,7 @@
   var html = document.documentElement;
   function calm() { return html.classList.contains('calm') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
-  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/house.css?v=1'; document.head.appendChild(link);
+  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/house.css?v=2'; document.head.appendChild(link);
 
   function start() {
     var study = document.querySelector('header.site .study');
@@ -60,6 +60,11 @@
       hot(faces.left, 'A tall bookcase under a dust sheet', 126, 76, 698, 800, function () {
         say(pickLine('books', ['My books are under there. One of them keeps turning its own pages at night.', 'Not that shelf. Not yet.', 'The sheet stays on until the books have calmed down.']));
       });
+      // a card pinned beside the bookcase: the house is still being built
+      var wip = el('button', 'h-hot h-wip', faces.left); wip.type = 'button'; pos(wip, 698, 280, 818, 420);
+      wip.setAttribute('aria-label', 'A card pinned to the wall: Work in progress. Use caution.');
+      wip.innerHTML = '<span>Work in progress</span><em>Use caution</em>';
+      wip.addEventListener('click', function () { say(pickLine('wip', ['The house is still being put together. Mind the dust sheets.', 'Rooms open when they’re ready. Some of them are nearly ready. Some of them are listening.'])); });
       hot(faces.left, 'A red book that has slipped from the shelf', 700, 636, 780, 790, function (b) {
         b.classList.add('nudge'); setTimeout(function () { b.classList.remove('nudge'); }, 700);
         say('It won’t go back on the shelf. It wants to be read. Later.');

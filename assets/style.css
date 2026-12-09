@@ -1709,3 +1709,14 @@ html.calm .study *, html.calm .study { animation: none !important; transition: n
 .study .st-tv.off .st-screen::after { opacity: 1; }
 .study .st-tv.off .st-screen::before { content: ""; position: absolute; left: 50%; top: 50%; height: 3%; border-radius: 2px; background: #fff; z-index: 1; transform: translate(-50%, -50%); animation: st-tvoff 1s ease-out forwards; }
 @keyframes st-tvoff { 0% { width: 90%; opacity: 1; } 60% { width: 6%; opacity: 1; } 100% { width: 0; opacity: 0; } }
+
+/* something at the window, only with the candle out (scene.js) */
+.study .st-peeper { position: absolute; opacity: 0; pointer-events: none; }
+.study .st-peeper svg { display: block; width: 100%; height: 100%; }
+.study .st-peeper.on { opacity: .95; }
+.study .st-peeper-eyes { position: absolute; z-index: 6; padding: 0; border: 0; background: none; opacity: 0; pointer-events: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+.study .st-peeper-eyes i { display: block; width: 26%; height: 70%; border-radius: 50%; background: #e8f7b0; box-shadow: 0 0 4px 1px rgba(214,255,150,.8), 0 0 10px 3px rgba(170,230,120,.35); animation: stPkBlink 6s infinite; }
+.study .st-peeper-eyes.on { opacity: .8; pointer-events: auto; }
+.study.peeped .st-raven { opacity: 0; pointer-events: none; }
+@keyframes stPkBlink { 0%, 46%, 50%, 100% { transform: scaleY(1); } 48% { transform: scaleY(.1); } }
+html.calm .study .st-peeper-eyes i { animation: none; }
