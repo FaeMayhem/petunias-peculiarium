@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/style.css?v=89">
+  <link rel="stylesheet" href="assets/style.css?v=90">
   <script src="assets/access.js?v=3"></script>
 </head>
 <body>
@@ -30,13 +30,14 @@
 
   <main class="wrap">
     <p class="lede">Things that don't fit in an episode: a séance table, music, little ghost cartoons, a story you can play, and a way to take the notice board with you.</p>
+    <p class="extras-lock-note" id="extras-lock-note" hidden>Some of my curiosities are still under lock. Find what they belong to, and they'll open for you.</p>
     <div class="cabinet">
-      <a class="drawer has-icon" href="ledger.html">
+      <a class="drawer has-icon" href="ledger.html" data-lock="ledger" data-clue="My first keyhole is on the front page, beside Season 1.">
         <img class="drawer-icon" src="assets/stickers/heart-jar.png" alt="" width="56" height="56">
         <strong>The Collector's Ledger</strong>
         <span>Ten specimens are hidden behind brass keyholes around this site. Petunia leaves hints. Find them all.</span>
       </a>
-      <a class="drawer has-icon" href="seance.html">
+      <a class="drawer has-icon" href="seance.html" data-lock="seance" data-clue="Atticus starts talking once you find your first specimen.">
         <img class="drawer-icon" src="assets/icons/planchette.svg" alt="" width="56" height="56">
         <strong>The séance table</strong>
         <span>Atticus's spirit board and Petunia's necrophone. Their messages wait here for you, and you can ask the board a question of your own.</span>
@@ -52,12 +53,12 @@
         <strong>The Televisor</strong>
         <span>Ghost cartoons of Petunia, Atticus and their acquaintances on a 1920s television set. Switch it on and keep watching.</span>
       </a>
-      <a class="drawer has-icon" href="https://faemayhem.github.io/Ether-Dome-Twine-/">
+      <a class="drawer has-icon" href="https://faemayhem.github.io/Ether-Dome-Twine-/" data-lock="ether" data-clue="It's tucked into the Episode 3 page, Welcome to the Ether Dome.">
         <img class="drawer-icon" src="assets/stickers/lungs.png" alt="" width="56" height="56">
         <strong>The Ether Dome: A Tale of Three Fates</strong>
         <span>An interactive story by Marie. After the first public ether surgery in 1846, three men claim the discovery. Choose how each of them meets his fate. Goes with Episode 3.</span>
       </a>
-      <a class="drawer has-icon" href="noticeboard.html">
+      <a class="drawer has-icon" href="noticeboard.html" data-lock="board" data-clue="Visit the Notice Board in the menu first.">
         <img class="drawer-icon" src="assets/icons/pinned-note.svg" alt="" width="56" height="56">
         <strong>Take the notice board with you</strong>
         <span>Share this link anywhere and it shows a preview of the board: petuniaspeculiarium.com/board/</span>
@@ -75,7 +76,7 @@
     </div>
   </footer>
   <script src="assets/cabinet.js?v=7" defer></script>
-  <script src="assets/curios.js?v=42" defer></script>
+  <script src="assets/curios.js?v=43" defer></script>
   <script src="assets/wonders.js?v=15" defer></script>
 </body>
 </html>

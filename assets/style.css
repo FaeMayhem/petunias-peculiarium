@@ -1865,3 +1865,18 @@ html.calm .study .st-stool.creak { animation: none; }
 /* the companion bell lives at the top of the page (Marie, 9 Dec), where the House notes say it is */
 .bell-btn { left: auto; right: 12px; bottom: auto; top: 12px; }
 .bell-menu { left: auto; right: 12px; bottom: auto; top: 64px; }
+
+/* Extras: locked drawers. Warm and closed, not greyed out; a tap gives the drawer a little rattle. */
+.extras-lock-note { font-family: var(--display); font-style: italic; color: var(--accent-soft); font-size: 1.05rem; margin: 0 0 1rem; }
+.cabinet a.drawer.is-locked { cursor: pointer; border-top-color: var(--brass); background: linear-gradient(180deg, rgba(201,160,99,0.07), rgba(201,160,99,0) 60%), var(--card); }
+.cabinet a.drawer.is-locked:hover { transform: none; border-color: var(--brass-dim); }
+.cabinet a.drawer.is-locked > span:not(.drawer-clue) { display: none; }
+.cabinet a.drawer.is-locked .drawer-icon { filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5)) sepia(0.35); }
+.cabinet a.drawer .drawer-clue { grid-column: 2; display: block; margin-top: 0.3rem; color: var(--accent-soft) !important; font-family: var(--display); font-style: italic; font-size: 0.98rem !important; }
+.cabinet a.drawer .drawer-clue img { display: inline-block; vertical-align: -2px; margin-right: 0.15rem; filter: drop-shadow(0 1px 1px rgba(0,0,0,0.6)); }
+.cabinet a.drawer.rattle { animation: drawer-rattle 0.45s ease; }
+@keyframes drawer-rattle { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-3px); } 45% { transform: translateX(3px); } 70% { transform: translateX(-2px); } }
+.cabinet a.drawer.just-opened { animation: drawer-open 1.6s ease-out 0.4s both; }
+@keyframes drawer-open { 0% { box-shadow: 0 0 0 1px rgba(224,168,74,0.7), 0 0 26px rgba(255,190,90,0.45); transform: translateY(-3px); } 100% { box-shadow: 0 6px 18px rgba(0,0,0,0.35); transform: none; } }
+html.calm .cabinet a.drawer.rattle, html.calm .cabinet a.drawer.just-opened { animation: none; }
+@media (prefers-reduced-motion: reduce) { .cabinet a.drawer.rattle, .cabinet a.drawer.just-opened { animation: none; } }

@@ -1455,6 +1455,47 @@
     witching();
     crackle();
   }
+
+  /* ---------- Extras: some drawers stay locked until the visitor finds what they belong to ---------- */
+  (function () {
+    var path = location.pathname;
+    var mark = function (k) { try { localStorage.setItem(k, "1"); } catch (e) {} };
+    if (/\/noticeboard(\.html)?$/.test(path)) mark("pec-been-board");
+    if (/\/seance(\.html)?$/.test(path)) mark("pec-been-seance");
+    if (/\/ep03-ether-dome(\.html)?$/.test(path)) mark("pec-been-ep3");
+    var tiles = document.querySelectorAll(".cabinet .drawer[data-lock]");
+    if (!tiles.length) return;
+    var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    var msgs = 0; try { msgs = Object.keys(JSON.parse(get("pec-messages") || "{}")).length; } catch (e) {}
+    var open = {
+      ledger: function () { return count() > 0; },
+      seance: function () { return count() > 0 || msgs > 0 || get("pec-been-seance") === "1" || get("pec-seen-planchette") === "1"; },
+      ether: function () { return get("pec-been-ep3") === "1"; },
+      board: function () { return get("pec-been-board") === "1"; }
+    };
+    var was = {}; try { was = JSON.parse(get("pec-extras-open") || "{}") || {}; } catch (e) {}
+    var locked = 0, changed = false;
+    tiles.forEach(function (t) {
+      var id = t.getAttribute("data-lock"), test = open[id];
+      if (!test || test()) {
+        if (!was[id]) { was[id] = 1; changed = true; if (!html.classList.contains("calm")) t.classList.add("just-opened"); }
+        return;
+      }
+      locked++;
+      t.setAttribute("data-href", t.getAttribute("href"));
+      t.removeAttribute("href");
+      t.classList.add("is-locked");
+      var clue = document.createElement("span");
+      clue.className = "drawer-clue";
+      clue.innerHTML = '<img src="' + root + 'assets/icons/keyhole.svg" alt="" width="12" height="16"><span class="sr-only">Locked. </span>';
+      clue.appendChild(document.createTextNode(" " + t.getAttribute("data-clue")));
+      t.appendChild(clue);
+      t.addEventListener("click", function () { t.classList.remove("rattle"); void t.offsetWidth; t.classList.add("rattle"); });
+    });
+    if (changed) { try { localStorage.setItem("pec-extras-open", JSON.stringify(was)); } catch (e) {} }
+    var note = document.getElementById("extras-lock-note");
+    if (note) note.hidden = locked === 0;
+  })();
   if (document.readyState !== "loading") start();
   else document.addEventListener("DOMContentLoaded", start);
 })();

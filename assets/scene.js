@@ -287,6 +287,7 @@
       });
     } else if (n === 'planchette') {
       var pl = thing('planchette', 'A planchette on a little spirit board. Tap to visit the séance table.', x, DESK + 4, 150, 'planchette');
+      try { localStorage.setItem('pec-seen-planchette', '1'); } catch (e) {}   // on the desk today, so the séance drawer on Extras opens
       pl.addEventListener('click', function () { pl.classList.add('glide'); setTimeout(function () { location.href = 'seance.html'; }, 900); });
     } else if (n === 'frog') {
       thing('frog', 'A frog, mid-dissection, pinned in a wax tray', x, DESK + 6, 190, 'frog').addEventListener('click', function (e) {
