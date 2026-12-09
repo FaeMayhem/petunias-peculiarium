@@ -17,7 +17,7 @@
   }
   var DAY = bostonDay();
   var FIRE_OPEN = DAY >= '2026-12-13';          // Ep 6, Boon Appétit: the fireplace sheet comes off
-  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/house.css?v=6'; document.head.appendChild(link);
+  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/house.css?v=7'; document.head.appendChild(link);
 
   function start() {
     var study = document.querySelector('header.site .study');
@@ -113,9 +113,9 @@
       var fan = el('span', 'h-transom', faces.back); pos(fan, 296, 160, 528, 178);
       var door = hot(faces.back, 'The study door. It is locked.', 296, 178, 528, 800, function (b) {
         b.classList.add('rattle'); setTimeout(function () { b.classList.remove('rattle'); }, 600); knock();
-        say(pickLine('door', ['Locked. That door opens when it’s ready, and not before.', 'Not yet. Keep listening to the show; the house will let you know.', 'That door has opinions about you. Come back another night.']));
+        say(pickLine('door', ['Locked. You could always try the keyhole.', 'Locked. That door opens when it’s ready, and not before.', 'Not yet. Keep listening to the show; the house will let you know.', 'That door has opinions about you. Come back another night.']));
       });
-      var hole = hot(faces.back, 'The keyhole. Tap to look through it.', 476, 540, 512, 600, function (b, ev) {
+      var hole = hot(faces.back, 'The keyhole. Tap to look through it.', 462, 524, 526, 616, function (b, ev) {
         ev.stopPropagation(); peek();
       });
       door.classList.add('h-door'); hole.classList.add('h-hole');
@@ -139,7 +139,8 @@
         if (formEl) { if (e.key === 'Escape') { e.preventDefault(); closeForm(); } return; }
         if (e.key === 'Escape') { e.preventDefault(); out.click(); }
         else if (e.key === 'ArrowLeft') { dragYaw -= 30; } else if (e.key === 'ArrowRight') { dragYaw += 30; }
-        else if (e.key === 'ArrowUp') { dragPitch = Math.min(30, dragPitch + 10); } else if (e.key === 'ArrowDown') { dragPitch = Math.max(-30, dragPitch - 10); }
+        else if (e.key === 'ArrowUp') { dragPitch = Math.min(pitchLimit(), dragPitch + 10); } else if (e.key === 'ArrowDown') { dragPitch = Math.max(-pitchLimit(), dragPitch - 10); }
+        else if (e.key === '+' || e.key === '=') { tZoom = Math.min(ZMAX, tZoom * 1.25); } else if (e.key === '-') { tZoom = Math.max(1, tZoom / 1.25); }
       });
     }
     function wallImg(n) { var i = document.createElement('img'); i.src = A + n + '.png'; i.alt = ''; i.draggable = false; i.className = 'h-wall'; return i; }
@@ -244,34 +245,58 @@
       var vw = innerWidth, vh = innerHeight;
       S = Math.round(Math.min(vw, vh * .98, 900)); HH = Math.round(S * SH / SW);
       stage.style.setProperty('--S', S + 'px'); stage.style.setProperty('--H', HH + 'px');
-      stage.style.perspective = (S / 2) + 'px';
     }
+    // zoom (pinch, or the mouse wheel) narrows the view instead of letting the browser magnify the page
+    var zoom = 1, tZoom = 1, ZMAX = 2.8;
+    function pitchLimit() { return 30 + (tZoom - 1) * 16; }      // zoomed in, you can look further up and down
     function render() {
-      yaw += (tYaw - yaw) * .18; pitch += (tPitch - pitch) * .18;
+      yaw += (tYaw - yaw) * .18; pitch += (tPitch - pitch) * .18; zoom += (tZoom - zoom) * .2;
+      var p = S / 2 * zoom;
+      stage.style.perspective = p + 'px';
       // the camera goes on every face, not on the box: a box turned edge-on can't be tapped through
-      cube.style.setProperty('--cam', 'translateZ(' + (S / 2 - 2) + 'px) rotateX(' + pitch + 'deg) rotateY(' + yaw + 'deg)');
+      cube.style.setProperty('--cam', 'translateZ(' + (p - 2) + 'px) rotateX(' + pitch + 'deg) rotateY(' + yaw + 'deg)');
     }
     function loop() {
       tYaw = dragYaw + (gyroOn && gyro ? gyro.yaw : 0);
-      tPitch = Math.max(-35, Math.min(35, dragPitch + (gyroOn && gyro ? gyro.pitch : 0)));
+      var lim = pitchLimit() + 5; tPitch = Math.max(-lim, Math.min(lim, dragPitch + (gyroOn && gyro ? gyro.pitch : 0)));
       render(); raf = inside ? requestAnimationFrame(loop) : 0;
       var f = facing(); if (f !== lastFacing) { lastFacing = f; try { window.dispatchEvent(new CustomEvent('pec-facing', { detail: f })); } catch (e) {} }
     }
     function facing() { var a = ((Math.round(yaw / 90) % 4) + 4) % 4; return ['front', 'right', 'back', 'left'][a]; }
     function dragging() {
-      var down = null, moved = false;
-      stage.addEventListener('pointerdown', function (e) { if (e.target.closest('.h-out, .h-turn, .h-note a')) return; down = { x: e.clientX, y: e.clientY, yaw: dragYaw, pitch: dragPitch, id: e.pointerId }; moved = false; });
+      var down = null, moved = false, pts = {}, pinch = null;
+      function two() { var k = Object.keys(pts); return k.length >= 2 ? [pts[k[0]], pts[k[1]]] : null; }
+      stage.addEventListener('pointerdown', function (e) {
+        if (e.target.closest('.h-out, .h-turn, .h-note a, .h-letter')) return;
+        pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+        var t = two();
+        if (t) { pinch = { d: Math.hypot(t[0].x - t[1].x, t[0].y - t[1].y), z: tZoom }; down = null; moved = true; return; }
+        down = { x: e.clientX, y: e.clientY, yaw: dragYaw, pitch: dragPitch, id: e.pointerId }; moved = false;
+      });
       stage.addEventListener('pointermove', function (e) {
+        if (pts[e.pointerId]) { pts[e.pointerId].x = e.clientX; pts[e.pointerId].y = e.clientY; }
+        if (pinch) { var t = two(); if (t) { var d = Math.hypot(t[0].x - t[1].x, t[0].y - t[1].y); tZoom = Math.max(1, Math.min(ZMAX, pinch.z * d / Math.max(20, pinch.d))); } return; }
         if (!down || e.pointerId !== down.id) return;
         var dx = e.clientX - down.x, dy = e.clientY - down.y;
         if (!moved && Math.hypot(dx, dy) < 8) return;
         if (!moved) { moved = true; try { stage.setPointerCapture(e.pointerId); } catch (er) {} stage.classList.add('grabbing'); }
-        var k = 90 / (S * .9);                                    // a wall-width drag turns about a quarter
-        dragYaw = down.yaw - dx * k; dragPitch = Math.max(-30, Math.min(30, down.pitch + dy * k * .8));
+        var k = 90 / (S * .9) / tZoom;                            // a wall-width drag turns about a quarter (less when zoomed in)
+        var lim = pitchLimit();
+        dragYaw = down.yaw - dx * k; dragPitch = Math.max(-lim, Math.min(lim, down.pitch + dy * k * .8));
       });
-      function up() { if (moved) { stage.classList.remove('grabbing'); setTimeout(function () { moved = false; }, 0); } down = null; }
+      function up(e) {
+        delete pts[e.pointerId];
+        if (pinch && !two()) { pinch = null; setTimeout(function () { moved = false; }, 0); }
+        if (moved && !pinch) { stage.classList.remove('grabbing'); setTimeout(function () { moved = false; }, 0); }
+        down = null;
+      }
       stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
       stage.addEventListener('click', function (e) { if (moved) { e.stopPropagation(); e.preventDefault(); } }, true);
+      stage.addEventListener('wheel', function (e) { if (!inside || formEl) return; e.preventDefault(); tZoom = Math.max(1, Math.min(ZMAX, tZoom * Math.exp(-e.deltaY * .0015))); }, { passive: false });
+      // keep the browser itself from magnifying the page while you're inside (two fingers zoom the view instead)
+      document.addEventListener('touchmove', function (e) { if (inside && !formEl && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+      document.addEventListener('gesturestart', function (e) { if (inside) e.preventDefault(); });
+      window.PeculiariumHouse && (window.PeculiariumHouse.zoom = function (z) { tZoom = Math.max(1, Math.min(ZMAX, z)); });
     }
     // turning the phone: where the back of the phone points, relative to where it pointed when you came in
     function orient(e) {
@@ -309,7 +334,7 @@
       var r = study.getBoundingClientRect();
       holder = document.createElement('div'); holder.className = 'study-holder'; holder.style.height = r.height + 'px';
       study.parentNode.insertBefore(holder, study);
-      size(); yaw = tYaw = dragYaw = 0; pitch = tPitch = dragPitch = 0; gyro = null;
+      size(); yaw = tYaw = dragYaw = 0; pitch = tPitch = dragPitch = 0; zoom = tZoom = 1; gyro = null;
       render();
       faces.front.appendChild(study);
       document.body.classList.add('in-house'); stage.classList.add('open');
@@ -335,7 +360,7 @@
       if (!inside || busy) return; busy = true; closeForm();
       gyroOn = false; window.removeEventListener('deviceorientation', orient);
       var quick = calm();
-      dragYaw = Math.round(yaw / 360) * 360; dragPitch = 0;        // turn back to face the desk by the short way
+      dragYaw = Math.round(yaw / 360) * 360; dragPitch = 0; tZoom = 1;   // turn back to face the desk by the short way
       setTimeout(function () {
         latch(); ambience(false);
         var r = holder.getBoundingClientRect();

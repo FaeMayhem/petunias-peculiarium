@@ -487,7 +487,8 @@
     o.connect(f); f.connect(g); g.connect(c.destination); o.start(); lfo.start(); o.stop(c.currentTime + 2.7); lfo.stop(c.currentTime + 2.7);
   };
   function sillCat(arriving) {
-    var cat = thing('cat', 'Vesalius the cat, on the windowsill, watching', 606, 572, 92, 'cat-sit');
+    var cat = thing('cat', 'Vesalius the cat, on the windowsill, watching', 606, 558, 86, 'cat-sit');
+    study.insertBefore(cat, tv);                   // sits back on the sill, behind what's on the desk
     var tail = img('cat-tail', 'st-tail'); cat.appendChild(tail);
     if (arriving) { cat.classList.add('arriving'); setTimeout(function () { cat.classList.remove('arriving'); }, 1600); }
     cat.addEventListener('click', function (e) { cat.classList.add('swish'); setTimeout(function () { cat.classList.remove('swish'); }, 1500);
@@ -497,7 +498,8 @@
   }
   if (catSpot === 'sill') sillCat(false);
   else if (catSpot === 'curl') {
-    var cc = thing('cat', 'Vesalius the cat, asleep on the windowsill', 690, 572, 120, 'cat-curl');
+    var cc = thing('cat', 'Vesalius the cat, asleep on the windowsill', 690, 558, 112, 'cat-curl');
+    study.insertBefore(cc, tv);
     cc.addEventListener('click', function (e) { purr(); cc.classList.add('purring'); setTimeout(function () { cc.classList.remove('purring'); }, 2600);
       note(cycle(['Vesalius, asleep. Don\u2019t. He bites.', 'He\u2019s purring. That\u2019s worse.'], 'st-catc'), e.currentTarget); });
   } else {
