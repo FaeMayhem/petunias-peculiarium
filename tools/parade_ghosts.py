@@ -59,7 +59,8 @@ G['medium'] = svg(BODY, SHUT,
 G['molasses-worker'] = svg(BODY, EYES, OH,
     '<path d="M26 100V128c6-6 10-6 14 0s10 6 14 0 10-6 14 0 10 6 14 0 8-6 12 0V100c-6 4-10 10-14 4s-10 8-16 2-10 6-14 0-10 2-12-4z" fill="#5a3214" stroke="#2a1608" stroke-width="2.5" stroke-linejoin="round"/>',
     '<path d="M40 108c0 6 2 10 2 14M66 106c0 8 1 12 0 16" stroke="#7a4a20" stroke-width="3" stroke-linecap="round" fill="none"/>',
-    '<path d="M40 62v40M80 62v40" stroke="#3a5a7a" stroke-width="4"/>',
+    # braces kept low and to the sides, clear of the face (Marie: they went over his head)
+    '<path d="M33 90l2 14M87 90l-2 14" stroke="#3a5a7a" stroke-width="4" stroke-linecap="round"/><circle cx="35" cy="102" r="2.2" fill="#c9a063"/><circle cx="85" cy="102" r="2.2" fill="#c9a063"/>',
     '<path d="M32 54Q34 38 60 36Q86 38 88 54z" fill="#3a5a7a" stroke="#14283a" stroke-width="2.5" stroke-linejoin="round"/>',
     '<path d="M60 54h30q4 2 0 5H60z" fill="#3a5a7a" stroke="#14283a" stroke-width="2.5" stroke-linejoin="round"/>')
 # Harriot Hunt, who practised medicine when Harvard wouldn't have her: a bonnet and a doctor's bag
@@ -73,13 +74,17 @@ G['doctor-hunt'] = svg(BODY, EYES, SMILE,
 G['organ-grinder'] = svg(BODY, EYES, SMILE,
     '<path d="M36 52Q36 34 60 34Q84 34 84 52z" fill="#2a2420" stroke="#000" stroke-width="2"/><path d="M28 54Q60 46 92 54Q92 60 86 60Q60 54 34 60Q28 60 28 54z" fill="#2a2420" stroke="#000" stroke-width="2"/>',
     '<path d="M82 44q14-14 22-8" fill="none" stroke="#b8325a" stroke-width="3"/>',
-    '<rect x="34" y="104" width="52" height="34" rx="3" fill="#8a4a24" stroke="#3a1a0c" stroke-width="2.5"/>',
-    '<rect x="40" y="110" width="40" height="16" rx="2" fill="#c9a063" stroke="#6b4a20" stroke-width="1.5"/><path d="M44 112v12M50 112v12M56 112v12M62 112v12M68 112v12M74 112v12" stroke="#6b4a20" stroke-width="1.5"/>',
-    '<path d="M86 118h8v-10" fill="none" stroke="#3a1a0c" stroke-width="3" stroke-linecap="round"/><circle cx="94" cy="106" r="3" fill="#c9a063"/>',
-    '<path d="M50 104c0-12 4-18 10-18s10 6 10 18c-2-2-4-2-6 0-2-2-4-2-6 0-2-2-4-2-6 0z" fill="#f4f0e4" stroke="#2a211b" stroke-width="2"/>',
-    f'<circle cx="57" cy="95" r="1.8" fill="{INK}"/><circle cx="63" cy="95" r="1.8" fill="{INK}"/><path d="M57 99q3 2 6 0" fill="none" stroke="{INK}" stroke-width="1.5"/>',
-    '<path d="M54 87h12l-2-6h-8z" fill="#b8325a" stroke="#5e1530" stroke-width="1.5"/><path d="M60 81q4-2 5 1" fill="none" stroke="#1b1512" stroke-width="1.2"/>',
-    '<path d="M70 100q10 2 8-8q-2-6 2-8" fill="none" stroke="#2a211b" stroke-width="2"/>')
+    # the barrel organ hangs at his side on a strap (Marie: the monkey on top looked like part of his face)
+    '<path d="M30 68L14 106" stroke="#5a3a20" stroke-width="3"/>',
+    '<rect x="2" y="104" width="34" height="26" rx="3" fill="#8a4a24" stroke="#3a1a0c" stroke-width="2.5"/>',
+    '<rect x="6" y="109" width="26" height="12" rx="2" fill="#c9a063" stroke="#6b4a20" stroke-width="1.5"/><path d="M10 110v10M15 110v10M20 110v10M25 110v10" stroke="#6b4a20" stroke-width="1.5"/>',
+    '<path d="M36 116h6v-8" fill="none" stroke="#3a1a0c" stroke-width="3" stroke-linecap="round"/><circle cx="42" cy="106" r="2.5" fill="#c9a063"/>',
+    # and his tiny monkey ghost sits down by his other side, in a fez, tail curling up
+    '<path d="M108 136q12-4 10-18q-2-10 6-12q4 0 3 5q-1 3-4 2" fill="none" stroke="#2a211b" stroke-width="2.2" stroke-linecap="round"/>',
+    '<path d="M94 142c0-12 4-18 10-18s10 6 10 18c-2-2-4-2-6 0-2-2-4-2-6 0-2-2-4-2-6 0z" fill="#f4f0e4" stroke="#2a211b" stroke-width="2"/>',
+    '<circle cx="94.5" cy="131" r="3" fill="#f4f0e4" stroke="#2a211b" stroke-width="1.5"/><circle cx="113.5" cy="131" r="3" fill="#f4f0e4" stroke="#2a211b" stroke-width="1.5"/>',
+    f'<circle cx="101" cy="133" r="1.6" fill="{INK}"/><circle cx="107" cy="133" r="1.6" fill="{INK}"/><path d="M101 137q3 2 6 0" fill="none" stroke="{INK}" stroke-width="1.4"/>',
+    '<path d="M99 125h10l-2-6h-6z" fill="#b8325a" stroke="#5e1530" stroke-width="1.5"/><path d="M104 119q4-2 5 1" fill="none" stroke="#1b1512" stroke-width="1.2"/>', vb='0 0 128 150')
 # a masquerade guest: top hat, a mask on a stick, a cape, a rose
 G['masquerade'] = svg(
     '<path d="M16 132C18 96 26 70 60 66c34 4 42 30 44 66-6-6-10-6-14 0z" fill="#2a1418" stroke="#000" stroke-width="2"/>', BODY, EYES, SMILE,
@@ -90,13 +95,15 @@ G['masquerade'] = svg(
     '<circle cx="30" cy="112" r="6" fill="#b8325a" stroke="#5e1530" stroke-width="1.5"/><path d="M30 118v12" stroke="#3a6a3a" stroke-width="2.5"/>')
 # a ghost cat, and a ghost mouse it will never catch
 G['ghost-cat'] = svg(
+    # smaller than the people ghosts (Marie): the cat is drawn at 70% and sits low
+    '<g transform="translate(14 46) scale(.7)">',
     '<path d="M60 52C44 52 34 64 34 82v46c5-5 8-5 12 0s8 5 12 0 8-5 12 0 8 5 12 0 8-5 12 0V82C94 64 84 52 76 50L82 32L68 46Q64 44 60 44Q54 44 50 46L38 32L44 52Q40 54 38 58" fill="#f4f0e4" stroke="#2a211b" stroke-width="3" stroke-linejoin="round" transform="translate(-6 4)"/>',
     f'<ellipse cx="48" cy="82" rx="5" ry="7" fill="{INK}"/><ellipse cx="70" cy="82" rx="5" ry="7" fill="{INK}"/>',
     f'<path d="M56 92l3 3 3-3" fill="none" stroke="#c97a8a" stroke-width="3" stroke-linejoin="round"/><path d="M59 95v3M59 98q-4 4-8 1M59 98q4 4 8 1" fill="none" stroke="{INK}" stroke-width="2" stroke-linecap="round"/>',
     f'<path d="M40 92H22M40 96L24 100M78 92h18M78 96l16 4" stroke="{INK}" stroke-width="1.5" stroke-linecap="round"/>',
-    '<path d="M96 112q12-14 6-30q-2-6 4-8" fill="none" stroke="#2a211b" stroke-width="3" stroke-linecap="round"/>',
-    '<path d="M100 138c0-10 4-14 9-14s9 4 9 14c-2-2-4-2-6 0-2-2-4-2-6 0-2-2-4-2-6 0z" fill="#f4f0e4" stroke="#2a211b" stroke-width="2"/><circle cx="104" cy="124" r="3.5" fill="#f4f0e4" stroke="#2a211b" stroke-width="1.5"/><circle cx="114" cy="124" r="3.5" fill="#f4f0e4" stroke="#2a211b" stroke-width="1.5"/>',
-    f'<circle cx="106" cy="131" r="1.4" fill="{INK}"/><circle cx="112" cy="131" r="1.4" fill="{INK}"/>')
+    '<path d="M90 120q14-14 8-32q-2-6 4-8" fill="none" stroke="#2a211b" stroke-width="3" stroke-linecap="round"/>', '</g>',
+    '<path d="M98 140c0-8 3-11 7-11s7 3 7 11c-2-2-3-2-5 0-1-2-3-2-4 0-2-2-3-2-5 0z" fill="#f4f0e4" stroke="#2a211b" stroke-width="1.8"/><circle cx="101" cy="129" r="2.8" fill="#f4f0e4" stroke="#2a211b" stroke-width="1.3"/><circle cx="109" cy="129" r="2.8" fill="#f4f0e4" stroke="#2a211b" stroke-width="1.3"/>',
+    f'<circle cx="102.5" cy="134" r="1.2" fill="{INK}"/><circle cx="107.5" cy="134" r="1.2" fill="{INK}"/>')
 # a tightrope walker with a striped parasol, tipping on her rope
 G['tightrope'] = svg(
     '<g transform="rotate(-8 60 90)">', BODY, EYES, OH,
