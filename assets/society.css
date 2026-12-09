@@ -166,3 +166,12 @@ html.calm .house .soc-hook img, html.calm .house .soc-door-glow { animation: non
 .soc-choose label { display: inline-flex; gap: .3em; margin: 0 .8em .2em 0; }
 html.calm .soc-landing.through .soc-land-scene { transition: none; }
 html.calm .soc-r-glow { animation: none; }
+
+/* House notes, pinned to the guest room wall */
+.soc-r-guide span { position: absolute; inset: 0; background: #efe6cf; border: 1px solid #a8946a; transform: rotate(-4deg); box-shadow: 2px 3px 4px rgba(0,0,0,.45);
+  font: italic clamp(.4rem, 1.6vw, .7rem)/1.1 "IM Fell English", Georgia, serif; color: #3a2414; display: flex; align-items: center; justify-content: center; text-align: center; }
+.soc-r-guide span::before { content: ""; position: absolute; top: -4px; left: 50%; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: #8e1d24; box-shadow: 0 1px 1px rgba(0,0,0,.5); }
+.soc-card h3 { font: 1rem/1.2 var(--display, Georgia, serif); margin: .8rem 0 .2rem; color: #3a2414; }
+.soc-notes { margin: 0; padding-left: 1.1em; }
+.soc-notes li { margin: .2em 0; }
+.soc-room .soc-ov { position: fixed; z-index: 10; }

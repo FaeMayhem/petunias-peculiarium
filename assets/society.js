@@ -21,7 +21,7 @@
   function lsRaw(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function el(tag, cls, parent, htmlStr) { var e = document.createElement(tag); if (cls) e.className = cls; if (htmlStr != null) e.innerHTML = htmlStr; if (parent) parent.appendChild(e); return e; }
-  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/society.css?v=1'; document.head.appendChild(link);
+  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/society.css?v=2'; document.head.appendChild(link);
 
   /* ---------- talking to the worker ---------- */
   var apiP = fetch('data/notes.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (c) { return String(c.api_url || '').replace(/\/$/, ''); }).catch(function () { return ''; });
@@ -105,7 +105,7 @@
   /* ---------- overlays (paper cards inside the house) ---------- */
   var open = [];
   function overlay(cls, inner, onClose) {
-    var stage = document.querySelector('.house') || document.body;
+    var stage = document.querySelector('.soc-room') || document.querySelector('.house') || document.body;   // on top of the guest room when it's open
     var o = el('div', 'soc-ov ' + cls, stage, inner);
     o.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
     o._close = function () { var i = open.indexOf(o); if (i > -1) open.splice(i, 1); o.classList.remove('on'); setTimeout(function () { o.remove(); }, 350); if (onClose) onClose(); };
@@ -361,6 +361,7 @@
       '<button type="button" class="soc-r-hot soc-r-book" aria-label="The register book. Open the register."><span></span></button>' +
       (me.tester ? '<button type="button" class="soc-r-hot soc-r-pin" aria-label="A brass pin: Society tester"><span>TESTER</span></button>' : '') +
       '<button type="button" class="soc-r-hot soc-r-card" aria-label="Your calling card"><span></span></button>' +
+      '<button type="button" class="soc-r-hot soc-r-guide" aria-label="House notes, pinned to the wall. A short guide to the house."><span>House<br>notes</span></button>' +
       '<span class="soc-r-dark"></span></div>' +
       '<div class="soc-r-bar"><span class="soc-r-plate">' + esc(name) + '</span><button type="button" class="soc-btn soc-r-change">Change the room</button><button type="button" class="soc-btn soc-r-out">Back to the study</button></div>';
     var sc = o.querySelector('.soc-room-scene');
@@ -368,6 +369,7 @@
     function place(sel, x0, y0, w, hgt) { var n = sc.querySelector(sel); n.style.left = (x0 / SW * 100) + '%'; n.style.top = (y0 / SH * 100) + '%'; n.style.width = (w / SW * 100) + '%'; if (hgt) n.style.height = (hgt / SH * 100) + '%'; return n; }
     place('.soc-r-desk', 18, 540, 240); place('.soc-r-stand', 316, 574, 120); place('.soc-r-lamp', 300, 430, 110); place('.soc-r-glow', 200, 330, 300, 300);
     place('.soc-r-bed', 418, 466, 400); place('.soc-r-cup', 388, 536, 52); place('.soc-r-label', 524, 114, 214, 32);
+    place('.soc-r-guide', 64, 436, 84, 96);
     place('.soc-r-letters', 40, 548, 70, 36); place('.soc-r-book', 120, 546, 48, 36); place('.soc-r-card', 172, 556, 40, 26);
     if (me.tester) place('.soc-r-pin', 216, 556, 38, 26);
     place('.soc-r-jars', 462, 170, 338, 200); place('.soc-r-stickers', 222, 90, 192, 260);
@@ -397,6 +399,7 @@
     sc.querySelector('.soc-r-letters').addEventListener('click', function () { letters(); });
     sc.querySelector('.soc-r-book').addEventListener('click', function () { location.href = 'ledger.html'; });
     sc.querySelector('.soc-r-card').addEventListener('click', function () { callingCard(false); });
+    sc.querySelector('.soc-r-guide').addEventListener('click', function () { houseNotes(); });
     var pin = sc.querySelector('.soc-r-pin'); if (pin) pin.addEventListener('click', function () { rsay('Society tester. Wear it backstage and nobody asks what you’re doing there.'); });
     var lampOn = true;
     function lampHit() { lampOn = !lampOn; o.classList.toggle('dark', !lampOn); rsay(lampOn ? 'Better.' : pick('dark', ['Dark. The moon does what it can.', 'Lamp out. The house is listening now.'])); }
@@ -436,6 +439,32 @@
       call('/society/save', { token: token, room: room }).then(function (j) { if (j.ok) remember(null, j.member); }).catch(function () {});
     });
     c.querySelector('.soc-go').addEventListener('click', function () { c.remove(); });
+  }
+  // a plain list of what to try, pinned up in the guest room (Marie: simple bullet points, not a book)
+  function houseNotes() {
+    var li = function (a) { return '<ul class="soc-notes">' + a.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>'; };
+    var o = overlay('soc-paper', '<div class="soc-card"><h2>House notes</h2>' +
+      '<h3>In the study</h3>' + li([
+        'Blow out the candle. Wait a while and watch the window.',
+        'Turn on the radio and the Televisor.',
+        'Tap the jar twice, then three times.',
+        'Ring the bell (top of the page) to bring Petunia, Atticus or both along.',
+        'On cold days, bundle the jar ghost up in the scarf and hat under it.',
+        'Come back between midnight and 4 a.m., Boston time.',
+        'The brass key under the wreath takes you inside. Turn all the way round.',
+        'Post a letter to Petunia through the slot in the door.']) +
+      '<h3>Around the site</h3>' + li([
+        'The ledger keeps your jars, whispers and messages.',
+        'First week of each month, a visiting specimen hides. The ledger gives a riddle.',
+        'Pin notes and stickers on the notice board.']) +
+      '<h3>Yours, as a member</h3>' + li([
+        'Tap your cup on the nightstand to repaint it.',
+        '“Change the room” for wallpaper, quilt and lamp.',
+        'Your calling card (on the desk) brings your cup and room to another phone: press and hold the brass token in the study’s desk drawer and say the three words.'].concat(me && me.backstage ? ['Tap the brass token in the desk drawer to go backstage. Look at anything you like there.'] : [])) +
+      '<h3>Coming</h3>' + li(['The fireplace is unveiled on Sunday, December 13.', 'More rooms open as the podcast goes on.', 'A map of the house, in the desk drawer.']) +
+      (me && me.tester ? '<p class="soc-small">You’re a tester: tell Marie anything that’s broken, confusing or fun.</p>' : '') +
+      '<div class="soc-btns"><button type="button" class="soc-btn soc-go">Pin it back up</button></div></div>');
+    o.querySelector('.soc-go').addEventListener('click', function () { o._close(); });
   }
   function letters() {
     var name = (me && me.name) || 'C.';
