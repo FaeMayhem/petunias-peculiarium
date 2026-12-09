@@ -116,7 +116,9 @@ G['escape-artist'] = svg(BODY, WINK, SMILE,
 # a circus strongman: curly moustache, leopard strap, barbell overhead
 G['strongman'] = svg(BODY, EYES,
     f'<path d="M46 98q6-6 14-1q8-5 14 1q-2 6-6 3q-4-2-8 0q-4-2-8 0q-4 3-6-3z" fill="{INK}"/><path d="M46 98q-6 0-6-6M74 98q6 0 6-6" fill="none" stroke="{INK}" stroke-width="2.5" stroke-linecap="round"/>',
-    '<path d="M36 64L82 128" stroke="#d8a040" stroke-width="10"/><g fill="#3a2410"><circle cx="44" cy="76" r="2.5"/><circle cx="52" cy="86" r="2"/><circle cx="60" cy="98" r="2.5"/><circle cx="68" cy="108" r="2"/><circle cx="76" cy="118" r="2.5"/></g>',
+    # a leopard-print leotard below the face (Marie: the diagonal strap read as an eye patch)
+    '<path d="M27 108Q60 116 93 108V128c-6-6-8-6-12 0s-10 6-14 0-10-6-14 0-10 6-14 0-8-6-13 0z" fill="#d8a040" stroke="#7a5a10" stroke-width="2" stroke-linejoin="round"/>',
+    '<g fill="#3a2410"><circle cx="36" cy="116" r="2.5"/><circle cx="48" cy="121" r="2"/><circle cx="60" cy="117" r="2.5"/><circle cx="72" cy="122" r="2"/><circle cx="84" cy="116" r="2.5"/><circle cx="42" cy="126" r="1.8"/><circle cx="66" cy="127" r="1.8"/><circle cx="78" cy="126" r="1.8"/></g>',
     '<path d="M24 66Q22 44 18 30M96 66Q98 44 102 30" fill="none" stroke="#2a211b" stroke-width="5" stroke-linecap="round"/>',
     '<path d="M6 28h108" stroke="#3a3a40" stroke-width="5" stroke-linecap="round"/><circle cx="10" cy="28" r="10" fill="#2a2a30" stroke="#000" stroke-width="2"/><circle cx="110" cy="28" r="10" fill="#2a2a30" stroke="#000" stroke-width="2"/>',
     '<text x="110" y="32" text-anchor="middle" font-family="Georgia,serif" font-size="8" font-weight="700" fill="#e9dfc4">1000</text>')
