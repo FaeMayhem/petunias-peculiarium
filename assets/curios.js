@@ -1411,8 +1411,10 @@
   /* ---------- the invitation, on the home page ---------- */
   function invite() {
     if (!/(^|\/)(index\.html)?$/.test(location.pathname) || complete()) return;
+    // the note sits right under the study and the welcome, where a first visitor is already looking
     var main = document.querySelector("main");
-    var spot = main && main.querySelector("h2");
+    var lede = main && main.querySelector(".lede");
+    var spot = lede ? lede.nextElementSibling : main && main.querySelector("h2");
     if (!spot) return;
     var n = count();
     var W = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
