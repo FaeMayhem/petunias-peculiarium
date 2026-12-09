@@ -89,13 +89,15 @@ body.in-house { overflow: hidden; }
 .house .h-turn { position: absolute; z-index: 45; top: 74%; width: 2.4rem; height: 3.6rem; margin-top: -1.8rem; border: 0; cursor: pointer; border-radius: 6px;
   background: rgba(20,12,6,.35); color: rgba(232,220,190,.75); font: 2rem/1 'IM Fell English', serif; opacity: 0; transition: opacity .5s 1s; }
 .house .h-turn-l { left: .4rem; } .house .h-turn-r { right: .4rem; }
-.house.lit .h-turn { opacity: .55; }
+.house.lit .h-turn { opacity: .78; animation: hTurnBreath 1.6s ease-in-out 2.2s 2; }
+@keyframes hTurnBreath { 50% { opacity: 1; background: rgba(60,38,18,.55); } }
 .house .h-turn:hover, .house .h-turn:focus-visible { opacity: 1; }
-@media (pointer: coarse) { .house.lit .h-turn { opacity: .28; } }
+@media (pointer: coarse) { .house.lit .h-turn { opacity: .62; } .house .h-turn { width: 2.8rem; height: 4rem; margin-top: -2rem; } }
+@media (prefers-reduced-motion: reduce) { .house.lit .h-turn { animation: none; } }
 .house .h-out:focus-visible, .house .h-turn:focus-visible { outline: 2px dashed #c9a063; outline-offset: 2px; }
 
 html.calm .house .h-veil, html.calm .house .h-face { transition: none !important; }
-html.calm .house .h-under, html.calm .study .st-key { animation: none !important; }
+html.calm .house .h-under, html.calm .study .st-key, html.calm .house .h-turn { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { .house .h-under, .house .h-shadow, .study .st-key { animation: none !important; } }
 .house .h-wip { display: flex; align-items: center; justify-content: center; padding: 6px 5px; background: #e9dfc4; color: #3a2414;
   border: 1px solid #a88a5c; box-shadow: 2px 3px 6px rgba(0,0,0,.55); transform: rotate(2.5deg); font: italic calc(var(--S) * .019)/1.2 'IM Fell English', serif; text-align: center; overflow: hidden; }
