@@ -1585,7 +1585,7 @@ html.calm .parade-ghost { display: none; }
 .study .st-hang::after, .study .st-globe::after, .study .st-spider::after, .study .st-raven::after, .study .st-silp::after, .study .st-sila::after, .study .st-wreath::after,
 .study .st-plate::after, .study .st-eyes::after, .study .st-drawer::after { display: none; }
 /* window */
-.study .st-sky { position: absolute; overflow: hidden; background: linear-gradient(#0e1630, #1d2a4e); }
+.study .st-sky { position: absolute; z-index: 0; overflow: hidden; background: linear-gradient(#0e1630, #1d2a4e); }
 .study .st-sky.sky-day { background: linear-gradient(#8fb4d8, #c9dbe6); }
 .study .st-sky.sky-dawn { background: linear-gradient(#5b5a8a, #e2a27e 70%, #f2c890); }
 .study .st-sky.sky-dusk { background: linear-gradient(#2b2a5a, #a0587a 65%, #e48a5a); }
@@ -1772,3 +1772,6 @@ html.calm .study .st-peeper-eyes i { animation: none; }
 .tidying .sticker-layer .sticker { touch-action: none; }
 .tidying .sticker.dragging { outline: 3px dashed var(--brass); outline-offset: 4px; border-radius: 8px; transition: none !important; z-index: 5; }
 .tidying .sticker-layer .sticker, .tidying .sticker-layer .sticker img { -webkit-user-drag: none; user-select: none; -webkit-user-select: none; }
+.study .st-cat.arriving { animation: stCatHop 1.6s ease-out; }
+@keyframes stCatHop { 0% { opacity: 0; transform: translate(40%, 30%) scale(.9); } 40% { opacity: 1; transform: translate(10%, -18%); } 70% { transform: translate(0, 2%); } 100% { transform: none; } }
+html.calm .study .st-cat.arriving { animation: none; }

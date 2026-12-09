@@ -40,7 +40,9 @@ def backdrop(curtain=(112, 30, 46), paper=((46, 40, 44), (54, 46, 50), (84, 70, 
     fr = (80, 52, 32, 255)
     d.rectangle((WIN[0] - 14, WIN[1] - 14, WIN[2] + 14, WIN[3] + 6), outline=fr, width=16)
     d.line((615, WIN[1], 615, WIN[3]), fill=fr, width=10); d.line((WIN[0], 314, WIN[2], 314), fill=fr, width=10)
-    d.rectangle((410, 548, 818, 570), fill=(98, 64, 38, 255), outline=(50, 32, 18, 255), width=2)     # inside sill
+    # inside sill (deepened 8 Dec so the radio and the cat sit clearly indoors): top surface, then a front edge
+    d.polygon([(406, 548), (818, 548), (824, 576), (400, 576)], fill=(118, 80, 48, 255)); d.line((406, 548, 818, 548), fill=(60, 40, 22, 255), width=2)
+    d.rectangle((398, 576, 824, 594), fill=(88, 56, 32, 255), outline=(50, 32, 18, 255), width=2); d.line((400, 579, 822, 579), fill=(140, 100, 64, 255), width=2)
     # curtains with tassels and a pelmet
     cu = curtain + (255,); cd = tuple(max(0, v - 30) for v in curtain) + (255,)
     for side in (0, 1):

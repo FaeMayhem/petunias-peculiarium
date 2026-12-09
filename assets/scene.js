@@ -166,7 +166,7 @@
   }
 
   // the window: radio on the sill, air plants hanging in glass globes
-  var radio = thing('radio', 'A radio. Tap to tune in.', 500, 552, 104, 'radio');
+  var radio = thing('radio', 'A radio. Tap to tune in.', 500, 574, 104, 'radio');
   var dial = document.createElement('span'); dial.className = 'st-dial'; radio.appendChild(dial);
   [[482, 262, 86, 'hangpot-a'], [772, 228, 74, 'hangpot-b']].forEach(function (g) {
     var s = document.createElement('span'); s.className = 'st-string'; s.style.left = pct(g[0], SW); s.style.top = pct(84, SH); s.style.height = pct(Math.max(4, g[1] - 84 - g[2] * 1.35), SH); study.appendChild(s);
@@ -486,17 +486,26 @@
     g.gain.setValueAtTime(0.06, c.currentTime); g.gain.linearRampToValueAtTime(0, c.currentTime + 2.6);
     o.connect(f); f.connect(g); g.connect(c.destination); o.start(); lfo.start(); o.stop(c.currentTime + 2.7); lfo.stop(c.currentTime + 2.7);
   };
-  if (catSpot === 'sill') {
-    var cat = thing('cat', 'Vesalius the cat, on the windowsill, watching', 606, 552, 92, 'cat-sit');
+  function sillCat(arriving) {
+    var cat = thing('cat', 'Vesalius the cat, on the windowsill, watching', 606, 572, 92, 'cat-sit');
     var tail = img('cat-tail', 'st-tail'); cat.appendChild(tail);
+    if (arriving) { cat.classList.add('arriving'); setTimeout(function () { cat.classList.remove('arriving'); }, 1600); }
     cat.addEventListener('click', function (e) { cat.classList.add('swish'); setTimeout(function () { cat.classList.remove('swish'); }, 1500);
       note(cycle(['Vesalius. Named for the anatomist. He has opinions about the raven.', 'He is not allowed on the sill. He has never once cared.', 'Mrrp.'], 'st-cat'), e.currentTarget); });
     // when the raven lands, he leans in
     new MutationObserver(function () { cat.classList.toggle('stalk', !raven.classList.contains('away')); }).observe(raven, { attributes: true, attributeFilter: ['class'] });
-  } else if (catSpot === 'curl') {
-    var cc = thing('cat', 'Vesalius the cat, asleep on the windowsill', 690, 552, 120, 'cat-curl');
+  }
+  if (catSpot === 'sill') sillCat(false);
+  else if (catSpot === 'curl') {
+    var cc = thing('cat', 'Vesalius the cat, asleep on the windowsill', 690, 572, 120, 'cat-curl');
     cc.addEventListener('click', function (e) { purr(); cc.classList.add('purring'); setTimeout(function () { cc.classList.remove('purring'); }, 2600);
       note(cycle(['Vesalius, asleep. Don\u2019t. He bites.', 'He\u2019s purring. That\u2019s worse.'], 'st-catc'), e.currentTarget); });
+  } else {
+    // a day he's out: but if you stay a while (and the candle's lit), he hops up onto the sill
+    setTimeout(function () {
+      if (catSpot !== 'away' || study.classList.contains('candle-out')) return;
+      catSpot = 'sill'; sillCat(true);
+    }, 25000 + Math.random() * 35000);
   }
   // the eyes under the desk are his
   eyes.setAttribute('aria-label', 'Two eyes under the desk');
