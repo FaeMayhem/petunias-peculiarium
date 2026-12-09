@@ -1,0 +1,193 @@
+# Draws the art for the walk-in study (assets/house/*.png): the brass key that lets you in,
+# and the three other walls of Petunia's study (fireplace, door, bookcase), still under dust sheets.
+# Same 824 x 820 "design pixel" canvas and wallpaper as tools/scene_art.py, so the walls match.
+# Run: python3 tools/house_art.py   (needs Pillow)
+import math, os, random
+from PIL import Image, ImageDraw, ImageFilter
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, 'assets', 'house'); os.makedirs(OUT, exist_ok=True)
+W, H = 824, 820
+PAPER = ((46, 40, 44), (54, 46, 50), (84, 70, 76))      # same as the study backdrop
+WOOD, WOOD_D, WOOD_L = (66, 40, 24), (40, 24, 14), (98, 64, 38)
+BRASS, BRASS_D, BRASS_L = (176, 136, 64), (120, 88, 36), (226, 190, 110)
+SHEET, SHEET_D, SHEET_L = (186, 180, 166), (146, 140, 126), (212, 206, 192)
+
+def save(im, name): im.save(os.path.join(OUT, name + '.png'), optimize=True)
+
+def wall():
+    im = Image.new('RGBA', (W, H), (0, 0, 0, 255)); d = ImageDraw.Draw(im)
+    c1, c2, m = PAPER
+    d.rectangle((0, 0, W, H), fill=c1 + (255,))
+    for x in range(0, W, 64): d.rectangle((x, 0, x + 32, 640), fill=c2 + (255,))
+    for y in range(30, 640, 90):
+        for x in range(16 + (y // 90 % 2) * 32, W, 64):
+            d.ellipse((x - 7, y - 11, x + 7, y + 11), outline=m + (255,), width=2); d.line((x, y - 18, x, y + 18), fill=m + (255,), width=1)
+    d.rectangle((0, 56, W, 64), fill=(70, 46, 30, 255))                     # picture rail
+    # wainscot below the chair rail
+    d.rectangle((0, 640, W, H), fill=WOOD + (255,))
+    d.rectangle((0, 634, W, 646), fill=WOOD_L + (255,), outline=WOOD_D + (255,), width=2)
+    for x in range(14, W, 136):
+        d.rectangle((x, 666, x + 116, 790), outline=WOOD_D + (255,), width=3)
+        d.line((x + 3, 669, x + 113, 669), fill=WOOD_L + (255,), width=1)
+    d.rectangle((0, 796, W, H), fill=WOOD_D + (255,))                         # skirting
+    return im, d
+
+def drape(d, box, seed, hem=26, folds=6):
+    """A dust sheet thrown over a box: rounded shoulders, a wavy hem, a few fold lines."""
+    rnd = random.Random(seed); x0, y0, x1, y1 = box
+    pts = [(x0 + 30, y0), (x1 - 30, y0), (x1, y0 + 40)]
+    n = 14
+    for i in range(n + 1):                                                   # the hem, right to left
+        x = x1 - (x1 - x0) * i / n
+        pts.append((x + rnd.uniform(-6, 6), y1 + (hem if i % 2 else 0) * rnd.uniform(.4, 1)))
+    pts.append((x0, y0 + 40))
+    d.polygon(pts, fill=SHEET + (255,))
+    d.line(pts[:3], fill=SHEET_L + (255,), width=4)
+    for k in range(folds):                                                   # folds fall from the top edge
+        fx = x0 + (x1 - x0) * (k + .5 + rnd.uniform(-.2, .2)) / folds
+        d.line((fx, y0 + 30 + rnd.uniform(0, 40), fx + rnd.uniform(-14, 14), y1 + rnd.uniform(-10, 10)), fill=SHEET_D + (255,), width=3)
+        d.line((fx + 5, y0 + 60, fx + 5 + rnd.uniform(-10, 10), y1 - 30), fill=SHEET_L + (255,), width=2)
+
+def shadow(im, box, blur=14, alpha=140):
+    sh = Image.new('RGBA', im.size, (0, 0, 0, 0)); ImageDraw.Draw(sh).rectangle(box, fill=(0, 0, 0, alpha))
+    im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(blur)))
+
+# ---------------- wall 2: the fireplace, under a sheet, with something sheeted above it ----------------
+def wall_fire():
+    im, d = wall()
+    shadow(im, (196, 400, 640, 820)); shadow(im, (290, 112, 534, 330), 10, 110); d = ImageDraw.Draw(im)
+    d.rectangle((180, 790, 644, 820), fill=(70, 62, 58, 255))               # hearth stone
+    d.rectangle((170, 780, 654, 792), fill=(96, 88, 82, 255))
+    drape(d, (190, 392, 634, 770), 3, hem=22)
+    # the dark mouth of the grate shows through where the sheet sags
+    d.polygon([(340, 560), (484, 560), (496, 772), (328, 772)], fill=(120, 114, 102, 255))
+    d.polygon([(356, 600), (468, 600), (476, 772), (348, 772)], fill=(30, 24, 22, 255))
+    for x in range(360, 470, 18): d.line((x, 700, x + 4, 772), fill=(60, 50, 44, 255), width=3)  # grate bars
+    d.rectangle((300, 770, 524, 782), fill=BRASS + (255,), outline=BRASS_D + (255,), width=2)   # fender
+    for x in range(304, 524, 22): d.line((x, 770, x, 782), fill=BRASS_D + (255,), width=2)
+    drape(d, (296, 110, 528, 320), 7, hem=14, folds=4)                       # a mirror, or a portrait, sheeted
+    d.line((412, 64, 330, 110), fill=BRASS_D + (255,), width=2); d.line((412, 64, 494, 110), fill=BRASS_D + (255,), width=2)
+    save(im, 'wall-fire')
+
+# ---------------- wall 3: the door (turn around and there it is) ----------------
+DOOR = (296, 178, 528, 800)
+def wall_door():
+    im, d = wall()
+    x0, y0, x1, y1 = DOOR
+    d.rectangle((x0 - 30, y0 - 30, x1 + 30, H), fill=(28, 18, 10, 255))     # cut the wainscot for the doorway
+    shadow(im, (x0 - 34, y0 - 34, x1 + 34, H), 12, 120); d = ImageDraw.Draw(im)
+    # architrave
+    d.rectangle((x0 - 30, y0 - 30, x1 + 30, H), fill=WOOD_L + (255,), outline=WOOD_D + (255,), width=3)
+    d.rectangle((x0 - 44, y0 - 46, x1 + 44, y0 - 26), fill=WOOD_L + (255,), outline=WOOD_D + (255,), width=3)
+    # transom (fanlight) above the door: dark glass, the glow is added by css
+    d.rectangle((x0, y0 - 2 - 0, x1, y0), fill=WOOD_D + (255,))
+    # the door leaf
+    d.rectangle((x0, y0, x1, y1), fill=WOOD + (255,), outline=WOOD_D + (255,), width=4)
+    for (a, b, c, e) in [(x0 + 22, y0 + 24, x1 - 22, y0 + 250), (x0 + 22, y0 + 280, x1 - 22, y0 + 380), (x0 + 22, y0 + 410, x1 - 22, y1 - 26)]:
+        d.rectangle((a, b, c, e), outline=WOOD_D + (255,), width=4); d.line((a + 4, b + 4, c - 4, b + 4), fill=WOOD_L + (255,), width=2)
+        d.line((a + 4, b + 4, a + 4, e - 4), fill=WOOD_L + (255,), width=2)
+    for x in range(x0 + 40, x1 - 20, 34): d.line((x, y0 + 30, x - 4, y1 - 30), fill=(58, 34, 20, 255), width=1)   # grain
+    # brass knob and the keyhole escutcheon
+    kx, ky = x1 - 34, y0 + 340
+    d.ellipse((kx - 15, ky - 15, kx + 15, ky + 15), fill=BRASS + (255,), outline=BRASS_D + (255,), width=3)
+    d.ellipse((kx - 7, ky - 9, kx + 3, ky - 1), fill=BRASS_L + (255,))
+    d.rounded_rectangle((kx - 11, ky + 26, kx + 11, ky + 74), 8, fill=BRASS + (255,), outline=BRASS_D + (255,), width=2)
+    d.ellipse((kx - 5, ky + 36, kx + 5, ky + 46), fill=(12, 8, 6, 255)); d.polygon([(kx - 3, ky + 44), (kx + 3, ky + 44), (kx + 5, ky + 62), (kx - 5, ky + 62)], fill=(12, 8, 6, 255))
+    # hinges on the left
+    for hy in (y0 + 40, y1 - 70): d.rectangle((x0 - 4, hy, x0 + 10, hy + 36), fill=BRASS_D + (255,))
+    # the gap under the door (light is added by css)
+    d.rectangle((x0 + 4, y1 - 2, x1 - 4, y1 + 6), fill=(8, 5, 3, 255))
+    # an empty coat hook to the left of the door
+    d.ellipse((196, 360, 210, 374), fill=BRASS + (255,)); d.line((203, 374, 203, 392), fill=BRASS + (255,), width=4); d.arc((196, 384, 216, 404), 0, 180, fill=BRASS + (255,), width=4)
+    save(im, 'wall-door')
+
+# ---------------- wall 4: the bookcase, sheeted, a few spines showing at the hem ----------------
+def wall_books():
+    im, d = wall()
+    shadow(im, (130, 80, 694, 800)); d = ImageDraw.Draw(im)
+    d.rectangle((140, 88, 684, 800), fill=WOOD_D + (255,), outline=(20, 12, 6, 255), width=3)
+    rnd = random.Random(11)
+    x = 152
+    cols = [(92, 30, 34), (40, 58, 44), (54, 44, 78), (110, 84, 40), (70, 30, 24), (36, 40, 52), (120, 100, 70)]
+    while x < 672:                                                            # bottom shelf of books under the hem
+        w = rnd.randint(14, 26); h = rnd.randint(100, 136); c = rnd.choice(cols)
+        d.rectangle((x, 786 - h, x + w, 786), fill=c + (255,), outline=(20, 12, 6, 255), width=1)
+        d.line((x + 3, 786 - h + 14, x + w - 3, 786 - h + 14), fill=BRASS_D + (255,), width=2)
+        x += w + 2
+    d.rectangle((140, 786, 684, 800), fill=WOOD + (255,))
+    drape(d, (126, 76, 698, 650), 5, hem=28, folds=8)
+    # one book has slipped out and leans against the sheet
+    b = Image.new('RGBA', (40, 150), (0, 0, 0, 0)); bd = ImageDraw.Draw(b)
+    bd.rectangle((2, 2, 37, 147), fill=(92, 30, 34, 255), outline=(20, 12, 6, 255), width=2)
+    for yy in (18, 124): bd.line((6, yy, 33, yy), fill=BRASS + (255,), width=3)
+    b = b.rotate(-14, expand=True, resample=Image.BICUBIC); im.alpha_composite(b, (700, 636))
+    save(im, 'wall-books')
+
+# ---------------- the brass key on its hook, with a paper tag ----------------
+def key():
+    S = 3                                     # drawn big, scaled down for smooth edges
+    w, h = 60 * S, 150 * S
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    cx = 30 * S
+    # hook screwed to the wall
+    d.ellipse((cx - 6 * S, 2 * S, cx + 6 * S, 14 * S), fill=BRASS_D + (255,)); d.ellipse((cx - 3 * S, 5 * S, cx + 3 * S, 11 * S), fill=BRASS + (255,))
+    d.line((cx, 14 * S, cx, 22 * S), fill=BRASS + (255,), width=3 * S); d.arc((cx - 6 * S, 16 * S, cx + 6 * S, 30 * S), 0, 180, fill=BRASS + (255,), width=3 * S)
+    # ring
+    d.ellipse((cx - 7 * S, 24 * S, cx + 7 * S, 38 * S), outline=BRASS_D + (255,), width=2 * S)
+    # bow: a trefoil
+    for (ox, oy) in [(-8, 50), (8, 50), (0, 40)]:
+        d.ellipse((cx + (ox - 9) * S, (oy - 9) * S, cx + (ox + 9) * S, (oy + 9) * S), fill=BRASS + (255,), outline=BRASS_D + (255,), width=2 * S)
+        d.ellipse((cx + (ox - 4) * S, (oy - 4) * S, cx + (ox + 4) * S, (oy + 4) * S), fill=(0, 0, 0, 0))
+    d.ellipse((cx - 6 * S, 52 * S, cx + 6 * S, 64 * S), fill=BRASS + (255,), outline=BRASS_D + (255,), width=2 * S)
+    # shaft
+    d.rectangle((cx - 3 * S, 62 * S, cx + 3 * S, 128 * S), fill=BRASS + (255,), outline=BRASS_D + (255,), width=1 * S)
+    d.line((cx - 1 * S, 64 * S, cx - 1 * S, 126 * S), fill=BRASS_L + (255,), width=1 * S)
+    # bit
+    d.rectangle((cx + 3 * S, 112 * S, cx + 15 * S, 128 * S), fill=BRASS + (255,), outline=BRASS_D + (255,), width=1 * S)
+    d.rectangle((cx + 7 * S, 117 * S, cx + 11 * S, 128 * S), fill=(0, 0, 0, 0))
+    d.ellipse((cx - 4 * S, 126 * S, cx + 4 * S, 134 * S), fill=BRASS_D + (255,))
+    # the paper tag, tied to the ring by a string
+    d.line((cx + 5 * S, 34 * S, cx + 18 * S, 70 * S), fill=(120, 96, 70, 255), width=1 * S)
+    tag = Image.new('RGBA', (22 * S, 34 * S), (0, 0, 0, 0)); td = ImageDraw.Draw(tag)
+    td.polygon([(5 * S, 0), (17 * S, 0), (22 * S, 6 * S), (22 * S, 34 * S), (0, 34 * S), (0, 6 * S)], fill=(232, 220, 190, 255), outline=(150, 128, 96, 255))
+    td.ellipse((9 * S, 3 * S, 13 * S, 7 * S), fill=(150, 128, 96, 255))
+    for yy in (14, 20, 26): td.line((4 * S, yy * S, 18 * S, yy * S), fill=(110, 70, 50, 200), width=1 * S)
+    tag = tag.rotate(12, expand=True, resample=Image.BICUBIC)
+    im.alpha_composite(tag, (cx + 6 * S, 66 * S))
+    im = im.resize((w // S * 2, h // S * 2), Image.LANCZOS)    # 120 x 300 (placed at ~50 design px wide)
+    save(im, 'key')
+
+if __name__ == '__main__':
+    wall_fire(); wall_door(); wall_books(); key()
+    print('drew', sorted(os.listdir(OUT)))
+
+# ---------------- floor (boards + rug) and ceiling (plaster + rose), square, cut into tiles by house.js ----------------
+def floor():
+    N = 824; im = Image.new('RGBA', (N, N), (0, 0, 0, 255)); d = ImageDraw.Draw(im); rnd = random.Random(4)
+    x = 0
+    while x < N:
+        w = 38; c = rnd.choice([(58, 36, 20), (66, 41, 26), (52, 32, 18)])
+        d.rectangle((x, 0, x + w, N), fill=c + (255,)); d.line((x + w, 0, x + w, N), fill=(34, 20, 10, 255), width=2)
+        y = rnd.randint(0, 300)
+        while y < N: d.line((x, y, x + w, y), fill=(34, 20, 10, 255), width=2); y += rnd.randint(260, 420)
+        x += w + 2
+    # rug
+    r0, r1 = 150, 674
+    d.rectangle((r0, r0, r1, r1), fill=(90, 26, 32, 255), outline=(138, 106, 58, 255), width=12)
+    d.rectangle((r0 + 22, r0 + 22, r1 - 22, r1 - 22), outline=(58, 16, 20, 255), width=6)
+    for k in range(r0 + 40, r1 - 40, 22): d.line((k, r0 + 40, k, r1 - 40), fill=(80, 22, 28, 255), width=8)
+    d.ellipse((312, 312, 512, 512), fill=(122, 42, 46, 255), outline=(138, 106, 58, 255), width=6)
+    d.ellipse((372, 372, 452, 452), fill=(90, 26, 32, 255))
+    for k in range(r0, r1, 14): d.line((k, r0 - 12, k + 2, r0 - 2), fill=(200, 180, 140, 255), width=2); d.line((k, r1 + 2, k + 2, r1 + 12), fill=(200, 180, 140, 255), width=2)
+    im = im.filter(ImageFilter.GaussianBlur(.6)); save(im, 'floor')
+def ceiling():
+    N = 824; im = Image.new('RGBA', (N, N), (28, 23, 27, 255)); d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, N - 1, N - 1), outline=(56, 46, 50, 255), width=26)          # cornice
+    d.rectangle((26, 26, N - 27, N - 27), outline=(20, 16, 20, 255), width=6)
+    for r, c in [(120, (40, 34, 38)), (96, (52, 44, 48)), (70, (36, 30, 34))]: d.ellipse((412 - r, 412 - r, 412 + r, 412 + r), fill=c + (255,))
+    for a in range(0, 360, 30):
+        x, y = 412 + 96 * math.cos(math.radians(a)), 412 + 96 * math.sin(math.radians(a)); d.ellipse((x - 10, y - 10, x + 10, y + 10), fill=(60, 52, 56, 255))
+    d.ellipse((402, 402, 422, 422), fill=(176, 136, 64, 255))                           # where the gasolier hangs
+    save(im, 'ceiling')
+floor(); ceiling()

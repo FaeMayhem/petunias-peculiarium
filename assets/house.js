@@ -1,0 +1,252 @@
+/* Petunia's study, walk-in version (home page only).
+   A brass key hangs on the wall of the header study. Tap it and you are pulled into the study:
+   the page falls away and the study becomes a room you stand in and turn around in
+   (drag/swipe, arrow keys, or by turning the phone). Behind you is a door; to the sides, a fireplace and a
+   bookcase, still under dust sheets. The real study (with all its taps) is the front wall.
+   Step out with the key tag, Esc, or the phone's back button. Art: assets/house/*.png (tools/house_art.py).
+   Preview: ?house=1 opens the key's hint swing at once. */
+(function () {
+  var A = 'assets/house/', SW = 824, SH = 820;
+  var html = document.documentElement;
+  function calm() { return html.classList.contains('calm') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/house.css?v=1'; document.head.appendChild(link);
+
+  function start() {
+    var study = document.querySelector('header.site .study');
+    if (!study) return setTimeout(start, 200);
+    if (study.querySelector('.st-key')) return;
+
+    /* ---------- the key on the wall (under the mourning wreath) ---------- */
+    var key = document.createElement('button'); key.type = 'button'; key.className = 'st st-key';
+    key.setAttribute('aria-label', 'A brass key on a hook. Tap to step into the study.');
+    var ki = document.createElement('img'); ki.src = A + 'key.png'; ki.alt = ''; ki.draggable = false; key.appendChild(ki);
+    key.style.left = ((40 - 26) / SW * 100) + '%'; key.style.bottom = ((SH - 452) / SH * 100) + '%'; key.style.width = (52 / SW * 100) + '%';
+    study.appendChild(key);
+    // a glint now and then, and one swing on a first visit so people notice it
+    setInterval(function () { if (!calm() && !document.body.classList.contains('in-house') && Math.random() < .5) { key.classList.add('glint'); setTimeout(function () { key.classList.remove('glint'); }, 1300); } }, 9000);
+    if (!store('pec-house-seen') || /[?&]house=1/.test(location.search)) setTimeout(function () { if (!calm()) { key.classList.add('swing'); setTimeout(function () { key.classList.remove('swing'); }, 2400); } }, 6000);
+    key.addEventListener('click', function (e) { e.stopPropagation(); enter(); });
+
+    /* ---------- the room (built once, on first entry) ---------- */
+    var stage, world, cube, veil, faces = {}, holder, noteEl, noteT, tone, raf = 0;
+    var yaw = 0, pitch = 0, tYaw = 0, tPitch = 0, dragYaw = 0, dragPitch = 0, gyro = null, gyroOn = false, inside = false, busy = false;
+    var S = 0, HH = 0;
+
+    function el(tag, cls, parent) { var e = document.createElement(tag); if (cls) e.className = cls; if (parent) parent.appendChild(e); return e; }
+    function build() {
+      stage = el('div', 'house', document.body);
+      stage.setAttribute('role', 'dialog'); stage.setAttribute('aria-modal', 'true'); stage.setAttribute('aria-label', 'Inside Petunia’s study. Drag or use the arrow keys to look around. Press Escape to step out.');
+      veil = el('div', 'h-veil', stage);
+      world = el('div', 'h-world', stage);
+      cube = el('div', 'h-cube', world);
+      ['front', 'right', 'back', 'left', 'floor', 'ceiling'].forEach(function (n) { faces[n] = el('div', 'h-face h-' + n, cube); });
+      faces.right.appendChild(wallImg('wall-fire')); faces.back.appendChild(wallImg('wall-door')); faces.left.appendChild(wallImg('wall-books'));
+      // floor and ceiling pass under and over you, so they are cut into tiles: a browser drops a whole
+      // flat surface that crosses the eye, but only the one tile right under your feet goes missing
+      ['floor', 'ceiling'].forEach(function (n) {
+        for (var i = 0; i < 36; i++) { var t = el('span', 'h-tile', faces[n]); var cx = i % 6, cy = Math.floor(i / 6);
+          t.style.left = (cx * 100 / 6) + '%'; t.style.top = (cy * 100 / 6) + '%';
+          t.style.backgroundImage = 'url(' + A + n + '.png)'; t.style.backgroundPosition = (cx * 20) + '% ' + (cy * 20) + '%'; }
+      });
+
+      // things on the other walls
+      hot(faces.right, 'Something on the mantelpiece, under a dust sheet', 190, 392, 634, 780, function () {
+        say(pickLine('fire', ['Dust sheets. I’m still unpacking.', 'Leave the sheet where it is. The fireplace isn’t ready to be seen.', 'It was warm a minute ago. It hasn’t been lit in years.']));
+      });
+      hot(faces.right, 'Something hanging over the mantel, under a sheet', 296, 104, 528, 330, function () {
+        say(pickLine('mirror', ['A mirror. I keep it covered. Mirrors in this house show who is standing behind you.', 'Not yet. You’re not ready, and neither is it.']));
+      });
+      hot(faces.left, 'A tall bookcase under a dust sheet', 126, 76, 698, 800, function () {
+        say(pickLine('books', ['My books are under there. One of them keeps turning its own pages at night.', 'Not that shelf. Not yet.', 'The sheet stays on until the books have calmed down.']));
+      });
+      hot(faces.left, 'A red book that has slipped from the shelf', 700, 636, 780, 790, function (b) {
+        b.classList.add('nudge'); setTimeout(function () { b.classList.remove('nudge'); }, 700);
+        say('It won’t go back on the shelf. It wants to be read. Later.');
+      });
+      // the door: locked, with a keyhole you can peer through and light underneath
+      var light = el('span', 'h-under', faces.back); pos(light, 300, 794, 524, 808);
+      var fan = el('span', 'h-transom', faces.back); pos(fan, 296, 160, 528, 178);
+      var door = hot(faces.back, 'The study door. It is locked.', 296, 178, 528, 800, function (b) {
+        b.classList.add('rattle'); setTimeout(function () { b.classList.remove('rattle'); }, 600); knock();
+        say(pickLine('door', ['Locked. That door opens when it’s ready, and not before.', 'Not yet. Keep listening to the show; the house will let you know.', 'That door has opinions about you. Come back another night.']));
+      });
+      var hole = hot(faces.back, 'The keyhole. Tap to look through it.', 476, 540, 512, 600, function (b, ev) {
+        ev.stopPropagation(); peek();
+      });
+      door.classList.add('h-door'); hole.classList.add('h-hole');
+      setInterval(function () { if (inside && !calm() && facing() === 'back' && Math.random() < .35) { light.classList.add('step'); setTimeout(function () { light.classList.remove('step'); }, 2600); } }, 12000);
+
+      noteEl = el('div', 'h-note', stage); noteEl.setAttribute('role', 'status');
+      var out = el('button', 'h-out', stage); out.type = 'button'; out.innerHTML = '<span>Step out</span>';
+      out.setAttribute('aria-label', 'Step out of the study');
+      out.addEventListener('click', function () { if (history.state && history.state.pecHouse) history.back(); else leave(); });
+      var tl = el('button', 'h-turn h-turn-l', stage); tl.type = 'button'; tl.setAttribute('aria-label', 'Turn left'); tl.innerHTML = '&#8249;';
+      var tr = el('button', 'h-turn h-turn-r', stage); tr.type = 'button'; tr.setAttribute('aria-label', 'Turn right'); tr.innerHTML = '&#8250;';
+      tl.addEventListener('click', function () { dragYaw -= 90; }); tr.addEventListener('click', function () { dragYaw += 90; });
+      dragging();
+      window.addEventListener('resize', function () { if (inside) size(); });
+      document.addEventListener('keydown', function (e) {
+        if (!inside) return;
+        if (e.key === 'Escape') { e.preventDefault(); out.click(); }
+        else if (e.key === 'ArrowLeft') { dragYaw -= 30; } else if (e.key === 'ArrowRight') { dragYaw += 30; }
+        else if (e.key === 'ArrowUp') { dragPitch = Math.min(30, dragPitch + 10); } else if (e.key === 'ArrowDown') { dragPitch = Math.max(-30, dragPitch - 10); }
+      });
+    }
+    function wallImg(n) { var i = document.createElement('img'); i.src = A + n + '.png'; i.alt = ''; i.draggable = false; i.className = 'h-wall'; return i; }
+    function pos(e, x0, y0, x1, y1) { e.style.left = (x0 / SW * 100) + '%'; e.style.top = (y0 / SH * 100) + '%'; e.style.width = ((x1 - x0) / SW * 100) + '%'; e.style.height = ((y1 - y0) / SH * 100) + '%'; return e; }
+    function hot(face, label, x0, y0, x1, y1, fn) {
+      var b = el('button', 'h-hot', face); b.type = 'button'; b.setAttribute('aria-label', label); pos(b, x0, y0, x1, y1);
+      b.addEventListener('click', function (ev) { fn(b, ev); }); return b;
+    }
+    function pickLine(k, list) { var n = 0; try { n = +sessionStorage.getItem('h-' + k) || 0; sessionStorage.setItem('h-' + k, n + 1); } catch (e) {} return list[n % list.length]; }
+    function say(t, isHtml) {
+      if (isHtml) noteEl.innerHTML = t; else noteEl.textContent = t;
+      noteEl.classList.add('on'); clearTimeout(noteT); noteT = setTimeout(function () { noteEl.classList.remove('on'); }, isHtml ? 7000 : 4600);
+    }
+    function peek() {
+      var p = el('div', 'h-peek', stage); p.innerHTML = '<div class="h-peek-hole"><span class="h-lamp"></span><span class="h-stair"></span><span class="h-shadow"></span></div>';
+      p.addEventListener('click', function () { p.remove(); });
+      setTimeout(function () { p.classList.add('on'); }, 20);
+      say('A hallway. A gas lamp. The bottom of a staircase. Something on the stairs just moved.');
+      setTimeout(function () { if (p.parentNode) { p.classList.remove('on'); setTimeout(function () { p.remove(); }, 500); } }, 5200);
+    }
+
+    /* ---------- sound: a latch going in and out, the house's ticking clock, a knock ---------- */
+    var ac = null;
+    function audio() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) {} return ac; }
+    function thunk(f, t, v) {
+      var c = audio(); if (!c) return; var t0 = c.currentTime + (t || 0);
+      var o = c.createOscillator(), g = c.createGain(); o.type = 'square'; o.frequency.setValueAtTime(f, t0); o.frequency.exponentialRampToValueAtTime(f * .4, t0 + .08);
+      var flt = c.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.value = 900;
+      g.gain.setValueAtTime(v || .12, t0); g.gain.exponentialRampToValueAtTime(.0001, t0 + .14);
+      o.connect(flt); flt.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0 + .16);
+    }
+    function latch() { thunk(220, 0, .1); thunk(140, .12, .14); }
+    function knock() { thunk(120, 0, .16); thunk(110, .18, .14); }
+    function ambience(on) {
+      if (on) {
+        if (!tone) { tone = new Audio('assets/audio/cabinet-room-tone.mp3'); tone.loop = true; }
+        tone.volume = 0; var p = tone.play(); if (p && p.catch) p.catch(function () {});
+        var v = 0, f = setInterval(function () { v = Math.min(.35, v + .03); tone.volume = v; if (v >= .35) clearInterval(f); }, 120);
+      } else if (tone) {
+        var w = tone.volume, g = setInterval(function () { w = Math.max(0, w - .05); tone.volume = w; if (w <= 0) { clearInterval(g); tone.pause(); } }, 60);
+      }
+    }
+
+    /* ---------- looking around ---------- */
+    function size() {
+      var vw = innerWidth, vh = innerHeight;
+      S = Math.round(Math.min(vw, vh * .98, 900)); HH = Math.round(S * SH / SW);
+      stage.style.setProperty('--S', S + 'px'); stage.style.setProperty('--H', HH + 'px');
+      stage.style.perspective = (S / 2) + 'px';
+    }
+    function render() {
+      yaw += (tYaw - yaw) * .18; pitch += (tPitch - pitch) * .18;
+      // the camera goes on every face, not on the box: a box turned edge-on can't be tapped through
+      cube.style.setProperty('--cam', 'translateZ(' + (S / 2 - 2) + 'px) rotateX(' + pitch + 'deg) rotateY(' + yaw + 'deg)');
+    }
+    function loop() {
+      tYaw = dragYaw + (gyroOn && gyro ? gyro.yaw : 0);
+      tPitch = Math.max(-35, Math.min(35, dragPitch + (gyroOn && gyro ? gyro.pitch : 0)));
+      render(); raf = inside ? requestAnimationFrame(loop) : 0;
+    }
+    function facing() { var a = ((Math.round(yaw / 90) % 4) + 4) % 4; return ['front', 'right', 'back', 'left'][a]; }
+    function dragging() {
+      var down = null, moved = false;
+      stage.addEventListener('pointerdown', function (e) { if (e.target.closest('.h-out, .h-turn, .h-note a')) return; down = { x: e.clientX, y: e.clientY, yaw: dragYaw, pitch: dragPitch, id: e.pointerId }; moved = false; });
+      stage.addEventListener('pointermove', function (e) {
+        if (!down || e.pointerId !== down.id) return;
+        var dx = e.clientX - down.x, dy = e.clientY - down.y;
+        if (!moved && Math.hypot(dx, dy) < 8) return;
+        if (!moved) { moved = true; try { stage.setPointerCapture(e.pointerId); } catch (er) {} stage.classList.add('grabbing'); }
+        var k = 90 / (S * .9);                                    // a wall-width drag turns about a quarter
+        dragYaw = down.yaw - dx * k; dragPitch = Math.max(-30, Math.min(30, down.pitch + dy * k * .8));
+      });
+      function up() { if (moved) { stage.classList.remove('grabbing'); setTimeout(function () { moved = false; }, 0); } down = null; }
+      stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
+      stage.addEventListener('click', function (e) { if (moved) { e.stopPropagation(); e.preventDefault(); } }, true);
+    }
+    // turning the phone: where the back of the phone points, relative to where it pointed when you came in
+    function orient(e) {
+      if (e.alpha == null) return;
+      var r = Math.PI / 180, a = e.alpha * r, b = e.beta * r, g = e.gamma * r;
+      var x = -Math.sin(g) * Math.cos(a) - Math.cos(g) * Math.sin(b) * Math.sin(a);
+      var y = -Math.sin(g) * Math.sin(a) + Math.cos(g) * Math.sin(b) * Math.cos(a);
+      var z = -Math.cos(g) * Math.cos(b);
+      var head = Math.atan2(x, y) / r, elev = Math.asin(Math.max(-1, Math.min(1, z))) / r;
+      if (!gyro) { gyro = { h0: head, yaw: 0, pitch: 0, raw: 0 }; }
+      var dh = head - gyro.h0; dh = ((dh + 540) % 360) - 180;             // unwrap
+      var cont = gyro.raw + (((dh - gyro.raw + 540) % 360) - 180);       // keep turning past 180 smoothly
+      gyro.raw = cont; gyro.yaw = cont; gyro.pitch = elev;
+    }
+    function askGyro() {
+      if (calm() || !window.DeviceOrientationEvent) return;
+      function on() { gyroOn = true; gyro = null; window.addEventListener('deviceorientation', orient); }
+      if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+        DeviceOrientationEvent.requestPermission().then(function (s) { if (s === 'granted') on(); }).catch(function () {});
+      } else on();
+    }
+
+    /* ---------- in and out ---------- */
+    function frontRect() { return { left: (innerWidth - S) / 2, top: (innerHeight - HH) / 2, width: S, height: HH }; }
+    function flipFrom(r) {
+      var f = frontRect(), k = r.width / f.width;
+      var dx = (r.left + r.width / 2) - innerWidth / 2, dy = (r.top + r.height / 2) - innerHeight / 2;
+      return 'translate(' + dx + 'px,' + dy + 'px) scale(' + k + ')';
+    }
+    function enter() {
+      if (inside || busy) return; busy = true;
+      askGyro();                                  // must be asked inside the tap, for iPhones
+      if (!stage) build();
+      store('pec-house-seen', '1');
+      var r = study.getBoundingClientRect();
+      holder = document.createElement('div'); holder.className = 'study-holder'; holder.style.height = r.height + 'px';
+      study.parentNode.insertBefore(holder, study);
+      size(); yaw = tYaw = dragYaw = 0; pitch = tPitch = dragPitch = 0; gyro = null;
+      render();
+      faces.front.appendChild(study);
+      document.body.classList.add('in-house'); stage.classList.add('open');
+      inside = true; loop(); latch(); ambience(true);
+      try { history.pushState({ pecHouse: 1 }, '', location.pathname + location.search + '#study'); } catch (e) {}
+      var quick = calm();
+      world.style.transition = 'none'; world.style.transform = flipFrom(r);
+      stage.classList.remove('lit'); veil.style.opacity = 0;
+      requestAnimationFrame(function () { requestAnimationFrame(function () {
+        world.style.transition = quick ? 'none' : 'transform 1.1s cubic-bezier(.55,0,.2,1)';
+        world.style.transform = 'none'; veil.style.opacity = 1; stage.classList.add('lit');
+        setTimeout(function () {
+          busy = false; stage.focus && stage.setAttribute('tabindex', '-1'); stage.focus && stage.focus();
+          if (!store('pec-house-turned') && !quick) {           // show, don't tell: the view drifts to say "this turns"
+            store('pec-house-turned', '1');
+            var steps = [[-28, 900], [24, 1700], [0, 1300]], i = 0;
+            (function next() { if (i >= steps.length || !inside) return; dragYaw = steps[i][0]; setTimeout(next, steps[i++][1]); })();
+          }
+        }, quick ? 50 : 1150);
+      }); });
+    }
+    function leave() {
+      if (!inside || busy) return; busy = true;
+      gyroOn = false; window.removeEventListener('deviceorientation', orient);
+      var quick = calm();
+      dragYaw = Math.round(yaw / 360) * 360; dragPitch = 0;        // turn back to face the desk by the short way
+      setTimeout(function () {
+        latch(); ambience(false);
+        var r = holder.getBoundingClientRect();
+        stage.classList.remove('lit'); veil.style.opacity = 0;
+        world.style.transition = quick ? 'none' : 'transform .9s cubic-bezier(.5,0,.3,1)';
+        world.style.transform = flipFrom(r);
+        setTimeout(function () {
+          inside = false; cancelAnimationFrame(raf);
+          holder.parentNode.insertBefore(study, holder); holder.remove();
+          stage.classList.remove('open'); document.body.classList.remove('in-house');
+          world.style.transition = 'none'; world.style.transform = 'none'; noteEl.classList.remove('on');
+          busy = false; key.focus();
+        }, quick ? 30 : 920);
+      }, quick ? 0 : 650);
+    }
+    window.addEventListener('popstate', function () { if (inside) leave(); });
+    window.PeculiariumHouse = { enter: enter, leave: leave };
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
