@@ -1247,7 +1247,7 @@ html.easyfont .beyond-toast { font-family: var(--body); font-style: italic; }
 .spirit-board .bl { position: absolute; transform: translate(-50%, -50%); font-family: var(--display); font-size: clamp(0.8rem, 3.6vw, 1.1rem); color: #2a1c0c; transition: color 0.2s, text-shadow 0.2s; }
 .spirit-board .yes, .spirit-board .no, .spirit-board .bye { font-family: var(--sc); font-size: clamp(0.7rem, 3vw, 0.9rem); letter-spacing: 0.1em; }
 .spirit-board .bl.lit { color: #7a1520; text-shadow: 0 0 8px rgba(255,240,200,0.9); }
-.planchette { position: absolute; left: 50%; top: 92%; width: 15%; transform: translate(-50%, -38%); transition: left 0.28s ease-in-out, top 0.28s ease-in-out; filter: drop-shadow(0 4px 4px rgba(0,0,0,0.45)); }
+.planchette { position: absolute; left: 84%; top: 90%; width: 15%; transform: translate(-50%, -38%); transition: left 0.28s ease-in-out, top 0.28s ease-in-out; filter: drop-shadow(0 4px 4px rgba(0,0,0,0.45)); }
 .planchette.rest { animation: planrest 1.4s ease-in-out infinite; }
 @keyframes planrest { 50% { margin-top: -3px; } }
 .beyond-text { min-height: 3rem; font-family: var(--mono); font-size: 1rem; letter-spacing: 0.06em; color: var(--ink); margin: 0.4rem 0; }
