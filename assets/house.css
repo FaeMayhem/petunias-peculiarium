@@ -207,3 +207,13 @@ html.calm .house .h-mpeek { display: none; }
 .house.guest .h-front .study { visibility: hidden; }
 .house .h-glayer > .h-gwall { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .house .h-tiled > .h-glayer { transform: translateZ(3px); }   /* walls are 3D (pieces sit at .5–.8px); the guest layer sits in front of all of them */
+/* free-standing props on the floor (9 Dec) */
+.house .h-prop { position: absolute; pointer-events: auto; padding: 0; margin: 0; border: 0; background: none; cursor: pointer; transform-origin: 50% 100%;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.house .h-prop > img { display: block; width: 100%; height: auto; pointer-events: none; filter: none; }
+.house div.h-prop { cursor: default; }
+.house .h-prop.h-sidetable { position: absolute; }
+.house .h-pbtn { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; }
+.house.guest .h-prop { display: none; }
+.house .h-armchair::after { content: ""; position: absolute; left: 4%; right: 4%; bottom: -3%; height: 7%; border-radius: 50%; background: radial-gradient(rgba(0,0,0,.55), transparent 70%); z-index: -1; }
+.house .h-rug { pointer-events: none; transform-origin: 50% 50%; }

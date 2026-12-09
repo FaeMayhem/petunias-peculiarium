@@ -457,3 +457,19 @@ def sidetable():
     d.polygon(P((105, 64), (117, 64), (121, 46), (117, 20), (105, 20), (101, 46)), fill=(230, 240, 236, 70), outline=(240, 246, 244, 200))
     d.line(P((106, 24), (104, 46)), fill=(255, 255, 255, 140), width=S)
     im = im.resize((W0 * 2, H0 * 2), Image.LANCZOS); save(im, 'sidetable')
+
+# ---------------- a braided hearth rug (lies on the floor in front of the fireplace; house.js lays it flat) ----------------
+def hearthrug():
+    S = 4; W0, H0 = 300, 200
+    im = Image.new('RGBA', (W0 * S, H0 * S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    cols = [(90, 26, 34), (150, 120, 80), (60, 74, 58), (110, 40, 44), (170, 140, 96), (70, 30, 36), (130, 100, 64), (52, 62, 50), (96, 30, 36)]
+    for k, c in enumerate(cols):
+        m = k * 10
+        d.ellipse(((4 + m) * S, (4 + m) * S, (W0 - 4 - m) * S, (H0 - 4 - m) * S), fill=c + (255,))
+        if k < len(cols) - 1:
+            for t in range(0, 360, 6):
+                import math as _m
+                a = _m.radians(t); rx = (W0 - 8 - 2 * m) / 2 - 3; ry = (H0 - 8 - 2 * m) / 2 - 3
+                x = W0 / 2 + _m.cos(a) * rx; y = H0 / 2 + _m.sin(a) * ry
+                d.line(((x - 1.5) * S, (y - 1.5) * S, (x + 1.5) * S, (y + 1.5) * S), fill=tuple(int(v * .75) for v in c) + (255,), width=S)
+    im = im.resize((W0 * 2, H0 * 2), Image.LANCZOS); save(im, 'hearthrug')

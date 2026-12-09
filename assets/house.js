@@ -17,7 +17,7 @@
   }
   var DAY = bostonDay();
   var FIRE_OPEN = DAY >= '2026-12-13';          // Ep 6, Boon Appétit: the fireplace sheet comes off
-  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/house.css?v=14'; document.head.appendChild(link);
+  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/house.css?v=15'; document.head.appendChild(link);
 
   function start() {
     var study = document.querySelector('header.site .study');
@@ -181,18 +181,35 @@
       });
       mHot.style.zIndex = 3;
       // by the fireplace (9 Dec): a wingback armchair, and a little table with her craft basket and a kerosene lamp
-      var chairB = hot(faces.right, 'A red wingback armchair with a knitted throw', 8, 508, 188, 808, function (b) {
+      // FREE-STANDING THINGS (9 Dec): props stand on the floor inside the room, not flat on a wall. X/Z in wall-widths from the
+      // middle of the room (+X = the fireplace wall, -Z = the desk wall); w = width in wall-widths; they turn to face you.
+      function prop(cls, src, X, Z, w, ratio, turn, label, fn) {
+        var b = el(fn ? 'button' : 'div', 'h-prop ' + cls, cube); if (fn) { b.type = 'button'; b.setAttribute('aria-label', label); b.addEventListener('click', function (ev) { fn(b, ev); }); }
+        var ang = -Math.atan2(X, -Z) * 180 / Math.PI + (turn || 0);
+        b.style.width = 'calc(var(--S) * ' + w + ')'; b.style.height = 'calc(var(--S) * ' + (w * ratio) + ')';
+        b.style.left = 'calc(var(--S) * ' + (-w / 2) + ')'; b.style.top = 'calc(var(--S) * ' + (-w * ratio) + ')';
+        b.style.transform = 'var(--cam) translate3d(calc(var(--S) * ' + X + '), calc(var(--H) / 2), calc(var(--S) * ' + Z + ')) rotateY(' + ang + 'deg)';
+        if (src) b.innerHTML = '<img src="' + src + '" alt="">';
+        return b;
+      }
+      // a braided hearth rug, lying flat on the floor in front of the fire
+      var rug = el('div', 'h-prop h-rug', cube); rug.innerHTML = '<img src="assets/house/hearthrug.png" alt="">';
+      rug.style.width = 'calc(var(--S) * .36)'; rug.style.height = 'calc(var(--S) * .24)'; rug.style.left = 'calc(var(--S) * -.18)'; rug.style.top = 'calc(var(--S) * -.12)';
+      rug.style.transform = 'var(--cam) translate3d(calc(var(--S) * .33), calc(var(--H) / 2 - 1px), 0px) rotateX(90deg) rotateZ(90deg)';
+      // the armchair, on the rug in front of the fireplace, turned toward the fire
+      var chairB = prop('h-armchair', 'assets/house/armchair.png', .3, -.2, .22, 300 / 180, -35, 'A red wingback armchair with a knitted throw, in front of the fire', function (b) {
         b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge');
         say(pickLine('armchair', ['Her reading chair. The dent in the cushion is exactly her shape.', 'Sit, if you like. Vesalius will want it back.', 'The throw is half-finished. So is the chair, honestly. The springs have opinions.']));
       });
-      chairB.classList.add('h-furn'); chairB.innerHTML = '<img src="assets/house/armchair.png" alt="">';
-      var tbl = el('div', 'h-furn h-sidetable', faces.right); pos(tbl, 660, 592, 810, 812);
-      tbl.innerHTML = '<img src="assets/house/sidetable.png" alt=""><span class="h-lampglow"></span><span class="h-lampflame"></span>';
-      var basket = hot(faces.right, 'A craft basket full of yarn and knitting needles', 666, 650, 740, 718, function () {
+      // the little table beside it, with her craft basket and the kerosene lamp
+      var tbl = prop('h-sidetable', 'assets/house/sidetable.png', .4, .33, .14, 220 / 150, 15, '', null);
+      tbl.insertAdjacentHTML('beforeend', '<span class="h-lampglow"></span><span class="h-lampflame"></span>');
+      function pbtn(parent, cls, label, x0, y0, x1, y1, fn) { var b = el('button', 'h-pbtn ' + cls, parent); b.type = 'button'; b.setAttribute('aria-label', label); b.style.left = x0 + '%'; b.style.top = y0 + '%'; b.style.width = (x1 - x0) + '%'; b.style.height = (y1 - y0) + '%'; b.addEventListener('click', fn); return b; }
+      pbtn(tbl, '', 'A craft basket full of yarn and knitting needles', 8, 24, 56, 58, function () {
         say(pickLine('basket', ['Her knitting. The little scarf for the ghost in the jar came out of this basket.', 'Three balls of yarn: blood red, moss green, bone. Petunia does not do pastels.', 'The needles are bone, not ivory. She’s particular about whose.']));
       });
       var lampLit = true;
-      var lamp = hot(faces.right, 'A kerosene lamp. Tap to turn the wick up or down.', 748, 596, 806, 716, function () {
+      pbtn(tbl, '', 'A kerosene lamp. Tap to turn the wick up or down.', 60, 4, 92, 56, function () {
         lampLit = !lampLit; tbl.classList.toggle('low', !lampLit);
         say(lampLit ? pickLine('lampup', ['There. Better. Never trust a room you can’t see the corners of.', 'Wick up. The shadows step back a little.']) : pickLine('lampdn', ['Wick down. Now the fire does the talking.', 'Low light. That’s when the paintings start looking back.']));
       });
