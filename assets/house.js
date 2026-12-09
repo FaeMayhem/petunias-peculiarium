@@ -31,8 +31,21 @@
     key.style.left = ((40 - 26) / SW * 100) + '%'; key.style.bottom = ((SH - 452) / SH * 100) + '%'; key.style.width = (52 / SW * 100) + '%';
     study.appendChild(key);
     // a glint now and then, and one swing on a first visit so people notice it
-    setInterval(function () { if (!calm() && !document.body.classList.contains('in-house') && Math.random() < .5) { key.classList.add('glint'); setTimeout(function () { key.classList.remove('glint'); }, 1300); } }, 9000);
-    if (!store('pec-house-seen') || /[?&]house=1/.test(location.search)) setTimeout(function () { if (!calm()) { key.classList.add('swing'); setTimeout(function () { key.classList.remove('swing'); }, 2400); } }, 6000);
+    // until someone has stepped in once, the key keeps catching the eye: a swing every so often, and a
+    // glint when a cursor wanders near it. No words; the key does the asking.
+    function glint() { if (calm() || key.classList.contains('glint')) return; key.classList.add('glint'); setTimeout(function () { key.classList.remove('glint'); }, 1300); }
+    function swing() { if (calm() || document.body.classList.contains('in-house')) return; key.classList.remove('swing'); void key.offsetWidth; key.classList.add('swing'); setTimeout(function () { key.classList.remove('swing'); }, 2400); }
+    var unseen = function () { return !store('pec-house-seen') || /[?&]house=1/.test(location.search); };
+    setInterval(function () { if (!document.body.classList.contains('in-house') && Math.random() < (unseen() ? .8 : .5)) glint(); }, 9000);
+    if (unseen()) {
+      setTimeout(swing, 6000);
+      var swings = setInterval(function () { if (!unseen()) return clearInterval(swings); swing(); }, 22000);
+    }
+    study.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse' || document.body.classList.contains('in-house')) return;
+      var r = key.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+      if (dx * dx + dy * dy < Math.pow(r.height * 0.9, 2)) glint();
+    });
     key.addEventListener('click', function (e) { e.stopPropagation(); enter(); });
 
     /* ---------- the room (built once, on first entry) ---------- */
