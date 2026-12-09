@@ -1897,8 +1897,8 @@ html.calm .cabinet a.drawer.rattle, html.calm .cabinet a.drawer.just-opened { an
 .ws-pin { font-family: "Homemade Apple", "Segoe Script", cursive; font-size: 0.78rem; line-height: 1.9; color: #b99a6a; margin: 0.5rem 0; padding: 0.8rem 1rem; border: 1px dashed rgba(201,160,99,0.45); border-radius: 3px; text-align: center; }
 .ws-notes { margin: 0.6rem 0 0.8rem; padding-left: 1.2rem; }
 .ws-notes li { margin: 0 0 0.45rem; }
-.ws-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; align-items: center; margin: 0.5rem 0; }
-.ws-pair img { width: 100%; height: 9rem; object-fit: cover; border-radius: 3px; }
+.ws-pair { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0.6rem; align-items: center; margin: 0.5rem 0; }
+.ws-pair img { width: 100%; height: auto; display: block; border-radius: 3px; }
 .ws-pair .ws-pin { margin: 0; height: 9rem; display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
 html.easyfont .ws-pin { font-family: var(--body); font-style: italic; }
 html.contrast .ws-script { background: #fff; color: #000; }
