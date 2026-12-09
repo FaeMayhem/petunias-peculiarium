@@ -317,7 +317,7 @@
   function setupStudy() {
     var h = H(); if (!h || shelfEl) return;
     var back = h.faces.back;
-    shelfEl = el('div', 'soc-shelf', back); h.pos(shelfEl, 572, 270, 816, 390);
+    shelfEl = el('div', 'soc-shelf', back); h.pos(shelfEl, 572, 420, 816, 540);
     shelfEl.innerHTML = '<div class="soc-shelf-cups"></div><div class="soc-shelf-board"></div><span class="soc-shelf-plate">L &amp; L</span>';
     shelfEl.addEventListener('click', function (e) { if (e.target === shelfEl || e.target.classList.contains('soc-shelf-board') || e.target.classList.contains('soc-shelf-plate')) say(pick('shelf', ['The Society shelf. Members keep their cups here, so everyone knows who’s in the house.', 'A cup for every lodger. Some keep theirs in their rooms. They have their reasons.'])); });
     hookEl = el('button', 'h-hot soc-hook', back); hookEl.type = 'button'; h.pos(hookEl, 186, 360, 226, 440);

@@ -128,7 +128,7 @@
       });
       ring.classList.add('h-keyring'); ring.innerHTML = '<img src="assets/house/keyring.png" alt="">';
       // PAINTINGS (9 Dec). Uncle Mortimer, right of the door: his eyes follow you.
-      var mort = hot(faces.back, 'A portrait of Uncle Mortimer in an oval gilt frame. His eyes follow you.', 612, 402, 772, 634, function (b) {
+      var mort = hot(faces.back, 'A portrait of Uncle Mortimer in an oval gilt frame. His eyes follow you.', 614, 72, 774, 304, function (b) {
         b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge');
         say(pickLine('mort', ['Uncle Mortimer. You’ve met his skull. It’s on the shelf.', 'He never liked visitors. He still doesn’t.', 'Painted the week before he died. He sat very still for it. Practice, perhaps.', 'Don’t stare back. He wins.']));
       });

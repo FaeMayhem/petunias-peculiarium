@@ -348,6 +348,12 @@ def portrait_mortimer():
         x, y = rnd.randint(24, 176), rnd.randint(24, 266)
         if ((x - 100) / 82) ** 2 + ((y - 145) / 125) ** 2 < 1:
             d.line([(x * S, y * S), ((x + rnd.randint(-6, 6)) * S, (y + rnd.randint(-6, 6)) * S)], fill=(0, 0, 0, 60), width=1)
+    # keep the painting inside the oval, then put the gilt frame back on top (his shoulders were escaping)
+    inner = Image.new('L', im.size, 0); ImageDraw.Draw(inner).ellipse(B(18, 18, 182, 272), fill=255)
+    out = Image.new('RGBA', im.size, (0, 0, 0, 0)); out.paste(im, (0, 0), inner); im = out; d = ImageDraw.Draw(im)
+    d.ellipse(B(0, 0, 200, 290), outline=(120, 88, 36, 255), width=6 * S)
+    d.ellipse(B(6, 6, 194, 284), outline=(196, 156, 74, 255), width=6 * S)
+    d.ellipse(B(12, 12, 188, 278), outline=(98, 70, 28, 255), width=6 * S)
     # brass plate
     d.rounded_rectangle(B(66, 276, 134, 290), 2 * S, fill=(196, 156, 74, 255), outline=(98, 70, 28, 255), width=S)
     im = im.resize((W0 * 2, H0 * 2), Image.LANCZOS)
