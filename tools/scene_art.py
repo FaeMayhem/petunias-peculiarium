@@ -463,3 +463,36 @@ def hairwork():
     save(im, 'wreath')
 hairwork()
 print('hairwork redrawn')
+
+# ---------------- Petunia's desk chair, seen from behind, pushed in at the kneehole (9 Dec) ----------------
+def chair():
+    S = 3
+    w, h = 180 * S, 230 * S
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    WD, WM, WL = (34, 20, 12, 255), (70, 42, 24, 255), (110, 72, 42, 255)
+    VEL, VEL_D = (104, 22, 34, 255), (66, 12, 22, 255)
+    def P(*pts): return [(x * S, y * S) for (x, y) in pts]
+    # back legs (front legs hidden in the dark of the kneehole, a hint only)
+    for x in (32, 140):
+        d.rectangle(P((x, 150), (x + 9, 228)), fill=WM, outline=WD, width=S)
+        d.line(P((x + 2, 154), (x + 2, 224)), fill=WL, width=S)
+    for x in (52, 120):
+        d.rectangle(P((x, 160), (x + 7, 228)), fill=(40, 26, 16, 255))
+    d.rectangle(P((38, 196), (146, 201)), fill=WM, outline=WD, width=S)                # stretcher
+    # seat back rail with a velvet seat edge peeking over it
+    d.rounded_rectangle(P((20, 138), (160, 152)), 3 * S, fill=VEL_D)
+    d.rectangle(P((24, 146), (156, 162)), fill=WM, outline=WD, width=S)
+    for x in range(30, 154, 10): d.ellipse(P((x, 141), (x + 3, 144)), fill=(200, 160, 80, 255))    # brass nails
+    # uprights and the balloon back
+    for x in (34, 138):
+        d.rectangle(P((x, 70), (x + 9, 150)), fill=WM, outline=WD, width=S)
+    d.ellipse(P((22, 6), (158, 104)), fill=WM, outline=WD, width=2 * S)
+    d.ellipse(P((32, 16), (148, 94)), fill=VEL, outline=VEL_D, width=2 * S)            # back of the upholstered pad
+    d.ellipse(P((46, 26), (110, 60)), fill=(124, 34, 46, 255))                         # worn sheen
+    d.arc(P((22, 6), (158, 104)), 200, 330, fill=WL, width=S)
+    # carved crest on top
+    d.polygon(P((78, 2), (90, -4), (102, 2), (96, 10), (84, 10)), fill=WM, outline=WD)
+    d.ellipse(P((86, 0), (94, 8)), fill=WL)
+    im = im.resize((w * 2 // S, h * 2 // S), Image.LANCZOS)    # 2x design px
+    save(im, 'chair')
+chair()

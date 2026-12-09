@@ -224,8 +224,11 @@
     b.appendChild(img('jar-' + size + '-back'));
     var o = img('org-' + organ, 'st-organ'); o.style.maxWidth = orgW + '%'; o.style.maxHeight = (orgW * 0.62) + '%'; o.style.width = 'auto'; o.style.top = orgY + '%'; b.appendChild(o);
     b.appendChild(img('jar-' + size + '-front'));
+    var lab = document.createElement('span'); lab.className = 'st-jlabel'; lab.textContent = LABELS[organ] || organ; b.appendChild(lab);
+    b.setAttribute('aria-label', 'A specimen jar: ' + (LABELS[organ] || organ).toLowerCase());
     return b;
   }
+  var LABELS = { brain: 'Brain', kidneys: 'Kidneys', tongue: 'Tongue', larynx: 'Larynx', spleen: 'Spleen', 'hand-bones': 'Hand', stomach: 'Stomach', lungs: 'Lungs', heart: 'Heart', eyeball: 'Eye' };
   var ORG = ['brain', 'kidneys', 'tongue', 'larynx', 'spleen', 'hand-bones', 'stomach', 'lungs'];
   var midOrgan = ORG[((T.dayNum % ORG.length) + ORG.length) % ORG.length];      // a new one every day
   var mid = jar('jarm', 'm', midOrgan, 318, DESK - 2, 78, 66, 44);
@@ -366,6 +369,12 @@
   var glow = document.createElement('div'); glow.className = 'st-glow'; study.appendChild(glow);
   var dark = document.createElement('div'); dark.className = 'st-dark'; study.appendChild(dark);
   var eyes = thing('eyes', 'Two eyes under the desk', 222, 770, 70, null); eyes.innerHTML = '<i></i><i></i>';
+  // Petunia's desk chair, pushed in at the kneehole (the eyes still show between its legs)
+  var chairEl = thing('chair', 'Petunia’s desk chair', 225, 820, 140, 'chair'); chairEl.style.zIndex = 7;
+  chairEl.addEventListener('click', function (e) {
+    chairEl.classList.remove('creak'); void chairEl.offsetWidth; chairEl.classList.add('creak');
+    note(cycle(['Her chair. The velvet is worn through where she leans back to think.', 'Still warm. She was just here. Or something was.', 'It creaks when nobody’s sitting in it. Mostly on Tuesdays.'], 'st-chair'), e.currentTarget);
+  });
   eyes.addEventListener('click', function () { eyes.classList.add('gone'); });
   candle.addEventListener('click', function () {
     var out = study.classList.toggle('candle-out');

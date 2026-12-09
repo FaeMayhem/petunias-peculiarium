@@ -1642,7 +1642,7 @@ html.calm .parade-ghost { display: none; }
 .study .st-eye, .study .st-heart, .study .st-jarm { aspect-ratio: auto; }
 .study .st-eye > img, .study .st-heart > img, .study .st-jarm > img { position: relative; }
 .study .st .st-organ { position: absolute; left: 50%; transform: translateX(-50%); height: auto; z-index: 0; }
-.study .st-eye > img:last-child, .study .st-heart > img:last-child, .study .st-jarm > img:last-child { position: absolute; left: 0; top: 0; z-index: 1; }
+.study .st-eye > img:last-of-type, .study .st-heart > img:last-of-type, .study .st-jarm > img:last-of-type { position: absolute; left: 0; top: 0; z-index: 1; }
 .study .st-eye .st-organ { transition: transform .5s ease-out; }
 .study .st-eye.blink .st-organ { transform: translateX(-50%) scaleY(.1) !important; transition-duration: .12s; }
 .study .st-heart .st-organ { animation: st-beat 1.4s ease-in-out infinite; }
@@ -1842,3 +1842,12 @@ html.calm .study .st-lights i { animation: none; }
 .study.candle-out .st-radio.on .st-dial { box-shadow: 0 0 10px 3px #ffb84a, 0 0 30px 10px rgba(255,170,70,.35); }
 .study.candle-out .st-radio:not(.on) .st-dial { background: radial-gradient(circle, rgba(255,200,120,.25), transparent 70%); }
 html.calm .study .st-screen { animation: none !important; }
+/* Petunia's desk chair at the kneehole (9 Dec) */
+.study .st-chair { transform-origin: 50% 100%; }
+.study .st-chair.creak { animation: st-creak .7s ease-in-out; }
+@keyframes st-creak { 30% { transform: rotate(-2deg) translateX(-1%); } 65% { transform: rotate(1.5deg); } }
+html.calm .study .st-chair.creak { animation: none; }
+/* handwritten names on the specimen-jar labels (9 Dec) */
+.study { container-type: inline-size; }
+.study .st-jlabel { position: absolute; z-index: 2; left: 55%; top: 22%; width: 35%; height: 12%; display: flex; align-items: center; justify-content: center; overflow: hidden;
+  font: italic 600 1.15cqw/1 'Brush Script MT', 'Segoe Script', 'Snell Roundhand', cursive; color: #3a2414; white-space: nowrap; letter-spacing: -.01em; pointer-events: none; }
