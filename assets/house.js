@@ -17,7 +17,7 @@
   }
   var DAY = bostonDay();
   var FIRE_OPEN = DAY >= '2026-12-13';          // Ep 6, Boon Appétit: the fireplace sheet comes off
-  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/house.css?v=11'; document.head.appendChild(link);
+  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/house.css?v=12'; document.head.appendChild(link);
 
   function start() {
     var study = document.querySelector('header.site .study');
@@ -148,7 +148,7 @@
       // The real paintings (public domain, Marie's picks, 9 Dec): framed by tools/paintings.py, hung here. Lines are drafts.
       [['right', 'nightmare', 605, 90, 815, 264, 'Henry Fuseli, The Nightmare, 1781', 'I sleep on my back on purpose. Let him try.'],
        ['right', 'isle', 625, 286, 815, 429, 'Arnold Böcklin, Isle of the Dead, 1880', 'He painted it five times. I like to think he was trying to get it right for someone.'],
-       ['right', 'vangogh', 650, 460, 760, 602, 'Vincent van Gogh, Head of a Skeleton with a Burning Cigarette, 1886', 'A student’s joke about the drawing-class skeleton. I approve of the joke. Not the cigarette. The pipe is different.'],
+       ['right', 'vangogh', 650, 440, 760, 582, 'Vincent van Gogh, Head of a Skeleton with a Burning Cigarette, 1886', 'A student’s joke about the drawing-class skeleton. I approve of the joke. Not the cigarette. The pipe is different.'],
        ['back', 'burial', 16, 76, 206, 213, 'Antoine Wiertz, The Premature Burial', '“Died of cholera. Certified by us, doctors.” Always check twice.'],
        ['left', 'vesalius', 12, 96, 116, 266, 'Andreas Vesalius, De humani corporis fabrica, 1543', 'My cat’s namesake. “Genius lives on; all else is mortal.” He would know.'],
        ['left', 'gravedigger', 12, 296, 116, 438, 'Carlos Schwabe, The Death of the Gravedigger', 'He spent his life putting people in the ground. She came to tuck him in.'],
@@ -159,6 +159,22 @@
       ].forEach(function (p) {
         var b = hot(faces[p[0]], 'A painting: ' + p[6] + '. Tap to look closer.', p[2], p[3], p[4], p[5], function () { closer('assets/house/paintings/' + p[1] + '.png', p[6], p[7]); });
         b.classList.add('h-painting'); b.innerHTML = '<img src="assets/house/paintings/' + p[1] + '.png" alt="">';
+      });
+      // by the fireplace (9 Dec): a wingback armchair, and a little table with her craft basket and a kerosene lamp
+      var chairB = hot(faces.right, 'A red wingback armchair with a knitted throw', 8, 508, 188, 808, function (b) {
+        b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge');
+        say(pickLine('armchair', ['Her reading chair. The dent in the cushion is exactly her shape.', 'Sit, if you like. Vesalius will want it back.', 'The throw is half-finished. So is the chair, honestly. The springs have opinions.']));
+      });
+      chairB.classList.add('h-furn'); chairB.innerHTML = '<img src="assets/house/armchair.png" alt="">';
+      var tbl = el('div', 'h-furn h-sidetable', faces.right); pos(tbl, 660, 592, 810, 812);
+      tbl.innerHTML = '<img src="assets/house/sidetable.png" alt=""><span class="h-lampglow"></span><span class="h-lampflame"></span>';
+      var basket = hot(faces.right, 'A craft basket full of yarn and knitting needles', 666, 650, 740, 718, function () {
+        say(pickLine('basket', ['Her knitting. The little scarf for the ghost in the jar came out of this basket.', 'Three balls of yarn: blood red, moss green, bone. Petunia does not do pastels.', 'The needles are bone, not ivory. She’s particular about whose.']));
+      });
+      var lampLit = true;
+      var lamp = hot(faces.right, 'A kerosene lamp. Tap to turn the wick up or down.', 748, 596, 806, 716, function () {
+        lampLit = !lampLit; tbl.classList.toggle('low', !lampLit);
+        say(lampLit ? pickLine('lampup', ['There. Better. Never trust a room you can’t see the corners of.', 'Wick up. The shadows step back a little.']) : pickLine('lampdn', ['Wick down. Now the fire does the talking.', 'Low light. That’s when the paintings start looking back.']));
       });
       // Boon Island light, left of the door, above the keys: the sea is different every time you look back at it.
       var SEA = ['calm', 'storm', 'ship', 'empty'], seaI = 0;

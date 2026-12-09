@@ -395,3 +395,65 @@ def seascape(state):
         d.rectangle(B(140, 76, 143, 90), fill=(16, 14, 14, 255)); d.ellipse(B(139, 72, 144, 77), fill=(16, 14, 14, 255))
     im = im.resize((W0 * 2, H0 * 2), Image.LANCZOS)
     save(im, 'seascape-' + state)
+
+# ---------------- by the fireplace (9 Dec, Marie): a wingback armchair; a small table with a craft basket and a kerosene lamp ----------------
+def armchair():
+    S = 4; W0, H0 = 180, 300
+    im = Image.new('RGBA', (W0 * S, H0 * S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    def P(*pts): return [(x * S, y * S) for (x, y) in pts]
+    V, VD, VL = (92, 26, 36, 255), (58, 14, 22, 255), (124, 44, 54, 255)
+    WD, WM = (34, 20, 12, 255), (78, 48, 26, 255)
+    # legs
+    for x in (26, 146): d.polygon(P((x, 262), (x + 10, 262), (x + 7, 298), (x + 3, 298)), fill=WM, outline=WD)
+    # back with wings
+    d.rounded_rectangle([30 * S, 10 * S, 150 * S, 200 * S], 26 * S, fill=V, outline=VD, width=2 * S)
+    d.polygon(P((30, 40), (6, 58), (8, 190), (34, 200)), fill=VD); d.polygon(P((150, 40), (174, 58), (172, 190), (146, 200)), fill=VD)
+    # buttons on the back (tufting)
+    for yy in (52, 92, 132):
+        for xx in (60, 90, 120): d.ellipse(P((xx - 2.5, yy - 2.5), (xx + 2.5, yy + 2.5)), fill=VD)
+    d.ellipse(P((48, 22), (100, 46)), fill=VL)
+    # arms (scrolled), seat cushion, skirt
+    for (x0, x1) in ((0, 40), (140, 180)):
+        d.rounded_rectangle([x0 * S, 168 * S, x1 * S, 262 * S], 12 * S, fill=V, outline=VD, width=2 * S)
+        d.ellipse(P((x0 + 2, 160), (x1 - 2, 196)), fill=VL, outline=VD, width=2 * S)
+    d.rounded_rectangle([36 * S, 196 * S, 144 * S, 236 * S], 10 * S, fill=VL, outline=VD, width=2 * S)
+    d.rectangle([6 * S, 236 * S, 174 * S, 264 * S], fill=V, outline=VD, width=2 * S)
+    for x in range(12, 172, 8): d.ellipse(P((x - 1.5, 238), (x + 1.5, 241)), fill=(200, 160, 80, 255))
+    # a knitted throw over one arm, in moss green with a stripe
+    d.polygon(P((132, 150), (176, 160), (172, 250), (150, 256), (136, 200)), fill=(70, 96, 64, 255), outline=(40, 58, 36, 255))
+    for yy in range(166, 250, 9): d.line(P((140, yy), (172, yy + 2)), fill=(96, 124, 84, 255), width=S)
+    d.line(P((138, 214), (174, 218)), fill=(180, 150, 90, 255), width=2 * S)
+    im = im.resize((W0 * 2, H0 * 2), Image.LANCZOS); save(im, 'armchair')
+
+def sidetable():
+    S = 4; W0, H0 = 150, 220
+    im = Image.new('RGBA', (W0 * S, H0 * S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    def P(*pts): return [(x * S, y * S) for (x, y) in pts]
+    WD, WM, WL = (34, 20, 12, 255), (86, 54, 30, 255), (124, 84, 48, 255)
+    # pedestal table: round top seen edge-on, turned column, three feet
+    d.polygon(P((70, 132), (80, 132), (84, 200), (66, 200)), fill=WM, outline=WD)
+    d.ellipse(P((62, 150), (88, 164)), fill=WL, outline=WD)
+    for (a, b) in (((66, 196), (34, 218)), ((84, 196), (116, 218)), ((72, 200), (76, 220))):
+        d.line(P(a, b), fill=WM, width=6 * S); d.line(P(a, b), fill=WD, width=S)
+    d.ellipse(P((10, 118), (140, 140)), fill=WD); d.rectangle(P((10, 126), (140, 132)), fill=WM); d.ellipse(P((10, 114), (140, 134)), fill=WL, outline=WD, width=S)
+    # lace doily
+    d.ellipse(P((24, 118), (126, 132)), fill=(232, 222, 200, 255))
+    for k in range(14):
+        x = 26 + k * 7.2; d.ellipse(P((x, 128), (x + 5, 133)), fill=(232, 222, 200, 255))
+    # craft basket (wicker) with yarn balls and needles, a pair of scissors hanging out
+    d.polygon(P((18, 92), (78, 92), (72, 124), (24, 124)), fill=(160, 120, 70, 255), outline=(90, 62, 30, 255))
+    for yy in range(96, 124, 5): d.line(P((20, yy), (76, yy)), fill=(120, 86, 46, 255), width=S)
+    d.arc(P((20, 64), (76, 116)), 190, 350, fill=(120, 86, 46, 255), width=3 * S)               # handle
+    for (cx, cy, r, c) in ((34, 88, 10, (140, 30, 44)), (52, 86, 11, (70, 96, 64)), (66, 90, 9, (200, 180, 140))):
+        d.ellipse(P((cx - r, cy - r), (cx + r, cy + r)), fill=c + (255,), outline=tuple(int(v * .7) for v in c) + (255,), width=S)
+        d.arc(P((cx - r + 3, cy - r + 3), (cx + r - 3, cy + r - 3)), 200, 340, fill=tuple(min(255, int(v * 1.3)) for v in c) + (255,), width=S)
+    d.line(P((44, 96), (30, 60)), fill=(190, 190, 196, 255), width=2 * S); d.line(P((48, 96), (40, 58)), fill=(190, 190, 196, 255), width=2 * S)
+    # kerosene lamp: brass foot, glass font with oil, burner, tall chimney (the flame and glow are added by css)
+    d.ellipse(P((92, 110), (130, 120)), fill=(150, 112, 44, 255), outline=(96, 68, 24, 255), width=S)
+    d.polygon(P((104, 110), (118, 110), (114, 96), (108, 96)), fill=(176, 136, 60, 255))
+    d.ellipse(P((96, 72), (126, 100)), fill=(170, 210, 190, 170), outline=(220, 236, 230, 220), width=S)
+    d.ellipse(P((99, 84), (123, 99)), fill=(214, 170, 70, 200))                              # the oil
+    d.rectangle(P((104, 64), (118, 74)), fill=(176, 136, 60, 255), outline=(96, 68, 24, 255))
+    d.polygon(P((105, 64), (117, 64), (121, 46), (117, 20), (105, 20), (101, 46)), fill=(230, 240, 236, 70), outline=(240, 246, 244, 200))
+    d.line(P((106, 24), (104, 46)), fill=(255, 255, 255, 140), width=S)
+    im = im.resize((W0 * 2, H0 * 2), Image.LANCZOS); save(im, 'sidetable')

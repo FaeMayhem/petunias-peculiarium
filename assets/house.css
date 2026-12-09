@@ -176,3 +176,15 @@ html.calm .house .h-keyring img { animation: none; }
 .house .h-unzoom { position: absolute; right: 14px; top: 14px; z-index: 30; display: none; font: italic 600 15px Georgia, serif; color: #2b1d10;
   background: linear-gradient(#e6c98e, #b88d4a); border: 1px solid #6b4a1c; border-radius: 4px; padding: 10px 14px; min-height: 44px; cursor: pointer; box-shadow: 0 2px 0 #5a3d14; }
 .house .h-unzoom.on { display: block; }
+/* armchair and side table by the fireplace (9 Dec) */
+.house .h-furn img { display: block; width: 100%; height: auto; pointer-events: none; }
+.house .h-sidetable { position: absolute; pointer-events: none; }
+.house .h-lampflame { position: absolute; left: 71.5%; top: 18%; width: 5%; height: 7%; border-radius: 50% 50% 45% 45%; background: radial-gradient(#fff8d8, #ffc860 55%, rgba(255,140,40,0) 72%);
+  animation: hFlame 2.6s ease-in-out infinite; transition: opacity .4s, transform .4s; }
+.house .h-lampglow { position: absolute; left: 40%; top: -18%; width: 70%; height: 80%; border-radius: 50%; background: radial-gradient(rgba(255,206,120,.42), rgba(255,170,70,.12) 45%, transparent 70%);
+  animation: hGlow 3.4s ease-in-out infinite; transition: opacity .4s; }
+.house .h-sidetable.low .h-lampflame { opacity: .45; transform: scale(.6); }
+.house .h-sidetable.low .h-lampglow { opacity: .25; }
+@keyframes hFlame { 50% { transform: scaleY(1.12) translateY(-4%); } }
+@keyframes hGlow { 50% { opacity: .8; } }
+html.calm .house .h-lampflame, html.calm .house .h-lampglow { animation: none; }

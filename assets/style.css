@@ -1851,3 +1851,6 @@ html.calm .study .st-stool.creak { animation: none; }
 .study { container-type: inline-size; }
 .study .st-jlabel { position: absolute; z-index: 2; left: 55%; top: 22%; width: 35%; height: 12%; display: flex; align-items: center; justify-content: center; overflow: hidden;
   font: italic 600 1.15cqw/1 'Brush Script MT', 'Segoe Script', 'Snell Roundhand', cursive; color: #3a2414; white-space: nowrap; letter-spacing: -.01em; pointer-events: none; }
+/* the companion bell lives at the top of the page (Marie, 9 Dec), where the House notes say it is */
+.bell-btn { left: auto; right: 12px; bottom: auto; top: 12px; }
+.bell-menu { left: auto; right: 12px; bottom: auto; top: 64px; }
