@@ -169,7 +169,7 @@
           });
         env.style.zIndex = 3 + i;
       });
-      if (!parcels.length) say('Pencils, a stub of sealing wax, a brass token. Somebody keeps this drawer tidy.');
+      if (!parcels.length) say('Pencils, a stub of sealing wax, a brass token. Somebody keeps this drawer almost tidy.');
     });
   }
   var picks = {};
