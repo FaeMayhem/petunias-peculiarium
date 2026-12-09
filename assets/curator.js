@@ -54,6 +54,7 @@
   var store = {};
   function post(body) {
     body.key = key;
+    try { body.member = localStorage.getItem("pec-member") || ""; } catch (e) {}
     return fetch(api.replace(/\/$/, "") + "/tidy", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
       .then(function (r) { return r.json(); });
   }
@@ -236,7 +237,8 @@
     var r = $("desk-inbox-refresh"); if (r) r.addEventListener("click", drawInbox);
     fetch("data/notes.json", { cache: "no-store" }).then(function (x) { return x.json(); }).then(function (c) {
       api = c.api_url || "";
-      if (!key || !api) return;
+      var mem = ""; try { mem = localStorage.getItem("pec-member") || ""; } catch (e) {}
+      if ((!key && !mem) || !api) return;
       return post({ action: "kv_get", prefix: "" }).then(function (j) {
         if (j && j.ok) { online = true; (j.items || []).forEach(function (it) { store[it.k] = it.v; }); }
       }).catch(function () {});

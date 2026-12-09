@@ -112,6 +112,8 @@
       var light = el('span', 'h-under', faces.back); pos(light, 300, 794, 524, 808);
       var fan = el('span', 'h-transom', faces.back); pos(fan, 296, 160, 528, 178);
       var door = hot(faces.back, 'The study door. It is locked.', 296, 178, 528, 800, function (b) {
+        var So = window.PeculiariumSociety;                     // a Society member's room key fits it
+        if (So && So.hasRoom()) { latch(); So.openRoom(); return; }
         b.classList.add('rattle'); setTimeout(function () { b.classList.remove('rattle'); }, 600); knock();
         say(pickLine('door', ['Locked. You could always try the keyhole.', 'Locked. That door opens when it’s ready, and not before.', 'Not yet. Keep listening to the show; the house will let you know.', 'That door has opinions about you. Come back another night.']));
       });
@@ -136,12 +138,16 @@
       window.addEventListener('resize', function () { if (inside) size(); });
       document.addEventListener('keydown', function (e) {
         if (!inside) return;
+        if (e.target && e.target.closest && e.target.closest('.soc-ov, .soc-room')) return;   // typing in a Society card
         if (formEl) { if (e.key === 'Escape') { e.preventDefault(); closeForm(); } return; }
         if (e.key === 'Escape') { e.preventDefault(); out.click(); }
         else if (e.key === 'ArrowLeft') { dragYaw -= 30; } else if (e.key === 'ArrowRight') { dragYaw += 30; }
         else if (e.key === 'ArrowUp') { dragPitch = Math.min(pitchLimit(), dragPitch + 10); } else if (e.key === 'ArrowDown') { dragPitch = Math.max(-pitchLimit(), dragPitch - 10); }
         else if (e.key === '+' || e.key === '=') { tZoom = Math.min(ZMAX, tZoom * 1.25); } else if (e.key === '-') { tZoom = Math.max(1, tZoom / 1.25); }
       });
+      // what the Lantern & Lancet Society (assets/society.js) needs to put things in the room
+      window.PeculiariumHouse.ui = { stage: stage, faces: faces, pos: pos, hot: hot, say: say, leave: function () { if (history.state && history.state.pecHouse) history.back(); else leave(); }, turn: function (deg) { dragYaw += deg; } };
+      try { window.dispatchEvent(new CustomEvent('pec-house-built')); } catch (e) {}
     }
     function wallImg(n) { var i = document.createElement('img'); i.src = A + n + '.png'; i.alt = ''; i.draggable = false; i.className = 'h-wall'; return i; }
     function pos(e, x0, y0, x1, y1) { e.style.left = (x0 / SW * 100) + '%'; e.style.top = (y0 / SH * 100) + '%'; e.style.width = ((x1 - x0) / SW * 100) + '%'; e.style.height = ((y1 - y0) / SH * 100) + '%'; return e; }
@@ -267,7 +273,7 @@
       var down = null, moved = false, pts = {}, pinch = null;
       function two() { var k = Object.keys(pts); return k.length >= 2 ? [pts[k[0]], pts[k[1]]] : null; }
       stage.addEventListener('pointerdown', function (e) {
-        if (e.target.closest('.h-out, .h-turn, .h-note a, .h-letter')) return;
+        if (e.target.closest('.h-out, .h-turn, .h-note a, .h-letter, .soc-ov')) return;
         pts[e.pointerId] = { x: e.clientX, y: e.clientY };
         var t = two();
         if (t) { pinch = { d: Math.hypot(t[0].x - t[1].x, t[0].y - t[1].y), z: tZoom }; down = null; moved = true; return; }

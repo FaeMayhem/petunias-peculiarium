@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/style.css?v=83">
-  <script src="assets/access.js?v=2"></script>
+  <script src="assets/access.js?v=3"></script>
   <meta name="robots" content="noindex, nofollow">
 </head>
 <body>
@@ -75,6 +75,19 @@
       paint();
     })();
     </script>
+
+    <h2>Personal parcels</h2>
+    <p class="small">Sealed envelopes in the desk drawer of the walk-in study. Everyone can see who an envelope is for; only the word you give that person opens it, and the first to open it keeps it. Inside: a teacup to paint and a guest room. Tick the boxes to make them a tester (their visits are logged with their name) or to let them backstage (the sigil token works for them, and they can look here but not change anything).</p>
+    <form class="bs-row" id="parcel-form" autocomplete="off" style="flex-wrap:wrap;gap:.5rem">
+      <label>On the front <input id="parcel-to" maxlength="40" placeholder="C." style="font-size:16px;min-height:40px;padding:0 10px;width:6em"></label>
+      <label>The word <input id="parcel-word" maxlength="60" autocapitalize="off" spellcheck="false" placeholder="only they know it" style="font-size:16px;min-height:40px;padding:0 10px"></label>
+      <label>Your note <input id="parcel-label" maxlength="80" placeholder="who it's for (only you see this)" style="font-size:16px;min-height:40px;padding:0 10px"></label>
+      <label><input type="checkbox" id="parcel-tester" checked> Tester</label>
+      <label><input type="checkbox" id="parcel-backstage"> Backstage</label>
+      <button type="submit">Seal it and put it in the drawer</button>
+      <span class="small" id="parcel-say"></span>
+    </form>
+    <div id="parcel-list"><p class="small">Save your curator key above to see parcels and members.</p></div>
 
     <h2>The curator's desk</h2>
     <p class="small">Everything for making the show, one tap away. These open only for you: Drive and Claude ask you to be signed in.</p>
@@ -298,8 +311,9 @@
   <script src="assets/wonders.js?v=15" defer></script>
   <script src="assets/reanimate.js?v=6" defer></script>
   <script src="assets/backstage.js?v=8" defer></script>
-  <script src="assets/curator.js?v=4" defer></script>
-  <script src="assets/houselog.js?v=1" defer></script>
+  <script src="assets/curator.js?v=5" defer></script>
+  <script src="assets/houselog.js?v=2" defer></script>
+  <script src="assets/parcels.js?v=1" defer></script>
   <script src="assets/promos.js?v=2" defer></script>
 </body>
 </html>

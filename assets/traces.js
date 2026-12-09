@@ -50,7 +50,8 @@
   function send() {
     if (mine || quiet || !api) return;
     if (seconds < 3 && !Object.keys(taps).length) return;
-    var body = JSON.stringify({ vid: vid, page: location.pathname.replace(/index\.html$/, '') || '/', seconds: seconds, entered: entered, walls: walls, taps: taps, finds: finds, last: last,
+    var m = ''; try { m = window.PeculiariumSocietyToken ? window.PeculiariumSocietyToken() : (localStorage.getItem('pec-member') || ''); } catch (e) {}
+    var body = JSON.stringify({ vid: vid, m: m, page: location.pathname.replace(/index\.html$/, '') || '/', seconds: seconds, entered: entered, walls: walls, taps: taps, finds: finds, last: last,
       device: (window.matchMedia && matchMedia('(pointer: coarse)').matches) ? 'phone' : 'desktop' });
     try { navigator.sendBeacon(api + '/visit', new Blob([body], { type: 'text/plain' })); } catch (e) {}
     taps = {}; walls = {}; finds = {}; seconds = 0; entered = document.body.classList.contains('in-house');   // if they come back, the next summary counts only what's new

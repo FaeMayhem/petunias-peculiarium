@@ -41,7 +41,7 @@ def head(title, desc, up):
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   {FONTS}
   <link rel="stylesheet" href="{up}assets/style.css?v={CSS_VERSION}">
-  <script src="{up}assets/access.js?v=2"></script>
+  <script src="{up}assets/access.js?v=3"></script>
 </head>
 <body>
 """

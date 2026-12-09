@@ -46,7 +46,7 @@
   // Convenience only, not a lock: the private lore itself lives in Marie's own Claude artifacts.
   ready(function () {
     var cur = false;
-    try { cur = localStorage.getItem("pec-curator") === "1"; } catch (e) {}
+    try { cur = localStorage.getItem("pec-curator") === "1" || localStorage.getItem("pec-member-backstage") === "1"; } catch (e) {}
     if (!cur) return;
     document.querySelectorAll("nav.site-nav").forEach(function (nav) {
       if (nav.querySelector(".nav-curator")) return;

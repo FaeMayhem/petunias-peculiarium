@@ -1,0 +1,168 @@
+/* The Lantern & Lancet Society (assets/society.js): the desk drawer, envelopes, the sigil token and its portal,
+   the teacup, the Society shelf, the landing and the guest room. */
+
+/* ---------- overlays inside the house ---------- */
+.soc-ov { position: absolute; inset: 0; z-index: 46; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 1rem; background: rgba(5,3,2,.72); opacity: 0; transition: opacity .35s ease; cursor: default; touch-action: auto;
+  -webkit-user-select: text; user-select: text; overflow-y: auto; }
+.soc-ov.on { opacity: 1; }
+.house .h-note { z-index: 48; }   /* Petunia's remarks show above an open drawer */
+.soc-btn { font: 600 .82rem/1.2 var(--body, Georgia, serif); color: #2b1d10; background: linear-gradient(#e6c98e, #b88d4a); border: 1px solid #6b4a1c;
+  border-radius: 4px; padding: .55em 1em; cursor: pointer; box-shadow: 0 2px 0 #5a3d14; }
+.soc-btn:active { transform: translateY(1px); box-shadow: 0 1px 0 #5a3d14; }
+.soc-btn.soc-x { background: none; color: #e9dfc6; border-color: #8a7552; box-shadow: none; }
+.soc-btns { display: flex; gap: .6rem; justify-content: flex-end; flex-wrap: wrap; margin-top: .8rem; }
+
+/* paper cards */
+.soc-card { width: min(92vw, 420px); max-height: 88vh; overflow-y: auto; background: #efe6cf; color: #2a2030; border-radius: 3px; padding: 1.1rem 1.2rem 1rem;
+  box-shadow: 0 18px 40px rgba(0,0,0,.6), inset 0 0 40px rgba(140,110,60,.25); font: .92rem/1.45 var(--body, Georgia, serif);
+  transform: translateY(14px) rotate(-.6deg); transition: transform .35s ease; }
+.soc-ov.on .soc-card { transform: none; }
+.soc-card h2 { font: 1.25rem/1.2 var(--display, Georgia, serif); margin: 0 0 .6rem; color: #3a2414; }
+.soc-card label { display: block; font-size: .85rem; margin: .7rem 0 .25rem; }
+.soc-card input[type=text], .soc-card input:not([type]), .soc-card input[type=password] { width: 100%; box-sizing: border-box; font: 1rem var(--body, Georgia, serif);
+  padding: .5em .6em; border: 1px solid #a8946a; background: #faf5e8; color: #2a2030; border-radius: 2px; }
+.soc-card .soc-small { font-size: .8rem; color: #5a4a3a; }
+.soc-card .soc-err { color: #8e1d24; min-height: 1.2em; margin: .4rem 0 0; font-size: .85rem; }
+.soc-card.sending { opacity: .7; pointer-events: none; }
+.soc-hand { font-family: "IM Fell English", Georgia, serif; font-style: italic; font-size: 1.02rem; margin: 0 0 .6rem; }
+.soc-sign { text-align: right; }
+.soc-sign small { font-size: .75rem; font-style: normal; }
+.soc-env-big { width: 60%; margin: 0 auto .4rem; }
+.soc-env-big svg { width: 100%; height: auto; display: block; }
+
+/* ---------- the drawer ---------- */
+.soc-drawer-box { position: relative; width: min(96vw, 620px); transform: translateY(40px) scale(.96); transition: transform .45s cubic-bezier(.3,1.3,.5,1); }
+.soc-ov.on .soc-drawer-box { transform: none; }
+.soc-drawer-img { display: block; width: 100%; height: auto; image-rendering: pixelated; filter: drop-shadow(0 14px 22px rgba(0,0,0,.7)); }
+.soc-items { position: absolute; inset: 0; }
+.soc-drawer-cap { color: #cdbb94; font: italic .85rem var(--display, Georgia, serif); margin: .6rem 0 .4rem; }
+.soc-item { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; }
+.soc-item svg { display: block; width: 100%; height: auto; filter: drop-shadow(2px 4px 3px rgba(0,0,0,.55)); }
+.soc-item:focus-visible { outline: 2px dashed #e6c98e; outline-offset: 3px; }
+.soc-env { transform: rotate(-7deg); transition: transform .2s; }
+.soc-env:hover { transform: rotate(-4deg) translateY(-3px); }
+.soc-env.collected { transform: rotate(4deg); opacity: .92; }
+.soc-slip { position: absolute; left: 18%; top: 48%; background: #faf5e8; color: #5a2020; font: italic .72rem Georgia, serif; padding: .15em .5em; transform: rotate(-3deg);
+  box-shadow: 1px 2px 3px rgba(0,0,0,.4); white-space: nowrap; }
+.soc-prog { background: #d9ccb0; color: #3a2414; padding: .5em .4em; transform: rotate(5deg); box-shadow: 2px 4px 5px rgba(0,0,0,.5); text-align: center;
+  font: .78rem/1.15 var(--display, Georgia, serif); border-left: 6px double #8a7552; }
+.soc-prog small { font-family: var(--body, Georgia, serif); font-style: italic; font-size: .68rem; }
+.soc-sigil { border-radius: 50%; transition: transform .3s; }
+.soc-sigil svg { filter: drop-shadow(1px 3px 2px rgba(0,0,0,.7)); }
+.soc-sigil::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: linear-gradient(120deg, transparent 40%, rgba(255,240,200,.55) 50%, transparent 60%);
+  background-size: 260% 100%; animation: socGlint 7s infinite; pointer-events: none; mix-blend-mode: screen; }
+@keyframes socGlint { 0%,80% { background-position: 140% 0; } 100% { background-position: -140% 0; } }
+.soc-sigil.stuck { animation: socStuck .5s; }
+@keyframes socStuck { 0%,100% { transform: none; } 25% { transform: translateY(-3px) rotate(-4deg); } 50% { transform: translateY(0) rotate(3deg); } 75% { transform: translateY(-1px) rotate(-1deg); } }
+.soc-sigil.lifting { transform: translateY(-10px) scale(1.12); filter: drop-shadow(0 0 14px rgba(140,255,200,.8)); transition: transform .6s, filter .6s; }
+
+/* ---------- the portal to backstage ---------- */
+.soc-portal { position: fixed; inset: 0; z-index: 10050; pointer-events: none; }
+.soc-portal-ring, .soc-portal-core, .soc-portal-sigil { position: absolute; left: var(--px); top: var(--py); border-radius: 50%; transform: translate(-50%, -50%) scale(0); }
+.soc-portal-ring { width: 120px; height: 120px; border: 3px solid rgba(140,255,200,.85); box-shadow: 0 0 30px 8px rgba(110,230,180,.6), inset 0 0 30px rgba(110,230,180,.6);
+  transition: transform 1.6s cubic-bezier(.2,.8,.3,1); }
+.soc-portal-ring.r2 { border-style: dashed; border-color: rgba(230,200,140,.8); transition-delay: .2s; }
+.soc-portal.on .soc-portal-ring { transform: translate(-50%, -50%) scale(3.2) rotate(240deg); }
+.soc-portal.on .soc-portal-ring.r2 { transform: translate(-50%, -50%) scale(2.4) rotate(-200deg); }
+.soc-portal-core { width: 120px; height: 120px; background: radial-gradient(circle, #02120c 0%, #0a3a2a 45%, rgba(40,160,110,.5) 70%, transparent 72%);
+  transition: transform 1.8s cubic-bezier(.4,0,.2,1); animation: socSwirl 2s linear infinite; }
+.soc-portal.on .soc-portal-core { transform: translate(-50%, -50%) scale(2.6); }
+.soc-portal.through .soc-portal-core { transform: translate(-50%, -50%) scale(30); transition: transform .8s ease-in; }
+.soc-portal-sigil { width: 70px; height: 70px; transition: transform 1.4s ease; }
+.soc-portal-sigil svg { width: 100%; height: 100%; }
+.soc-portal.on .soc-portal-sigil { transform: translate(-50%, -50%) scale(1.2) rotate(720deg); }
+.soc-portal.through .soc-portal-sigil { transform: translate(-50%, -50%) scale(0) rotate(1080deg); }
+@keyframes socSwirl { to { filter: hue-rotate(40deg) brightness(1.2); } }
+html.calm .soc-portal * { transition: none !important; animation: none !important; }
+
+/* ---------- painting the cup ---------- */
+.soc-cup-big { width: 62%; margin: 0 auto .2rem; }
+.soc-cup-big svg, .soc-pat svg { display: block; width: 100%; height: auto; }
+.soc-card fieldset { border: 0; padding: 0; margin: .8rem 0 0; }
+.soc-card legend { font-size: .85rem; margin-bottom: .3rem; }
+.soc-pats { display: grid; grid-template-columns: repeat(4, 1fr); gap: .4rem; }
+.soc-pats label { margin: 0; position: relative; cursor: pointer; }
+.soc-pats input { position: absolute; opacity: 0; }
+.soc-pat { display: block; text-align: center; border: 2px solid transparent; border-radius: 4px; padding: .2rem; }
+.soc-pat small { display: block; font-size: .66rem; line-height: 1.1; }
+.soc-pats input:checked + .soc-pat { border-color: #b88d4a; background: #f8efd8; }
+.soc-pats input:focus-visible + .soc-pat { outline: 2px dashed #6b4a1c; }
+.soc-show label { display: flex; gap: .5em; align-items: baseline; margin: .3rem 0; }
+.soc-warn { margin: .1rem 0 .3rem 1.6em; color: #8e1d24; font-size: .8rem; font-weight: 600; }
+.soc-callcard { font: 1.35rem/1.3 var(--display, Georgia, serif); text-align: center; letter-spacing: .03em; color: #3a2414; background: #faf5e8;
+  border: 1px solid #a8946a; padding: .7em .4em; margin: .4rem 0 .8rem; box-shadow: inset 0 0 0 4px #faf5e8, inset 0 0 0 5px #c9b27e; }
+
+/* ---------- in the study: the Society shelf, the room key, the door ---------- */
+.house .soc-shelf { position: absolute; z-index: 2; cursor: pointer; }
+.house .soc-shelf-board { position: absolute; left: 0; right: 0; bottom: 18%; height: 10%; background: linear-gradient(#7a5434, #4a2c18); box-shadow: 0 6px 8px rgba(0,0,0,.6); }
+.house .soc-shelf-board::before, .house .soc-shelf-board::after { content: ""; position: absolute; top: 100%; width: 6%; height: 160%; background: #4a2c18; clip-path: polygon(0 0, 100% 0, 100% 100%); }
+.house .soc-shelf-board::before { left: 8%; } .house .soc-shelf-board::after { right: 8%; }
+.house .soc-shelf-plate { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); font: 600 .5rem/1 Georgia, serif; letter-spacing: .1em; color: #2b1d10;
+  background: linear-gradient(#e6c98e, #a87d3a); padding: .2em .5em; border-radius: 2px; }
+.house .soc-shelf-cups { position: absolute; left: 4%; right: 4%; bottom: 28%; height: 62%; display: flex; align-items: flex-end; gap: 2%; }
+.house .soc-shelfcup { flex: 0 0 22%; padding: 0; border: 0; background: none; cursor: pointer; }
+.house .soc-shelfcup svg { display: block; width: 100%; height: auto; filter: drop-shadow(1px 2px 1px rgba(0,0,0,.6)); }
+.house .soc-shelfcup.mine svg { filter: drop-shadow(0 0 4px rgba(230,200,140,.9)); }
+.house .soc-shelf-empty { font: italic .5rem Georgia, serif; color: rgba(230,215,180,.5); margin: 0 auto 4%; }
+.house .soc-hook { display: none; z-index: 3; }
+.house .soc-hook.on { display: block; }
+.house .soc-hook img { width: 100%; height: auto; transform-origin: 50% 0; transform: translateY(18%); filter: drop-shadow(1px 2px 1px rgba(0,0,0,.6)); animation: socSway 5s ease-in-out infinite; }
+@keyframes socSway { 0%,100% { transform: translateY(18%) rotate(-4deg); } 50% { transform: translateY(18%) rotate(4deg); } }
+.house .soc-door-glow { position: absolute; z-index: 1; pointer-events: none; opacity: 0; transition: opacity 1s; box-shadow: inset 0 0 0 3px rgba(230,200,140,.0); }
+.house .soc-door-glow.member { opacity: .35; box-shadow: 0 0 18px 3px rgba(255,200,120,.25); }
+.house .soc-door-glow.on { opacity: 1; box-shadow: 0 0 26px 8px rgba(255,200,120,.5); animation: socDoor 2.4s ease-in-out infinite; }
+@keyframes socDoor { 50% { box-shadow: 0 0 36px 12px rgba(255,200,120,.65); } }
+html.calm .house .soc-hook img, html.calm .house .soc-door-glow { animation: none; }
+
+/* ---------- the landing and the guest room ---------- */
+.soc-landing, .soc-room { position: fixed; inset: 0; z-index: 10020; background: #050302; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  opacity: 0; transition: opacity .5s ease; touch-action: manipulation; }
+.soc-landing.on, .soc-room.on { opacity: 1; }
+.soc-land-scene { position: relative; width: min(94vw, 76vh, 620px); transition: transform 1s cubic-bezier(.5,0,.3,1), opacity .8s; }
+.soc-land-scene img { display: block; width: 100%; height: auto; image-rendering: pixelated; filter: sepia(.25) brightness(.9); }
+.soc-landing.through .soc-land-scene { transform: scale(2.6) translateY(4%); opacity: 0; }
+.soc-namecard { position: absolute; left: 41%; top: 31%; width: 18%; text-align: center; background: linear-gradient(#f0dba6, #b88d4a); color: #2b1d10;
+  font: italic .8rem/1.2 "IM Fell English", Georgia, serif; padding: .3em .2em; border: 1px solid #6b4a1c; box-shadow: 0 2px 3px rgba(0,0,0,.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.soc-land-lamp { position: absolute; inset: 0; background: radial-gradient(ellipse at 22% 30%, rgba(255,200,120,.35), transparent 50%); pointer-events: none; }
+.soc-land-cap { color: #cdbb94; font: italic .9rem var(--display, Georgia, serif); }
+.soc-room-scene { position: relative; width: min(100vw, 78vh, 760px); aspect-ratio: 824 / 820; overflow: hidden; }
+.soc-room-scene > img, .soc-room-scene > div, .soc-room-scene > span, .soc-room-scene > button { position: absolute; }
+.soc-room-scene img { image-rendering: pixelated; height: auto; }
+.soc-r-wall { left: 0; top: 0; width: 100%; }
+.soc-r-desk, .soc-r-stand, .soc-r-bed, .soc-r-lamp { cursor: pointer; filter: drop-shadow(0 4px 4px rgba(0,0,0,.4)); }
+.soc-r-glow { border-radius: 50%; background: radial-gradient(circle, rgba(255,210,130,.35), transparent 65%); pointer-events: none; animation: socLamp 5s ease-in-out infinite; }
+@keyframes socLamp { 50% { opacity: .8; } }
+.soc-r-cup { cursor: pointer; }
+.soc-r-cup svg { display: block; width: 100%; height: auto; filter: drop-shadow(1px 3px 2px rgba(0,0,0,.6)); }
+.soc-r-label { display: flex; align-items: center; justify-content: center; font: italic clamp(.55rem, 2vw, .9rem) "IM Fell English", Georgia, serif; color: #3a2414; text-align: center; pointer-events: none; }
+.soc-r-jars { pointer-events: none; }
+.soc-jar { position: absolute; width: 14%; height: 34%; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; }
+.soc-jar i { position: absolute; inset: 8% 10% 0; border: 2px solid rgba(200,220,215,.55); border-top-width: 6px; border-top-color: #5b4a3a; border-radius: 4px 4px 10px 10px;
+  background: linear-gradient(90deg, rgba(255,255,255,.18), rgba(255,255,255,.04) 40%, rgba(255,255,255,.12)); }
+.soc-jar.got i { background: linear-gradient(90deg, rgba(255,255,255,.22), transparent 40%, rgba(255,255,255,.12)), radial-gradient(circle at 50% 62%, #c9a063 0 26%, rgba(127,174,154,.55) 28% 100%); }
+.soc-jar:not(.got) i { opacity: .45; }
+.soc-r-stickers { pointer-events: none; }
+.soc-stk { position: absolute; width: 26%; height: auto; image-rendering: auto; filter: drop-shadow(1px 2px 1px rgba(0,0,0,.5)); }
+.soc-r-hot { padding: 0; border: 0; background: none; cursor: pointer; }
+.soc-r-letters span { position: absolute; inset: 0; background: #e9dfc6; border: 1px solid #a8946a; transform: rotate(-6deg); box-shadow: 3px 3px 0 #d2c4a2, 6px 5px 0 #bfae86; }
+.soc-r-letters span::after { content: ""; position: absolute; left: 44%; top: 30%; width: 14%; aspect-ratio: 1; border-radius: 50%; background: #8e1d24; }
+.soc-r-book span { position: absolute; inset: 0; background: linear-gradient(90deg, #4a1218, #7a2028 20%, #6a1a22); border-radius: 2px; box-shadow: 2px 2px 0 #e9dfc6, 3px 3px 0 #2a0a0e; transform: rotate(4deg); }
+.soc-r-card span { position: absolute; inset: 0; background: #faf5e8; border: 1px solid #a8946a; transform: rotate(10deg); }
+.soc-r-pin span { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #f1d58e, #b88a3c 55%, #5e4218); color: #3a2508;
+  font: 700 clamp(.3rem, 1.1vw, .5rem)/1 Georgia, serif; display: flex; align-items: center; justify-content: center; letter-spacing: .05em; }
+.soc-r-dark { position: absolute; inset: 0; background: radial-gradient(ellipse at 15% 30%, rgba(20,30,60,.2), rgba(2,3,8,.86) 55%); opacity: 0; transition: opacity .6s; pointer-events: none; }
+.soc-room.dark .soc-r-dark { opacity: 1; }
+.soc-room.dark .soc-r-glow { opacity: 0; }
+.soc-r-bar { display: flex; gap: .5rem; align-items: center; justify-content: center; flex-wrap: wrap; padding: .6rem; }
+.soc-r-plate { font: italic .85rem "IM Fell English", Georgia, serif; color: #2b1d10; background: linear-gradient(#f0dba6, #b88d4a); padding: .3em .8em; border: 1px solid #6b4a1c; }
+.soc-r-note { position: fixed; left: 50%; bottom: 5.2rem; transform: translate(-50%, 10px); max-width: min(90vw, 460px); background: rgba(14,10,8,.92); color: #ece3d0;
+  font: italic .95rem/1.4 var(--display, Georgia, serif); padding: .6em 1em; border: 1px solid #7d6440; border-radius: 3px; opacity: 0; transition: opacity .3s, transform .3s; pointer-events: none; z-index: 3; }
+.soc-r-note.on { opacity: 1; transform: translate(-50%, 0); }
+.soc-choose { position: fixed; left: 50%; bottom: 4.6rem; transform: translateX(-50%); width: min(94vw, 460px); background: #efe6cf; color: #2a2030; padding: .8rem 1rem;
+  border-radius: 3px; box-shadow: 0 10px 30px rgba(0,0,0,.7); z-index: 4; font: .85rem/1.3 var(--body, Georgia, serif); }
+.soc-choose fieldset { border: 0; margin: 0 0 .5rem; padding: 0; }
+.soc-choose legend { font-weight: 600; margin-bottom: .2rem; }
+.soc-choose label { display: inline-flex; gap: .3em; margin: 0 .8em .2em 0; }
+html.calm .soc-landing.through .soc-land-scene { transition: none; }
+html.calm .soc-r-glow { animation: none; }

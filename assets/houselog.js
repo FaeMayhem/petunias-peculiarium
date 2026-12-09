@@ -8,6 +8,7 @@
   var api = '';
   function post(body) {
     body.key = key;
+    try { body.member = localStorage.getItem('pec-member') || ''; } catch (e) {}
     return fetch(api + '/tidy', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); });
   }
   function when(t) { var d = new Date(String(t).replace(' ', 'T') + 'Z'); return d.toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); }
@@ -47,7 +48,8 @@
   });
   btn.addEventListener('click', function () {
     try { key = localStorage.getItem('pec-curator-key') || ''; } catch (e) {}
-    if (!key) { box.innerHTML = '<p class="small">Save your curator key on this device first (in the Curator’s drawer above).</p>'; return; }
+    var mem = ''; try { mem = localStorage.getItem('pec-member') || ''; } catch (e) {}
+    if (!key && !mem) { box.innerHTML = '<p class="small">Save your curator key on this device first (in the Curator’s drawer above).</p>'; return; }
     box.innerHTML = '<p class="small">Opening the ledger…</p>';
     fetch('data/notes.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (c) {
       api = String(c.api_url || '').replace(/\/$/, ''); return post({ action: 'ledger' });

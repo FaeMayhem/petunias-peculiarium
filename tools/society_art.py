@@ -1,0 +1,229 @@
+# Draws the art for the Lantern & Lancet Society (assets/society/*.png): the open desk drawer seen from above,
+# and the guest room upstairs (three wallpapers, three quilts, three lamps, the furniture).
+# Same flat, chunky style and palette as tools/house_art.py and tools/scene_art.py.
+# Run: python3 tools/society_art.py   (needs Pillow)
+import math, os, random
+from PIL import Image, ImageDraw, ImageFilter
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, 'assets', 'society'); os.makedirs(OUT, exist_ok=True)
+W, H = 824, 820
+WOOD, WOOD_D, WOOD_L = (66, 40, 24), (40, 24, 14), (98, 64, 38)
+BRASS, BRASS_D, BRASS_L = (176, 136, 64), (120, 88, 36), (226, 190, 110)
+A = 255
+def save(im, name): im.save(os.path.join(OUT, name + '.png'), optimize=True)
+def shadow(im, box, blur=12, alpha=120, ellipse=False):
+    sh = Image.new('RGBA', im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(sh)
+    (d.ellipse if ellipse else d.rectangle)(box, fill=(0, 0, 0, alpha))
+    im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(blur)))
+
+# ---------------- the drawer, pulled out, seen from above ----------------
+def drawer():
+    w, h = 824, 520
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, w, h), fill=WOOD_D + (A,))
+    d.rectangle((14, 0, w - 14, h - 70), fill=WOOD + (A,))                         # the drawer's sides
+    d.rectangle((40, 0, w - 40, h - 96), fill=(34, 58, 44, A))                    # green baize lining
+    rnd = random.Random(4)
+    for _ in range(2600):                                                         # the nap of the baize
+        x, y = rnd.randrange(40, w - 40), rnd.randrange(0, h - 96)
+        c = rnd.choice([(40, 66, 50), (30, 52, 40), (44, 70, 54)]); d.point((x, y), fill=c + (A,))
+    for y in range(0, h - 96, 3): d.line((40, y, 52, y), fill=(24, 40, 30, A))     # shadow under the side
+    d.rectangle((40, 0, w - 40, 18), fill=(20, 32, 24, A))                        # the dark far end, under the desk
+    d.rectangle((14, 0, 40, h - 70), fill=WOOD_L + (A,)); d.rectangle((w - 40, 0, w - 14, h - 70), fill=WOOD_L + (A,))
+    for x in (27, w - 27):
+        for y in range(10, h - 80, 26): d.line((x - 5, y, x + 5, y + 6), fill=WOOD + (A,), width=1)   # grain
+    # the drawer front, its top edge toward you
+    d.rectangle((0, h - 96, w, h), fill=WOOD + (A,), outline=WOOD_D + (A,), width=3)
+    d.rectangle((0, h - 96, w, h - 84), fill=WOOD_L + (A,))
+    for y in range(h - 78, h - 4, 9): d.line((10, y, w - 10, y + rnd.randint(-2, 2)), fill=(58, 34, 20, A), width=1)
+    cx = w // 2                                                                   # brass pull
+    d.rounded_rectangle((cx - 70, h - 60, cx + 70, h - 36), 10, fill=BRASS + (A,), outline=BRASS_D + (A,), width=3)
+    d.line((cx - 60, h - 54, cx + 60, h - 54), fill=BRASS_L + (A,), width=2)
+    for x in (cx - 82, cx + 82): d.ellipse((x - 8, h - 56, x + 8, h - 40), fill=BRASS_D + (A,))
+    save(im, 'drawer')
+
+# ---------------- the guest room ----------------
+FLOOR_Y, RAIL_Y = 662, 600
+PAPERS = {
+    'damask': ((38, 54, 44), (46, 64, 52), (92, 120, 96)),      # bottle green damask
+    'stripe': ((58, 34, 48), (70, 42, 58), (120, 80, 98)),      # plum stripe
+    'moth':   ((52, 52, 58), (60, 60, 66), (140, 136, 120)),    # grey with pale moths
+}
+def paper(d, kind):
+    c1, c2, m = PAPERS[kind]
+    d.rectangle((0, 0, W, RAIL_Y), fill=c1 + (A,))
+    if kind == 'stripe':
+        for x in range(0, W, 48): d.rectangle((x, 0, x + 16, RAIL_Y), fill=c2 + (A,)); d.line((x + 30, 0, x + 30, RAIL_Y), fill=m + (A,), width=1)
+    elif kind == 'damask':
+        for y in range(40, RAIL_Y, 96):
+            for x in range(36 + (y // 96 % 2) * 48, W, 96):
+                d.polygon([(x, y - 30), (x + 18, y), (x, y + 30), (x - 18, y)], outline=m + (A,), width=2)
+                d.ellipse((x - 5, y - 5, x + 5, y + 5), fill=m + (A,))
+                d.arc((x - 30, y - 10, x - 6, y + 20), 200, 340, fill=c2 + (A,), width=3); d.arc((x + 6, y - 10, x + 30, y + 20), 200, 340, fill=c2 + (A,), width=3)
+    else:   # moths
+        for y in range(44, RAIL_Y, 88):
+            for x in range(30 + (y // 88 % 2) * 44, W, 88):
+                d.polygon([(x, y), (x - 16, y - 10), (x - 18, y + 2), (x - 6, y + 8)], fill=m + (A,))
+                d.polygon([(x, y), (x + 16, y - 10), (x + 18, y + 2), (x + 6, y + 8)], fill=m + (A,))
+                d.line((x, y - 6, x, y + 10), fill=c1 + (A,), width=3)
+                d.line((x - 2, y - 6, x - 6, y - 12), fill=m + (A,)); d.line((x + 2, y - 6, x + 6, y - 12), fill=m + (A,))
+    d.rectangle((0, 50, W, 58), fill=(70, 46, 30, A))                             # picture rail
+
+def room(kind):
+    im = Image.new('RGBA', (W, H), (0, 0, 0, A)); d = ImageDraw.Draw(im)
+    paper(d, kind)
+    # wainscot and chair rail
+    d.rectangle((0, RAIL_Y, W, FLOOR_Y), fill=WOOD + (A,))
+    d.rectangle((0, RAIL_Y - 6, W, RAIL_Y + 6), fill=WOOD_L + (A,), outline=WOOD_D + (A,), width=2)
+    for x in range(14, W, 136): d.rectangle((x, RAIL_Y + 16, x + 116, FLOOR_Y - 12), outline=WOOD_D + (A,), width=3)
+    # floorboards, running away from you
+    d.rectangle((0, FLOOR_Y, W, H), fill=(58, 38, 26, A))
+    for i, y in enumerate(range(FLOOR_Y, H, 22)):
+        d.line((0, y, W, y), fill=(40, 26, 16, A), width=2)
+        off = (i * 157) % 240
+        for x in range(off, W, 240): d.line((x, y, x, y + 22), fill=(40, 26, 16, A), width=2)
+    d.rectangle((0, FLOOR_Y - 4, W, FLOOR_Y + 2), fill=WOOD_D + (A,))                # skirting
+    # a rag rug
+    shadow(im, (300, 760, 640, 812), 6, 90, True); d = ImageDraw.Draw(im)
+    for k, c in enumerate([(120, 60, 50), (150, 126, 90), (70, 80, 96), (120, 60, 50)]):
+        d.ellipse((300 + k * 14, 756 + k * 5, 640 - k * 14, 808 - k * 5), outline=c + (A,), width=6)
+    # the window: night outside, a sliver of moon, curtains
+    wx0, wy0, wx1, wy1 = 46, 104, 196, 372
+    shadow(im, (wx0 - 10, wy0 - 6, wx1 + 10, wy1 + 16), 8, 120); d = ImageDraw.Draw(im)
+    d.rectangle((wx0, wy0, wx1, wy1), fill=(18, 24, 44, A))
+    rnd = random.Random(9)
+    for _ in range(26): x, y = rnd.randrange(wx0 + 4, wx1 - 4), rnd.randrange(wy0 + 4, wy1 - 60); d.point((x, y), fill=(220, 220, 200, A))
+    d.ellipse((wx1 - 60, wy0 + 26, wx1 - 30, wy0 + 56), fill=(236, 228, 196, A)); d.ellipse((wx1 - 52, wy0 + 22, wx1 - 24, wy0 + 52), fill=(18, 24, 44, A))
+    for x in range(wx0, wx1, 30): d.polygon([(x, wy1), (x + 14, wy1 - 50 - rnd.randint(0, 40)), (x + 30, wy1)], fill=(30, 30, 40, A))   # rooftops
+    d.rectangle((wx0, wy0, wx1, wy1), outline=WOOD_D + (A,), width=8)
+    d.line(((wx0 + wx1) // 2, wy0, (wx0 + wx1) // 2, wy1), fill=WOOD_D + (A,), width=5); d.line((wx0, (wy0 + wy1) // 2, wx1, (wy0 + wy1) // 2), fill=WOOD_D + (A,), width=5)
+    d.rectangle((wx0 - 14, wy1, wx1 + 14, wy1 + 12), fill=WOOD_L + (A,), outline=WOOD_D + (A,), width=2)   # sill
+    d.rectangle((wx0 - 26, wy0 - 30, wx1 + 26, wy0 - 22), fill=BRASS_D + (A,))                     # curtain rod
+    for side in (0, 1):
+        x0 = wx0 - 24 if side == 0 else wx1 - 22
+        pts = [(x0, wy0 - 22), (x0 + 46, wy0 - 22), (x0 + (36 if side == 0 else 10), wy1 + 40), (x0 + (6 if side == 0 else 40), wy1 + 40)]
+        d.polygon(pts, fill=(96, 28, 34, A))
+        for k in range(3): d.line((x0 + 10 + k * 12, wy0 - 20, x0 + 10 + k * 12 + (6 if side == 0 else -6), wy1 + 36), fill=(70, 18, 24, A), width=3)
+    # the mirror (oval, gilt frame); stickers go round it on the page
+    mx0, my0, mx1, my1 = 252, 112, 384, 322
+    shadow(im, (mx0 - 6, my0, mx1 + 6, my1 + 10), 8, 110, True); d = ImageDraw.Draw(im)
+    d.ellipse((mx0, my0, mx1, my1), fill=BRASS_D + (A,)); d.ellipse((mx0 + 6, my0 + 6, mx1 - 6, my1 - 6), fill=BRASS + (A,))
+    d.ellipse((mx0 + 14, my0 + 14, mx1 - 14, my1 - 14), fill=(120, 132, 140, A))
+    d.ellipse((mx0 + 18, my0 + 18, mx1 - 18, my1 - 18), fill=(84, 96, 106, A))
+    d.line((mx0 + 34, my0 + 50, mx0 + 54, my0 + 30), fill=(170, 184, 190, A), width=4); d.line((mx0 + 38, my0 + 70, mx0 + 70, my0 + 38), fill=(140, 154, 162, A), width=2)
+    d.polygon([((mx0 + mx1) // 2 - 12, my0 + 2), ((mx0 + mx1) // 2, my0 - 14), ((mx0 + mx1) // 2 + 12, my0 + 2)], fill=BRASS + (A,))
+    # the specimen shelf: two boards on brackets, room for ten jars
+    for sy in (236, 356):
+        shadow(im, (462, sy, 800, sy + 22), 6, 120); d = ImageDraw.Draw(im)
+        d.rectangle((462, sy, 800, sy + 12), fill=WOOD_L + (A,), outline=WOOD_D + (A,), width=2)
+        for bx in (486, 776): d.polygon([(bx - 6, sy + 12), (bx + 6, sy + 12), (bx + 6, sy + 44), (bx - 6, sy + 20)], fill=WOOD + (A,))
+    d.rectangle((520, 110, 742, 150), fill=WOOD_D + (A,)); d.rectangle((524, 114, 738, 146), fill=(222, 210, 180, A))   # a label board
+    save(im, 'room-' + kind)
+
+def bed(quilt):
+    w, h = 400, 300
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    shadow(im, (10, 270, 392, 298), 8, 130, True); d = ImageDraw.Draw(im)
+    # headboard at the right, footboard at the left (iron bedstead, painted black)
+    IRON, IRON_L = (30, 28, 30), (70, 66, 70)
+    for x0, top in ((350, 10), (10, 110)):
+        d.rectangle((x0, top, x0 + 12, 290), fill=IRON + (A,)); d.rectangle((x0 + 30, top + 10, x0 + 40, 290), fill=IRON + (A,))
+        d.arc((x0 - 4, top - 10, x0 + 44, top + 38), 180, 360, fill=IRON + (A,), width=6)
+        d.ellipse((x0 + 1, top - 6, x0 + 11, top + 4), fill=BRASS + (A,)); d.ellipse((x0 + 29, top + 4, x0 + 41, top + 14), fill=BRASS + (A,))
+        for k in range(3): d.line((x0 + 12, top + 40 + k * 40, x0 + 30, top + 40 + k * 40), fill=IRON_L + (A,), width=3)
+    # mattress and pillow
+    d.rectangle((40, 170, 352, 236), fill=(214, 206, 188, A))
+    d.rounded_rectangle((272, 132, 352, 176), 14, fill=(236, 230, 214, A), outline=(190, 182, 166, A), width=2)
+    # the quilt, drawn over the mattress and hanging down
+    qx0, qy0, qx1, qy1 = 30, 160, 330, 262
+    q = Image.new('RGBA', (w, h), (0, 0, 0, 0)); qd = ImageDraw.Draw(q)
+    rnd = random.Random(len(quilt))
+    if quilt == 'crazy':          # crazy quilt: odd patches with gold stitching
+        cols = [(110, 40, 50), (60, 70, 100), (150, 120, 60), (70, 90, 60), (90, 50, 90), (40, 40, 44)]
+        x = qx0
+        while x < qx1:
+            y = qy0; pw = rnd.randint(30, 60)
+            while y < qy1:
+                ph = rnd.randint(24, 44); qd.rectangle((x, y, x + pw, y + ph), fill=rnd.choice(cols) + (A,))
+                for k in range(x + 3, x + pw, 7): qd.point((k, y + 1), fill=BRASS_L + (A,))
+                y += ph
+            for k in range(qy0, qy1, 7): qd.point((x + 1, k), fill=BRASS_L + (A,))
+            x += pw
+    elif quilt == 'star':         # a red and white star quilt
+        qd.rectangle((qx0, qy0, qx1, qy1), fill=(232, 224, 206, A))
+        for cx in range(qx0 + 30, qx1, 60):
+            for cy in range(qy0 + 28, qy1 + 30, 56):
+                pts = []
+                for k in range(16):
+                    r = 22 if k % 2 == 0 else 9; a = math.pi * k / 8
+                    pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
+                qd.polygon(pts, fill=(156, 36, 40, A))
+    else:                         # black velvet with a band of embroidered vines
+        qd.rectangle((qx0, qy0, qx1, qy1), fill=(26, 22, 28, A))
+        for y in (qy0 + 20, qy1 - 22):
+            for x in range(qx0 + 6, qx1 - 6, 18):
+                qd.arc((x, y - 6, x + 18, y + 6), 0, 180, fill=(120, 30, 46, A), width=2); qd.ellipse((x + 7, y - 9, x + 11, y - 5), fill=(170, 60, 70, A))
+        for _ in range(60): qd.point((rnd.randrange(qx0, qx1), rnd.randrange(qy0, qy1)), fill=(52, 46, 58, A))
+    mask = Image.new('L', (w, h), 0); ImageDraw.Draw(mask).polygon([(qx0, qy0 + 6), (qx1, qy0), (qx1 + 6, qy1), (qx0 - 6, qy1 + 6)], fill=255)
+    im.paste(q, (0, 0), mask); d = ImageDraw.Draw(im)
+    d.line((qx0, qy0 + 6, qx1, qy0), fill=(255, 255, 255, 60), width=3)               # the turned-down edge catches the light
+    d.rectangle((40, 236, 352, 250), fill=IRON + (A,))                                  # side rail
+    save(im, 'bed-' + quilt)
+
+def nightstand():
+    w, h = 120, 170
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    shadow(im, (6, 150, 114, 168), 6, 130, True); d = ImageDraw.Draw(im)
+    d.rectangle((4, 0, 116, 14), fill=WOOD_L + (A,), outline=WOOD_D + (A,), width=2)
+    d.rectangle((12, 14, 108, 160), fill=WOOD + (A,), outline=WOOD_D + (A,), width=2)
+    d.rectangle((20, 24, 100, 70), outline=WOOD_D + (A,), width=2); d.ellipse((54, 42, 66, 54), fill=BRASS + (A,))
+    d.rectangle((20, 80, 100, 150), outline=WOOD_D + (A,), width=2); d.ellipse((86, 110, 94, 118), fill=BRASS + (A,))
+    save(im, 'nightstand')
+
+def lamp(kind):
+    w, h = 120, 150
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    if kind == 'oil':
+        d.ellipse((30, 128, 90, 146), fill=BRASS_D + (A,)); d.rectangle((52, 96, 68, 132), fill=BRASS + (A,))
+        d.ellipse((30, 70, 90, 110), fill=(120, 40, 40, A)); d.ellipse((40, 76, 60, 90), fill=(170, 80, 70, A))
+        d.rectangle((50, 30, 70, 74), fill=(230, 226, 210, 170)); d.ellipse((54, 44, 66, 66), fill=(255, 214, 120, A))
+        d.ellipse((44, 22, 76, 36), outline=(230, 226, 210, 200), width=3)
+    elif kind == 'candle':
+        d.ellipse((24, 128, 96, 148), fill=BRASS_D + (A,)); d.ellipse((30, 126, 90, 142), fill=BRASS + (A,))
+        d.arc((80, 112, 110, 140), 270, 90, fill=BRASS + (A,), width=5)
+        d.rectangle((50, 112, 70, 132), fill=BRASS + (A,)); d.rectangle((52, 56, 68, 114), fill=(236, 230, 210, A))
+        d.polygon([(52, 60), (56, 56), (60, 74), (56, 80)], fill=(250, 246, 230, A))       # a drip
+        d.line((60, 46, 60, 56), fill=(30, 20, 10, A), width=2); d.ellipse((54, 28, 66, 50), fill=(255, 200, 90, A)); d.ellipse((57, 36, 63, 48), fill=(255, 244, 200, A))
+    else:   # dragonfly shade
+        d.ellipse((34, 132, 86, 148), fill=BRASS_D + (A,)); d.rectangle((56, 70, 64, 136), fill=BRASS_D + (A,))
+        d.pieslice((4, 20, 116, 120), 180, 360, fill=(60, 90, 70, A))
+        rnd = random.Random(3)
+        for _ in range(70):
+            x, y = rnd.randrange(14, 106), rnd.randrange(30, 70)
+            if (x - 60) ** 2 / 56 ** 2 + (y - 70) ** 2 / 50 ** 2 < 1: d.rectangle((x, y, x + 4, y + 4), fill=rnd.choice([(220, 160, 60), (110, 150, 90), (180, 110, 50)]) + (A,))
+        for x in (30, 60, 90): d.line((x - 12, 58, x + 12, 58), fill=(40, 60, 80, A), width=3); d.line((x, 52, x, 64), fill=(40, 60, 80, A), width=2)
+        d.line((4, 70, 116, 70), fill=BRASS_D + (A,), width=4)
+    save(im, 'lamp-' + kind)
+
+def desk():
+    w, h = 240, 210
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    shadow(im, (6, 192, 234, 208), 6, 130, True); d = ImageDraw.Draw(im)
+    d.rectangle((0, 40, 240, 56), fill=WOOD_L + (A,), outline=WOOD_D + (A,), width=2)                       # top
+    d.rectangle((8, 56, 232, 92), fill=WOOD + (A,), outline=WOOD_D + (A,), width=2)                         # apron with a drawer
+    d.rectangle((80, 62, 160, 86), outline=WOOD_D + (A,), width=2); d.ellipse((114, 68, 126, 80), fill=BRASS + (A,))
+    for x in (14, 210): d.rectangle((x, 92, x + 16, 200), fill=WOOD + (A,), outline=WOOD_D + (A,), width=2)
+    d.rectangle((10, 0, 230, 40), fill=(0, 0, 0, 0))
+    # a blotter and an inkwell
+    d.rectangle((40, 34, 150, 44), fill=(40, 70, 56, A)); d.rectangle((186, 22, 208, 42), fill=(30, 30, 40, A)); d.ellipse((188, 16, 206, 26), fill=BRASS + (A,))
+    d.line((200, 18, 224, -2), fill=(230, 226, 210, A), width=3)                                             # a quill
+    save(im, 'desk')
+
+if __name__ == '__main__':
+    drawer()
+    for k in PAPERS: room(k)
+    for q in ('crazy', 'star', 'velvet'): bed(q)
+    for l in ('oil', 'candle', 'dragonfly'): lamp(l)
+    nightstand(); desk()
+    print('done:', sorted(os.listdir(OUT)))
