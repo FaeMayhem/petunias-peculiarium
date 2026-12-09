@@ -34,12 +34,12 @@
   var now = bostonNow();
 
   /* ---------- the jar, wrapped so things can sit on it ---------- */
-  // a tiny knitted scarf beside the jar on cold days: tap and it goes on, and the ghost stops shivering (the mitten was tried and dropped, 8 Dec)
+  // a tiny knitted scarf beside the jar on cold days: tap and it goes on, and the ghost stops shivering (Marie, 8 Dec: the mitten is now big, pulled down over the top half like a tea cosy)
   function warmers(w) {
     var today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date());
     var saved = {}; try { saved = JSON.parse(localStorage.getItem("pec-jar-warm") || "{}"); } catch (e) {}
     if (saved.day !== today) saved = { day: today };
-    [["scarf", "A tiny knitted scarf. Tap to wrap it round the jar.", "scarf.svg"]].forEach(function (it) {
+    [["scarf", "A tiny knitted scarf. Tap to wrap it round the jar.", "scarf.svg"], ["mitten", "A big knitted mitten. Tap to pull it down over the jar like a tea cosy.", "mitten.svg"]].forEach(function (it) {
       var b = document.createElement("button");
       b.type = "button"; b.className = "jar-warm jar-warm-" + it[0]; b.setAttribute("aria-label", it[1]);
       b.innerHTML = '<img src="' + root + 'assets/icons/' + it[2] + '" alt="">';
@@ -50,7 +50,7 @@
         try { localStorage.setItem("pec-jar-warm", JSON.stringify(saved)); } catch (er) {}
         var warm = !!w.querySelector(".jar-warm.on");
         w.classList.toggle("warmed", warm);
-        b.setAttribute("aria-label", on ? (it[0] === "scarf" ? "The scarf, wrapped round the jar. Tap to take it off." : "The mitten, over the lid. Tap to take it off.") : it[1]);
+        b.setAttribute("aria-label", on ? (it[0] === "scarf" ? "The scarf, wrapped round the jar. Tap to take it off." : "The mitten, pulled down over the top of the jar. Tap to take it off.") : it[1]);
         if (on) { var h = document.createElement("span"); h.className = "jar-warm-heart"; h.textContent = "♥"; w.appendChild(h); setTimeout(function () { h.remove(); }, 1600); }
       });
       if (saved[it[0]]) b.classList.add("on");
