@@ -17,7 +17,7 @@
   }
   var DAY = bostonDay();
   var FIRE_OPEN = DAY >= '2026-12-13';          // Ep 6, Boon Appétit: the fireplace sheet comes off
-  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/house.css?v=15'; document.head.appendChild(link);
+  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/house.css?v=16'; document.head.appendChild(link);
 
   function start() {
     var study = document.querySelector('header.site .study');
@@ -212,6 +212,22 @@
       pbtn(tbl, '', 'A kerosene lamp. Tap to turn the wick up or down.', 60, 4, 92, 56, function () {
         lampLit = !lampLit; tbl.classList.toggle('low', !lampLit);
         say(lampLit ? pickLine('lampup', ['There. Better. Never trust a room you can’t see the corners of.', 'Wick up. The shadows step back a little.']) : pickLine('lampdn', ['Wick down. Now the fire does the talking.', 'Low light. That’s when the paintings start looking back.']));
+      });
+      // HIDDEN POTIONS (9 Dec, Marie: surprises, nothing to collect). Tiny glowing vials tucked into corners; which ones are out changes daily.
+      var VIALS = [
+        ['left', 650, 742, 676, 790, '#9548ff', 'Tucked under the dust sheet. Nightshade cordial. She hides the good ones.'],
+        ['right', 444, 318, 468, 358, '#86e04f', 'Behind the ship in the bottle. Labelled only “DO NOT”. So you won’t.'],
+        ['back', 540, 760, 562, 800, '#ff5fa5', 'By the door, where you’d kick it on the way out. Rose and laudanum. A lady’s restorative.'],
+        ['left', 40, 600, 62, 640, '#3c86ff', 'On the wainscot ledge. Prussian blue. It hums if you hold it to your ear.']];
+      var vday = Math.floor(Date.now() / 864e5);
+      VIALS.forEach(function (v, i) {
+        if ((vday + i) % 3 === 2) return;                       // a couple are away each day
+        if (v[0] === 'right' && !FIRE_OPEN) return;           // the mantel is under its sheet until Dec 13
+        var b = hot(faces[v[0]], 'A tiny glowing vial', v[1], v[2], v[3], v[4], function () {
+          b.classList.remove('vpop'); void b.offsetWidth; b.classList.add('vpop'); say(v[6]);
+        });
+        b.classList.add('h-vial'); b.style.setProperty('--v', v[5]);
+        b.innerHTML = '<svg viewBox="0 0 20 40" aria-hidden="true"><rect x="7" y="1" width="6" height="6" rx="1" fill="#8a5a32"/><path d="M7 7h6v6l4 7v14a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V20l4-7z" fill="rgba(210,230,236,.18)" stroke="rgba(235,244,248,.8)" stroke-width="1.2"/><path d="M4 24h12v10a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="var(--v)"/></svg>';
       });
       // Boon Island light, left of the door, above the keys: the sea is different every time you look back at it.
       var SEA = ['calm', 'storm', 'ship', 'empty'], seaI = 0;

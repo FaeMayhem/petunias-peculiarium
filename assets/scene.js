@@ -177,6 +177,12 @@
 
   // the window: radio on the sill, air plants hanging in glass globes
   var radio = thing('radio', 'A radio. Tap to tune in.', 500, 574, 104, 'radio');
+  if (T.dayNum % 3 !== 1) {                                   // a hidden potion behind the radio (Marie: surprises)
+    var vial = thing('vial', 'A tiny glowing vial behind the radio', 548, 560, 16, null);
+    vial.innerHTML = '<svg viewBox="0 0 20 40" aria-hidden="true"><rect x="7" y="1" width="6" height="6" rx="1" fill="#8a5a32"/><path d="M7 7h6v6l4 7v14a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V20l4-7z" fill="rgba(210,230,236,.18)" stroke="rgba(235,244,248,.8)" stroke-width="1.2"/><path d="M4 24h12v10a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#d6e03a"/></svg>';
+    vial.style.zIndex = 1; vial.style.filter = 'drop-shadow(0 0 4px #d6e03a)';
+    vial.addEventListener('click', function (e) { note('Hidden behind the radio. Bile, distilled. Don’t let Vesalius near it.', e.currentTarget); });
+  }
   var dial = document.createElement('span'); dial.className = 'st-dial'; radio.appendChild(dial);
   [[482, 262, 86, 'hangpot-a'], [772, 228, 74, 'hangpot-b']].forEach(function (g) {
     var s = document.createElement('span'); s.className = 'st-string'; s.style.left = pct(g[0], SW); s.style.top = pct(84, SH); s.style.height = pct(Math.max(4, g[1] - 84 - g[2] * 1.35), SH); study.appendChild(s);
