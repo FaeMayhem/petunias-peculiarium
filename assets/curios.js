@@ -254,6 +254,33 @@
   }
 
   /* ---------- the ghost gets out ---------- */
+  // the "oooh" plays through Web Audio, switched on inside the tap itself, so phones
+  // (iPhones especially) still let it play when it comes half a second later
+  var oooCtx = null, oooBuf = null, oooLoading = false;
+  function oooReady() {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!oooCtx) oooCtx = new AC();
+      if (oooCtx.state === "suspended") oooCtx.resume();
+      if (!oooBuf && !oooLoading) {
+        oooLoading = true;
+        fetch(root + "assets/audio/ghost-ooo.mp3").then(function (r) { return r.arrayBuffer(); }).then(function (b) {
+          oooCtx.decodeAudioData(b, function (d) { oooBuf = d; }, function () { oooLoading = false; });
+        }).catch(function () { oooLoading = false; });
+      }
+    } catch (err) {}
+  }
+  function oooPlay() {
+    if (oooCtx && oooBuf) {
+      try {
+        var src = oooCtx.createBufferSource(), vol = oooCtx.createGain();
+        vol.gain.value = 0.55; src.buffer = oooBuf; src.connect(vol); vol.connect(oooCtx.destination); src.start(0);
+        return;
+      } catch (err) {}
+    }
+    try { var ooo = new Audio(root + "assets/audio/ghost-ooo.mp3"); ooo.volume = 0.55; ooo.play().catch(function () {}); } catch (err) {}
+  }
   function ghostTrick() {
     var jar = document.querySelector(".medallion");
     if (!jar) return;
@@ -262,14 +289,15 @@
       var now = Date.now();
       taps = taps.filter(function (t) { return now - t < 2000; });
       taps.push(now);
+      oooReady();
       var link = jar.closest("a");
       if (link) { e.preventDefault(); clearTimeout(timer); }
-      // two taps (and no third) sometimes earn a little "oooh"
+      // two taps (and no third) earn a little "oooh"
       clearTimeout(jar._ooo);
-      if (taps.length === 2 && Math.random() < 0.5) {
+      if (taps.length === 2) {
         jar._ooo = setTimeout(function () {
           if (taps.length !== 2) return;
-          try { var ooo = new Audio(root + "assets/audio/ghost-ooo.mp3"); ooo.volume = 0.55; ooo.play().catch(function () {}); } catch (err) {}
+          oooPlay();
         }, 500);
       }
       if (taps.length >= 3) { taps = []; letGhostOut(); return; }

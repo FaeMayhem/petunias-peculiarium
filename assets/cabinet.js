@@ -31,7 +31,7 @@
       setTimeout(function () {
         jar.src = open;
         if (twice) setTimeout(function () { blink(false); }, 160);
-      }, 140);
+      }, twice ? 240 : 140);
     };
     var idle = function () {
       setTimeout(function () {
