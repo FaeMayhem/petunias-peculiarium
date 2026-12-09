@@ -890,13 +890,68 @@
     var h = homeSpot(i);
     var c = { kind: kind, i: i, el: el, img: img, x: h.x, y: h.y + 120, tx: h.x, ty: h.y, face: 1, hold: 0, exprT: null };
     setExpr(c, "happy", 1800);
-    el.addEventListener("click", function () {
-      lastTouch = Date.now();
-      if (kind === "petunia" && Math.random() < 0.25) { scream(c); return; }
-      setExpr(c, Math.random() < 0.5 ? "happy" : "wink", 1600);
-      gesture(c);
-    });
+    el.addEventListener("click", function () { lastTouch = Date.now(); poke(c); });
     return c;
+  }
+  /* ---------- poking the companions (Marie, 8 Dec): a different reaction most pokes, and they get cross if you keep at it ---------- */
+  function fx(c, cls, text, ms) {                    // a little mark over the ghost's head: ! ♥ ★ a puff of mist
+    var s = document.createElement("span");
+    s.className = "g-fx " + cls; s.textContent = text || "";
+    s.style.setProperty("--f", c.face);              // the ghost is mirrored when it faces the other way; keep marks readable
+    c.el.appendChild(s);
+    setTimeout(function () { s.remove(); }, ms || 1400);
+  }
+  function play(c, cls, ms) { c.el.classList.remove(cls); void c.el.offsetWidth; c.el.classList.add(cls); setTimeout(function () { c.el.classList.remove(cls); }, ms); }
+  function dartAway(c, back) {
+    var W = window.innerWidth, H = window.innerHeight;
+    c.hold = Date.now() + 2600;
+    c.tx = Math.max(10, Math.min(W - 90, c.x + (c.x > W / 2 ? -1 : 1) * (140 + Math.random() * 120)));
+    c.ty = Math.max(70, Math.min(H - 200, c.y - 60 + Math.random() * 120));
+    if (back) setTimeout(function () { setExpr(c, "curious", 1600); }, 1500);
+  }
+  var POKES = {
+    squish: function (c) { setExpr(c, "surprised", 1100); play(c, "p-squish", 700); fx(c, "fx-bang", "!", 900); },
+    giggle: function (c) { setExpr(c, "happy", 1800); play(c, "p-giggle", 1400); fx(c, "fx-note", "♪", 1400); },          // ticklish
+    dizzy: function (c) { setExpr(c, "sleepy", 2200); play(c, "dizzy", 2000); },
+    flee: function (c) { setExpr(c, "surprised", 1500); fx(c, "fx-bang", "!", 800); dartAway(c, true); },
+    poof: function (c) {                                                                                   // vanishes in a puff, turns up somewhere else
+      fx(c, "fx-puff", "", 900); c.el.classList.add("p-gone");
+      setTimeout(function () {
+        var W = window.innerWidth, H = window.innerHeight;
+        c.x = c.tx = 20 + Math.random() * (W - 120); c.y = c.ty = 90 + Math.random() * (H - 320); c.hold = Date.now() + 2500;
+        c.el.classList.remove("p-gone"); setExpr(c, "wink", 1600); fx(c, "fx-puff", "", 900);
+      }, 650);
+    },
+    boo: function (c) { setExpr(c, "cross", 700); play(c, "p-boo", 900); setTimeout(function () { setExpr(c, "happy", 1200); }, 900); },   // boos you right back
+    blush: function (c) { setExpr(c, "happy", 2000); play(c, "p-blush", 2000); fx(c, "fx-heart", "♥", 1500); },
+    huff: function (c) { setExpr(c, "cross", 2400); play(c, "p-huff", 1200); fx(c, "fx-cloud", "", 2200); }                         // that's enough now
+  };
+  var OWN = {
+    petunia: [function (c) { setExpr(c, "cross", 1400); gesture(c, "fan"); },                 // fans herself, affronted
+              function (c) { setExpr(c, "happy", 1400); gesture(c, "twirl"); },
+              function (c) { if (!c.screaming) scream(c); }],
+    atticus: [function (c) { gesture(c, "tip"); },                                              // tips his hat, unbothered
+              function (c) { setExpr(c, "cross", 1400); c.el.classList.add("bristle"); setTimeout(function () { c.el.classList.remove("bristle"); }, 1100); },
+              function (c) { setExpr(c, "happy", 1400); gesture(c, "bow"); }]
+  };
+  function poke(c) {
+    if (c.leaving || c.screaming) return;
+    var now = Date.now();
+    c.pokes = (now - (c.lastPoke || 0) < 3500) ? (c.pokes || 0) + 1 : 1;
+    c.lastPoke = now;
+    if (calm()) { setExpr(c, c.pokes > 3 ? "cross" : (Math.random() < 0.5 ? "happy" : "surprised"), 1400); return; }
+    if (c.pokes === 4) { POKES.huff(c); return; }                                  // poked four times in a row: cross
+    if (c.pokes === 5) { POKES.flee(c); return; }                                  // and again: it's off
+    if (c.pokes > 5) { POKES.poof(c); c.pokes = 0; return; }
+    var pool = ["squish", "giggle", "dizzy", "flee", "poof", "boo", "blush", "own", "own"];
+    var pick = pool[Math.floor(Math.random() * pool.length)];
+    if (pick === c.lastReaction) pick = pool[(pool.indexOf(pick) + 1 + Math.floor(Math.random() * 3)) % pool.length];
+    c.lastReaction = pick;
+    if (pick === "own") { var o = OWN[c.kind] || []; var f = o[Math.floor(Math.random() * o.length)]; if (c.kind === "petunia" && f === o[2] && Math.random() < 0.5) f = o[0]; if (f) f(c); }
+    else POKES[pick](c);
+    // the other one sometimes finds it funny
+    var other = comps.filter(function (x) { return x !== c && !x.leaving; })[0];
+    if (other && Math.random() < 0.35) setTimeout(function () { setExpr(other, "happy", 1400); gesture(other, "hop"); }, 500);
   }
   function interesting() {
     var H = window.innerHeight, W = window.innerWidth, list = [];
