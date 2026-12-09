@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/style.css?v=92">
+  <link rel="stylesheet" href="assets/style.css?v=93">
   <script src="assets/access.js?v=3"></script>
 </head>
 <body>
@@ -29,80 +29,94 @@
   <nav class="site-nav" aria-label="Site"><a href="./">&#8962; Home</a><a href="petunia.html">Meet Petunia</a><a href="transcripts.html">Transcripts</a><a href="noticeboard.html">Notice Board</a><a href="extras.html">Extras</a><a href="mailto:petunia@petuniaspeculiarium.com">Write to Petunia</a></nav>
 
   <main class="wrap">
-    <p class="lede">Petunia's Peculiarium is a podcast, a character and a small world, made by Marie Alessandro, a Boston tour guide, script writer and performer. This page sets out the pieces in plain terms: what each one is, and what it took to make.</p>
-    <p class="small">The site is designed, written and directed by Marie, and built with the help of an AI coding assistant. The research, stories, voices and characters are hers.</p>
-    <div class="ws-list">
-      <article class="ws-item">
+    <p class="margin-note ws-welcome">So you'd like to see how it's done. Very well. Wipe your boots, and touch nothing labeled.<span class="sc-sig">P. P.</span></p>
+    <p class="lede">I'm Marie Alessandro, a Boston tour guide, script writer and performer. Petunia's Peculiarium is my history podcast, the character at its heart, and the small world around them. This page shows how the pieces were made.</p>
+    <!-- Demo video goes here once recorded: Marie and Petunia's two-voice walk-through, about 3.5 minutes. -->
+
+    <section class="ws-feature" aria-labelledby="ws-podcast">
+      <img src="assets/img/show-art-600.jpg" alt="Petunia's Peculiarium show art" width="600" height="600" loading="lazy">
+      <div>
         <p class="ws-kind">The podcast</p>
-        <h3>Petunia's Peculiarium</h3>
-        <p>Macabre history of New England, told by Petunia Pickman, a Victorian anatomist, with Marie stepping out of character for the footnotes. Weekly episodes on Spotify since November 2026.</p>
+        <h2 id="ws-podcast">Petunia's Peculiarium</h2>
+        <p>Forgotten New England history told through one object in Petunia's hands, then checked against the record in my own voice.</p>
+        <p>I research and write every episode, perform Petunia and myself, and edit the audio, scoring it with archival recordings and layered sound. New episodes come out weekly on Spotify, starting November 2026, and each one has its own page with chapters, sources and a full transcript.</p>
         <p class="ws-skills">Archival research · scriptwriting · character performance · audio editing and sound design</p>
-        <p><a href="https://open.spotify.com/show/64ww9guxLLeLLj0aD7bXne">Listen on Spotify</a></p>
-      </article>
+        <p><a href="https://open.spotify.com/show/64ww9guxLLeLLj0aD7bXne">Listen on Spotify</a> · <a href="./">See the episodes</a></p>
+      </div>
+    </section>
+
+    <section aria-labelledby="ws-archive">
+      <p class="ws-kind">Process</p>
+      <h2 id="ws-archive">From archive to ear: Episode 1</h2>
+      <ol class="ws-steps">
+        <li><strong>The record.</strong> In the early hours of July 4, 1925, the Pickwick Club on Beach Street collapsed during a dance, and 44 people died. The Charleston took the blame. I started from the Boston Public Library's record of the disaster.</li>
+        <!-- Marie to check: "what one dancer left behind" (is the dance card meant to be a dancer's?) -->
+        <li><strong>The object.</strong> I told it through what one dancer left behind: a dance card in Petunia's cabinet, pale green, on a silk cord, dated the 3rd of July, 1925.</li>
+        <li><strong>The script page.</strong> The opening, before the theme:
+          <blockquote class="ws-script">
+            <p><span>PETUNIA</span> It feels damp. It always feels damp. I have dried it by the stove, placed it in a jar of rice, and once, out of temper, put it in the oven. But by morning it always feels damp again.</p>
+            <p>Cheap card stock. Soaks up the harbor air. That is all.</p>
+            <p>Now. Let me tell you how it got wet.</p>
+          </blockquote>
+        </li>
+        <li><strong>The recording.</strong>
+          <p class="ws-pin">The recording of this page will be pinned here shortly.</p>
+          <a href="episodes/ep01-forty-feet-down.html">Episode 1's page, with its sources</a>
+        </li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="ws-hunt">
+      <p class="ws-kind">Design notes</p>
+      <h2 id="ws-hunt">Designing the hunt</h2>
+      <p>I wanted listeners to find the world on their own, like a child in a storybook, so nothing on the desk carries instructions, and every clue points plainly.</p>
+      <ul class="ws-notes">
+        <li>The desk changes every day, so a return visit pays off.</li>
+        <li>Ten specimens hide behind brass keyholes. Each hint is in Petunia's hand and names its page.</li>
+        <li>A locked drawer on Extras says plainly where its key is, so the hunt stays fun, not frustrating.</li>
+        <li>Planned for January: a soft glass ting in an episode marks the next line as a clue, and each Sunday release adds a specimen to the study.</li>
+      </ul>
+      <p class="ws-skills">Game design · environmental storytelling · progression and rewards · cross-media design</p>
+      <p><a href="ledger.html">Open the ledger</a></p>
+    </section>
+
+    <h2>Samples from the cabinet</h2>
+    <div class="ws-list">
       <article class="ws-item">
         <p class="ws-kind">The characters</p>
         <h3>Petunia Pickman and Atticus Nobody</h3>
-        <p>Petunia began as a character Marie performs on her Boston tours. The show, the site and the cartoons all share one voice, one look and one set of running jokes.</p>
-        <p class="ws-skills">Character design · voice · world-building · brand consistency</p>
+        <p>Petunia began on my Boston tours. The show, the site and the cartoons share her voice and her look.</p>
         <p><a href="petunia.html">Meet Petunia</a></p>
-      </article>
-      <article class="ws-item">
-        <p class="ws-kind">The companion site</p>
-        <h3>Episode pages with sources</h3>
-        <p>Every episode has its own page: chapters, the story in brief, period images with credits, places to visit, and a full list of sources so listeners can check the record.</p>
-        <p class="ws-skills">Information design · image research and licensing · writing for the web</p>
-        <p><a href="./">See the episodes</a></p>
-      </article>
-      <article class="ws-item">
-        <p class="ws-kind">Accessibility</p>
-        <h3>Transcripts and the Aa panel</h3>
-        <p>A full transcript for every episode, and a reading panel on every page: larger text, high contrast, an easy-read font, calm motion, and read-aloud.</p>
-        <p class="ws-skills">Inclusive design · plain language · WCAG-minded front end</p>
-        <p><a href="transcripts.html">Read a transcript</a></p>
-      </article>
-      <article class="ws-item">
-        <p class="ws-kind">A game</p>
-        <h3>The specimen hunt and the Collector's Ledger</h3>
-        <p>Hidden brass keyholes across the site, each with a handwritten hint from Petunia, a sourced fact, and a place in the ledger. Rewards build up: companions, secret stickers, a rank on the notice board, and a locked drawer.</p>
-        <p class="ws-skills">Game design · progression and rewards · narrative hints · front-end scripting</p>
-        <p><a href="ledger.html">Open the ledger</a></p>
-      </article>
-      <article class="ws-item">
-        <p class="ws-kind">A live web app</p>
-        <h3>The notice board</h3>
-        <p>Visitors pin notes and stickers to a shared cork board. It runs on a small serverless worker and database, with spam held back for moderation.</p>
-        <p class="ws-skills">Community features · serverless back end (Cloudflare Workers and D1) · moderation</p>
-        <p><a href="noticeboard.html">Pin a note</a></p>
-      </article>
-      <article class="ws-item">
-        <p class="ws-kind">An installable app</p>
-        <h3>The Jar</h3>
-        <p>The ghost's jar reports the real Boston weather, and installs on a phone like an app.</p>
-        <p class="ws-skills">Progressive web app · live weather data · micro-interaction</p>
-        <p><a href="jar/">Open the Jar</a></p>
-      </article>
-      <article class="ws-item">
-        <p class="ws-kind">Interactive dialogue</p>
-        <h3>The séance table</h3>
-        <p>Atticus answers questions on his spirit board, letter by letter, and Petunia interrupts on her necrophone. Messages earned around the site wait here.</p>
-        <p class="ws-skills">Interactive writing · character voice in UI · animation</p>
-        <p><a href="seance.html">Ask the board</a></p>
-      </article>
-      <article class="ws-item">
-        <p class="ws-kind">Animation</p>
-        <h3>Ghost cartoons</h3>
-        <p>Short cartoons of Petunia and Atticus as ghosts, one for every episode, built from Marie's own drawings.</p>
-        <p class="ws-skills">Character animation · short-form video for social media</p>
-        <p><a href="tv.html">Watch them</a></p>
       </article>
       <article class="ws-item">
         <p class="ws-kind">Interactive fiction</p>
         <h3>The Ether Dome: A Tale of Three Fates</h3>
-        <p>A branching story about the three men who claimed the discovery of ether anaesthesia in 1846. The reader chooses how each meets his fate.</p>
-        <p class="ws-skills">Branching narrative (Twine) · historical research</p>
+        <p>Three men claimed the discovery of ether. You decide how each one meets his end.</p>
         <p><a href="https://faemayhem.github.io/Ether-Dome-Twine-/">Play the story</a></p>
       </article>
+      <article class="ws-item">
+        <p class="ws-kind">Interactive dialogue</p>
+        <h3>The séance table</h3>
+        <p>The characters answer you directly, letter by letter.</p>
+        <p><a href="seance.html">Ask the board</a></p>
+      </article>
+      <article class="ws-item">
+        <p class="ws-kind">Animation</p>
+        <h3>Drawing to cartoon</h3>
+        <div class="ws-pair">
+          <p class="ws-pin">My drawing will hang here shortly.</p>
+          <img src="assets/img/ghost-pair-ref.png" alt="Petunia and Atticus as ghosts, in a feathered hat and a top hat" width="1080" height="1920" loading="lazy">
+        </div>
+        <p>One of my drawings beside the cartoon made from it.</p>
+        <p><a href="tv.html">Watch the cartoons</a></p>
+      </article>
     </div>
+
+    <section aria-labelledby="ws-build">
+      <h2 id="ws-build">How it's built</h2>
+      <p>I designed, wrote and directed the site, and built it with the help of an AI coding assistant, in plain HTML, CSS and JavaScript. Every episode has a <a href="transcripts.html">transcript</a>, and every page has a reading panel with larger text, high contrast, an easy-read font, calm motion and read-aloud. The <a href="noticeboard.html">notice board</a> and the <a href="jar/">weather jar</a> run on a small serverless back end.</p>
+    </section>
+
     <h2>Get in touch</h2>
     <p class="small">For collaborations, bookings or work: <a href="mailto:petunia@petuniaspeculiarium.com">petunia@petuniaspeculiarium.com</a></p>
   </main>
