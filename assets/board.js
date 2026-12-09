@@ -317,7 +317,7 @@
     actions.appendChild(document.createTextNode(" ")); actions.appendChild(tb);
     var bar = document.createElement("div");
     bar.className = "tidy-bar"; bar.hidden = true;
-    bar.innerHTML = '<span class="tidy-say">Tap a sticker.</span> <button type="button" class="pin-btn" data-t="hide" disabled>Remove it</button> <button type="button" class="pin-btn" data-t="move" disabled>Move it</button>';
+    bar.innerHTML = '<span class="tidy-say">Drag a sticker, or tap one.</span> <button type="button" class="pin-btn" data-t="hide" disabled>Remove it</button> <button type="button" class="pin-btn" data-t="move" disabled>Move it</button>';
     actions.parentNode.insertBefore(bar, actions.nextSibling);
     var say = bar.querySelector(".tidy-say"), bHide = bar.querySelector('[data-t="hide"]'), bMove = bar.querySelector('[data-t="move"]');
     var on = false, sel = null, moving = false;
@@ -332,7 +332,7 @@
       sel = el; moving = false;
       if (sel) sel.classList.add("sel");
       bHide.disabled = bMove.disabled = !sel;
-      say.textContent = sel ? "Remove it, or move it?" : "Tap a sticker.";
+      say.textContent = sel ? "Remove it, or move it?" : "Drag a sticker, or tap one.";
     };
     tb.addEventListener("click", function () {
       on = !on; full.classList.toggle("tidying", on); bar.hidden = !on;
@@ -350,22 +350,51 @@
     });
     bMove.addEventListener("click", function () { if (sel) { moving = true; say.textContent = "Now tap where it should go."; } });
     full.addEventListener("click", function (e) {
-      if (!on) return;
+      if (!on || dragged) return;
       var st = e.target.closest && e.target.closest(".sticker");
       if (st && !moving) { e.preventDefault(); pick(st); return; }
       if (!moving || !sel) return;
       e.preventDefault();
-      var r = full.getBoundingClientRect();
-      var x = Math.round(((e.clientX - r.left) / r.width) * 1000) / 10;
-      var y = Math.round(((e.clientY - r.top) / r.height) * 1000) / 10;
-      var el = sel, ox = el.style.left, oy = el.style.top;
-      el.style.left = x + "%"; el.style.top = y + "%"; moving = false;
+      var p = spot(sel, e.clientX, e.clientY), el = sel, ox = el.style.left, oy = el.style.top;
+      el.style.left = p.x + "%"; el.style.top = p.y + "%"; moving = false;
+      save(el, ox, oy, p);
+    }, true);
+    // positions are percentages of the sticker layer (not the whole board frame)
+    function spot(el, cx, cy) {
+      var r = el.parentNode.getBoundingClientRect();
+      return { x: Math.max(0, Math.min(100, Math.round(((cx - r.left) / r.width) * 1000) / 10)),
+               y: Math.max(0, Math.min(100, Math.round(((cy - r.top) / r.height) * 1000) / 10)) };
+    }
+    function save(el, ox, oy, p) {
       say.textContent = "Moving...";
-      post({ action: "move", id: el.dataset.id, x: x, y: y }).then(function (j) {
-        if (j.ok) { pick(null); say.textContent = "Moved. Tap another, or Done."; }
+      post({ action: "move", id: el.dataset.id, x: p.x, y: p.y }).then(function (j) {
+        if (j.ok) { pick(null); say.textContent = "Moved. Drag or tap another, or Done."; }
         else { el.style.left = ox; el.style.top = oy; say.textContent = j.error || "It wouldn't budge."; }
       }).catch(function () { el.style.left = ox; el.style.top = oy; say.textContent = "It wouldn't budge. Try again?"; });
+    }
+    // or just drag it (Marie tried dragging first, 8 Dec)
+    var drag = null, dragged = false;
+    full.addEventListener("pointerdown", function (e) {
+      if (!on) return;
+      var st = e.target.closest && e.target.closest(".sticker"); if (!st || !st.dataset.id) return;
+      drag = { el: st, x0: e.clientX, y0: e.clientY, ox: st.style.left, oy: st.style.top, id: e.pointerId, live: false };
     }, true);
+    window.addEventListener("pointermove", function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (!drag.live && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 6) return;
+      if (!drag.live) { drag.live = true; pick(drag.el); drag.el.classList.add("dragging"); }
+      e.preventDefault();
+      var p = spot(drag.el, e.clientX, e.clientY); drag.el.style.left = p.x + "%"; drag.el.style.top = p.y + "%"; drag.p = p;
+    }, true);
+    full.addEventListener("dragstart", function (e) { if (on) e.preventDefault(); });   // a sticker is a picture: stop the browser's own picture-drag
+    var endDrag = function () {
+      if (!drag) return; var d = drag; drag = null;
+      if (!d.live) return;
+      d.el.classList.remove("dragging"); dragged = true; setTimeout(function () { dragged = false; }, 0);
+      if (d.p) save(d.el, d.ox, d.oy, d.p);
+    };
+    window.addEventListener("pointerup", endDrag, true); window.addEventListener("pointercancel", endDrag, true);
+    full.addEventListener("click", function (e) { if (dragged) { e.stopPropagation(); e.preventDefault(); } }, true);
   }
   setupTidy();
 

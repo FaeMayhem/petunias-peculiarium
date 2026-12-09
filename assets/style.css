@@ -1769,3 +1769,6 @@ html.calm .study .st-peeper-eyes i { animation: none; }
 @keyframes pRise { 0% { opacity: 0; margin-top: 6px; } 20% { opacity: 1; } 100% { opacity: 0; margin-top: -18px; } }
 @keyframes pPuff { 0% { opacity: 1; transform: translateX(-50%) scale(.4); } 100% { opacity: 0; transform: translateX(-50%) scale(1.5); } }
 @keyframes pCloud { 0% { opacity: 0; } 15%, 80% { opacity: 1; } 100% { opacity: 0; } }
+.tidying .sticker-layer .sticker { touch-action: none; }
+.tidying .sticker.dragging { outline: 3px dashed var(--brass); outline-offset: 4px; border-radius: 8px; transition: none !important; z-index: 5; }
+.tidying .sticker-layer .sticker, .tidying .sticker-layer .sticker img { -webkit-user-drag: none; user-select: none; -webkit-user-select: none; }
