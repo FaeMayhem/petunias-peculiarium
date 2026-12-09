@@ -72,7 +72,7 @@
     /* ---------- the room (built once, on first entry) ---------- */
     var stage, world, cube, veil, faces = {}, holder, noteEl, noteT, tone, raf = 0;
     var lastFacing = '', yaw = 0, pitch = 0, tYaw = 0, tPitch = 0, dragYaw = 0, dragPitch = 0, gyro = null, gyroOn = false, inside = false, busy = false;
-    var S = 0, HH = 0;
+    var S = 0, HH = 0, LIFT = 0;
 
     function el(tag, cls, parent) { var e = document.createElement(tag); if (cls) e.className = cls; if (parent) parent.appendChild(e); return e; }
     function build() {
@@ -432,6 +432,7 @@
     function size() {
       var vw = innerWidth, vh = innerHeight;
       S = Math.round(Math.min(vw, vh * .98, 900)); HH = Math.round(S * SH / SW);
+      LIFT = vh > vw * 1.3 ? Math.round((vh - HH) / 2 * .65) : 0;   // tall phones: pull the room up so there's no empty band above it
       stage.style.setProperty('--S', S + 'px'); stage.style.setProperty('--H', HH + 'px');
     }
     // zoom (pinch, or the mouse wheel) narrows the view instead of letting the browser magnify the page
@@ -443,7 +444,7 @@
       var p = S / 2 * zoom;
       stage.style.perspective = p + 'px';
       // the camera goes on every face, not on the box: a box turned edge-on can't be tapped through
-      cube.style.setProperty('--cam', 'translateZ(' + (p - 2) + 'px) rotateX(' + pitch + 'deg) rotateY(' + yaw + 'deg)');
+      cube.style.setProperty('--cam', 'translateY(' + (-LIFT) + 'px) translateZ(' + (p - 2) + 'px) rotateX(' + pitch + 'deg) rotateY(' + yaw + 'deg)');
     }
     function loop() {
       tYaw = dragYaw + (gyroOn && gyro ? gyro.yaw : 0);
@@ -517,7 +518,7 @@
     }
 
     /* ---------- in and out ---------- */
-    function frontRect() { return { left: (innerWidth - S) / 2, top: (innerHeight - HH) / 2, width: S, height: HH }; }
+    function frontRect() { return { left: (innerWidth - S) / 2, top: (innerHeight - HH) / 2 - LIFT, width: S, height: HH }; }
     function flipFrom(r) {
       var f = frontRect(), k = r.width / f.width;
       var dx = (r.left + r.width / 2) - innerWidth / 2, dy = (r.top + r.height / 2) - innerHeight / 2;
