@@ -17,7 +17,7 @@
   }
   var DAY = bostonDay();
   var FIRE_OPEN = DAY >= '2026-12-13';          // Ep 6, Boon Appétit: the fireplace sheet comes off
-  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/house.css?v=12'; document.head.appendChild(link);
+  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/house.css?v=13'; document.head.appendChild(link);
 
   function start() {
     var study = document.querySelector('header.site .study');
@@ -160,6 +160,26 @@
         var b = hot(faces[p[0]], 'A painting: ' + p[6] + '. Tap to look closer.', p[2], p[3], p[4], p[5], function () { closer('assets/house/paintings/' + p[1] + '.png', p[6], p[7]); });
         b.classList.add('h-painting'); b.innerHTML = '<img src="assets/house/paintings/' + p[1] + '.png" alt="">';
       });
+      // the covered mirror (9 Dec, Marie): now and then a corner of the sheet lifts and, for a moment, a faint skeletal face looks out. Touch it: "Not yet."
+      var MR = FIRE_OPEN ? [50, 104, 198, 334] : [296, 104, 528, 330];
+      var peekM = el('div', 'h-mpeek', faces.right); pos(peekM, MR[0], MR[1], MR[2], MR[3]);
+      peekM.innerHTML = '<div class="h-mglass"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="rgba(225,232,236,.55)" stroke-width="2.2" stroke-linecap="round">' +
+        '<path d="M50 22c-17 0-27 12-27 27 0 9 4 15 9 19v8h36v-8c5-4 9-10 9-19 0-15-10-27-27-27z" fill="rgba(210,220,226,.10)"/>' +
+        '<ellipse cx="40" cy="50" rx="6" ry="7" fill="rgba(5,8,10,.75)"/><ellipse cx="60" cy="50" rx="6" ry="7" fill="rgba(5,8,10,.75)"/>' +
+        '<path d="M50 58l-3 7h6z" fill="rgba(5,8,10,.7)"/><path d="M38 76v5M44 76v6M50 76v6M56 76v6M62 76v5"/></g></svg></div><span class="h-mflap"></span>';
+      var mTimer = 0;
+      function mirrorPeek() {
+        clearTimeout(mTimer);
+        mTimer = setTimeout(function () {
+          if (inside && !calm() && facing() === 'right') { peekM.classList.remove('lift'); void peekM.offsetWidth; peekM.classList.add('lift'); }
+          mirrorPeek();
+        }, 18000 + Math.random() * 30000);
+      }
+      mirrorPeek();
+      var mHot = hot(faces.right, 'The covered mirror. Touch it.', MR[0], MR[1], MR[2], MR[3], function () {
+        peekM.classList.remove('lift'); say('Not yet.');
+      });
+      mHot.style.zIndex = 3;
       // by the fireplace (9 Dec): a wingback armchair, and a little table with her craft basket and a kerosene lamp
       var chairB = hot(faces.right, 'A red wingback armchair with a knitted throw', 8, 508, 188, 808, function (b) {
         b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge');

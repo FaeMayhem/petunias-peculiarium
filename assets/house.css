@@ -188,3 +188,16 @@ html.calm .house .h-keyring img { animation: none; }
 @keyframes hFlame { 50% { transform: scaleY(1.12) translateY(-4%); } }
 @keyframes hGlow { 50% { opacity: .8; } }
 html.calm .house .h-lampflame, html.calm .house .h-lampglow { animation: none; }
+/* the covered mirror: a corner of the sheet lifts now and then, and something looks out (9 Dec) */
+.house .h-mpeek { position: absolute; pointer-events: none; }
+.house .h-mglass { position: absolute; inset: 4% 4% 8% 4%; background: radial-gradient(ellipse at 60% 60%, #2a3438, #0c1114 70%); clip-path: polygon(100% 100%, 100% 100%, 100% 100%);
+  display: flex; align-items: flex-end; justify-content: flex-end; }
+.house .h-mglass svg { width: 62%; margin: 0 2% 4% 0; opacity: 0; }
+.house .h-mflap { position: absolute; inset: 4% 4% 8% 4%; background: linear-gradient(135deg, #d8d0bd, #a69d88 70%); clip-path: polygon(100% 100%, 100% 100%, 100% 100%); filter: drop-shadow(-2px -2px 3px rgba(0,0,0,.35)); }
+.house .h-mpeek.lift .h-mglass { animation: hMGlass 3.6s ease-in-out; }
+.house .h-mpeek.lift .h-mglass svg { animation: hMFace 3.6s ease-in-out; }
+.house .h-mpeek.lift .h-mflap { animation: hMFlap 3.6s ease-in-out; }
+@keyframes hMGlass { 0%, 100% { clip-path: polygon(100% 100%, 100% 100%, 100% 100%); } 25%, 70% { clip-path: polygon(100% 100%, 100% 28%, 28% 100%); } }
+@keyframes hMFace { 0%, 22%, 78%, 100% { opacity: 0; } 40%, 62% { opacity: .9; } }
+@keyframes hMFlap { 0%, 100% { clip-path: polygon(100% 100%, 100% 100%, 100% 100%); } 25%, 70% { clip-path: polygon(100% 28%, 28% 100%, 34% 34%); } }
+html.calm .house .h-mpeek { display: none; }
