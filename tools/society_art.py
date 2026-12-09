@@ -227,3 +227,61 @@ if __name__ == '__main__':
     for l in ('oil', 'candle', 'dragonfly'): lamp(l)
     nightstand(); desk()
     print('done:', sorted(os.listdir(OUT)))
+
+# ---------------- the guest room as a 360 room (9 Dec): four walls per wallpaper, gwall-<paper>-<side>.png ----------------
+# side: front = the bed wall (bed, nightstand, a painting are placed by society.js); right = window + specimen shelves;
+# back = the door to the landing + the mirror; left = the writing desk wall (desk, notes, art placed by society.js).
+GRAIL = 600
+def gbase(kind):
+    im = Image.new('RGBA', (W, H), (0, 0, 0, A)); d = ImageDraw.Draw(im)
+    paper(d, kind)
+    d.rectangle((0, GRAIL, W, H), fill=WOOD + (A,))
+    d.rectangle((0, GRAIL - 6, W, GRAIL + 6), fill=WOOD_L + (A,), outline=WOOD_D + (A,), width=2)
+    for x in range(14, W, 136):
+        d.rectangle((x, GRAIL + 26, x + 116, 788), outline=WOOD_D + (A,), width=3); d.line((x + 3, GRAIL + 29, x + 113, GRAIL + 29), fill=WOOD_L + (A,), width=1)
+    d.rectangle((0, 796, W, H), fill=WOOD_D + (A,))
+    return im, d
+def gwall(kind, side):
+    im, d = gbase(kind)
+    if side == 'right':
+        wx0, wy0, wx1, wy1 = 70, 120, 300, 440
+        shadow(im, (wx0 - 12, wy0 - 6, wx1 + 12, wy1 + 18), 8, 120); d = ImageDraw.Draw(im)
+        d.rectangle((wx0, wy0, wx1, wy1), fill=(18, 24, 44, A))
+        rnd = random.Random(9)
+        for _ in range(40): x, y = rnd.randrange(wx0 + 4, wx1 - 4), rnd.randrange(wy0 + 4, wy1 - 80); d.point((x, y), fill=(220, 220, 200, A))
+        d.ellipse((wx1 - 80, wy0 + 30, wx1 - 40, wy0 + 70), fill=(236, 228, 196, A)); d.ellipse((wx1 - 70, wy0 + 24, wx1 - 32, wy0 + 64), fill=(18, 24, 44, A))
+        for x in range(wx0, wx1, 34): d.polygon([(x, wy1), (x + 16, wy1 - 60 - rnd.randint(0, 50)), (x + 34, wy1)], fill=(30, 30, 40, A))
+        d.rectangle((wx0, wy0, wx1, wy1), outline=WOOD_D + (A,), width=10)
+        d.line(((wx0 + wx1) // 2, wy0, (wx0 + wx1) // 2, wy1), fill=WOOD_D + (A,), width=6); d.line((wx0, (wy0 + wy1) // 2, wx1, (wy0 + wy1) // 2), fill=WOOD_D + (A,), width=6)
+        d.rectangle((wx0 - 16, wy1, wx1 + 16, wy1 + 14), fill=WOOD_L + (A,), outline=WOOD_D + (A,), width=2)
+        d.rectangle((wx0 - 30, wy0 - 34, wx1 + 30, wy0 - 25), fill=BRASS_D + (A,))
+        for side_ in (0, 1):
+            x0 = wx0 - 28 if side_ == 0 else wx1 - 26
+            pts = [(x0, wy0 - 25), (x0 + 54, wy0 - 25), (x0 + (42 if side_ == 0 else 12), wy1 + 50), (x0 + (8 if side_ == 0 else 46), wy1 + 50)]
+            d.polygon(pts, fill=(96, 28, 34, A))
+            for k in range(3): d.line((x0 + 12 + k * 14, wy0 - 22, x0 + 12 + k * 14 + (7 if side_ == 0 else -7), wy1 + 46), fill=(70, 18, 24, A), width=3)
+        for sy in (236, 356):
+            shadow(im, (432, sy, 800, sy + 22), 6, 120); d = ImageDraw.Draw(im)
+            d.rectangle((432, sy, 800, sy + 12), fill=WOOD_L + (A,), outline=WOOD_D + (A,), width=2)
+            for bx in (456, 776): d.polygon([(bx - 6, sy + 12), (bx + 6, sy + 12), (bx + 6, sy + 44), (bx - 6, sy + 20)], fill=WOOD + (A,))
+        d.rectangle((500, 110, 742, 150), fill=WOOD_D + (A,)); d.rectangle((504, 114, 738, 146), fill=(222, 210, 180, A))
+    if side == 'back':
+        x0, y0, x1, y1 = 296, 178, 528, 800
+        shadow(im, (x0 - 34, y0 - 34, x1 + 34, H), 12, 120); d = ImageDraw.Draw(im)
+        d.rectangle((x0 - 30, y0 - 30, x1 + 30, H), fill=WOOD_L + (A,), outline=WOOD_D + (A,), width=3)
+        d.rectangle((x0 - 44, y0 - 46, x1 + 44, y0 - 26), fill=WOOD_L + (A,), outline=WOOD_D + (A,), width=3)
+        d.rectangle((x0, y0, x1, y1), fill=WOOD + (A,), outline=WOOD_D + (A,), width=4)
+        for (a, b, c, e) in [(x0 + 22, y0 + 24, x1 - 22, y0 + 250), (x0 + 22, y0 + 280, x1 - 22, y0 + 380), (x0 + 22, y0 + 410, x1 - 22, y1 - 26)]:
+            d.rectangle((a, b, c, e), outline=WOOD_D + (A,), width=4); d.line((a + 4, b + 4, c - 4, b + 4), fill=WOOD_L + (A,), width=2)
+        kx, ky = x1 - 34, y0 + 340
+        d.ellipse((kx - 15, ky - 15, kx + 15, ky + 15), fill=BRASS + (A,), outline=BRASS_D + (A,), width=3)
+        d.rounded_rectangle((kx - 11, ky + 26, kx + 11, ky + 74), 8, fill=BRASS + (A,), outline=BRASS_D + (A,), width=2)
+        d.ellipse((kx - 5, ky + 36, kx + 5, ky + 46), fill=(12, 8, 6, A))
+        for hy in (y0 + 40, y1 - 70): d.rectangle((x0 - 4, hy, x0 + 10, hy + 36), fill=BRASS_D + (A,))
+        # the mirror, right of the door: oval, gilt, dark glass (the reflection is laid over it by society.js)
+        mx0, my0, mx1, my1 = 598, 150, 770, 430
+        shadow(im, (mx0 - 6, my0, mx1 + 6, my1 + 12), 8, 120, True); d = ImageDraw.Draw(im)
+        d.ellipse((mx0, my0, mx1, my1), fill=BRASS_D + (A,)); d.ellipse((mx0 + 7, my0 + 7, mx1 - 7, my1 - 7), fill=BRASS + (A,))
+        d.ellipse((mx0 + 16, my0 + 16, mx1 - 16, my1 - 16), fill=(60, 72, 80, A)); d.ellipse((mx0 + 20, my0 + 20, mx1 - 20, my1 - 20), fill=(34, 42, 48, A))
+        d.polygon([((mx0 + mx1) // 2 - 14, my0 + 2), ((mx0 + mx1) // 2, my0 - 16), ((mx0 + mx1) // 2 + 14, my0 + 2)], fill=BRASS + (A,))
+    save(im, 'gwall-' + kind + '-' + side)

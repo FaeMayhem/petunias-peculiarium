@@ -17,7 +17,7 @@
   }
   var DAY = bostonDay();
   var FIRE_OPEN = DAY >= '2026-12-13';          // Ep 6, Boon Appétit: the fireplace sheet comes off
-  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/house.css?v=13'; document.head.appendChild(link);
+  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/house.css?v=14'; document.head.appendChild(link);
 
   function start() {
     var study = document.querySelector('header.site .study');
@@ -239,7 +239,11 @@
         else if (e.key === '+' || e.key === '=') { tZoom = Math.min(ZMAX, tZoom * 1.25); } else if (e.key === '-') { tZoom = Math.max(1, tZoom / 1.25); }
       });
       // what the Lantern & Lancet Society (assets/society.js) needs to put things in the room
-      window.PeculiariumHouse.ui = { stage: stage, faces: faces, pos: pos, hot: hot, say: say, leave: function () { if (history.state && history.state.pecHouse) history.back(); else leave(); }, turn: function (deg) { dragYaw += deg; } };
+      window.PeculiariumHouse.ui = { stage: stage, faces: faces, pos: pos, hot: hot, say: say, leave: function () { if (history.state && history.state.pecHouse) history.back(); else leave(); }, turn: function (deg) { dragYaw += deg; },
+        closer: function (src, t, l) { closer(src, t, l); }, facing: function () { return facing(); },
+        // a second room in the same box (the guest room, society.js): each wall gets a layer that covers the study's while 'guest' is on
+        layer: function (name) { var f = faces[name], l = f.querySelector(':scope > .h-glayer'); if (!l) { l = el('div', 'h-glayer', f); } return l; },
+        guest: function (on) { stage.classList.toggle('guest', !!on); if (on) { dragYaw = Math.round(yaw / 360) * 360; dragPitch = 0; tZoom = 1; } } };
       try { window.dispatchEvent(new CustomEvent('pec-house-built')); } catch (e) {}
     }
     function wallImg(n) { var i = document.createElement('img'); i.src = A + n + '.png?v=2'; i.alt = ''; i.draggable = false; i.className = 'h-wall'; return i; }
@@ -484,6 +488,8 @@
     }
     function leave() {
       if (!inside || busy) return; busy = true; closeForm();
+      try { window.dispatchEvent(new CustomEvent('pec-house-leave')); } catch (e) {}
+      stage.classList.remove('guest', 'gdark');
       gyroOn = false; window.removeEventListener('deviceorientation', orient);
       var quick = calm();
       dragYaw = Math.round(yaw / 360) * 360; dragPitch = 0; tZoom = 1;   // turn back to face the desk by the short way

@@ -201,3 +201,9 @@ html.calm .house .h-lampflame, html.calm .house .h-lampglow { animation: none; }
 @keyframes hMFace { 0%, 22%, 78%, 100% { opacity: 0; } 40%, 62% { opacity: .9; } }
 @keyframes hMFlap { 0%, 100% { clip-path: polygon(100% 100%, 100% 100%, 100% 100%); } 25%, 70% { clip-path: polygon(100% 28%, 28% 100%, 34% 34%); } }
 html.calm .house .h-mpeek { display: none; }
+/* the guest room shares the walk-in's box: its walls are layers shown while .guest is on (9 Dec) */
+.house .h-glayer { display: none; position: absolute; inset: 0; z-index: 20; }
+.house.guest .h-glayer { display: block; }
+.house.guest .h-front .study { visibility: hidden; }
+.house .h-glayer > .h-gwall { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.house .h-tiled > .h-glayer { transform: translateZ(3px); }   /* walls are 3D (pieces sit at .5–.8px); the guest layer sits in front of all of them */

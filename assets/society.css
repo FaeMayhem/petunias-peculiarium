@@ -181,3 +181,27 @@ body > .soc-ov { position: fixed; z-index: 9000; }
   background: #e9dcbc; color: #2b1d10; font: italic .9rem/1.35 var(--body, Georgia, serif); border-radius: 4px; box-shadow: 0 6px 18px rgba(0,0,0,.55);
   opacity: 0; pointer-events: none; transition: opacity .35s ease, transform .35s ease; text-align: center; }
 .soc-toast.on { opacity: 1; transform: translate(-50%, 0); }
+/* ---------- the guest room as a 360 room (9 Dec) ---------- */
+.house .h-glayer .soc-g-img img, .house .h-glayer .soc-r-cup svg { display: block; width: 100%; height: auto; pointer-events: none; }
+.house .h-glayer .soc-g-img { position: absolute; }
+.house .h-glayer .soc-r-label, .house .h-glayer .soc-g-jars, .house .h-glayer .soc-g-stickers, .house .h-glayer .soc-r-glow { position: absolute; }
+.house .h-glayer .soc-r-label { font-size: clamp(.5rem, 1.6cqw, 1rem); }
+.house .h-glayer { container-type: inline-size; }
+.house .h-glayer .soc-g-stickers { pointer-events: none; }
+.house.gdark .h-glayer::after { content: ""; position: absolute; inset: 0; background: rgba(4,6,12,.72); pointer-events: none; z-index: 5; }
+.house.gdark .h-glayer .soc-r-glow { opacity: 0; }
+.soc-gbar { position: absolute; left: 0; right: 0; bottom: 12px; z-index: 35; display: none; gap: .5rem; align-items: center; justify-content: center; flex-wrap: wrap; padding: 0 .6rem; }
+.house.guest .soc-gbar { display: flex; }
+.soc-choose-g { position: absolute; z-index: 40; }
+/* the mirror */
+.soc-g-glass { position: absolute; border-radius: 50%; overflow: hidden; pointer-events: none; z-index: 3; }
+.soc-g-refl { position: absolute; inset: 0; opacity: 0; transition: opacity 2.4s ease; }
+.soc-g-glass.on .soc-g-refl { opacity: 1; }
+.soc-g-video { position: absolute; inset: -10%; width: 120%; height: 120%; object-fit: cover; transform: scaleX(-1); filter: grayscale(1) contrast(1.35) brightness(.85) blur(.7px) sepia(.25) hue-rotate(160deg);
+  opacity: .34; mix-blend-mode: screen; }
+.soc-g-ava { position: absolute; inset: 6% 10%; width: 80%; height: 88%; opacity: .7; animation: socAva 6s ease-in-out infinite; }
+@keyframes socAva { 50% { transform: translateY(-3%); opacity: .5; } }
+.soc-g-skull { position: absolute; left: 18%; top: 20%; width: 64%; opacity: 0; }
+.soc-g-glass.skull .soc-g-skull { animation: socSkull 4.5s ease-in-out; }
+@keyframes socSkull { 0%, 100% { opacity: 0; transform: scale(.94); } 45%, 60% { opacity: .75; transform: scale(1); } }
+html.calm .soc-g-ava, html.calm .soc-g-glass.skull .soc-g-skull { animation: none; }

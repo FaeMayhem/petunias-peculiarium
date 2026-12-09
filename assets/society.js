@@ -21,7 +21,7 @@
   function lsRaw(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function el(tag, cls, parent, htmlStr) { var e = document.createElement(tag); if (cls) e.className = cls; if (htmlStr != null) e.innerHTML = htmlStr; if (parent) parent.appendChild(e); return e; }
-  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/society.css?v=3'; document.head.appendChild(link);
+  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/society.css?v=4'; document.head.appendChild(link);
 
   /* ---------- talking to the worker ---------- */
   var apiP = fetch('data/notes.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (c) { return String(c.api_url || '').replace(/\/$/, ''); }).catch(function () { return ''; });
@@ -347,7 +347,7 @@
   var ROOM = { wall: [['damask', 'Green damask'], ['stripe', 'Plum stripe'], ['moth', 'Moths on grey']], quilt: [['crazy', 'Crazy quilt'], ['star', 'Red stars'], ['velvet', 'Black velvet']], lamp: [['oil', 'Oil lamp'], ['candle', 'Candlestick'], ['dragonfly', 'Dragonfly shade']] };
   function roomPrefs() { var r = (me && me.room) || {}; return { wall: r.wall || 'damask', quilt: r.quilt || 'crazy', lamp: r.lamp || 'oil' }; }
   function openRoom() {
-    if (!hasRoom() || document.querySelector('.soc-room')) return;
+    if (!hasRoom() || G) return;
     var name = me.name || 'C.';
     // the landing: the other side of the study door, with her name card on it
     var land = el('div', 'soc-landing', document.body, '<div class="soc-land-scene"><img src="assets/house/wall-door.png" alt=""><span class="soc-namecard">' + esc(name) + '</span><span class="soc-land-lamp"></span></div><p class="soc-land-cap">The landing</p>');
@@ -355,96 +355,125 @@
     setTimeout(function () { land.classList.add('through'); }, calm() ? 100 : 1500);
     setTimeout(function () { buildRoom(); land.remove(); }, calm() ? 300 : 2300);
   }
+  // ---------- the guest room: a 360 room in the walk-in's box (9 Dec). Walls: front = bed, right = window + specimens,
+  //            back = the door + the mirror, left = the writing desk. ----------
+  var ARTS = [['nightmare', 'Fuseli, The Nightmare'], ['isle', 'Böcklin, Isle of the Dead'], ['gravedigger', 'Schwabe, The Death of the Gravedigger'], ['flight', 'Goya, Witches’ Flight']];
+  function roomArt() { var a = ls('pec-room-art'); return ARTS.some(function (x) { return x[0] === a; }) ? a : 'nightmare'; }
+  var G = null;      // the open guest room
   function buildRoom() {
+    var H = window.PeculiariumHouse && window.PeculiariumHouse.ui; if (!H) return;
     var p = roomPrefs(), name = me.name || 'C.';
-    var o = el('div', 'soc-room', document.body);
-    o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', name + '’s room, upstairs in Pickman House');
-    o.innerHTML = '<div class="soc-room-scene">' +
-      '<img class="soc-r-wall" alt="" src="' + A + 'room-' + p.wall + '.png">' +
-      '<span class="soc-r-label"></span><div class="soc-r-jars"></div><div class="soc-r-stickers"></div>' +
-      '<img class="soc-r-desk" alt="" src="' + A + 'desk.png"><img class="soc-r-stand" alt="" src="' + A + 'nightstand.png">' +
-      '<span class="soc-r-glow"></span><img class="soc-r-lamp" alt="" src="' + A + 'lamp-' + p.lamp + '.png">' +
-      '<img class="soc-r-bed" alt="" src="' + A + 'bed-' + p.quilt + '.png"><div class="soc-r-cup"></div>' +
-      '<button type="button" class="soc-r-hot soc-r-letters" aria-label="Letters addressed to you"><span></span></button>' +
-      '<button type="button" class="soc-r-hot soc-r-book" aria-label="The register book. Open the register."><span></span></button>' +
-      (me.tester ? '<button type="button" class="soc-r-hot soc-r-pin" aria-label="A brass pin: Society tester"><span>TESTER</span></button>' : '') +
-      '<button type="button" class="soc-r-hot soc-r-card" aria-label="Your calling card"><span></span></button>' +
-      '<button type="button" class="soc-r-hot soc-r-guide" aria-label="House notes, pinned to the wall. A short guide to the house."><span>House<br>notes</span></button>' +
-      '<span class="soc-r-dark"></span></div>' +
-      '<div class="soc-r-bar"><span class="soc-r-plate">' + esc(name) + '</span><button type="button" class="soc-btn soc-r-change">Change the room</button><button type="button" class="soc-btn soc-r-out">Back to the study</button></div>';
-    var sc = o.querySelector('.soc-room-scene');
-    o.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
-    function place(sel, x0, y0, w, hgt) { var n = sc.querySelector(sel); n.style.left = (x0 / SW * 100) + '%'; n.style.top = (y0 / SH * 100) + '%'; n.style.width = (w / SW * 100) + '%'; if (hgt) n.style.height = (hgt / SH * 100) + '%'; return n; }
-    place('.soc-r-desk', 18, 540, 240); place('.soc-r-stand', 316, 574, 120); place('.soc-r-lamp', 300, 430, 110); place('.soc-r-glow', 200, 330, 300, 300);
-    place('.soc-r-bed', 418, 466, 400); place('.soc-r-cup', 388, 536, 52); place('.soc-r-label', 524, 114, 214, 32);
-    place('.soc-r-guide', 64, 436, 84, 96);
-    place('.soc-r-letters', 40, 548, 70, 36); place('.soc-r-book', 120, 546, 48, 36); place('.soc-r-card', 172, 556, 40, 26);
-    if (me.tester) place('.soc-r-pin', 216, 556, 38, 26);
-    place('.soc-r-jars', 462, 170, 338, 200); place('.soc-r-stickers', 222, 90, 192, 260);
-    sc.querySelector('.soc-r-label').textContent = 'Specimens of ' + name;
-    // her cup on the nightstand
-    var cupBox = sc.querySelector('.soc-r-cup'); cupBox.innerHTML = cupSVG(me.pattern, '', Math.max(me.rank || 0, rankNow()), { alt: 'Your teacup' });
-    cupBox.setAttribute('role', 'button'); cupBox.tabIndex = 0;
-    cupBox.addEventListener('click', function () { paint(false); });
-    // her jars, two shelves of five
-    var C = window.PeculiariumCurios, specs = C ? C.specimens : [], jars = sc.querySelector('.soc-r-jars');
-    var found = C ? C.found : {}, mj = me.jars || {};
+    var L = { front: H.layer('front'), right: H.layer('right'), back: H.layer('back'), left: H.layer('left') };
+    Object.keys(L).forEach(function (k) { L[k].innerHTML = '<img class="h-gwall" alt="" src="' + A + 'gwall-' + p.wall + '-' + k + '.png">'; });
+    function at(face, cls, x0, y0, x1, y1, inner) { var n = el('div', cls, L[face], inner || ''); H.pos(n, x0, y0, x1, y1); return n; }
+    function tap(face, label, x0, y0, x1, y1, fn) { return H.hot(L[face], label, x0, y0, x1, y1, fn); }
+    function rsay(t) { H.say(t); }
+    // FRONT: the bed, a painting over it, the nightstand with lamp and cup
+    var art = roomArt();
+    var artEl = tap('front', 'The painting over the bed. Tap to look closer.', 312, 130, 512, 292, function () { var a = ARTS.filter(function (x) { return x[0] === roomArt(); })[0]; H.closer('assets/house/paintings/' + a[0] + '.png', a[1], pick('art', ['Your choice. Petunia has opinions, but she’s keeping them to herself.', 'Choose another with “Change the room”.'])); });
+    artEl.classList.add('h-painting', 'soc-g-art'); artEl.innerHTML = '<img alt="" src="assets/house/paintings/' + art + '.png">';
+    var bed = tap('front', 'Your bed', 212, 512, 612, 812, function () { rsay(pick('bed', ['Clean sheets. I don’t ask what lodgers dream about.', 'The springs complain. Ignore them.', 'Nobody has died in this bed. That I know of.'])); });
+    bed.classList.add('soc-g-img'); bed.innerHTML = '<img alt="" src="' + A + 'bed-' + p.quilt + '.png">';
+    at('front', 'soc-g-img', 652, 642, 772, 812, '<img alt="" src="' + A + 'nightstand.png">');
+    var glow = at('front', 'soc-r-glow soc-g-glow', 560, 380, 860, 700);
+    var lamp = tap('front', 'Your lamp. Tap to put it out.', 676, 500, 796, 650, function () { lampHit(); });
+    lamp.classList.add('soc-g-img'); lamp.innerHTML = '<img alt="" src="' + A + 'lamp-' + p.lamp + '.png">';
+    var cup = tap('front', 'Your teacup. Tap to repaint it.', 654, 604, 698, 646, function () { paint(false); });
+    cup.classList.add('soc-r-cup'); cup.innerHTML = cupSVG(me.pattern, '', Math.max(me.rank || 0, rankNow()), { alt: 'Your teacup' });
+    // RIGHT: the window and two shelves of specimens
+    tap('right', 'The window', 40, 90, 330, 460, function () { rsay(pick('win', ['Boston, asleep. Mostly.', 'Rooftops all the way to the harbor.', 'Something on the roof opposite is watching the moon. Let it.'])); });
+    at('right', 'soc-r-label', 504, 114, 738, 146).textContent = 'Specimens of ' + name;
+    var jars = at('right', 'soc-g-jars', 432, 170, 800, 370);
+    var C = window.PeculiariumCurios, specs = C ? C.specimens : [], found = C ? C.found : {}, mj = me.jars || {};
     for (var i = 0; i < 10; i++) {
-      var s = specs[i], got = s && (found[s.id] || mj[s.id]);
+      var sp = specs[i], got = sp && (found[sp.id] || mj[sp.id]);
       var j = el('button', 'soc-jar' + (got ? ' got' : ''), jars, '<i></i>'); j.type = 'button';
       j.style.left = ((i % 5) * 20 + 3) + '%'; j.style.top = (i < 5 ? 2 : 62) + '%';
-      j.setAttribute('aria-label', got ? s.label : 'An empty jar');
-      (function (s, got) { j.addEventListener('click', function () { rsay(got ? s.label + '. ' + pick('jar', ['Yours, fair and square.', 'Labelled in your hand. Mostly legible.', 'Dust it now and then.']) : 'Empty. Something belongs in it.'); }); })(s, got);
+      j.setAttribute('aria-label', got ? sp.label : 'An empty jar');
+      (function (sp, got) { j.addEventListener('click', function (e) { e.stopPropagation(); rsay(got ? sp.label + '. ' + pick('jar', ['Yours, fair and square.', 'Labelled in your hand. Mostly legible.', 'Dust it now and then.']) : 'Empty. Something belongs in it.'); }); })(sp, got);
     }
-    // stickers round the mirror (the collector's two, if she has them)
-    var stk = sc.querySelector('.soc-r-stickers'), list = ['moth', 'key', 'candle'];
+    // BACK: the door back to the study, and the mirror (it works)
+    tap('back', 'The door. Back to the study.', 296, 178, 528, 800, function () { out(); });
+    var stk = at('back', 'soc-g-stickers', 572, 120, 796, 460), list = ['moth', 'key', 'candle'];
     if (lsRaw('pec-collector') === '1' || Object.keys(mj).length >= 10) list = ['wax-seal', 'drifting-ghost', 'moth', 'key'];
-    var spots = [[2, 8, -14], [76, 6, 12], [0, 70, 8], [78, 72, -10]];
-    list.slice(0, 4).forEach(function (n, k) { var im = el('img', 'soc-stk', stk); im.alt = ''; im.src = 'assets/stickers/' + n + '.svg'; im.style.left = spots[k][0] + '%'; im.style.top = spots[k][1] + '%'; im.style.transform = 'rotate(' + spots[k][2] + 'deg)'; });
-    // things to tap
-    var rnote = el('div', 'soc-r-note', o); rnote.setAttribute('role', 'status'); var rt = 0;
-    function rsay(t) { rnote.textContent = t; rnote.classList.add('on'); clearTimeout(rt); rt = setTimeout(function () { rnote.classList.remove('on'); }, 4800); }
-    sc.querySelector('.soc-r-letters').addEventListener('click', function () { letters(); });
-    sc.querySelector('.soc-r-book').addEventListener('click', function () { location.href = 'ledger.html'; });
-    sc.querySelector('.soc-r-card').addEventListener('click', function () { callingCard(false); });
-    sc.querySelector('.soc-r-guide').addEventListener('click', function () { houseNotes(); });
-    var pin = sc.querySelector('.soc-r-pin'); if (pin) pin.addEventListener('click', function () { rsay('Society tester. Wear it backstage and nobody asks what you’re doing there.'); });
+    [[2, 4, -14], [80, 2, 12], [0, 80, 8], [82, 84, -10]].forEach(function (sp, k) { if (!list[k]) return; var im = el('img', 'soc-stk', stk); im.alt = ''; im.src = 'assets/stickers/' + list[k] + '.svg'; im.style.left = sp[0] + '%'; im.style.top = sp[1] + '%'; im.style.transform = 'rotate(' + sp[2] + 'deg)'; });
+    var glass = at('back', 'soc-g-glass', 618, 170, 750, 410, '<div class="soc-g-refl"></div><svg class="soc-g-skull" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="rgba(225,232,236,.6)" stroke-width="2.2" stroke-linecap="round"><path d="M50 22c-17 0-27 12-27 27 0 9 4 15 9 19v8h36v-8c5-4 9-10 9-19 0-15-10-27-27-27z" fill="rgba(210,220,226,.10)"/><ellipse cx="40" cy="50" rx="6" ry="7" fill="rgba(5,8,10,.75)"/><ellipse cx="60" cy="50" rx="6" ry="7" fill="rgba(5,8,10,.75)"/><path d="M50 58l-3 7h6z" fill="rgba(5,8,10,.7)"/><path d="M38 76v5M44 76v6M50 76v6M56 76v6M62 76v5"/></g></svg>');
+    tap('back', 'The mirror. Tap to look into it.', 598, 150, 770, 430, function () { mirror(glass); });
+    // LEFT: the writing desk: letters, the register book, calling card, tester pin; House notes; a small seascape
+    at('left', 'soc-g-img', 292, 602, 532, 812, '<img alt="" src="' + A + 'desk.png">');
+    tap('left', 'Letters addressed to you', 300, 588, 368, 624, function () { letters(); }); (function (n) { n.classList.add('soc-r-letters'); n.innerHTML = '<span></span>'; })(L.left.lastChild);
+    tap('left', 'The register book. Open the register.', 376, 586, 424, 622, function () { location.href = 'ledger.html'; }); (function (n) { n.classList.add('soc-r-book'); n.innerHTML = '<span></span>'; })(L.left.lastChild);
+    tap('left', 'Your calling card', 430, 596, 470, 622, function () { callingCard(false); }); (function (n) { n.classList.add('soc-r-card'); n.innerHTML = '<span></span>'; })(L.left.lastChild);
+    if (me.tester) { var pin = tap('left', 'A brass pin: Society tester', 476, 596, 516, 622, function () { rsay('Society tester. Wear it backstage and nobody asks what you’re doing there.'); }); pin.classList.add('soc-r-pin'); pin.innerHTML = '<span>TESTER</span>'; }
+    var guide = tap('left', 'House notes, pinned to the wall. A short guide to the house.', 150, 400, 240, 500, function () { houseNotes(); });
+    guide.classList.add('soc-r-guide'); guide.innerHTML = '<span>House<br>notes</span>';
+    var sea = tap('left', 'A small painting of the sea', 322, 200, 502, 339, function () { H.closer('assets/house/seascape-calm.png', 'A calm sea, unsigned', 'It came with the room. The previous lodger said it was calm when he hung it, too.'); });
+    sea.classList.add('h-painting'); sea.innerHTML = '<img alt="" src="assets/house/seascape-calm.png">';
+    // the bar: name plate, change the room, back to the study
+    var bar = el('div', 'soc-gbar', H.stage, '<span class="soc-r-plate">' + esc(name) + '</span><button type="button" class="soc-btn soc-g-change">Change the room</button><button type="button" class="soc-btn soc-g-out">Back to the study</button>');
+    bar.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+    bar.querySelector('.soc-g-change').addEventListener('click', function () { chooser(); });
+    bar.querySelector('.soc-g-out').addEventListener('click', function () { out(); });
     var lampOn = true;
-    function lampHit() { lampOn = !lampOn; o.classList.toggle('dark', !lampOn); rsay(lampOn ? 'Better.' : pick('dark', ['Dark. The moon does what it can.', 'Lamp out. The house is listening now.'])); }
-    sc.querySelector('.soc-r-lamp').addEventListener('click', lampHit);
-    sc.querySelector('.soc-r-bed').addEventListener('click', function () { rsay(pick('bed', ['Clean sheets. I don’t ask what lodgers dream about.', 'The springs complain. Ignore them.', 'Nobody has died in this bed. That I know of.'])); });
-    sc.querySelector('.soc-r-wall').addEventListener('click', function (e) {
-      var r = sc.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * SW, y = (e.clientY - r.top) / r.height * SH;
-      if (x < 210 && y < 400) rsay(pick('win', ['Boston, asleep. Mostly.', 'Rooftops all the way to the harbor.']));
-      else if (x > 240 && x < 400 && y < 340) rsay(pick('mir', ['It shows you. Just you. In this room, anyway.', 'Stick whatever you like round the frame.']));
-    });
-    // change the room
-    o.querySelector('.soc-r-change').addEventListener('click', function () { chooser(o, sc); });
+    function lampHit() { lampOn = !lampOn; H.stage.classList.toggle('gdark', !lampOn); rsay(lampOn ? 'Better.' : pick('dark', ['Dark. The moon does what it can.', 'Lamp out. The house is listening now.'])); }
     function out() {
-      var i = open.indexOf(o); if (i > -1) open.splice(i, 1);
-      o.classList.remove('on'); setTimeout(function () { o.remove(); }, 400);
+      stopMirror(); H.stage.classList.remove('gdark'); bar.remove();
+      Object.keys(L).forEach(function (k) { L[k].innerHTML = ''; });
+      H.guest(false); H.turn(180); G = null;
       var bk = document.querySelector('.soc-door-glow'); if (bk) bk.classList.remove('on');
     }
-    o.querySelector('.soc-r-out').addEventListener('click', out);
-    o._close = out; open.push(o);
-    requestAnimationFrame(function () { o.classList.add('on'); });
-    if (!ls('pec-room-seen')) { ls('pec-room-seen', '1'); setTimeout(function () { rsay('Your room. Make yourself at home. Letters on the desk.'); }, 900); }
-    // keep the cloud copy of her jars up to date
+    G = { out: out, L: L, p: p, art: artEl, bed: bed, lamp: lamp };
+    H.guest(true);
+    if (!ls('pec-room-seen')) { ls('pec-room-seen', '1'); setTimeout(function () { rsay('Your room. Make yourself at home. Letters on the desk, behind you.'); }, 900); }
     if (C && !PREVIEW) call('/society/save', { token: token, jars: jarsFound(), rank: rankNow() }).then(function (j) { if (j.ok) remember(null, j.member); }).catch(function () {});
   }
-  function chooser(o, sc) {
-    if (o.querySelector('.soc-choose')) return;
-    var p = roomPrefs();
-    var c = el('div', 'soc-choose', o, Object.keys(ROOM).map(function (k) {
+  window.addEventListener('pec-house-leave', function () { if (G) G.out(); });
+  // ---------- the mirror: your own face, faintly (front camera, only after you tap and say yes; nothing saved or sent).
+  //            If there's no camera or you say no, it shows a ghostly figure made from your cup. A skull drifts through now and then. ----------
+  var mStream = null, mSkullT = 0;
+  function stopMirror() { clearTimeout(mSkullT); if (mStream) { mStream.getTracks().forEach(function (t) { t.stop(); }); mStream = null; } }
+  function skullNow(glass) {
+    clearTimeout(mSkullT); if (calm()) return;
+    mSkullT = setTimeout(function () { glass.classList.remove('skull'); void glass.offsetWidth; glass.classList.add('skull'); skullNow(glass); }, 9000 + Math.random() * 16000);
+  }
+  function avatar(glass) {
+    var col = { willow: '#7fa3c8', roses: '#d58a9a', moths: '#c9bfa6', skull: '#e6e1d4' }[me.pattern] || '#d8d4c8';
+    glass.querySelector('.soc-g-refl').innerHTML = '<svg viewBox="0 0 100 140" class="soc-g-ava" aria-hidden="true"><defs><radialGradient id="gav"><stop offset="0" stop-color="' + col + '" stop-opacity=".7"/><stop offset="1" stop-color="' + col + '" stop-opacity="0"/></radialGradient></defs>' +
+      '<ellipse cx="50" cy="56" rx="26" ry="32" fill="url(#gav)"/><ellipse cx="50" cy="122" rx="40" ry="34" fill="url(#gav)"/><ellipse cx="41" cy="54" rx="4" ry="5" fill="rgba(8,10,12,.5)"/><ellipse cx="59" cy="54" rx="4" ry="5" fill="rgba(8,10,12,.5)"/>' +
+      '<text x="50" y="132" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="9" fill="' + col + '" fill-opacity=".6"></text></svg>';
+    glass.querySelector('text').textContent = me.name || '';
+    glass.classList.add('on'); skullNow(glass);
+  }
+  function mirror(glass) {
+    var H = window.PeculiariumHouse.ui;
+    if (glass.classList.contains('on')) { H.say(pick('mir2', ['Still there. Faintly.', 'Don’t look too long. It starts looking back.', 'That’s you. Mostly.'])); if (!calm()) { glass.classList.remove('skull'); void glass.offsetWidth; glass.classList.add('skull'); } return; }
+    if (ls('pec-mirror-cam') === 'no' || !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { avatar(glass); H.say('The glass shows what it likes. Tonight it shows this.'); return; }
+    H.say('Look closer. Your phone will ask to use the camera: the mirror only shows you, here, and keeps nothing.');
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: 320, height: 320 }, audio: false }).then(function (st) {
+      mStream = st; ls('pec-mirror-cam', 'yes');
+      var v = document.createElement('video'); v.className = 'soc-g-video'; v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.autoplay = true; v.srcObject = st;
+      var r = glass.querySelector('.soc-g-refl'); r.innerHTML = ''; r.appendChild(v); v.play().catch(function () {});
+      glass.classList.add('on'); skullNow(glass);
+      setTimeout(function () { H.say(pick('mir3', ['There you are. Faintly.', 'Hm. You look tired. Everyone does, in this glass.'])); }, 1200);
+    }).catch(function () { ls('pec-mirror-cam', 'no'); avatar(glass); H.say('No camera, then. The glass shows what it likes instead.'); });
+  }
+  window.addEventListener('pec-facing', function (e) { if (mStream && e.detail !== 'back') { stopMirror(); var g = document.querySelector('.soc-g-glass'); if (g) { g.classList.remove('on', 'skull'); g.querySelector('.soc-g-refl').innerHTML = ''; } } });
+  function chooser() {
+    var H = window.PeculiariumHouse.ui; if (!G || H.stage.querySelector('.soc-choose')) return;
+    var p = roomPrefs(), art = roomArt();
+    var c = el('div', 'soc-choose soc-choose-g', H.stage, Object.keys(ROOM).map(function (k) {
       return '<fieldset><legend>' + { wall: 'Wallpaper', quilt: 'Quilt', lamp: 'Lamp' }[k] + '</legend>' + ROOM[k].map(function (v) { return '<label><input type="radio" name="' + k + '" value="' + v[0] + '"' + (p[k] === v[0] ? ' checked' : '') + '> ' + v[1] + '</label>'; }).join('') + '</fieldset>';
-    }).join('') + '<div class="soc-btns"><button type="button" class="soc-btn soc-go">Done</button></div>');
+    }).join('') + '<fieldset><legend>Over the bed</legend>' + ARTS.map(function (v) { return '<label><input type="radio" name="art" value="' + v[0] + '"' + (art === v[0] ? ' checked' : '') + '> ' + v[1] + '</label>'; }).join('') + '</fieldset>' +
+      '<div class="soc-btns"><button type="button" class="soc-btn soc-go">Done</button></div>');
+    c.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
     c.addEventListener('change', function () {
       var room = {}; Object.keys(ROOM).forEach(function (k) { room[k] = c.querySelector('input[name=' + k + ']:checked').value; });
-      sc.querySelector('.soc-r-wall').src = A + 'room-' + room.wall + '.png';
-      sc.querySelector('.soc-r-bed').src = A + 'bed-' + room.quilt + '.png';
-      sc.querySelector('.soc-r-lamp').src = A + 'lamp-' + room.lamp + '.png';
+      Object.keys(G.L).forEach(function (k) { var w = G.L[k].querySelector('.h-gwall'); if (w) w.src = A + 'gwall-' + room.wall + '-' + k + '.png'; });
+      G.bed.querySelector('img').src = A + 'bed-' + room.quilt + '.png';
+      G.lamp.querySelector('img').src = A + 'lamp-' + room.lamp + '.png';
+      var a = c.querySelector('input[name=art]:checked').value; ls('pec-room-art', a); G.art.querySelector('img').src = 'assets/house/paintings/' + a + '.png';
       me.room = room; ls('pec-member-info', JSON.stringify(me));
-      call('/society/save', { token: token, room: room }).then(function (j) { if (j.ok) remember(null, j.member); }).catch(function () {});
+      if (!PREVIEW) call('/society/save', { token: token, room: room }).then(function (j) { if (j.ok) remember(null, j.member); }).catch(function () {});
     });
     c.querySelector('.soc-go').addEventListener('click', function () { c.remove(); });
   }
