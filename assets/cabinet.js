@@ -118,6 +118,8 @@
   var tone = null;
   var sw = document.createElement("button");
   sw.className = "room-tone";
+  // on the notice board the corners belong to the notes: on phones both floating buttons shrink to small round ones
+  if (document.querySelector(".corkboard #cork")) document.documentElement.classList.add("board-page");
   sw.type = "button";
   sw.setAttribute("aria-pressed", "false");
   sw.innerHTML = '<span class="dot"></span>&#9834; Cabinet sounds';
