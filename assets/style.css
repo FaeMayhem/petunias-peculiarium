@@ -1279,7 +1279,6 @@ ul.beyond-log .none { color: var(--ink-soft); font-style: italic; }
 .season-acc.acc-atticus.acc-scarf { left: 10%; top: 62%; width: 80%; }
 .season-acc.acc-pumpkin { left: 60%; top: 66%; width: 30%; }
 .season-acc.acc-petunia.acc-heart, .season-acc.acc-atticus.acc-heart { left: 64%; top: 62%; width: 22%; }
-.jar-wrap.wx-cold .medallion { animation: shiver 0.12s linear infinite; }
 @keyframes shiver { 25% { transform: translateX(1.5px); } 75% { transform: translateX(-1.5px); } }
 .jar-wrap.wx-wind .medallion { animation: sway 3s ease-in-out infinite; transform-origin: 50% 0; }
 @keyframes sway { 50% { transform: rotate(3deg); } }
@@ -1775,3 +1774,19 @@ html.calm .study .st-peeper-eyes i { animation: none; }
 .study .st-cat.arriving { animation: stCatHop 1.6s ease-out; }
 @keyframes stCatHop { 0% { opacity: 0; transform: translate(40%, 30%) scale(.9); } 40% { opacity: 1; transform: translate(10%, -18%); } 70% { transform: translate(0, 2%); } 100% { transform: none; } }
 html.calm .study .st-cat.arriving { animation: none; }
+
+/* cold: only the little ghost shivers (a copy of just the ghost, cut from the medallion), and you can warm him up */
+.jar-shiver { position: absolute; left: 40%; top: 42.3%; width: 20%; height: 21.3%; pointer-events: none; z-index: 1;
+  background-size: 500% 470%; background-position: 50% 53.8%; background-repeat: no-repeat; animation: ghostShiver .16s linear infinite; }
+@keyframes ghostShiver { 25% { transform: translateX(1px); } 75% { transform: translateX(-1px); } }
+.jar-wrap.warmed .jar-shiver { animation: none; }
+.jar-wrap.warmed .medallion { filter: drop-shadow(0 0 22px rgba(255, 190, 120, .4)) !important; }
+.jar-warm { position: absolute; z-index: 4; padding: 0; border: 0; background: none; cursor: pointer; line-height: 0; transition: left .6s ease, top .6s ease, width .6s ease, transform .6s ease; }
+.jar-warm img { display: block; width: 100%; height: auto; filter: drop-shadow(1px 2px 2px rgba(0,0,0,.5)); }
+.jar-warm-scarf { left: 4%; top: 78%; width: 24%; transform: rotate(-14deg); }
+.jar-warm-mitten { left: 82%; top: 76%; width: 15%; transform: rotate(16deg); }
+.jar-warm-scarf.on { left: 36%; top: 24%; width: 30%; transform: rotate(0); }
+.jar-warm-mitten.on { left: 41%; top: 3%; width: 18%; transform: rotate(0); }
+.jar-warm-heart { position: absolute; left: 48%; top: 30%; z-index: 5; color: #e88a9a; font-size: 1rem; pointer-events: none; animation: pRise 1.5s ease forwards; }
+html.calm .jar-shiver { animation: none; }
+@media (prefers-reduced-motion: reduce) { .jar-shiver { animation: none; } }

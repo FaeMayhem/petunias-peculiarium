@@ -34,6 +34,30 @@
   var now = bostonNow();
 
   /* ---------- the jar, wrapped so things can sit on it ---------- */
+  // a tiny knitted scarf and a mitten beside the jar on cold days: tap one and it goes on, and the ghost stops shivering
+  function warmers(w) {
+    var today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date());
+    var saved = {}; try { saved = JSON.parse(localStorage.getItem("pec-jar-warm") || "{}"); } catch (e) {}
+    if (saved.day !== today) saved = { day: today };
+    [["scarf", "A tiny knitted scarf. Tap to wrap it round the jar.", "scarf.svg"], ["mitten", "A mitten. Tap to pop it over the lid.", "mitten.svg"]].forEach(function (it) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "jar-warm jar-warm-" + it[0]; b.setAttribute("aria-label", it[1]);
+      b.innerHTML = '<img src="' + root + 'assets/icons/' + it[2] + '" alt="">';
+      b.addEventListener("click", function (e) {
+        e.stopPropagation(); e.preventDefault();
+        var on = !b.classList.contains("on");
+        b.classList.toggle("on", on); saved[it[0]] = on;
+        try { localStorage.setItem("pec-jar-warm", JSON.stringify(saved)); } catch (er) {}
+        var warm = !!w.querySelector(".jar-warm.on");
+        w.classList.toggle("warmed", warm);
+        b.setAttribute("aria-label", on ? (it[0] === "scarf" ? "The scarf, wrapped round the jar. Tap to take it off." : "The mitten, over the lid. Tap to take it off.") : it[1]);
+        if (on) { var h = document.createElement("span"); h.className = "jar-warm-heart"; h.textContent = "♥"; w.appendChild(h); setTimeout(function () { h.remove(); }, 1600); }
+      });
+      if (saved[it[0]]) b.classList.add("on");
+      w.appendChild(b);
+    });
+    if (w.querySelector(".jar-warm.on")) w.classList.add("warmed");
+  }
   function jarWrap() {
     var jar = document.querySelector("header.site .medallion");
     if (!jar) return null;
@@ -140,7 +164,9 @@
       if (w.classList.contains("wx-cold")) {
         // frost on the glass and icicles hanging from the lid
         w.insertAdjacentHTML("beforeend", '<span class="wx-frost" aria-hidden="true"></span><img class="wx-icicles" src="' + root + 'assets/icons/icicles.svg" alt="">');
-        if (SEASON !== "winter") w.insertAdjacentHTML("beforeend", '<img class="wx-scarf" src="' + root + 'assets/icons/scarf.svg" alt="">');
+        // only the little ghost shivers (Marie, 8 Dec): a copy of just the ghost, cut from the same picture, shakes on top
+        w.insertAdjacentHTML("beforeend", '<span class="jar-shiver" aria-hidden="true" style="background-image:url(' + root + 'assets/img/jar-medallion.png)"></span>');
+        if (isHome) warmers(w);
       }
       if (w.classList.contains("wx-hot")) w.insertAdjacentHTML("beforeend", '<img class="wx-sun" src="' + root + 'assets/icons/sun.svg" alt=""><span class="wx-heat" aria-hidden="true"><i></i><i></i><i></i></span><span class="wx-sweat" aria-hidden="true">\u{1F4A7}</span>');
       // the reveal: once the whisper is earned, a brass label tells you what the jar is feeling
