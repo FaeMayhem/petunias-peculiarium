@@ -17,7 +17,7 @@
   }
   var DAY = bostonDay();
   var FIRE_OPEN = DAY >= '2026-12-13';          // Ep 6, Boon Appétit: the fireplace sheet comes off
-  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/house.css?v=7'; document.head.appendChild(link);
+  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/house.css?v=8'; document.head.appendChild(link);
 
   function start() {
     var study = document.querySelector('header.site .study');
@@ -53,7 +53,7 @@
       [['right', FIRE_OPEN ? 'wall-fire-open' : 'wall-fire'], ['back', 'wall-door'], ['left', 'wall-books']].forEach(function (w) {
         faces[w[0]].classList.add('h-tiled');
         for (var i = 0; i < 8; i++) { var t = el('span', 'h-strip', faces[w[0]]); t.style.left = (i * 12.5) + '%';
-          t.style.backgroundImage = 'url(' + A + w[1] + '.png)'; t.style.backgroundPosition = (i / 7 * 100) + '% 0'; }
+          t.style.backgroundImage = 'url(' + A + w[1] + '.png?v=2)'; t.style.backgroundPosition = (i / 7 * 100) + '% 0'; }
       });
       // floor and ceiling pass under and over you, so they are cut into tiles: a browser drops a whole
       // flat surface that crosses the eye, but only the one tile right under your feet goes missing
@@ -121,6 +121,12 @@
         ev.stopPropagation(); peek();
       });
       door.classList.add('h-door'); hole.classList.add('h-hole');
+      // Petunia's ring of house keys on the hook left of the door
+      var ring = hot(faces.back, 'A ring of old keys on a hook. Tap to jingle them.', 118, 356, 176, 497, function (b) {
+        b.classList.remove('jingle'); void b.offsetWidth; b.classList.add('jingle'); jingle();
+        say(pickLine('keys', ['Not yours. Not yet.', 'The cellar, the attic, the jar cabinet, and one nobody remembers.', 'Every key in the house but the one you want.', 'They’re warm. Someone was just holding them.']));
+      });
+      ring.classList.add('h-keyring'); ring.innerHTML = '<img src="assets/house/keyring.png" alt="">';
       // the letter slot: leave a note for Miss Pickman (goes to the board worker's letters; Marie reads them on backstage)
       var slot = el('button', 'h-hot h-slot', faces.back); slot.type = 'button'; pos(slot, 352, 432, 472, 452);
       slot.setAttribute('aria-label', 'A brass letter slot in the door. Tap to leave a note for Miss Pickman.');
@@ -149,7 +155,7 @@
       window.PeculiariumHouse.ui = { stage: stage, faces: faces, pos: pos, hot: hot, say: say, leave: function () { if (history.state && history.state.pecHouse) history.back(); else leave(); }, turn: function (deg) { dragYaw += deg; } };
       try { window.dispatchEvent(new CustomEvent('pec-house-built')); } catch (e) {}
     }
-    function wallImg(n) { var i = document.createElement('img'); i.src = A + n + '.png'; i.alt = ''; i.draggable = false; i.className = 'h-wall'; return i; }
+    function wallImg(n) { var i = document.createElement('img'); i.src = A + n + '.png?v=2'; i.alt = ''; i.draggable = false; i.className = 'h-wall'; return i; }
     function pos(e, x0, y0, x1, y1) { e.style.left = (x0 / SW * 100) + '%'; e.style.top = (y0 / SH * 100) + '%'; e.style.width = ((x1 - x0) / SW * 100) + '%'; e.style.height = ((y1 - y0) / SH * 100) + '%'; return e; }
     function hot(face, label, x0, y0, x1, y1, fn) {
       var b = el('button', 'h-hot', face); b.type = 'button'; b.setAttribute('aria-label', label); pos(b, x0, y0, x1, y1);
@@ -235,6 +241,15 @@
       crackT = setTimeout(fireLoop, 700 + Math.random() * 900);
     }
     function latch() { thunk(220, 0, .1); thunk(140, .12, .14); }
+    function jingle() {
+      var c = audio(); if (!c) return;
+      for (var i = 0; i < 7; i++) {
+        var t0 = c.currentTime + i * .045 + Math.random() * .03, o = c.createOscillator(), g = c.createGain();
+        o.type = 'triangle'; o.frequency.value = 2600 + Math.random() * 2600;
+        g.gain.setValueAtTime(.05, t0); g.gain.exponentialRampToValueAtTime(.0001, t0 + .22);
+        o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0 + .24);
+      }
+    }
     function knock() { thunk(120, 0, .16); thunk(110, .18, .14); }
     function ambience(on) {
       if (on) {

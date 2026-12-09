@@ -148,3 +148,10 @@ html.calm .house .h-paper { transition: none; }
 html.calm .house .h-fire i, html.calm .house .h-fire b, html.calm .house .h-fireglow { animation: none; }
 @media (prefers-reduced-motion: reduce) { .house .h-fire i, .house .h-fire b, .house .h-fireglow { animation: none; } }
 .house .h-note a { display: block; margin-top: .3rem; font-style: normal; color: #7a2a20; }
+/* Petunia's ring of keys on the hook left of the study door (9 Dec) */
+.house .h-keyring img { display: block; width: 100%; height: auto; transform-origin: 50% 3%; filter: drop-shadow(2px 4px 2px rgba(0,0,0,.55)); animation: hKeySway 6s ease-in-out infinite; pointer-events: none; }
+.house .h-keyring.jingle img { animation: hKeyJingle .9s ease-out; }
+@keyframes hKeySway { 50% { transform: rotate(2deg); } }
+@keyframes hKeyJingle { 15% { transform: rotate(-14deg); } 35% { transform: rotate(11deg); } 55% { transform: rotate(-7deg); } 75% { transform: rotate(4deg); } }
+html.calm .house .h-keyring img { animation: none; }
+@media (prefers-reduced-motion: reduce) { .house .h-keyring img { animation: none; } }

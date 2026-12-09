@@ -98,9 +98,50 @@ def wall_door():
     for hy in (y0 + 40, y1 - 70): d.rectangle((x0 - 4, hy, x0 + 10, hy + 36), fill=BRASS_D + (255,))
     # the gap under the door (light is added by css)
     d.rectangle((x0 + 4, y1 - 2, x1 - 4, y1 + 6), fill=(8, 5, 3, 255))
-    # an empty coat hook to the left of the door
-    d.ellipse((196, 360, 210, 374), fill=BRASS + (255,)); d.line((203, 374, 203, 392), fill=BRASS + (255,), width=4); d.arc((196, 384, 216, 404), 0, 180, fill=BRASS + (255,), width=4)
+    # (the hook left of the door is drawn with Petunia's ring of keys: keyring.png, placed by house.js)
     save(im, 'wall-door')
+
+# ---------------- Petunia's ring of house keys, on its own hook (left of the study door) ----------------
+def keyring():
+    S = 3
+    w, h = 90 * S, 150 * S
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    cx = 45 * S
+    # hook screwed to the wall: rosette and a J
+    d.ellipse((cx - 7 * S, 2 * S, cx + 7 * S, 16 * S), fill=BRASS_D + (255,)); d.ellipse((cx - 4 * S, 5 * S, cx + 4 * S, 13 * S), fill=BRASS + (255,))
+    d.ellipse((cx - 1 * S, 8 * S, cx + 1 * S, 10 * S), fill=BRASS_D + (255,))
+    d.line((cx, 16 * S, cx, 24 * S), fill=BRASS + (255,), width=3 * S); d.arc((cx - 6 * S, 18 * S, cx + 6 * S, 32 * S), 0, 180, fill=BRASS + (255,), width=3 * S)
+    # keys first, so the ring sits over their bows
+    IRON, IRON_D, IRON_L = (78, 74, 72), (34, 32, 32), (128, 122, 116)
+    def one(length, metal, bow):
+        c, dk, lt = metal
+        k = Image.new('RGBA', (30 * S, (length + 30) * S), (0, 0, 0, 0)); kd = ImageDraw.Draw(k); m = 15 * S
+        if bow == 'loop':
+            kd.ellipse((m - 9 * S, 2 * S, m + 9 * S, 20 * S), fill=c + (255,), outline=dk + (255,), width=2 * S); kd.ellipse((m - 4 * S, 7 * S, m + 4 * S, 15 * S), fill=(0, 0, 0, 0))
+        else:
+            for (ox, oy) in [(-6, 14), (6, 14), (0, 6)]:
+                kd.ellipse((m + (ox - 6) * S, (oy - 5) * S + 2 * S, m + (ox + 6) * S, (oy + 7) * S), fill=c + (255,), outline=dk + (255,), width=2 * S)
+            kd.ellipse((m - 3 * S, 8 * S, m + 3 * S, 14 * S), fill=(0, 0, 0, 0))
+        kd.rectangle((m - 2 * S, 19 * S, m + 2 * S, (length + 22) * S), fill=c + (255,), outline=dk + (255,), width=1 * S)
+        kd.line((m - 1 * S, 21 * S, m - 1 * S, (length + 20) * S), fill=lt + (255,), width=1 * S)
+        by = (length + 12) * S
+        kd.rectangle((m + 2 * S, by, m + 10 * S, by + 10 * S), fill=c + (255,), outline=dk + (255,), width=1 * S)
+        kd.rectangle((m + 5 * S, by + 3 * S, m + 8 * S, by + 10 * S), fill=(0, 0, 0, 0))
+        return k
+    ring_c = (cx, 37 * S); R = 13 * S
+    BRS = (BRASS, BRASS_D, BRASS_L); IRN = (IRON, IRON_D, IRON_L)
+    for (ang, length, metal, bow) in [(30, 58, IRN, 'loop'), (12, 76, BRS, 'trefoil'), (-6, 66, IRN, 'trefoil'), (-24, 50, BRS, 'loop')]:
+        k = one(length, metal, bow)
+        # hang from the bottom of the ring, swung out at an angle
+        kr = k.rotate(ang, expand=True, resample=Image.BICUBIC, center=(15 * S, 4 * S))
+        ax = ring_c[0] + int(math.sin(math.radians(-ang)) * R * 0.6); ay = ring_c[1] + int(R * 0.7)
+        im.alpha_composite(kr, (ax - kr.width // 2, ay - 6 * S))
+    d = ImageDraw.Draw(im)
+    d.ellipse((ring_c[0] - R, ring_c[1] - R, ring_c[0] + R, ring_c[1] + R), outline=IRON_D + (255,), width=4 * S)
+    d.ellipse((ring_c[0] - R + S, ring_c[1] - R + S, ring_c[0] + R - S, ring_c[1] + R - S), outline=IRON_L + (255,), width=1 * S)
+    d.arc((cx - 6 * S, 18 * S, cx + 6 * S, 32 * S), 20, 160, fill=BRASS + (255,), width=3 * S)     # the hook passes through the ring
+    im = im.crop(im.getbbox()); im = im.resize((im.width * 2 // S, im.height * 2 // S), Image.LANCZOS)   # 2x for sharp phones
+    save(im, 'keyring')
 
 # ---------------- wall 4: the bookcase, sheeted, a few spines showing at the hem ----------------
 def wall_books():
@@ -159,7 +200,7 @@ def key():
     save(im, 'key')
 
 if __name__ == '__main__':
-    wall_fire(); wall_door(); wall_books(); key()
+    wall_fire(); wall_door(); wall_books(); key(); keyring()
     print('drew', sorted(os.listdir(OUT)))
 
 # ---------------- floor (boards + rug) and ceiling (plaster + rose), square, cut into tiles by house.js ----------------
