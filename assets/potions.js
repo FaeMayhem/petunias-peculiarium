@@ -98,6 +98,7 @@
     });
     function ember() { pipe.style.setProperty('--ember', BLENDS[packed].ember); pipe.setAttribute('aria-label', 'Petunia’s pipe, packed with ' + BLENDS[packed].name + '. Tap to take a puff.'); }
     ember();
+    try { if (!sessionStorage.getItem('pec-pipe-hint')) { sessionStorage.setItem('pec-pipe-hint', '1'); setTimeout(function () { say('Her pipe. Tap one of the tins to fill it, then tap the pipe to take a puff.'); }, 900); } } catch (e) {}
     list.forEach(function (k, i) {
       var b = BLENDS[k];
       var at = [[335, 270], [470, 120], [345, 120]][i]; var t = put('pot-tin', 'A tin of ' + b.name + '. Tap to pack the pipe with it.', at[0], at[1], 130, tinSVG(b), function (el) {

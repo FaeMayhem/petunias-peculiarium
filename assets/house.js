@@ -17,7 +17,7 @@
   }
   var DAY = bostonDay();
   var FIRE_OPEN = DAY >= '2026-12-13';          // Ep 6, Boon Appétit: the fireplace sheet comes off
-  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/house.css?v=9'; document.head.appendChild(link);
+  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/house.css?v=10'; document.head.appendChild(link);
 
   function start() {
     var study = document.querySelector('header.site .study');
@@ -122,7 +122,7 @@
       });
       door.classList.add('h-door'); hole.classList.add('h-hole');
       // Petunia's ring of house keys on the hook left of the door
-      var ring = hot(faces.back, 'A ring of old keys on a hook. Tap to jingle them.', 118, 356, 176, 497, function (b) {
+      var ring = hot(faces.back, 'A ring of old keys on a hook. Tap to jingle them.', 196, 356, 254, 497, function (b) {
         b.classList.remove('jingle'); void b.offsetWidth; b.classList.add('jingle'); jingle();
         say(pickLine('keys', ['Not yours. Not yet.', 'The cellar, the attic, the jar cabinet, and one nobody remembers.', 'Every key in the house but the one you want.', 'They’re warm. Someone was just holding them.']));
       });
@@ -157,7 +157,7 @@
        ['back', 'rosine', 8, 338, 112, 478, 'Antoine Wiertz, The Beautiful Rosine, 1847', 'The skull has her name on it. She hasn’t noticed yet.'],
        ['back', 'sabbath', 337, 66, 487, 127, 'Francisco Goya, Witches’ Sabbath (The Great He-Goat)', 'Goya painted this straight onto a wall of his own house. Imagine passing the potatoes.']
       ].forEach(function (p) {
-        var b = hot(faces[p[0]], 'A painting: ' + p[6], p[2], p[3], p[4], p[5], function () { say('<b>' + p[6] + '</b><br>' + p[7], true); });
+        var b = hot(faces[p[0]], 'A painting: ' + p[6] + '. Tap to look closer.', p[2], p[3], p[4], p[5], function () { closer('assets/house/paintings/' + p[1] + '.png', p[6], p[7]); });
         b.classList.add('h-painting'); b.innerHTML = '<img src="assets/house/paintings/' + p[1] + '.png" alt="">';
       });
       // Boon Island light, left of the door, above the keys: the sea is different every time you look back at it.
@@ -213,6 +213,15 @@
       b.addEventListener('click', function (ev) { fn(b, ev); }); return b;
     }
     function pickLine(k, list) { var n = 0; try { n = +sessionStorage.getItem('h-' + k) || 0; sessionStorage.setItem('h-' + k, n + 1); } catch (e) {} return list[n % list.length]; }
+    // look closer at a painting: it fills the screen, with its label; tap anywhere to put it back
+    function closer(src, title, line) {
+      var o = el('div', 'h-closer', stage);
+      o.innerHTML = '<figure><img src="' + src + '" alt=""><figcaption><b></b><span></span><small>Tap anywhere to step back.</small></figcaption></figure>';
+      o.querySelector('b').textContent = title; o.querySelector('span').textContent = line;
+      o.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+      o.addEventListener('click', function (e) { e.stopPropagation(); o.classList.remove('on'); setTimeout(function () { o.remove(); }, 300); });
+      setTimeout(function () { o.classList.add('on'); }, 20);
+    }
     function say(t, isHtml) {
       if (isHtml) noteEl.innerHTML = t; else noteEl.textContent = t;
       noteEl.classList.add('on'); clearTimeout(noteT); noteT = setTimeout(function () { noteEl.classList.remove('on'); }, isHtml ? 7000 : 4600);
@@ -340,6 +349,7 @@
       function two() { var k = Object.keys(pts); return k.length >= 2 ? [pts[k[0]], pts[k[1]]] : null; }
       stage.addEventListener('pointerdown', function (e) {
         if (e.target.closest('.h-out, .h-turn, .h-note a, .h-letter, .soc-ov')) return;
+        if (e.isPrimary) { pts = {}; pinch = null; }             // a new gesture: forget any finger we never heard lift (it made one-finger looks zoom)
         pts[e.pointerId] = { x: e.clientX, y: e.clientY };
         var t = two();
         if (t) { pinch = { d: Math.hypot(t[0].x - t[1].x, t[0].y - t[1].y), z: tZoom }; down = null; moved = true; return; }
@@ -362,7 +372,7 @@
         if (moved && !pinch) { stage.classList.remove('grabbing'); setTimeout(function () { moved = false; }, 0); }
         down = null;
       }
-      stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
+      window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);   // on the window, so a lift over a card still counts
       stage.addEventListener('click', function (e) { if (moved) { e.stopPropagation(); e.preventDefault(); } }, true);
       stage.addEventListener('wheel', function (e) { if (!inside || formEl) return; e.preventDefault(); tZoom = Math.max(1, Math.min(ZMAX, tZoom * Math.exp(-e.deltaY * .0015))); }, { passive: false });
       // keep the browser itself from magnifying the page while you're inside (two fingers zoom the view instead)
