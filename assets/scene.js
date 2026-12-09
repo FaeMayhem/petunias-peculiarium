@@ -82,6 +82,7 @@
     if (tod === 'night') { var stars = document.createElement('span'); stars.className = 'st-stars'; sky.appendChild(stars); }
   }
   study.appendChild(sky);
+  if (/[?&]frost=1/.test(location.search)) study.classList.add('wx-freezing');
   var wx = document.createElement('div'); wx.className = 'st-wx'; sky.appendChild(wx);
   var branch = img('branch', 'st-branch'); study.appendChild(place(branch, 650, 268, 300));
   var ledge = img('snowledge', 'st-ledge'); study.appendChild(place(ledge, 615, 552, 370));
@@ -98,7 +99,7 @@
     var kind = c >= 95 ? 'storm' : (c >= 71 && c <= 77) || c === 85 || c === 86 ? 'snow' : (c >= 51 && c <= 67) || (c >= 80 && c <= 82) ? 'rain' : (c === 45 || c === 48) ? 'fog' : c === 3 ? 'overcast' : '';
     if (kind) study.classList.add('wx-' + kind);
     if (w >= 18) study.classList.add('wx-windy');
-    if (t <= 32 || kind === 'snow') study.classList.add('wx-frost');
+    if (t <= 32 || kind === 'snow') study.classList.add('wx-freezing');
     if (kind === 'rain' || kind === 'storm') wx.innerHTML = new Array(18).join('<i class="drop"></i>');
     if (kind === 'snow') wx.innerHTML = new Array(26).join('<i class="flake"></i>');
     Array.prototype.forEach.call(wx.children, function (e, i) { e.style.left = (Math.random() * 100) + '%'; e.style.animationDelay = (Math.random() * 3) + 's'; e.style.animationDuration = (kind === 'snow' ? 4 + Math.random() * 3 : 0.7 + Math.random() * 0.5) + 's'; });
@@ -314,7 +315,7 @@
   sky.appendChild(pkFig);
   var pkEyes = document.createElement('button'); pkEyes.type = 'button'; pkEyes.className = 'st-peeper-eyes'; pkEyes.setAttribute('aria-label', 'Something looking in at the window');
   pkEyes.innerHTML = '<i></i><i></i>'; study.appendChild(pkEyes);
-  var pkTimers = [], pkOn = false, pkSeen = false;
+  var pkTimers = [], pkOn = false, pkSeen = false, frostNote = null;
   try { pkSeen = localStorage.getItem('pec-peeper') === '1'; } catch (e) {}
   function pkAt(x, lift, ms) {                       // x: centre in design px; lift: how far up out of the sill (0..1)
     var dur = calm() ? 0 : ms || 0;
@@ -330,7 +331,7 @@
   function pkHide(fast) {
     pkOn = false; pkClear();
     [pkFig, pkEyes].forEach(function (e) { e.style.transition = 'opacity ' + (fast ? 250 : 1600) + 'ms'; e.classList.remove('on'); });
-    study.classList.remove('peeped');
+    study.classList.remove('peeped'); frostFade();
     var c = study.querySelector('.st-cat'); if (c && raven.classList.contains('away')) c.classList.remove('stalk');
   }
   function pkShow() {
@@ -340,7 +341,10 @@
     pkAt(x, 0, 0);
     pkLater(function () {
       pkFig.classList.add('on'); pkAt(x, 1, 3200);                 // rises slowly from under the sill
-      pkLater(function () { pkEyes.classList.add('on'); study.classList.add('peeped'); var c = study.querySelector('.st-cat'); if (c) c.classList.add('stalk'); }, calm() ? 0 : 2600);
+      var writes = study.classList.contains('wx-freezing') && (/[?&]peeper=1/.test(location.search) || Math.random() < .6);
+      pkLater(function () { pkEyes.classList.add('on'); study.classList.add('peeped'); var c = study.querySelector('.st-cat'); if (c) c.classList.add('stalk');
+        if (writes) pkLater(function () { frostWrite(x); }, calm() ? 0 : 1600);   // on a cold night it leaves a note in the frost
+      }, calm() ? 0 : 2600);
       try { localStorage.setItem('pec-peeper', '1'); } catch (e) {}
       pkLater(function () {                                        // then, sometimes, it leaves on its own
         var r = Math.random();
@@ -348,9 +352,32 @@
         if (r < .55) { pkEyes.classList.remove('on'); pkLater(function () { pkHide(); }, 900); }          // just goes
         else if (r < .8) { pkAt(x + (x < 615 ? -230 : 230), 1, 5200); pkLater(function () { pkHide(); }, 4800); }   // walks out of the window
         else { pkEyes.classList.remove('on'); pkAt(x, 0, 2400); pkLater(function () { pkHide(); }, 2400); }       // sinks below the sill
-      }, 6000 + Math.random() * 9000);
+      }, (writes ? 9000 : 6000) + Math.random() * 9000);
     }, 30);
   }
+  // something silly, written with a finger in the frost, in the pane above where it stands. It stays on the glass
+  // after the thing has gone, and fogs over slowly.
+  var FROST_NOTES = [
+    { t: 'hello' }, { t: 'hi!' }, { t: 'boo' }, { t: 'let me in?' },
+    { d: 'M50 78 C20 56 10 40 22 28 C32 18 46 22 50 34 C54 22 68 18 78 28 C90 40 80 56 50 78 Z' },                  // a heart
+    { d: 'M50 12 A34 34 0 1 1 49.9 12 M38 40 L38 44 M62 40 L62 44 M34 58 Q50 74 66 58' },                         // a smiling face
+    { d: 'M38 14 L34 86 M64 14 L60 86 M14 38 L86 34 M14 62 L86 58 M18 18 L30 30 M30 18 L18 30' },                 // noughts and crosses, one X
+    { d: 'M30 82 L30 40 Q30 14 50 14 Q70 14 70 40 L70 82 L63 74 L57 82 L50 74 L43 82 L37 74 Z M42 40 L42 44 M58 40 L58 44' }  // a little ghost
+  ];
+  function frostWrite(x) {
+    var old = sky.querySelector('.st-frostnote'); if (old) old.remove();
+    var n = cycle(FROST_NOTES, 'st-frostnote');
+    var box = document.createElement('div'); box.className = 'st-frostnote';
+    var left = x < 615 ? 446 : 631, w = 154;                       // upper pane on the same side
+    box.style.left = pct(left - 430, 370); box.style.top = pct(108 - 80, 468); box.style.width = pct(w, 370); box.style.height = pct(176, 468);
+    if (n.t) box.innerHTML = '<svg viewBox="0 0 100 100"><text x="50" y="58" text-anchor="middle"' + (n.t.length > 5 ? ' textLength="92" lengthAdjust="spacingAndGlyphs"' : '') + '>' + n.t + '</text></svg>';
+    else box.innerHTML = '<svg viewBox="0 0 100 100"><path class="rim" d="' + n.d + '"/><path class="line" pathLength="1" d="' + n.d + '"/></svg>';
+    if (calm()) box.classList.add('done');
+    sky.appendChild(box);
+    requestAnimationFrame(function () { box.classList.add('go'); });
+    frostNote = box;
+  }
+  function frostFade() { if (!frostNote) return; var b = frostNote; frostNote = null; setTimeout(function () { b.classList.add('fog'); setTimeout(function () { b.remove(); }, 9000); }, 3000); }
   candle.addEventListener('click', function () {
     if (!study.classList.contains('candle-out')) return pkHide(true);
     var odds = /[?&]peeper=1/.test(location.search) ? 1 : (pkSeen ? .35 : .6);   // not every time; more likely the first time

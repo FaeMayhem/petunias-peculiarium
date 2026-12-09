@@ -1600,7 +1600,7 @@ html.calm .parade-ghost { display: none; }
 @keyframes st-snow { to { transform: translate(-20px, 1700%); } }
 .study.wx-fog .st-wx { background: radial-gradient(ellipse at 50% 60%, rgba(220,224,226,.65), rgba(200,206,210,.35)); }
 .study .st-ledge { position: absolute; pointer-events: none; display: none; }
-.study.wx-frost .st-ledge, .study.wx-snow .st-ledge { display: block; }
+.study.wx-freezing .st-ledge, .study.wx-snow .st-ledge { display: block; }
 .study .st-branch { position: absolute; pointer-events: none; transform-origin: 100% 30%; animation: st-sway 6s ease-in-out infinite; }
 .study.wx-windy .st-branch { animation-duration: 1.6s; }
 @keyframes st-sway { 50% { transform: rotate(-3deg); } }
@@ -1720,3 +1720,21 @@ html.calm .study *, html.calm .study { animation: none !important; transition: n
 .study.peeped .st-raven { opacity: 0; pointer-events: none; }
 @keyframes stPkBlink { 0%, 46%, 50%, 100% { transform: scaleY(1); } 48% { transform: scaleY(.1); } }
 html.calm .study .st-peeper-eyes i { animation: none; }
+
+/* a frosted window on freezing nights, and the note something writes in it (scene.js) */
+.study.wx-freezing .st-sky::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: radial-gradient(ellipse 70% 60% at 50% 45%, transparent 40%, rgba(214, 230, 250, .38) 100%),
+    radial-gradient(circle at 0 100%, rgba(225, 238, 255, .4), transparent 30%), radial-gradient(circle at 100% 100%, rgba(225, 238, 255, .4), transparent 30%);
+  box-shadow: inset 0 0 18px rgba(235, 245, 255, .45); }
+.study .st-peeper { z-index: 0; }
+.study .st-frostnote { position: absolute; z-index: 2; pointer-events: none; transition: opacity 8s ease; }
+.study .st-frostnote svg { width: 100%; height: 100%; overflow: visible; }
+.study .st-frostnote path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.study .st-frostnote .rim { stroke: rgba(240, 248, 255, .55); stroke-width: 9; opacity: 0; transition: opacity .6s 2.6s; }
+.study .st-frostnote .line { stroke: rgba(6, 10, 24, .85); stroke-width: 5; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 2.8s ease-in-out; }
+.study .st-frostnote.go .rim, .study .st-frostnote.done .rim { opacity: 1; }
+.study .st-frostnote.go .line, .study .st-frostnote.done .line { stroke-dashoffset: 0; }
+.study .st-frostnote text { font: italic 30px 'IM Fell English', serif; fill: rgba(6, 10, 24, .85); stroke: rgba(240, 248, 255, .5); stroke-width: 2.5; paint-order: stroke; }
+.study .st-frostnote:has(text) { clip-path: inset(0 100% 0 0); transition: clip-path 2.6s steps(14), opacity 8s ease; }
+.study .st-frostnote.go:has(text), .study .st-frostnote.done:has(text) { clip-path: inset(0 0 0 0); }
+.study .st-frostnote.fog { opacity: 0; }
