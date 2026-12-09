@@ -20,13 +20,13 @@
     { d: "2027-01-31", ep: 13, title: "Mercy Brown", story: "A New England family digs up their dead to stop a vampire." },
     { d: "2027-02-07", ep: 14, title: "The Suit Case Mystery", story: "A young woman found in pieces in a suitcase, 1905." },
     { d: "2027-02-14", ep: 15, title: "Harriot Hunt", story: "The woman who practised medicine when Harvard wouldn't let her in." },
-    { d: "2027-02-21", ep: 16, title: "Open", story: "Pick from the backlog." },
-    { d: "2027-02-28", ep: 17, title: "Open", story: "Pick from the backlog." },
-    { d: "2027-03-07", ep: 18, title: "Open", story: "Pick from the backlog." },
-    { d: "2027-03-14", ep: 19, title: "Open", story: "Pick from the backlog." },
-    { d: "2027-03-21", ep: 20, title: "Open", story: "Pick from the backlog." },
+    { d: "2027-02-21", ep: 16, title: "The Gloucester Sea Serpent", story: "1817: hundreds of people see a sea serpent in Gloucester harbour, and learned men set out to prove it." },
+    { d: "2027-02-28", ep: 17, title: "Smallpox", story: "Scripted as a bonus; grown into a full episode." },
+    { d: "2027-03-07", ep: 18, title: "Dr. Tumblety", story: "A fake 'Indian Herb Doctor' flees a manslaughter case in Saint John and parades through Boston on a white horse. (If his Boston years hold up.)" },
+    { d: "2027-03-14", ep: 19, title: "The Sleepwalker of Cedar Lane", story: "Boston, 1845: Albert Tirrell kills Maria Bickford, and the jury lets him go because he was sleepwalking." },
+    { d: "2027-03-21", ep: 20, title: "The Cocoanut Grove Fire", story: "Boston, 1942: a nightclub fire kills 492 behind blocked and revolving doors." },
     { d: "2027-03-28", ep: 21, title: "Open", story: "Pick from the backlog." },
-    { d: "2027-04-04", ep: 22, title: "Open", story: "Pick from the backlog." },
+    { d: "2027-04-04", ep: 22, title: "Tewksbury, 1883", story: "The state poorhouse: bodies of the poor sold to medical schools, and their skin tanned. Leads into the finale." },
     { d: "2027-04-11", ep: 23, title: "James Allen (finale)", story: "The highwayman whose confession was bound in his own skin. The body game ends." }
   ];
   var CHECKS = [
