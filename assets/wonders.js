@@ -34,29 +34,70 @@
   var now = bostonNow();
 
   /* ---------- the jar, wrapped so things can sit on it ---------- */
-  // a tiny knitted scarf beside the jar on cold days: tap and it goes on, and the ghost stops shivering (Marie, 8 Dec: and a hat over the top of the jar; a Santa hat in December, a knitted winter hat otherwise. The mitten didn't fit.)
+  // the jar's stand on the study shelf (Marie, 8 Dec): cold days, a big knitted scarf and a winter hat wait on it, labelled "for cold days";
+  // tap one and it goes on the jar, and the ghost stops shivering. Hot days, a tiny oscillating fan, "for hot days", with a switch.
+  function standSpot(w) {
+    var st = document.querySelector(".study .st-stand");
+    if (!st) return null;
+    var place = function () {
+      var r = st.getBoundingClientRect(), W = w.getBoundingClientRect();
+      if (!W.width || !r.width) return;
+      w.style.setProperty("--sx", ((r.left - W.left) / W.width * 100).toFixed(2));
+      w.style.setProperty("--sb", ((W.bottom - r.top) / W.height * 100).toFixed(2));
+      w.style.setProperty("--sw", (r.width / W.width * 100).toFixed(2));
+    };
+    place(); window.addEventListener("resize", place); setTimeout(place, 600); setTimeout(place, 2000);
+    return st;
+  }
+  function standLabel(st, text) {
+    st.classList.add("kitted");
+    var l = st.querySelector(".st-stand-label"); if (l) l.innerHTML = text + ' <b aria-hidden="true">\u2191</b>';
+  }
+  function heart(w) { var h = document.createElement("span"); h.className = "jar-warm-heart"; h.textContent = "\u2665"; w.appendChild(h); setTimeout(function () { h.remove(); }, 1600); }
+  // the study is drawn by scene.js, which may arrive after this: wait a moment for the stand
+  function onStand(fn, w, n) { if (document.querySelector(".study .st-stand")) return fn(w); if ((n || 0) < 40) setTimeout(function () { onStand(fn, w, (n || 0) + 1); }, 150); }
   function warmers(w) {
+    var st = standSpot(w);
+    if (!st) return;
+    w.classList.add("has-stand");
+    standLabel(st, "for cold days");
     var today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date());
     var saved = {}; try { saved = JSON.parse(localStorage.getItem("pec-jar-warm") || "{}"); } catch (e) {}
     if (saved.day !== today) saved = { day: today };
-    [["scarf", "A tiny knitted scarf. Tap to wrap it round the jar.", "scarf.svg"], ["hat", SEASON === "winter" ? "A Santa hat. Tap to pop it on the jar." : "A knitted winter hat. Tap to pull it down over the jar.", SEASON === "winter" ? "santa-hat.svg" : "winter-hat.svg"]].forEach(function (it) {
+    [["scarf", "A big knitted scarf on the stand. Tap to wrap it round the jar."], ["hat", "A knitted winter hat on the stand. Tap to pull it down over the jar."]].forEach(function (it) {
       var b = document.createElement("button");
       b.type = "button"; b.className = "jar-warm jar-warm-" + it[0]; b.setAttribute("aria-label", it[1]);
-      b.innerHTML = '<img src="' + root + 'assets/icons/' + it[2] + '" alt="">';
+      b.innerHTML = it[0] === "scarf" ? '<img class="folded" src="' + root + 'assets/icons/scarf.svg" alt=""><img class="worn" src="' + root + 'assets/icons/scarf.svg" alt="">' : '<img src="' + root + 'assets/icons/winter-hat.svg" alt="">';
       b.addEventListener("click", function (e) {
         e.stopPropagation(); e.preventDefault();
         var on = !b.classList.contains("on");
         b.classList.toggle("on", on); saved[it[0]] = on;
         try { localStorage.setItem("pec-jar-warm", JSON.stringify(saved)); } catch (er) {}
-        var warm = !!w.querySelector(".jar-warm.on");
-        w.classList.toggle("warmed", warm);
-        b.setAttribute("aria-label", on ? (it[0] === "scarf" ? "The scarf, wrapped round the jar. Tap to take it off." : "The hat, pulled down over the top of the jar. Tap to take it off.") : it[1]);
-        if (on) { var h = document.createElement("span"); h.className = "jar-warm-heart"; h.textContent = "♥"; w.appendChild(h); setTimeout(function () { h.remove(); }, 1600); }
+        w.classList.toggle("warmed", !!w.querySelector(".jar-warm.on"));
+        b.setAttribute("aria-label", on ? (it[0] === "scarf" ? "The scarf, wrapped round the jar. Tap to put it back on the stand." : "The hat, pulled down over the top of the jar. Tap to put it back on the stand.") : it[1]);
+        if (on) heart(w);
       });
       if (saved[it[0]]) b.classList.add("on");
       w.appendChild(b);
     });
     if (w.querySelector(".jar-warm.on")) w.classList.add("warmed");
+  }
+  function fan(w) {
+    var st = standSpot(w);
+    if (!st) return;
+    w.classList.add("has-stand");
+    standLabel(st, "for hot days");
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "jar-fan"; b.setAttribute("aria-label", "A tiny desk fan on the stand. Flip the switch to turn it on.");
+    b.innerHTML = '<span class="jar-fan-head"><img src="' + root + 'assets/icons/desk-fan.svg" alt=""><img class="jar-fan-blades" src="' + root + 'assets/icons/fan-blades.svg" alt=""></span><span class="jar-fan-breeze" aria-hidden="true"><i></i><i></i><i></i></span>';
+    var on = false; try { on = sessionStorage.getItem("pec-jar-fan") === "1"; } catch (e) {}
+    var set = function (v) {
+      on = v; b.classList.toggle("on", v); w.classList.toggle("cooled", v);
+      b.setAttribute("aria-label", v ? "The tiny fan, whirring away at the jar. Tap to switch it off." : "A tiny desk fan on the stand. Flip the switch to turn it on.");
+      try { sessionStorage.setItem("pec-jar-fan", v ? "1" : "0"); } catch (e) {}
+    };
+    b.addEventListener("click", function (e) { e.stopPropagation(); e.preventDefault(); set(!on); if (on) heart(w); });
+    w.appendChild(b); set(on);
   }
   function jarWrap() {
     var jar = document.querySelector("header.site .medallion");
@@ -166,8 +207,9 @@
         w.insertAdjacentHTML("beforeend", '<span class="wx-frost" aria-hidden="true"></span><img class="wx-icicles" src="' + root + 'assets/icons/icicles.svg" alt="">');
         // only the little ghost shivers (Marie, 8 Dec): a copy of just the ghost, cut from the same picture, shakes on top
         w.insertAdjacentHTML("beforeend", '<span class="jar-shiver" aria-hidden="true" style="background-image:url(' + root + 'assets/img/jar-medallion.png)"></span>');
-        if (isHome) warmers(w);
+        if (isHome) onStand(warmers, w);
       }
+      if (w.classList.contains("wx-hot") && isHome) onStand(fan, w);
       if (w.classList.contains("wx-hot")) w.insertAdjacentHTML("beforeend", '<img class="wx-sun" src="' + root + 'assets/icons/sun.svg" alt=""><span class="wx-heat" aria-hidden="true"><i></i><i></i><i></i></span><span class="wx-sweat" aria-hidden="true">\u{1F4A7}</span>');
       // the reveal: once the whisper is earned, a brass label tells you what the jar is feeling
       var n = C().count ? C().count() : 0;

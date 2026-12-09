@@ -53,6 +53,13 @@
     noteEl.classList.add('on'); clearTimeout(noteTimer);
     noteTimer = setTimeout(function () { noteEl.classList.remove('on'); }, html_ ? 6500 : 4200);
   }
+  // little lights laid over a picture (tree, garland): they twinkle softly, and glow properly once the candle's out (Marie, 8 Dec)
+  function lights(el, ratio, pts, cls) {
+    var L = document.createElement('span'); L.className = 'st-lights ' + cls; L.setAttribute('aria-hidden', 'true');
+    L.style.left = el.style.left; L.style.bottom = el.style.bottom; L.style.width = el.style.width; L.style.aspectRatio = ratio;
+    L.innerHTML = pts.map(function (p, i) { return '<i class="' + (p[2] || '') + '" style="left:' + p[0] + '%;top:' + p[1] + '%;animation-delay:-' + ((i * 0.73) % 2.6).toFixed(2) + 's"></i>'; }).join('');
+    study.appendChild(L); return L;
+  }
   function cycle(list, key) { var i = 0; try { i = (+sessionStorage.getItem(key) || 0); sessionStorage.setItem(key, i + 1); } catch (e) { i = Math.floor(Math.random() * list.length); } return list[i % list.length]; }
   var ac = null;
   function audio() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) {} return ac; }
@@ -114,7 +121,10 @@
 
   /* ---------- the room itself ---------- */
   study.appendChild(img(weekend ? 'backdrop-weekend' : 'backdrop', 'st-backdrop'));
-  if (season === 'winter') study.appendChild(place(img('garland', 'st-garland'), 610, 118, 400));
+  if (season === 'winter') {
+    var gar = place(img('garland', 'st-garland'), 610, 118, 400); study.appendChild(gar);
+    lights(gar, '400 / 60', [[3.5,38],[7,45],[10.5,49],[14,50],[17.8,49],[21.5,48],[25,46],[28.5,40],[32,32],[35.5,25],[39.2,18],[42.7,13],[46.2,9],[50,8],[53.5,9],[57,12],[60.5,17],[64,23],[67.8,29],[71.4,38],[75,46],[78.5,50],[82,52],[85.6,51],[89.2,50],[92.7,45],[96.2,38]], 'st-fairy');
+  }
 
   // the portrait: the jar medallion, hung on the wall by a wire
   var wire = document.createElement('span'); wire.className = 'st-wire'; wire.innerHTML = '<svg viewBox="0 0 250 90" preserveAspectRatio="none"><path d="M10 88 L125 6 L240 88" fill="none" stroke="#a8823e" stroke-width="3"/><circle cx="125" cy="6" r="5" fill="#c9a063"/></svg>';
@@ -137,9 +147,12 @@
   thing('bottles', 'Apothecary bottles: laudanum, arsenic and tonic', 345, 472, 96, 'bottles').addEventListener('click', function (e) {
     note(cycle(['Arsenic. It’s what made Victorian wallpaper that lovely green. Lick at your own risk.', 'Laudanum. For guests who won’t leave.', 'Petunia’s Patent Tonic. Do not ask what’s in it. I’ve stopped asking.'], 'st-bottles'), e.currentTarget);
   });
-  var SHELF = ['belljar', 'phreno', 'skull', 'shell'];
-  var s1 = pick(SHELF, 1, 3), s2 = pick(SHELF.filter(function (n) { return n !== s1; }), 2, 3);
-  [[s1, 140], [s2, 258]].forEach(function (p) { shelfThing(p[0], p[1]); });
+  // one slot on the left of the shelf; under the jar, a little wooden stand for the jar's scarf and hat (cold days) or its fan (hot days) (Marie, 8 Dec: the shell's gone)
+  var SHELF = ['belljar', 'phreno', 'skull'];
+  shelfThing(pick(SHELF, 1, 3), 140);
+  var stand = thing('stand', 'A little wooden stand under the jar', 262, 472, 96);
+  stand.innerHTML = '<svg viewBox="0 0 96 32" aria-hidden="true"><rect x="2" y="2" width="92" height="7" rx="2" fill="#6b4523" stroke="#2a1809" stroke-width="1.5"/><rect x="6" y="9" width="84" height="21" fill="#5a3a1d" stroke="#2a1809" stroke-width="1.5"/><path d="M10 13h76M10 26h76" stroke="#46301a" stroke-width="1"/></svg><span class="st-stand-label"></span>';
+  stand.addEventListener('click', function (e) { if (!stand.classList.contains('kitted')) note('An empty stand. The jar gets things on it when the weather turns.', e.currentTarget); });
   function shelfThing(n, x) {
     if (n === 'belljar') {
       var b = thing('belljar', 'Pinned moths under a bell jar', x, 472, 64, 'belljar');
@@ -151,10 +164,6 @@
       });
     } else if (n === 'skull') {
       thing('skull', 'A skull', x, 472, 62, 'skull').addEventListener('click', function (e) { e.currentTarget.classList.add('nod'); setTimeout(function () { e.currentTarget.classList.remove('nod'); }, 700); note(cycle(['Uncle Mortimer says hello.', 'Uncle Mortimer is not taking visitors.', 'Uncle Mortimer has been moved again. He moves himself.'], 'st-skull'), e.currentTarget); });
-    } else {
-      var sh = thing('shell', 'A nautilus shell with an air plant', x, 472, 72, 'shell');
-      var ap = img('airplant-s', 'st-curl'); ap.style.cssText = 'position:absolute;left:30%;bottom:58%;width:70%'; sh.appendChild(ap);
-      sh.addEventListener('click', function (e) { note('Hold it to your ear and you’ll hear the harbour. Or someone calling your name.', e.currentTarget); });
     }
   }
   function mothFlight(from) {
@@ -240,7 +249,7 @@
   var weekN = Math.floor((T.dayNum + 4) / 7);
   if (T.wd === 'Sat' && weekN % 2 === 0) slotB = 'frog';
   if (T.wd === 'Sun' && weekN % 3 === 0) slotB = 'frog';
-  var SLOT_C = season === 'winter' ? ['xmas'] : season === 'halloween' ? ['pumpkin'] : ['wardian', 'musicbox', 'airshell'];
+  var SLOT_C = season === 'winter' ? ['xmas'] : season === 'halloween' ? ['pumpkin'] : ['wardian', 'musicbox'];
   var slotC = pick(SLOT_C, 4, 3);
   if (slotB === 'musicbox' && slotC === 'musicbox') slotC = 'wardian';
   deskThing(slotB, 440); deskThing(slotC, 748);
@@ -287,7 +296,8 @@
       var ap2 = img('airplant', 'st-curl'); ap2.style.cssText = 'position:absolute;left:18%;bottom:40%;width:80%'; as.appendChild(ap2);
       as.addEventListener('click', function (e) { note('Don’t put your finger too close. It remembers.', e.currentTarget); });
     } else if (n === 'xmas') {
-      thing('tree', 'A little Christmas tree', x + 6, DESK, 96, 'xmas-tree');
+      var tree = thing('tree', 'A little Christmas tree', x + 6, DESK, 96, 'xmas-tree');
+      lights(tree, '110 / 151', [[50,8,'star'],[44,26,'r'],[57,29,'w'],[30,47,'a'],[42,51,'t'],[55,51,'r'],[68,47,'w'],[24,61,'t'],[50,62,'a'],[73,62,'r'],[22,70,'w'],[36,74,'r'],[54,74,'t'],[72,70,'a'],[18,81,'a'],[84,80,'w']], 'st-treelights');
       thing('present', 'A present', x + 52, DESK + 8, 50, 'present').addEventListener('click', function (e) { note(cycle(['Not until the 25th.', 'It’s a femur. Don’t tell him.'], 'st-gift'), e.currentTarget); });
     } else if (n === 'pumpkin') {
       thing('pumpkin', 'A carved pumpkin', x, DESK + 4, 96, 'pumpkin');

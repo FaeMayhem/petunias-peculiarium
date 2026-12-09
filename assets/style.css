@@ -1781,12 +1781,55 @@ html.calm .study .st-cat.arriving { animation: none; }
 @keyframes ghostShiver { 25% { transform: translateX(1px); } 75% { transform: translateX(-1px); } }
 .jar-wrap.warmed .jar-shiver { animation: none; }
 .jar-wrap.warmed .medallion { filter: drop-shadow(0 0 22px rgba(255, 190, 120, .4)) !important; }
-.jar-warm { position: absolute; z-index: 4; padding: 0; border: 0; background: none; cursor: pointer; line-height: 0; transition: left .6s ease, top .6s ease, width .6s ease, transform .6s ease; }
+.jar-warm { position: absolute; z-index: 4; padding: 0; border: 0; background: none; cursor: pointer; line-height: 0; transition: left .6s ease, bottom .6s ease, width .6s ease, transform .6s ease; }
 .jar-warm img { display: block; width: 100%; height: auto; filter: drop-shadow(1px 2px 2px rgba(0,0,0,.5)); }
-.jar-warm-scarf { left: 4%; top: 78%; width: 24%; transform: rotate(-14deg); }
-.jar-warm-hat { left: 76%; top: 76%; width: 20%; transform: rotate(14deg); }
-.jar-warm-hat.on { left: 24%; top: 4%; width: 52%; transform: rotate(-4deg); }
-.jar-warm-scarf.on { left: 36%; top: 24%; width: 30%; transform: rotate(0); }
+/* resting on the stand: --sx (left), --sb (top of the stand, from the bottom) and --sw (width) are worked out from the stand, in % of the jar */
+.jar-warm-scarf { left: calc((var(--sx) - var(--sw) * .02) * 1%); bottom: calc((var(--sb) - .5) * 1%); width: calc(var(--sw) * .58 * 1%); transform: none; }
+.jar-warm-scarf .worn { display: none; }
+.jar-warm-scarf .folded { transform: scaleY(.75); transform-origin: 50% 100%; }
+.jar-warm-hat { left: calc((var(--sx) + var(--sw) * .52) * 1%); bottom: calc((var(--sb) - .5) * 1%); width: calc(var(--sw) * .5 * 1%); transform: rotate(6deg); }
+.jar-warm-hat.on { left: 22%; bottom: 59%; width: 56%; transform: rotate(-4deg); z-index: 5; }
+.jar-warm-scarf.on { left: 18%; bottom: 14%; width: 64%; transform: rotate(0); }
+.jar-warm-scarf.on .folded { display: none; } .jar-warm-scarf.on .worn { display: block; }
+.jar-fan { position: absolute; z-index: 4; padding: 0; border: 0; background: none; cursor: pointer; line-height: 0; left: calc((var(--sx) + var(--sw) * .2) * 1%); bottom: calc((var(--sb) - 1) * 1%); width: calc(var(--sw) * .6 * 1%); }
+.jar-fan-head { position: relative; display: block; transform-origin: 50% 90%; }
+.jar-fan-head > img { display: block; width: 100%; height: auto; filter: drop-shadow(1px 2px 2px rgba(0,0,0,.5)); }
+.jar-fan-blades { position: absolute; left: 16%; top: 5.5%; width: 68%; }
+.jar-fan.on .jar-fan-blades { animation: fanspin .25s linear infinite; }
+.jar-fan.on .jar-fan-head { animation: fansway 4s ease-in-out infinite; }
+.jar-fan-breeze { position: absolute; left: -10%; bottom: 105%; width: 80%; height: 70%; transform: rotate(-35deg); transform-origin: 100% 100%; pointer-events: none; opacity: 0; transition: opacity .6s; }
+.jar-fan.on .jar-fan-breeze { opacity: 1; }
+.jar-fan-breeze i { position: absolute; right: 0; height: 2px; width: 70%; border-radius: 2px; background: rgba(235,245,255,.8); animation: breeze 1.1s linear infinite; }
+.jar-fan-breeze i:nth-child(1) { top: 10%; } .jar-fan-breeze i:nth-child(2) { top: 45%; animation-delay: .35s; } .jar-fan-breeze i:nth-child(3) { top: 80%; animation-delay: .7s; }
+@keyframes fanspin { to { transform: rotate(360deg); } }
+@keyframes fansway { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(10deg); } }
+@keyframes breeze { 0% { transform: translateX(30%) scaleX(.4); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateX(-60%) scaleX(1); opacity: 0; } }
+.jar-wrap.cooled .wx-sweat, .jar-wrap.cooled .wx-heat { display: none; }
+html.calm .jar-fan.on .jar-fan-head { animation: none; }
+.study .st-stand { cursor: pointer; }
+.study .st-stand svg { display: block; width: 100%; height: auto; }
+.study .st-stand-label { position: absolute; left: 12%; right: 12%; top: 38%; text-align: center; font-family: "Homemade Apple", "Segoe Script", cursive; font-size: clamp(5px, 1.15vw, 9px); line-height: 1.25; color: #3a2a14; background: #efe4c6; border: 1px solid #8a6a3a; border-radius: 2px; padding: 1px 2px; white-space: nowrap; overflow: visible; }
+.study .st-stand-label { left: 4%; right: 4%; top: 36%; }
+.study .st-stand-label:empty { display: none; }
+.study .st-stand-label b { font-family: var(--body); font-weight: 700; }
 .jar-warm-heart { position: absolute; left: 48%; top: 30%; z-index: 5; color: #e88a9a; font-size: 1rem; pointer-events: none; animation: pRise 1.5s ease forwards; }
 html.calm .jar-shiver { animation: none; }
 @media (prefers-reduced-motion: reduce) { .jar-shiver { animation: none; } }
+
+/* tree lights and fairy lights on the garland: soft by candlelight, bright in the dark (Marie, 8 Dec) */
+.study .st-lights { position: absolute; pointer-events: none; z-index: 5; }
+.study .st-lights i { position: absolute; width: 3.2%; aspect-ratio: 1; margin: -1.6% 0 0 -1.6%; border-radius: 50%; background: #ffe7a8; box-shadow: 0 0 3px 1px rgba(255,220,140,.7); opacity: .55; animation: st-twinkle 2.6s ease-in-out infinite; transition: opacity 1s, box-shadow 1s; }
+.study .st-fairy i { width: 1.1%; margin: -.55% 0 0 -.55%; }
+.study .st-treelights i { width: 6%; margin: -3% 0 0 -3%; }
+.study .st-treelights i.r { background: #ff6b5e; box-shadow: 0 0 3px 1px rgba(255,90,80,.7); }
+.study .st-treelights i.a { background: #ffc04a; box-shadow: 0 0 3px 1px rgba(255,180,60,.7); }
+.study .st-treelights i.t { background: #7fe0d0; box-shadow: 0 0 3px 1px rgba(110,220,200,.7); }
+.study .st-treelights i.star { width: 22%; margin: -11% 0 0 -11%; background: radial-gradient(circle, rgba(255,240,170,.9), rgba(255,210,90,0) 70%); box-shadow: none; }
+.study.candle-out .st-lights i { opacity: 1; box-shadow: 0 0 6px 2px rgba(255,220,140,.85); }
+.study.candle-out .st-treelights i.r { box-shadow: 0 0 7px 2px rgba(255,90,80,.85); }
+.study.candle-out .st-treelights i.a { box-shadow: 0 0 7px 2px rgba(255,180,60,.85); }
+.study.candle-out .st-treelights i.t { box-shadow: 0 0 7px 2px rgba(110,220,200,.85); }
+.study.candle-out .st-treelights i.star { box-shadow: none; }
+@keyframes st-twinkle { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(.55); } }
+html.calm .study .st-lights i { animation: none; }
+@media (prefers-reduced-motion: reduce) { .study .st-lights i { animation: none; } }
