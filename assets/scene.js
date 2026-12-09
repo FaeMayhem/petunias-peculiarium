@@ -538,7 +538,7 @@
   clock.addEventListener('click', function (e) { var t = boston(); chime(1); var hr = t.h % 12 || 12; note((t.h < 4 ? 'It’s ' + hr + ' in the morning in Boston. The clock is running slow again. Or you are.' : 'It’s ' + hr + ':' + ('0' + t.min).slice(-2) + (t.h < 12 ? ' a.m.' : ' p.m.') + ' in Boston.'), e.currentTarget); });
 
   // the drawer: the site's "Open a drawer"
-  var drawer = thing('drawer', 'The desk drawer. Tap to open it and find an episode.', 535, 768, 230, null);
+  var drawer = thing('drawer', 'The desk drawer. Tap to open it.', 535, 768, 230, null);
   drawer.style.height = pct(66, SH);
   drawer.addEventListener('click', function () { drawer.classList.add('pulled'); var d = document.querySelector('[data-drawer]'); setTimeout(function () { if (d) d.click(); else location.href = 'episodes/ep01-forty-feet-down.html'; }, 350); });
 

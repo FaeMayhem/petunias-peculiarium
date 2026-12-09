@@ -175,3 +175,9 @@ html.calm .soc-r-glow { animation: none; }
 .soc-notes { margin: 0; padding-left: 1.1em; }
 .soc-notes li { margin: .2em 0; }
 .soc-room .soc-ov { position: fixed; z-index: 10; }
+/* the drawer opened from the picture at the top of the home page (not the walk-in) */
+body > .soc-ov { position: fixed; z-index: 9000; }
+.soc-toast { position: fixed; left: 50%; bottom: 12%; z-index: 9900; max-width: min(88vw, 420px); transform: translate(-50%, 10px); padding: .7em 1em;
+  background: #e9dcbc; color: #2b1d10; font: italic .9rem/1.35 var(--body, Georgia, serif); border-radius: 4px; box-shadow: 0 6px 18px rgba(0,0,0,.55);
+  opacity: 0; pointer-events: none; transition: opacity .35s ease, transform .35s ease; text-align: center; }
+.soc-toast.on { opacity: 1; transform: translate(-50%, 0); }

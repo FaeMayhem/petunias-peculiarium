@@ -12,7 +12,7 @@
     var h = Math.abs(Math.sin(day() * 7.31 + 3.7) * 43758.5453) % 1;
     return h < 0.34;                                   // about one day in three
   }
-  function say(t) { var h = window.PeculiariumHouse && window.PeculiariumHouse.ui; if (h) h.say(t); }
+  function say(t) { if (window.PeculiariumSay) window.PeculiariumSay(t); }
   var said = 0;
   function line(list) { var t = list[said % list.length]; said++; return t; }
 

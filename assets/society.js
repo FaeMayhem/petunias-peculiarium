@@ -21,7 +21,7 @@
   function lsRaw(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function el(tag, cls, parent, htmlStr) { var e = document.createElement(tag); if (cls) e.className = cls; if (htmlStr != null) e.innerHTML = htmlStr; if (parent) parent.appendChild(e); return e; }
-  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/society.css?v=2'; document.head.appendChild(link);
+  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/society.css?v=3'; document.head.appendChild(link);
 
   /* ---------- talking to the worker ---------- */
   var apiP = fetch('data/notes.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (c) { return String(c.api_url || '').replace(/\/$/, ''); }).catch(function () { return ''; });
@@ -105,7 +105,7 @@
   /* ---------- overlays (paper cards inside the house) ---------- */
   var open = [];
   function overlay(cls, inner, onClose) {
-    var stage = document.querySelector('.soc-room') || document.querySelector('.house') || document.body;   // on top of the guest room when it's open
+    var stage = document.querySelector('.soc-room') || (inHouse() && document.querySelector('.house')) || document.body;   // on top of the guest room when it's open
     var o = el('div', 'soc-ov ' + cls, stage, inner);
     o.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
     o._close = function () { var i = open.indexOf(o); if (i > -1) open.splice(i, 1); o.classList.remove('on'); setTimeout(function () { o.remove(); }, 350); if (onClose) onClose(); };
@@ -114,14 +114,22 @@
   }
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && open.length) { e.preventDefault(); e.stopImmediatePropagation(); open[open.length - 1]._close(); } }, true);
   function H() { return window.PeculiariumHouse && window.PeculiariumHouse.ui; }
-  function say(t) { var h = H(); if (h) h.say(t); }
+  function inHouse() { return document.body.classList.contains('in-house'); }
+  var toastEl = null, toastT = 0;
+  function say(t) {
+    var h = H(); if (h && inHouse()) { h.say(t); return; }
+    // outside the walk-in: a little note on top of the page
+    if (!toastEl) { toastEl = el('div', 'soc-toast', document.body); toastEl.setAttribute('role', 'status'); }
+    toastEl.textContent = t; toastEl.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { toastEl.classList.remove('on'); }, 4600);
+  }
+  window.PeculiariumSay = say;
 
   /* ---------- the drawer ---------- */
   var parcels = [];
   function loadParcels() { return call('/society/parcels').then(function (j) { parcels = (j && j.parcels) || []; }).catch(function () { parcels = []; }); }
   document.addEventListener('click', function (e) {
     var d = e.target.closest && e.target.closest('.st-drawer');
-    if (!d || !document.body.classList.contains('in-house')) return;
+    if (!d) return;                                   // the same drawer, inside the walk-in or in the picture at the top
     e.stopImmediatePropagation(); e.preventDefault();
     d.classList.add('pulled'); setTimeout(function () { d.classList.remove('pulled'); }, 600);
     openDrawer();
@@ -139,7 +147,7 @@
     }
     // the programme: the drawer's old job, taking you to an episode
     put('soc-prog', 'A folded programme. Take an episode.', 470, 250, 190, '<span>The Peculiarium<br><small>take an episode</small></span>', function () {
-      var dr = document.querySelector('[data-drawer]'); o._close(); var h = H(); if (h) h.leave();
+      var dr = document.querySelector('[data-drawer]'); o._close(); var h = H(); if (h && inHouse()) h.leave();
       setTimeout(function () { if (dr) dr.click(); else location.href = 'episodes/ep01-forty-feet-down.html'; }, 900);
     });
     // the sigil token
