@@ -1902,3 +1902,4 @@ html.calm .cabinet a.drawer.rattle, html.calm .cabinet a.drawer.just-opened { an
 .ws-pair .ws-pin { margin: 0; height: 9rem; display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
 html.easyfont .ws-pin { font-family: var(--body); font-style: italic; }
 html.contrast .ws-script { background: #fff; color: #000; }
+.ws-audio { display: block; width: 100%; max-width: 28rem; height: 40px; margin: 0.5rem 0 0.4rem; color-scheme: dark; }
