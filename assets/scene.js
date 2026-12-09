@@ -315,7 +315,7 @@
   sky.appendChild(pkFig);
   var pkEyes = document.createElement('button'); pkEyes.type = 'button'; pkEyes.className = 'st-peeper-eyes'; pkEyes.setAttribute('aria-label', 'Something looking in at the window');
   pkEyes.innerHTML = '<i></i><i></i>'; study.appendChild(pkEyes);
-  var pkTimers = [], pkOn = false, pkSeen = false, frostNote = null;
+  var pkTimers = [], pkOn = false, pkSeen = false;
   try { pkSeen = localStorage.getItem('pec-peeper') === '1'; } catch (e) {}
   function pkAt(x, lift, ms) {                       // x: centre in design px; lift: how far up out of the sill (0..1)
     var dur = calm() ? 0 : ms || 0;
@@ -334,30 +334,35 @@
     study.classList.remove('peeped'); frostFade();
     var c = study.querySelector('.st-cat'); if (c && raven.classList.contains('away')) c.classList.remove('stalk');
   }
+  var talking = false;                                 // true while you and it are writing to each other
   function pkShow() {
     if (pkOn || !study.classList.contains('candle-out')) return;
-    pkOn = true;
+    pkOn = true; talking = false;
     var x = Math.random() < .5 ? 528 : 712;          // lower left pane or lower right pane
-    pkAt(x, 0, 0);
+    pkX = x; pkAt(x, 0, 0);
     pkLater(function () {
       pkFig.classList.add('on'); pkAt(x, 1, 3200);                 // rises slowly from under the sill
       var writes = study.classList.contains('wx-freezing') && (/[?&]peeper=1/.test(location.search) || Math.random() < .6);
       pkLater(function () { pkEyes.classList.add('on'); study.classList.add('peeped'); var c = study.querySelector('.st-cat'); if (c) c.classList.add('stalk');
-        if (writes) pkLater(function () { frostWrite(x); }, calm() ? 0 : 1600);   // on a cold night it leaves a note in the frost
+        if (writes) pkLater(function () { itWrites(cycle(FROST_NOTES, 'st-frostnote'), true); }, calm() ? 0 : 1600);   // on a cold night it leaves a note in the frost
       }, calm() ? 0 : 2600);
       try { localStorage.setItem('pec-peeper', '1'); } catch (e) {}
-      pkLater(function () {                                        // then, sometimes, it leaves on its own
+      pkLater(function decide() {                                  // then, sometimes, it leaves on its own
+        if (talking) return pkLater(decide, 5000);                 // not while you're writing to each other
         var r = Math.random();
         if (r < .3) return;                                        // stays and watches
-        if (r < .55) { pkEyes.classList.remove('on'); pkLater(function () { pkHide(); }, 900); }          // just goes
-        else if (r < .8) { pkAt(x + (x < 615 ? -230 : 230), 1, 5200); pkLater(function () { pkHide(); }, 4800); }   // walks out of the window
-        else { pkEyes.classList.remove('on'); pkAt(x, 0, 2400); pkLater(function () { pkHide(); }, 2400); }       // sinks below the sill
+        if (r < .55) pkGo('fade'); else if (r < .8) pkGo('walk'); else pkGo('sink');
       }, (writes ? 12000 : 6000) + Math.random() * 9000);
     }, 30);
   }
-  // something silly, written with a finger in the frost, in the pane above where it stands. It stays on the glass
-  // after the thing has gone, and fogs over slowly.
-  // Each note is finger strokes (one 'M' per stroke), drawn in order with a fingertip pressed to the glass.
+  var pkX = 528;
+  function pkGo(how) {
+    if (how === 'walk') { pkAt(pkX + (pkX < 615 ? -230 : 230), 1, 5200); pkLater(function () { pkHide(); }, 4800); }
+    else if (how === 'sink') { pkEyes.classList.remove('on'); pkAt(pkX, 0, 2400); pkLater(function () { pkHide(); }, 2400); }
+    else { pkEyes.classList.remove('on'); pkLater(function () { pkHide(); }, 900); }
+  }
+  // Something silly, written with a finger in the frost low on the glass beside it. Drawn stroke by stroke with a
+  // fingertip, then it fogs over a few seconds later. You can write back; it answers.
   var FROST_NOTES = [
     'M22 20 L22 80 M22 56 Q22 42 34 42 Q46 42 46 56 L46 80 M66 46 L66 80 M66 30 L66.6 31.4',                                   // hi
     'M50 78 C20 56 10 40 22 28 C32 18 46 22 50 34 C54 22 68 18 78 28 C90 40 80 56 50 78',                                       // a heart
@@ -367,13 +372,20 @@
     'M30 84 L30 40 Q30 14 50 14 Q70 14 70 40 L70 84 L63 76 L57 84 L50 76 L43 84 L37 76 L30 84 M42 40 L42 45 M58 40 L58 45',     // a little ghost
     'M38 14 L34 86 M64 14 L60 86 M14 38 L86 34 M14 62 L86 58 M17 17 L29 29 M29 17 L17 29'                                       // noughts and crosses, one X
   ];
-  var SVGNS = 'http://www.w3.org/2000/svg';
-  function frostWrite(x) {
-    var old = sky.querySelector('.st-frostnote'); if (old) old.remove();
-    var d = cycle(FROST_NOTES, 'st-frostnote');
-    var box = document.createElement('div'); box.className = 'st-frostnote';
-    var left = x < 615 ? 452 : 637, w = 142;                       // the upper pane on the same side as the visitor
-    box.style.left = pct(left - 430, 370); box.style.top = pct(112 - 80, 468); box.style.width = pct(w, 370); box.style.height = pct(160, 468);
+  // what you can write back, and what it writes in answer
+  var REPLIES = [
+    { label: 'Write “hi”', d: FROST_NOTES[0], answer: FROST_NOTES[4] },
+    { label: 'Draw a heart', d: FROST_NOTES[1], answer: FROST_NOTES[1] },
+    { label: 'Draw a smiling face', d: FROST_NOTES[3], answer: FROST_NOTES[3] },
+    { label: 'Ask who it is', d: 'M34 30 Q34 14 50 14 Q66 14 66 30 Q66 42 50 48 L50 62 M50 76 L50.6 77.4', answer: FROST_NOTES[5], then: 'sink' }
+  ];
+  var SVGNS = 'http://www.w3.org/2000/svg', frostNote = null, replySlip = null;
+  function fog(box, ms) { if (!box) return; box.style.transition = 'opacity ' + (ms || 2500) + 'ms ease'; box.classList.add('fog'); setTimeout(function () { box.remove(); }, (ms || 2500) + 100); if (frostNote === box) frostNote = null; }
+  function drawNote(d, mine, done) {
+    if (frostNote) fog(frostNote, 400);
+    var box = document.createElement('div'); box.className = 'st-frostnote' + (mine ? ' mine' : '');
+    var cx = pkX < 615 ? 708 : 522, w = 112, top = 334;            // low on the glass, in the pane beside it
+    box.style.left = pct(cx - w / 2 - 430, 370); box.style.top = pct(top - 80, 468); box.style.width = pct(w, 370); box.style.height = pct(112, 468);
     var svg = document.createElementNS(SVGNS, 'svg'); svg.setAttribute('viewBox', '0 0 100 100'); box.appendChild(svg);
     sky.appendChild(box); frostNote = box;
     var strokes = d.split(/(?=M)/).map(function (part) {
@@ -384,13 +396,14 @@
       [rim, line].forEach(function (p) { p.style.strokeDasharray = len + ' ' + len; p.style.strokeDashoffset = calm() ? 0 : len; });
       return { rim: rim, line: line, len: len };
     });
-    if (calm()) return;
-    // the fingertip: dark, pressed against the outside of the glass
-    var tip = document.createElementNS(SVGNS, 'circle'); tip.setAttribute('r', '5.5'); tip.setAttribute('class', 'tip'); svg.appendChild(tip);
+    if (calm()) { setTimeout(function () { done && done(box); }, 300); return box; }
+    // the fingertip: its is dark, pressed to the outside of the glass; yours is pale, from inside
+    var tip = document.createElementNS(SVGNS, 'circle'); tip.setAttribute('r', mine ? '6.5' : '5.5'); tip.setAttribute('class', 'tip'); svg.appendChild(tip);
     var i = 0;
     (function stroke() {
-      if (i >= strokes.length || !box.parentNode) { tip.classList.remove('down'); return; }
-      var st = strokes[i++], t0 = null, dur = 260 + st.len * 15;     // slow, like a finger squeaking on cold glass
+      if (!box.parentNode) return;
+      if (i >= strokes.length) { tip.classList.remove('down'); done && done(box); return; }
+      var st = strokes[i++], t0 = null, dur = 240 + st.len * (mine ? 10 : 14);
       var p0 = st.line.getPointAtLength(0); tip.setAttribute('cx', p0.x); tip.setAttribute('cy', p0.y); tip.classList.add('down');
       setTimeout(function () {
         requestAnimationFrame(function step(ts) {
@@ -401,12 +414,46 @@
           st.line.style.strokeDashoffset = off; st.rim.style.strokeDashoffset = off;
           tip.setAttribute('cx', pt.x); tip.setAttribute('cy', pt.y);
           if (k < 1) requestAnimationFrame(step);
-          else { tip.classList.remove('down'); setTimeout(stroke, 280); }   // lift, then the next stroke
+          else { tip.classList.remove('down'); setTimeout(stroke, 260); }   // lift, then the next stroke
         });
-      }, 180);
+      }, 160);
     })();
+    return box;
   }
-  function frostFade() { if (!frostNote) return; var b = frostNote; frostNote = null; setTimeout(function () { b.classList.add('fog'); setTimeout(function () { b.remove(); }, 9000); }, 3000); }
+  // it writes; then a little slip offers you the chance to write back (twice at most)
+  var rounds = 0;
+  function itWrites(d, first, then) {
+    if (!pkOn) return;
+    if (first) rounds = 0;
+    talking = true;
+    drawNote(d, false, function (box) {
+      if (then) { talking = false; pkLater(function () { fog(box); pkGo(then); }, 1600); return; }
+      if (rounds < 2 && pkOn) offerReply(box); else talking = false;
+      pkLater(function () { if (!replySlip && !box._answered) { fog(box); talking = false; } }, 3200);   // fogs over shortly after
+    });
+  }
+  function offerReply(box) {
+    closeSlip();
+    var slip = document.createElement('div'); slip.className = 'st-reply'; slip.setAttribute('role', 'group'); slip.setAttribute('aria-label', 'Write back in the frost');
+    slip.innerHTML = '<span>Write back in the frost?</span><div></div>'; var row = slip.querySelector('div');
+    REPLIES.forEach(function (r) {
+      var b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', r.label);
+      b.innerHTML = '<svg viewBox="0 0 100 100"><path d="' + r.d + '"/></svg>';
+      b.addEventListener('click', function (e) {
+        e.stopPropagation(); box._answered = true; closeSlip(); rounds++;
+        drawNote(r.d, true, function (mine) {                     // you write; it reads; it answers
+          pkLater(function () { fog(mine, 900); pkLater(function () { itWrites(r.answer, false, r.then); }, 1000); }, 1400);
+        });
+      });
+      row.appendChild(b);
+    });
+    slip.style.left = pct(615 - 200, SW); slip.style.width = pct(400, SW); slip.style.bottom = pct(34, SH);   // on the front of the desk, clear of the window
+    study.appendChild(slip); replySlip = slip;
+    requestAnimationFrame(function () { slip.classList.add('on'); });
+    slip._t = setTimeout(function () { closeSlip(); fog(frostNote); talking = false; }, 7000);   // unanswered: it fogs over
+  }
+  function closeSlip() { if (!replySlip) return; var s2 = replySlip; replySlip = null; clearTimeout(s2._t); s2.classList.remove('on'); setTimeout(function () { s2.remove(); }, 300); }
+  function frostFade() { closeSlip(); talking = false; if (frostNote) fog(frostNote, 2500); }
   candle.addEventListener('click', function () {
     if (!study.classList.contains('candle-out')) return pkHide(true);
     var odds = /[?&]peeper=1/.test(location.search) ? 1 : (pkSeen ? .35 : .6);   // not every time; more likely the first time
