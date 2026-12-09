@@ -10,7 +10,14 @@
   var html = document.documentElement;
   function calm() { return html.classList.contains('calm') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
-  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/house.css?v=5'; document.head.appendChild(link);
+  // what has been unveiled depends on the date in Boston (episode release days). Preview: ?house-day=YYYY-MM-DD
+  function bostonDay() {
+    var m = /[?&]house-day=(\d{4}-\d{2}-\d{2})/.exec(location.search); if (m) return m[1];
+    try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); } catch (e) { return new Date().toISOString().slice(0, 10); }
+  }
+  var DAY = bostonDay();
+  var FIRE_OPEN = DAY >= '2026-12-13';          // Ep 6, Boon Appétit: the fireplace sheet comes off
+  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/house.css?v=6'; document.head.appendChild(link);
 
   function start() {
     var study = document.querySelector('header.site .study');
@@ -43,7 +50,7 @@
       ['front', 'right', 'back', 'left', 'floor', 'ceiling'].forEach(function (n) { faces[n] = el('div', 'h-face h-' + n, cube); });
       // the three painted walls are cut into upright strips: a browser can drop the far end of one big flat
       // surface that passes beside the eye, but a strip is small enough to survive
-      [['right', 'wall-fire'], ['back', 'wall-door'], ['left', 'wall-books']].forEach(function (w) {
+      [['right', FIRE_OPEN ? 'wall-fire-open' : 'wall-fire'], ['back', 'wall-door'], ['left', 'wall-books']].forEach(function (w) {
         faces[w[0]].classList.add('h-tiled');
         for (var i = 0; i < 8; i++) { var t = el('span', 'h-strip', faces[w[0]]); t.style.left = (i * 12.5) + '%';
           t.style.backgroundImage = 'url(' + A + w[1] + '.png)'; t.style.backgroundPosition = (i / 7 * 100) + '% 0'; }
@@ -57,17 +64,42 @@
       });
 
       // things on the other walls
-      hot(faces.right, 'Something on the mantelpiece, under a dust sheet', 190, 392, 634, 780, function () {
-        say(pickLine('fire', ['Dust sheets. I’m still unpacking.', 'Leave the sheet where it is. The fireplace isn’t ready to be seen.', 'It was warm a minute ago. It hasn’t been lit in years.']));
-      });
-      hot(faces.right, 'Something hanging over the mantel, under a sheet', 296, 104, 528, 330, function () {
-        say(pickLine('mirror', ['A mirror. I keep it covered. Mirrors in this house show who is standing behind you.', 'Not yet. You’re not ready, and neither is it.']));
-      });
-      hot(faces.left, 'A tall bookcase under a dust sheet', 126, 76, 698, 800, function () {
-        say(pickLine('books', ['My books are under there. One of them keeps turning its own pages at night.', 'Not that shelf. Not yet.', 'The sheet stays on until the books have calmed down.']));
-      });
+      if (!FIRE_OPEN) {
+        hot(faces.right, 'Something on the mantelpiece, under a dust sheet', 190, 392, 634, 780, function () {
+          say(pickLine('fire', ['Dust sheets. I’m still unpacking.', 'Leave the sheet where it is. The fireplace isn’t ready to be seen.', 'It was warm a minute ago. It hasn’t been lit in years.']));
+        });
+        hot(faces.right, 'Something hanging over the mantel, under a sheet', 296, 104, 528, 330, function () {
+          say(pickLine('mirror', ['A mirror. I keep it covered. Mirrors in this house show who is standing behind you.', 'Not yet. You’re not ready, and neither is it.']));
+        });
+        hot(faces.left, 'A tall bookcase under a dust sheet', 126, 76, 698, 800, function () {
+          say(pickLine('books', ['My books are under there. One of them keeps turning its own pages at night.', 'Not that shelf. Not yet.', 'The sheet stays on until the books have calmed down.']));
+        });
+      } else {
+        // unveiled for Ep 6 (Boon Appétit): the fire is lit; a ship in a bottle, framed rockweed, a deer skull
+        var fire = el('div', 'h-fire', faces.right); pos(fire, 270, 560, 554, 760);
+        fire.innerHTML = '<i></i><i></i><i></i><i></i><i></i><b></b>';
+        var glow = el('span', 'h-fireglow', faces.right); pos(glow, 120, 380, 704, 820);
+        var ep6 = 'episodes/ep06-boon-appetit.html', ep6ok = false;
+        fetch(ep6, { method: 'HEAD' }).then(function (r) { ep6ok = r.ok; }).catch(function () {});
+        var story = function (t) { say(t + (ep6ok ? ' <a href="' + ep6 + '">Hear the story</a>' : ''), ep6ok); };
+        hot(faces.right, 'A ship in a bottle on the mantel', 212, 332, 362, 392, function () {
+          story(pickLine('ship', ['The Nottingham Galley, out of London, 1710. Fourteen men went onto Boon Island. Not all of them came off it.', 'Look at the mast. I didn’t break it. The sea did, and I kept it that way.']));
+        });
+        hot(faces.right, 'A sprig of rockweed, pressed in a little frame', 496, 292, 594, 390, function () {
+          story(pickLine('weed', ['Rockweed, from the rock. The men on Boon Island ate it raw, with the mussels. It kept them alive. Mostly.', 'Pressed and framed. It still smells of the sea when it rains.']));
+        });
+        hot(faces.right, 'A deer skull mounted over the mantel', 300, 92, 524, 350, function () {
+          say(pickLine('deer', ['A gift from Atticus. He says he found it in the woods. I’ve decided to believe him.', 'Don’t look it in the eye sockets after midnight. It looks back.']));
+        });
+        hot(faces.right, 'The fire, lit and crackling', 264, 440, 560, 790, function () {
+          crackle(1.2); say(pickLine('fire2', ['Sit closer. It’s the warmest spot in the house, and the only one that doesn’t whisper.', 'Mind the sparks. Vesalius has lost one whisker to them already.', 'There. The dust sheet’s off. One down.']));
+        });
+        hot(faces.right, 'A mirror moved aside, still under its sheet', 50, 104, 198, 334, function () {
+          say(pickLine('mirror2', ['I had the mirror moved out of the way. It didn’t like being moved.', 'Still covered. Not yet.']));
+        });
+      }
       // a note pinned beside the bookcase (Marie's words): the house is still being built
-      var NOTE = 'Don’t mind the dust cover. Things will be unveiled the next time we come back.';
+      var NOTE = FIRE_OPEN ? 'One dust cover down. More will be unveiled the next time we come back.' : 'Don’t mind the dust cover. Things will be unveiled the next time we come back.';
       var wip = el('button', 'h-hot h-wip', faces.left); wip.type = 'button'; pos(wip, 700, 210, 816, 470);
       wip.setAttribute('aria-label', 'A note pinned to the wall: ' + NOTE);
       wip.innerHTML = '<span>' + NOTE + '</span>';
@@ -176,6 +208,25 @@
       g.gain.setValueAtTime(v || .12, t0); g.gain.exponentialRampToValueAtTime(.0001, t0 + .14);
       o.connect(flt); flt.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0 + .16);
     }
+    var crackT = 0;
+    function crackle(level) {                        // a few pops of a wood fire
+      var c = audio(); if (!c) return;
+      var n = Math.round(3 + Math.random() * 5 * (level || 1));
+      for (var k = 0; k < n; k++) {
+        var t0 = c.currentTime + Math.random() * 0.9, len = 0.01 + Math.random() * 0.03;
+        var b = c.createBuffer(1, Math.ceil(c.sampleRate * len), c.sampleRate), dd = b.getChannelData(0);
+        for (var i = 0; i < dd.length; i++) dd[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / dd.length, 3);
+        var src = c.createBufferSource(), g = c.createGain(), f = c.createBiquadFilter();
+        src.buffer = b; f.type = 'highpass'; f.frequency.value = 900 + Math.random() * 2500;
+        g.gain.value = (0.04 + Math.random() * 0.08) * (level || 1);
+        src.connect(f); f.connect(g); g.connect(c.destination); src.start(t0);
+      }
+    }
+    function fireLoop() {
+      clearTimeout(crackT); if (!inside || !FIRE_OPEN || calm()) return;
+      crackle(lastFacing === 'right' ? .9 : .25);
+      crackT = setTimeout(fireLoop, 700 + Math.random() * 900);
+    }
     function latch() { thunk(220, 0, .1); thunk(140, .12, .14); }
     function knock() { thunk(120, 0, .16); thunk(110, .18, .14); }
     function ambience(on) {
@@ -262,7 +313,7 @@
       render();
       faces.front.appendChild(study);
       document.body.classList.add('in-house'); stage.classList.add('open');
-      inside = true; lastFacing = ''; loop(); latch(); ambience(true);
+      inside = true; lastFacing = ''; loop(); latch(); ambience(true); fireLoop();
       try { history.pushState({ pecHouse: 1 }, '', location.pathname + location.search + '#study'); } catch (e) {}
       var quick = calm();
       world.style.transition = 'none'; world.style.transform = flipFrom(r);

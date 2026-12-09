@@ -191,3 +191,75 @@ def ceiling():
     d.ellipse((402, 402, 422, 422), fill=(176, 136, 64, 255))                           # where the gasolier hangs
     save(im, 'ceiling')
 floor(); ceiling()
+
+# ---------------- wall 2 after Ep 6 (Boon Appétit, 13 Dec 2026): the fireplace unveiled ----------------
+# Marie chose: fire lit, a ship in a bottle and a framed sprig of seaweed on the mantel, a deer skull over it.
+# The covered mirror has been moved aside, still under its sheet. The flames are css (house.css .h-fire).
+STONE, STONE_D, STONE_L = (74, 66, 64), (44, 38, 38), (104, 94, 90)
+def wall_fire_open():
+    im, d = wall()
+    # the mirror, moved aside, still sheeted
+    shadow(im, (52, 112, 196, 330), 10, 110); d = ImageDraw.Draw(im)
+    drape(d, (56, 110, 192, 320), 7, hem=12, folds=3)
+    d.line((124, 64, 72, 110), fill=BRASS_D + (255,), width=2); d.line((124, 64, 176, 110), fill=BRASS_D + (255,), width=2)
+    # chimney breast shadow and the surround
+    shadow(im, (170, 380, 654, 820), 16, 150); d = ImageDraw.Draw(im)
+    d.rectangle((196, 404, 628, 792), fill=STONE + (255,), outline=STONE_D + (255,), width=3)
+    d.rectangle((206, 414, 618, 470), fill=STONE_L + (255,), outline=STONE_D + (255,), width=2)          # frieze
+    for x in (300, 412, 524): d.ellipse((x - 16, 428, x + 16, 456), outline=STONE_D + (255,), width=3)   # carved roundels
+    for x0 in (206, 566):                                                                          # pilasters
+        d.rectangle((x0, 470, x0 + 52, 792), fill=STONE_L + (255,), outline=STONE_D + (255,), width=2)
+        for yy in range(492, 780, 40): d.line((x0 + 12, yy, x0 + 40, yy), fill=STONE + (255,), width=2)
+    d.rectangle((176, 388, 648, 406), fill=WOOD_L + (255,), outline=WOOD_D + (255,), width=3)           # mantel shelf
+    d.rectangle((182, 406, 642, 412), fill=WOOD_D + (255,))
+    # the firebox: arched opening, brick back, grate
+    d.rectangle((264, 504, 560, 792), fill=(22, 14, 10, 255))
+    d.pieslice((264, 440, 560, 568), 180, 360, fill=(22, 14, 10, 255))
+    for yy in range(520, 790, 16):
+        off = 0 if (yy // 16) % 2 else 14
+        for xx in range(276 + off, 552, 28): d.rectangle((xx, yy, min(xx + 24, 548), yy + 12), fill=(58, 26, 18, 255))
+    d.rectangle((300, 740, 524, 752), fill=(30, 26, 24, 255))
+    for x in range(306, 524, 20): d.line((x, 712, x, 752), fill=(40, 36, 34, 255), width=5)
+    d.rectangle((164, 792, 660, 820), fill=(70, 62, 58, 255)); d.rectangle((156, 784, 668, 796), fill=(96, 88, 82, 255))  # hearth
+    d.rectangle((276, 770, 548, 784), fill=BRASS + (255,), outline=BRASS_D + (255,), width=2)          # fender
+    for x in range(280, 548, 22): d.line((x, 770, x, 784), fill=BRASS_D + (255,), width=2)
+    # the deer skull on a shield-shaped plaque over the mantel
+    cx = 412
+    d.polygon([(cx - 56, 208), (cx + 56, 208), (cx + 56, 300), (cx, 348), (cx - 56, 300)], fill=WOOD + (255,), outline=WOOD_D + (255,))
+    BONE, BONE_D = (226, 214, 188), (150, 136, 112)
+    for s in (-1, 1):                                                                              # antlers
+        pts = [(cx + s * 22, 236), (cx + s * 54, 204), (cx + s * 78, 158), (cx + s * 92, 112)]
+        d.line(pts, fill=BONE + (255,), width=9, joint='curve')
+        d.line((cx + s * 54, 204, cx + s * 96, 196), fill=BONE + (255,), width=7)
+        d.line((cx + s * 72, 170, cx + s * 110, 150), fill=BONE + (255,), width=6)
+        d.line((cx + s * 84, 136, cx + s * 70, 100), fill=BONE + (255,), width=5)
+        d.ellipse((cx + s * 22 - 9, 228, cx + s * 22 + 9, 246), fill=BONE_D + (255,))              # burrs
+    d.polygon([(cx - 34, 230), (cx + 34, 230), (cx + 30, 262), (cx + 14, 318), (cx, 334), (cx - 14, 318), (cx - 30, 262)], fill=BONE + (255,), outline=BONE_D + (255,))
+    for s in (-1, 1): d.ellipse((cx + s * 18 - 9, 248, cx + s * 18 + 9, 266), fill=(40, 30, 24, 255))   # eye sockets
+    d.polygon([(cx - 6, 290), (cx + 6, 290), (cx + 3, 320), (cx - 3, 320)], fill=(60, 48, 38, 255))   # nasal
+    # the ship in a bottle, on a little stand, left end of the mantel
+    bx0, by0, bx1, by1 = 216, 340, 352, 384
+    d.rectangle((bx0 + 20, by1, bx0 + 34, 390), fill=WOOD_D + (255,)); d.rectangle((bx1 - 40, by1, bx1 - 26, 390), fill=WOOD_D + (255,))
+    d.rounded_rectangle((bx0, by0, bx1 - 22, by1), 20, fill=(70, 110, 96, 90), outline=(170, 210, 190, 200), width=3)
+    d.rectangle((bx1 - 24, by0 + 13, bx1 - 4, by1 - 13), fill=(70, 110, 96, 90), outline=(170, 210, 190, 200), width=3)
+    d.rectangle((bx1 - 6, by0 + 14, bx1 + 4, by1 - 14), fill=(150, 110, 70, 255))                     # cork
+    d.polygon([(242, 372), (316, 372), (306, 380), (250, 380)], fill=(70, 44, 26, 255))                # hull
+    d.line((262, 372, 262, 346), fill=(60, 40, 24, 255), width=2); d.line((290, 372, 296, 350), fill=(60, 40, 24, 255), width=2)  # one mast leaning
+    d.polygon([(263, 350), (263, 368), (282, 366)], fill=(220, 210, 186, 255)); d.polygon([(295, 354), (293, 368), (309, 366)], fill=(200, 190, 166, 255))
+    d.line((246, 381, 312, 381), fill=(80, 130, 140, 200), width=2)                                    # painted sea
+    # the framed sprig of seaweed, propped at the right end
+    fx0, fy0, fx1, fy1 = 500, 296, 590, 388
+    d.polygon([(fx0, fy0), (fx1, fy0 + 4), (fx1, fy1), (fx0, fy1)], fill=(232, 222, 196, 255), outline=WOOD_D + (255,))
+    d.rectangle((fx0, fy0, fx1, fy1), outline=(120, 84, 44, 255), width=7)
+    # rockweed: wavy olive-brown strands with little air bladders, pressed flat
+    rnd = random.Random(9); sx = (fx0 + fx1) // 2
+    for k, (dx, ln) in enumerate([(-14, 52), (0, 66), (12, 58), (-4, 40), (20, 38)]):
+        pts = []
+        for i in range(12):
+            t = i / 11; y = fy1 - 12 - t * ln; x = sx + dx * t + 5 * math.sin(t * 7 + k)
+            pts.append((x, y))
+        d.line(pts, fill=(104, 78, 34, 255), width=3, joint='curve')
+        for j in (4, 7, 10):
+            x, y = pts[j]; d.ellipse((x - 3, y - 4, x + 3, y + 4), fill=(126, 98, 44, 255), outline=(80, 58, 24, 255))
+    save(im, 'wall-fire-open')
+wall_fire_open()
