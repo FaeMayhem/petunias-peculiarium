@@ -1361,6 +1361,12 @@
     box.innerHTML = "";
     var ms = waiting.map(function (id) { return MESSAGES.filter(function (x) { return x.id === id; })[0]; }).filter(Boolean);
     if (!ms.length) { box.innerHTML = '<li class="none">Nothing is waiting. The candle by Extras in the menu lights up when something comes through.</li>'; return; }
+    // when something has come through, it goes to the top of the table, above the spirit board
+    var head = box.previousElementSibling, ask = document.getElementById("ask-board"), askHead = ask;
+    while (askHead && askHead.tagName !== "H2") askHead = askHead.previousElementSibling;
+    if (head && head.tagName === "H2" && askHead && head.compareDocumentPosition(askHead) & 4) {
+      askHead.parentNode.insertBefore(head, askHead); askHead.parentNode.insertBefore(box, askHead);
+    }
     ms.forEach(function (m) {
       var li = document.createElement("li");
       li.innerHTML = '<button type="button" class="seance-waiting-btn"><img src="' + root + "assets/icons/" + (m.via === "board" ? "planchette" : "necrophone") + '.svg" alt="" width="30" height="30"> ' +
