@@ -1833,3 +1833,12 @@ html.calm .jar-shiver { animation: none; }
 @keyframes st-twinkle { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(.55); } }
 html.calm .study .st-lights i { animation: none; }
 @media (prefers-reduced-motion: reduce) { .study .st-lights i { animation: none; } }
+/* in the dark the Televisor's screen and the radio's dial give off their own light; the cabinets stay dim (Marie, 8 Dec) */
+.study.candle-out .st-tv:not(.off) { z-index: 5; }
+.study.candle-out .st-tv:not(.off) > img { filter: brightness(.42); transition: filter .8s; }
+.study.candle-out .st-tv:not(.off) .st-screen { box-shadow: 0 0 14px 4px rgba(170,200,240,.45), 0 0 40px 12px rgba(140,170,220,.22); animation: st-tvflick 3.2s steps(1) infinite; }
+@keyframes st-tvflick { 0%, 100% { filter: brightness(1); } 40% { filter: brightness(1.15); } 41% { filter: brightness(.9); } 70% { filter: brightness(1.05); } }
+.study.candle-out .st-radio.on > img { filter: brightness(.42); transition: filter .8s; }
+.study.candle-out .st-radio.on .st-dial { box-shadow: 0 0 10px 3px #ffb84a, 0 0 30px 10px rgba(255,170,70,.35); }
+.study.candle-out .st-radio:not(.on) .st-dial { background: radial-gradient(circle, rgba(255,200,120,.25), transparent 70%); }
+html.calm .study .st-screen { animation: none !important; }
