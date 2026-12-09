@@ -17,7 +17,7 @@
   }
   var DAY = bostonDay();
   var FIRE_OPEN = DAY >= '2026-12-13';          // Ep 6, Boon Appétit: the fireplace sheet comes off
-  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/house.css?v=10'; document.head.appendChild(link);
+  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/house.css?v=11'; document.head.appendChild(link);
 
   function start() {
     var study = document.querySelector('header.site .study');
@@ -149,12 +149,12 @@
       [['right', 'nightmare', 605, 90, 815, 264, 'Henry Fuseli, The Nightmare, 1781', 'I sleep on my back on purpose. Let him try.'],
        ['right', 'isle', 625, 286, 815, 429, 'Arnold Böcklin, Isle of the Dead, 1880', 'He painted it five times. I like to think he was trying to get it right for someone.'],
        ['right', 'vangogh', 650, 460, 760, 602, 'Vincent van Gogh, Head of a Skeleton with a Burning Cigarette, 1886', 'A student’s joke about the drawing-class skeleton. I approve of the joke. Not the cigarette. The pipe is different.'],
-       ['right', 'burial', 12, 350, 182, 473, 'Antoine Wiertz, The Premature Burial', '“Died of cholera. Certified by us, doctors.” Always check twice.'],
+       ['back', 'burial', 16, 76, 206, 213, 'Antoine Wiertz, The Premature Burial', '“Died of cholera. Certified by us, doctors.” Always check twice.'],
        ['left', 'vesalius', 12, 96, 116, 266, 'Andreas Vesalius, De humani corporis fabrica, 1543', 'My cat’s namesake. “Genius lives on; all else is mortal.” He would know.'],
        ['left', 'gravedigger', 12, 296, 116, 438, 'Carlos Schwabe, The Death of the Gravedigger', 'He spent his life putting people in the ground. She came to tuck him in.'],
        ['left', 'fiddle', 710, 74, 814, 200, 'Arnold Böcklin, Self-Portrait with Death Playing the Fiddle, 1872', 'Death only knows one string. It’s enough.'],
        ['left', 'flight', 710, 482, 814, 625, 'Francisco Goya, Witches’ Flight, 1798', 'The man under the sheet thinks if he can’t see them, they can’t see him.'],
-       ['back', 'rosine', 8, 338, 112, 478, 'Antoine Wiertz, The Beautiful Rosine, 1847', 'The skull has her name on it. She hasn’t noticed yet.'],
+       ['back', 'rosine', 10, 392, 114, 532, 'Antoine Wiertz, The Beautiful Rosine, 1847', 'The skull has her name on it. She hasn’t noticed yet.'],
        ['back', 'sabbath', 337, 66, 487, 127, 'Francisco Goya, Witches’ Sabbath (The Great He-Goat)', 'Goya painted this straight onto a wall of his own house. Imagine passing the potatoes.']
       ].forEach(function (p) {
         var b = hot(faces[p[0]], 'A painting: ' + p[6] + '. Tap to look closer.', p[2], p[3], p[4], p[5], function () { closer('assets/house/paintings/' + p[1] + '.png', p[6], p[7]); });
@@ -162,7 +162,7 @@
       });
       // Boon Island light, left of the door, above the keys: the sea is different every time you look back at it.
       var SEA = ['calm', 'storm', 'ship', 'empty'], seaI = 0;
-      var sea = hot(faces.back, 'A small painting of a lighthouse on a rock at sea', 40, 150, 240, 305, function () {
+      var sea = hot(faces.back, 'A small painting of a lighthouse on a rock at sea', 16, 234, 186, 365, function () {
         say(pickLine('sea-' + SEA[seaI], {
           calm: ['Boon Island light. A calm day, for once.', 'Look away and look back. Go on.'],
           storm: ['It was calm a moment ago. I’m sure it was.', 'The light is lit. Someone out there needs it.'],
@@ -328,10 +328,11 @@
       stage.style.setProperty('--S', S + 'px'); stage.style.setProperty('--H', HH + 'px');
     }
     // zoom (pinch, or the mouse wheel) narrows the view instead of letting the browser magnify the page
-    var zoom = 1, tZoom = 1, ZMAX = 2.8;
+    var zoom = 1, tZoom = 1, ZMAX = 2.8, unzoomBtn = null, lastTap = 0;
     function pitchLimit() { return 30 + (tZoom - 1) * 16; }      // zoomed in, you can look further up and down
     function render() {
       yaw += (tYaw - yaw) * .18; pitch += (tPitch - pitch) * .18; zoom += (tZoom - zoom) * .2;
+      if (unzoomBtn) unzoomBtn.classList.toggle('on', tZoom > 1.05);
       var p = S / 2 * zoom;
       stage.style.perspective = p + 'px';
       // the camera goes on every face, not on the box: a box turned edge-on can't be tapped through
@@ -366,7 +367,14 @@
         var lim = pitchLimit();
         dragYaw = down.yaw - dx * k; dragPitch = Math.max(-lim, Math.min(lim, down.pitch + dy * k * .8));
       });
+      // a way back out of a zoom: the 'Zoom out' button, or double-tap anywhere in the room
+      unzoomBtn = el('button', 'h-unzoom', stage); unzoomBtn.type = 'button'; unzoomBtn.textContent = 'Zoom out';
+      unzoomBtn.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+      unzoomBtn.addEventListener('click', function (e) { e.stopPropagation(); tZoom = 1; pinch = null; pts = {}; });
       function up(e) {
+        if (!moved && !pinch && pts[e.pointerId] && Object.keys(pts).length === 1) {
+          var now = Date.now(); if (now - lastTap < 320 && tZoom > 1.05) { tZoom = 1; } lastTap = now;
+        }
         delete pts[e.pointerId];
         if (pinch && !two()) { pinch = null; setTimeout(function () { moved = false; }, 0); }
         if (moved && !pinch) { stage.classList.remove('grabbing'); setTimeout(function () { moved = false; }, 0); }
