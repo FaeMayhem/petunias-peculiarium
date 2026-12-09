@@ -33,7 +33,7 @@ body.in-house { overflow: hidden; }
 .house .h-ceiling { transform: var(--cam) rotateX(-90deg) translateZ(calc(var(--H) / -2)); }
 .house .h-floor, .house .h-ceiling { overflow: visible; transform-style: preserve-3d; backface-visibility: visible; -webkit-backface-visibility: visible; }
 .house .h-floor::after, .house .h-ceiling::after { display: none; }
-.house .h-tile { position: absolute; width: calc(100% / 6 + 1px); height: calc(100% / 6 + 1px); background-size: 600% 600%; transform: translateZ(0); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.house .h-tile { position: absolute; width: calc(100% / 8 + 1px); height: calc(100% / 8 + 1px); background-size: 800% 800%; transform: translateZ(0); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .house .h-ceiling .h-tile { filter: brightness(.8); }
 .house .h-wall { display: block; width: 100%; height: 100%; pointer-events: none; }
 /* the real study, moved into the front wall */
@@ -97,8 +97,13 @@ body.in-house { overflow: hidden; }
 html.calm .house .h-veil, html.calm .house .h-face { transition: none !important; }
 html.calm .house .h-under, html.calm .study .st-key { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { .house .h-under, .house .h-shadow, .study .st-key { animation: none !important; } }
-.house .h-wip { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .15em; padding: 4px; background: #e9dfc4; color: #3a2414;
-  border: 1px solid #a88a5c; box-shadow: 2px 3px 6px rgba(0,0,0,.55); transform: rotate(3deg); font: italic calc(var(--S) * .024)/1.15 'IM Fell English', serif; text-align: center; }
-.house .h-wip span { font-style: normal; font-variant: small-caps; letter-spacing: .04em; }
-.house .h-wip em { color: #7a2a20; }
+.house .h-wip { display: flex; align-items: center; justify-content: center; padding: 6px 5px; background: #e9dfc4; color: #3a2414;
+  border: 1px solid #a88a5c; box-shadow: 2px 3px 6px rgba(0,0,0,.55); transform: rotate(2.5deg); font: italic calc(var(--S) * .019)/1.2 'IM Fell English', serif; text-align: center; overflow: hidden; }
 .house .h-wip::before { content: ""; position: absolute; top: -4px; left: 50%; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%; background: #8a6a3a; box-shadow: 0 1px 2px rgba(0,0,0,.6); }
+
+/* painted walls cut into strips (see house.js); everything on them sits on its own plane just in front */
+.house .h-tiled { overflow: visible; transform-style: preserve-3d; backface-visibility: visible; -webkit-backface-visibility: visible; }
+.house .h-tiled::after { display: none; }
+.house .h-strip { position: absolute; top: 0; width: calc(12.5% + 1px); height: 100%; background-size: 800% 100%; transform: translateZ(0); backface-visibility: hidden; -webkit-backface-visibility: hidden; pointer-events: none; }
+.house .h-tiled .h-hot, .house .h-tiled .h-under, .house .h-tiled .h-transom { transform: translateZ(.5px); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.house .h-tiled .h-wip { transform: translateZ(.6px) rotate(2.5deg); }

@@ -10,7 +10,7 @@
   var html = document.documentElement;
   function calm() { return html.classList.contains('calm') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
-  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/house.css?v=2'; document.head.appendChild(link);
+  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/house.css?v=4'; document.head.appendChild(link);
 
   function start() {
     var study = document.querySelector('header.site .study');
@@ -41,13 +41,19 @@
       world = el('div', 'h-world', stage);
       cube = el('div', 'h-cube', world);
       ['front', 'right', 'back', 'left', 'floor', 'ceiling'].forEach(function (n) { faces[n] = el('div', 'h-face h-' + n, cube); });
-      faces.right.appendChild(wallImg('wall-fire')); faces.back.appendChild(wallImg('wall-door')); faces.left.appendChild(wallImg('wall-books'));
+      // the three painted walls are cut into upright strips: a browser can drop the far end of one big flat
+      // surface that passes beside the eye, but a strip is small enough to survive
+      [['right', 'wall-fire'], ['back', 'wall-door'], ['left', 'wall-books']].forEach(function (w) {
+        faces[w[0]].classList.add('h-tiled');
+        for (var i = 0; i < 8; i++) { var t = el('span', 'h-strip', faces[w[0]]); t.style.left = (i * 12.5) + '%';
+          t.style.backgroundImage = 'url(' + A + w[1] + '.png)'; t.style.backgroundPosition = (i / 7 * 100) + '% 0'; }
+      });
       // floor and ceiling pass under and over you, so they are cut into tiles: a browser drops a whole
       // flat surface that crosses the eye, but only the one tile right under your feet goes missing
       ['floor', 'ceiling'].forEach(function (n) {
-        for (var i = 0; i < 36; i++) { var t = el('span', 'h-tile', faces[n]); var cx = i % 6, cy = Math.floor(i / 6);
-          t.style.left = (cx * 100 / 6) + '%'; t.style.top = (cy * 100 / 6) + '%';
-          t.style.backgroundImage = 'url(' + A + n + '.png)'; t.style.backgroundPosition = (cx * 20) + '% ' + (cy * 20) + '%'; }
+        for (var i = 0; i < 64; i++) { var t = el('span', 'h-tile', faces[n]); var cx = i % 8, cy = Math.floor(i / 8);
+          t.style.left = (cx * 100 / 8) + '%'; t.style.top = (cy * 100 / 8) + '%';
+          t.style.backgroundImage = 'url(' + A + n + '.png)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
       });
 
       // things on the other walls
@@ -60,11 +66,12 @@
       hot(faces.left, 'A tall bookcase under a dust sheet', 126, 76, 698, 800, function () {
         say(pickLine('books', ['My books are under there. One of them keeps turning its own pages at night.', 'Not that shelf. Not yet.', 'The sheet stays on until the books have calmed down.']));
       });
-      // a card pinned beside the bookcase: the house is still being built
-      var wip = el('button', 'h-hot h-wip', faces.left); wip.type = 'button'; pos(wip, 698, 280, 818, 420);
-      wip.setAttribute('aria-label', 'A card pinned to the wall: Work in progress. Use caution.');
-      wip.innerHTML = '<span>Work in progress</span><em>Use caution</em>';
-      wip.addEventListener('click', function () { say(pickLine('wip', ['The house is still being put together. Mind the dust sheets.', 'Rooms open when they’re ready. Some of them are nearly ready. Some of them are listening.'])); });
+      // a note pinned beside the bookcase (Marie's words): the house is still being built
+      var NOTE = 'Don’t mind the dust cover. Things will be unveiled the next time we come back.';
+      var wip = el('button', 'h-hot h-wip', faces.left); wip.type = 'button'; pos(wip, 700, 210, 816, 470);
+      wip.setAttribute('aria-label', 'A note pinned to the wall: ' + NOTE);
+      wip.innerHTML = '<span>' + NOTE + '</span>';
+      wip.addEventListener('click', function () { say(NOTE); });
       hot(faces.left, 'A red book that has slipped from the shelf', 700, 636, 780, 790, function (b) {
         b.classList.add('nudge'); setTimeout(function () { b.classList.remove('nudge'); }, 700);
         say('It won’t go back on the shelf. It wants to be read. Later.');
