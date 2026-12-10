@@ -1947,3 +1947,8 @@ html:has(.st-wireless) { overflow: hidden; }
   .ld-box ol.whispers li { margin-bottom: .4rem; font-size: .95rem; }
 }
 @media (min-width: 1100px) { .ld-jars ol.ledger { grid-template-columns: repeat(4, 1fr); } }
+.carry { margin-top: 1.6rem; border: 1px dashed var(--brass-dim); border-radius: 4px; padding: .9rem 1rem .5rem; }
+.carry h2 { margin-top: 0; }
+.carry form { display: flex; gap: .5rem; flex-wrap: wrap; }
+.carry input { flex: 1 1 14rem; min-height: 44px; padding: 0 .7rem; font: inherit; background: rgba(0,0,0,.3); color: var(--ink); border: 1px solid var(--brass-dim); border-radius: 3px; }
+.carry-err { color: #c96a6f; min-height: 1em; margin: .4rem 0 0; }

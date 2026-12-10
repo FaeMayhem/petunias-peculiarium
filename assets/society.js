@@ -56,11 +56,26 @@
   if (PREVIEW && me) mock.member = me;
   function remember(t, m) {
     if (t) { token = t; ls('pec-member', t); }
-    if (m) { me = m; ls('pec-member-info', JSON.stringify(m)); ls('pec-member-backstage', m.backstage ? '1' : null); }
+    if (m) { me = m; ls('pec-member-info', JSON.stringify(m)); ls('pec-member-backstage', m.backstage ? '1' : null); mergeJars(m.jars); }
   }
+  // Jars saved with the cup come back with it (10 Dec: restoring on the laptop brought the cup but not the jars).
+  // Union only: a find is never taken away.
+  function mergeJars(mj) {
+    if (!mj || typeof mj !== 'object') return;
+    var f = {}; try { f = JSON.parse(localStorage.getItem('pec-specimens') || '{}') || {}; } catch (e) {}
+    var C = window.PeculiariumCurios, added = 0;
+    Object.keys(mj).forEach(function (k) { if (mj[k] && !f[k] && (!C || C.specimens.some(function (s) { return s.id === k; }))) { f[k] = Date.now(); added++; } });
+    if (!added) return;
+    try {
+      localStorage.setItem('pec-specimens', JSON.stringify(f));
+      if (C && C.specimens.every(function (s) { return f[s.id]; })) { localStorage.setItem('pec-collector', '1'); localStorage.setItem('pec-earned', '1'); }
+    } catch (e) {}
+    if (C && C.found) Object.keys(f).forEach(function (k) { if (!C.found[k]) C.found[k] = f[k]; });
+  }
+  if (me && me.jars && !PREVIEW) mergeJars(me.jars);
   if (token && !PREVIEW) call('/society/me', { token: token }).then(function (j) { if (j.ok) { remember(null, j.member); paintShelf(); } }).catch(function () {});
   function hasRoom() { return !!(token && me); }
-  function jarsFound() { var C = window.PeculiariumCurios; var out = {}; if (C) C.specimens.forEach(function (s) { if (C.found[s.id]) out[s.id] = 1; }); return out; }
+  function jarsFound() { var C = window.PeculiariumCurios; var out = {}; if (C) C.specimens.forEach(function (s) { if (C.found[s.id]) out[s.id] = 1; }); if (me && me.jars) Object.keys(me.jars).forEach(function (k) { if (me.jars[k]) out[k] = 1; }); return out; }
   function rankNow() { var C = window.PeculiariumCurios, n = C && C.count ? C.count() : 0; return n >= 10 ? 3 : n >= 6 ? 2 : n >= 3 ? 1 : 0; }
   function curatorKey() { return lsRaw('pec-curator-key') || ''; }
 
