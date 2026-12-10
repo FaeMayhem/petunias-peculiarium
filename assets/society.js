@@ -201,7 +201,7 @@
   }
   function refuse(b) {
     b.classList.add('stuck'); setTimeout(function () { b.classList.remove('stuck'); }, 700);
-    say(pick('sigil', ['It won’t come out of the drawer for you.', 'Stuck fast. It knows whose hand it wants, and that isn’t yours.', 'Cold, and heavier than it looks. Leave it be.']));
+    say(pick('sigil', ['It won’t come out of the drawer for you.', 'Stuck fast. It knows whose hand it wants, and that isn’t yours.', 'Cold, and heavier than it looks. Leave it be.']) + ' (Holding a calling card? Press and hold the token, or give your three words on the ledger page.)');
   }
   function whisper(b) {
     var o = overlay('soc-paper soc-whisper', '<form class="soc-card" autocomplete="off"><h2>The token warms in your hand</h2>' +
