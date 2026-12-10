@@ -19,7 +19,7 @@
     box.innerHTML = '<p class="small">Opening the drawer...</p>';
     Promise.all([post({ action: "parcels" }), post({ action: "members" })]).then(function (r) {
       var p = r[0], m = r[1];
-      if (!p.ok) { box.innerHTML = '<p class="small">' + esc(p.error || "No answer.") + ' (Has the new worker code been pasted into Cloudflare, and the Society tables made?)</p>'; return; }
+      if (!p.ok) { box.innerHTML = '<p class="small">' + esc(p.error || "No answer.") + '</p>'; return; }
       var gv = function (g) { try { g = JSON.parse(g || "{}"); } catch (e) { g = {}; } return [g.tester ? "tester" : "", g.backstage ? "backstage" : ""].filter(Boolean).join(", ") || "cup and room"; };
       box.innerHTML = '<h3>Envelopes</h3>' + ((p.parcels || []).length ? '<ul class="bs-list">' + p.parcels.map(function (x) {
         return '<li data-id="' + x.id + '"><b>' + esc(x.addressee) + '</b> ' + (x.label ? '(' + esc(x.label) + ') ' : '') + '· ' + gv(x.gives) + ' · ' +
