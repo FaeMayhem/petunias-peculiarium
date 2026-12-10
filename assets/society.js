@@ -314,7 +314,7 @@
     var card = ls('pec-member-card') || '';
     var o = overlay('soc-paper', '<div class="soc-card"><h2>Your calling card</h2>' +
       (card ? '<p class="soc-callcard">' + esc(card.replace(/-/g, ' · ')) + '</p>' +
-        '<p class="soc-small">Keep these three words somewhere safe. On another phone, give them to the brass token in the desk drawer (press and hold it), and your cup and your room come with you. Nobody else will ever be shown them, not even here again on another phone.</p>' +
+        '<p class="soc-small">Keep these three words somewhere safe. On another phone or computer, give them on the ledger page (Bring your collection), or press and hold the brass token in the desk drawer, and your cup, your room and your jars come with you. Nobody else will ever be shown them, not even here again on another phone.</p>' +
         '<div class="soc-btns"><button type="button" class="soc-btn soc-copy">Copy the words</button></div>'
         : '<p class="soc-small">This phone doesn’t hold your card. If you wrote it down, it still works.</p>') +
       (first ? '<p class="soc-small">' + (me && me.shown === 'private' ? 'Your cup waits on the nightstand in your room.' : heldName ? 'Your cup is fired. The name goes on the Society shelf once Miss Pickman has looked at it.' : 'Your cup is on the Society shelf now, beside the study door.') + ' The room key fits that door too.</p>' : '') +
@@ -512,7 +512,7 @@
       '<h3>Yours, as a member</h3>' + li([
         'Tap your cup on the nightstand to repaint it.',
         '“Change the room” for wallpaper, quilt and lamp.',
-        'Your calling card (on the desk) brings your cup and room to another phone: press and hold the brass token in the study’s desk drawer and say the three words.'].concat(me && me.backstage ? ['Tap the brass token in the desk drawer to go backstage. Look at anything you like there.'] : [])) +
+        'Your calling card (on the desk) brings your cup, room and jars to another phone or computer: give the three words on the ledger page, or press and hold the brass token in the study’s desk drawer.'].concat(me && me.backstage ? ['Tap the brass token in the desk drawer to go backstage. Look at anything you like there.'] : [])) +
       '<h3>Coming</h3>' + li(['The fireplace is unveiled on Sunday, December 13.', 'More rooms open as the podcast goes on.', 'A map of the house, in the desk drawer.']) +
       (me && me.tester ? '<p class="soc-small">You’re a tester: tell Marie anything that’s broken, confusing or fun.</p>' : '') +
       '<div class="soc-btns"><button type="button" class="soc-btn soc-go">Pin it back up</button></div></div>');
