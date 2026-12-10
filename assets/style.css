@@ -1952,3 +1952,31 @@ html:has(.st-wireless) { overflow: hidden; }
 .carry form { display: flex; gap: .5rem; flex-wrap: wrap; }
 .carry input { flex: 1 1 14rem; min-height: 44px; padding: 0 .7rem; font: inherit; background: rgba(0,0,0,.3); color: var(--ink); border: 1px solid var(--brass-dim); border-radius: 3px; }
 .carry-err { color: #c96a6f; min-height: 1em; margin: .4rem 0 0; }
+/* Rank badge on the ledger (10 Dec) */
+.rank-badge { display: flex; align-items: center; gap: .8rem; margin: .2rem 0 .7rem; }
+.rb-medal { flex: none; width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle at 35% 30%, #f2d58c, #b98a3a 55%, #6e4c18); box-shadow: 0 0 0 3px #3b2a1c, 0 0 0 4px var(--brass-dim), 0 4px 10px rgba(0,0,0,.5); }
+.rb-medal b { font-family: var(--display); font-size: 1.35rem; color: #3b2410; text-shadow: 0 1px 0 rgba(255,240,200,.5); }
+.rank-badge.r0 .rb-medal { filter: grayscale(1) brightness(.6); }
+.rank-badge.r3 .rb-medal { background: radial-gradient(circle at 35% 30%, #e0707a, #8f1f27 60%, #4a0c12); }
+.rank-badge.r3 .rb-medal b { color: #fbe9d0; text-shadow: none; }
+.rb-text { display: flex; flex-direction: column; }
+.rb-kick { font-family: var(--mono); font-size: .66rem; letter-spacing: .16em; text-transform: uppercase; color: var(--brass); }
+.rb-text strong { font-family: var(--display); font-size: 1.45rem; line-height: 1.15; color: var(--ink); }
+.rb-next { font-family: var(--mono); font-size: .74rem; color: var(--fluid, var(--ink-soft)); letter-spacing: .04em; }
+@media (min-width: 900px) { .ld-side { position: static; max-height: none; overflow: visible; } }
+/* Bring your collection as a strip under the ledger's lede, visible on arrival (Marie, 10 Dec) */
+.carry-strip { margin: .2rem 0 1.2rem; padding: .6rem .9rem .3rem; border: 1px dashed var(--brass-dim); border-radius: 4px; background: rgba(0,0,0,.18); }
+.carry-strip .carry-h { font-size: 1.05rem; margin: 0 0 .1rem; }
+.carry-strip .carry-h::after { display: none; }
+.carry-strip .carry-lead { margin: 0 0 .45rem; }
+.carry-strip .carry-err:empty, .carry-strip .carry-status:empty { display: none; }
+.carry-strip .carry-err, .carry-strip .carry-status { margin: .35rem 0 .2rem; }
+@media (min-width: 900px) {
+  .carry-strip { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 26rem); align-items: center; gap: .2rem 1rem; padding: .55rem .9rem; }
+  .carry-strip .carry-h { margin: 0; white-space: nowrap; }
+  .carry-strip .carry-lead { margin: 0; }
+  .carry-strip form { flex-wrap: nowrap; }
+  .carry-strip .carry-err, .carry-strip .carry-status { grid-column: 1 / -1; margin: .2rem 0 0; }
+}
+.carry-strip .pin-btn { white-space: nowrap; }
