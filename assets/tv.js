@@ -89,7 +89,7 @@
       var s = document.createElement('span'); s.textContent = p.title;
       var e = document.createElement('em'); e.textContent = p.kind;
       b.appendChild(im); b.appendChild(s); b.appendChild(e);
-      b.addEventListener('click', function () { if (!on) { on = true; off.style.display = 'none'; video.controls = true; } show(i, true); window.scrollTo({ top: document.querySelector('.tv-wrap').offsetTop - 10, behavior: 'smooth' }); });
+      b.addEventListener('click', function () { if (!on) { on = true; off.style.display = 'none'; video.controls = true; } show(i, true); var t = document.querySelector('.televisor'), r = t.getBoundingClientRect(), nb = document.querySelector('nav.site-nav'), nh = nb ? nb.getBoundingClientRect().height : 0, room = innerHeight - nh, h = r.height + 30; window.scrollTo({ top: Math.max(0, r.top + scrollY - 30 - nh - Math.max(12, (room - h) / 2)), behavior: 'smooth' }); });
       guide.appendChild(b);
     });
     var want = location.hash.slice(1), start = 0;

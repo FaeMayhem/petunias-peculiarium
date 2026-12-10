@@ -56,6 +56,65 @@
       nav.appendChild(a);
     });
   });
+  // Ledger in the menu once the specimen hunt has begun (Marie, 10 Dec)
+  ready(function () {
+    var n = 0;
+    try { n = Object.keys(JSON.parse(localStorage.getItem("pec-specimens") || "{}") || {}).length; } catch (e) {}
+    if (!n) return;
+    document.querySelectorAll("nav.site-nav").forEach(function (nav) {
+      if (nav.querySelector(".nav-ledger")) return;
+      var a = document.createElement("a");
+      a.className = "nav-ledger"; a.href = "/ledger.html"; a.textContent = "The Ledger";
+      if (/\/ledger\.html$/.test(location.pathname)) a.setAttribute("aria-current", "page");
+      var after = nav.querySelector('a[href$="extras.html"]');
+      if (after && after.nextSibling) nav.insertBefore(a, after.nextSibling); else nav.appendChild(a);
+    });
+  });
+
+  // Arriving from a click elsewhere on the site: skip the jar picture at the top and land on the thing
+  // itself (Marie, 10 Dec). A page can mark its main object with data-arrive (centred on screen) or
+  // data-arrive="top" (lined up under the menu). Other pages land with their title at the top.
+  // Not on the home page, not on reload or back/forward, not when the address names a spot on the page.
+  ready(function () {
+    var path = location.pathname;
+    if (path === "/" || /\/index\.html$/.test(path)) return;
+    var nav = null;
+    try { nav = performance.getEntriesByType("navigation")[0]; } catch (e) {}
+    if (nav && nav.type && nav.type !== "navigate") return;
+    var ref = null;
+    try { ref = document.referrer ? new URL(document.referrer) : null; } catch (e) {}
+    if (!ref || ref.origin !== location.origin || (ref.pathname === path && ref.search === location.search)) return;
+    var h = location.hash.slice(1);
+    if (h) { try { if (document.getElementById(decodeURIComponent(h))) return; } catch (e) {} }
+    var moved = false, mine = false;
+    var stop = function () { if (!mine) moved = true; };
+    window.addEventListener("wheel", stop, { passive: true, once: true });
+    window.addEventListener("touchstart", stop, { passive: true, once: true });
+    window.addEventListener("keydown", stop, { once: true });
+    function go() {
+      if (moved) return;
+      var bar = document.querySelector("nav.site-nav");
+      var barH = bar ? bar.getBoundingClientRect().height : 0;
+      var el = document.querySelector("[data-arrive]"), y;
+      if (el) {
+        var r = el.getBoundingClientRect(), top = r.top + window.scrollY;
+        var room = window.innerHeight - barH;
+        var lift = parseFloat(el.getAttribute("data-arrive-lift") || "0");
+        if (el.getAttribute("data-arrive") === "top" || r.height + lift > room) y = top - lift - barH - 12;
+        else y = top - lift - barH - (room - r.height - lift) / 2;
+      } else {
+        var k = document.querySelector("header.site .kicker, header.site h1");
+        if (!k) return;
+        y = k.getBoundingClientRect().top + window.scrollY - 14;
+      }
+      mine = true;
+      window.scrollTo(0, Math.max(0, Math.round(y)));
+      setTimeout(function () { mine = false; }, 50);
+    }
+    go();
+    window.addEventListener("load", go, { once: true });
+  });
+
   ready(function () {
     var main = document.querySelector("main");
     if (main && !main.id) main.id = "main";

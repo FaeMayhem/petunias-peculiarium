@@ -599,7 +599,7 @@
 
   /* ---------- the radio ---------- */
   var stations = [], playing = null, stTimer = null;
-  fetch('data/radio.json?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : []; }).then(function (j) { stations = j.stations || j || []; }).catch(function () {});
+  fetch('data/radio.json?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : []; }).then(function (j) { stations = j.stations || (Array.isArray(j) ? j : []); }).catch(function () {});
   function staticNoise(sec, sweep) {
     var c = audio(); if (!c) return;
     var n = c.createBufferSource(), b = c.createBuffer(1, c.sampleRate * sec, c.sampleRate), d = b.getChannelData(0);
@@ -610,18 +610,57 @@
     if (sweep) { var o = c.createOscillator(), og = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(400, c.currentTime); o.frequency.exponentialRampToValueAtTime(2400, c.currentTime + sec * 0.6); o.frequency.exponentialRampToValueAtTime(700, c.currentTime + sec);
       og.gain.setValueAtTime(0.025, c.currentTime); og.gain.linearRampToValueAtTime(0, c.currentTime + sec); o.connect(og); og.connect(c.destination); o.start(); o.stop(c.currentTime + sec); }
   }
-  radio.addEventListener('click', function (e) {
-    var target = e.currentTarget;
-    if (playing) { playing.pause(); playing = null; }
-    clearTimeout(stTimer); radio.classList.add('on'); hush(); staticNoise(1.6, true);
-    if (!stations.length) { stTimer = setTimeout(function () { radio.classList.remove('on'); }, 1800); note('Nothing but static tonight. Something is trying to come through. Try again soon.', target); return; }
+  // Two channels (Marie, 10 Dec): STORY HOUR (episode clips from data/radio.json "stations", Claude picks,
+  // Marie approves) and the MUSIC CHANNEL (her own songs from radio.json "songs" [{title, file}], hosted
+  // here, plus the Spotify playlist "Petunia's Peculiarium" in a little wireless set).
+  var PLAYLIST = '780GZ5rDdSZimPeTTZgKmv', songs = [], wireless = null;
+  fetch('data/radio.json?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) { songs = (j && j.songs) || []; }).catch(function () {});
+  function story(target) {
+    if (!stations.length) { stTimer = setTimeout(function () { radio.classList.remove('on'); }, 1800); note('Story hour is all static tonight. Something is trying to come through. Try again soon.', target); return; }
     var s = cycle(stations, 'st-radio');
     stTimer = setTimeout(function () {
       playing = new Audio(s.file); playing.volume = 0; playing.play().catch(function () {});
       var v = 0, fade = setInterval(function () { v = Math.min(1, v + 0.1); if (playing) playing.volume = v; if (v >= 1) clearInterval(fade); }, 80);
-      note('Station ' + (stations.indexOf(s) + 1) + ' · ' + s.title + (s.link ? ' <a href="' + s.link + '">Hear the whole story</a>' : ''), target, true);
+      note('Story hour · ' + s.title + (s.link ? ' <a href="' + s.link + '">Hear the whole story</a>' : ''), target, true);
       playing.onended = function () { staticNoise(1.2, false); setTimeout(function () { radio.classList.remove('on'); }, 1200); playing = null; };
     }, 1300);
+  }
+  function music() {
+    if (wireless) { wireless.remove(); wireless = null; }
+    var w = document.createElement('div'); w.className = 'st-wireless'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', 'The music channel');
+    var own = songs.map(function (x, i) { return '<li><button type="button" data-i="' + i + '">&#9654; ' + x.title + '</button></li>'; }).join('');
+    w.innerHTML = '<div class="st-w-card"><p class="st-w-kick">The Peculiarium wireless</p><h3>The music channel</h3>' +
+      (own ? '<p class="st-w-sub">From the house band</p><ul class="st-w-own">' + own + '</ul>' : '') +
+      '<p class="st-w-sub">Petunia’s gramophone records</p>' +
+      '<iframe title="Petunia’s Peculiarium playlist on Spotify" src="https://open.spotify.com/embed/playlist/' + PLAYLIST + '?utm_source=generator&theme=0" height="352" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>' +
+      '<p class="st-w-foot"><a href="https://open.spotify.com/playlist/' + PLAYLIST + '" target="_blank" rel="noopener">Open in Spotify</a><button type="button" class="st-w-off">Switch off</button></p></div>';
+    var off = function () { if (playing) { playing.pause(); playing = null; } w.remove(); wireless = null; radio.classList.remove('on'); };
+    w.addEventListener('click', function (e) { if (e.target === w) off(); });
+    w.querySelector('.st-w-off').addEventListener('click', off);
+    w.querySelectorAll('.st-w-own button').forEach(function (bt) {
+      bt.addEventListener('click', function () {
+        var x = songs[+bt.dataset.i]; if (playing) playing.pause(); hush();
+        playing = new Audio(x.file); playing.play().catch(function () {});
+        w.querySelectorAll('.st-w-own button').forEach(function (o) { o.classList.toggle('now', o === bt); });
+      });
+    });
+    document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape') { off(); document.removeEventListener('keydown', esc); } });
+    document.body.appendChild(w); wireless = w; w.querySelector('.st-w-off').focus({ preventScroll: true });
+  }
+  radio.addEventListener('click', function (e) {
+    var target = e.currentTarget;
+    if (playing) { playing.pause(); playing = null; }
+    clearTimeout(stTimer); radio.classList.add('on'); hush(); staticNoise(1.6, true);
+    stTimer = setTimeout(function () {
+      note('Turn the dial: <span class="st-dials"><button type="button" data-ch="music">&#9835; Music</button><button type="button" data-ch="story">Story hour</button></span>', target, true);
+      document.querySelectorAll('.st-dials button').forEach(function (bt) {
+        bt.addEventListener('click', function (ev) {
+          ev.stopPropagation(); staticNoise(0.7, true);
+          document.querySelector('.study .st-note').classList.remove('on');
+          if (bt.dataset.ch === 'music') music(); else story(target);
+        });
+      });
+    }, 900);
   });
 
   /* ---------- assemble ---------- */

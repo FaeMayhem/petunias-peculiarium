@@ -419,10 +419,45 @@ def armchair():
     d.rounded_rectangle([36 * S, 196 * S, 144 * S, 236 * S], 10 * S, fill=VL, outline=VD, width=2 * S)
     d.rectangle([6 * S, 236 * S, 174 * S, 264 * S], fill=V, outline=VD, width=2 * S)
     for x in range(12, 172, 8): d.ellipse(P((x - 1.5, 238), (x + 1.5, 241)), fill=(200, 160, 80, 255))
-    # a knitted throw over one arm, in moss green with a stripe
-    d.polygon(P((132, 150), (176, 160), (172, 250), (150, 256), (136, 200)), fill=(70, 96, 64, 255), outline=(40, 58, 36, 255))
-    for yy in range(166, 250, 9): d.line(P((140, yy), (172, yy + 2)), fill=(96, 124, 84, 255), width=S)
-    d.line(P((138, 214), (174, 218)), fill=(180, 150, 90, 255), width=2 * S)
+    # a knitted throw slung over the back corner and down the right arm (10 Dec: the old flat
+    # rectangle read as "a weird green patch"). Soft draped edges, knit rows that follow the folds,
+    # a fringe at the hem, and the knitting needles still in the unfinished top edge.
+    G, GD, GL, GS = (78, 104, 70), (44, 62, 40), (104, 134, 92), (170, 140, 80)
+    def wav(x0, x1, y, amp, n=24, ph=0.0):
+        return [(x0 + (x1 - x0) * i / n, y + amp * math.sin(i / n * math.pi * 3 + ph)) for i in range(n + 1)]
+    top = [(118, 34), (130, 26), (144, 30), (156, 40), (166, 52)]
+    right = [(170, 80), (176, 130), (178, 176), (176, 220), (174, 246)]
+    hem = list(reversed(wav(132, 174, 250, 3.5)))
+    left = [(128, 214), (134, 186), (140, 150), (136, 110), (126, 70)]
+    body = top + right + hem + left
+    d.polygon(P(*body), fill=G + (255,), outline=GD + (255,))
+    # shading: the fold where it turns over the arm, and a shadow down the inside edge
+    d.polygon(P(*(wav(137, 176, 154, 2.5, 12) + list(reversed(wav(135, 177, 172, 3, 12, 1.0))))), fill=(60, 82, 54, 255))
+    d.line(P(*wav(135, 177, 172, 3, 12, 1.0)), fill=GD + (255,), width=S)
+    d.polygon(P((128, 70), (136, 110), (140, 150), (146, 150), (142, 108), (134, 66)), fill=(60, 82, 54, 255))
+    # knit rows (little V stitches) that bend with the drape
+    for row, yy in enumerate(range(44, 246, 7)):
+        if 150 <= yy <= 178: continue
+        x0 = 132 if yy < 120 else 140 if yy < 150 else 134
+        x1 = 166 if yy < 70 else 172
+        for k, xx in enumerate(range(int(x0), int(x1), 5)):
+            sag = 2.2 * math.sin((xx - x0) / max(1, x1 - x0) * math.pi)
+            y0 = yy + sag
+            d.line(P((xx, y0), (xx + 2.5, y0 + 3)), fill=GL + (255,), width=S)
+            d.line(P((xx + 2.5, y0 + 3), (xx + 5, y0)), fill=GL + (255,), width=S)
+    # two ochre stripes near the hem
+    for yy in (226, 234):
+        d.line(P(*wav(134, 175, yy, 1.8, 12)), fill=GS + (255,), width=2 * S)
+    # fringe
+    for i, (x, y) in enumerate(wav(134, 172, 250, 3.5, 16)):
+        d.line(P((x, y), (x + (1 if i % 2 else -1), y + 10)), fill=GD + (255,), width=S)
+    # the unfinished edge: two needles poking out of the top, a strand of yarn to the ball on the seat
+    d.line(P((116, 40), (150, 14)), fill=(190, 190, 196, 255), width=2 * S); d.ellipse(P((147, 10), (153, 16)), fill=(150, 112, 44, 255))
+    d.line(P((124, 42), (162, 22)), fill=(190, 190, 196, 255), width=2 * S); d.ellipse(P((159, 18), (165, 24)), fill=(150, 112, 44, 255))
+    d.line(P((126, 70), (118, 120), (112, 180), (108, 206)), fill=GL + (255,), width=S)
+    d.ellipse(P((98, 200), (118, 220)), fill=G + (255,), outline=GD + (255,), width=S)
+    d.arc(P((101, 203), (115, 217)), 200, 340, fill=GL + (255,), width=S)
+    d.arc(P((101, 203), (115, 217)), 20, 160, fill=GL + (255,), width=S)
     im = im.resize((W0 * 2, H0 * 2), Image.LANCZOS); save(im, 'armchair')
 
 def sidetable():

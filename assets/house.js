@@ -231,7 +231,7 @@
       rug.style.width = 'calc(var(--S) * .36)'; rug.style.height = 'calc(var(--S) * .24)'; rug.style.left = 'calc(var(--S) * -.18)'; rug.style.top = 'calc(var(--S) * -.12)';
       rug.style.transform = 'var(--cam) translate3d(calc(var(--S) * .33), calc(var(--H) / 2 - 1px), 0px) rotateX(90deg) rotateZ(90deg)';
       // the armchair, on the rug in front of the fireplace, turned toward the fire
-      var chairB = prop('h-armchair', 'assets/house/armchair.png', .3, -.2, .22, 300 / 180, -35, 'A red wingback armchair with a knitted throw, in front of the fire', function (b) {
+      var chairB = prop('h-armchair', 'assets/house/armchair.png?v=2', .3, -.2, .22, 300 / 180, -35, 'A red wingback armchair with a knitted throw, in front of the fire', function (b) {
         b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge');
         say(pickLine('armchair', ['Her reading chair. The dent in the cushion is exactly her shape.', 'Sit, if you like. Vesalius will want it back.', 'The throw is half-finished. So is the chair, honestly. The springs have opinions.']));
       });

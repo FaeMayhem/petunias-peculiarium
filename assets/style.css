@@ -1903,3 +1903,47 @@ html.calm .cabinet a.drawer.rattle, html.calm .cabinet a.drawer.just-opened { an
 html.easyfont .ws-pin { font-family: var(--body); font-style: italic; }
 html.contrast .ws-script { background: #fff; color: #000; }
 .ws-audio { display: block; width: 100%; max-width: 28rem; height: 40px; margin: 0.5rem 0 0.4rem; color-scheme: dark; }
+
+/* Specimen and beyond cards: when the card is taller than the screen (laptops), the card scrolls
+   and the page behind it stays put (Marie, 10 Dec). */
+.specimen-card-wrap, .beyond-wrap { align-items: flex-start; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.specimen-card, .beyond-card { margin: auto 0; flex: none; }
+html:has(.specimen-card-wrap), html:has(.beyond-wrap) { overflow: hidden; }
+
+/* The radio's two channels (10 Dec) */
+.study .st-dials { display: flex; gap: .4rem; margin-top: .35rem; flex-wrap: wrap; }
+.study .st-dials button { font: inherit; font-style: normal; font-size: .85em; padding: .25rem .6rem; min-height: 32px; border-radius: 3px; border: 1px solid #7a5a30; background: #3b2a1c; color: #efe6d0; cursor: pointer; }
+.st-wireless { position: fixed; inset: 0; z-index: 80; display: flex; align-items: flex-start; justify-content: center; padding: 1rem; overflow-y: auto; overscroll-behavior: contain; background: rgba(5, 7, 6, 0.75); animation: fadein .25s ease; }
+.st-w-card { margin: auto 0; flex: none; width: min(24rem, 100%); padding: 1rem 1rem .8rem; border-radius: 22px 22px 8px 8px; color: #efe6d0;
+  background: repeating-linear-gradient(92deg, rgba(0,0,0,.08) 0 3px, rgba(255,255,255,.03) 3px 7px), linear-gradient(180deg, #6b3f22, #3a2010);
+  box-shadow: 0 18px 40px rgba(0,0,0,.6), inset 0 0 0 3px #2a170b, inset 0 0 0 8px #7a4c2a, inset 0 0 0 10px #2a170b; }
+.st-w-kick { font-family: var(--mono); font-size: .66rem; letter-spacing: .16em; text-transform: uppercase; color: var(--brass); margin: .3rem 0 0; text-align: center; }
+.st-w-card h3 { font-family: var(--display); font-size: 1.4rem; margin: .1rem 0 .6rem; text-align: center; color: #f2dfae; }
+.st-w-sub { font-style: italic; font-size: .85rem; margin: .4rem 0 .3rem; color: #e8cf8f; }
+.st-w-own { list-style: none; margin: 0 0 .5rem; padding: 0; display: grid; gap: .3rem; }
+.st-w-own button { width: 100%; text-align: left; font: inherit; padding: .45rem .6rem; min-height: 40px; border-radius: 4px; border: 1px solid #2a170b; background: rgba(0,0,0,.35); color: #efe6d0; cursor: pointer; }
+.st-w-own button.now { background: #c9a24f; color: #2a170b; }
+.st-w-card iframe { display: block; width: 100%; border: 0; border-radius: 10px; }
+.st-w-foot { display: flex; justify-content: space-between; align-items: center; gap: .6rem; margin: .7rem 0 0; }
+.st-w-foot a { color: #f2dfae; }
+.st-w-off { min-height: 40px; padding: 0 1rem; font-family: var(--mono); font-size: .8rem; background: #1d1612; color: #efe6d0; border: 1px solid #7a5a30; border-radius: 3px; cursor: pointer; }
+html:has(.st-wireless) { overflow: hidden; }
+
+/* The ledger as a desk on wider screens (Marie, 10 Dec): smaller jars on the left, Petunia's whispers
+   and your rank beside them, messages from beyond and the visitors underneath. Phones keep one column. */
+.ld-box h2:first-child, .ld-beyond h2:first-child, .ld-visitors h2:first-child { margin-top: 0; }
+@media (min-width: 900px) {
+  main.ledger-page { max-width: 68rem; }
+  .ledger-desk { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 1.6rem; align-items: start; margin-top: .4rem; }
+  .ld-jars ol.ledger { margin-top: .6rem; gap: .55rem; }
+  .ld-jars ol.ledger .jar-btn { padding: .6rem .4rem; font-size: .9rem; }
+  .ld-side { display: grid; gap: 1rem; position: sticky; top: 3.4rem; max-height: calc(100vh - 4.4rem); overflow-y: auto; overscroll-behavior: contain; }
+  .ld-box { border: 1px solid var(--brass-dim); border-radius: 4px; padding: .9rem 1rem .6rem; background: rgba(0, 0, 0, 0.22); }
+  .ld-whispers ol.whispers { margin: 0; }
+  .ledger-lower { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6rem; align-items: start; margin-top: 1.6rem; }
+}
+@media (min-width: 900px) {
+  .ld-box h2 { font-size: 1.35rem; }
+  .ld-box ol.whispers li { margin-bottom: .4rem; font-size: .95rem; }
+}
+@media (min-width: 1100px) { .ld-jars ol.ledger { grid-template-columns: repeat(4, 1fr); } }
