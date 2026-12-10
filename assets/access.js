@@ -56,6 +56,29 @@
       nav.appendChild(a);
     });
   });
+  // Marie's own cup is the curator (10 Dec). Once per visit, a device holding a member pass asks the house who it
+  // is; on Petunia's devices the pass goes into the curator-key slot, so her tools and locked links open.
+  ready(function () {
+    var tok = null, k = "";
+    try { tok = localStorage.getItem("pec-member"); k = localStorage.getItem("pec-curator-key") || ""; if (sessionStorage.getItem("pec-who")) return; } catch (e) { return; }
+    if (!tok) return;
+    fetch("/data/notes.json", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (c) {
+      var api = String(c.api_url || "").replace(/\/$/, ""); if (!api) throw 0;
+      return fetch(api + "/society/me", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: tok }) });
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j || !j.ok || !j.member) return;
+      try { sessionStorage.setItem("pec-who", "1"); localStorage.setItem("pec-member-info", JSON.stringify(j.member)); } catch (e) {}
+      var was = false; try { was = localStorage.getItem("pec-curator") === "1"; } catch (e) {}
+      try {
+        if (j.member.curator) {
+          if (!k || k.indexOf("member:") === 0) localStorage.setItem("pec-curator-key", "member:" + tok);
+          localStorage.setItem("pec-curator", "1"); localStorage.setItem("pec-member-backstage", "1");
+          if (!was && /backstage/.test(location.pathname)) location.reload();
+        } else if (k.indexOf("member:") === 0) { localStorage.removeItem("pec-curator-key"); localStorage.removeItem("pec-curator"); }
+      } catch (e) {}
+    }).catch(function () {});
+  });
+
   // Ledger in the menu once the specimen hunt has begun (Marie, 10 Dec)
   ready(function () {
     var n = 0;

@@ -56,7 +56,21 @@
   if (PREVIEW && me) mock.member = me;
   function remember(t, m) {
     if (t) { token = t; ls('pec-member', t); }
-    if (m) { me = m; ls('pec-member-info', JSON.stringify(m)); ls('pec-member-backstage', m.backstage ? '1' : null); mergeJars(m.jars); }
+    if (m) { me = m; ls('pec-member-info', JSON.stringify(m)); ls('pec-member-backstage', m.backstage ? '1' : null); mergeJars(m.jars); curatorPass(m); }
+  }
+  // Marie's own cup is the curator (10 Dec): her devices keep a member pass in the curator-key slot, so the
+  // board's tidy tools, parcels, backstage and the locked links all know her without a separate key.
+  function curatorPass(m) {
+    if (PREVIEW) return;
+    var k = lsRaw('pec-curator-key') || '';
+    try {
+      if (m.curator && token) {
+        if (!k || k.indexOf('member:') === 0) localStorage.setItem('pec-curator-key', 'member:' + token);
+        localStorage.setItem('pec-curator', '1');
+      } else if (k.indexOf('member:') === 0) {
+        localStorage.removeItem('pec-curator-key'); localStorage.removeItem('pec-curator');
+      }
+    } catch (e) {}
   }
   // Jars saved with the cup come back with it (10 Dec: restoring on the laptop brought the cup but not the jars).
   // Union only: a find is never taken away.

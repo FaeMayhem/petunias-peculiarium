@@ -40,6 +40,9 @@
       btn.disabled = false;
       if (!j.ok) { err.textContent = j.error || 'No cup in this house answers to that card.'; return; }
       set('pec-member', j.token); set('pec-member-info', JSON.stringify(j.member)); set('pec-member-backstage', j.member.backstage ? '1' : null);
+      var ck = get('pec-curator-key') || '';
+      if (j.member.curator) { if (!ck || ck.indexOf('member:') === 0) set('pec-curator-key', 'member:' + j.token); set('pec-curator', '1'); }
+      else if (ck.indexOf('member:') === 0) { set('pec-curator-key', null); set('pec-curator', null); }
       var found = {}; try { found = JSON.parse(get('pec-specimens') || '{}') || {}; } catch (er) {}
       var before = Object.keys(found).length, mj = j.member.jars || {};
       Object.keys(mj).forEach(function (k) { if (mj[k] && !found[k] && (!C || C.specimens.some(function (s) { return s.id === k; }))) found[k] = Date.now(); });

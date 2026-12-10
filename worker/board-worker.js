@@ -176,12 +176,20 @@ async function newKey(env, memberId) {
   await env.DB.prepare("INSERT INTO member_keys (key_hash, member_id) VALUES (?, ?)").bind(await hex64(token + "|member"), memberId).run();
   return token;
 }
+// Marie's own cup is the curator (10 Dec): a device holding her member pass sends it as "member:<token>" in the
+// old curator-key slot, so every curator tool works without a separate key to remember.
+async function curatorMember(env, key) {
+  const k = String(key || "");
+  if (!k.startsWith("member:")) return null;
+  const m = await memberBy(env, k.slice(7));
+  return m && m.curator ? m : null;
+}
 function publicMember(m) {
   let room = {}, jars = {};
   try { room = JSON.parse(m.room || "{}"); } catch (e) {}
   try { jars = JSON.parse(m.jars || "{}"); } catch (e) {}
   return { id: m.id, name: m.name, shown: m.shown, public_name: m.public_name, pattern: m.pattern, room, jars, rank: m.rank,
-    tester: !!m.tester, backstage: !!m.backstage, painted: !!m.painted, since: m.created_at };
+    tester: !!m.tester, backstage: !!m.backstage || !!m.curator, curator: !!m.curator, painted: !!m.painted, since: m.created_at };
 }
 function cardOf() {
   const pick = () => CARD_WORDS[crypto.getRandomValues(new Uint32Array(1))[0] % CARD_WORDS.length];
@@ -239,6 +247,8 @@ async function society(request, env, origin, path) {
   if (path === "/society/sigil") {
     // the sigil token in the desk drawer opens a way to backstage for Marie (curator key) and members she has let in
     if (b.key && (await hex64(String(b.key))) === CURATOR_HASH) return json({ ok: true, who: "curator" }, 200, origin);
+    if (await curatorMember(env, b.key)) return json({ ok: true, who: "curator" }, 200, origin);
+    if (m && m.curator) return json({ ok: true, who: "curator" }, 200, origin);
     if (m && m.backstage) return json({ ok: true, who: "member", name: m.name }, 200, origin);
     return json({ ok: false, error: "It won't come out of the drawer for you." }, 403, origin);
   }
@@ -279,7 +289,8 @@ export default {
       const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(b.key || "")));
       const h = [...new Uint8Array(buf)].map((x) => x.toString(16).padStart(2, "0")).join("");
       let role = h === CURATOR_HASH ? "curator" : "";
-      if (!role && b.member) { const mm = await memberBy(env, b.member); if (mm && mm.backstage) role = "tester"; }
+      if (!role && (await curatorMember(env, b.key))) role = "curator";
+      if (!role && b.member) { const mm = await memberBy(env, b.member); if (mm && mm.curator) role = "curator"; else if (mm && mm.backstage) role = "tester"; }
       if (!role) return json({ error: "That key doesn't fit." }, 403, origin);
       if (role === "tester" && !LOOK_ONLY.includes(b.action)) return json({ error: "Only Marie can change that." }, 403, origin);
       const id = Math.floor(Number(b.id) || 0);
