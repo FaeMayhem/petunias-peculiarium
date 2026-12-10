@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/style.css?v=100">
+  <link rel="stylesheet" href="assets/style.css?v=101">
   <script src="assets/access.js?v=4"></script>
   <meta name="robots" content="noindex, nofollow">
 </head>
@@ -66,11 +66,20 @@
     (function () {
       var b = document.getElementById("bs-curator"), on = false;
       try { on = localStorage.getItem("pec-curator") === "1"; } catch (e) {}
+      var note = document.createElement("span"); note.className = "small"; b.parentNode.appendChild(note);
       var paint = function () { b.textContent = on ? "This device is yours. Forget it" : "Remember this device as mine"; b.setAttribute("aria-pressed", on ? "true" : "false"); };
+      // Marking a device as Petunia's needs her curator key, checked by the board (10 Dec: guests come backstage).
       b.addEventListener("click", function () {
-        on = !on;
-        try { if (on) localStorage.setItem("pec-curator", "1"); else localStorage.removeItem("pec-curator"); } catch (e) {}
-        paint(); location.reload();
+        if (on) { on = false; try { localStorage.removeItem("pec-curator"); } catch (e) {} paint(); location.reload(); return; }
+        var k = null; try { k = localStorage.getItem("pec-curator-key"); } catch (e) {}
+        if (!k) { note.textContent = "Petunia only. Save the curator key below first."; return; }
+        note.textContent = "Checking...";
+        fetch("data/notes.json", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (c) {
+          return fetch(String(c.api_url || "").replace(/\/$/, "") + "/tidy", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key: k, action: "check" }) });
+        }).then(function (r) { return r.json(); }).then(function (j) {
+          if (!j.ok) { note.textContent = "That key isn't Petunia's. Stay out."; return; }
+          on = true; try { localStorage.setItem("pec-curator", "1"); } catch (e) {} paint(); location.reload();
+        }).catch(function () { note.textContent = "Nothing answers. Try again in a moment."; });
       });
       paint();
     })();
@@ -311,6 +320,20 @@
   <script src="assets/wonders.js?v=15" defer></script>
   <script src="assets/reanimate.js?v=6" defer></script>
   <script src="assets/backstage.js?v=8" defer></script>
+  <script>
+  // Petunia-only links: on any device not marked as hers, they keep their lock and lose their address.
+  (function () {
+    var mine = false; try { mine = localStorage.getItem("pec-curator") === "1"; } catch (e) {}
+    if (mine) return;
+    document.querySelectorAll("a.bs-locked").forEach(function (a) {
+      var sp = document.createElement("span"); sp.className = "bs-locked bs-shut"; sp.textContent = a.textContent;
+      sp.title = "For Petunia only. Stay out."; sp.setAttribute("role", "button"); sp.tabIndex = 0;
+      var say = function () { sp.classList.add("bs-said"); sp.setAttribute("data-say", "Petunia only. Stay out."); setTimeout(function () { sp.classList.remove("bs-said"); }, 2200); };
+      sp.addEventListener("click", say); sp.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); say(); } });
+      a.replaceWith(sp);
+    });
+  })();
+  </script>
   <script src="assets/curator.js?v=5" defer></script>
   <script src="assets/houselog.js?v=2" defer></script>
   <script src="assets/parcels.js?v=2" defer></script>

@@ -1983,3 +1983,6 @@ html:has(.st-wireless) { overflow: hidden; }
 /* Backstage: Petunia-only links carry a lock (Marie, 10 Dec: guests will be backstage) */
 a.bs-locked::before { content: "\1F512"; font-size: .85em; margin-right: .3em; opacity: .85; text-decoration: none; display: inline-block; }
 .bs-lock-note { display: block; margin-top: .25rem; font-family: var(--mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: #c96a6f; }
+.bs-locked::before { content: "\1F512"; font-size: .85em; margin-right: .3em; opacity: .85; display: inline-block; }
+span.bs-shut { color: var(--ink-soft); cursor: not-allowed; position: relative; }
+span.bs-shut.bs-said::after { content: attr(data-say); margin-left: .5em; font-family: var(--mono); font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: #c96a6f; }
