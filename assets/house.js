@@ -318,6 +318,7 @@
         closer: function (src, t, l) { closer(src, t, l); }, facing: function () { return facing(); },
         // a second room in the same box (the guest room, society.js): each wall gets a layer that covers the study's while 'guest' is on
         layer: function (name) { var f = faces[name], l = f.querySelector(':scope > .h-glayer'); if (!l) { l = el('div', 'h-glayer', f); } return l; },
+        roomTone: function (on) { ambience(!!on && inside); },             // the ticking clock: only in rooms that have one
         guest: function (on) { stage.classList.toggle('guest', !!on); if (on) { dragYaw = Math.round(yaw / 360) * 360; dragPitch = 0; tZoom = 1; } } };
       try { window.dispatchEvent(new CustomEvent('pec-house-built')); } catch (e) {}
     }

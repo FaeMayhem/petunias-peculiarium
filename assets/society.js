@@ -797,11 +797,11 @@
       stopMirror(); crackleOff(); H.stage.classList.remove('gdark', 'gsun', 'gcloud'); bar.remove();
       var tc = H.stage.querySelector('.soc-tea'); if (tc) tc.remove();
       Object.keys(L).forEach(function (k) { L[k].innerHTML = ''; }); FL.innerHTML = '';
-      if (!quiet) { H.guest(false); H.turn(180); } G = null;
+      if (!quiet) { H.guest(false); H.turn(180); } G = null; if (H.roomTone) H.roomTone(true);
       var bk = document.querySelector('.soc-door-glow'); if (bk) bk.classList.remove('on');
     }
     G = { out: out, L: L, p: p, art: artEl, bed: bed, lamp: lamp, vine: vineEl, plant: plantEl, furn: furn, rug: rugFloor };
-    H.guest(true);
+    H.guest(true); if (H.roomTone) H.roomTone(false);
     if (!ls('pec-room-seen')) { ls('pec-room-seen', '1'); setTimeout(function () { rsay('Your room. Make yourself at home. Letters on the desk, behind you.'); }, 900); }
     if (C && !PREVIEW) call('/society/save', { token: token, jars: jarsFound(), rank: rankNow() }).then(function (j) { if (j.ok) remember(null, j.member); }).catch(function () {});
   }

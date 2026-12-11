@@ -35,6 +35,52 @@
     var s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; f.type = 'bandpass'; f.frequency.value = freq || 2000; g.gain.value = vol || .1;
     s.connect(f); f.connect(g); g.connect(c.destination); s.start();
   }
+  /* ---------- outdoor sounds, for the glasshouse and the front steps: wind, birds, now and then a carriage going by ---------- */
+  var outN = null, outG = null, outT = 0;
+  function outdoors(on) {
+    clearTimeout(outT);
+    if (outG) { var g0 = outG, s0 = outN; try { g0.gain.setTargetAtTime(0, ac.currentTime, .4); } catch (e) {} setTimeout(function () { try { s0.stop(); } catch (e) {} }, 1500); outG = outN = null; }
+    if (!on) return; var c = ctx(); if (!c) return;
+    var len = c.sampleRate * 6, b = c.createBuffer(1, len, c.sampleRate), d = b.getChannelData(0), last = 0;
+    for (var i = 0; i < len; i++) { last = (last + .02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3.2; }       // brown noise: wind
+    outN = c.createBufferSource(); outN.buffer = b; outN.loop = true;
+    var f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 420;
+    var lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = .09; lg.gain.value = 260; lfo.connect(lg); lg.connect(f.frequency); lfo.start();
+    outG = c.createGain(); outG.gain.value = 0; outG.gain.setTargetAtTime(.22, c.currentTime, 1.2);
+    outN.connect(f); f.connect(outG); outG.connect(c.destination); outN.start();
+    var next = function () {
+      if (!outG) return; var r = Math.random();
+      if (r < .72) { var base = 2400 + Math.random() * 1600, n = 2 + Math.floor(Math.random() * 4);          // a bird
+        for (var k = 0; k < n; k++) (function (k) { setTimeout(function () { tone(base, .09, 'sine', .018, base * (1.2 + Math.random() * .3)); }, k * (110 + Math.random() * 60)); })(k); }
+      else { for (var k = 0; k < 14; k++) (function (k) { setTimeout(function () {                           // hooves on cobbles, and wheels
+          var v = .012 + .02 * Math.sin(Math.PI * k / 13); tone(k % 2 ? 340 : 280, .07, 'triangle', v, 160); if (k % 3 === 0) noise(.25, 160, v * 2.5); }, k * 230 + (k % 2) * 60); })(k); }
+      outT = setTimeout(next, 2500 + Math.random() * 6000);
+    };
+    outT = setTimeout(next, 1500);
+  }
+  function water(dur, freq, vol, sweep) {                // running water, or a flush when sweep is set
+    var c = ctx(); if (!c) return; var len = Math.ceil(c.sampleRate * dur), b = c.createBuffer(1, len, c.sampleRate), d = b.getChannelData(0);
+    for (var i = 0; i < len; i++) { var t = i / len; d[i] = (Math.random() * 2 - 1) * Math.min(1, t * 12) * (sweep ? Math.pow(1 - t, 1.4) : Math.min(1, (1 - t) * 6)); }
+    var s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), t0 = c.currentTime; s.buffer = b; f.type = 'bandpass'; f.Q.value = .7;
+    f.frequency.setValueAtTime(freq, t0); if (sweep) f.frequency.exponentialRampToValueAtTime(freq * .25, t0 + dur);
+    g.gain.value = vol; s.connect(f); f.connect(g); g.connect(c.destination); s.start();
+    if (sweep) for (var k = 0; k < 7; k++) setTimeout(function () { tone(180 + Math.random() * 260, .12, 'sine', .03, 90); }, 600 + k * 180 + Math.random() * 120);   // the gurgle
+  }
+  function drip(n) { for (var k = 0; k < (n || 1); k++) setTimeout(function () { tone(1400 + Math.random() * 500, .08, 'sine', .035, 2600); }, k * (400 + Math.random() * 500)); }
+  var scapeT = 0;
+  var SCAPES = {
+    bath: function () { drip(1 + Math.floor(Math.random() * 2)); },
+    kitchen: function () { if (Math.random() < .5) tone(140 + Math.random() * 40, .9, 'sine', .012, 120); else tone(520, .2, 'sine', .01, 700); },   // the range, the kettle thinking about it
+    attic: function () { tone(90 + Math.random() * 30, .6, 'triangle', .02, 60); },                                                                       // a beam settling
+    tunnels: function () { drip(1); if (Math.random() < .3) noise(1.5, 120, .05); },
+    lab: function () { tone(880 + Math.random() * 300, .25, 'sine', .008, 1100); },
+    library: function () { noise(.25, 3500, .015); },                                                                                                      // a page turning
+    wing: function () { if (Math.random() < .4) tone(110, .5, 'triangle', .02, 70); }                                                                     // a door somewhere
+  };
+  function scape(name) {
+    clearTimeout(scapeT); var f = SCAPES[name]; if (!f) return;
+    (function next() { scapeT = setTimeout(function () { if (cur !== name) return; f(); next(); }, 3000 + Math.random() * 6000); })();
+  }
   function chime() { [523, 659, 784, 1047].forEach(function (f, i) { setTimeout(function () { tone(f, 1.6, 'sine', .045); }, i * 420); }); }
   function ring() { for (var i = 0; i < 6; i++) setTimeout(function () { tone(1250, .05, 'square', .02); tone(1500, .05, 'square', .02); }, i * 70); }
   function zap() { noise(.35, 3200, .16); tone(120, .4, 'sawtooth', .04, 60); }
@@ -68,14 +114,15 @@
   }
   function build(name) {
     var h = H(); clear(); var L = layers();
-    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + name + '-' + n + '.png?v=16">'; });
+    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + name + '-' + n + '.png?v=17">'; });
     // floor and ceiling in 64 tiles, like the house's own: a browser drops a whole flat surface that crosses the eye
     ['floor', 'ceiling'].forEach(function (n) {
       for (var i = 0; i < 64; i++) { var t = el('span', 'h-tile', L[n]), cx = i % 8, cy = Math.floor(i / 8);
         t.style.left = (cx * 100 / 8) + '%'; t.style.top = (cy * 100 / 8) + '%';
-        t.style.backgroundImage = 'url(' + A + name + '-' + n + '.png?v=16)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
+        t.style.backgroundImage = 'url(' + A + name + '-' + n + '.png?v=17)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
     });
     h.stage.classList.add('rm-' + name); h.guest(true); cur = name;
+    if (h.roomTone) h.roomTone(name === 'hall' || name === 'kitchen'); outdoors(name === 'glass' || name === 'out'); scape(name);
     bar = el('div', 'soc-gbar rm-bar', h.stage, '<span class="soc-r-plate">' + esc(NAMES[name]) + '</span><button type="button" class="soc-btn rm-study">Back to the study</button>');
     bar.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
     bar.querySelector('.rm-study').addEventListener('click', function () { out(); });
@@ -104,7 +151,7 @@
   };
   function out(quiet) {
     var h = H(); if (!h || !cur) return;
-    clear(); cur = null;
+    clear(); cur = null; outdoors(false); if (h.roomTone) h.roomTone(true);
     if (!quiet) { h.guest(false); h.turn(180); }
   }
   window.addEventListener('pec-house-leave', function () { if (cur) out(true); });
@@ -317,6 +364,10 @@
     tap(L, 'right', 'A glazed door to the glasshouse', 14, 120, 186, 800, function () { creak(); go('glass', 'door'); });
     tap(L, 'right', 'The dresser, with the good china', 200, 60, 640, 800, function () { say(pick('chn', ['The willow pattern. The two birds on it were lovers once. Everybody in this house was something once.', 'Count the cups. There’s always one more than yesterday.'])); });
     tap(L, 'right', 'The bread crock', 680, 586, 790, 800, function () { say('Bread from the baker on Charles Street. Day-old, because day-old is cheaper and nobody here is fussy.'); });
+    tap(L, 'left', 'The icebox', 590, 240, 790, 800, function () { creak(); setTimeout(function () { drip(3); }, 300);
+      say(pick('ice', ['The iceman comes Tuesdays and Fridays, a block on his shoulder with tongs. The drip tray is always full.', 'Butter, milk, a jar of cream, and one jar that is not for eating. It’s labelled. Read the labels.', 'Ice from Fresh Pond, cut in January. Boston sent ice all the way to India once. Imagine shipping winter.'])); });
+    tap(L, 'left', 'Herbs drying, and a ham', 60, 70, 530, 310, function () { say('Sage, thyme, rosemary, and some things that are not for cooking. They hang the same way. Ask before you use any.'); });
+    tap(L, 'left', 'The scrubbed table: a loaf, a knife, a bowl', 60, 500, 520, 800, function () { tone(300, .06, 'triangle', .03); say('Scrubbed white with sand every morning. You can still see the knife marks. Some of them aren’t from bread.'); });
     tap(L, 'back', 'The baize door, back to the hall', 60, 150, 260, 800, function () { creak(); go('hall', 'door'); });
     tap(L, 'back', 'The dumbwaiter', 266, 222, 380, 510, function () { dumbwaiter(); });
     tap(L, 'back', 'The stone sink and the pump', 380, 430, 770, 800, function () { [0, 1, 2].forEach(function (i) { setTimeout(function () { tone(220 - i * 30, .25, 'sine', .04, 120); }, i * 280); }); say('Hand pump. Three good pulls and it coughs up water, cold as a cellar.'); });
@@ -336,10 +387,15 @@
       setTimeout(function () { f.classList.remove('on'); setTimeout(function () { f.remove(); }, 1600); }, 3600);
       say('The steam writes on it sometimes. Nobody’s run a bath.');
     });
-    tap(L, 'right', 'A washstand, basin and jug', 250, 380, 590, 800, function () { say('Cold water in the jug. Hot water from the geyser, if you’re brave.'); });
+    tap(L, 'right', 'A washstand, basin and jug', 250, 380, 590, 800, function () { water(1.6, 2400, .1); say('Cold water in the jug. Hot water from the geyser, if you’re brave.'); });
     tap(L, 'right', 'Towels on a brass rail', 640, 290, 800, 520, function () { say('The red one’s Atticus’s. He doesn’t use it. He doesn’t need to dry off. Don’t ask.'); });
     tap(L, 'right', 'A shelf: soap, a razor, a little brown bottle', 40, 390, 200, 470, function () { say('Carbolic soap, a cutthroat razor, and laudanum. A Victorian bathroom in three objects.'); });
     tap(L, 'back', 'The door, back to the landing', 300, 160, 524, 800, function () { creak(); go('land', 'door'); });
+    tap(L, 'left', 'The WC: a high cistern with a pull chain', 80, 110, 300, 800, function () { tone(900, .05, 'square', .02); water(2.6, 1600, .22, true);
+      say(pick('wc', ['Pull the chain firmly. Then step back. It has opinions.', 'Mr. Crapper’s patent. Well, one of his. The man had a lot of patents.', 'It flushes. Eventually something flushes back. That’s just the pipes. Probably.'])); });
+    tap(L, 'left', 'The gas geyser over the tub', 600, 150, 790, 540, function () { tone(70, .3, 'sawtooth', .05, 40); setTimeout(function () { noise(1.2, 500, .14); }, 200);
+      say(pick('gey', ['Light it with caution, it says. It means it. It ate my eyebrows in 1892.', 'Turn the gas, count to three, strike the match. Never count to four.'])); });
+    tap(L, 'left', 'A small window, frosted', 380, 130, 530, 340, function () { say('Frosted, so the neighbours can’t see in. They try anyway.'); });
     tap(L, 'back', 'A dressing gown on a hook', 540, 240, 700, 700, function () { say('Mine. Silk, from a widow who no longer needed it. She insisted.'); });
     tap(L, 'back', 'The linen basket', 90, 600, 200, 800, function () { say('Sheets. Clean ones. The clean ones go on the bottom.'); });
     tap(L, 'left', 'The water closet, with a pull chain', 90, 120, 290, 800, function () { tone(140, 1.4, 'sawtooth', .02, 60); setTimeout(function () { tone(300, 1.2, 'sine', .02, 500); }, 300); say(pick('wc', ['Pull the chain and stand back. The pipes have a lot to say.', 'Mr. Crapper’s patent. The house is very modern, in places.'])); });
@@ -356,7 +412,8 @@
     });
     tap(L, 'front', 'The rolling library ladder', 420, 70, 580, 800, function () { tone(300, .5, 'sawtooth', .015, 200); say(pick('lad', ['It rolls. Wheee. Don’t do that again.', 'The top shelf is where I keep the books I don’t want Atticus reading. He floats. It doesn’t help.'])); });
     tap(L, 'front', 'Shelves of books, floor to ceiling', 30, 60, 794, 470, function () { say(pick('lbk', ['Anatomy, law, folklore, ghost stories, sea stories, and three copies of Gray’s, because people keep giving it to me.', 'Arranged by how much they frightened me. The top left is fine. The bottom right, less so.'])); });
-    tap(L, 'right', 'The card catalogue', 440, 400, 740, 796, function () { openFrame('transcripts.html?embed=1', 'The card catalogue'); });
+    tap(L, 'right', 'The card catalogue: every episode, transcribed', 440, 400, 740, 600, function () { openFrame('transcripts.html?embed=1', 'The card catalogue'); });
+    tap(L, 'right', 'The reference drawers: every source, for every episode', 440, 600, 740, 796, function () { openFrame('sources.html?embed=1', 'The reference shelf'); });
     tap(L, 'right', 'A wing chair by a lamp', 60, 260, 430, 796, function () { say(pick('wing', ['My chair. It’s still warm. I haven’t been in it.', 'Sit. Read. The lamp stays lit as long as you do.'])); });
     tap(L, 'back', 'The doors, back to the parlor', 290, 120, 534, 800, function () { creak(); go('parlor', 'door'); });
     tap(L, 'left', 'A glass case, chained: not for lending', 430, 100, 750, 796, function (b) {

@@ -550,6 +550,104 @@ def parlor_tarot():
     d = ImageDraw.Draw(im); d.rectangle(S(100, 14, 118, 46), fill=(60, 20, 40, A), outline=(196, 160, 80, A), width=k)
     save(im, 'parlor-tarot')
 
+# ---------------- GLASSHOUSE, LEFT WALL (redo): real ferns in the Wardian case, potions, shears, an iron table and chair, a tiny spirit stove ----------------
+IRON = (34, 34, 38)
+def frond(d, x, y, ang, ln, col, curve=.35, rnd=None):
+    """a fern frond: a curving stem with paired leaflets that shrink toward the tip, each leaflet a row of tiny lobes"""
+    rnd = rnd or random.Random(1); a0 = math.radians(ang); n = 26; pts = []
+    for i in range(n + 1):
+        t = i / n; a = a0 + curve * t * t
+        if i == 0: px, py = x, y
+        else: px += math.cos(a) * ln / n; py += math.sin(a) * ln / n
+        pts.append((px, py, a))
+    d.line([(q[0], q[1]) for q in pts], fill=dk(col, .7) + (A,), width=2)
+    for i in range(2, n):
+        px, py, a = pts[i]; t = i / n; pl = ln * .26 * (1 - t) ** .8 * (.6 + .4 * math.sin(math.pi * min(1, t * 1.6)))
+        for sg in (-1, 1):
+            b = a + sg * math.radians(62 - 20 * t); c = lt(col, 1 + .12 * rnd.random()) if sg > 0 else col
+            ex, ey = px + pl * math.cos(b), py + pl * math.sin(b)
+            for k in range(1, 5):                                                                   # little lobes along each leaflet
+                u = k / 5; lx, ly = px + (ex - px) * u, py + (ey - py) * u; r = max(1.2, pl * .16 * (1 - u * .6))
+                d.ellipse((lx - r, ly - r, lx + r, ly + r), fill=c + (A,))
+            d.line((px, py, ex, ey), fill=c + (A,), width=2)
+def fiddlehead(d, x, y, r, col):
+    d.line((x, y, x, y - r * 3), fill=col + (A,), width=3)
+    d.arc((x - r, y - r * 4, x + r, y - r * 2), 90, 450, fill=col + (A,), width=3); d.ellipse((x - 2, y - r * 3 - 2, x + 2, y - r * 3 + 2), fill=col + (A,))
+def wardian(im, x0, y0, x1, y1):
+    """a glass fern case on a mahogany base: hipped glass roof, brass ridge finial, ferns crowding inside, a little condensation"""
+    d = ImageDraw.Draw(im); mid = (x0 + x1) / 2; roof = y0 - (x1 - x0) * .28
+    floorshadow(im, mid, y1 + 4, (x1 - x0) * 1.1, 14, 120); d = ImageDraw.Draw(im)
+    d.rectangle((x0 - 8, y1 - 26, x1 + 8, y1), fill=(84, 40, 28, A)); d.rectangle((x0 - 8, y1 - 26, x1 + 8, y1 - 20), fill=(120, 64, 40, A))
+    d.rectangle((x0, y0, x1, y1 - 26), fill=(70, 100, 82, 150)); d.polygon([(x0, y0), (mid, roof), (x1, y0)], fill=(90, 120, 104, 130))
+    d.rectangle((x0 + 4, y1 - 60, x1 - 4, y1 - 26), fill=(50, 36, 26, A))                            # soil
+    rnd = random.Random(12); lay = Image.new('RGBA', im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+    for (bx, ang, ln, col) in [(mid - 60, -150, 110, (56, 120, 60)), (mid - 30, -120, 150, (70, 140, 70)), (mid, -95, 170, (60, 130, 64)),
+                               (mid + 34, -64, 150, (76, 146, 72)), (mid + 62, -36, 110, (56, 120, 60)), (mid - 10, -80, 120, (90, 156, 84)), (mid + 10, -108, 120, (82, 150, 80))]:
+        frond(d, bx, y1 - 56, ang, ln, col, .55 if ang > -90 else -.55, rnd)
+    fiddlehead(d, mid - 80, y1 - 58, 7, (100, 150, 80)); fiddlehead(d, mid + 86, y1 - 58, 6, (100, 150, 80))
+    m = Image.new('L', im.size, 0); md = ImageDraw.Draw(m); md.rectangle((x0 + 3, y0, x1 - 3, y1 - 26), fill=255); md.polygon([(x0 + 3, y0), (mid, roof + 4), (x1 - 3, y0)], fill=255)
+    lay.putalpha(Image.composite(lay.getchannel('A'), Image.new('L', im.size, 0), m)); im.alpha_composite(lay); d = ImageDraw.Draw(im)
+    for k in range(14): cx, cy = rnd.randint(x0 + 6, x1 - 6), rnd.randint(y0 + 6, y1 - 70); d.ellipse((cx - 2, cy - 2, cx + 2, cy + 2), fill=(230, 240, 236, 120))   # condensation
+    for x in (x0, mid, x1): d.line((x, y0, x, y1 - 26), fill=BRASS_D + (A,), width=4)
+    d.line((x0, y0, x1, y0), fill=BRASS_D + (A,), width=4); d.line((x0, y0, mid, roof, x1, y0), fill=BRASS_D + (A,), width=4, joint='curve')
+    sphere(im, (mid - 9, roof - 18, mid + 9, roof), BRASS)
+def shears(d, x, y):
+    """pruning shears lying open: two curved blades, red-wrapped handles, a brass pivot"""
+    d.line((x, y, x + 46, y - 10), fill=(120, 30, 30, A), width=8); d.line((x, y + 10, x + 46, y + 2), fill=(120, 30, 30, A), width=8)
+    d.polygon([(x + 46, y - 12), (x + 86, y - 26), (x + 80, y - 18), (x + 48, y - 4)], fill=(170, 174, 180, A))
+    d.polygon([(x + 46, y + 6), (x + 84, y + 12), (x + 80, y + 4), (x + 48, y - 2)], fill=(150, 154, 160, A))
+    d.ellipse((x + 42, y - 8, x + 52, y + 2), fill=BRASS + (A,))
+def iron_scroll(d, cx, cy, r, sg, w=3):
+    pts = [(cx + sg * r * (1 - t) * math.cos(t * 4.5), cy + r * (1 - t) * math.sin(t * 4.5)) for t in [i / 20 for i in range(21)]]
+    d.line(pts, fill=IRON + (A,), width=w)
+def iron_table(im, cx, top, foot):
+    floorshadow(im, cx, foot + 4, 200, 20, 140); d = ImageDraw.Draw(im)
+    d.ellipse((cx - 100, top - 16, cx + 100, top + 16), fill=IRON + (A,)); d.ellipse((cx - 92, top - 12, cx + 92, top + 10), fill=(56, 56, 62, A))
+    for k in range(10): a = math.radians(k * 36); d.ellipse((cx + 60 * math.cos(a) - 9, top + 6 * math.sin(a) - 4, cx + 60 * math.cos(a) + 9, top + 6 * math.sin(a) + 4), outline=IRON + (A,), width=2)   # the pierced top
+    d.rectangle((cx - 5, top + 14, cx + 5, foot - 30), fill=IRON + (A,))
+    for sg in (-1, 1):
+        d.line((cx, foot - 40, cx + sg * 70, foot), fill=IRON + (A,), width=6); iron_scroll(d, cx + sg * 72, foot - 10, 12, sg)
+        iron_scroll(d, cx + sg * 20, top + 40, 18, sg)
+def iron_chair(im, cx, seat, foot, facing=1):
+    """a garden chair in black ironwork: scrolled back, round seat, splayed legs"""
+    floorshadow(im, cx, foot + 4, 120, 16, 130); d = ImageDraw.Draw(im)
+    bx = cx - facing * 40
+    d.line((bx, seat, bx - facing * 6, seat - 160), fill=IRON + (A,), width=6); d.line((bx + facing * 70, seat, bx + facing * 64, seat - 160), fill=IRON + (A,), width=6)
+    d.arc((bx - facing * 6 - 4 if facing > 0 else bx + facing * 64 - 4, seat - 190, bx + facing * 64 + 4 if facing > 0 else bx - facing * 6 + 4, seat - 130), 180, 360, fill=IRON + (A,), width=6)
+    for k in range(3): iron_scroll(d, bx + facing * (14 + k * 20), seat - 70 - (k % 2) * 30, 14, 1 if k % 2 else -1, 3)
+    d.ellipse((cx - 56, seat - 12, cx + 56, seat + 12), fill=IRON + (A,)); d.ellipse((cx - 48, seat - 8, cx + 48, seat + 6), fill=(64, 64, 70, A))
+    for dx in (-44, -16, 16, 44): d.line((cx + dx * .8, seat + 8, cx + dx * 1.2, foot), fill=IRON + (A,), width=5)
+    d.ellipse((cx - 44, seat + 60, cx + 44, seat + 76), outline=IRON + (A,), width=3)
+def spirit_stove(im, cx, foot):
+    """a tiny brass spirit stove, about the size of a teapot: a round burner, a little blue flame, a pot-stand and a small dented kettle"""
+    floorshadow(im, cx, foot + 2, 90, 10, 150); d = ImageDraw.Draw(im)
+    glow(im, (cx - 90, foot - 140, cx + 90, foot + 10), (255, 160, 80), 90, 26); d = ImageDraw.Draw(im)
+    cylinder(im, (cx - 26, foot - 26, cx + 26, foot), BRASS); d = ImageDraw.Draw(im); d.ellipse((cx - 26, foot - 32, cx + 26, foot - 20), fill=BRASS_L + (A,))
+    for k in range(5): a = math.radians(200 + k * 35); d.ellipse((cx + 18 * math.cos(a) - 4, foot - 28 + 4 * math.sin(a) - 6, cx + 18 * math.cos(a) + 4, foot - 28 + 4 * math.sin(a)), fill=(90, 150, 255, A))   # blue flame ring
+    for sg in (-1, 1): d.line((cx + sg * 26, foot - 26, cx + sg * 30, foot - 50), fill=(60, 50, 40, A), width=3)
+    d.line((cx - 32, foot - 50, cx + 32, foot - 50), fill=(60, 50, 40, A), width=3)
+    sphere(im, (cx - 24, foot - 84, cx + 24, foot - 48), (120, 124, 130)); d = ImageDraw.Draw(im)
+    d.line((cx + 20, foot - 66, cx + 40, foot - 80), fill=(110, 114, 120, A), width=6); d.arc((cx - 16, foot - 100, cx + 16, foot - 74), 180, 360, fill=(60, 50, 40, A), width=3)
+    for k in range(3): d.arc((cx + 34 + k * 4, foot - 120 - k * 14, cx + 52 + k * 4, foot - 96 - k * 14), 90 if k % 2 else 270, 270 if k % 2 else 450, fill=(240, 240, 240, 110), width=2)   # steam
+def glass_left5():
+    im, d = R3.glasswall(); R3.bench(im, 20, 430)
+    wardian(im, 50, 360, 300, 560)
+    potions_at(im, [(340, 558, 50), (376, 558, 36), (408, 558, 44)], 51)
+    d = ImageDraw.Draw(im); shears(d, 322, 440)                                                     # hmm: shears hang on a nail above the potions
+    d.ellipse((364, 430, 372, 438), fill=(40, 40, 40, A))
+    # the iron table and chair, where she sits to write up her cuttings
+    iron_table(im, 600, 600, 796); d = ImageDraw.Draw(im)
+    R3.sphere(im, (560, 530, 620, 590), (222, 214, 196)); d = ImageDraw.Draw(im)                   # the skull planter, kept
+    d.ellipse((570, 548, 584, 562), fill=(30, 20, 10, A)); d.ellipse((594, 548, 608, 562), fill=(30, 20, 10, A))
+    for a in (220, 250, 290, 320): R3.leaf(d, 590, 534, a, 44, (70, 130, 70), .4)
+    for (x, y) in [(576, 500), (600, 492), (610, 508)]: sphere(im, (x - 5, y - 5, x + 5, y + 5), (240, 220, 80))
+    d = ImageDraw.Draw(im)
+    for i, c in enumerate([(200, 170, 120), (180, 140, 160)]): d.rectangle((630 + i * 34, 572 - i * 4, 660 + i * 34, 596 - i * 4), fill=c + (A,), outline=(90, 70, 50, A))   # seed packets
+    d.rectangle((660, 586, 690, 592), fill=(90, 60, 36, A)); d.polygon([(690, 582), (716, 589), (690, 596)], fill=(160, 160, 166, A))    # trowel
+    iron_chair(im, 470, 640, 796, 1)
+    spirit_stove(im, 760, 796)
+    return im
+
 if __name__ == '__main__':
     save(priv_front5(), 'private-front'); save(priv_right5(), 'private-right'); save(priv_back5(), 'private-back'); save(priv_left5(), 'private-left')
     save(tun_right5(), 'tunnels-right')
@@ -560,6 +658,7 @@ if __name__ == '__main__':
     save(pen_front(), 'penelope-front'); save(pen_right(), 'penelope-right'); save(pen_back(), 'penelope-back'); save(pen_left(), 'penelope-left'); save(pen_floor(), 'penelope-floor'); save(pen_ceiling(), 'penelope-ceiling')
     save(occ_front(), 'occult-front'); save(occ_right(), 'occult-right'); save(occ_back(), 'occult-back'); save(occ_left(), 'occult-left'); save(occ_floor(), 'occult-floor'); save(occ_ceiling(), 'occult-ceiling')
     save(lib_front5(), 'library-front'); parlor_tarot()
+    save(glass_left5(), 'glass-left')
     R2.FLAT['occult'] = OCC
     R2.FLAT['penelope'] = PEN
     R2.FLAT['wing'] = R2.FLAT.get('land', (40, 32, 38)); R2.flatten_all()
