@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>The experiment room | Petunia's Peculiarium</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#120d10">
+  <link rel="icon" type="image/png" href="assets/img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+  <script src="assets/access.js?v=5"></script>
+  <style>
+    html, body { margin: 0; height: 100%; background: #120d10; color: #eadfc8; overflow: hidden; overscroll-behavior: none; }
+    body { font: 16px/1.45 'Source Serif 4', Georgia, serif; -webkit-tap-highlight-color: transparent; }
+    #view { position: fixed; inset: 0; touch-action: none; }
+    #view canvas { display: block; width: 100%; height: 100%; }
+    .bar { position: fixed; left: 0; right: 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 12px; z-index: 5; pointer-events: none; }
+    .bar > * { pointer-events: auto; }
+    .top { top: 0; padding-top: max(10px, env(safe-area-inset-top)); background: linear-gradient(#120d10ee, #120d1000); }
+    .bot { bottom: 0; padding-bottom: max(12px, env(safe-area-inset-bottom)); justify-content: space-between; background: linear-gradient(#120d1000, #120d10ee); }
+    h1 { font: 400 22px/1.1 'IM Fell English', Georgia, serif; margin: 0 auto 0 0; color: #f0e2c4; letter-spacing: .01em; }
+    button, .btn { font: 15px/1 'IM Fell English', Georgia, serif; color: #f0e2c4; background: #2a1820; border: 1px solid #8a6a3a; border-radius: 6px; padding: 10px 12px; min-height: 44px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+    button[aria-pressed="true"] { background: #8a6a3a; color: #1a0f12; }
+    button:focus-visible, .btn:focus-visible { outline: 2px solid #e0b860; outline-offset: 2px; }
+    .say { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); width: min(92vw, 520px); background: #efe4cc; color: #2a1810; border-radius: 4px; padding: 12px 16px; font: italic 17px/1.4 'IM Fell English', Georgia, serif; box-shadow: 0 6px 24px #0008; z-index: 6; opacity: 0; transition: opacity .3s; pointer-events: none; }
+    .say.on { opacity: 1; }
+    .panel { position: fixed; z-index: 8; inset: auto 12px 84px auto; width: min(92vw, 330px); background: #1d1217f2; border: 1px solid #8a6a3a; border-radius: 8px; padding: 14px; display: none; }
+    .panel.on { display: block; }
+    .panel h2 { font: 400 19px 'IM Fell English', Georgia, serif; margin: 0 0 8px; }
+    .panel label { display: flex; align-items: center; gap: 10px; min-height: 40px; }
+    .panel input[type=checkbox] { width: 22px; height: 22px; accent-color: #c0913c; }
+    .panel select { font: 16px 'Source Serif 4', serif; background: #2a1820; color: #eadfc8; border: 1px solid #8a6a3a; border-radius: 4px; padding: 6px; }
+    .read { font-size: 14px; color: #cbb894; margin: 8px 0 0; }
+    .pics { position: fixed; inset: 0; z-index: 9; background: #4a3842; display: none; overflow: auto; padding: max(14px, env(safe-area-inset-top)) 14px 24px; }
+    .pics.on { display: block; }
+    .pics .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; max-width: 1100px; margin: 0 auto; }
+    .pics img { width: 100%; height: auto; display: block; background: #5c4a54; border-radius: 4px; }
+    .pics p { max-width: 1100px; margin: 10px auto; color: #f3e8d2; }
+    .pics header { display: flex; align-items: center; gap: 10px; max-width: 1100px; margin: 0 auto 10px; }
+    .pics h2 { font: 400 22px 'IM Fell English', Georgia, serif; margin: 0 auto 0 0; }
+    .wait, .shut { position: fixed; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px; font: italic 20px/1.4 'IM Fell English', Georgia, serif; z-index: 4; }
+    .shut { z-index: 20; background: #120d10; }
+    .shut[hidden] { display: none; }
+    .shut a { color: #e0b860; }
+    @media (max-width: 520px) { h1 { font-size: 19px; width: 100%; } }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <div id="view" aria-label="The experiment room, in 3D. Drag to look around; tap things."></div>
+  <p class="wait" id="wait">Lighting the lamps…</p>
+
+  <div class="bar top">
+    <h1>The experiment room</h1>
+    <button type="button" id="mStand" aria-pressed="true">Stand in the room</button>
+    <button type="button" id="mWalk" aria-pressed="false">Walk round the bed</button>
+  </div>
+
+  <div class="bar bot">
+    <a class="btn" href="index.html?room=private">&larr; My rooms</a>
+    <span>
+      <button type="button" id="bPics">Blender pictures</button>
+      <button type="button" id="bTest" aria-expanded="false">Test settings</button>
+    </span>
+  </div>
+
+  <div class="say" id="say" aria-live="polite"></div>
+
+  <div class="panel" id="test">
+    <h2>Test settings</h2>
+    <label><input type="checkbox" id="tInk" checked> Ink lines</label>
+    <label><input type="checkbox" id="tShadow" checked> Shadows</label>
+    <label>Sharpness
+      <select id="tSharp"><option value="1">Low (fastest)</option><option value="1.5" selected>Medium</option><option value="2">High</option></select>
+    </label>
+    <p class="read" id="read">Turn around to measure.</p>
+  </div>
+
+  <div class="pics" id="pics" role="dialog" aria-label="The same bed, made in Blender">
+    <header><h2>The same bed, made in Blender</h2><button type="button" id="picsX">Close</button></header>
+    <p>Same model as the 3D bed, drawn by Blender in toon shading with ink lines, from two fixed angles. On the site these would be flat pictures standing in the room, like the armchair in the study: light for a phone to show, but they can't be walked round.</p>
+    <div class="row">
+      <img src="assets/experiment/bed-front.webp" alt="The bed seen from the foot, a little to the right" width="824" height="824" loading="lazy">
+      <img src="assets/experiment/bed-side.webp" alt="The bed seen from the side" width="824" height="824" loading="lazy">
+    </div>
+  </div>
+
+  <div class="shut" id="shut" hidden><p>Only Petunia goes in there. Stay out.<br><br><a href="./">Back to the study</a></p></div>
+
+  <script type="module" src="assets/experiment/room.js?v=1"></script>
+</body>
+</html>

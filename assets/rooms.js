@@ -180,7 +180,7 @@
   var KEYS = [['out', 'The front door', '#c49a48'], ['hall', 'The hall', '#c49a48'], ['parlor', 'The séance parlor', '#b07a3a'], ['library', 'The library', '#b07a3a'],
     ['music', 'The music room', '#c49a48'], ['map', 'The map room', '#c49a48'], ['kitchen', 'The kitchen', '#8a8a90'], ['glass', 'The glasshouse', '#6a9a70'],
     ['land', 'The landing', '#c49a48'], ['bath', 'The bathroom', '#8a8a90'], ['attic', 'The attic', '#7a6a5a'], ['lab', 'The cellar: the laboratory', '#5a5a60'],
-    ['tunnels', 'Atticus’s tunnels', '#4a4a50'], ['society', 'The Society room', '#a03040'], ['private', 'My rooms', '#2a2a30'], ['wing', 'The Lodger Wing', '#c49a48'], ['penelope', 'Penelope’s room', '#9a2a2a']];
+    ['tunnels', 'Atticus’s tunnels', '#4a4a50'], ['society', 'The Society room', '#a03040'], ['private', 'My rooms', '#2a2a30'], ['experiment', 'The experiment room', '#6a8a7a'], ['wing', 'The Lodger Wing', '#c49a48'], ['penelope', 'Penelope’s room', '#9a2a2a']];
   function keySVG(c) { return '<svg viewBox="0 0 64 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="' + c + '" stroke-width="4"/><circle cx="12" cy="12" r="3" fill="' + c + '"/><path d="M21 12h36v5h-5v-3h-4v4h-5v-4h-4" fill="none" stroke="' + c + '" stroke-width="4" stroke-linejoin="round"/></svg>'; }
   function keyRing() {
     var f = card('<h2 style="color:#2a1a10">My keys</h2><p class="rm-hand">Every door in the house, on one ring. Two of them are mine alone.</p><div class="rm-keyring">' +
@@ -190,6 +190,7 @@
         var r = b.getAttribute('data-room');
         for (var j = 0; j < 7; j++) (function (j) { setTimeout(function () { tone(2600 + Math.random() * 2600, .2, 'triangle', .035); }, j * 45 + Math.random() * 30); })(j);
         if (r === cur) { closeFrame(); return; }
+        if (r === 'experiment') { closeFrame(); fade('The experiment room…', function () { location.href = 'experiment.html'; }); return; }
         closeFrame(); var So = window.PeculiariumSociety; fade(NAMES[r], function () { if (So && So.inRoom && So.inRoom()) So.closeRoom(); build(r); });
       });
     });
@@ -451,6 +452,9 @@
     tap(L, 'right', 'The wardrobe, one door open', 500, 90, 780, 796, function () { say(pick('ward', ['The good black dress, the better black dress, and the one I was buried in. Joke. Mostly.', 'The costumes. Every one of them has a story; two of them have stains.'])); });
     tap(L, 'back', 'The door, back to the Society room', 300, 160, 520, 800, function () { creak(); go('society', 'door'); });
     tap(L, 'back', 'The writing desk: the scripts', 570, 340, 800, 796, function () { card('<h2>The writing desk</h2><p class="rm-hand">The scripts, the season plan, the parcels, the post. Everything that runs the place.</p><p><a class="soc-btn" href="backstage-7q2x.html">Open the drawer: backstage</a></p>'); });
+    // the experiment room (11 Dec): a brass plate by the door; Marie's devices only, like these rooms
+    at(L, 'back', 'rm-xplate', 70, 300, 250, 352, '<span style="display:grid;place-items:center;height:100%;background:#a87c34;border:3px solid #5a3a14;border-radius:3px;color:#2a1608;font:clamp(7px,1.6vw,15px)/1 \'IM Fell English\',Georgia,serif;letter-spacing:.08em;box-shadow:0 2px 4px #0008">EXPERIMENTS</span>').style.position = 'absolute';
+    tap(L, 'back', 'A brass plate: Experiments. Through there.', 60, 290, 260, 362, function () { creak(); fade('The experiment room…', function () { location.href = 'experiment.html'; }); });
     tap(L, 'back', 'A strongbox marked Parcels', 44, 560, 236, 790, function () { say('The parcels. Mine to open.'); });
     tap(L, 'left', 'A birdcage with a very small skeleton in it', 100, 40, 260, 440, function () { tone(1800, .15, 'sine', .03); setTimeout(function () { tone(2100, .15, 'sine', .03); }, 180); say('Pip. He still sings, on the anniversary. Don’t ask which anniversary.'); });
     [['front', 680, 560, 806, 600], ['right', 310, 480, 370, 524], ['back', 560, 450, 780, 506], ['left', 420, 470, 720, 524]].forEach(function (p) {

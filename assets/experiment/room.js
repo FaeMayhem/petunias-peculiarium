@@ -1,0 +1,358 @@
+/* The experiment room (11 Dec 2026): Petunia's test bench for real-time 3D.
+   three.js r170, kept in this folder so older iPads don't need import maps.
+   Renders only when something changes, like the walk-in. */
+import * as THREE from './three.module.min.js';
+import { GLTFLoader } from './GLTFLoader.js';
+import { OutlineEffect } from './OutlineEffect.js';
+
+const $ = id => document.getElementById(id);
+let curator = false;
+try { curator = localStorage.getItem('pec-curator') === '1'; } catch (e) {}
+if (!curator) { $('shut').hidden = false; $('wait').remove(); }
+else main();
+
+function main() {
+  const RX = 2.2, RZ = 2.2, H = 3.1;
+  const view = $('view');
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'low-power' });
+  let sharp = 1.5;
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, sharp));
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  view.appendChild(renderer.domElement);
+  const ink = new OutlineEffect(renderer, { defaultThickness: 0.0035, defaultColor: [0.05, 0.015, 0.035], defaultAlpha: 1 });
+  let useInk = true;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color('#120d10');
+  const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.05, 30);
+
+  /* ---------- toon materials ---------- */
+  const steps = new Uint8Array([70, 150, 255]);
+  const grad = new THREE.DataTexture(steps, 3, 1, THREE.RedFormat);
+  grad.minFilter = grad.magFilter = THREE.NearestFilter; grad.needsUpdate = true;
+  const toon = (color, extra = {}) => new THREE.MeshToonMaterial({ color, gradientMap: grad, ...extra });
+  const noInk = m => { m.userData.outlineParameters = { visible: false }; return m; };
+
+  function canvasTex(w, h, draw, rx = 1, ry = 1) {
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    draw(c.getContext('2d'), w, h);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 4;
+    return t;
+  }
+  const paper = canvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = '#3d2434'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#4b2d40'; for (let x = 0; x < w; x += 64) g.fillRect(x + 28, 0, 8, h);
+    g.fillStyle = '#5c3b4e';
+    [[32, 64], [96, 192], [160, 64], [224, 192]].forEach(([x, y]) => {   // small moths in the stripe gaps
+      g.beginPath(); g.ellipse(x - 9, y - 3, 10, 6, -0.5, 0, 7); g.ellipse(x + 9, y - 3, 10, 6, 0.5, 0, 7); g.fill();
+      g.beginPath(); g.ellipse(x - 6, y + 6, 6, 4, 0.6, 0, 7); g.ellipse(x + 6, y + 6, 6, 4, -0.6, 0, 7); g.fill();
+      g.fillStyle = '#2e1a26'; g.fillRect(x - 1.5, y - 7, 3, 16);
+      g.strokeStyle = '#2e1a26'; g.lineWidth = 1; g.beginPath(); g.moveTo(x - 1, y - 7); g.lineTo(x - 5, y - 13); g.moveTo(x + 1, y - 7); g.lineTo(x + 5, y - 13); g.stroke();
+      g.fillStyle = '#5c3b4e';
+    });
+  }, 6, 2.2);
+  const planks = canvasTex(512, 512, (g, w, h) => {
+    for (let i = 0; i < 8; i++) {
+      g.fillStyle = ['#4a2c1c', '#52321f', '#47291a', '#56351f'][i % 4]; g.fillRect(0, i * 64, w, 64);
+      g.fillStyle = '#2a170e'; g.fillRect(0, i * 64, w, 3);
+      g.fillRect(((i * 197) % 440) + 30, i * 64, 3, 64);
+      g.fillStyle = '#ffffff0d'; for (let k = 0; k < 6; k++) g.fillRect(0, i * 64 + 10 + k * 9, w, 1);
+    }
+  }, 3, 3);
+  const rugTex = canvasTex(512, 320, (g, w, h) => {
+    g.fillStyle = '#5a1a28'; g.fillRect(0, 0, w, h);
+    g.strokeStyle = '#c0913c'; g.lineWidth = 8; g.strokeRect(18, 18, w - 36, h - 36);
+    g.strokeStyle = '#2a0e16'; g.lineWidth = 14; g.strokeRect(40, 40, w - 80, h - 80);
+    g.fillStyle = '#7a2a3a';
+    for (let x = 80; x < w - 60; x += 64) for (let y = 80; y < h - 60; y += 64) { g.save(); g.translate(x, y); g.rotate(Math.PI / 4); g.fillRect(-12, -12, 24, 24); g.restore(); }
+  });
+  const skyTex = canvasTex(256, 360, (g, w, h) => {
+    const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#0b1030'); gr.addColorStop(1, '#2a2a4a');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#fff'; for (let i = 0; i < 60; i++) { const s = Math.random() < .15 ? 2 : 1; g.fillRect(Math.random() * w, Math.random() * h * .7, s, s); }
+    g.fillStyle = '#f4ecd0'; g.beginPath(); g.arc(178, 74, 22, 0, 7); g.fill();
+    g.fillStyle = '#0d1232'; g.beginPath(); g.arc(188, 68, 20, 0, 7); g.fill();
+    g.fillStyle = '#101018';   // rooftops and a steeple
+    g.beginPath(); g.moveTo(0, h); g.lineTo(0, 290); g.lineTo(50, 290); g.lineTo(50, 270); g.lineTo(110, 270); g.lineTo(130, 200); g.lineTo(150, 270); g.lineTo(200, 270); g.lineTo(200, 300); g.lineTo(w, 300); g.lineTo(w, h); g.fill();
+  });
+
+  const M = {
+    paper: noInk(toon('#ffffff', { map: paper })), floor: noInk(toon('#ffffff', { map: planks })), ceil: noInk(toon('#d8cbb0')),
+    wain: toon('#2f1b13'), wood: toon('#3a2117'), woodL: toon('#5a3424'), iron: toon('#2a2a30'), brass: toon('#a87c34'),
+    porcelain: toon('#efe9dc'), cloth: toon('#6a4a30'), curtain: toon('#5a1824'), plaster: toon('#e6dccb'),
+    rug: noInk(toon('#ffffff', { map: rugTex })), sky: noInk(new THREE.MeshBasicMaterial({ map: skyTex })),
+    shade: toon('#e0b070', { emissive: new THREE.Color('#ffb050'), emissiveIntensity: 0.8 }),
+    bulb: toon('#fff2c0', { emissive: new THREE.Color('#ffe2a0'), emissiveIntensity: 1 }),
+    transom: noInk(new THREE.MeshBasicMaterial({ color: '#6a5030' }))
+  };
+
+  const tappable = [];
+  function add(geo, mat, x, y, z, opts = {}) {
+    const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z);
+    if (opts.rot) m.rotation.set(...opts.rot);
+    m.castShadow = opts.cast !== false; m.receiveShadow = true;
+    (opts.parent || scene).add(m);
+    if (opts.tap) { m.userData.tap = opts.tap; tappable.push(m); }
+    return m;
+  }
+  const B = (x, y, z) => new THREE.BoxGeometry(x, y, z);
+  const C = (rt, rb, h, s = 16) => new THREE.CylinderGeometry(rt, rb, h, s);
+
+  /* ---------- the shell: walls, wainscot, floor, ceiling ---------- */
+  const wallGeo = new THREE.PlaneGeometry(RX * 2, H);
+  [[0, -RZ, 0], [0, RZ, Math.PI], [-RX, 0, Math.PI / 2], [RX, 0, -Math.PI / 2]].forEach(([x, z, r]) => {
+    const w = add(wallGeo, M.paper, x, H / 2, z, { rot: [0, r, 0], cast: false });
+  });
+  add(new THREE.PlaneGeometry(RX * 2, RZ * 2), M.floor, 0, 0, 0, { rot: [-Math.PI / 2, 0, 0], cast: false });
+  add(new THREE.PlaneGeometry(RX * 2, RZ * 2), M.ceil, 0, H, 0, { rot: [Math.PI / 2, 0, 0], cast: false });
+  function wainscot(x0, x1, along, fixed, side) {   // a run of panelling, chair rail and skirting along one wall
+    const len = x1 - x0, mid = (x0 + x1) / 2;
+    const pos = (u, y, d) => along === 'x' ? [u, y, fixed + side * d] : [fixed + side * d, y, u];
+    const dims = (l, h, d) => along === 'x' ? B(l, h, d) : B(d, h, l);
+    add(dims(len, 0.95, 0.03), M.wain, ...pos(mid, 0.475, 0.015));
+    add(dims(len, 0.06, 0.07), M.wood, ...pos(mid, 0.96, 0.035));
+    add(dims(len, 0.16, 0.05), M.wood, ...pos(mid, 0.08, 0.025));
+    add(dims(len, 0.05, 0.05), M.wood, ...pos(mid, H - 0.42, 0.025));   // picture rail
+    for (let u = x0 + 0.1; u + 0.5 <= x1 - 0.05; u += 0.62) add(dims(0.5, 0.55, 0.012), M.woodL, ...pos(u + 0.25, 0.52, 0.036));
+  }
+  wainscot(-RX, RX, 'x', -RZ, 1);
+  wainscot(-RX, -0.62, 'x', RZ, -1); wainscot(0.62, RX, 'x', RZ, -1);
+  wainscot(-RZ, -0.55, 'z', -RX, 1); wainscot(0.95, RZ, 'z', -RX, 1);
+  wainscot(-RZ, 0.1, 'z', RX, -1); wainscot(1.25, RZ, 'z', RX, -1);
+  wainscot(-0.55, 0.95, 'z', -RX, 1);   // under the window (rail sits below the sill)
+
+  /* ---------- the bed (made in Blender, bed.glb) on a rug ---------- */
+  add(new THREE.PlaneGeometry(2.4, 1.5), M.rug, 0, 0.004, -0.2, { rot: [-Math.PI / 2, 0, Math.PI / 2], cast: false });
+
+  /* ---------- a painting over the bed, hung from the picture rail ---------- */
+  new THREE.TextureLoader().load('assets/house/paintings/nightmare.png', t => {
+    t.colorSpace = THREE.SRGBColorSpace;
+    const pz = -RZ + 0.035, py = 2.18, pw = 0.9, ph = 0.74;
+    add(new THREE.PlaneGeometry(pw, ph), noInk(new THREE.MeshLambertMaterial({ map: t })), 0, py, pz + 0.012, { cast: false,
+      tap: () => say(pick(['The Nightmare. Fuseli, 1781. Everyone asks why it’s over the bed. I sleep beautifully.', 'The little fellow on her chest is an incubus. He came with the frame.'])) });
+    [[0, py + ph / 2 + 0.04, pw + 0.16, 0.08], [0, py - ph / 2 - 0.04, pw + 0.16, 0.08], [-pw / 2 - 0.04, py, 0.08, ph], [pw / 2 + 0.04, py, 0.08, ph]]
+      .forEach(([x, y, w, h]) => add(B(w, h, 0.05), M.brass, x, y, pz));
+    [-1, 1].forEach(sd => wire(new THREE.Vector3(sd * 0.3, py + ph / 2 + 0.08, pz + 0.005), new THREE.Vector3(sd * 0.05, H - 0.42, pz + 0.01)));
+    req();
+  });
+
+  /* ---------- the window, with Boston asleep outside ---------- */
+  const wx = -RX + 0.01;
+  add(new THREE.PlaneGeometry(1.0, 1.45), M.sky, wx + 0.005, 1.75, 0.2, { rot: [0, Math.PI / 2, 0], cast: false,
+    tap: () => say(pick(['Boston, asleep. Mostly.', 'The steeple clock is four minutes fast. It has been since 1871.'])) });
+  [[0, 2.5, 1.12, 0.08], [0, 1.0, 1.12, 0.1], [0, 1.75, 0.04, 1.45]].forEach(([dz, y, l, h]) => add(B(0.08, h, l), M.wood, wx + 0.03, y, 0.2 + dz));
+  [-0.53, 0.53].forEach(dz => add(B(0.08, 1.6, 0.07), M.wood, wx + 0.03, 1.75, 0.2 + dz));
+  add(B(0.06, 0.03, 1.0), M.wood, wx + 0.03, 1.75, 0.2);
+  add(B(0.16, 0.04, 1.25), M.wood, wx + 0.08, 0.99, 0.2);   // sill
+  [-0.78, 0.78].forEach(dz => add(B(0.1, 2.3, 0.42), M.curtain, wx + 0.1, 1.55, 0.2 + dz, { tap: () => say('Velvet. Moth-eaten on the inside, where nobody looks.') }));
+  add(B(0.14, 0.22, 2.1), M.wood, wx + 0.1, 2.78, 0.2);    // pelmet
+
+  /* ---------- the door, with a transom over it ---------- */
+  const dz = RZ - 0.02;
+  add(B(0.95, 2.1, 0.05), M.wood, 0, 1.05, dz, { tap: () => { say('Back to my rooms.'); setTimeout(() => { location.href = 'index.html?room=private'; }, 900); } });
+  [[-0.2, 1.55], [0.2, 1.55], [-0.2, 0.55], [0.2, 0.55]].forEach(([x, y]) => add(B(0.32, 0.72, 0.02), M.woodL, x, y, dz - 0.035));
+  add(new THREE.SphereGeometry(0.035, 12, 8), M.brass, 0.38, 1.0, dz - 0.07);
+  [[-0.53, 1.25, 0.1, 2.5], [0.53, 1.25, 0.1, 2.5], [0, 2.52, 1.16, 0.08], [0, 2.12, 1.16, 0.06]].forEach(([x, y, w, h]) => add(B(w, h, 0.07), M.wood, x, y, dz - 0.03));
+  add(new THREE.PlaneGeometry(0.95, 0.32), M.transom, 0, 2.32, dz - 0.005, { rot: [0, Math.PI, 0], cast: false,
+    tap: () => say('The transom. Open in summer, so the heat can get out. Shut in winter, so the cat can’t get in.') });
+  add(B(0.02, 0.32, 0.02), M.wood, 0, 2.32, dz - 0.02);
+  const plate = canvasTex(256, 64, (g, w, h) => {
+    g.fillStyle = '#c0913c'; g.fillRect(0, 0, w, h); g.strokeStyle = '#6a4a1a'; g.lineWidth = 6; g.strokeRect(4, 4, w - 8, h - 8);
+    g.fillStyle = '#2a1608'; g.font = '30px "IM Fell English", Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('EXPERIMENTS', w / 2, h / 2 + 2);
+  });
+  add(B(0.36, 0.09, 0.01), toon('#ffffff', { map: plate }), 0, 1.72, dz - 0.07, { rot: [0, Math.PI, 0] });
+
+  /* ---------- steam radiator, from the furnace in the cellar ---------- */
+  const rad = new THREE.Group(); rad.position.set(RX - 0.2, 0, 0.65); scene.add(rad);
+  for (let i = 0; i < 13; i++) {
+    add(B(0.16, 0.62, 0.045), M.iron, 0, 0.47, -0.36 + i * 0.06, { parent: rad });
+    add(new THREE.SphereGeometry(0.025, 8, 6), M.iron, 0, 0.79, -0.36 + i * 0.06, { parent: rad, cast: false });
+  }
+  add(B(0.12, 0.05, 0.82), M.iron, 0, 0.2, 0, { parent: rad });
+  [-0.38, 0.38].forEach(z => add(B(0.14, 0.16, 0.05), M.iron, 0, 0.1, z, { parent: rad }));
+  add(C(0.022, 0.022, 0.25), M.iron, 0, 0.12, 0.47, { parent: rad });
+  add(new THREE.TorusGeometry(0.045, 0.01, 6, 16), M.brass, 0, 0.27, 0.47, { parent: rad, rot: [Math.PI / 2, 0, 0] });
+  add(B(0.2, 0.7, 0.9), noInk(new THREE.MeshBasicMaterial({ visible: false })), 0, 0.45, 0, { parent: rad, cast: false,
+    tap: () => { knock(); say(pick(['Steam, up from the furnace in the cellar. It knocks at night. That’s the pipes. Mostly.', 'Warm as toast. Don’t put your gloves on it; they come off smelling of Atticus.'])); } });
+
+  /* ---------- the light switch beside the gas tap, and the wiring ---------- */
+  const sw = new THREE.Group(); sw.position.set(RX - 0.012, 1.35, 1.5); scene.add(sw);
+  add(B(0.012, 0.15, 0.09), M.brass, 0, 0, 0, { parent: sw, cast: false });
+  add(C(0.012, 0.012, 0.02, 10), M.porcelain, -0.012, 0.03, 0, { parent: sw, rot: [0, 0, Math.PI / 2], cast: false });
+  add(C(0.012, 0.012, 0.02, 10), M.iron, -0.012, -0.03, 0, { parent: sw, rot: [0, 0, Math.PI / 2], cast: false });
+  add(B(0.06, 0.2, 0.14), noInk(new THREE.MeshBasicMaterial({ visible: false })), -0.03, 0, 0, { parent: sw, cast: false,
+    tap: () => { click(); setCeiling(!ceilingOn); if (!ceilingOn) say('Push-button switch. Top for on, bottom for off. I keep the gas tap beside it, in case electricity turns out to be a fad.'); } });
+  const gas = new THREE.Group(); gas.position.set(RX - 0.01, 1.35, 1.72); scene.add(gas);
+  add(C(0.012, 0.012, 0.09, 10), M.brass, -0.045, 0, 0, { parent: gas, rot: [0, 0, Math.PI / 2] });
+  add(B(0.012, 0.07, 0.012), M.brass, -0.08, 0.02, 0, { parent: gas, rot: [0, 0, 0.6] });
+  add(B(0.1, 0.12, 0.1), noInk(new THREE.MeshBasicMaterial({ visible: false })), -0.05, 0, 0, { parent: gas, cast: false,
+    tap: () => say('The old gas tap. Turned off at the meter. I think.') });
+  // cloth-covered wire on porcelain knobs: up the wall from the switch, across the ceiling to the gasolier
+  function wire(a, b) { const v = new THREE.Vector3().subVectors(b, a), m = add(C(0.006, 0.006, v.length(), 6), M.cloth, 0, 0, 0, { cast: false });
+    m.position.copy(a).addScaledVector(v, 0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.clone().normalize()); }
+  const p0 = new THREE.Vector3(RX - 0.03, 1.43, 1.5), p1 = new THREE.Vector3(RX - 0.03, H - 0.03, 1.5), p2 = new THREE.Vector3(0, H - 0.03, 1.5), p3 = new THREE.Vector3(0, H - 0.03, 0.15);
+  wire(p0, p1); wire(p1, p2); wire(p2, p3);
+  [[p0, p1, 4], [p1, p2, 4], [p2, p3, 3]].forEach(([a, b, n]) => { for (let i = 1; i < n; i++) { const p = a.clone().lerp(b, i / n);
+    add(C(0.018, 0.018, 0.03, 10), M.porcelain, p.x, p.y, p.z, { cast: false, rot: a.y === b.y ? [0, 0, 0] : [0, 0, Math.PI / 2] }); } });
+
+  /* ---------- the gasolier, converted to electric bulbs ---------- */
+  const gz = 0.15, gy = H - 0.9;
+  add(C(0.22, 0.24, 0.04, 24), M.plaster, 0, H - 0.02, gz, { cast: false });
+  add(C(0.012, 0.012, 0.75, 8), M.brass, 0, H - 0.4, gz, { cast: false });
+  add(new THREE.SphereGeometry(0.06, 14, 10), M.brass, 0, gy, gz, { cast: false });
+  const bulbs = [];
+  for (let i = 0; i < 3; i++) {
+    const a = i * Math.PI * 2 / 3, x = Math.cos(a) * 0.28, z = gz + Math.sin(a) * 0.28;
+    const arm = add(C(0.01, 0.01, 0.28, 6), M.brass, x / 2, gy, z - (z - gz) / 2, { cast: false });
+    arm.rotation.set(0, -a, Math.PI / 2);
+    add(C(0.014, 0.014, 0.1, 6), M.brass, x, gy + 0.05, z, { cast: false });
+    add(C(0.06, 0.03, 0.09, 12, 1), toon('#f0e4c8', { transparent: true, opacity: 0.85 }), x, gy + 0.15, z, { cast: false });
+    bulbs.push(add(new THREE.SphereGeometry(0.026, 10, 8), M.bulb, x, gy + 0.12, z, { cast: false, tap: () => { click(); setCeiling(!ceilingOn); } }));
+  }
+  const ceilingLight = new THREE.SpotLight('#ffe0b0', 14, 7, 1.15, 0.6, 1.2);
+  ceilingLight.position.set(0, gy + 0.05, gz); ceilingLight.target.position.set(0, 0, -0.4);
+  ceilingLight.castShadow = true; ceilingLight.shadow.mapSize.set(1024, 1024); ceilingLight.shadow.bias = -0.0015; ceilingLight.shadow.camera.near = 0.3;
+  scene.add(ceilingLight, ceilingLight.target);
+  let ceilingOn = true;
+  function setCeiling(on) {
+    ceilingOn = on; ceilingLight.visible = on;
+    M.bulb.emissiveIntensity = on ? 1 : 0; M.bulb.color.set(on ? '#fff2c0' : '#8a8070'); req();
+  }
+
+  /* ---------- nightstand, lamp, potions ---------- */
+  const ns = new THREE.Group(); ns.position.set(1.12, 0, -1.65); scene.add(ns);
+  add(B(0.46, 0.62, 0.4), M.wood, 0, 0.31, 0, { parent: ns });
+  add(B(0.5, 0.03, 0.44), M.woodL, 0, 0.635, 0, { parent: ns });
+  add(B(0.36, 0.14, 0.01), M.woodL, 0, 0.48, 0.205, { parent: ns });
+  add(new THREE.SphereGeometry(0.015, 8, 6), M.brass, 0, 0.48, 0.215, { parent: ns });
+  add(C(0.07, 0.09, 0.03, 16), M.brass, -0.08, 0.665, -0.04, { parent: ns });
+  add(C(0.015, 0.015, 0.3, 8), M.brass, -0.08, 0.82, -0.04, { parent: ns });
+  const shade = add(C(0.08, 0.17, 0.18, 20, 1), M.shade, -0.08, 0.98, -0.04, { parent: ns, tap: () => { click(); setLamp(!lampOn); } });
+  shade.material.side = THREE.DoubleSide;
+  const lamp = new THREE.PointLight('#ffb862', 2.2, 4.5, 1.2);
+  lamp.position.set(1.04, 0.95, -1.69); scene.add(lamp);
+  let lampOn = true;
+  function setLamp(on) { lampOn = on; lamp.visible = on; M.shade.emissiveIntensity = on ? 0.8 : 0; req(); }
+  [['#3aa05a', 0.1, 0.11], ['#4060c0', 0.16, 0.0], ['#b02838', 0.04, -0.12]].forEach(([c, x, z], i) => {
+    const mat = toon(c, { emissive: new THREE.Color(c), emissiveIntensity: 0.45 });
+    add(C(0.022, 0.026, 0.09 + i * 0.02, 12), mat, x, 0.69 + i * 0.01, z, { parent: ns });
+    add(new THREE.SphereGeometry(0.014, 8, 6), M.wood, x, 0.745 + i * 0.02, z, { parent: ns, cast: false });
+  });
+  add(B(0.3, 0.25, 0.3), noInk(new THREE.MeshBasicMaterial({ visible: false })), 0.1, 0.75, 0, { parent: ns, cast: false,
+    tap: () => say(pick(['Even in here. Especially in here.', 'Green to wake, blue to sleep, red for the days I can’t decide.', 'Don’t uncork the green one. It remembers being opened.'])) });
+
+  /* ---------- light: moonlight through the window, and a little ambient ---------- */
+  scene.add(new THREE.AmbientLight('#8a88b8', 0.8));
+  const hallGlow = new THREE.PointLight('#ffc080', 0.9, 3.2, 1.5); hallGlow.position.set(0, 2.2, RZ - 0.4); scene.add(hallGlow);   // the hall lamp, through the transom
+  const moon = new THREE.DirectionalLight('#9aa8e0', 0.6); moon.position.set(-3, 2.6, 0.4); scene.add(moon);
+
+  /* ---------- the bed itself ---------- */
+  new GLTFLoader().load('assets/experiment/bed.glb', gltf => {
+    const bed = gltf.scene; bed.position.set(0, 0, -1.07);
+    bed.traverse(o => {
+      if (!o.isMesh) return;
+      const old = o.material, name = old.name || '';
+      o.material = name === 'brass' ? M.brass : toon(old.color.clone());
+      o.castShadow = o.receiveShadow = true;
+      o.userData.tap = () => say(pick(['Walk round it. Go on. The bed in my rooms is only a picture; this one has a back.', 'A moth on the headboard. Carved. I checked.', 'Feather pillows. The bolster is horsehair, and it knows it.']));
+      tappable.push(o);
+    });
+    scene.add(bed); $('wait').remove(); req();
+    if (!sessionStorage.getItem('pec-exp-hi')) { sessionStorage.setItem('pec-exp-hi', '1'); setTimeout(() => say('The experiment room. Nothing in here is finished. Drag to look about; tap the switch by the door.'), 600); }
+  }, undefined, () => { $('wait').textContent = 'The bed wouldn’t come in. Try again later.'; });
+
+  /* ---------- looking about ---------- */
+  let mode = 'stand', yaw = 0.08, pitch = -0.16, orbit = 0.55, tilt = 0.42, dist = 3.0, fov = 62;
+  const eye = new THREE.Vector3(0.25, 1.55, 1.7), target = new THREE.Vector3(0, 0.75, -1.07);
+  function place() {
+    camera.fov = fov; camera.updateProjectionMatrix();
+    if (mode === 'stand') {
+      camera.position.copy(eye);
+      camera.lookAt(eye.x - Math.sin(yaw) * Math.cos(pitch), eye.y + Math.sin(pitch), eye.z - Math.cos(yaw) * Math.cos(pitch));
+    } else {
+      const p = new THREE.Vector3(target.x + Math.sin(orbit) * Math.cos(tilt) * dist, target.y + Math.sin(tilt) * dist, target.z + Math.cos(orbit) * Math.cos(tilt) * dist);
+      p.x = THREE.MathUtils.clamp(p.x, -RX + 0.15, RX - 0.15); p.z = THREE.MathUtils.clamp(p.z, -RZ + 0.15, RZ - 0.15); p.y = THREE.MathUtils.clamp(p.y, 0.3, H - 0.2);
+      camera.position.copy(p); camera.lookAt(target);
+    }
+  }
+  function setMode(m) { mode = m; $('mStand').setAttribute('aria-pressed', m === 'stand'); $('mWalk').setAttribute('aria-pressed', m === 'walk'); req(); }
+  $('mStand').onclick = () => setMode('stand');
+  $('mWalk').onclick = () => setMode('walk');
+
+  const ptrs = new Map(); let down = null, moved = 0, pinch0 = 0;
+  view.addEventListener('pointerdown', e => { view.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]); if (ptrs.size === 1) { down = [e.clientX, e.clientY]; moved = 0; } else { down = null; pinch0 = spread(); } });
+  view.addEventListener('pointermove', e => {
+    const p = ptrs.get(e.pointerId); if (!p) return;
+    const dx = e.clientX - p[0], dy = e.clientY - p[1]; ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+    if (ptrs.size === 2) { const s = spread(); if (pinch0) zoom(pinch0 / s); pinch0 = s; return; }
+    moved += Math.abs(dx) + Math.abs(dy);
+    const k = 0.0055 * (fov / 62);
+    if (mode === 'stand') { yaw += dx * k; pitch = THREE.MathUtils.clamp(pitch + dy * k, -0.9, 0.7); }
+    else { orbit -= dx * k * 1.4; tilt = THREE.MathUtils.clamp(tilt + dy * k, 0.05, 1.2); }
+    req();
+  });
+  const up = e => {
+    ptrs.delete(e.pointerId);
+    if (down && moved < 8 && ptrs.size === 0) hit(e.clientX, e.clientY);
+    if (ptrs.size < 2) pinch0 = 0; down = null;
+  };
+  view.addEventListener('pointerup', up); view.addEventListener('pointercancel', up);
+  view.addEventListener('wheel', e => { e.preventDefault(); zoom(e.deltaY > 0 ? 1.08 : 0.93); }, { passive: false });
+  function spread() { const v = [...ptrs.values()]; return Math.hypot(v[0][0] - v[1][0], v[0][1] - v[1][1]) || 1; }
+  function zoom(f) {
+    if (mode === 'stand') fov = THREE.MathUtils.clamp(fov * f, 35, 80);
+    else dist = THREE.MathUtils.clamp(dist * f, 1.6, 3.6);
+    req();
+  }
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  function hit(x, y) {
+    ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
+    const h = ray.intersectObjects(tappable, false)[0]; if (h) h.object.userData.tap();
+  }
+  addEventListener('keydown', e => {
+    const s = 0.06; if (e.key === 'ArrowLeft') { mode === 'stand' ? yaw += s : orbit -= s; req(); } else if (e.key === 'ArrowRight') { mode === 'stand' ? yaw -= s : orbit += s; req(); }
+  });
+
+  /* ---------- rendering only when needed, and the readout ---------- */
+  let pending = false, stamps = [], costs = [];
+  function req() { if (!pending) { pending = true; requestAnimationFrame(frame); } }
+  function frame(t) {
+    pending = false; place();
+    const t0 = performance.now();
+    useInk ? ink.render(scene, camera) : renderer.render(scene, camera);
+    costs.push(performance.now() - t0); stamps.push(t);
+    while (stamps.length && t - stamps[0] > 1000) { stamps.shift(); costs.shift(); }
+    if (stamps.length > 10) {
+      const avg = costs.reduce((a, b) => a + b, 0) / costs.length;
+      $('read').textContent = `While turning: ${stamps.length} frames a second, ${avg.toFixed(1)} ms each to draw. Screen ${renderer.domElement.width}×${renderer.domElement.height}.`;
+    }
+  }
+  addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; req(); });
+
+  /* ---------- test settings, the Blender pictures, Petunia's lines ---------- */
+  $('bTest').onclick = () => { const on = $('test').classList.toggle('on'); $('bTest').setAttribute('aria-expanded', on); };
+  $('tInk').onchange = e => { useInk = e.target.checked; req(); };
+  $('tShadow').onchange = e => { ceilingLight.castShadow = e.target.checked; renderer.shadowMap.needsUpdate = true; scene.traverse(o => { if (o.material) o.material.needsUpdate = true; }); req(); };
+  $('tSharp').onchange = e => { sharp = +e.target.value; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, sharp)); renderer.setSize(innerWidth, innerHeight); req(); };
+  $('bPics').onclick = () => $('pics').classList.add('on');
+  $('picsX').onclick = () => $('pics').classList.remove('on');
+
+  let sayT = 0;
+  function say(s) { const el = $('say'); el.textContent = s; el.classList.add('on'); clearTimeout(sayT); sayT = setTimeout(() => el.classList.remove('on'), 4200); }
+  const last = {};
+  function pick(list) { let i; do { i = Math.floor(Math.random() * list.length); } while (list.length > 1 && i === last[list[0]]); last[list[0]] = i; return list[i]; }
+  let ac = null;
+  function tone(f, d, type, vol, f2) {
+    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const o = ac.createOscillator(), g = ac.createGain();
+      o.type = type; o.frequency.setValueAtTime(f, ac.currentTime); if (f2) o.frequency.exponentialRampToValueAtTime(f2, ac.currentTime + d);
+      g.gain.setValueAtTime(vol, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + d);
+      o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + d); } catch (e) {}
+  }
+  function click() { tone(1800, 0.04, 'square', 0.04); }
+  function knock() { [0, 260, 420].forEach(ms => setTimeout(() => tone(70, 0.12, 'square', 0.05, 50), ms)); }
+
+  req();
+}
