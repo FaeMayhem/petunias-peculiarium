@@ -1992,5 +1992,5 @@ body.home header.site .tagline { margin: .6rem 0 1.1rem; padding-top: .6rem; }
 body.home header.site .wrap { padding-top: 1.4rem; }
 @media (min-width: 700px) {
   body.home header.site h1 { font-size: clamp(2.1rem, 5.4vh, 3.5rem); }
-  body.home .study { max-width: min(520px, max(340px, calc(100svh - 292px))); }
+  body.home header.site .study { max-width: min(520px, max(340px, calc(100svh - 292px))); }
 }
