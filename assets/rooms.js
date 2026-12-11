@@ -68,17 +68,18 @@
   }
   function build(name) {
     var h = H(); clear(); var L = layers();
-    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + name + '-' + n + '.png?v=11">'; });
+    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + name + '-' + n + '.png?v=13">'; });
     // floor and ceiling in 64 tiles, like the house's own: a browser drops a whole flat surface that crosses the eye
     ['floor', 'ceiling'].forEach(function (n) {
       for (var i = 0; i < 64; i++) { var t = el('span', 'h-tile', L[n]), cx = i % 8, cy = Math.floor(i / 8);
         t.style.left = (cx * 100 / 8) + '%'; t.style.top = (cy * 100 / 8) + '%';
-        t.style.backgroundImage = 'url(' + A + name + '-' + n + '.png?v=11)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
+        t.style.backgroundImage = 'url(' + A + name + '-' + n + '.png?v=13)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
     });
     h.stage.classList.add('rm-' + name); h.guest(true); cur = name;
     bar = el('div', 'soc-gbar rm-bar', h.stage, '<span class="soc-r-plate">' + esc(NAMES[name]) + '</span><button type="button" class="soc-btn rm-study">Back to the study</button>');
     bar.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
     bar.querySelector('.rm-study').addEventListener('click', function () { out(); });
+    if (ls('pec-curator') === '1') { var kb = el('button', 'soc-btn rm-keys', null, '<span aria-hidden="true">\u{1F5DD}\uFE0E</span> My keys'); kb.type = 'button'; bar.insertBefore(kb, bar.querySelector('.rm-study')); kb.addEventListener('click', keyRing); }
     ({ hall: hall, parlor: parlor, lab: lab, out: outside, land: landing, music: music, map: maps, attic: attic, tunnels: tunnels, kitchen: kitchen, bath: bath, library: library, society: society, private: privateRooms, glass: glasshouse })[name](L);
     var k = 'pec-rm-seen-' + name; if (!ls(k)) { ls(k, '1'); setTimeout(function () { say(FIRST[name]); }, 900); }
   }
@@ -124,6 +125,26 @@
     frame.querySelector('.rm-x').addEventListener('click', closeFrame);
     requestAnimationFrame(function () { if (frame) frame.classList.add('on'); });
     return frame;
+  }
+
+  /* ---------- Petunia's keys (Marie's devices only, 11 Dec): every door in the house, on one ring ---------- */
+  var KEYS = [['out', 'The front door', '#c49a48'], ['hall', 'The hall', '#c49a48'], ['parlor', 'The séance parlor', '#b07a3a'], ['library', 'The library', '#b07a3a'],
+    ['music', 'The music room', '#c49a48'], ['map', 'The map room', '#c49a48'], ['kitchen', 'The kitchen', '#8a8a90'], ['glass', 'The glasshouse', '#6a9a70'],
+    ['land', 'The landing', '#c49a48'], ['bath', 'The bathroom', '#8a8a90'], ['attic', 'The attic', '#7a6a5a'], ['lab', 'The cellar: the laboratory', '#5a5a60'],
+    ['tunnels', 'Atticus’s tunnels', '#4a4a50'], ['society', 'The Society room', '#a03040'], ['private', 'My rooms', '#2a2a30'], ['penelope', 'Penelope’s door', '#9a2a2a']];
+  function keySVG(c) { return '<svg viewBox="0 0 64 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="' + c + '" stroke-width="4"/><circle cx="12" cy="12" r="3" fill="' + c + '"/><path d="M21 12h36v5h-5v-3h-4v4h-5v-4h-4" fill="none" stroke="' + c + '" stroke-width="4" stroke-linejoin="round"/></svg>'; }
+  function keyRing() {
+    var f = card('<h2 style="color:#2a1a10">My keys</h2><p class="rm-hand">Every door in the house, on one ring. Two of them are mine alone.</p><div class="rm-keyring">' +
+      KEYS.map(function (k) { return '<button type="button" class="rm-key' + (k[0] === cur ? ' here' : '') + '" data-room="' + k[0] + '">' + keySVG(k[2]) + '<span>' + esc(k[1]) + '</span></button>'; }).join('') + '</div>');
+    f.querySelectorAll('.rm-key').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var r = b.getAttribute('data-room');
+        tone(1800, .08, 'square', .02); setTimeout(function () { tone(1400, .1, 'square', .02); }, 90);
+        if (r === 'penelope') { say('Not yet. Even I wait for Penelope.'); return; }
+        if (r === cur) { closeFrame(); return; }
+        closeFrame(); fade(NAMES[r], function () { build(r); });
+      });
+    });
   }
 
   /* ================= THE HALL ================= */
@@ -527,14 +548,36 @@
   }
 
   /* ================= ATTICUS'S TUNNELS ================= */
+  // Atticus's workshop under the cellar (11 Dec, from Marie's notes on him): the furnace, the long bench and its retorts, the Charles
+  // through the brick at high tide, his father's cane, THE ANIMUS on the wall, the tally, his notes against forgetting, the bricked-up
+  // way through to the receiving vault (Ep 8, 27 Dec). All lines are drafts for Marie.
+  var ANOTES = ['You are Atticus Nobody. You live here.', 'Petunia is upstairs. She will want to know you are back. Tell her before she finds out.', 'Mind the third stair.', 'Your coat is on the nail. Your hat is on the coat.', 'Do not open the vault before the thaw.', 'If you have forgotten the snuffbox: you sold it. On a Wednesday.', 'Eat something. She will ask.', 'The furnace must not go out.', 'Whatever you found last time, write it down this time.', 'The tide comes in at the hour on the card by the bench. Move the books.', 'Whatever you are looking for, write it down before you go looking.'];
   function tunnels(L) {
-    tap(L, 'front', 'The tunnel, going on into the dark', 200, 200, 624, 760, function () { say(pick('tun', ['It goes under the street. Atticus says it comes out somewhere old. He won’t say where.', 'Don’t follow the green light. He means that, and so do I.'])); });
-    tap(L, 'right', 'Atticus’s workbench, covered in letters', 110, 440, 720, 800, function () { say('His letters. To whom, he won’t say. The ink’s still wet on one.'); });
-    tap(L, 'right', 'Tools hanging over the bench', 160, 220, 680, 340, function () { say('Lock picks, mostly. And a spoon. Ask him about the spoon.'); });
+    var vaultDay = '2026-12-27', day = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
+    tap(L, 'front', 'The furnace, glowing', 30, 40, 270, 800, function () { tone(70, 1.2, 'sawtooth', .03, 50); say(pick('furn', ['His furnace. It hasn’t gone out in sixty years. He has, several times.', 'Warm your hands. Not too close; it remembers who it’s burned.', 'He keeps it fed day and night. Something down here needs the heat.'])); });
+    tap(L, 'front', 'The tunnel, going on into the dark', 290, 200, 534, 800, function () { say(pick('tun', ['It runs on under Mount Vernon Street. Atticus says it comes out somewhere old. He won’t say where.', 'Don’t follow the green light. He means that, and so do I.'])); });
+    tap(L, 'front', 'A bricked-up arch, the mortar still pale: VAULT, not till the thaw', 556, 150, 806, 800, function (b) {
+      b.classList.add('rattle'); setTimeout(function () { b.classList.remove('rattle'); }, 600);
+      if (day >= vaultDay) say('The receiving vault. In winter the ground was too hard to dig, so the dead waited here for spring. Some of them are still waiting.');
+      else say(pick('vlt', ['Bricked up, recently. Behind it, the receiving vault, where the winter dead waited for the thaw. Not until the twenty-seventh.', 'Knock if you like. Don’t wait for an answer. Or do.']));
+    });
+    tap(L, 'right', 'Retorts and an alembic over a spirit lamp', 100, 370, 370, 545, function () { tone(900, .3, 'sine', .02); setTimeout(function () { tone(700, .3, 'sine', .02); }, 400); say(pick('ret', ['Something distilling, a drop at a time. He says it’s the Animus. It smells of sulphur and the river.', 'Don’t touch the green one. Don’t touch the gold one either. He labels nothing, on purpose.'])); });
+    tap(L, 'right', 'The long bench, with leather straps', 60, 545, 764, 800, function () { say(pick('bnch', ['The long bench. The straps are for the work, he says. Some nights the work struggles.', 'Scrubbed, mostly. The stains are older than either of us.'])); });
+    tap(L, 'right', 'Bottles in a row', 374, 450, 504, 545, function () { say('Mercury, sulphur, salt, and one he only calls “the fourth”.'); });
+    tap(L, 'right', 'A letter on the bench, sealed, addressed to P.', 556, 486, 646, 540, function () { say(day >= vaultDay ? 'His letter to Petunia, about Mrs. Piper. It’s been opened. By her. She read it twice.' : 'His letter to Petunia, sealed, about a medium in Boston. Not to be opened until the twenty-seventh. He wrote that on the back, twice.'); });
+    tap(L, 'right', 'Letters, in his hand', 510, 490, 680, 540, function () { say('Letters he never sent. He writes them so the next Atticus will know what this one thought.'); });
+    tap(L, 'right', 'A candle', 680, 430, 720, 540, function () { say('Lit. He’s always just stepped out.'); });
+    tap(L, 'right', 'Tools on a rail', 140, 220, 680, 330, function () { say('Lock picks, mostly. And a spoon. Ask him about the spoon.'); });
     tap(L, 'back', 'The steps, up to the laboratory', 300, 160, 524, 800, function () { creak(); go('lab', 'up'); });
+    tap(L, 'back', 'His father’s cane, leaning by the steps', 532, 440, 620, 800, function () { say('His father’s cane. The initials on the head are worn nearly smooth under his thumb.'); });
+    tap(L, 'back', 'THE ANIMUS, chalked on the brick', 40, 190, 290, 440, function () { say('THE ANIMUS. He’s crossed out the soul, memory, the will and the name. Under them, in fresher chalk: “Is this what remains once we’re gone?”'); });
+    tap(L, 'back', 'A tally scratched into the brick', 40, 460, 290, 600, function () { say(pick('tally', ['A tally. Every mark is a time he came back. He doesn’t remember most of them; the marks do.', 'Thirty-three. He says thirty-three. The wall says otherwise, but the wall has had a hard life.'])); });
+    var nIdx = -1;
+    tap(L, 'back', 'Notes he’s pinned up for himself, in case he forgets', 600, 170, 800, 560, function () { nIdx = (nIdx + 1) % ANOTES.length; say('“' + ANOTES[nIdx] + '”'); });
     tap(L, 'left', 'A narrow cot', 70, 600, 470, 790, function () { say('He doesn’t sleep. He lies down to be polite.'); });
-    tap(L, 'left', 'A trunk marked A. N.', 520, 640, 760, 790, function () { say('A. N. Atticus Nobody. The trunk is the only thing he’s ever signed for.'); });
-    tap(L, 'left', 'A coat and top hat on a nail', 580, 180, 720, 560, function () { say('His other coat. The hat’s the same hat. He only has the one.'); });
+    tap(L, 'left', 'A trunk marked A. N.', 520, 640, 760, 790, function () { say('A. N. Atticus Nobody, last of the Nobodys. The trunk is the only thing he hasn’t sold.'); });
+    tap(L, 'left', 'A coat and top hat on a nail', 580, 160, 720, 560, function () { say('His other coat. The hat’s the same hat. He only has the one.'); });
+    tap(L, 'left', 'Water dripping from the ceiling', 336, 0, 400, 590, function () { [0, 1, 2].forEach(function (i) { setTimeout(function () { tone(1200 - i * 150, .12, 'sine', .03, 600); }, i * 900); }); say('The Charles comes through the brick at high tide. You can see the line on the walls. Keep your books off the floor.'); });
   }
 
   /* ================= THE LABORATORY ================= */
@@ -630,6 +673,6 @@
   }
 
   // the style sheet for the rooms, alongside the house's
-  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=5'; document.head.appendChild(l); })();
+  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=6'; document.head.appendChild(l); })();
   window.PeculiariumRooms = { go: go, out: out, current: function () { return cur; } };
 })();

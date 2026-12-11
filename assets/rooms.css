@@ -97,3 +97,9 @@ html.calm .house .h-glayer .rm-sway { animation: none; }
 .rm-dw { display: flex; flex-wrap: wrap; gap: .4rem; margin: .6rem 0; }
 .rm-dw .soc-btn { font-size: .95rem; }
 .rm-dw-out { min-height: 3.2em; }
+/* Petunia's key ring */
+.rm-keyring { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: .4rem; margin-top: .6rem; }
+.rm-key { display: flex; align-items: center; gap: .45rem; min-height: 44px; padding: .3rem .5rem; border: 1px solid #8a6a3a; border-radius: 4px; background: #efe4c8; color: #2a1a10; font: inherit; font-size: .95rem; text-align: left; cursor: pointer; }
+.rm-key svg { flex: 0 0 auto; width: 46px; height: 18px; transform: rotate(-12deg); }
+.rm-key:hover, .rm-key:focus-visible { background: #fff3d6; }
+.rm-key.here { border-width: 2px; border-color: #3a2a14; }
