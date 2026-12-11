@@ -21,7 +21,7 @@
   function lsRaw(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function el(tag, cls, parent, htmlStr) { var e = document.createElement(tag); if (cls) e.className = cls; if (htmlStr != null) e.innerHTML = htmlStr; if (parent) parent.appendChild(e); return e; }
-  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/society.css?v=10'; document.head.appendChild(link);
+  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/society.css?v=11'; document.head.appendChild(link);
 
   /* ---------- talking to the worker ---------- */
   var apiP = fetch('data/notes.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (c) { return String(c.api_url || '').replace(/\/$/, ''); }).catch(function () { return ''; });
@@ -156,6 +156,30 @@
   /* ---------- the drawer ---------- */
   var parcels = [];
   function loadParcels() { return call('/society/parcels').then(function (j) { parcels = (j && j.parcels) || []; }).catch(function () { parcels = []; }); }
+  // AN INVITATION LINK (Marie, 11 Dec): petuniaspeculiarium.com/?invite=<envelope number> opens straight onto that person's envelope,
+  // with a card from the house first. Marie copies the link backstage and sends it with the word.
+  (function () {
+    var m = /[?&]invite=(\d+)/.exec(location.search); if (!m) return;
+    var id = +m[1];
+    setTimeout(function () {
+      loadParcels().then(function () {
+        var p = parcels.filter(function (x) { return x.id === id; })[0];
+        if (!p) { say('That invitation has been taken back, or the house can’t find it. Ask whoever sent it.'); return; }
+        if (p.collected) {
+          if (hasRoom && hasRoom()) say('You’ve already moved in. Your room is through the study door: tap the key at the top of the page, then the door behind you.');
+          else say('This invitation has been accepted already. If it was yours, bring your cup with your calling card: the lockbox in the desk drawer.');
+          return;
+        }
+        var o = overlay('soc-paper soc-invite', '<div class="soc-card"><p class="soc-small" style="letter-spacing:.12em;text-transform:uppercase">Pickman House · Rooms to Let</p>' +
+          '<h2>A room has been made ready for ' + esc(p.addressee) + '</h2>' +
+          '<p class="soc-hand">Miss Pickman requests the pleasure of your company. A room in the house has been set aside for you, and there is an envelope with your name on it in the desk drawer. Break the seal with the word you were given, paint your cup, and then the room is yours to arrange as you like.</p>' +
+          '<div class="soc-env-big">' + envelopeSVG(p.addressee, false) + '</div>' +
+          '<div class="soc-btns"><button type="button" class="soc-btn soc-x">Later</button><button type="button" class="soc-btn soc-go">Open the envelope</button></div></div>');
+        o.querySelector('.soc-x').addEventListener('click', function () { o._close(); });
+        o.querySelector('.soc-go').addEventListener('click', function () { o._close(); setTimeout(function () { seal(p); }, 360); });
+      });
+    }, 900);
+  })();
   document.addEventListener('click', function (e) {
     var d = e.target.closest && e.target.closest('.st-drawer');
     if (!d) return;                                   // the same drawer, inside the walk-in or in the picture at the top
@@ -412,16 +436,17 @@
   // 11 Dec: Marie's ivy (wallpaper, quilt, ivy round the window, a potted ivy on the new dresser), and a room that can wait, ready-made,
   // for someone Marie invites (gifts and a pillow note come from their envelope). The dragon paper and scale quilt are only offered to
   // a room that already has them.
-  var ROOM = { wall: [['damask', 'Green damask'], ['stripe', 'Plum stripe'], ['moth', 'Moths on grey'], ['ivy', 'Ivy vine'], ['dragon', 'Green and black, with dragons']],
-    quilt: [['crazy', 'Crazy quilt'], ['star', 'Red stars'], ['velvet', 'Black velvet'], ['ivy', 'Ivy'], ['scales', 'Dragon scales']],
+  var ROOM = { wall: [['damask', 'Green damask'], ['stripe', 'Plum stripe'], ['moth', 'Moths on grey'], ['ivy', 'Ivy vine'], ['dragon', 'Green and black, with dragons'], ['lace', 'Black lace']],
+    quilt: [['crazy', 'Crazy quilt'], ['star', 'Red stars'], ['velvet', 'Black velvet'], ['ivy', 'Ivy'], ['scales', 'Dragon scales'], ['roses', 'Red roses on black']],
+    rug: [['none', 'The red rug that came with the room'], ['rag', 'A braided rag rug'], ['persian', 'A Persian carpet'], ['moth', 'Black, with a border of moths'], ['ivy', 'Green, with a border of ivy'], ['bear', 'A bearskin, head and all']],
     lamp: [['oil', 'Oil lamp'], ['candle', 'Candlestick'], ['dragonfly', 'Dragonfly shade']],
     vine: [['none', 'Bare'], ['window', 'Ivy round the window']], plant: [['none', 'Nothing'], ['ivy', 'A little potted ivy']],
     trunk: [['none'], ['yes']], chair: [['none'], ['yes']], readlamp: [['none'], ['yes']], shelves: [['none'], ['yes']], stand: [['none'], ['yes']] };
   // furniture a lodger can add (Marie, 11 Dec), offered as tick boxes
   var FURN = [['trunk', 'A trunk for clothes, at the foot of the bed'], ['chair', 'An armchair by the desk'], ['readlamp', 'A reading lamp behind the chair'], ['shelves', 'Bookshelves over the desk and dresser'], ['stand', 'A coat stand: dressing gown, shawl, bonnet, slippers']];
-  var ROOM_KEEP = { wall: ['dragon'], quilt: ['scales'] };
-  var ROOM_LEGEND = { wall: 'Wallpaper', quilt: 'Quilt', lamp: 'Lamp', vine: 'At the window', plant: 'On the dresser' };
-  function roomPrefs() { var r = (me && me.room) || {}; return { wall: r.wall || 'damask', quilt: r.quilt || 'crazy', lamp: r.lamp || 'oil', vine: r.vine || 'none', plant: r.plant || 'none', trunk: r.trunk || 'none', chair: r.chair || 'none', readlamp: r.readlamp || 'none', shelves: r.shelves || 'none', stand: r.stand || 'none', gifts: Array.isArray(r.gifts) ? r.gifts : [], note: r.note || '' }; }
+  var ROOM_KEEP = { wall: ['dragon', 'lace'], quilt: ['scales', 'roses'] };
+  var ROOM_LEGEND = { wall: 'Wallpaper', quilt: 'Quilt', rug: 'Rug', lamp: 'Lamp', vine: 'At the window', plant: 'On the dresser' };
+  function roomPrefs() { var r = (me && me.room) || {}; return { wall: r.wall || 'damask', quilt: r.quilt || 'crazy', rug: r.rug || 'none', lamp: r.lamp || 'oil', vine: r.vine || 'none', plant: r.plant || 'none', trunk: r.trunk || 'none', chair: r.chair || 'none', readlamp: r.readlamp || 'none', shelves: r.shelves || 'none', stand: r.stand || 'none', gifts: Array.isArray(r.gifts) ? r.gifts : [], note: r.note || '' }; }
   function openRoom(direct) {
     if (!hasRoom() || G) return;
     var name = me.name || 'C.';
@@ -455,6 +480,14 @@
     var H = window.PeculiariumHouse && window.PeculiariumHouse.ui; if (!H) return;
     var p = roomPrefs(), name = me.name || 'C.';
     var L = { front: H.layer('front'), right: H.layer('right'), back: H.layer('back'), left: H.layer('left') };
+    var FL = H.layer('floor');
+    function rugFloor(rug) {
+      FL.innerHTML = ''; if (!rug || rug === 'none') return;     // 'none' keeps the study's own floor and its red rug
+      for (var i = 0; i < 64; i++) { var t = el('span', 'h-tile', FL), cx = i % 8, cy = Math.floor(i / 8);
+        t.style.left = (cx * 100 / 8) + '%'; t.style.top = (cy * 100 / 8) + '%';
+        t.style.backgroundImage = 'url(' + A + 'floor-' + rug + '.png)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
+    }
+    rugFloor(p.rug);
     Object.keys(L).forEach(function (k) { L[k].innerHTML = '<img class="h-gwall" alt="" src="' + A + 'gwall-' + p.wall + '-' + k + '.png?v=2">'; });
     // the window's glass is clear in the art: behind it, the real sky over Boston (time of day, moon phase, stars), like the study's
     (function () {
@@ -674,6 +707,12 @@
     if (has('records')) {
       var RECS = [['A wax cylinder of a sea shanty', [392, 440, 494, 440, 392, 330, 392]], ['A waltz from Vienna', [440, 554, 659, 554, 440, 554, 659]], ['A ragtime piano roll', [523, 659, 784, 659, 587, 698, 523]], ['Something with bagpipes, and a dragon on the label', [392, 392, 440, 494, 440, 392, 330]], ['A blues record, scratched in all the right places', [330, 392, 440, 466, 440, 392, 330]], ['A Baroque harpsichord, very fast and very pleased with itself', [587, 659, 740, 784, 740, 659, 587]]];
       var gr = tap('front', 'A gramophone on a crate of records, every kind of music. Tap to put one on.', 20, 552, 210, 812, function () {
+        var mine = me.room && me.room.spotify;
+        if (mine) {
+          var sp = mine.split(':'), o = overlay('soc-paper soc-tvbox', '<div class="soc-card"><h2>Your records</h2><iframe src="https://open.spotify.com/embed/' + esc(sp[0]) + '/' + esc(sp[1]) + '" title="Your playlist" style="width:100%;height:380px;border:0;border-radius:12px" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>' +
+            '<p class="soc-small">Signed in to Spotify in this browser, the whole songs play; otherwise, a taste of each.</p><div class="soc-btns"><button type="button" class="soc-btn soc-go">Lift the needle</button></div></div>');
+          o.querySelector('.soc-go').addEventListener('click', function () { o._close(); }); return;
+        }
         var r = RECS[Math.floor(Math.random() * RECS.length)]; rsay(r[0] + '.');
         try { var c = new (window.AudioContext || window.webkitAudioContext)(), t = c.currentTime + .05;
           r[1].forEach(function (f, i) { var o = c.createOscillator(), g = c.createGain(); o.type = i % 2 ? 'triangle' : 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0, t + i * .22); g.gain.linearRampToValueAtTime(.05, t + i * .22 + .02); g.gain.exponentialRampToValueAtTime(.001, t + i * .22 + .4); o.connect(g); g.connect(c.destination); o.start(t + i * .22); o.stop(t + i * .22 + .45); });
@@ -695,12 +734,44 @@
       var td = tap('left', 'A small arched door marked A.N.', 24, 592, 144, 812, function () { var R = window.PeculiariumRooms; if (R) { out(true); R.go('tunnels', 'door'); } else rsay('A little door, and cold air under it. It goes down a long way.'); });
       td.classList.add('soc-g-img'); td.innerHTML = '<img alt="" src="' + A + 'smalldoor.png">';
     }
+    // Cassidy's things (11 Dec): her show on a little television, a candelabra, roses, a raven, a silhouette cameo
+    if (has('tv')) {
+      var tv = tap('front', 'A little television set. Tap to tune in to Whimsical Blasphemy.', 20, 560, 210, 812, function () {
+        var host = location.hostname || 'petuniaspeculiarium.com';
+        var src = 'https://player.twitch.tv/?channel=whimsicalblasphemy&parent=' + encodeURIComponent(host) + '&parent=petuniaspeculiarium.com&parent=www.petuniaspeculiarium.com&parent=faemayhem.github.io&autoplay=true';
+        var o = overlay('soc-paper soc-tvbox', '<div class="soc-card"><h2>Whimsical Blasphemy</h2><div class="soc-tv-screen"><iframe src="' + src + '" title="Whimsical Blasphemy on Twitch" allowfullscreen allow="autoplay; fullscreen"></iframe></div>' +
+          '<p class="soc-small">If she isn’t on the air, the screen says so. <a href="https://www.twitch.tv/whimsicalblasphemy" target="_blank" rel="noopener">Her channel on Twitch</a></p><div class="soc-btns"><button type="button" class="soc-btn soc-go">Switch it off</button></div></div>');
+        o.querySelector('.soc-go').addEventListener('click', function () { o._close(); });
+      });
+      tv.classList.add('soc-g-img'); tv.innerHTML = '<img alt="" src="' + A + 'c-tv.png">';
+    }
+    if (has('candelabra')) {
+      var cb = tap('right', 'A black candelabra in the window, all three candles lit', 176, 282, 260, 446, function () { rsay(pick('cand', ['Three candles, never shorter. Nobody trims them. Nobody needs to.', 'Blow one out and the other two lean toward you.'])); });
+      cb.classList.add('soc-g-img'); cb.innerHTML = '<img alt="" src="' + A + 'c-candelabra.png">';
+      at('right', 'soc-r-glow soc-g-glow', 80, 200, 360, 470);
+    }
+    if (has('studio')) {
+      var sd = tap('left', 'Her broadcast corner: a laptop, a microphone, headphones', 572, 448, 712, 568, function () { rsay(pick('std', ['Her show goes out from here. Petunia pretends not to listen and knows every word.', 'A microphone, a laptop and headphones, in a house that was built for candles. The house is coping.', 'The little light says ON AIR. The house goes quiet for her.'])); });
+      sd.classList.add('soc-g-img'); sd.innerHTML = '<img alt="" src="' + A + 'c-studio.png">';
+    }
+    if (has('roses')) {
+      var rs = tap('left', 'Black roses and red ones, in a pewter vase', 700, 420, 800, 566, function () { rsay(pick('rose', ['Black roses. They were red when they arrived. They prefer it this way.', 'They never wilt. Don’t ask what they drink.'])); });
+      rs.classList.add('soc-g-img'); rs.innerHTML = '<img alt="" src="' + A + 'c-roses.png">';
+    }
+    if (has('raven')) {
+      var rv = tap('front', 'A raven on the bedpost', 556, 436, 656, 528, function () { rsay(pick('rv', ['It says one word, and you know which. It says it to the music, mostly.', 'It keeps time with whatever’s playing. Badly, on purpose.'])); });
+      rv.classList.add('soc-g-img'); rv.innerHTML = '<img alt="" src="' + A + 'c-raven.png">';
+    }
+    if (has('cameo')) {
+      var cm = tap('front', 'A silhouette in an oval frame', 528, 132, 610, 236, function () { rsay('A silhouette, cut from black paper by a man on Washington Street who did a profile in ninety seconds. He was never wrong about a chin.'); });
+      cm.classList.add('soc-g-img', 'h-painting'); cm.innerHTML = '<img alt="" src="' + A + 'c-cameo.png">';
+    }
     if (has('note')) {
       var nt = tap('front', 'A note on the pillow, sealed with red wax', 488, 626, 548, 670, function () {
         var o = overlay('soc-paper', '<div class="soc-card"><p class="soc-hand">' + (p.note ? esc(p.note).replace(/\n/g, '<br>') : 'Welcome home.') + '</p><div class="soc-btns"><button type="button" class="soc-btn soc-go">Fold it away</button></div></div>');
         o.querySelector('.soc-go').addEventListener('click', function () { o._close(); });
       });
-      nt.classList.add('soc-g-img'); nt.innerHTML = '<img alt="" src="' + A + 'note-max.png">';
+      nt.classList.add('soc-g-img'); nt.innerHTML = '<img alt="" src="' + A + (has('tv') ? 'note-cassidy.png' : 'note-max.png') + '">';
     }
     // the bar: name plate, change the room, back to the study
     var bar = el('div', 'soc-gbar', H.stage, '<span class="soc-r-plate">' + esc(name) + '</span><button type="button" class="soc-btn soc-g-change">Change the room</button>' + (window.PeculiariumRooms ? '<button type="button" class="soc-btn soc-g-down">The landing</button>' : '') + '<button type="button" class="soc-btn soc-g-out">Back to the study</button>');
@@ -714,11 +785,11 @@
     function out(quiet) {
       stopMirror(); crackleOff(); H.stage.classList.remove('gdark'); bar.remove();
       var tc = H.stage.querySelector('.soc-tea'); if (tc) tc.remove();
-      Object.keys(L).forEach(function (k) { L[k].innerHTML = ''; });
+      Object.keys(L).forEach(function (k) { L[k].innerHTML = ''; }); FL.innerHTML = '';
       if (!quiet) { H.guest(false); H.turn(180); } G = null;
       var bk = document.querySelector('.soc-door-glow'); if (bk) bk.classList.remove('on');
     }
-    G = { out: out, L: L, p: p, art: artEl, bed: bed, lamp: lamp, vine: vineEl, plant: plantEl, furn: furn };
+    G = { out: out, L: L, p: p, art: artEl, bed: bed, lamp: lamp, vine: vineEl, plant: plantEl, furn: furn, rug: rugFloor };
     H.guest(true);
     if (!ls('pec-room-seen')) { ls('pec-room-seen', '1'); setTimeout(function () { rsay('Your room. Make yourself at home. Letters on the desk, behind you.'); }, 900); }
     if (C && !PREVIEW) call('/society/save', { token: token, jars: jarsFound(), rank: rankNow() }).then(function (j) { if (j.ok) remember(null, j.member); }).catch(function () {});
@@ -760,6 +831,7 @@
     var c = el('div', 'soc-choose soc-choose-g', H.stage, Object.keys(ROOM).filter(function (k) { return !FURN.some(function (f) { return f[0] === k; }); }).map(function (k) {
       return '<fieldset><legend>' + ROOM_LEGEND[k] + '</legend>' + ROOM[k].filter(function (v) { return !(ROOM_KEEP[k] && ROOM_KEEP[k].indexOf(v[0]) > -1) || p[k] === v[0]; }).map(function (v) { return '<label><input type="radio" name="' + k + '" value="' + v[0] + '"' + (p[k] === v[0] ? ' checked' : '') + '> ' + v[1] + '</label>'; }).join('') + '</fieldset>';
     }).join('') + '<fieldset><legend>Furniture</legend>' + FURN.map(function (f) { return '<label><input type="checkbox" name="' + f[0] + '"' + (p[f[0]] === 'yes' ? ' checked' : '') + '> ' + f[1] + '</label>'; }).join('') + '</fieldset>' + '<fieldset><legend>Over the bed</legend>' + ARTS.map(function (v) { return '<label><input type="radio" name="art" value="' + v[0] + '"' + (art === v[0] ? ' checked' : '') + '> ' + v[1] + '</label>'; }).join('') + '</fieldset>' +
+      ((me.room && Array.isArray(me.room.gifts) && me.room.gifts.indexOf('records') > -1) ? '<fieldset><legend>Your own records</legend><label style="display:block">A Spotify playlist link for the gramophone<input type="url" name="spotify" inputmode="url" placeholder="https://open.spotify.com/playlist/…" value="' + esc(me.room.spotify ? 'https://open.spotify.com/' + me.room.spotify.replace(':', '/') : '') + '" style="width:100%;min-height:40px;font-size:16px"></label></fieldset>' : '') +
       '<div class="soc-btns"><button type="button" class="soc-btn soc-repaint">Repaint my cup</button><button type="button" class="soc-btn soc-go">Done</button></div>');
     c.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
     c.querySelector('.soc-repaint').addEventListener('click', function () { c.remove(); paint(false); });
@@ -767,6 +839,7 @@
       var room = Object.assign({}, me.room || {}); Object.keys(ROOM).forEach(function (k) { var i = c.querySelector('input[name=' + k + ']:checked'); if (i) room[k] = i.value; });
       FURN.forEach(function (f) { var i = c.querySelector('input[name=' + f[0] + ']'); room[f[0]] = i && i.checked ? 'yes' : 'none'; (G.furn[f[0]] || []).forEach(function (n) { n.style.display = room[f[0]] === 'yes' ? '' : 'none'; }); });
       if (G.vine) G.vine.style.display = room.vine === 'window' ? '' : 'none';
+      if (G.rug && room.rug !== (me.room || {}).rug) G.rug(room.rug);
       if (G.plant) G.plant.style.display = room.plant === 'ivy' ? '' : 'none';
       Object.keys(G.L).forEach(function (k) { var w = G.L[k].querySelector('.h-gwall'); if (w) w.src = A + 'gwall-' + room.wall + '-' + k + '.png?v=2'; });
       G.bed.querySelector('img').src = A + 'bed-' + room.quilt + '.png';
@@ -774,6 +847,8 @@
       var a = c.querySelector('input[name=art]:checked').value; ls('pec-room-art', a); G.art.querySelector('img').src = 'assets/house/paintings/' + a + '.png';
       me.room = room; ls('pec-member-info', JSON.stringify(me));
       var sendRoom = {}; Object.keys(ROOM).forEach(function (k) { sendRoom[k] = room[k]; });
+      var sp = c.querySelector('input[name=spotify]');
+      if (sp) { var sm = /open\.spotify\.com\/(?:intl-[a-z]{2}\/)?(playlist|album)\/([A-Za-z0-9]{10,40})/.exec(sp.value); sendRoom.spotify = sp.value.trim(); if (sm) room.spotify = sm[1] + ':' + sm[2]; else if (!sp.value.trim()) delete room.spotify; }
       if (!PREVIEW) call('/society/save', { token: token, room: sendRoom }).then(function (j) { if (j.ok) remember(null, j.member); }).catch(function () {});
     });
     c.querySelector('.soc-go').addEventListener('click', function () { c.remove(); });

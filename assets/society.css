@@ -271,3 +271,7 @@ html.calm .house .h-glayer .soc-gas-flame, html.calm .house .h-glayer .soc-gas-g
 .soc-dials { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; margin: .6rem 0; }
 .soc-dial input { width: 100%; min-height: 48px; font: 600 16px Georgia, serif; text-align: center; background: #efe4c8; color: #2a1a10; border: 3px solid #a8823a; border-radius: 6px; box-shadow: inset 0 2px 4px rgba(0,0,0,.25); }
 .soc-dial input:focus-visible { outline: 3px dashed #c49a48; outline-offset: 2px; }
+/* Cassidy's little television: her Twitch stream in a card */
+.soc-tv-screen { position: relative; width: 100%; aspect-ratio: 16 / 9; margin: .5rem 0; border: 10px solid #54341f; border-radius: 18px; background: #0c140e; box-shadow: inset 0 0 18px rgba(80,200,110,.35); overflow: hidden; }
+.soc-tv-screen iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.soc-tvbox .soc-card { max-width: min(92vw, 640px); }

@@ -23,7 +23,7 @@
       var gv = function (g) { try { g = JSON.parse(g || "{}"); } catch (e) { g = {}; } return [g.tester ? "tester" : "", g.backstage ? "backstage" : ""].filter(Boolean).join(", ") || "cup and room"; };
       box.innerHTML = '<h3>Envelopes</h3>' + ((p.parcels || []).length ? '<ul class="bs-list">' + p.parcels.map(function (x) {
         return '<li data-id="' + x.id + '"><b>' + esc(x.addressee) + '</b> ' + (x.label ? '(' + esc(x.label) + ') ' : '') + '· ' + gv(x.gives) + ' · ' +
-          (x.status === "collected" ? 'collected ' + esc(x.claimed_at || "") + (x.claimed_name ? ' by the cup now named ' + esc(x.claimed_name) : '') : x.status === "cancelled" ? "taken back" : 'waiting in the drawer' + (key ? ' <button type="button" data-cancel>Take it back</button>' : '')) + '</li>';
+          (x.status === "collected" ? 'collected ' + esc(x.claimed_at || "") + (x.claimed_name ? ' by the cup now named ' + esc(x.claimed_name) : '') : x.status === "cancelled" ? "taken back" : 'waiting in the drawer' + (key ? ' <button type="button" data-link>Copy invitation link</button> <button type="button" data-cancel>Take it back</button>' : '')) + '</li>';
       }).join("") + '</ul>' : '<p class="small">None yet.</p>') +
       '<h3>Members</h3>' + ((m.members || []).length ? '<ul class="bs-list">' + m.members.map(function (x) {
         var shown = x.shown === "name" ? 'name on the shelf: ' + esc(x.public_name) : x.shown === "private" ? "private" : "initials on the shelf";
@@ -33,6 +33,13 @@
             (x.status === "held" ? ' <button type="button" data-set="live">Name is fine</button> <button type="button" data-set="initials">Initials only</button>' : '') +
             (x.status !== "gone" ? ' <button type="button" data-set="gone">Remove</button>' : ' <button type="button" data-set="live">Restore</button>') : '') + '</li>';
       }).join("") + '</ul>' : '<p class="small">Nobody has painted a cup yet.</p>');
+      box.querySelectorAll("[data-link]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var url = "https://petuniaspeculiarium.com/?invite=" + b.closest("li").dataset.id;
+          var done = function () { b.textContent = "Copied: " + url; };
+          if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, function () { prompt("Copy this link:", url); }); else prompt("Copy this link:", url);
+        });
+      });
       box.querySelectorAll("[data-cancel]").forEach(function (b) { b.addEventListener("click", function () { post({ action: "parcel_cancel", id: +b.closest("li").dataset.id }).then(draw); }); });
       box.querySelectorAll("[data-set]").forEach(function (b) {
         b.addEventListener("click", function () {

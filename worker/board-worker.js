@@ -152,12 +152,14 @@ const CARD_WORDS = ("amber anchor attic ballast bellows bonnet brass bramble can
   "shutter silver sparrow spindle spool steeple stile taper thimble thistle tinder trellis tulip velvet violet " +
   "walnut wick willow wren yarrow").split(" ");
 const PATTERNS = ["willow", "roses", "moths", "skull"];
-const ROOM = { wall: ["damask", "stripe", "moth", "ivy", "dragon"], quilt: ["crazy", "star", "velvet", "ivy", "scales"], lamp: ["oil", "candle", "dragonfly"],
+const ROOM = { wall: ["damask", "stripe", "moth", "ivy", "dragon", "lace"], quilt: ["crazy", "star", "velvet", "ivy", "scales", "roses"], lamp: ["oil", "candle", "dragonfly"],
+  rug: ["none", "rag", "persian", "moth", "ivy", "bear"],
   vine: ["none", "window"], plant: ["none", "ivy"],
   trunk: ["none", "yes"], chair: ["none", "yes"], readlamp: ["none", "yes"], shelves: ["none", "yes"], stand: ["none", "yes"] };
 // a room Marie gets ready for someone she invites (11 Dec): chosen on their envelope backstage, set up when they open it.
 // Gifts and the pillow note are only ever set from an envelope; a lodger's own saves keep them.
-const PRESETS = { max: { wall: "dragon", quilt: "scales", lamp: "candle", vine: "none", plant: "none", gifts: ["dragons", "egg", "records", "map", "desk", "tunnel", "note"] } };
+const PRESETS = { max: { wall: "dragon", quilt: "scales", lamp: "candle", vine: "none", plant: "none", gifts: ["dragons", "egg", "records", "map", "desk", "tunnel", "note"] },
+  cassidy: { wall: "lace", quilt: "roses", lamp: "candle", rug: "moth", vine: "none", plant: "none", gifts: ["tv", "studio", "candelabra", "roses", "raven", "cameo", "note"] } };
 function initialsOf(name) {
   const parts = String(name || "").trim().split(/\s+/).filter(Boolean).slice(0, 3);
   return parts.length ? parts.map((p) => p[0].toUpperCase() + ".").join(" ") : "?";
@@ -272,6 +274,11 @@ async function society(request, env, origin, path) {
     const pattern = PATTERNS.includes(b.pattern) ? b.pattern : m.pattern;
     let room = {}; try { room = JSON.parse(m.room || "{}"); } catch (e) {}
     if (b.room && typeof b.room === "object") for (const k of Object.keys(ROOM)) if (ROOM[k].includes(b.room[k])) room[k] = b.room[k];
+    // a lodger's own Spotify playlist for the gramophone in their room (11 Dec): only an open.spotify.com playlist/album link is kept
+    if (b.room && typeof b.room === "object" && typeof b.room.spotify === "string") {
+      const sm = /^https:\/\/open\.spotify\.com\/(?:intl-[a-z]{2}\/)?(playlist|album)\/([A-Za-z0-9]{10,40})/.exec(b.room.spotify.trim());
+      if (sm) room.spotify = sm[1] + ":" + sm[2]; else if (!b.room.spotify.trim()) delete room.spotify;
+    }
     const jars = {};
     if (b.jars && typeof b.jars === "object") for (const k of Object.keys(b.jars).slice(0, 40)) if (/^[a-z0-9-]{1,30}$/.test(k) && b.jars[k]) jars[k] = 1;
     const rank = Math.max(0, Math.min(3, Math.floor(Number(b.rank) || 0)));
