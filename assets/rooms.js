@@ -68,12 +68,12 @@
   }
   function build(name) {
     var h = H(); clear(); var L = layers();
-    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + name + '-' + n + '.png?v=3">'; });
+    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + name + '-' + n + '.png?v=4">'; });
     // floor and ceiling in 64 tiles, like the house's own: a browser drops a whole flat surface that crosses the eye
     ['floor', 'ceiling'].forEach(function (n) {
       for (var i = 0; i < 64; i++) { var t = el('span', 'h-tile', L[n]), cx = i % 8, cy = Math.floor(i / 8);
         t.style.left = (cx * 100 / 8) + '%'; t.style.top = (cy * 100 / 8) + '%';
-        t.style.backgroundImage = 'url(' + A + name + '-' + n + '.png?v=3)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
+        t.style.backgroundImage = 'url(' + A + name + '-' + n + '.png?v=4)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
     });
     h.stage.classList.add('rm-' + name); h.guest(true); cur = name;
     bar = el('div', 'soc-gbar rm-bar', h.stage, '<span class="soc-r-plate">' + esc(NAMES[name]) + '</span><button type="button" class="soc-btn rm-study">Back to the study</button>');
@@ -269,9 +269,9 @@
     });
     tap(L, 'right', 'A label: the works, keep cool', 470, 110, 710, 148, function () { say('The works: everything that makes a body more than a coat rack. One jar for each, as the season brings them.'); });
     // back: the stairs up, the barrels, the apron
-    tap(L, 'back', 'The stairs, up to the hall', 160, 40, 664, 800, function () { creak(); go('hall', 'up'); });
+    tap(L, 'back', 'The stairs, up to the hall', 150, 40, 740, 806, function () { creak(); go('hall', 'up'); });
     tap(L, 'back', 'Two barrels', 36, 596, 246, 806, function () { say(pick('barrel', ['Brine. For the cucumbers. Mostly the cucumbers.', 'Don’t lift the lid on that one.'])); });
-    tap(L, 'back', 'A leather apron on a hook', 664, 246, 764, 566, function () { say('My apron. That stain was there when I bought it, I promise you.'); });
+    tap(L, 'back', 'A leather apron on a hook', 744, 246, 824, 566, function () { say('My apron. That stain was there when I bought it, I promise you.'); });
     // left: the workbench
     tap(L, 'left', 'A roll of surgical instruments', 106, 440, 336, 504, function () { tone(2200, .25, 'triangle', .03); say('Scalpels, lancets, a tenaculum. Clean, all of them. Cleaner than you’d think.'); });
     tap(L, 'left', 'A bone saw', 356, 470, 544, 510, function () { say('The saw. Don’t look at it like that; it’s a tool, like a spoon.'); });

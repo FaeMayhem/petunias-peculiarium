@@ -114,34 +114,56 @@ def lab_right():
     return im
 def lab_back():
     im, d = labwall()
-    # the stairs up to the hall: a flight of wooden steps coming down at you, a door at the top
-    d.rectangle((316, 40, 508, 240), fill=(26, 18, 12, A))
-    d.rectangle((338, 56, 486, 236), fill=OAK + (A,), outline=OAK_D + (A,), width=4)                    # the door at the top
+    # the stairs up to the hall (redrawn 11 Dec): seen from the bottom, each step a tall riser and a thin worn tread,
+    # nearer steps larger, heavy side boards, a handrail on posts, light from under the door on the top steps
+    d.rectangle((316, 40, 508, 244), fill=(18, 12, 8, A))
+    d.rectangle((338, 56, 486, 240), fill=OAK + (A,), outline=OAK_D + (A,), width=4)                    # the door at the top
+    for (y0, y1) in [(72, 140), (156, 228)]: d.rectangle((352, y0, 472, y1), outline=OAK_D + (A,), width=3)
     d.ellipse((462, 140, 474, 152), fill=BRASS + (A,))
-    d.rectangle((340, 232, 484, 238), fill=(255, 214, 140, A))                                          # light under it
-    steps = 11
-    for i in range(steps):
-        t0, t1 = i / steps, (i + 1) / steps
-        y0, y1 = 240 + t0 * 560, 240 + t1 * 560
-        hw0, hw1 = 80 + t0 * 170, 80 + t1 * 170
-        d.polygon([(412 - hw0, y0), (412 + hw0, y0), (412 + hw1, y1), (412 - hw1, y1)], fill=(OAK_L if i % 2 == 0 else OAK) + (A,))
-        d.line((412 - hw1, y1 - 2, 412 + hw1, y1 - 2), fill=OAK_D + (A,), width=3)
-    for side in (-1, 1):                                                                                # the handrail and stringer
-        d.line((412 + side * 84, 240, 412 + side * 254, 800), fill=OAK_D + (A,), width=12)
-    d.line((412 + 96, 150, 412 + 300, 700), fill=OAK_L + (A,), width=8)
-    for k in range(6):
-        t = k / 5; x = 412 + 96 + t * 204; y = 150 + t * 550
-        d.line((x, y, x + 6, y + 160 * (1 - t) + 40), fill=OAK_D + (A,), width=4)
+    n, top, bot = 12, 244, 806
+    ws = [1.16 ** i for i in range(n)]; tot = sum(ws); ys = [top]
+    for w_ in ws: ys.append(ys[-1] + (bot - top) * w_ / tot)
+    hw = lambda y: 78 + (y - top) / (bot - top) * 196                                                   # half-width at height y
+    rnd = random.Random(14)
+    for i in range(n):
+        y0, y1 = ys[i], ys[i + 1]; ty = y0 + (y1 - y0) * .26                                              # tread above, riser below
+        a0, a1, a2 = hw(y0), hw(ty), hw(y1)
+        d.polygon([(412 - a0, y0), (412 + a0, y0), (412 + a1, ty), (412 - a1, ty)], fill=(150, 108, 66, A))              # tread
+        d.polygon([(412 - a0 * .35, y0), (412 + a0 * .35, y0), (412 + a1 * .35, ty), (412 - a1 * .35, ty)], fill=(170, 126, 80, A))   # worn middle
+        d.line((412 - a1, ty, 412 + a1, ty), fill=(186, 140, 90, A), width=3)                           # nosing
+        d.polygon([(412 - a1, ty + 2), (412 + a1, ty + 2), (412 + a2, y1), (412 - a2, y1)], fill=(72, 46, 26, A))       # riser
+        d.polygon([(412 - a1, ty + 2), (412 + a1, ty + 2), (412 + a1, ty + 2 + (y1 - ty) * .22), (412 - a1, ty + 2 + (y1 - ty) * .22)], fill=(52, 32, 18, A))   # shadow under the nose
+        for _ in range(3):                                                                               # grain on the riser
+            gy = rnd.uniform(ty + 6, y1 - 3); d.line((412 - a2 * .9, gy, 412 + a2 * rnd.uniform(.2, .9), gy + rnd.uniform(-1, 1)), fill=(84, 54, 30, A), width=1)
+    # light from under the door, falling down the top steps
+    lt = Image.new('RGBA', im.size, (0, 0, 0, 0)); ld = ImageDraw.Draw(lt)
+    ld.polygon([(340, 240), (484, 240), (412 + hw(ys[4]) * .8, ys[4]), (412 - hw(ys[4]) * .8, ys[4])], fill=(255, 200, 120, 70))
+    im.alpha_composite(lt.filter(ImageFilter.GaussianBlur(10))); d = ImageDraw.Draw(im)
+    d.rectangle((340, 236, 484, 242), fill=(255, 214, 140, A))
+    # the side boards (stringers), with a lit top edge
+    for side in (-1, 1):
+        pts = [(412 + side * hw(top), top), (412 + side * (hw(top) + 16), top), (412 + side * (hw(bot) + 40), bot), (412 + side * hw(bot), bot)]
+        d.polygon(pts, fill=(46, 28, 16, A), outline=(24, 14, 8, A))
+        d.line((412 + side * (hw(top) + 16), top, 412 + side * (hw(bot) + 40), bot), fill=(110, 76, 44, A), width=3)
+    # the handrail on the right, on square posts
+    rx0, ry0, rx1, ry1 = 412 + hw(top) + 30, 150, 412 + hw(bot) + 80, 560
+    for k in range(7):
+        t = k / 6; py = top + t * (bot - top) * .92; px = 412 + hw(py) + 24 + t * 14
+        ry = ry0 + (px - rx0) / (rx1 - rx0) * (ry1 - ry0)
+        d.rectangle((px - 3 - t * 3, ry, px + 3 + t * 3, py), fill=(60, 38, 22, A))
+    d.line((rx0, ry0, rx1, ry1), fill=(40, 24, 12, A), width=14); d.line((rx0, ry0 - 4, rx1, ry1 - 4), fill=(140, 98, 60, A), width=5)
+    d.ellipse((rx1 - 12, ry1 - 12, rx1 + 12, ry1 + 12), fill=(90, 60, 34, A))
+    shadow(im, (412 - hw(bot) - 40, bot - 6, 412 + hw(bot) + 40, bot + 20), 8, 120); d = ImageDraw.Draw(im)
     # barrels and a coal heap on the left, a leather apron on a hook on the right
     for (bx, by) in [(40, 600), (140, 630)]:
         shadow(im, (bx - 6, by + 150, bx + 106, by + 186), 8, 150, True); d = ImageDraw.Draw(im)
         d.rounded_rectangle((bx, by, bx + 100, by + 176), 24, fill=OAK + (A,), outline=OAK_D + (A,), width=3)
         for yy in (by + 26, by + 150): d.line((bx + 2, yy, bx + 98, yy), fill=IRON_D + (A,), width=6)
     d.polygon([(0, 820), (40, 740), (110, 760), (150, 820)], fill=(18, 18, 20, A))
-    d.ellipse((706, 250, 720, 264), fill=IRON_D + (A,))
-    d.polygon([(682, 262), (744, 262), (760, 560), (668, 560)], fill=(84, 52, 30, A), outline=(50, 30, 16, A))
-    d.line((690, 262, 712, 252, 736, 262), fill=(50, 30, 16, A), width=3)
-    d.polygon([(690, 470), (740, 470), (732, 520), (698, 520)], fill=(110, 40, 36, 180))                # an old stain
+    d.ellipse((776, 250, 790, 264), fill=IRON_D + (A,))
+    d.polygon([(758, 262), (808, 262), (820, 560), (748, 560)], fill=(84, 52, 30, A), outline=(50, 30, 16, A))
+    d.line((764, 262, 783, 252, 802, 262), fill=(50, 30, 16, A), width=3)
+    d.polygon([(764, 470), (806, 470), (800, 520), (770, 520)], fill=(110, 40, 36, 180))                # an old stain
     return im
 def lab_left():
     im, d = labwall()
