@@ -74,3 +74,12 @@ html.calm .house .h-glayer .rm-candle, html.calm .house .h-glayer .rm-gas, html.
 .house .h-floor > .h-glayer, .house .h-ceiling > .h-glayer { transform-style: preserve-3d; }
 .house .h-ceiling > .h-glayer .h-tile { filter: brightness(.85); }
 html.embed .room-tone { display: none !important; }
+
+/* the rest of the house (11 Dec): map pins, souvenirs, the landing's name card */
+.house .h-glayer .rm-sky { z-index: 0; }
+.house .h-glayer .rm-pin { position: absolute; pointer-events: none; }
+.house .h-glayer .rm-pin::before { content: ""; position: absolute; left: 30%; top: 0; width: 40%; aspect-ratio: 1; border-radius: 50%; background: #b8282c; box-shadow: 0 1px 2px rgba(0,0,0,.6); }
+.house .h-glayer .rm-pin::after { content: ""; position: absolute; left: 48%; top: 30%; width: 4%; height: 70%; background: #555; }
+.house .h-glayer .rm-souvenir { position: absolute; pointer-events: none; }
+.house .h-glayer .rm-souvenir svg { width: 100%; height: 100%; }
+.house .h-glayer .rm-namecard { position: absolute; display: flex; align-items: center; justify-content: center; font: italic clamp(7px, 1.4vmin, 14px) Georgia, serif; color: #2a1a0a; overflow: hidden; white-space: nowrap; }

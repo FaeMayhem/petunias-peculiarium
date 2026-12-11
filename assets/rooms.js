@@ -54,7 +54,7 @@
     var b = el('button', 'h-hot rm-hot', L[face], html); b.type = 'button'; b.setAttribute('aria-label', label); H().pos(b, x0, y0, x1, y1);
     b.addEventListener('click', function (e) { e.stopPropagation(); fn(b, e); }); return b;
   }
-  var NAMES = { hall: 'The hall', parlor: 'The séance parlor', lab: 'The laboratory' };
+  var NAMES = { hall: 'The hall', parlor: 'The séance parlor', lab: 'The laboratory', out: 'Outside, on the steps', land: 'The landing', music: 'The music room', map: 'The map room', attic: 'The attic', tunnels: 'Atticus’s tunnels' };
   function fade(caption, then) {
     var f = el('div', 'rm-fade', document.body, '<p>' + esc(caption) + '</p>');
     requestAnimationFrame(function () { f.classList.add('on'); });
@@ -63,29 +63,35 @@
   function go(name, how) {
     var h = H(); if (!h) return;
     var So = window.PeculiariumSociety; if (So && So.inRoom && So.inRoom()) So.closeRoom();
-    var cap = how === 'stairs' ? (name === 'hall' ? 'Down the stairs…' : 'Up the stairs…') : how === 'cellar' ? 'Down to the cellar…' : how === 'up' ? 'Up from the cellar…' : how === 'door' ? 'Through the door…' : NAMES[name];
+    var cap = how === 'stairs' ? (name === 'hall' ? 'Down the stairs…' : 'Up the stairs…') : how === 'cellar' ? 'Down to the cellar…' : how === 'up' ? 'Up the steps…' : how === 'door' ? 'Through the door…' : how === 'down' ? 'Down, down…' : NAMES[name];
     fade(cap, function () { build(name); });
   }
   function build(name) {
     var h = H(); clear(); var L = layers();
-    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + name + '-' + n + '.png?v=4">'; });
+    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + name + '-' + n + '.png?v=6">'; });
     // floor and ceiling in 64 tiles, like the house's own: a browser drops a whole flat surface that crosses the eye
     ['floor', 'ceiling'].forEach(function (n) {
       for (var i = 0; i < 64; i++) { var t = el('span', 'h-tile', L[n]), cx = i % 8, cy = Math.floor(i / 8);
         t.style.left = (cx * 100 / 8) + '%'; t.style.top = (cy * 100 / 8) + '%';
-        t.style.backgroundImage = 'url(' + A + name + '-' + n + '.png?v=4)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
+        t.style.backgroundImage = 'url(' + A + name + '-' + n + '.png?v=6)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
     });
     h.stage.classList.add('rm-' + name); h.guest(true); cur = name;
     bar = el('div', 'soc-gbar rm-bar', h.stage, '<span class="soc-r-plate">' + esc(NAMES[name]) + '</span><button type="button" class="soc-btn rm-study">Back to the study</button>');
     bar.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
     bar.querySelector('.rm-study').addEventListener('click', function () { out(); });
-    ({ hall: hall, parlor: parlor, lab: lab })[name](L);
+    ({ hall: hall, parlor: parlor, lab: lab, out: outside, land: landing, music: music, map: maps, attic: attic, tunnels: tunnels })[name](L);
     var k = 'pec-rm-seen-' + name; if (!ls(k)) { ls(k, '1'); setTimeout(function () { say(FIRST[name]); }, 900); }
   }
   var FIRST = {
     hall: 'The hall. Wipe your feet. The parlor’s on your left, the cellar’s under the stairs, and the cups are behind you.',
     parlor: 'The parlor. Sit, if you like. Atticus will want to use the board; let him.',
-    lab: 'Mind the step. This is where the work gets done. The Subject is on the slab, as far as he’s got.'
+    lab: 'Mind the step. This is where the work gets done. The Subject is on the slab, as far as he’s got.',
+    out: 'Fresh air. Don’t get used to it. That’s us behind you: Pickman House, rooms to let.',
+    land: 'The landing. The study, your room, the stairs. The red door is Penelope’s. She isn’t here yet.',
+    music: 'The music room. Atticus plays the piano. Nobody asked him to.',
+    map: 'The map room. The season’s route, pinned as we go.',
+    attic: 'The attic. Where seasons go when they’re over. Mind your head on the beams.',
+    tunnels: 'His tunnels. He’ll pretend he doesn’t mind you being here.'
   };
   function out(quiet) {
     var h = H(); if (!h || !cur) return;
@@ -124,9 +130,9 @@
     tap(L, 'front', 'The house rules, framed', 620, 230, 790, 450, function () {
       card('<h2>House rules</h2><ol class="rm-rules">' + RULES.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ol><p class="rm-sig">P. Pickman, landlady</p>');
     });
-    tap(L, 'front', 'The front door, to the street', 300, 160, 524, 800, function () { say(pick('fdoor', ['That’s the street. Not tonight; it’s raining somewhere out there, I can feel it.', 'Bolted. The lodgers come and go by the side door, and so do the bodies.', 'The knocker’s been muffled. We don’t encourage callers.'])); });
+    tap(L, 'front', 'The front door, out to the street', 300, 160, 524, 800, function () { creak(); go('out', 'door'); });
     tap(L, 'front', 'A hall tree with a black coat and a tall hat', 60, 140, 200, 640, function () { say(pick('coat', ['My second-best coat. The best one is at the cleaner’s, for reasons.', 'Don’t touch the hat. There’s a hatpin in it, and the hatpin has opinions.'])); });
-    tap(L, 'front', 'An umbrella stand', 612, 500, 700, 800, function () { say('Three umbrellas, a cane, and something that isn’t either. Leave that one.'); });
+    var bookAt = [590, 520, 730, 612];
     // right: the china cupboard with the Society's cups, the barometer, the visitors' book
     var cupsBox = at(L, 'right', 'rm-cups', 322, 166, 608, 560);
     var So = window.PeculiariumSociety, cups = [];
@@ -140,14 +146,15 @@
       });
     }).catch(function () {});
     tap(L, 'right', 'The china cupboard', 306, 560, 624, 796, function () { say(pick('china', ['Every member’s cup comes down here when they’re not using it. The good china, and the Society.', 'Glass doors, so everyone can see who’s in the house.'])); });
-    tap(L, 'right', 'A barometer', 116, 196, 200, 504, function (b) { b.classList.remove('tapped'); void b.offsetWidth; b.classList.add('tapped'); say(pick('baro', ['It says Change. It has said Change since 1871.', 'Falling. Something’s coming in off the harbour.'])); });
-    tap(L, 'right', 'The visitors’ book, open on its stand', 664, 530, 800, 610, function () {
+    tap(L, 'right', 'The music room door', 60, 200, 236, 796, function () { creak(); go('music', 'door'); });
+    tap(L, 'right', 'The map room door', 680, 200, 810, 796, function () { creak(); go('map', 'door'); });
+    tap(L, 'front', 'The visitors’ book, open on its stand', bookAt[0], bookAt[1], bookAt[2], bookAt[3], function () {
       var names = cups.map(function (c) { return c.label; });
       card('<h2>The visitors’ book</h2><p class="rm-hand">' + (names.length ? 'Signed in this season:</p><ul class="rm-book">' + names.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>' : 'No names yet. The ink’s fresh.</p>') +
         '<p class="rm-small">Members whose cups are on the shelf are listed here, the way they chose to be shown. Private cups stay private.</p>');
     });
     // back: the stairs up, and the cellar door under them
-    tap(L, 'back', 'The stairs, up to the landing', 60, 60, 560, 800, function () { creak(); stairsUp(); });
+    tap(L, 'back', 'The stairs, up to the landing', 60, 60, 560, 800, function () { creak(); go('land', 'stairs'); });
     tap(L, 'back', 'The cellar door, under the stairs', 560, 404, 750, 800, function (b) {
       var So = window.PeculiariumSociety;
       if (So && So.hasRoom && So.hasRoom()) { creak(); go('lab', 'cellar'); return; }
@@ -190,7 +197,7 @@
     tap(L, 'front', 'A chair, pulled up to the table', 618, 370, 728, 780, function () { say('Mine. The cushion’s flat on one side; I lean toward the board.'); });
     // right: the veiled portrait, the necrophone
     tap(L, 'right', 'A portrait under a black veil', 70, 120, 310, 470, function () { say(pick('veil', ['Leave the veil where it is.', 'Family. We don’t talk about her in the parlor. She can hear the parlor.', 'Not yet.'])); });
-    tap(L, 'right', 'The necrophone: a cabinet with a great brass horn. Tap to listen.', 440, 100, 790, 772, function () { openFrame('seance.html?embed=1#messages', 'The séance table'); });
+    tap(L, 'right', 'The necrophone: a cabinet with a brass horn. Tap to listen.', 500, 360, 740, 780, function () { openFrame('seance.html?embed=1#messages', 'The séance table'); });
     // back: the door to the hall, the drapes, the crystal ball
     tap(L, 'back', 'The door, back to the hall', 316, 166, 508, 780, function () { creak(); go('hall', 'door'); });
     tap(L, 'back', 'Heavy drapes, drawn', 566, 96, 808, 760, function () { say(pick('drape', ['Keep them shut. The neighbours talk, and so does the moon.', 'There’s a window behind there. I don’t recommend it.'])); });
@@ -203,6 +210,130 @@
     tap(L, 'left', 'A clock on the mantel, stopped', 250, 318, 322, 382, function () { say('Stopped at three. We stop the clocks when someone dies. Nobody remembers who.'); });
     tap(L, 'left', 'A dark mirror over the mantel', 266, 146, 558, 312, function () { say(pick('pmirror', ['Don’t look too long. It’s an old mirror; it’s seen a lot of séances.', 'You, and the room behind you. Count the chairs.'])); });
     tap(L, 'left', 'A black marble fireplace, nearly out', 322, 500, 502, 772, function () { say('Embers. Atticus prefers it dim. He says the dead are shy.'); });
+  }
+
+
+  /* ---------- the sky behind a window (same as the guest room's): Boston time of day, the real moon, stars ---------- */
+  function skyAt(L, face, x0, y0, x1, y1, moonPos) {
+    var bh = +new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', hourCycle: 'h23' }).format(new Date());
+    var bm = +new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', minute: 'numeric' }).format(new Date());
+    var hr = bh + bm / 60, tod = hr < 5.5 || hr >= 19 ? 'night' : hr < 7.5 ? 'dawn' : hr < 16 ? 'day' : 'dusk';
+    var sky = el('div', 'soc-sky rm-sky sky-' + tod); L[face].insertBefore(sky, L[face].firstChild); H().pos(sky, x0, y0, x1, y1);
+    if (tod === 'night' || tod === 'dusk') {
+      var age = ((Date.now() / 864e5 - 10962.75) % 29.530588 + 29.530588) % 29.530588, ph = age / 29.530588, lit = ph < 0.5 ? ph * 2 : (1 - ph) * 2;
+      if (moonPos && lit > 0.06) { var mo = el('span', 'soc-moon', sky, '<i></i>'); mo.firstChild.style.left = (ph < 0.5 ? -1 : 1) * Math.round(lit * 100) + '%'; mo.style.right = moonPos[0] + '%'; mo.style.top = moonPos[1] + '%'; mo.style.width = moonPos[2] + '%'; }
+      if (tod === 'night') el('span', 'soc-stars', sky);
+    }
+    return tod;
+  }
+  function bostonDay() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date()); }
+  function tunnelsOpen() { return bostonDay() >= '2027-01-03' || ls('pec-curator') === '1'; }
+
+  /* ================= OUTSIDE: the front steps ================= */
+  function outside(L) {
+    ['front', 'right', 'left'].forEach(function (f, i) { skyAt(L, f, 0, 0, 824, 660, i === 0 ? [20, 10, 9] : null); });
+    tap(L, 'back', 'The front door of Pickman House. Tap to go in.', 316, 150, 508, 600, function () { creak(); go('hall', 'door'); });
+    tap(L, 'back', 'The knocker', 390, 224, 434, 268, function (b, e) { e.stopPropagation(); tone(160, .12, 'square', .05); setTimeout(function () { tone(150, .12, 'square', .05); }, 220); setTimeout(function () { tone(150, .12, 'square', .05); }, 440); say(pick('knock', ['Nobody answers. You live here, more or less. Use the door.', 'Somebody inside says “It’s open,” in a voice you don’t recognise.'])); });
+    tap(L, 'back', 'A sign: Pickman House, Rooms to Let', 560, 450, 780, 560, function () { say('Rooms to let. Respectable lodgers only. We decide what respectable means.'); });
+    tap(L, 'back', 'A lit window', 640, 120, 790, 420, function () { say(pick('win', ['The parlor. Somebody’s left a candle going. Somebody always has.', 'A shadow crosses it. Atticus, pacing.'])); });
+    tap(L, 'front', 'A gas lamp at the kerb', 600, 200, 700, 800, function () { say(pick('lamp', ['The lamplighter comes at dusk. He doesn’t look at our house.', 'Gas. It hisses if you stand close.'])); });
+    tap(L, 'front', 'The houses across the street', 0, 200, 600, 640, function () { say(pick('across', ['The neighbours. They keep their curtains open and their opinions shut, mostly.', 'Number 14 had a lodger who left in a hurry. We bought his furniture.'])); });
+    tap(L, 'right', 'Iron railings, and the street going on', 0, 300, 824, 660, function () { say('Down that way: the Common, the river, the Medical College. Most of the season is within a long walk.'); });
+    tap(L, 'left', 'Iron railings, and the street going on', 0, 300, 824, 660, function () { say('Up that way: the hill, the old burying ground, and the harbour beyond.'); });
+  }
+
+  /* ================= THE LANDING ================= */
+  function landing(L) {
+    var So = window.PeculiariumSociety, me = So && So.member && So.member();
+    skyAt(L, 'left', 470, 120, 760, 520, [16, 12, 16]);
+    tap(L, 'front', 'The study door', 296, 178, 528, 800, function () { creak(); fade('Into the study…', function () { out(); }); });
+    var card = at(L, 'right', 'soc-namecard rm-namecard', 140, 158, 230, 188); card.textContent = (me && me.name) || '';
+    tap(L, 'right', 'Your door', 80, 200, 290, 800, function () {
+      if (So && So.hasRoom && So.hasRoom()) { creak(); fade('Your room…', function () { out(true); So.enterRoom(); }); }
+      else say('Somebody else’s room. Knock first, or better yet, don’t.');
+    });
+    tap(L, 'right', 'Another lodger’s door', 520, 200, 730, 800, function () { say(pick('lodger', ['A lodger’s room. Do not disturb, says the card. Somebody is snoring.', 'It’s the room for the next one of you. It’s being aired.'])); });
+    tap(L, 'right', 'A gas lamp', 340, 60, 420, 180, function () { say('Turned low. The landing doesn’t need to be bright. It needs to be a landing.'); });
+    tap(L, 'back', 'The stairs, down to the hall', 40, 300, 500, 820, function () { creak(); go('hall', 'stairs'); });
+    tap(L, 'back', 'A steep stair up to the attic', 560, 0, 780, 820, function () { creak(); go('attic', 'stairs'); });
+    tap(L, 'left', 'A red door, with a press card tucked in the frame', 120, 200, 330, 800, function (b) {
+      b.classList.add('rattle'); setTimeout(function () { b.classList.remove('rattle'); }, 600);
+      say(pick('penny', ['Penelope’s. Locked. She hasn’t arrived, but her press card has; that’s Penelope all over.', 'Not yet. When she comes, she’ll want the room with the best view of everybody else’s business. This is it.']));
+    });
+    tap(L, 'left', 'A window seat', 450, 120, 780, 600, function () { say(pick('seat', ['A good place to sit and watch the street. Vesalius thinks so too.', 'The cushion’s warm. Something was just sitting here.'])); });
+  }
+
+  /* ================= THE MUSIC ROOM ================= */
+  var themeAudio = null;
+  function music(L) {
+    tap(L, 'front', 'An upright piano', 170, 330, 654, 800, function () {
+      [440, 523, 659, 622, 523, 440, 415, 440].forEach(function (f, i) { setTimeout(function () { tone(f, .9, 'triangle', .05); }, i * 260); });
+      say(pick('piano', ['Atticus taught himself. It shows.', 'Middle C sticks. Something is lodged in it. We don’t look.', 'Out of tune, and proud of it.']));
+    });
+    tap(L, 'front', 'Sheet music on the piano', 330, 280, 494, 330, function () { say('“Rocked in the Cradle of the Deep.” Atticus sings the low part, very low, very badly.'); });
+    tap(L, 'right', 'A gramophone on the record cabinet. Tap to play the theme.', 300, 110, 620, 480, function () {
+      if (themeAudio && !themeAudio.paused) { themeAudio.pause(); say('There. Silence. It has its own tune.'); return; }
+      themeAudio = themeAudio || new Audio('assets/audio/theme-soft.mp3'); themeAudio.volume = .6; themeAudio.currentTime = 0; themeAudio.play().catch(function () {});
+      say('The theme. Wind it up, put the needle down, and stand back.');
+    });
+    tap(L, 'right', 'The record cabinet', 270, 480, 590, 800, function () { openFrame('music.html?embed=1', 'The record cabinet'); });
+    tap(L, 'back', 'The door, back to the hall', 300, 170, 524, 800, function () { stopTheme(); creak(); go('hall', 'door'); });
+    tap(L, 'back', 'A harp in the corner', 640, 240, 800, 800, function () { [262, 330, 392, 523, 659, 784, 1047].forEach(function (f, i) { setTimeout(function () { tone(f, 1.2, 'sine', .04); }, i * 70); }); say('Nobody plays it. It plays itself, on damp nights.'); });
+    tap(L, 'left', 'Three portraits of composers', 80, 140, 690, 360, function () { say(pick('comp', ['Composers, all three. Well. Two composers and one who decomposed.', 'The one in the middle doesn’t take requests.'])); });
+    tap(L, 'left', 'A music stand', 630, 380, 770, 780, function () { say('A song Marie hums. I wrote it down. Don’t tell her.'); });
+    tap(L, 'left', 'A fiddle case', 100, 640, 400, 720, function () { say('Not a fiddle. Never ask what’s in a fiddle case in this house.'); });
+  }
+  function stopTheme() { if (themeAudio) { themeAudio.pause(); } }
+  window.addEventListener('pec-house-leave', stopTheme);
+
+  /* ================= THE MAP ROOM ================= */
+  // Pins and souvenirs appear on episode release days (Boston time).
+  var PINS = [['2026-11-01', 470, 330, 'Boston', 'Boston. Most of the season so far happened within a long walk of the Common: the Pickwick Club, the Medical College, the Ether Dome.'],
+    ['2026-12-13', 500, 136, 'Boon Island', 'Boon Island, off York, Maine. December 1710. Fourteen men on a rock. You know the rest, or you will.']];
+  function maps(L) {
+    var day = bostonDay();
+    PINS.forEach(function (p) {
+      if (day < p[0]) return;
+      var pin = at(L, 'front', 'rm-pin', p[1] - 10, p[2] - 22, p[1] + 10, p[2] + 2);
+      tap(L, 'front', 'A pin on the map: ' + p[3], p[1] - 22, p[2] - 30, p[1] + 22, p[2] + 10, function () { say(p[4]); });
+    });
+    tap(L, 'front', 'A great chart of New England', 60, 60, 764, 512, function () { say('The season’s route. A pin goes in for every place we’ve been. It fills in as the episodes come out.'); });
+    var shelf = [];
+    if (day >= '2026-12-13') shelf.push(['A wedge of cheese, under a cloth', '<svg viewBox="0 0 60 40"><path d="M4 34 L56 34 L56 20 Z" fill="#e8c860" stroke="#8a6a20" stroke-width="2"/><circle cx="40" cy="28" r="3" fill="#c8a040"/><circle cx="48" cy="24" r="2" fill="#c8a040"/></svg>', 'From Boon Island. Don’t eat it. Really, don’t.']);
+    shelf.forEach(function (it, i) {
+      var x = 400 + i * 110; var e = at(L, 'right', 'rm-souvenir', x, 180, x + 90, 240, it[1]);
+      tap(L, 'right', it[0], x, 170, x + 90, 244, function () { say(it[2]); });
+    });
+    tap(L, 'right', 'The souvenir shelves', 360, 240, 780, 420, function () { say(shelf.length ? 'Something from every stop. More to come.' : 'Empty, for now. Something comes home from every stop.'); });
+    tap(L, 'right', 'A globe', 76, 406, 284, 800, function (b) { b.classList.remove('tapped'); void b.offsetWidth; b.classList.add('tapped'); say(pick('globe', ['It spins. It always stops at Boston. I’ve stopped asking why.', 'Somebody has drawn a small skull on Massachusetts.'])); });
+    tap(L, 'back', 'The door, back to the hall', 300, 170, 524, 800, function () { creak(); go('hall', 'door'); });
+    tap(L, 'back', 'Tide tables, framed', 600, 160, 780, 420, function () { say('High water at the wrong times, mostly. They were printed for 1910.'); });
+    tap(L, 'left', 'A sea chest', 110, 600, 430, 790, function () { say('A sailor’s chest. The sailor is not included. Probably.'); });
+    tap(L, 'left', 'A ship in a bottle', 180, 540, 380, 600, function () { say('The Nottingham Galley, before the rock. I like her better in the bottle.'); });
+    tap(L, 'left', 'A brass telescope on a tripod', 520, 500, 780, 780, function () { say('It points out to sea. On a clear night you can see a light where there oughtn’t to be one.'); });
+  }
+
+  /* ================= THE ATTIC ================= */
+  function attic(L) {
+    skyAt(L, 'front', 330, 200, 494, 364, [22, 20, 34]);
+    tap(L, 'front', 'A glass case, locked: Season One', 180, 420, 644, 800, function () { say('The season museum. Season One goes in here when it’s over, in April. Locked till then; I have the only key, and I’m not telling.'); });
+    tap(L, 'front', 'A round window', 330, 200, 494, 364, function () { say('The only window up here. The pigeons think it’s theirs.'); });
+    tap(L, 'right', 'Three old trunks', 60, 500, 600, 800, function () { say(pick('trunk', ['Costumes, mostly. And one trunk nobody has the key to.', 'Labels from Liverpool, Calcutta and Lowell. Busy trunk.'])); });
+    tap(L, 'right', 'A dress form in a mourning dress', 610, 220, 790, 800, function () { say('It came with the house, like most things up here. It moves when you’re not looking. It’s fine.'); });
+    tap(L, 'back', 'The hatch, down to the landing', 300, 540, 524, 800, function () { creak(); go('land', 'down'); });
+    tap(L, 'left', 'Picture frames, leaning', 60, 480, 520, 790, function () { say('Empty frames. The pictures got out.'); });
+    tap(L, 'left', 'A rocking horse', 520, 460, 780, 720, function (b) { b.classList.remove('tapped'); void b.offsetWidth; b.classList.add('tapped'); say('It rocks by itself sometimes. Draughts. Let’s say draughts.'); });
+  }
+
+  /* ================= ATTICUS'S TUNNELS ================= */
+  function tunnels(L) {
+    tap(L, 'front', 'The tunnel, going on into the dark', 200, 200, 624, 760, function () { say(pick('tun', ['It goes under the street. Atticus says it comes out somewhere old. He won’t say where.', 'Don’t follow the green light. He means that, and so do I.'])); });
+    tap(L, 'right', 'Atticus’s workbench, covered in letters', 110, 440, 720, 800, function () { say('His letters. To whom, he won’t say. The ink’s still wet on one.'); });
+    tap(L, 'right', 'Tools hanging over the bench', 160, 220, 680, 340, function () { say('Lock picks, mostly. And a spoon. Ask him about the spoon.'); });
+    tap(L, 'back', 'The steps, up to the laboratory', 300, 160, 524, 800, function () { creak(); go('lab', 'up'); });
+    tap(L, 'left', 'A narrow cot', 70, 600, 470, 790, function () { say('He doesn’t sleep. He lies down to be polite.'); });
+    tap(L, 'left', 'A trunk marked A. N.', 520, 640, 760, 790, function () { say('A. N. Atticus Nobody. The trunk is the only thing he’s ever signed for.'); });
+    tap(L, 'left', 'A coat and top hat on a nail', 580, 180, 720, 560, function () { say('His other coat. The hat’s the same hat. He only has the one.'); });
   }
 
   /* ================= THE LABORATORY ================= */
@@ -270,7 +401,11 @@
     tap(L, 'right', 'A label: the works, keep cool', 470, 110, 710, 148, function () { say('The works: everything that makes a body more than a coat rack. One jar for each, as the season brings them.'); });
     // back: the stairs up, the barrels, the apron
     tap(L, 'back', 'The stairs, up to the hall', 150, 40, 740, 806, function () { creak(); go('hall', 'up'); });
-    tap(L, 'back', 'Two barrels', 36, 596, 246, 806, function () { say(pick('barrel', ['Brine. For the cucumbers. Mostly the cucumbers.', 'Don’t lift the lid on that one.'])); });
+    tap(L, 'back', 'An arched door, chained shut', 36, 420, 236, 800, function (b) {
+      if (tunnelsOpen()) { creak(); go('tunnels', 'down'); return; }
+      b.classList.add('rattle'); setTimeout(function () { b.classList.remove('rattle'); }, 600); noise(.3, 900, .08);
+      say(pick('chain', ['Chained. Atticus keeps his own hours. After the third of January, he says.', 'His door, his chain, his padlock. January, he says. He’s very firm about January.']));
+    });
     tap(L, 'back', 'A leather apron on a hook', 744, 246, 824, 566, function () { say('My apron. That stain was there when I bought it, I promise you.'); });
     // left: the workbench
     tap(L, 'left', 'A roll of surgical instruments', 106, 440, 336, 504, function () { tone(2200, .25, 'triangle', .03); say('Scalpels, lancets, a tenaculum. Clean, all of them. Cleaner than you’d think.'); });
@@ -294,6 +429,6 @@
   }
 
   // the style sheet for the rooms, alongside the house's
-  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=1'; document.head.appendChild(l); })();
+  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=2'; document.head.appendChild(l); })();
   window.PeculiariumRooms = { go: go, out: out, current: function () { return cur; } };
 })();
