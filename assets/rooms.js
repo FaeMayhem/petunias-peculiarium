@@ -458,7 +458,7 @@
 
   /* ---------- straight into a room from a link: index.html?room=kitchen (used by the backstage house plan) ---------- */
   (function () {
-    var m = /[?&]room=([a-z]+)/.exec(location.search); if (!m || !NAMES[m[1]]) return;
+    var m = /[?&]room=([a-z]+)/.exec(location.search); if (!m || !(NAMES[m[1]] || m[1] === 'mine')) return;
     var want = m[1], tries = 0;
     (function wait() {
       var key = document.querySelector('.study .st-key');
@@ -467,6 +467,7 @@
       var So = window.PeculiariumSociety;
       if (!(So && So.hasRoom && So.hasRoom())) { say('The house is for members of the Society. Find your cup first.'); return; }
       if (want === 'private' && ls('pec-curator') !== '1') { say('Only Petunia goes in there. Stay out.'); return; }
+      if (want === 'mine') { So.enterRoom(); return; }
       fade(NAMES[want], function () { build(want); });
     })();
   })();

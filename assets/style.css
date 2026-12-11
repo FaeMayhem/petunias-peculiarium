@@ -2009,3 +2009,21 @@ body.home header.site .wrap { padding-top: 1.4rem; }
 html.embed header.site, html.embed nav.site-nav, html.embed footer, html.embed .skip, html.embed .aa-btn, html.embed .access-btn, html.embed .bell-btn { display: none !important; }
 html.embed body { background: #120a12; }
 html.embed main { padding-top: 1rem; }
+/* Backstage (11 Dec): the curator's desk as Petunia's bookcase, books stacked on their sides */
+.bookcase { margin: .4rem 0 1.6rem; padding: 10px 12px 0; background: linear-gradient(#3a2416, #2a190f); border: 10px solid #4a2e1a; border-top-width: 14px; border-radius: 4px; box-shadow: inset 0 0 24px rgba(0,0,0,.6), 0 6px 14px rgba(0,0,0,.4); }
+.bookcase .shelf { position: relative; padding: 6px 4px 14px; margin-bottom: 14px; border-bottom: 12px solid #6b4528; box-shadow: 0 8px 8px -6px rgba(0,0,0,.6); }
+.bookcase .shelf-label { position: absolute; right: 8px; bottom: -12px; margin: 0; padding: 0 6px; font: italic .8rem/12px "IM Fell English", Georgia, serif; color: #f0dca8; background: #6b4528; z-index: 1; }
+.bookcase .shelf-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 14px; }
+.bookcase .pile { display: flex; flex-direction: column-reverse; align-items: center; flex: 1 1 150px; max-width: 240px; }
+.bookcase .book { display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: var(--w, 90%); min-height: 40px; margin-top: -2px; padding: 4px 10px; border-radius: 3px 6px 6px 3px; background: linear-gradient(var(--c, #6b1f24), color-mix(in srgb, var(--c, #6b1f24) 70%, black)); border-left: 6px solid color-mix(in srgb, var(--c, #6b1f24) 60%, black); box-shadow: inset 0 2px 0 rgba(255,255,255,.12), inset 0 -3px 0 rgba(0,0,0,.35), 0 2px 3px rgba(0,0,0,.45); color: #f0dca8; font: 600 .9rem/1.15 "IM Fell English SC", Georgia, serif; letter-spacing: .03em; text-align: center; text-decoration: none; transform: rotate(var(--tilt, 0deg)); }
+.bookcase .book::after { content: ""; position: absolute; }
+.bookcase a.book:hover, .bookcase a.book:focus-visible { filter: brightness(1.25); outline: none; box-shadow: 0 0 0 3px #c49a48; }
+.bookcase .book.bs-locked::before { margin-right: .35em; }
+.bookcase .bookend { align-self: flex-end; font-size: 1.6rem; color: #e8dcc6; text-shadow: 0 2px 2px #000; line-height: 1; }
+/* this week's checklist on a scroll of parchment */
+.backstage .wk { color-scheme: light; position: relative; margin: 1.2rem auto 1.6rem; max-width: 640px; padding: 1.4rem 1.5rem 1.2rem; border: 0; border-radius: 2px; background: radial-gradient(ellipse at 30% 20%, #f6ecd2, #e6d3a8 70%, #d8c08c); color: #2a1a10; box-shadow: 0 6px 16px rgba(0,0,0,.5); font-family: "IM Fell English", Georgia, serif; }
+.backstage .wk::before, .backstage .wk::after { content: ""; position: absolute; left: -10px; right: -10px; height: 22px; border-radius: 11px; background: linear-gradient(#c8a870, #f0dcb0 40%, #a8844c); box-shadow: 0 3px 5px rgba(0,0,0,.45); }
+.backstage .wk::before { top: -12px; } .backstage .wk::after { bottom: -12px; }
+.backstage .wk .wk-date { color: #6b1f24; } .backstage .wk .small, .backstage .wk .wk-next { color: #4a3420; }
+.backstage .wk .wk-list label { cursor: pointer; } .backstage .wk .wk-list input { accent-color: #6b1f24; }
+.backstage .wk .wk-list input:checked + * , .backstage .wk .wk-list label:has(input:checked) { text-decoration: line-through; text-decoration-color: #6b1f24; opacity: .75; }
