@@ -68,12 +68,12 @@
   }
   function build(name) {
     var h = H(); clear(); var L = layers();
-    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + name + '-' + n + '.png?v=7">'; });
+    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + name + '-' + n + '.png?v=8">'; });
     // floor and ceiling in 64 tiles, like the house's own: a browser drops a whole flat surface that crosses the eye
     ['floor', 'ceiling'].forEach(function (n) {
       for (var i = 0; i < 64; i++) { var t = el('span', 'h-tile', L[n]), cx = i % 8, cy = Math.floor(i / 8);
         t.style.left = (cx * 100 / 8) + '%'; t.style.top = (cy * 100 / 8) + '%';
-        t.style.backgroundImage = 'url(' + A + name + '-' + n + '.png?v=7)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
+        t.style.backgroundImage = 'url(' + A + name + '-' + n + '.png?v=8)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
     });
     h.stage.classList.add('rm-' + name); h.guest(true); cur = name;
     bar = el('div', 'soc-gbar rm-bar', h.stage, '<span class="soc-r-plate">' + esc(NAMES[name]) + '</span><button type="button" class="soc-btn rm-study">Back to the study</button>');
@@ -275,7 +275,7 @@
     tap(L, 'front', 'The kitchen clock', 510, 150, 610, 250, function () { say('Kitchen time runs five minutes fast, so supper is never late. It has never once been on time.'); });
     tap(L, 'front', 'The kitchen range', 160, 470, 680, 800, function () { say(pick('rng', ['Coal range. Black-leaded every Saturday. It eats more than the lodgers.', 'The left oven bakes bread. The right oven is for other things, at low heat, for a long time.'])); });
     tap(L, 'front', 'Copper pans', 150, 400, 680, 470, function () { tone(880, .8, 'triangle', .03); say('Copper. You can see your face in them. Don’t look too long; sometimes it isn’t your face.'); });
-    tap(L, 'front', 'The kettle on the range', 470, 340, 640, 466, function () {
+    tap(L, 'front', 'The kettle on the range', 360, 340, 540, 466, function () {
       tone(1400, 1.6, 'sine', .03, 1900);
       say(pick('ktl', ['It’s always nearly boiling. Take a cup up to your room; there’s a stove up there now.', 'Tea’s in the pantry cabinet in your room. This kettle is for emergencies, and for the cat.']));
     });
