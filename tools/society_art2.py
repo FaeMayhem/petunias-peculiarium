@@ -17,12 +17,44 @@ def lt(c, f=1.3): return tuple(min(255, int(v * f)) for v in c)
 def dk(c, f=.6): return tuple(max(0, int(v * f)) for v in c)
 IVY, IVY_D, IVY_L = (62, 110, 58), (36, 70, 38), (110, 160, 90)
 
+_LEAF = {}
+_IVY = [(0, -1.0), (.2, -.5), (.62, -.42), (.44, -.08), (.7, .16), (.34, .36), (0, .2)]
+def _chaikin(pts, keep, n=2):
+    for _ in range(n):
+        out = []
+        for i in range(len(pts)):
+            p, q = pts[i], pts[(i + 1) % len(pts)]
+            if i in keep: out.append(p)
+            out += [(p[0] * .75 + q[0] * .25, p[1] * .75 + q[1] * .25), (p[0] * .25 + q[0] * .75, p[1] * .25 + q[1] * .75)]
+        keep = set(); pts = out
+    return pts
+_half = _IVY + [(-x, y) for (x, y) in reversed(_IVY[1:-1])]
+IVY_SHAPE = _chaikin(_half, {0, 2, 4, 8, 10}, 1)
+def _leaf_sprite(s, ang, col):
+    """a real ivy leaf: a long pointed top lobe, two pairs of side lobes, a notch where the stalk joins, pale veins.
+    ang 0 = tip straight up. Drawn four times larger and shrunk, so the edges are smooth."""
+    key = (round(s, 1), int(ang) % 360, col)
+    if key in _LEAF: return _LEAF[key]
+    K = 4; R = int(s * 1.1 * K) + 4; im = Image.new('RGBA', (2 * R, 2 * R), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    ca, sa = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+    P = lambda x, y: (R + (x * ca - y * sa) * s * K, R + (x * sa + y * ca) * s * K)
+    d.polygon([P(x, y) for (x, y) in IVY_SHAPE], fill=col + (255,))
+    vein = tuple(min(255, int(v * 1.5 + 20)) for v in col)
+    for (tx, ty) in ((0, -1.0), (.62, -.58), (-.62, -.58), (.78, .1), (-.78, .1)):
+        d.line((P(0, .26), P(tx * .82, ty * .82 + .26 * .18)), fill=vein + (190,), width=max(1, K // 2))
+    sp = im.resize((im.width // K, im.height // K), Image.LANCZOS)
+    _LEAF[key] = sp; return sp
 def ivy_leaf(d, x, y, s, ang, col):
-    """a little five-pointed ivy leaf"""
-    pts = []
-    for k, r in enumerate([1.0, .55, .8, .5, .62, .5, .8, .55]):
-        a = math.radians(ang - 90 + k * 45); pts.append((x + r * s * math.cos(a), y + r * s * math.sin(a)))
-    d.polygon(pts, fill=col + (A,)); d.line((x, y, x + .6 * s * math.cos(math.radians(ang - 90)), y + .6 * s * math.sin(math.radians(ang - 90))), fill=dk(col, .7) + (A,), width=1)
+    img = getattr(d, '_image', None)
+    if img is None or img.mode != 'RGBA':
+        pts = []
+        for k, r in enumerate([1.0, .55, .8, .5, .62, .5, .8, .55]):
+            a = math.radians(ang - 90 + k * 45); pts.append((x + r * s * math.cos(a), y + r * s * math.sin(a)))
+        d.polygon(pts, fill=col + (A,)); return
+    sp = _leaf_sprite(s, ang, col); w, h = sp.size; x0, y0 = int(x - w / 2), int(y - h / 2)
+    cx0, cy0 = max(0, -x0), max(0, -y0); cx1, cy1 = min(w, img.width - x0), min(h, img.height - y0)
+    if cx1 <= cx0 or cy1 <= cy0: return
+    img.alpha_composite(sp.crop((cx0, cy0, cx1, cy1)), (x0 + cx0, y0 + cy0))
 
 def vine(d, pts, leaf_every=3, s=9, col=IVY, stem=(70, 60, 36), rnd=None, width=2):
     rnd = rnd or random.Random(1)
@@ -56,11 +88,16 @@ def paper(d, kind):
     c1, c2, m = S.PAPERS[kind]
     d.rectangle((0, 0, S.W, S.RAIL_Y), fill=c1 + (A,))
     rnd = random.Random(31 if kind == 'ivy' else 47)
-    if kind == 'ivy':                       # little vines trailing down in columns, a faint stripe between
-        for x in range(30, S.W, 92):
-            d.line((x + 46, 0, x + 46, S.RAIL_Y), fill=c2 + (A,), width=2)
-            pts = [(x + 10 * math.sin(t * .5), t) for t in range(0, S.RAIL_Y, 12)]
-            vine(d, pts, leaf_every=3, s=8, col=m, stem=(80, 90, 56), rnd=rnd, width=2)
+    if kind == 'ivy':                       # trailing ivy in columns on deep green, a faint stripe between
+        for x in range(30, S.W, 104):
+            d.line((x + 52, 0, x + 52, S.RAIL_Y), fill=c2 + (A,), width=2)
+            pts = [(x + 12 * math.sin(t / 26), t) for t in range(-10, S.RAIL_Y + 10, 6)]
+            d.line(pts, fill=(96, 84, 52, A), width=2)
+            for i in range(0, len(pts), 5):
+                px, py = pts[i]; side = 1 if (i // 5) % 2 else -1
+                lx, ly = px + side * 14, py + 6
+                d.line((px, py, lx, ly), fill=(96, 84, 52, A), width=1)
+                ivy_leaf(d, lx + side * 4, ly + 2, rnd.uniform(10, 14), side * rnd.randint(25, 55), rnd.choice([m, lt(m, 1.15), dk(m, .85)]))
     else:                                   # green damask on black, a small dragon in every other medallion
         for y in range(48, S.RAIL_Y, 104):
             for i, x in enumerate(range(40 + (y // 104 % 2) * 52, S.W, 104)):

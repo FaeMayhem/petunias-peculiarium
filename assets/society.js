@@ -21,7 +21,7 @@
   function lsRaw(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function el(tag, cls, parent, htmlStr) { var e = document.createElement(tag); if (cls) e.className = cls; if (htmlStr != null) e.innerHTML = htmlStr; if (parent) parent.appendChild(e); return e; }
-  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/society.css?v=11'; document.head.appendChild(link);
+  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/society.css?v=12'; document.head.appendChild(link);
 
   /* ---------- talking to the worker ---------- */
   var apiP = fetch('data/notes.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (c) { return String(c.api_url || '').replace(/\/$/, ''); }).catch(function () { return ''; });
@@ -781,9 +781,20 @@
     if (lsRaw('pec-curator') === '1' && window.PeculiariumRooms && window.PeculiariumRooms.keys) { var kb = el('button', 'soc-btn soc-g-keys', null, 'My keys'); kb.type = 'button'; bar.insertBefore(kb, bar.querySelector('.soc-g-out')); kb.addEventListener('click', function () { window.PeculiariumRooms.keys(); }); }
     var dn = bar.querySelector('.soc-g-down'); if (dn) dn.addEventListener('click', function () { out(true); window.PeculiariumRooms.go('land', 'door'); });
     var lampOn = true;
-    function lampHit() { lampOn = !lampOn; H.stage.classList.toggle('gdark', !lampOn); rsay(lampOn ? 'Better.' : pick('dark', ['Dark. The moon does what it can.', 'Lamp out. The house is listening now.'])); }
+    // lamp out: by day, the window lights the room, brightly on a clear Boston day and greyly on a dull one (11 Dec, Marie)
+    function daylight() {
+      var bh = +new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', hourCycle: 'h23' }).format(new Date());
+      if (bh < 7 || bh >= 17) return '';
+      var code = 1; try { var w = JSON.parse(sessionStorage.getItem('pec-weather') || 'null'); if (w && w.cur && w.cur.weather_code != null) code = w.cur.weather_code; } catch (e) {}
+      return code <= 2 ? 'gsun' : 'gcloud';
+    }
+    function lampHit() {
+      lampOn = !lampOn; var day = lampOn ? '' : daylight();
+      H.stage.classList.toggle('gdark', !lampOn); H.stage.classList.toggle('gsun', day === 'gsun'); H.stage.classList.toggle('gcloud', day === 'gcloud');
+      rsay(lampOn ? 'Better.' : day === 'gsun' ? pick('sun', ['Lamp out. No need for it: the sun’s doing the work today.', 'Daylight. Even this house gets some.']) : day === 'gcloud' ? pick('cloud', ['Lamp out. Grey light from the window; a Boston sort of day.', 'Dull out there. The room goes the colour of pewter.']) : pick('dark', ['Dark. The moon does what it can.', 'Lamp out. The house is listening now.']));
+    }
     function out(quiet) {
-      stopMirror(); crackleOff(); H.stage.classList.remove('gdark'); bar.remove();
+      stopMirror(); crackleOff(); H.stage.classList.remove('gdark', 'gsun', 'gcloud'); bar.remove();
       var tc = H.stage.querySelector('.soc-tea'); if (tc) tc.remove();
       Object.keys(L).forEach(function (k) { L[k].innerHTML = ''; }); FL.innerHTML = '';
       if (!quiet) { H.guest(false); H.turn(180); } G = null;

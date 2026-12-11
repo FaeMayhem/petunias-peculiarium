@@ -54,7 +54,7 @@
     var b = el('button', 'h-hot rm-hot', L[face], html); b.type = 'button'; b.setAttribute('aria-label', label); H().pos(b, x0, y0, x1, y1);
     b.addEventListener('click', function (e) { e.stopPropagation(); fn(b, e); }); return b;
   }
-  var NAMES = { hall: 'The hall', parlor: 'The séance parlor', lab: 'The laboratory', out: 'Outside, on the steps', land: 'The landing', music: 'The music room', map: 'The map room', attic: 'The attic', tunnels: 'Atticus’s tunnels', kitchen: 'The kitchen', bath: 'The bathroom', library: 'The library', society: 'The Society room', private: 'Petunia’s rooms', glass: 'The glasshouse' };
+  var NAMES = { hall: 'The hall', parlor: 'The séance parlor', lab: 'The laboratory', out: 'Outside, on the steps', land: 'The landing', music: 'The music room', map: 'The map room', attic: 'The attic', tunnels: 'Atticus’s tunnels', kitchen: 'The kitchen', bath: 'The bathroom', library: 'The library', society: 'The Society room', private: 'Petunia’s rooms', glass: 'The glasshouse', wing: 'The Lodger Wing', penelope: 'Penelope’s room' };
   function fade(caption, then) {
     var f = el('div', 'rm-fade', document.body, '<p>' + esc(caption) + '</p>');
     requestAnimationFrame(function () { f.classList.add('on'); });
@@ -68,19 +68,19 @@
   }
   function build(name) {
     var h = H(); clear(); var L = layers();
-    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + name + '-' + n + '.png?v=15">'; });
+    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + name + '-' + n + '.png?v=16">'; });
     // floor and ceiling in 64 tiles, like the house's own: a browser drops a whole flat surface that crosses the eye
     ['floor', 'ceiling'].forEach(function (n) {
       for (var i = 0; i < 64; i++) { var t = el('span', 'h-tile', L[n]), cx = i % 8, cy = Math.floor(i / 8);
         t.style.left = (cx * 100 / 8) + '%'; t.style.top = (cy * 100 / 8) + '%';
-        t.style.backgroundImage = 'url(' + A + name + '-' + n + '.png?v=15)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
+        t.style.backgroundImage = 'url(' + A + name + '-' + n + '.png?v=16)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
     });
     h.stage.classList.add('rm-' + name); h.guest(true); cur = name;
     bar = el('div', 'soc-gbar rm-bar', h.stage, '<span class="soc-r-plate">' + esc(NAMES[name]) + '</span><button type="button" class="soc-btn rm-study">Back to the study</button>');
     bar.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
     bar.querySelector('.rm-study').addEventListener('click', function () { out(); });
     if (ls('pec-curator') === '1') { var kb = el('button', 'soc-btn rm-keys', null, '<span aria-hidden="true">\u{1F5DD}\uFE0E</span> My keys'); kb.type = 'button'; bar.insertBefore(kb, bar.querySelector('.rm-study')); kb.addEventListener('click', keyRing); }
-    ({ hall: hall, parlor: parlor, lab: lab, out: outside, land: landing, music: music, map: maps, attic: attic, tunnels: tunnels, kitchen: kitchen, bath: bath, library: library, society: society, private: privateRooms, glass: glasshouse })[name](L);
+    ({ hall: hall, parlor: parlor, lab: lab, out: outside, land: landing, music: music, map: maps, attic: attic, tunnels: tunnels, kitchen: kitchen, bath: bath, library: library, society: society, private: privateRooms, glass: glasshouse, wing: wing, penelope: penelope })[name](L);
     var k = 'pec-rm-seen-' + name; if (!ls(k)) { ls(k, '1'); setTimeout(function () { say(FIRST[name]); }, 900); }
   }
   var FIRST = {
@@ -88,7 +88,9 @@
     parlor: 'The parlor. Sit, if you like. Atticus will want to use the board; let him.',
     lab: 'Mind the step. This is where the work gets done. The Subject is on the slab, as far as he’s got.',
     out: 'Fresh air. Don’t get used to it. That’s us behind you: Pickman House, rooms to let.',
-    land: 'The landing. The study, your room, the stairs. The red door is Penelope’s. She isn’t here yet.',
+    land: 'The landing. The study, the Lodger Wing, the stairs, and the ladder to the attic. The red door is Penelope’s.',
+    wing: 'The Lodger Wing. A room for every lodger, and a few still being aired for whoever comes next.',
+    penelope: 'Penelope’s room. Mind the papers. Everything on that wall is evidence, she says, of something.',
     music: 'The music room. Atticus plays the piano. Nobody asked him to.',
     map: 'The map room. The season’s route, pinned as we go.',
     attic: 'The attic. Where seasons go when they’re over. Mind your head on the beams.',
@@ -131,7 +133,7 @@
   var KEYS = [['out', 'The front door', '#c49a48'], ['hall', 'The hall', '#c49a48'], ['parlor', 'The séance parlor', '#b07a3a'], ['library', 'The library', '#b07a3a'],
     ['music', 'The music room', '#c49a48'], ['map', 'The map room', '#c49a48'], ['kitchen', 'The kitchen', '#8a8a90'], ['glass', 'The glasshouse', '#6a9a70'],
     ['land', 'The landing', '#c49a48'], ['bath', 'The bathroom', '#8a8a90'], ['attic', 'The attic', '#7a6a5a'], ['lab', 'The cellar: the laboratory', '#5a5a60'],
-    ['tunnels', 'Atticus’s tunnels', '#4a4a50'], ['society', 'The Society room', '#a03040'], ['private', 'My rooms', '#2a2a30'], ['penelope', 'Penelope’s door', '#9a2a2a']];
+    ['tunnels', 'Atticus’s tunnels', '#4a4a50'], ['society', 'The Society room', '#a03040'], ['private', 'My rooms', '#2a2a30'], ['wing', 'The Lodger Wing', '#c49a48'], ['penelope', 'Penelope’s room', '#9a2a2a']];
   function keySVG(c) { return '<svg viewBox="0 0 64 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="' + c + '" stroke-width="4"/><circle cx="12" cy="12" r="3" fill="' + c + '"/><path d="M21 12h36v5h-5v-3h-4v4h-5v-4h-4" fill="none" stroke="' + c + '" stroke-width="4" stroke-linejoin="round"/></svg>'; }
   function keyRing() {
     var f = card('<h2 style="color:#2a1a10">My keys</h2><p class="rm-hand">Every door in the house, on one ring. Two of them are mine alone.</p><div class="rm-keyring">' +
@@ -140,7 +142,6 @@
       b.addEventListener('click', function () {
         var r = b.getAttribute('data-room');
         for (var j = 0; j < 7; j++) (function (j) { setTimeout(function () { tone(2600 + Math.random() * 2600, .2, 'triangle', .035); }, j * 45 + Math.random() * 30); })(j);
-        if (r === 'penelope') { say('Not yet. Even I wait for Penelope.'); return; }
         if (r === cur) { closeFrame(); return; }
         closeFrame(); var So = window.PeculiariumSociety; fade(NAMES[r], function () { if (So && So.inRoom && So.inRoom()) So.closeRoom(); build(r); });
       });
@@ -282,18 +283,15 @@
     skyAt(L, 'left', 470, 120, 760, 520, [16, 12, 16]);
     tap(L, 'front', 'The bathroom door', 610, 160, 790, 800, function () { creak(); go('bath', 'door'); });
     tap(L, 'front', 'The study door', 296, 178, 528, 800, function () { creak(); fade('Into the study…', function () { out(); }); });
-    var card = at(L, 'right', 'soc-namecard rm-namecard', 140, 158, 230, 188); card.textContent = (me && me.name) || '';
-    tap(L, 'right', 'Your door', 80, 200, 290, 800, function () {
-      if (So && So.hasRoom && So.hasRoom()) { creak(); fade('Your room…', function () { out(true); So.enterRoom(); }); }
-      else say('Somebody else’s room. Knock first, or better yet, don’t.');
-    });
-    tap(L, 'right', 'Another lodger’s door', 520, 200, 730, 800, function () { say(pick('lodger', ['A lodger’s room. Do not disturb, says the card. Somebody is snoring.', 'It’s the room for the next one of you. It’s being aired.'])); });
+    tap(L, 'right', 'An archway: the Lodger Wing', 70, 60, 300, 800, function () { go('wing', 'door'); });
+    tap(L, 'right', 'The linen cupboard', 520, 160, 730, 800, function () { creak(); say(pick('linen', ['Sheets, towels, and a dust sheet with a face-shaped hole in it. Don’t ask.', 'Lavender in the folds. It keeps the moths out, and most of the ghosts.'])); });
     tap(L, 'right', 'A gas lamp', 340, 60, 420, 180, function () { say('Turned low. The landing doesn’t need to be bright. It needs to be a landing.'); });
     tap(L, 'back', 'The stairs, down to the hall', 40, 300, 500, 820, function () { creak(); go('hall', 'stairs'); });
-    tap(L, 'back', 'A steep stair up to the attic', 560, 0, 780, 820, function () { creak(); go('attic', 'stairs'); });
+    tap(L, 'back', 'A ladder up through a hatch to the attic', 540, 0, 800, 820, function () { creak(); go('attic', 'stairs'); });
     tap(L, 'left', 'A red door, with a press card tucked in the frame', 120, 200, 330, 800, function (b) {
+      if (ls('pec-curator') === '1') { creak(); go('penelope', 'door'); return; }       // Marie has every key
       b.classList.add('rattle'); setTimeout(function () { b.classList.remove('rattle'); }, 600);
-      say(pick('penny', ['Penelope’s. Locked. She hasn’t arrived, but her press card has; that’s Penelope all over.', 'Not yet. When she comes, she’ll want the room with the best view of everybody else’s business. This is it.']));
+      say(pick('penny', ['Penelope’s. Locked: she’s out on a story. Her press card stays in the frame so you know whose door it is.', 'She lets people in when she has something to show them. Not yet.']));
     });
     tap(L, 'left', 'A window seat', 450, 120, 780, 600, function () { say(pick('seat', ['A good place to sit and watch the street. Vesalius thinks so too.', 'The cushion’s warm. Something was just sitting here.'])); });
   }
@@ -398,7 +396,10 @@
     tap(L, 'back', 'The writing desk: the scripts', 570, 340, 800, 796, function () { card('<h2>The writing desk</h2><p class="rm-hand">The scripts, the season plan, the parcels, the post. Everything that runs the place.</p><p><a class="soc-btn" href="backstage-7q2x.html">Open the drawer: backstage</a></p>'); });
     tap(L, 'back', 'A strongbox marked Parcels', 44, 560, 236, 790, function () { say('The parcels. Mine to open.'); });
     tap(L, 'left', 'A birdcage with a very small skeleton in it', 100, 40, 260, 440, function () { tone(1800, .15, 'sine', .03); setTimeout(function () { tone(2100, .15, 'sine', .03); }, 180); say('Pip. He still sings, on the anniversary. Don’t ask which anniversary.'); });
-    tap(L, 'left', 'A chaise longue, and a book left face down', 330, 540, 780, 796, function () { say('Poe. I keep him face down so he can’t see what I get up to.'); });
+    [['front', 680, 560, 806, 600], ['right', 310, 480, 370, 524], ['back', 560, 450, 780, 506], ['left', 420, 470, 720, 524]].forEach(function (p) {
+      tap(L, p[0], 'Her potions', p[1], p[2], p[3], p[4], function () { say(pick('ppot', ['Her restoratives. One to wake, one to sleep, one to forget she needs the other two.', 'Don’t uncork the green one. It remembers being opened.', 'They’re everywhere because she is: a bottle in every room she’s ever stopped in.'])); });
+    });
+    tap(L, 'left', 'A chaise longue, and a book left face down: Poe', 330, 540, 780, 796, function () { say('Poe: Tales of Mystery and Imagination. I keep him face down so he can’t see what I get up to.'); });
   }
 
   /* ================= THE GLASSHOUSE (off the kitchen) ================= */
@@ -458,6 +459,8 @@
 
   /* ---------- straight into a room from a link: index.html?room=kitchen (used by the backstage house plan) ---------- */
   (function () {
+    var re = false; try { re = sessionStorage.getItem('pec-reenter') === '1'; sessionStorage.removeItem('pec-reenter'); } catch (e) {}
+    if (re) { var t0 = 0; (function back() { var k = document.querySelector('.study .st-key'); if (k && !H()) { k.click(); return; } if (t0++ < 40) setTimeout(back, 200); })(); return; }   // back into the walk-in after a change that needed a reload
     var m = /[?&]room=([a-z]+)/.exec(location.search); if (!m || !(NAMES[m[1]] || m[1] === 'mine')) return;
     var want = m[1], tries = 0;
     (function wait() {
@@ -471,6 +474,52 @@
       fade(NAMES[want], function () { build(want); });
     })();
   })();
+
+  /* ================= THE LODGER WING (11 Dec, Marie): a corridor of guest rooms off the landing ================= */
+  function wing(L) {
+    var So = window.PeculiariumSociety, me = So && So.member && So.member();
+    var doors = [['left', 80], ['left', 520], ['right', 80], ['right', 520]], cards = [];
+    doors.forEach(function (dd) { var c = at(L, dd[0], 'soc-namecard rm-namecard', dd[1] + 52, 158, dd[1] + 158, 188); cards.push(c); });
+    function fill(names) {
+      doors.forEach(function (dd, i) {
+        var nm = names[i] || '';
+        cards[i].textContent = nm || (i === 0 && me ? '' : 'Vacant');
+        tap(L, dd[0], i === 0 && me ? 'Your door' : nm ? 'A lodger’s door: ' + nm : 'An empty room, being aired', dd[1], 200, dd[1] + 210, 800, function (b) {
+          if (i === 0 && So && So.hasRoom && So.hasRoom()) { creak(); fade('Your room…', function () { out(true); So.enterRoom(); }); return; }
+          if (nm) { tone(140, .12, 'square', .04); setTimeout(function () { tone(140, .12, 'square', .04); }, 220); say(pick('knock', [nm + '’s room. You knock. Somewhere inside, something stops moving.', 'Their cup is on the shelf, so they’re about. Not answering, though.', 'A note on the door: back after the next episode.'])); return; }
+          say(pick('vac', ['Aired and waiting. Whoever’s next gets fresh sheets and the good candle.', 'Empty. The bed’s made. The house is patient.']));
+        });
+      });
+    }
+    var mine = me ? [me.name || 'You'] : [];
+    if (So && So.shelf) So.shelf().then(function (j) {
+      var others = ((j && j.cups) || []).filter(function (c) { return !me || c.id !== me.id; }).map(function (c) { return c.label; });
+      fill(mine.concat(others).slice(0, 4));
+    }).catch(function () { fill(mine); }); else fill(mine);
+    tap(L, 'back', 'The arch, back to the landing', 290, 90, 534, 800, function () { go('land', 'door'); });
+    tap(L, 'front', 'The corridor, running on', 250, 160, 574, 760, function () { say(pick('cor', ['It goes on further than the house is wide. Nobody has walked to the end. Nobody needs to.', 'More rooms down there, for the lodgers to come.'])); });
+  }
+
+  /* ================= PENELOPE'S ROOM (Marie's devices; visitors later, by her invitation) ================= */
+  function penelope(L) {
+    skyAt(L, 'left', 300, 110, 560, 470, [24, 12, 12]);
+    tap(L, 'front', 'The case wall: clippings, photographs and red string', 150, 60, 680, 412, function () { card('<h2 style="color:#2a1a10">The case wall</h2><p class="rm-hand">Clippings, photographs, and red string from one to the next. In Penelope’s hand, on a card at the bottom: <b>Who? Why? Where next?</b></p><p class="rm-hand">This is where the clues to the next story will go, a new one each week. (Draft: Marie writes these.)</p>'); });
+    tap(L, 'front', 'A typewriter with a page in it', 320, 404, 512, 560, function () { card('<h2 style="color:#2a1a10">The page in the typewriter</h2><p class="rm-hand" style="font-family:\'Courier Prime\',monospace">BOSTON, Dec. -- Your correspondent has taken a room at a lodging house on the Hill, where the landlady keeps bones in the sitting room and claims the house keeps its own counsel. More to follow.</p><p class="soc-small">Draft: Penelope’s reports, a new page each week.</p>'); });
+    tap(L, 'front', 'A candlestick telephone', 190, 450, 266, 566, function () { say(pick('ptel', ['Penelope’s line goes straight to the city desk. The city desk does not always want it to.', 'Operator? Get me the Globe. No, the other Globe.'])); });
+    tap(L, 'front', 'A press camera with a flash', 656, 486, 720, 560, function () { say('A press camera. The flash takes your eyebrows and gives you a headline.'); });
+    tap(L, 'front', 'A stack of newspapers', 126, 520, 196, 566, function () { say('Every paper in Boston, every morning. She reads them to see who got it wrong.'); });
+    tap(L, 'front', 'A green banker’s lamp', 566, 450, 654, 560, function () { say('Green glass. She says it’s easier on the eyes at three in the morning. She would know.'); });
+    tap(L, 'right', 'Her first front page, framed', 250, 90, 560, 330, function () { say('PICKWICK CLUB COLLAPSES, by P. Pickman. Her first front page. Episode one, if you were listening.'); });
+    tap(L, 'right', 'A brass daybed with a striped quilt', 140, 418, 690, 800, function () { say(pick('pbed', ['A daybed. She sleeps when the story does, and not before.', 'The cloche hat on the bedpost goes everywhere with her. So does the hatpin.'])); });
+    tap(L, 'right', 'A cathedral radio', 700, 500, 800, 800, function () { tone(523, .3, 'triangle', .03); setTimeout(function () { tone(659, .3, 'triangle', .03); }, 180); setTimeout(function () { tone(784, .4, 'triangle', .03); }, 360); say('Dance music from the Copley Plaza, and between songs, the news she’ll be correcting tomorrow.'); });
+    tap(L, 'back', 'The door, back to the landing', 300, 160, 520, 800, function () { creak(); go('land', 'door'); });
+    tap(L, 'back', 'A trench coat and a fedora, a press card in the band', 600, 100, 716, 806, function () { say('PRESS, says the card in the hat. It gets her into most places, and her smile gets her into the rest.'); });
+    tap(L, 'back', 'A travel trunk with labels: Paris, New York, Cairo', 80, 680, 250, 790, function () { say('Paris, New York, Cairo. She went for the stories and came back with three more trunks.'); });
+    tap(L, 'left', 'A bookcase of detective stories', 50, 470, 250, 796, function () { say('Detective stories, train timetables and a dictionary with half the pages turned down.'); });
+    tap(L, 'left', 'A portable gramophone and a jazz record', 600, 480, 790, 796, function () { tone(392, .2, 'square', .02); setTimeout(function () { tone(466, .2, 'square', .02); }, 160); setTimeout(function () { tone(523, .3, 'square', .02); }, 320); say('Jazz, loud. Petunia bangs on the ceiling. Penelope turns it up.'); });
+    tap(L, 'left', 'Pearls on the windowsill', 340, 420, 420, 470, function () { say('Her pearls. A reporter at the opera, a socialite at the docks: she dresses for whoever will talk.'); });
+    tap(L, 'left', 'A fern', 400, 520, 560, 796, function () { say('A Boston fern. It’s survived three editors and a fire.'); });
+  }
 
   /* ================= THE MUSIC ROOM ================= */
   var themeAudio = null;

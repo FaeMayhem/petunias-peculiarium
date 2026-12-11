@@ -16,7 +16,9 @@
     try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); } catch (e) { return new Date().toISOString().slice(0, 10); }
   }
   var DAY = bostonDay();
+  var IS_CURATOR = false; try { IS_CURATOR = localStorage.getItem('pec-curator') === '1'; } catch (e) {}
   var FIRE_OPEN = DAY >= '2026-12-13';          // Ep 6, Boon Appétit: the fireplace sheet comes off
+  try { if (IS_CURATOR && localStorage.getItem('pec-cur-fire') === '1') FIRE_OPEN = true; } catch (e) {}   // Marie may take it off early, for herself only (11 Dec)
   var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/house.css?v=20'; document.head.appendChild(link);
 
   function start() {
@@ -100,6 +102,10 @@
       // things on the other walls
       if (!FIRE_OPEN) {
         hot(faces.right, 'Something on the mantelpiece, under a dust sheet', 190, 392, 634, 780, function () {
+          if (IS_CURATOR) {                                        // Petunia's own house: she can pull the sheet off whenever she likes; guests still see it covered
+            try { localStorage.setItem('pec-cur-fire', '1'); sessionStorage.setItem('pec-reenter', '1'); } catch (e) {}
+            say('You pull the sheet off. Only for you: everyone else still sees it covered until Sunday.'); setTimeout(function () { location.reload(); }, 1400); return;
+          }
           say(pickLine('fire', ['Dust sheets. I’m still unpacking.', 'Leave the sheet where it is. The fireplace isn’t ready to be seen.', 'It was warm a minute ago. It hasn’t been lit in years.']));
         });
         hot(faces.right, 'Something hanging over the mantel, under a sheet', 296, 104, 528, 330, function () {
