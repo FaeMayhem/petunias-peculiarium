@@ -84,6 +84,6 @@ html.embed .room-tone { display: none !important; }
 .house .h-glayer .rm-souvenir svg { width: 100%; height: 100%; }
 .house .h-glayer .rm-namecard { position: absolute; display: flex; align-items: center; justify-content: center; font: italic clamp(7px, 1.4vmin, 14px) Georgia, serif; color: #2a1a0a; overflow: hidden; white-space: nowrap; }
 /* the bathroom mirror fogs up and writes on itself */
-.rm-fog { background: rgba(232, 238, 236, .82); display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 1.4s ease; pointer-events: none; }
+.house .h-glayer .rm-fog { position: absolute; background: rgba(232, 238, 236, .82); display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 1.4s ease; pointer-events: none; }
 .rm-fog span { font: italic 2.2em/1 Georgia, serif; color: rgba(90, 104, 104, .85); transform: rotate(-6deg); }
-.rm-fog.on { opacity: 1; }
+.house .h-glayer .rm-fog.on { opacity: 1; }
