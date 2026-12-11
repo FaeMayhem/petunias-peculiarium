@@ -375,14 +375,29 @@
   /* ---------- the guest room ---------- */
   var ROOM = { wall: [['damask', 'Green damask'], ['stripe', 'Plum stripe'], ['moth', 'Moths on grey']], quilt: [['crazy', 'Crazy quilt'], ['star', 'Red stars'], ['velvet', 'Black velvet']], lamp: [['oil', 'Oil lamp'], ['candle', 'Candlestick'], ['dragonfly', 'Dragonfly shade']] };
   function roomPrefs() { var r = (me && me.room) || {}; return { wall: r.wall || 'damask', quilt: r.quilt || 'crazy', lamp: r.lamp || 'oil' }; }
-  function openRoom() {
+  function openRoom(direct) {
     if (!hasRoom() || G) return;
     var name = me.name || 'C.';
-    // the landing: the other side of the study door, with her name card on it
+    var R = window.PeculiariumRooms;
+    if (direct || !R) { landingThen(name, buildRoom); return; }
+    // the landing: the other side of the study door, with her name card on it. Your room, or down the stairs (11 Dec)
+    var land = el('div', 'soc-landing soc-landing-pick', document.body, '<div class="soc-land-scene"><img src="assets/house/wall-door.png" alt=""><span class="soc-namecard">' + esc(name) + '</span><span class="soc-land-lamp"></span></div>' +
+      '<p class="soc-land-cap">The landing</p><div class="soc-land-btns"><button type="button" class="soc-btn" data-go="room">Your room</button><button type="button" class="soc-btn" data-go="down">Down the stairs</button><button type="button" class="soc-btn soc-land-back" data-go="back">Back into the study</button></div>');
+    requestAnimationFrame(function () { land.classList.add('on'); });
+    land.querySelectorAll('[data-go]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var go = b.dataset.go;
+        if (go === 'back') { land.classList.remove('on'); setTimeout(function () { land.remove(); }, 400); return; }
+        land.classList.add('through');
+        setTimeout(function () { if (go === 'room') buildRoom(); else R.go('hall', 'stairs'); land.remove(); }, calm() ? 100 : 800);
+      });
+    });
+  }
+  function landingThen(name, fn) {
     var land = el('div', 'soc-landing', document.body, '<div class="soc-land-scene"><img src="assets/house/wall-door.png" alt=""><span class="soc-namecard">' + esc(name) + '</span><span class="soc-land-lamp"></span></div><p class="soc-land-cap">The landing</p>');
     requestAnimationFrame(function () { land.classList.add('on'); });
     setTimeout(function () { land.classList.add('through'); }, calm() ? 100 : 1500);
-    setTimeout(function () { buildRoom(); land.remove(); }, calm() ? 300 : 2300);
+    setTimeout(function () { fn(); land.remove(); }, calm() ? 300 : 2300);
   }
   // ---------- the guest room: a 360 room in the walk-in's box (9 Dec). Walls: front = bed, right = window + specimens,
   //            back = the door + the mirror, left = the writing desk. ----------
@@ -572,17 +587,18 @@
     var sea = tap('left', 'A small painting of the sea', 322, 200, 502, 339, function () { H.closer('assets/house/seascape-calm.png', 'A calm sea, unsigned', 'It came with the room. The previous lodger said it was calm when he hung it, too.'); });
     sea.classList.add('h-painting'); sea.innerHTML = '<img alt="" src="assets/house/seascape-calm.png">';
     // the bar: name plate, change the room, back to the study
-    var bar = el('div', 'soc-gbar', H.stage, '<span class="soc-r-plate">' + esc(name) + '</span><button type="button" class="soc-btn soc-g-change">Change the room</button><button type="button" class="soc-btn soc-g-out">Back to the study</button>');
+    var bar = el('div', 'soc-gbar', H.stage, '<span class="soc-r-plate">' + esc(name) + '</span><button type="button" class="soc-btn soc-g-change">Change the room</button>' + (window.PeculiariumRooms ? '<button type="button" class="soc-btn soc-g-down">Downstairs</button>' : '') + '<button type="button" class="soc-btn soc-g-out">Back to the study</button>');
     bar.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
     bar.querySelector('.soc-g-change').addEventListener('click', function () { chooser(); });
     bar.querySelector('.soc-g-out').addEventListener('click', function () { out(); });
+    var dn = bar.querySelector('.soc-g-down'); if (dn) dn.addEventListener('click', function () { out(true); window.PeculiariumRooms.go('hall', 'stairs'); });
     var lampOn = true;
     function lampHit() { lampOn = !lampOn; H.stage.classList.toggle('gdark', !lampOn); rsay(lampOn ? 'Better.' : pick('dark', ['Dark. The moon does what it can.', 'Lamp out. The house is listening now.'])); }
-    function out() {
+    function out(quiet) {
       stopMirror(); crackleOff(); H.stage.classList.remove('gdark'); bar.remove();
       var tc = H.stage.querySelector('.soc-tea'); if (tc) tc.remove();
       Object.keys(L).forEach(function (k) { L[k].innerHTML = ''; });
-      H.guest(false); H.turn(180); G = null;
+      if (!quiet) { H.guest(false); H.turn(180); } G = null;
       var bk = document.querySelector('.soc-door-glow'); if (bk) bk.classList.remove('on');
     }
     G = { out: out, L: L, p: p, art: artEl, bed: bed, lamp: lamp };
@@ -680,7 +696,9 @@
   /* ---------- hook into the walk-in study ---------- */
   window.addEventListener('pec-house-built', setupStudy);
   if (H()) setupStudy();
-  window.PeculiariumSociety = { hasRoom: hasRoom, openRoom: openRoom, cup: cupSVG, member: function () { return me; }, token: function () { return token; } };
+  window.PeculiariumSociety = { hasRoom: hasRoom, openRoom: openRoom, cup: cupSVG, member: function () { return me; }, token: function () { return token; },
+    enterRoom: function () { if (!G && hasRoom()) buildRoom(); }, closeRoom: function () { if (G) G.out(true); }, inRoom: function () { return !!G; },
+    shelf: function () { return call('/society/shelf'); } };
   // tell the visitor log who's here, for Marie's testers (worker tags only members she marked as testers)
   window.PeculiariumSocietyToken = function () { return PREVIEW ? '' : token; };
 })();

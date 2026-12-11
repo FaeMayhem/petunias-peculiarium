@@ -1994,3 +1994,8 @@ body.home header.site .wrap { padding-top: 1.4rem; }
   body.home header.site h1 { font-size: clamp(2.1rem, 5.4vh, 3.5rem); }
   body.home header.site .study { max-width: min(520px, max(340px, calc(100svh - 292px))); }
 }
+
+/* séance table shown inside the house's parlor (rooms.js opens seance.html?embed=1 in a frame) */
+html.embed header.site, html.embed nav.site-nav, html.embed footer, html.embed .skip, html.embed .aa-btn, html.embed .access-btn, html.embed .bell-btn { display: none !important; }
+html.embed body { background: #120a12; }
+html.embed main { padding-top: 1rem; }

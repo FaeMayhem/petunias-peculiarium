@@ -1,0 +1,76 @@
+/* The rooms below the study (assets/rooms.js, 11 Dec 2026): the hall, the séance parlor, the laboratory. */
+.house .h-glayer .rm-img { position: absolute; pointer-events: none; }
+.house .h-glayer .rm-img img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.house .h-glayer .rm-hot { position: absolute; background: none; border: 0; padding: 0; cursor: pointer; }
+.house .h-glayer .rm-hot:focus-visible { outline: 2px dashed rgba(240, 220, 170, .8); outline-offset: 2px; }
+.house .h-glayer .rm-hot.rattle { animation: hRattle .5s; }
+
+/* passing between rooms */
+.rm-fade { position: fixed; inset: 0; z-index: 10040; background: #050302; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity .55s ease; pointer-events: none; }
+.rm-fade.on { opacity: 1; pointer-events: auto; }
+.rm-fade p { color: #cdbb94; font: italic 1.1rem var(--display, Georgia, serif); }
+html.calm .rm-fade { transition: none; }
+
+/* cards and the séance frame */
+.rm-frame { position: absolute; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 3.2rem .6rem 4.2rem; background: rgba(5, 3, 6, .6); opacity: 0; transition: opacity .3s ease; }
+.rm-frame.on { opacity: 1; }
+.rm-frame-card { position: relative; width: min(96vw, 640px); height: 100%; max-height: 900px; background: #120a12; border: 2px solid #6b4a24; border-radius: 6px; box-shadow: 0 12px 40px rgba(0,0,0,.7); overflow: hidden; }
+.rm-frame-card iframe { display: block; width: 100%; height: 100%; border: 0; }
+.rm-frame-card.rm-note { height: auto; max-height: 100%; overflow-y: auto; overscroll-behavior: contain; background: #efe6cf; color: #2a2030; padding: 1.2rem 1.3rem 1rem; border-color: #b08a4a; font-family: var(--serif, Georgia, serif); }
+.rm-note h2 { font-family: var(--display, Georgia, serif); margin: 0 2.2rem .6rem 0; font-size: 1.4rem; }
+.rm-x { position: absolute; top: .3rem; right: .4rem; z-index: 2; width: 44px; height: 44px; border: 0; background: rgba(239,230,207,.9); border-radius: 50%; font-size: 1.8rem; line-height: 1; color: #2a1a10; cursor: pointer; }
+.rm-x:focus-visible { outline: 2px dashed #8a5a1e; }
+.rm-rules { margin: 0 0 .8rem 1.2rem; padding: 0; line-height: 1.45; }
+.rm-rules li { margin-bottom: .35rem; }
+.rm-sig, .rm-hand { font-style: italic; }
+.rm-small { font-size: .85rem; opacity: .8; }
+.rm-book { list-style: none; padding: 0; margin: .2rem 0 .8rem; columns: 2; font-style: italic; }
+.rm-btns { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .6rem; }
+
+/* the hall: cups in the china cupboard */
+.house .h-glayer .rm-cup svg { width: 100%; height: 100%; display: block; }
+.house .h-glayer .rm-hot.tapped { animation: rmWobble .6s ease; }
+@keyframes rmWobble { 25% { transform: rotate(-3deg); } 75% { transform: rotate(3deg); } }
+.house .h-glayer .rm-gas { position: absolute; border-radius: 50%; pointer-events: none; z-index: 6; mix-blend-mode: screen;
+  background: radial-gradient(circle, rgba(255,214,140,.35), transparent 70%); animation: socGas 2.9s ease-in-out infinite alternate; }
+
+/* the parlor: candle flames, the crystal ball */
+.house .h-glayer .rm-candle { position: absolute; pointer-events: none; border-radius: 50%; z-index: 6; mix-blend-mode: screen;
+  background: radial-gradient(circle at 50% 70%, rgba(255,240,190,1) 0 8%, rgba(255,190,90,.55) 18%, transparent 60%); animation: socGas 1.6s ease-in-out infinite alternate; }
+.house .h-glayer .rm-ball.swirl img { animation: rmSwirl 2.4s ease; }
+@keyframes rmSwirl { 30% { filter: hue-rotate(80deg) brightness(1.5) blur(1px); } 70% { filter: hue-rotate(-60deg) brightness(1.3); } }
+
+/* the laboratory: the Subject on the slab, the chalk tally, the lever, the coil's spark, the jars */
+.house .h-glayer .rm-body { position: absolute; pointer-events: none; }
+.house .h-glayer .rm-bone { position: absolute; height: auto; opacity: .1; filter: grayscale(1) brightness(1.6); transition: opacity .6s; }
+.house .h-glayer .rm-bone.got { opacity: 1; filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
+.house .h-glayer .rm-straps { z-index: 2; }
+.house .h-glayer .rm-chalk { position: absolute; display: flex; flex-direction: column; gap: .15em; padding: 4% 6%; pointer-events: none; color: #e6e4da;
+  font: 400 clamp(7px, 1.35vmin, 13px)/1.3 'Courier New', monospace; text-shadow: 0 0 1px rgba(255,255,255,.4); }
+.house .h-glayer .rm-chalk b { letter-spacing: .1em; margin-bottom: .3em; }
+.house .h-glayer .rm-chalk i { margin-top: auto; font-style: italic; opacity: .85; }
+.house .h-glayer .rm-lever { transform-origin: 50% 85%; transition: transform .35s cubic-bezier(.6,0,.4,1.4); }
+.house .h-glayer .rm-lever.pulled { transform: rotate(160deg); }
+.house .h-glayer .rm-spark { position: absolute; pointer-events: none; opacity: 0; z-index: 6; }
+.house .h-glayer .rm-spark svg { width: 100%; height: 100%; overflow: visible; }
+.house .h-glayer .rm-spark path { fill: none; stroke: #cfe6ff; stroke-width: 3; filter: drop-shadow(0 0 6px #7fb4ff); }
+.house .h-glayer .rm-spark.on { animation: rmSpark .7s steps(2, end); }
+@keyframes rmSpark { 0%, 30%, 60% { opacity: 1; } 15%, 45%, 100% { opacity: 0; } }
+.house .h-glayer .rm-jar { position: absolute; pointer-events: none; }
+.house .h-glayer .rm-jar > img:first-child { position: absolute; inset: 0; width: 100%; height: 100%; }
+.house .h-glayer .rm-jar .rm-organ { position: absolute; left: 14%; top: 28%; width: 72%; height: auto; opacity: .92; filter: sepia(.3); }
+.house .h-glayer .rm-jar span { position: absolute; left: 6%; right: 6%; bottom: 14%; background: #e8dcb8; color: #3a2414; text-align: center;
+  font: italic clamp(6px, 1.05vmin, 11px)/1.15 Georgia, serif; padding: 1px 0; border: 1px solid #8a6a3a; }
+.house .rm-veil { position: absolute; inset: 0; z-index: 40; pointer-events: none; animation: rmEther 3.2s ease forwards; }
+@keyframes rmEther { 0% { backdrop-filter: none; } 30% { backdrop-filter: blur(4px) hue-rotate(25deg) brightness(1.2); } 70% { backdrop-filter: blur(1.5px); } 100% { backdrop-filter: none; } }
+
+/* the reanimation, played from the lever, sits over the house */
+.ra-wrap { z-index: 10050 !important; }
+html.calm .house .h-glayer .rm-candle, html.calm .house .h-glayer .rm-gas, html.calm .house .h-glayer .rm-spark.on { animation: none; }
+
+/* the landing's choice */
+.soc-land-btns { display: flex; gap: .5rem; flex-wrap: wrap; justify-content: center; margin-top: .8rem; }
+.soc-landing-pick .soc-land-cap { margin-top: .6rem; }
+.house .h-floor > .h-glayer, .house .h-ceiling > .h-glayer { transform-style: preserve-3d; }
+.house .h-ceiling > .h-glayer .h-tile { filter: brightness(.85); }
+html.embed .room-tone { display: none !important; }
