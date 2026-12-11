@@ -71,7 +71,7 @@
 
     /* ---------- the room (built once, on first entry) ---------- */
     var stage, world, cube, veil, faces = {}, holder, noteEl, noteT, tone, raf = 0;
-    var lastFacing = '', yaw = 0, pitch = 0, tYaw = 0, tPitch = 0, dragYaw = 0, dragPitch = 0, gyro = null, gyroOn = false, inside = false, busy = false;
+    var gyroOff = 0, lastFacing = '', yaw = 0, pitch = 0, tYaw = 0, tPitch = 0, dragYaw = 0, dragPitch = 0, gyro = null, gyroOn = false, inside = false, busy = false;
     var S = 0, HH = 0, LIFT = 0;
 
     function el(tag, cls, parent) { var e = document.createElement(tag); if (cls) e.className = cls; if (parent) parent.appendChild(e); return e; }
@@ -149,7 +149,7 @@
         var So = window.PeculiariumSociety;                     // a Society member's room key fits it
         if (So && So.hasRoom()) { latch(); So.openRoom(); return; }
         b.classList.add('rattle'); setTimeout(function () { b.classList.remove('rattle'); }, 600); knock();
-        say(pickLine('door', ['Locked. You could always try the keyhole.', 'Locked. That door opens when it’s ready, and not before.', 'Not yet. Keep listening to the show; the house will let you know.', 'That door has opinions about you. Come back another night.']));
+        say(pickLine('door', ['Locked. You could always try the keyhole.', 'Locked. That door opens when it’s ready, and not before.', 'Not yet. Keep listening to the show; the house will let you know.', 'That door has opinions about you. Come back another night.']) + ' <a href="ledger.html#carry">Already a member? Bring your cup.</a>', true);
       });
       var hole = hot(faces.back, 'The keyhole. Tap to look through it.', 462, 524, 526, 616, function (b, ev) {
         ev.stopPropagation(); peek();
@@ -437,7 +437,7 @@
     }
     // zoom (pinch, or the mouse wheel) narrows the view instead of letting the browser magnify the page
     var zoom = 1, tZoom = 1, ZMAX = 2.8, unzoomBtn = null, lastTap = 0;
-    function pitchLimit() { return 30 + (tZoom - 1) * 16; }      // zoomed in, you can look further up and down
+    function pitchLimit() { return 44 + (tZoom - 1) * 14; }      // zoomed in, you can look further up and down
     function render() {
       yaw += (tYaw - yaw) * .18; pitch += (tPitch - pitch) * .18; zoom += (tZoom - zoom) * .2;
       if (unzoomBtn) unzoomBtn.classList.toggle('on', tZoom > 1.05);
@@ -448,7 +448,7 @@
     }
     function loop() {
       tYaw = dragYaw + (gyroOn && gyro ? gyro.yaw : 0);
-      var lim = pitchLimit() + 5; tPitch = Math.max(-lim, Math.min(lim, dragPitch + (gyroOn && gyro ? gyro.pitch : 0)));
+      var lim = pitchLimit() + 5; tPitch = Math.max(-lim, Math.min(lim, dragPitch + (gyroOn && gyro ? gyro.pitch - gyroOff : 0)));
       render(); raf = inside ? requestAnimationFrame(loop) : 0;
       var f = facing(); if (f !== lastFacing) { lastFacing = f; try { window.dispatchEvent(new CustomEvent('pec-facing', { detail: f })); } catch (e) {} }
     }
@@ -471,7 +471,8 @@
         if (!down || e.pointerId !== down.id) return;
         var dx = e.clientX - down.x, dy = e.clientY - down.y;
         if (!moved && Math.hypot(dx, dy) < 8) return;
-        if (!moved) { moved = true; try { stage.setPointerCapture(e.pointerId); } catch (er) {} stage.classList.add('grabbing'); }
+        if (!moved) { moved = true; try { stage.setPointerCapture(e.pointerId); } catch (er) {} stage.classList.add('grabbing');
+          if (gyroOn && gyro) { var gp = gyro.pitch - gyroOff, l0 = pitchLimit(); dragPitch = Math.max(-l0, Math.min(l0, dragPitch + gp)); gyroOff = gyro.pitch; down.pitch = dragPitch; } }   // the finger takes over the tilt from here
         var k = 90 / (S * .9) / tZoom;                            // a wall-width drag turns about a quarter (less when zoomed in)
         var lim = pitchLimit();
         dragYaw = down.yaw - dx * k; dragPitch = Math.max(-lim, Math.min(lim, down.pitch + dy * k * .8));
@@ -505,14 +506,14 @@
       var y = -Math.sin(g) * Math.sin(a) + Math.cos(g) * Math.sin(b) * Math.cos(a);
       var z = -Math.cos(g) * Math.cos(b);
       var head = Math.atan2(x, y) / r, elev = Math.asin(Math.max(-1, Math.min(1, z))) / r;
-      if (!gyro) { gyro = { h0: head, yaw: 0, pitch: 0, raw: 0 }; }
+      if (!gyro) { gyro = { h0: head, yaw: 0, pitch: 0, raw: 0 }; gyroOff = elev; }   // however you're holding it when you come in counts as looking straight ahead
       var dh = head - gyro.h0; dh = ((dh + 540) % 360) - 180;             // unwrap
       var cont = gyro.raw + (((dh - gyro.raw + 540) % 360) - 180);       // keep turning past 180 smoothly
       gyro.raw = cont; gyro.yaw = cont; gyro.pitch = elev;
     }
     function askGyro() {
       if (calm() || !window.DeviceOrientationEvent) return;
-      function on() { gyroOn = true; gyro = null; window.addEventListener('deviceorientation', orient); }
+      function on() { gyroOn = true; gyro = null; gyroOff = 0; window.addEventListener('deviceorientation', orient); }
       if (typeof DeviceOrientationEvent.requestPermission === 'function') {
         DeviceOrientationEvent.requestPermission().then(function (s) { if (s === 'granted') on(); }).catch(function () {});
       } else on();
