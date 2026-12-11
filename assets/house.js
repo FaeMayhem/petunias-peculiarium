@@ -524,8 +524,24 @@
       var dx = (r.left + r.width / 2) - innerWidth / 2, dy = (r.top + r.height / 2) - innerHeight / 2;
       return 'translate(' + dx + 'px,' + dy + 'px) scale(' + k + ')';
     }
+    // The phone's own page zoom (a pinch or double-tap before stepping in) pushed Step out and the arrows off the
+    // screen, and inside the house that pinch is blocked, so there was no way back (Marie, 11 Dec). Changing the
+    // viewport's maximum-scale snaps the browser back to normal size; it goes back to the usual one on the way out.
+    var vpMeta = document.querySelector('meta[name="viewport"]'), vpWas = vpMeta ? vpMeta.getAttribute('content') : '';
+    function unmagnify(on) {
+      if (!vpMeta) return;
+      vpMeta.setAttribute('content', on ? 'width=device-width, initial-scale=1, maximum-scale=1' : vpWas);
+    }
+    function pinOut() {                         // if the page is still magnified, keep Step out on the visible part
+      var vv = window.visualViewport, o = stage && stage.querySelector('.h-out');
+      if (!o || !vv) return;
+      if (inside && vv.scale > 1.02) { o.style.transformOrigin = '0 0'; o.style.transform = 'translate(' + vv.offsetLeft + 'px,' + vv.offsetTop + 'px) scale(' + (1 / vv.scale) + ')'; }
+      else o.style.transform = '';
+    }
+    if (window.visualViewport) { visualViewport.addEventListener('resize', pinOut); visualViewport.addEventListener('scroll', pinOut); }
     function enter() {
       if (inside || busy) return; busy = true;
+      unmagnify(true); setTimeout(pinOut, 400);
       askGyro();                                  // must be asked inside the tap, for iPhones
       if (!stage) build();
       store('pec-house-seen', '1');
@@ -556,6 +572,7 @@
     }
     function leave() {
       if (!inside || busy) return; busy = true; closeForm();
+      unmagnify(false);
       try { window.dispatchEvent(new CustomEvent('pec-house-leave')); } catch (e) {}
       stage.classList.remove('guest', 'gdark');
       gyroOn = false; window.removeEventListener('deviceorientation', orient);
