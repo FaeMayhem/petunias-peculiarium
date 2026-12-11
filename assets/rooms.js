@@ -139,7 +139,7 @@
     f.querySelectorAll('.rm-key').forEach(function (b) {
       b.addEventListener('click', function () {
         var r = b.getAttribute('data-room');
-        tone(1800, .08, 'square', .02); setTimeout(function () { tone(1400, .1, 'square', .02); }, 90);
+        for (var j = 0; j < 7; j++) (function (j) { setTimeout(function () { tone(2600 + Math.random() * 2600, .2, 'triangle', .035); }, j * 45 + Math.random() * 30); })(j);
         if (r === 'penelope') { say('Not yet. Even I wait for Penelope.'); return; }
         if (r === cur) { closeFrame(); return; }
         closeFrame(); fade(NAMES[r], function () { build(r); });
@@ -674,5 +674,5 @@
 
   // the style sheet for the rooms, alongside the house's
   (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=6'; document.head.appendChild(l); })();
-  window.PeculiariumRooms = { go: go, out: out, current: function () { return cur; } };
+  window.PeculiariumRooms = { go: go, out: out, current: function () { return cur; }, keys: keyRing };
 })();

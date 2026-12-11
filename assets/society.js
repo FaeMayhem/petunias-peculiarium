@@ -21,7 +21,7 @@
   function lsRaw(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function el(tag, cls, parent, htmlStr) { var e = document.createElement(tag); if (cls) e.className = cls; if (htmlStr != null) e.innerHTML = htmlStr; if (parent) parent.appendChild(e); return e; }
-  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/society.css?v=9'; document.head.appendChild(link);
+  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/society.css?v=10'; document.head.appendChild(link);
 
   /* ---------- talking to the worker ---------- */
   var apiP = fetch('data/notes.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (c) { return String(c.api_url || '').replace(/\/$/, ''); }).catch(function () { return ''; });
@@ -179,6 +179,12 @@
       var dr = document.querySelector('[data-drawer]'); o._close(); var h = H(); if (h && inHouse()) h.leave();
       setTimeout(function () { if (dr) dr.click(); else location.href = 'episodes/ep01-forty-feet-down.html'; }, 900);
     });
+    // THE LOCKBOX (Marie, 11 Dec): three word dials. Set them to your calling card and your cup, room and jars come to this device,
+    // without going round by the ledger. Works from the drawer in the picture at the top as well as inside the walk-in.
+    put('soc-lockbox', 'A little brass lockbox with three word dials. Set them to your calling card to bring your cup to this device.', 652, 206, 128,
+      '<svg viewBox="0 0 150 96" aria-hidden="true"><rect x="6" y="18" width="138" height="72" rx="6" fill="#a8823a" stroke="#5a4012" stroke-width="3"/><rect x="6" y="10" width="138" height="16" rx="5" fill="#c49a48" stroke="#5a4012" stroke-width="3"/>' +
+      [30, 75, 120].map(function (cx) { return '<rect x="' + (cx - 18) + '" y="40" width="36" height="22" rx="3" fill="#efe4c8" stroke="#5a4012" stroke-width="2"/><path d="M' + (cx - 14) + ' 51h28" stroke="#8a6a3a" stroke-width="1.5"/><circle cx="' + cx + '" cy="75" r="5" fill="#5a4012"/>'; }).join('') +
+      '<text x="75" y="23" text-anchor="middle" font-family="Georgia,serif" font-size="9" fill="#3a2a10">BRING YOUR CUP</text></svg>', function () { lockbox(); });
     // the sigil token
     var sig = put('soc-sigil', 'A brass token stamped with a lantern and a lancet', 610, 70, 120, sigilSVG(), function () { sigil(sig); });
     var held = 0, holdT = 0;
@@ -204,6 +210,36 @@
   var picks = {};
   function pick(k, list) { picks[k] = (picks[k] || 0) + 1; return list[(picks[k] - 1) % list.length]; }
 
+  /* ---------- the lockbox: three word dials for a calling card ---------- */
+  var CARD_WORDS = 'amber anchor attic ballast bellows bonnet brass bramble candle cellar chalk chapel cinder clover cobweb copper crow dahlia drawer ember fennel ferry fiddle flint gable garnet gaslight glove harbor hatpin hearth heron inkwell ivory jasper kettle lantern larkspur latch ledger linen locket mantel marble meadow mitten moth nutmeg oaken orchard oyster parlor pewter pigeon pillar plum quill raven ribbon rook rowan saffron satchel scarab shutter silver sparrow spindle spool steeple stile taper thimble thistle tinder trellis tulip velvet violet walnut wick willow wren yarrow'.split(' ');
+  function lockbox() {
+    var dl = '<datalist id="soc-card-words">' + CARD_WORDS.map(function (w) { return '<option value="' + w + '">'; }).join('') + '</datalist>';
+    var o = overlay('soc-paper', '<form class="soc-card soc-lock" autocomplete="off"><h2>The lockbox</h2>' +
+      '<p class="soc-hand">Three dials, a word on each. Set them to your calling card, and your cup, your room and your jars come to this device.</p>' +
+      '<div class="soc-dials">' + [1, 2, 3].map(function (n) { return '<label class="soc-dial"><span class="sr-only">Word ' + n + '</span><input list="soc-card-words" name="w' + n + '" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="word ' + n + '"></label>'; }).join('') + '</div>' + dl +
+      '<p class="soc-err" role="alert"></p><p class="soc-small soc-lock-say" aria-live="polite">Lost your card? It’s on the writing desk in your room, on the device you used before.</p>' +
+      '<div class="soc-btns"><button type="button" class="soc-btn soc-x">Shut it</button><button type="submit" class="soc-btn soc-go">Open</button></div></form>');
+    var f = o.querySelector('form'), err = f.querySelector('.soc-err'), msg = f.querySelector('.soc-lock-say'), go = f.querySelector('.soc-go');
+    var ins = f.querySelectorAll('input');
+    o.querySelector('.soc-x').addEventListener('click', function () { o._close(); });
+    setTimeout(function () { ins[0].focus(); }, 60);
+    // pasting or typing all three words into the first dial spreads them across the three
+    ins[0].addEventListener('input', function () { var w = ins[0].value.toLowerCase().replace(/[^a-z]+/g, ' ').trim().split(' '); if (w.length === 3) { ins[0].value = w[0]; ins[1].value = w[1]; ins[2].value = w[2]; ins[2].focus(); } });
+    f.addEventListener('submit', function (e) {
+      e.preventDefault(); err.textContent = '';
+      var w = [].map.call(ins, function (i) { return i.value.toLowerCase().replace(/[^a-z]/g, ''); });
+      if (w.some(function (x) { return !x; })) { err.textContent = 'All three dials need a word.'; return; }
+      if (PREVIEW) { err.textContent = 'Preview only: nothing is checked here.'; return; }
+      go.disabled = true; msg.textContent = 'Click… click… click…';
+      call('/society/restore', { card: w.join('-') }).then(function (j) {
+        go.disabled = false;
+        if (!j || !j.ok) { msg.textContent = ''; err.textContent = (j && j.error) || 'The lid stays shut. Check the words.'; return; }
+        remember(j.token, j.member);
+        msg.textContent = 'The lid springs open. Welcome back' + (j.member.name ? ', ' + j.member.name : '') + '. Your cup is on this device now.';
+        setTimeout(function () { location.reload(); }, 1800);
+      }).catch(function () { go.disabled = false; msg.textContent = ''; err.textContent = 'Nothing answers. Try again in a moment.'; });
+    });
+  }
   /* ---------- the sigil ---------- */
   function sigil(b) {
     var key = curatorKey();
@@ -215,7 +251,7 @@
   }
   function refuse(b) {
     b.classList.add('stuck'); setTimeout(function () { b.classList.remove('stuck'); }, 700);
-    say(pick('sigil', ['It won’t come out of the drawer for you.', 'Stuck fast. It knows whose hand it wants, and that isn’t yours.', 'Cold, and heavier than it looks. Leave it be.']) + ' (Holding a calling card? Press and hold the token, or give your three words on the ledger page.)');
+    say(pick('sigil', ['It won’t come out of the drawer for you.', 'Stuck fast. It knows whose hand it wants, and that isn’t yours.', 'Cold, and heavier than it looks. Leave it be.']) + ' (Holding a calling card? The lockbox in this drawer takes your three words.)');
   }
   function whisper(b) {
     var o = overlay('soc-paper soc-whisper', '<form class="soc-card" autocomplete="off"><h2>The token warms in your hand</h2>' +

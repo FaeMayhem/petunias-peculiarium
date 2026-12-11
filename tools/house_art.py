@@ -59,13 +59,8 @@ def wall_fire():
     shadow(im, (196, 400, 640, 820)); shadow(im, (290, 112, 534, 330), 10, 110); d = ImageDraw.Draw(im)
     d.rectangle((180, 790, 644, 820), fill=(70, 62, 58, 255))               # hearth stone
     d.rectangle((170, 780, 654, 792), fill=(96, 88, 82, 255))
-    drape(d, (190, 392, 634, 770), 3, hem=22)
-    # the dark mouth of the grate shows through where the sheet sags
-    d.polygon([(340, 560), (484, 560), (496, 772), (328, 772)], fill=(120, 114, 102, 255))
-    d.polygon([(356, 600), (468, 600), (476, 772), (348, 772)], fill=(30, 24, 22, 255))
-    for x in range(360, 470, 18): d.line((x, 700, x + 4, 772), fill=(60, 50, 44, 255), width=3)  # grate bars
-    d.rectangle((300, 770, 524, 782), fill=BRASS + (255,), outline=BRASS_D + (255,), width=2)   # fender
-    for x in range(304, 524, 22): d.line((x, 770, x, 782), fill=BRASS_D + (255,), width=2)
+    # the whole fireplace is under the sheet, right down to the hearth (Marie, 11 Dec): nothing of the grate shows until it comes off
+    drape(d, (190, 392, 634, 784), 3, hem=22)
     drape(d, (296, 110, 528, 320), 7, hem=14, folds=4)                       # a mirror, or a portrait, sheeted
     d.line((412, 64, 330, 110), fill=BRASS_D + (255,), width=2); d.line((412, 64, 494, 110), fill=BRASS_D + (255,), width=2)
     save(im, 'wall-fire')

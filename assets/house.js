@@ -87,7 +87,7 @@
       [['right', FIRE_OPEN ? 'wall-fire-open' : 'wall-fire'], ['back', 'wall-door'], ['left', 'wall-books']].forEach(function (w) {
         faces[w[0]].classList.add('h-tiled');
         for (var i = 0; i < 8; i++) { var t = el('span', 'h-strip', faces[w[0]]); t.style.left = (i * 12.5) + '%';
-          t.style.backgroundImage = 'url(' + A + w[1] + '.png?v=2)'; t.style.backgroundPosition = (i / 7 * 100) + '% 0'; }
+          t.style.backgroundImage = 'url(' + A + w[1] + '.png?v=3)'; t.style.backgroundPosition = (i / 7 * 100) + '% 0'; }
       });
       // floor and ceiling pass under and over you, so they are cut into tiles: a browser drops a whole
       // flat surface that crosses the eye, but only the one tile right under your feet goes missing
@@ -158,6 +158,8 @@
       // Petunia's ring of house keys on the hook left of the door
       var ring = hot(faces.back, 'A ring of old keys on a hook. Tap to jingle them.', 196, 356, 254, 497, function (b) {
         b.classList.remove('jingle'); void b.offsetWidth; b.classList.add('jingle'); jingle();
+        var curator = false; try { curator = localStorage.getItem('pec-curator') === '1'; } catch (e) {}
+        if (curator && window.PeculiariumRooms && window.PeculiariumRooms.keys) { window.PeculiariumRooms.keys(); return; }   // Petunia's own keys open every door (Marie's devices)
         say(pickLine('keys', ['Not yours. Not yet.', 'The cellar, the attic, the jar cabinet, and one nobody remembers.', 'Every key in the house but the one you want.', 'They’re warm. Someone was just holding them.']));
       });
       ring.classList.add('h-keyring'); ring.innerHTML = '<img src="assets/house/keyring.png" alt="">';
@@ -236,7 +238,7 @@
         say(pickLine('armchair', ['Her reading chair. The dent in the cushion is exactly her shape.', 'Sit, if you like. Vesalius will want it back.', 'The throw is half-finished. So is the chair, honestly. The springs have opinions.']));
       });
       // the little table beside it, with her craft basket and the kerosene lamp
-      var tbl = prop('h-sidetable', 'assets/house/sidetable.png', .4, .33, .14, 220 / 150, 15, '', null);
+      var tbl = prop('h-sidetable', 'assets/house/sidetable.png', .4, .34, .2, 220 / 150, 15, '', null);   // bigger (Marie, 11 Dec: it was minuscule next to the chair)
       tbl.insertAdjacentHTML('beforeend', '<span class="h-lampglow"></span><span class="h-lampflame"></span>');
       function pbtn(parent, cls, label, x0, y0, x1, y1, fn) { var b = el('button', 'h-pbtn ' + cls, parent); b.type = 'button'; b.setAttribute('aria-label', label); b.style.left = x0 + '%'; b.style.top = y0 + '%'; b.style.width = (x1 - x0) + '%'; b.style.height = (y1 - y0) + '%'; b.addEventListener('click', fn); return b; }
       pbtn(tbl, '', 'A craft basket full of yarn and knitting needles', 8, 24, 56, 58, function () {
