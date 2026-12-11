@@ -237,3 +237,5 @@ html.calm .house .h-mpeek { display: none; }
 .house .h-vial.vpop svg { animation: hVialPop .8s ease-out; }
 @keyframes hVialPop { 30% { transform: translateY(-14%) rotate(-12deg) scale(1.2); } 60% { transform: rotate(8deg); } }
 html.calm .house .h-vial svg { animation: none; }
+/* the page itself is magnified (phone zoom): let a two-finger pinch shrink it back (11 Dec) */
+.house.magnified, .house.magnified * { touch-action: pinch-zoom pan-x pan-y !important; }

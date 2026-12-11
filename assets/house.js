@@ -17,7 +17,7 @@
   }
   var DAY = bostonDay();
   var FIRE_OPEN = DAY >= '2026-12-13';          // Ep 6, Boon Appétit: the fireplace sheet comes off
-  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/house.css?v=18'; document.head.appendChild(link);
+  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/house.css?v=19'; document.head.appendChild(link);
 
   function start() {
     var study = document.querySelector('header.site .study');
@@ -461,6 +461,7 @@
         if (e.isPrimary) { pts = {}; pinch = null; }             // a new gesture: forget any finger we never heard lift (it made one-finger looks zoom)
         pts[e.pointerId] = { x: e.clientX, y: e.clientY };
         var t = two();
+        if (t && magnified()) { pinch = null; down = null; moved = true; return; }   // two fingers shrink the page itself first
         if (t) { pinch = { d: Math.hypot(t[0].x - t[1].x, t[0].y - t[1].y), z: tZoom }; down = null; moved = true; return; }
         down = { x: e.clientX, y: e.clientY, yaw: dragYaw, pitch: dragPitch, id: e.pointerId }; moved = false;
       });
@@ -492,8 +493,8 @@
       stage.addEventListener('click', function (e) { if (moved) { e.stopPropagation(); e.preventDefault(); } }, true);
       stage.addEventListener('wheel', function (e) { if (!inside || formEl) return; e.preventDefault(); tZoom = Math.max(1, Math.min(ZMAX, tZoom * Math.exp(-e.deltaY * .0015))); }, { passive: false });
       // keep the browser itself from magnifying the page while you're inside (two fingers zoom the view instead)
-      document.addEventListener('touchmove', function (e) { if (inside && !formEl && e.touches.length > 1) e.preventDefault(); }, { passive: false });
-      document.addEventListener('gesturestart', function (e) { if (inside) e.preventDefault(); });
+      document.addEventListener('touchmove', function (e) { if (inside && !formEl && e.touches.length > 1 && !magnified()) e.preventDefault(); }, { passive: false });
+      document.addEventListener('gesturestart', function (e) { if (inside && !magnified()) e.preventDefault(); });
       window.PeculiariumHouse && (window.PeculiariumHouse.zoom = function (z) { tZoom = Math.max(1, Math.min(ZMAX, z)); });
     }
     // turning the phone: where the back of the phone points, relative to where it pointed when you came in
@@ -532,8 +533,10 @@
       if (!vpMeta) return;
       vpMeta.setAttribute('content', on ? 'width=device-width, initial-scale=1, maximum-scale=1' : vpWas);
     }
+    function magnified() { return !!(window.visualViewport && visualViewport.scale > 1.02); }
     function pinOut() {                         // if the page is still magnified, keep Step out on the visible part
       var vv = window.visualViewport, o = stage && stage.querySelector('.h-out');
+      if (stage) stage.classList.toggle('magnified', inside && magnified());   // CSS lets the browser's own pinch through then
       if (!o || !vv) return;
       if (inside && vv.scale > 1.02) { o.style.transformOrigin = '0 0'; o.style.transform = 'translate(' + vv.offsetLeft + 'px,' + vv.offsetTop + 'px) scale(' + (1 / vv.scale) + ')'; }
       else o.style.transform = '';
