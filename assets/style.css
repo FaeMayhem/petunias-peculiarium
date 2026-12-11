@@ -1822,6 +1822,16 @@ html.calm .jar-fan.on .jar-fan-head { animation: none; }
 .study .st-stand-label { position: absolute; left: 12%; right: 12%; top: 38%; text-align: center; font-family: "Homemade Apple", "Segoe Script", cursive; font-size: clamp(5px, 1.15vw, 9px); line-height: 1.25; color: #3a2a14; background: #efe4c6; border: 1px solid #8a6a3a; border-radius: 2px; padding: 1px 2px; white-space: nowrap; overflow: visible; }
 .study .st-stand-label { left: 4%; right: 4%; top: 36%; }
 .study .st-stand-label:empty { display: none; }
+/* the weather trunk (11 Dec): shut most days, lid open when there's something in it for the weather */
+.study .st-stand .trk-open { display: none; }
+.study .st-stand.kitted .trk-open { display: inline; }
+.study .st-stand.kitted .trk-closed { display: none; }
+.study .st-stand-label { top: 62%; left: 14%; right: 14%; padding: 0 1px; font-size: clamp(4px, .85vw, 7px); letter-spacing: -.02em; overflow: hidden; }
+/* the umbrella for wet days */
+.jar-brolly { position: absolute; z-index: 4; padding: 0; border: 0; background: none; cursor: pointer; line-height: 0; left: calc((var(--sx) + var(--sw) * .28) * 1%); bottom: calc((var(--sb) - 1) * 1%); width: calc(var(--sw) * .5 * 1%); transform: rotate(-28deg); transform-origin: 50% 100%; transition: all .6s ease; }
+.jar-brolly img { display: block; width: 100%; height: auto; filter: drop-shadow(1px 2px 2px rgba(0,0,0,.5)); }
+.jar-brolly.on { left: 10%; bottom: 66%; width: 80%; transform: rotate(-6deg); z-index: 6; }
+.sheltered .wx-drops { opacity: .15; }
 .study .st-stand-label b { font-family: var(--body); font-weight: 700; }
 .jar-warm-heart { position: absolute; left: 48%; top: 30%; z-index: 5; color: #e88a9a; font-size: 1rem; pointer-events: none; animation: pRise 1.5s ease forwards; }
 html.calm .jar-shiver { animation: none; }

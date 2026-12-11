@@ -41,6 +41,7 @@
     if (!st) return null;
     var place = function () {
       var r = st.getBoundingClientRect(), W = w.getBoundingClientRect();
+      var mouth = st.querySelector(".st-stand-mouth"); if (mouth) { var mr = mouth.getBoundingClientRect(); if (mr.height) r = { left: r.left, width: r.width, top: mr.top + mr.height * .6 }; }   // things sit down inside the open trunk
       if (!W.width || !r.width) return;
       w.style.setProperty("--sx", ((r.left - W.left) / W.width * 100).toFixed(2));
       w.style.setProperty("--sb", ((W.bottom - r.top) / W.height * 100).toFixed(2));
@@ -51,7 +52,7 @@
   }
   function standLabel(st, text) {
     st.classList.add("kitted");
-    var l = st.querySelector(".st-stand-label"); if (l) l.innerHTML = text + ' <b aria-hidden="true">\u2191</b>';
+    var l = st.querySelector(".st-stand-label"); if (l) l.textContent = 'Weather things'; st.setAttribute('aria-label', 'The weather trunk, open: ' + text);
   }
   function heart(w) { var h = document.createElement("span"); h.className = "jar-warm-heart"; h.textContent = "\u2665"; w.appendChild(h); setTimeout(function () { h.remove(); }, 1600); }
   // the study is drawn by scene.js, which may arrive after this: wait a moment for the stand
@@ -81,6 +82,24 @@
       w.appendChild(b);
     });
     if (w.querySelector(".jar-warm.on")) w.classList.add("warmed");
+  }
+  // wet days: a folded umbrella stands in the trunk; tap it and it opens over the jar, and the rain stops falling on the ghost (11 Dec)
+  function brolly(w) {
+    var st = standSpot(w);
+    if (!st) return;
+    w.classList.add("has-stand");
+    standLabel(st, "for wet days");
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "jar-brolly"; b.setAttribute("aria-label", "A folded umbrella in the trunk. Tap to open it over the jar.");
+    b.innerHTML = '<img src="' + root + 'assets/icons/umbrella.svg" alt="">';
+    var on = false; try { on = sessionStorage.getItem("pec-jar-brolly") === "1"; } catch (e) {}
+    var set = function (v) {
+      on = v; b.classList.toggle("on", v); w.classList.toggle("sheltered", v);
+      b.setAttribute("aria-label", v ? "The umbrella, open over the jar. Tap to fold it away." : "A folded umbrella in the trunk. Tap to open it over the jar.");
+      try { sessionStorage.setItem("pec-jar-brolly", v ? "1" : "0"); } catch (e) {}
+    };
+    b.addEventListener("click", function (e) { e.stopPropagation(); e.preventDefault(); set(!on); if (on) heart(w); });
+    w.appendChild(b); set(on);
   }
   function fan(w) {
     var st = standSpot(w);
@@ -210,6 +229,7 @@
         if (isHome) onStand(warmers, w);
       }
       if (w.classList.contains("wx-hot") && isHome) onStand(fan, w);
+      if (w.classList.contains("wx-rain") && isHome && !w.classList.contains("wx-cold")) onStand(brolly, w);
       if (w.classList.contains("wx-hot")) w.insertAdjacentHTML("beforeend", '<img class="wx-sun" src="' + root + 'assets/icons/sun.svg" alt=""><span class="wx-heat" aria-hidden="true"><i></i><i></i><i></i></span><span class="wx-sweat" aria-hidden="true">\u{1F4A7}</span>');
       // the reveal: once the whisper is earned, a brass label tells you what the jar is feeling
       var n = C().count ? C().count() : 0;

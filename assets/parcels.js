@@ -48,10 +48,10 @@
     var to = $("parcel-to").value.trim(), word = $("parcel-word").value.trim();
     if (!to || word.length < 3) { say.textContent = "It needs a name on the front and a word of three letters or more."; return; }
     say.textContent = "Sealing...";
-    post({ action: "parcel_make", addressee: to, word: word, label: $("parcel-label").value.trim(), tester: $("parcel-tester").checked, backstage: $("parcel-backstage").checked }).then(function (j) {
+    post({ action: "parcel_make", addressee: to, word: word, label: $("parcel-label").value.trim(), tester: $("parcel-tester").checked, backstage: $("parcel-backstage").checked, preset: $("parcel-preset") ? $("parcel-preset").value : "", note: $("parcel-note") ? $("parcel-note").value.trim() : "" }).then(function (j) {
       if (!j.ok) { say.textContent = j.error || "It wouldn't seal."; return; }
       say.textContent = "Sealed and in the drawer. Give " + to + " the word yourself; it isn't stored anywhere you can read it again.";
-      $("parcel-word").value = ""; draw();
+      $("parcel-word").value = ""; if ($("parcel-note")) $("parcel-note").value = ""; draw();
     }).catch(function () { say.textContent = "The worker couldn't be reached."; });
   });
   fetch("data/notes.json", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (c) { api = String(c.api_url || "").replace(/\/$/, ""); draw(); }).catch(function () {});

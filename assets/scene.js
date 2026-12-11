@@ -153,9 +153,18 @@
   // one slot on the left of the shelf; under the jar, a little wooden stand for the jar's scarf and hat (cold days) or its fan (hot days) (Marie, 8 Dec: the shell's gone)
   var SHELF = ['belljar', 'phreno', 'skull'];
   shelfThing(pick(SHELF, 1, 3), 140);
-  var stand = thing('stand', 'A little wooden stand under the jar', 262, 472, 96);
-  stand.innerHTML = '<svg viewBox="0 0 96 32" aria-hidden="true"><rect x="2" y="2" width="92" height="7" rx="2" fill="#6b4523" stroke="#2a1809" stroke-width="1.5"/><rect x="6" y="9" width="84" height="21" fill="#5a3a1d" stroke="#2a1809" stroke-width="1.5"/><path d="M10 13h76M10 26h76" stroke="#46301a" stroke-width="1"/></svg><span class="st-stand-label"></span>';
-  stand.addEventListener('click', function (e) { if (!stand.classList.contains('kitted')) note('An empty stand. The jar gets things on it when the weather turns.', e.currentTarget); });
+  // under the jar: a miniature steamer trunk for the jar ghost's weather things (Marie, 11 Dec: "a tiny trunk... clothes for the weather").
+  // Closed most days. On cold days its lid stands open with the scarf and hat; on hot days, the little fan; on wet days, an umbrella.
+  var stand = thing('stand', 'A miniature trunk under the jar: weather things', 262, 472, 96);
+  stand.innerHTML = '<svg viewBox="0 0 96 52" aria-hidden="true">' +
+    '<g class="trk-open"><path d="M8 24 L14 3 Q48 -3 82 3 L88 24 Z" fill="#3a1c12" stroke="#1a0c06" stroke-width="1.5"/><path d="M14 22 L18 7 Q48 2 78 7 L82 22 Z" fill="#7a2a2a"/><path d="M20 20 L22 10 M74 20 L72 10" stroke="#b08a40" stroke-width="1"/></g>' +
+    '<rect class="st-stand-mouth" x="6" y="24" width="84" height="5" fill="#140a05"/>' +
+    '<rect x="4" y="26" width="88" height="24" rx="2" fill="#4a2616" stroke="#1a0c06" stroke-width="1.5"/>' +
+    '<g class="trk-closed"><path d="M4 28 Q4 10 48 10 Q92 10 92 28 Z" fill="#5a2e1a" stroke="#1a0c06" stroke-width="1.5"/><path d="M10 24 Q12 14 48 14 Q84 14 86 24" fill="none" stroke="#6e3a22" stroke-width="2"/><rect x="42" y="23" width="12" height="9" rx="1.5" fill="#c49a48" stroke="#6a4a18"/><circle cx="48" cy="27.5" r="1.3" fill="#1a0c06"/><path d="M40 11 Q48 5 56 11" fill="none" stroke="#2a140a" stroke-width="2.5"/></g>' +
+    '<rect x="20" y="26" width="5" height="24" fill="#2a1a10"/><rect x="71" y="26" width="5" height="24" fill="#2a1a10"/>' +
+    '<path d="M4 26h7v-0 M85 26h7 M4 50h7v-6 M92 50h-7v-6 M4 26v6 M92 26v6" stroke="#c49a48" stroke-width="2" fill="none"/>' +
+    '<circle cx="22.5" cy="38" r="1.6" fill="#c49a48"/><circle cx="73.5" cy="38" r="1.6" fill="#c49a48"/></svg><span class="st-stand-label">Weather things</span>';
+  stand.addEventListener('click', function (e) { if (!stand.classList.contains('kitted')) note(cycle(['The weather trunk. A scarf, a hat, a tiny fan and an umbrella, folded away until Boston needs them.', 'Nothing needed today. The trunk stays shut.', 'Clothes for the weather. The jar ghost has a better wardrobe than I do.'], 'st-trunk'), e.currentTarget); });
   function shelfThing(n, x) {
     if (n === 'belljar') {
       var b = thing('belljar', 'Pinned moths under a bell jar', x, 472, 64, 'belljar');

@@ -152,7 +152,11 @@ const CARD_WORDS = ("amber anchor attic ballast bellows bonnet brass bramble can
   "shutter silver sparrow spindle spool steeple stile taper thimble thistle tinder trellis tulip velvet violet " +
   "walnut wick willow wren yarrow").split(" ");
 const PATTERNS = ["willow", "roses", "moths", "skull"];
-const ROOM = { wall: ["damask", "stripe", "moth"], quilt: ["crazy", "star", "velvet"], lamp: ["oil", "candle", "dragonfly"] };
+const ROOM = { wall: ["damask", "stripe", "moth", "ivy", "dragon"], quilt: ["crazy", "star", "velvet", "ivy", "scales"], lamp: ["oil", "candle", "dragonfly"],
+  vine: ["none", "window"], plant: ["none", "ivy"] };
+// a room Marie gets ready for someone she invites (11 Dec): chosen on their envelope backstage, set up when they open it.
+// Gifts and the pillow note are only ever set from an envelope; a lodger's own saves keep them.
+const PRESETS = { max: { wall: "dragon", quilt: "scales", lamp: "candle", vine: "none", plant: "none", gifts: ["dragons", "egg", "records", "map", "desk", "tunnel", "note"] } };
 function initialsOf(name) {
   const parts = String(name || "").trim().split(/\s+/).filter(Boolean).slice(0, 3);
   return parts.length ? parts.map((p) => p[0].toUpperCase() + ".").join(" ") : "?";
@@ -227,6 +231,10 @@ async function society(request, env, origin, path) {
     const ins = await env.DB.prepare("INSERT INTO members (name, tester, backstage, card_hash) VALUES (?, ?, ?, ?)")
       .bind(clean(p.addressee, 40), gives.tester ? 1 : 0, gives.backstage ? 1 : 0, await hex64(card + "|card")).run();
     const memberId = ins.meta.last_row_id;
+    if (gives.preset && PRESETS[gives.preset]) {
+      const ready = Object.assign({}, PRESETS[gives.preset]); if (gives.note) ready.note = gives.note;
+      await env.DB.prepare("UPDATE members SET room = ? WHERE id = ?").bind(JSON.stringify(ready), memberId).run();
+    }
     // claim it only if nobody else got there in the same moment
     const upd = await env.DB.prepare("UPDATE parcels SET status = 'collected', claimed_by = ?, claimed_at = datetime('now') WHERE id = ? AND status = 'waiting'").bind(memberId, id).run();
     if (!upd.meta.changes) { await env.DB.prepare("DELETE FROM members WHERE id = ?").bind(memberId).run(); return json({ error: "Already collected.", collected: true }, 409, origin); }
@@ -309,6 +317,9 @@ export default {
         const addressee = clean(b.addressee, 40), word = String(b.word || "").toLowerCase().replace(/\s+/g, " ").trim();
         if (!addressee || word.length < 3) return json({ error: "An envelope needs a name on the front and a word of at least three letters." }, 400, origin);
         const gives = { cup: true, room: true, tester: !!b.tester, backstage: !!b.backstage };
+        if (PRESETS[b.preset]) gives.preset = b.preset;
+        const pillow = String(b.note || "").replace(/[\u0000-\u0009\u000b-\u001f]/g, "").trim().slice(0, 400);
+        if (pillow) gives.note = pillow;
         const res = await env.DB.prepare("INSERT INTO parcels (addressee, label, word_hash, gives) VALUES (?, ?, ?, ?)")
           .bind(addressee, clean(b.label, 80), await hex64(word + "|parcel"), JSON.stringify(gives)).run();
         return json({ ok: true, id: res.meta.last_row_id }, 200, origin);
