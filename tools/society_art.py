@@ -364,3 +364,80 @@ def stovesheet():
     for _ in range(140):                                                                      # dust
         x, y = rnd.randint(30, 190), rnd.randint(50, 300); d.point(S(x, y), fill=(120, 112, 96, 90))
     save(im, 'stove-sheet')
+
+# ---------------- tea by the stove (11 Dec, Marie: "be able to make tea on the stove ... a little tea and pantry cabinet") ----------------
+# kettle.png sits on the stove top; pantry.png / pantry-open.png is a small cupboard in the corner beside the stove (right wall,
+# under the specimen shelves): tea tins, a jar of sugar, a tin of biscuits, a honey pot, a spare cup.
+COPPER, COPPER_D, COPPER_L = (176, 98, 52), (112, 56, 28), (232, 160, 104)
+def kettle():
+    k = 2; w, h = 70 * k, 60 * k
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    S = lambda *v: tuple(int(round(x * k)) for x in v)
+    d.polygon([S(52, 40), S(68, 20), S(70, 24), S(58, 48)], fill=COPPER_D + (A,))                  # spout
+    d.chord(S(8, 18, 62, 98), 180, 360, fill=COPPER + (A,), outline=COPPER_D + (A,), width=2 * k)   # domed body
+    d.rectangle(S(8, 54, 62, 60), fill=COPPER_D + (A,))                                            # base band
+    d.arc(S(14, 24, 44, 70), 190, 250, fill=COPPER_L + (A,), width=3 * k)
+    d.ellipse(S(26, 16, 44, 24), fill=COPPER_D + (A,)); d.ellipse(S(32, 12, 38, 18), fill=(30, 22, 16, A))   # lid and knob
+    d.arc(S(14, 0, 56, 40), 190, 350, fill=(30, 22, 16, A), width=3 * k)                           # handle
+    save(im, 'kettle')
+def sconce():
+    k = 2; w, h = 70 * k, 110 * k
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    S = lambda *v: tuple(int(round(x * k)) for x in v)
+    d.ellipse(S(4, 62, 26, 104), fill=BRASS_D + (A,)); d.ellipse(S(7, 66, 23, 100), fill=BRASS + (A,))   # wall plate
+    d.line(S(16, 84, 40, 82, 46, 70), fill=BRASS_D + (A,), width=5 * k, joint='curve')                    # arm
+    d.line(S(16, 82, 40, 80, 46, 68), fill=BRASS + (A,), width=3 * k, joint='curve')
+    d.ellipse(S(38, 62, 54, 70), fill=BRASS + (A,), outline=BRASS_D + (A,), width=k)                     # burner cup
+    d.line(S(40, 74, 50, 74), fill=BRASS_D + (A,), width=2 * k)
+    # frosted tulip shade, open at the top
+    d.polygon([S(30, 62), S(62, 62), S(68, 24), S(60, 16), S(32, 16), S(24, 24)], fill=(236, 226, 200, 215), outline=(190, 176, 140, A))
+    d.line(S(28, 22, 64, 22), fill=(250, 244, 226, A), width=2 * k)
+    for x in (38, 46, 54): d.line(S(x, 26, x - 2, 58), fill=(214, 200, 168, 180), width=k)             # etched lines
+    d.ellipse(S(42, 34, 50, 52), fill=(255, 214, 120, A)); d.ellipse(S(44, 40, 48, 50), fill=(255, 246, 210, A))   # the flame behind the glass
+    save(im, 'sconce')
+def pantry(opened):
+    k = 2; w, h = 240 * k, 360 * k
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+    S = lambda *v: tuple(int(round(x * k)) for x in v)
+    shadow(im, (18 * k, 330 * k, 222 * k, 356 * k), 8 * k, 140, True); d = ImageDraw.Draw(im)
+    # on top: a tea caddy and a stack of saucers
+    d.rounded_rectangle(S(40, 20, 84, 60), 4 * k, fill=(120, 30, 34, A), outline=(60, 14, 16, A), width=2 * k)
+    d.rectangle(S(48, 30, 76, 46), fill=(220, 190, 120, A)); d.rectangle(S(38, 14, 86, 22), fill=BRASS + (A,))
+    for i in range(3): d.ellipse(S(140, 48 - i * 6, 196, 60 - i * 6), fill=(236, 230, 214, A), outline=(160, 150, 130, A), width=k)
+    # the cupboard
+    d.rectangle(S(20, 60, 220, 70), fill=WOOD_L + (A,), outline=WOOD_D + (A,), width=2 * k)
+    d.rectangle(S(28, 70, 212, 336), fill=WOOD + (A,), outline=WOOD_D + (A,), width=3 * k)
+    d.rectangle(S(24, 328, 216, 340), fill=WOOD_L + (A,), outline=WOOD_D + (A,), width=2 * k)
+    for fx in (34, 200): d.rectangle(S(fx, 340, fx + 8, 352), fill=WOOD_D + (A,))
+    inner = (36, 80, 204, 326)
+    def tins():
+        rnd = random.Random(5)
+        d.rectangle(S(*inner), fill=(34, 22, 14, A))
+        for sy in (160, 244): d.rectangle(S(36, sy, 204, sy + 6), fill=WOOD_L + (A,))
+        TIN = [((150, 40, 40), (226, 196, 120)), ((40, 70, 110), (230, 220, 190)), ((40, 90, 60), (226, 196, 120)), ((60, 40, 80), (220, 210, 180)), ((150, 110, 40), (60, 30, 20))]
+        for i, (c, l) in enumerate(TIN):                                                           # top shelf: five tea tins
+            x = 42 + i * 32; d.rounded_rectangle(S(x, 112, x + 26, 160), 3 * k, fill=c + (A,), outline=(20, 14, 10, A), width=k)
+            d.rectangle(S(x + 3, 126, x + 23, 142), fill=l + (A,)); d.rectangle(S(x - 1, 108, x + 27, 114), fill=(c[0] // 2, c[1] // 2, c[2] // 2, A))
+        d.rounded_rectangle(S(46, 196, 86, 244), 6 * k, fill=(220, 226, 228, 200), outline=(150, 160, 160, A), width=k)   # sugar jar
+        for _ in range(30): d.point(S(rnd.randint(52, 80), rnd.randint(214, 240)), fill=(250, 250, 250, A))
+        d.ellipse(S(100, 206, 140, 244), fill=(200, 140, 40, A)); d.rectangle(S(110, 198, 130, 208), fill=(140, 90, 30, A))   # honey pot
+        d.rounded_rectangle(S(150, 210, 198, 244), 4 * k, fill=(160, 40, 40, A), outline=(80, 20, 20, A), width=k); d.text(S(158, 220), 'BISC', fill=(240, 220, 160, A))
+        d.rounded_rectangle(S(50, 286, 102, 326), 6 * k, fill=(236, 230, 214, A), outline=(160, 150, 130, A), width=k)     # a spare cup
+        d.rectangle(S(120, 280, 196, 326), fill=(190, 170, 130, A)); d.text(S(132, 296), 'OATS', fill=(70, 50, 30, A))
+    if opened:
+        tins()
+        # the doors swung open to either side
+        d.polygon([S(36, 80), S(4, 70), S(4, 334), S(36, 326)], fill=WOOD_L + (A,), outline=WOOD_D + (A,))
+        d.polygon([S(204, 80), S(236, 70), S(236, 334), S(204, 326)], fill=WOOD_L + (A,), outline=WOOD_D + (A,))
+        d.ellipse(S(8, 196, 16, 204), fill=BRASS + (A,)); d.ellipse(S(224, 196, 232, 204), fill=BRASS + (A,))
+    else:
+        for x0 in (36, 122):
+            d.rectangle(S(x0, 80, x0 + 82, 326), fill=WOOD_L + (A,), outline=WOOD_D + (A,), width=2 * k)
+            d.rectangle(S(x0 + 10, 92, x0 + 72, 196), fill=(52, 40, 30, A), outline=WOOD_D + (A,), width=2 * k)    # glass pane
+            d.line(S(x0 + 18, 100, x0 + 34, 120), fill=(120, 110, 96, A), width=k)                                  # a glint
+            d.rectangle(S(x0 + 10, 210, x0 + 72, 314), outline=WOOD_D + (A,), width=2 * k)
+        d.ellipse(S(110, 196, 118, 204), fill=BRASS + (A,)); d.ellipse(S(126, 196, 134, 204), fill=BRASS + (A,))
+        for i in range(4): d.rectangle(S(54 + i * 14, 150, 64 + i * 14, 190), fill=[(150, 40, 40), (40, 70, 110), (40, 90, 60), (150, 110, 40)][i] + (150,))
+    # a little brass label: TEA & SUNDRIES
+    d.rectangle(S(84, 64, 156, 76), fill=BRASS + (A,)); d.text(S(90, 65), 'TEA & SUNDRIES', fill=(60, 40, 16, A))
+    save(im, 'pantry-open' if opened else 'pantry')

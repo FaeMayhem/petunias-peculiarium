@@ -21,7 +21,7 @@
   function lsRaw(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function el(tag, cls, parent, htmlStr) { var e = document.createElement(tag); if (cls) e.className = cls; if (htmlStr != null) e.innerHTML = htmlStr; if (parent) parent.appendChild(e); return e; }
-  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/society.css?v=6'; document.head.appendChild(link);
+  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/society.css?v=8'; document.head.appendChild(link);
 
   /* ---------- talking to the worker ---------- */
   var apiP = fetch('data/notes.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (c) { return String(c.api_url || '').replace(/\/$/, ''); }).catch(function () { return ''; });
@@ -438,13 +438,13 @@
     var sFire = at('back', 'soc-stove-fire', 92, 612, 188, 700);
     var sSheet = tap('back', 'Something under a dust sheet. Tap to pull the sheet off.', 28, 478, 252, 808, function () { unveil(); });
     sSheet.classList.add('soc-g-img', 'soc-stove-sheet'); sSheet.innerHTML = '<img alt="" src="' + A + 'stove-sheet.png">';
-    function stoveShow() {
+    var stoveShow = function () {
       sSheet.classList.toggle('gone', stoveOpen); sSheet.hidden = stoveOpen && !sSheet.classList.contains('lifting');
       [sPipe, sBody].forEach(function (n) { n.classList.toggle('shown', stoveOpen); });
       [sBody, sFire, sGlow].forEach(function (n) { n.classList.toggle('lit', stoveLit); });
       sBody.setAttribute('aria-label', stoveLit ? 'Your wood stove, burning. Tap to damp it down.' : 'Your wood stove. Tap to light it.');
       if (stoveLit) crackleOn(); else crackleOff();
-    }
+    };
     function unveil() {
       if (stoveOpen) return;
       stoveOpen = true; ls('pec-room-stove', '1'); sSheet.classList.add('lifting');
@@ -472,6 +472,79 @@
       })();
     }
     function crackleOff() { if (!crk) return; clearTimeout(crk.t); try { crk.c.close(); } catch (e) {} crk = null; }
+    // TEA (Marie, 11 Dec): a kettle on the stove and a tea-and-sundries cupboard in the corner beside it (right wall).
+    // Pick a tin in the cupboard (pec-room-tea), tap the kettle on a lit stove: it steams, whistles, and your cup on the
+    // nightstand fills and steams.
+    var TEAS = [['lapsang', 'Lapsang souchong', 'Smoky as a ship’s galley. My favourite.'], ['earlgrey', 'Earl Grey', 'Bergamot. Very civilised. Too civilised, some days.'],
+      ['gunpowder', 'Gunpowder green', 'Rolled tight as shot. It opens up in the pot.'], ['chamomile', 'Chamomile', 'For lodgers who would like to sleep tonight.'],
+      ['wormwood', 'Wormwood and peppermint', 'My own blend. Bitter, then cool. Don’t ask what else.']];
+    var tea = ls('pec-room-tea'), brewing = null;
+    var sKettle = tap('back', 'The kettle, on the stove', 66, 510, 120, 556, function () { kettleHit(); });
+    sKettle.classList.add('soc-g-img', 'soc-kettle'); sKettle.innerHTML = '<img alt="" src="' + A + 'kettle.png">';
+    var sSteam = at('back', 'soc-steam soc-kettle-steam', 96, 430, 150, 512, '<i></i><i></i><i></i>');
+    var pan = tap('right', 'A cupboard: tea and sundries', 548, 444, 788, 804, function () { pantryOpen(); });
+    pan.classList.add('soc-g-img', 'soc-pantry'); pan.innerHTML = '<img alt="" src="' + A + 'pantry.png">';
+    var cupSteam = at('front', 'soc-steam soc-cup-steam', 650, 540, 702, 606, '<i></i><i></i><i></i>');
+    function teaName() { var t = TEAS.filter(function (x) { return x[0] === tea; })[0]; return t ? t[1] : ''; }
+    function kettleShow() { sKettle.classList.toggle('shown', stoveOpen); sKettle.hidden = !stoveOpen; }
+    function pantryOpen() {
+      var old = H.stage.querySelector('.soc-tea'); if (old) { old.remove(); }
+      pan.querySelector('img').src = A + 'pantry-open.png';
+      var card = el('div', 'soc-choose soc-tea', H.stage, '<p class="soc-tea-h">Tea and sundries</p><p class="soc-small">Pick a tin. Sugar, honey and biscuits are on the shelf below; help yourself.</p><div class="soc-tea-list">' +
+        TEAS.map(function (t) { return '<button type="button" class="soc-btn soc-tea-tin' + (t[0] === tea ? ' on' : '') + '" data-t="' + t[0] + '"><i class="soc-tin soc-tin-' + t[0] + '"></i>' + esc(t[1]) + '</button>'; }).join('') +
+        '</div><button type="button" class="soc-btn soc-tea-shut">Shut the cupboard</button>');
+      card.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+      var shut = function () { card.remove(); pan.querySelector('img').src = A + 'pantry.png'; };
+      card.querySelector('.soc-tea-shut').addEventListener('click', shut);
+      card.querySelectorAll('.soc-tea-tin').forEach(function (b) {
+        b.addEventListener('click', function () {
+          tea = b.dataset.t; ls('pec-room-tea', tea); shut();
+          var t = TEAS.filter(function (x) { return x[0] === tea; })[0];
+          rsay(t[2] + (stoveLit ? ' Now the kettle.' : ' Light the stove, then the kettle.'));
+        });
+      });
+    }
+    function kettleHit() {
+      if (!stoveLit) { rsay(pick('kettle-cold', ['Cold as a tombstone. Light the stove first.', 'Nothing boils on a cold stove. I’ve tried.'])); return; }
+      if (brewing) { rsay('Patience. A watched kettle, and so on.'); return; }
+      if (!tea) { rsay('Water’s in. Which tea, though? The cupboard in the corner.'); return; }
+      var slow = calm() ? 800 : 6500;
+      sKettle.classList.add('heating'); sSteam.classList.add('on', 'low');
+      rsay('On the boil. Give it a minute.');
+      brewing = [setTimeout(function () { sSteam.classList.remove('low'); }, slow * .55),
+        setTimeout(function () {
+          whistle(); sKettle.classList.remove('heating');
+          setTimeout(function () { sSteam.classList.remove('on'); }, 2600);
+          cup.classList.add('tea'); cupSteam.classList.add('on'); brewing = null;
+          rsay(pick('poured', ['Your ' + teaName() + ', poured. It’s on the nightstand, by your lamp.', teaName() + '. Mind, it’s hot. On the nightstand.']));
+          setTimeout(function () { cupSteam.classList.remove('on'); }, 90000);
+        }, slow)];
+    }
+    function whistle() {
+      if (calm()) return;
+      var Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return;
+      try {
+        var c = new Ctx(), t = c.currentTime, o = c.createOscillator(), v = c.createOscillator(), vg = c.createGain(), g = c.createGain();
+        o.type = 'sine'; o.frequency.setValueAtTime(1300, t); o.frequency.linearRampToValueAtTime(2100, t + 1.1);
+        v.frequency.value = 7; vg.gain.value = 22; v.connect(vg); vg.connect(o.frequency);
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.035, t + .4); g.gain.setValueAtTime(.035, t + 1.3); g.gain.linearRampToValueAtTime(0, t + 1.9);
+        o.connect(g); g.connect(c.destination); o.start(t); v.start(t); o.stop(t + 2); v.stop(t + 2);
+        setTimeout(function () { try { c.close(); } catch (e) {} }, 2400);
+      } catch (e) {}
+    }
+    var _stoveShow = stoveShow;
+    stoveShow = function () { _stoveShow(); kettleShow(); if (!stoveLit && brewing) { brewing.forEach(clearTimeout); brewing = null; sKettle.classList.remove('heating'); sSteam.classList.remove('on', 'low'); } };
+    // GAS LIGHTS on the walls (Marie, 11 Dec): brass sconces with frosted shades; tap one to turn its gas down or up.
+    [['front', 120, 230], ['front', 620, 230], ['left', 228, 214], ['left', 540, 214]].forEach(function (g) {
+      var x = g[1], y = g[2];
+      var glow = at(g[0], 'soc-gas-glow', x - 54, y - 54, x + 146, y + 146);
+      var sc = tap(g[0], 'A gas lamp on the wall. Tap to turn the gas down.', x, y, x + 70, y + 110, function () {
+        var low = sc.classList.toggle('low'); glow.classList.toggle('low', low);
+        sc.setAttribute('aria-label', low ? 'A gas lamp, turned down low. Tap to turn it up.' : 'A gas lamp on the wall. Tap to turn the gas down.');
+        rsay(low ? pick('gas-low', ['Turned down. It hisses a little lower.', 'Just a blue bead of flame now.']) : pick('gas-up', ['Up again.', 'There. Gaslight. Don’t let anyone tell you you’re imagining it.']));
+      });
+      sc.classList.add('soc-g-img', 'soc-gas'); sc.innerHTML = '<img alt="" src="' + A + 'sconce.png"><span class="soc-gas-flame"></span>';
+    });
     stoveShow();
     // LEFT: the writing desk: letters, the register book, calling card, tester pin; House notes; a small seascape
     at('left', 'soc-g-img', 292, 602, 532, 812, '<img alt="" src="' + A + 'desk.png">');
@@ -492,6 +565,7 @@
     function lampHit() { lampOn = !lampOn; H.stage.classList.toggle('gdark', !lampOn); rsay(lampOn ? 'Better.' : pick('dark', ['Dark. The moon does what it can.', 'Lamp out. The house is listening now.'])); }
     function out() {
       stopMirror(); crackleOff(); H.stage.classList.remove('gdark'); bar.remove();
+      var tc = H.stage.querySelector('.soc-tea'); if (tc) tc.remove();
       Object.keys(L).forEach(function (k) { L[k].innerHTML = ''; });
       H.guest(false); H.turn(180); G = null;
       var bk = document.querySelector('.soc-door-glow'); if (bk) bk.classList.remove('on');

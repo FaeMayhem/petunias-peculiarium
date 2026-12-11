@@ -222,3 +222,35 @@ html.calm .soc-g-ava, html.calm .soc-g-glass.skull .soc-g-skull { animation: non
 @keyframes socStoveRoom { 0% { opacity: .8; } 50% { opacity: 1; } 100% { opacity: .88; } }
 html.calm .house .h-glayer .soc-stove.lit .soc-stove-hot, html.calm .house .h-glayer .soc-stove-fire.lit, html.calm .house .h-glayer .soc-stove-glow.lit { animation: none; }
 html.calm .house .h-glayer .soc-stove-sheet { transition: none; }
+/* tea by the stove + gas lights (11 Dec) */
+.house .h-glayer .soc-kettle { visibility: hidden; }
+.house .h-glayer .soc-kettle.shown { visibility: visible; }
+.house .h-glayer .soc-kettle.heating img { animation: socKettle .18s linear infinite alternate; }
+@keyframes socKettle { from { transform: translateY(0); } to { transform: translateY(-1.5%) rotate(-.6deg); } }
+.house .h-glayer .soc-steam { position: absolute; pointer-events: none; opacity: 0; transition: opacity 1.2s ease; z-index: 6; }
+.house .h-glayer .soc-steam.on { opacity: 1; }
+.house .h-glayer .soc-steam.on.low { opacity: .45; }
+.house .h-glayer .soc-steam i { position: absolute; bottom: 0; left: 40%; width: 22%; height: 40%; border-radius: 50%;
+  background: radial-gradient(circle, rgba(240,240,236,.7), rgba(240,240,236,0) 70%); animation: socSteam 2.6s ease-out infinite; }
+.house .h-glayer .soc-steam i:nth-child(2) { left: 20%; animation-delay: .9s; }
+.house .h-glayer .soc-steam i:nth-child(3) { left: 58%; animation-delay: 1.7s; }
+@keyframes socSteam { 0% { transform: translate(0, 0) scale(.6); opacity: 0; } 20% { opacity: .9; } 100% { transform: translate(-30%, -150%) scale(1.6); opacity: 0; } }
+html.calm .house .h-glayer .soc-steam i { animation: none; opacity: .6; transform: translateY(-60%); }
+.house .h-glayer .soc-pantry img { transition: none; }
+.soc-tea .soc-tea-h { font-weight: 600; margin: 0 0 .2rem; }
+.soc-tea .soc-tea-list { display: grid; gap: .35rem; margin: .5rem 0 .6rem; }
+.soc-tea .soc-tea-tin { display: flex; align-items: center; gap: .55rem; text-align: left; min-height: 42px; }
+.soc-tea .soc-tea-tin.on { outline: 2px solid #8a5a1e; }
+.soc-tin { flex: none; width: 16px; height: 22px; border-radius: 3px; border: 1px solid #2a1a10; box-shadow: inset 0 6px 0 rgba(0,0,0,.25); }
+.soc-tin-lapsang { background: #962828; } .soc-tin-earlgrey { background: #28466e; } .soc-tin-gunpowder { background: #285a3c; }
+.soc-tin-chamomile { background: #966e28; } .soc-tin-wormwood { background: #3c2850; }
+.house .h-glayer .soc-gas { position: absolute; }
+.house .h-glayer .soc-gas-flame { position: absolute; left: 54%; top: 26%; width: 22%; height: 26%; border-radius: 50%; z-index: 6; pointer-events: none;
+  background: radial-gradient(circle, rgba(255,246,210,1), rgba(255,200,90,.8) 45%, rgba(255,170,60,0) 75%); animation: socGas 2.3s ease-in-out infinite alternate; }
+.house .h-glayer .soc-gas.low .soc-gas-flame { background: radial-gradient(circle, rgba(170,200,255,.9), rgba(90,130,230,.5) 45%, transparent 75%); transform: scale(.55); animation: none; }
+.house .h-glayer .soc-gas-glow { position: absolute; border-radius: 50%; pointer-events: none; z-index: 6; mix-blend-mode: screen;
+  background: radial-gradient(circle, rgba(255,214,140,.32), rgba(255,190,110,.1) 45%, transparent 70%); animation: socGas 2.9s ease-in-out infinite alternate; transition: opacity .6s ease; }
+.house .h-glayer .soc-gas-glow.low { opacity: .12; animation: none; }
+@keyframes socGas { 0% { opacity: .86; } 35% { opacity: 1; } 60% { opacity: .9; } 100% { opacity: .97; } }
+html.calm .house .h-glayer .soc-gas-flame, html.calm .house .h-glayer .soc-gas-glow { animation: none; }
+.house .soc-choose.soc-tea { z-index: 70; max-height: 72vh; overflow-y: auto; overscroll-behavior: contain; }
