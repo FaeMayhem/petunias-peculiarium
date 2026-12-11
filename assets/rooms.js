@@ -54,7 +54,7 @@
     var b = el('button', 'h-hot rm-hot', L[face], html); b.type = 'button'; b.setAttribute('aria-label', label); H().pos(b, x0, y0, x1, y1);
     b.addEventListener('click', function (e) { e.stopPropagation(); fn(b, e); }); return b;
   }
-  var NAMES = { hall: 'The hall', parlor: 'The séance parlor', lab: 'The laboratory', out: 'Outside, on the steps', land: 'The landing', music: 'The music room', map: 'The map room', attic: 'The attic', tunnels: 'Atticus’s tunnels' };
+  var NAMES = { hall: 'The hall', parlor: 'The séance parlor', lab: 'The laboratory', out: 'Outside, on the steps', land: 'The landing', music: 'The music room', map: 'The map room', attic: 'The attic', tunnels: 'Atticus’s tunnels', kitchen: 'The kitchen', bath: 'The bathroom' };
   function fade(caption, then) {
     var f = el('div', 'rm-fade', document.body, '<p>' + esc(caption) + '</p>');
     requestAnimationFrame(function () { f.classList.add('on'); });
@@ -68,18 +68,18 @@
   }
   function build(name) {
     var h = H(); clear(); var L = layers();
-    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + name + '-' + n + '.png?v=6">'; });
+    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + name + '-' + n + '.png?v=7">'; });
     // floor and ceiling in 64 tiles, like the house's own: a browser drops a whole flat surface that crosses the eye
     ['floor', 'ceiling'].forEach(function (n) {
       for (var i = 0; i < 64; i++) { var t = el('span', 'h-tile', L[n]), cx = i % 8, cy = Math.floor(i / 8);
         t.style.left = (cx * 100 / 8) + '%'; t.style.top = (cy * 100 / 8) + '%';
-        t.style.backgroundImage = 'url(' + A + name + '-' + n + '.png?v=6)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
+        t.style.backgroundImage = 'url(' + A + name + '-' + n + '.png?v=7)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
     });
     h.stage.classList.add('rm-' + name); h.guest(true); cur = name;
     bar = el('div', 'soc-gbar rm-bar', h.stage, '<span class="soc-r-plate">' + esc(NAMES[name]) + '</span><button type="button" class="soc-btn rm-study">Back to the study</button>');
     bar.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
     bar.querySelector('.rm-study').addEventListener('click', function () { out(); });
-    ({ hall: hall, parlor: parlor, lab: lab, out: outside, land: landing, music: music, map: maps, attic: attic, tunnels: tunnels })[name](L);
+    ({ hall: hall, parlor: parlor, lab: lab, out: outside, land: landing, music: music, map: maps, attic: attic, tunnels: tunnels, kitchen: kitchen, bath: bath })[name](L);
     var k = 'pec-rm-seen-' + name; if (!ls(k)) { ls(k, '1'); setTimeout(function () { say(FIRST[name]); }, 900); }
   }
   var FIRST = {
@@ -91,7 +91,9 @@
     music: 'The music room. Atticus plays the piano. Nobody asked him to.',
     map: 'The map room. The season’s route, pinned as we go.',
     attic: 'The attic. Where seasons go when they’re over. Mind your head on the beams.',
-    tunnels: 'His tunnels. He’ll pretend he doesn’t mind you being here.'
+    tunnels: 'His tunnels. He’ll pretend he doesn’t mind you being here.',
+    kitchen: 'The kitchen. Warmest room in the house. Vesalius knows it; that’s him on the range.',
+    bath: 'The bathroom. Hot water, if the geyser’s in a good mood. Read rule one again.'
   };
   function out(quiet) {
     var h = H(); if (!h || !cur) return;
@@ -169,8 +171,9 @@
       var t = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' }).format(new Date());
       say(pick('clock', ['It says ' + t + '. It’s usually right, which is more than I can say for most clocks in this house.', t + '. Boston time. The house keeps Boston time even when it’s somewhere else.']));
     });
-    img(L, 'left', 'hall-phone.png', 104, 410, 174, 560);
-    tap(L, 'left', 'A candlestick telephone', 96, 400, 184, 566, function () {
+    tap(L, 'left', 'A green baize door to the kitchen', 30, 150, 230, 800, function () { creak(); go('kitchen', 'door'); });
+    img(L, 'left', 'hall-phone.png', 745, 410, 815, 560);
+    tap(L, 'left', 'A candlestick telephone', 738, 400, 822, 566, function () {
       ring(); say(pick('phone', ['Hello? … Nobody. There’s never anybody. There’s breathing, sometimes.', 'The exchange says the line was disconnected in 1919. It rings anyway.', 'Wrong number. They wanted the undertaker. Easy mistake on this street.']));
     });
   }
@@ -246,6 +249,7 @@
   function landing(L) {
     var So = window.PeculiariumSociety, me = So && So.member && So.member();
     skyAt(L, 'left', 470, 120, 760, 520, [16, 12, 16]);
+    tap(L, 'front', 'The bathroom door', 610, 160, 790, 800, function () { creak(); go('bath', 'door'); });
     tap(L, 'front', 'The study door', 296, 178, 528, 800, function () { creak(); fade('Into the study…', function () { out(); }); });
     var card = at(L, 'right', 'soc-namecard rm-namecard', 140, 158, 230, 188); card.textContent = (me && me.name) || '';
     tap(L, 'right', 'Your door', 80, 200, 290, 800, function () {
@@ -261,6 +265,55 @@
       say(pick('penny', ['Penelope’s. Locked. She hasn’t arrived, but her press card has; that’s Penelope all over.', 'Not yet. When she comes, she’ll want the room with the best view of everybody else’s business. This is it.']));
     });
     tap(L, 'left', 'A window seat', 450, 120, 780, 600, function () { say(pick('seat', ['A good place to sit and watch the street. Vesalius thinks so too.', 'The cushion’s warm. Something was just sitting here.'])); });
+  }
+
+  /* ================= THE KITCHEN (through the baize door) ================= */
+  function bostonHour() { return +new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', hourCycle: 'h23' }).format(new Date()); }
+  function kitchen(L) {
+    skyAt(L, 'back', 410, 90, 740, 420, [24, 14, 10]);
+    tap(L, 'front', 'A sampler: Bless this house, and whatever is in it', 250, 120, 430, 300, function () { say('I stitched it the winter I took the house. The second line took longer than the first.'); });
+    tap(L, 'front', 'The kitchen clock', 510, 150, 610, 250, function () { say('Kitchen time runs five minutes fast, so supper is never late. It has never once been on time.'); });
+    tap(L, 'front', 'The kitchen range', 160, 470, 680, 800, function () { say(pick('rng', ['Coal range. Black-leaded every Saturday. It eats more than the lodgers.', 'The left oven bakes bread. The right oven is for other things, at low heat, for a long time.'])); });
+    tap(L, 'front', 'Copper pans', 150, 400, 680, 470, function () { tone(880, .8, 'triangle', .03); say('Copper. You can see your face in them. Don’t look too long; sometimes it isn’t your face.'); });
+    tap(L, 'front', 'The kettle on the range', 470, 340, 640, 466, function () {
+      tone(1400, 1.6, 'sine', .03, 1900);
+      say(pick('ktl', ['It’s always nearly boiling. Take a cup up to your room; there’s a stove up there now.', 'Tea’s in the pantry cabinet in your room. This kettle is for emergencies, and for the cat.']));
+    });
+    tap(L, 'front', 'Vesalius, the cat, asleep on the warm end of the range', 556, 380, 694, 482, function () {
+      tone(70, .9, 'sawtooth', .02, 60);
+      var hr = bostonHour();
+      if (hr < 6) say(pick('catn', ['He says he hasn’t eaten. It’s after midnight. He has. Rule three.', 'Don’t. He’s had two suppers and a moth.']));
+      else say(pick('cat', ['Vesalius. Named for the anatomist. He has opinions about bones too, mostly that they’re for him.', 'He purrs like a coffin lid sliding. Lovely, if you know the sound.', 'Asleep. Or listening. With him it’s the same thing.']));
+    });
+    tap(L, 'right', 'The dresser, with the good china', 200, 60, 640, 800, function () { say(pick('chn', ['The willow pattern. The two birds on it were lovers once. Everybody in this house was something once.', 'Count the cups. There’s always one more than yesterday.'])); });
+    tap(L, 'right', 'The bread crock', 680, 640, 790, 800, function () { say('Bread from the baker on Charles Street. Day-old, because day-old is cheaper and nobody here is fussy.'); });
+    tap(L, 'back', 'The baize door, back to the hall', 60, 150, 260, 800, function () { creak(); go('hall', 'door'); });
+    tap(L, 'back', 'The stone sink and the pump', 380, 430, 770, 800, function () { [0, 1, 2].forEach(function (i) { setTimeout(function () { tone(220 - i * 30, .25, 'sine', .04, 120); }, i * 280); }); say('Hand pump. Three good pulls and it coughs up water, cold as a cellar.'); });
+    tap(L, 'left', 'The kitchen table, with bread and a cleaver', 60, 460, 520, 800, function () { say(pick('tbl', ['Scrubbed with sand every morning. It has seen bread, and it has seen other things. Mostly bread.', 'Leave the cleaver where it is. It has a place, and it likes it.'])); });
+    tap(L, 'left', 'Herbs drying, and a ham', 60, 60, 520, 310, function () { say('Sage, thyme, rosemary, rue. The ham is a ham. I checked.'); });
+    tap(L, 'left', 'The icebox', 590, 230, 780, 800, function () { say(pick('ice', ['The ice man comes Tuesdays. Nothing in here is a specimen. Nothing on the top shelf, anyway.', 'Milk, butter, and a jar I don’t remember labelling. Shut it.'])); });
+  }
+
+  /* ================= THE BATHROOM (off the landing) ================= */
+  function bath(L) {
+    skyAt(L, 'left', 380, 130, 520, 330, [10, 8, 10]);
+    tap(L, 'front', 'A claw-foot tub', 110, 500, 720, 810, function () { say(pick('tub', ['Cast iron. It takes an hour to fill and a whole evening to get out of.', 'The feet are lion’s feet. At night they shift a little. Not much.'])); });
+    tap(L, 'front', 'A specimen jar, standing in the bathtub', 320, 366, 480, 520, function () { say(pick('jar', ['Rule one: no specimens in the bathtub. Who did this? … Fine. It was me.', 'It needed a soak. Don’t look at me like that.', 'I’ll move it after. After what? After.'])); });
+    tap(L, 'right', 'The mirror over the washstand', 280, 120, 560, 380, function () {
+      var f = at(L, 'right', 'rm-fog', 296, 136, 544, 364, '<span>' + esc(pick('fog', ['hello', 'behind you', 'not yet', 'P. P.'])) + '</span>');
+      requestAnimationFrame(function () { f.classList.add('on'); });
+      setTimeout(function () { f.classList.remove('on'); setTimeout(function () { f.remove(); }, 1600); }, 3600);
+      say('The steam writes on it sometimes. Nobody’s run a bath.');
+    });
+    tap(L, 'right', 'A washstand, basin and jug', 250, 380, 590, 800, function () { say('Cold water in the jug. Hot water from the geyser, if you’re brave.'); });
+    tap(L, 'right', 'Towels on a brass rail', 640, 290, 800, 520, function () { say('The red one’s Atticus’s. He doesn’t use it. He doesn’t need to dry off. Don’t ask.'); });
+    tap(L, 'right', 'A shelf: soap, a razor, a little brown bottle', 40, 390, 200, 470, function () { say('Carbolic soap, a cutthroat razor, and laudanum. A Victorian bathroom in three objects.'); });
+    tap(L, 'back', 'The door, back to the landing', 300, 160, 524, 800, function () { creak(); go('land', 'door'); });
+    tap(L, 'back', 'A dressing gown on a hook', 540, 240, 700, 700, function () { say('Mine. Silk, from a widow who no longer needed it. She insisted.'); });
+    tap(L, 'back', 'The linen basket', 90, 600, 200, 800, function () { say('Sheets. Clean ones. The clean ones go on the bottom.'); });
+    tap(L, 'left', 'The water closet, with a pull chain', 90, 120, 290, 800, function () { tone(140, 1.4, 'sawtooth', .02, 60); setTimeout(function () { tone(300, 1.2, 'sine', .02, 500); }, 300); say(pick('wc', ['Pull the chain and stand back. The pipes have a lot to say.', 'Mr. Crapper’s patent. The house is very modern, in places.'])); });
+    tap(L, 'left', 'A copper gas geyser: light with caution', 600, 40, 780, 600, function () { tone(90, .6, 'sawtooth', .03, 50); say(pick('gey', ['Whoomp. Hot water in ten minutes, eyebrows in a fortnight.', 'Light with caution, it says. The last lodger read it afterwards.'])); });
+    tap(L, 'left', 'A small window', 380, 130, 520, 330, function () { say('Frosted, so the neighbours can’t see in. They try.'); });
   }
 
   /* ================= THE MUSIC ROOM ================= */
@@ -429,6 +482,6 @@
   }
 
   // the style sheet for the rooms, alongside the house's
-  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=2'; document.head.appendChild(l); })();
+  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=3'; document.head.appendChild(l); })();
   window.PeculiariumRooms = { go: go, out: out, current: function () { return cur; } };
 })();

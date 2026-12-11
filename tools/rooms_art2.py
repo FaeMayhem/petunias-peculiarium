@@ -450,6 +450,209 @@ def lab_back2():
     d.rectangle((120, 624, 152, 662), fill=BRASS_D + (A,)); d.ellipse((128, 610, 144, 630), outline=BRASS_D + (A,), width=4)
     return im
 
+# ---------------- 11 Dec, later: the KITCHEN (off the hall, through a green baize door) and the BATHROOM (off the landing) ----------------
+def hall_left2():
+    im = hall_left(); fresh, _ = hallwall()
+    im.paste(fresh.crop((0, 0, 248, H)), (0, 0)); d = ImageDraw.Draw(im)
+    # the green baize door to the kitchen (servants' side of the house)
+    d.rectangle((30, 186, 230, 800), fill=OAK_D + (A,))
+    d.rectangle((44, 200, 216, 800), fill=(36, 70, 44, A), outline=(20, 40, 24, A), width=4)
+    for y in range(230, 790, 46):
+        for x in (60, 200): d.ellipse((x - 4, y - 4, x + 4, y + 4), fill=BRASS + (A,))
+    for x in range(60, 210, 35): d.ellipse((x - 4, 216, x + 4, 224), fill=BRASS + (A,)); d.ellipse((x - 4, 776, x + 4, 784), fill=BRASS + (A,))
+    d.rectangle((96, 470, 164, 486), fill=BRASS + (A,))                                       # push plate, no knob: it swings
+    d.rectangle((70, 150, 190, 172), fill=BRASS + (A,)); d.text((106, 154), 'KITCHEN', fill=(50, 30, 10, A))
+    glow(im, (40, 770, 220, 840), (255, 190, 110), 70, 12)
+    # a little wall shelf for the telephone, right of the clock
+    d = ImageDraw.Draw(im)
+    d.rectangle((740, 560, 820, 574), fill=OAK_L + (A,), outline=OAK_D + (A,), width=2)
+    d.polygon([(750, 574), (810, 574), (780, 620)], fill=OAK_D + (A,))
+    return im
+
+def kitwall():
+    im, d = new(bg=(196, 184, 156, A))
+    rnd = random.Random(7)
+    for _ in range(40):
+        x, y = rnd.randrange(W), rnd.randrange(480)
+        d.ellipse((x, y, x + rnd.randint(40, 140), y + rnd.randint(20, 70)), fill=(186, 172, 142, A))
+    d.rectangle((0, 0, W, 26), fill=(70, 50, 34, A))
+    for y in range(480, 800, 40):                                                               # white tiles, a blue band
+        for x in range(0 if (y // 40) % 2 == 0 else -20, W, 40): d.rectangle((x + 1, y + 1, x + 39, y + 39), fill=(226, 224, 214, A), outline=(170, 166, 156, A))
+    d.rectangle((0, 470, W, 486), fill=(60, 90, 130, A))
+    d.rectangle((0, 796, W, H), fill=(60, 54, 48, A))
+    return im, d
+def kit_front():                                                                            # the range, the cat on the warm end, copper pans
+    im, d = kitwall()
+    d.rectangle((150, 60, 680, 400), fill=(60, 50, 44, A))                                      # the chimney breast
+    d.rectangle((140, 380, 690, 404), fill=OAK_L + (A,), outline=OAK_D + (A,), width=3)        # mantel shelf
+    rnd = random.Random(9)
+    for y in range(60, 380, 30):                                                                # sooty brick on the breast
+        for x in range(150 if (y // 30) % 2 == 0 else 120, 680, 60):
+            c = rnd.choice([(92, 60, 48), (84, 54, 44), (100, 66, 52), (76, 50, 42)]); d.rectangle((max(x, 152) + 2, y + 2, min(x + 58, 678), y + 28), fill=c + (A,))
+    d.rectangle((250, 120, 430, 300), fill=OAK_D + (A,)); d.rectangle((262, 132, 418, 288), fill=(232, 222, 196, A))   # a sampler
+    d.text((282, 150), 'BLESS THIS HOUSE', fill=(120, 40, 40, A)); d.text((282, 176), 'AND WHATEVER', fill=(40, 70, 60, A)); d.text((282, 196), 'IS IN IT', fill=(40, 70, 60, A))
+    for x in range(278, 404, 14): d.text((x, 250), 'x', fill=(120, 40, 40, A))
+    d.ellipse((510, 150, 610, 250), fill=OAK + (A,)); d.ellipse((520, 160, 600, 240), fill=(236, 228, 206, A))   # a kitchen clock
+    d.line((560, 200, 560, 172), fill=(20, 20, 20, A), width=3); d.line((560, 200, 584, 210), fill=(20, 20, 20, A), width=3)
+    for i, x in enumerate(range(190, 650, 64)):                                                 # copper pans
+        r = 22 + (i % 3) * 6
+        d.line((x, 410, x, 432), fill=IRON + (A,), width=3)
+        d.ellipse((x - r, 432, x + r, 432 + 2 * r), fill=(184, 100, 56, A), outline=(120, 60, 30, A), width=3)
+    shadow(im, (150, 470, 690, 810), 14, 170); d = ImageDraw.Draw(im)
+    d.rectangle((160, 470, 680, 800), fill=IRON + (A,), outline=IRON_D + (A,), width=5)        # the range
+    d.rectangle((150, 456, 690, 480), fill=IRON_L + (A,))
+    for x0 in (190, 450): d.rectangle((x0, 540, x0 + 200, 760), fill=IRON_D + (A,), outline=IRON_L + (A,), width=4); d.rectangle((x0 + 70, 640, x0 + 130, 652), fill=BRASS + (A,))
+    d.rectangle((400, 540, 440, 760), fill=(20, 12, 8, A))
+    for k in range(4): d.ellipse((404 + k * 3, 690 - k * 30, 436 - k * 3, 730 - k * 30), fill=(250, 140 + k * 25, 50, A))   # the firebox
+    glow(im, (360, 600, 480, 800), (255, 140, 60), 120, 20); d = ImageDraw.Draw(im)
+    d.ellipse((470, 380, 590, 460), fill=IRON_D + (A,)); d.rectangle((474, 420, 586, 462), fill=IRON_D + (A,))   # the kettle
+    d.polygon([(580, 420), (630, 390), (636, 400), (586, 432)], fill=IRON_D + (A,)); d.arc((480, 350, 580, 430), 180, 360, fill=IRON_L + (A,), width=5)
+    d.rectangle((220, 400, 300, 458), fill=(120, 110, 100, A)); d.rectangle((214, 396, 306, 406), fill=(90, 84, 78, A))   # a stockpot
+    # Vesalius, the cat, curled on the warm end
+    d.ellipse((560, 418, 690, 470), fill=(26, 24, 26, A)); d.ellipse((644, 398, 690, 440), fill=(26, 24, 26, A))
+    d.polygon([(648, 406), (654, 386), (664, 404)], fill=(26, 24, 26, A)); d.polygon([(672, 404), (684, 386), (688, 410)], fill=(26, 24, 26, A))
+    d.ellipse((660, 414, 668, 420), fill=(200, 190, 60, A)); d.ellipse((676, 414, 684, 420), fill=(200, 190, 60, A))
+    d.arc((540, 430, 600, 480), 90, 250, fill=(26, 24, 26, A), width=10)
+    return im
+def kit_right():                                                                            # the dresser full of china, a bread crock
+    im, d = kitwall(); shadow(im, (190, 110, 650, 810), 14, 160); d = ImageDraw.Draw(im)
+    d.rectangle((200, 100, 640, 470), fill=(70, 96, 90, A), outline=(40, 56, 52, A), width=5)
+    for y in (200, 300, 400): d.rectangle((210, y, 630, y + 10), fill=(50, 70, 66, A))
+    rnd = random.Random(12)
+    for y in (120, 220, 320):
+        for x in range(222, 620, 52):
+            d.ellipse((x, y, x + 46, y + 74), fill=(236, 234, 226, A), outline=(60, 90, 140, A), width=4); d.ellipse((x + 14, y + 22, x + 32, y + 52), outline=(60, 90, 140, A), width=2)
+    for x in range(224, 620, 40): d.arc((x, 420, x + 26, 450), 200, 340, fill=(236, 234, 226, A), width=6); d.line((x + 13, 404, x + 13, 420), fill=BRASS_D + (A,), width=2)   # cups on hooks
+    d.rectangle((190, 470, 650, 500), fill=(70, 96, 90, A))
+    d.rectangle((200, 500, 640, 800), fill=(60, 86, 80, A), outline=(40, 56, 52, A), width=5)
+    for x0 in (220, 430): d.rectangle((x0, 530, x0 + 190, 780), outline=(40, 56, 52, A), width=4); d.ellipse((x0 + 90, 640, x0 + 102, 652), fill=BRASS + (A,))
+    d.ellipse((680, 640, 790, 800), fill=(190, 160, 110, A), outline=(120, 96, 60, A), width=3); d.text((706, 700), 'BREAD', fill=(90, 60, 30, A))
+    for k, c in enumerate([(160, 60, 40), (200, 170, 60), (90, 120, 60)]):                      # jars on the dresser top
+        d.rectangle((240 + k * 70, 60, 290 + k * 70, 100), fill=c + (A,), outline=(40, 30, 20, A), width=2)
+    return im
+def kit_back():                                                                             # the baize door back to the hall; the sink under the window
+    im, d = kitwall()
+    d.rectangle((60, 186, 260, 800), fill=OAK_D + (A,))
+    d.rectangle((74, 200, 246, 800), fill=(36, 70, 44, A), outline=(20, 40, 24, A), width=4)
+    for y in range(230, 790, 46):
+        for x in (90, 230): d.ellipse((x - 4, y - 4, x + 4, y + 4), fill=BRASS + (A,))
+    d.rectangle((126, 470, 194, 486), fill=BRASS + (A,)); d.rectangle((100, 150, 220, 172), fill=BRASS + (A,)); d.text((136, 154), 'THE HALL', fill=(50, 30, 10, A))
+    d.rectangle((410, 90, 740, 420), fill=(0, 0, 0, 0), outline=(230, 226, 214, A), width=12)      # the window over the sink (sky behind, rooms.js)
+    d.line((575, 90, 575, 420), fill=(230, 226, 214, A), width=8); d.line((410, 255, 740, 255), fill=(230, 226, 214, A), width=8)
+    d.rectangle((396, 416, 754, 434), fill=(230, 226, 214, A))
+    for k, c in enumerate([(90, 130, 60), (110, 150, 70)]): d.ellipse((430 + k * 40, 380, 470 + k * 40, 416), fill=c + (A,)); d.rectangle((440 + k * 40, 396, 460 + k * 40, 416), fill=(160, 90, 50, A))   # herbs in pots
+    d.rectangle((380, 520, 770, 620), fill=(214, 206, 186, A), outline=(150, 140, 120, A), width=5)   # the stone sink
+    d.rectangle((400, 534, 750, 600), fill=(120, 116, 106, A))
+    d.rectangle((640, 440, 660, 530), fill=IRON + (A,)); d.rectangle((600, 440, 680, 458), fill=IRON + (A,))   # the hand pump
+    d.line((670, 450, 740, 410), fill=IRON + (A,), width=10); d.rectangle((596, 456, 616, 490), fill=IRON + (A,))
+    d.rectangle((400, 620, 420, 800), fill=(150, 140, 120, A)); d.rectangle((730, 620, 750, 800), fill=(150, 140, 120, A))
+    d.rectangle((440, 700, 560, 780), fill=(150, 140, 110, A))                                   # a bucket
+    return im
+def kit_left():                                                                             # the scrubbed table, the icebox, herbs and a ham
+    im, d = kitwall(); shadow(im, (60, 470, 520, 800), 12, 140); d = ImageDraw.Draw(im)
+    d.rectangle((60, 520, 520, 546), fill=(200, 176, 136, A), outline=(140, 116, 80, A), width=3)
+    for x in (80, 480): d.rectangle((x, 546, x + 24, 800), fill=(170, 146, 106, A))
+    d.ellipse((110, 460, 230, 524), fill=(190, 140, 80, A), outline=(130, 90, 40, A), width=3)          # a loaf
+    for x in range(130, 220, 22): d.line((x, 474, x + 10, 504), fill=(130, 90, 40, A), width=3)
+    d.rectangle((270, 490, 400, 520), fill=(150, 110, 70, A)); d.polygon([(300, 470), (380, 470), (380, 492), (300, 492)], fill=(180, 180, 186, A))   # board and cleaver
+    d.rectangle((370, 478, 410, 488), fill=(60, 40, 24, A))
+    d.ellipse((420, 476, 500, 520), fill=(240, 236, 226, A)); d.ellipse((436, 470, 484, 492), fill=(220, 120, 60, A))   # a bowl of oranges
+    d.line((60, 80, 520, 80), fill=OAK_D + (A,), width=8)                                       # herbs drying, and a ham, from the rack
+    for i, x in enumerate(range(90, 500, 60)):
+        if i == 3:
+            d.line((x, 80, x, 150), fill=(120, 100, 70, A), width=3); d.ellipse((x - 40, 140, x + 40, 280), fill=(150, 80, 60, A), outline=(100, 50, 30, A), width=4); d.ellipse((x - 14, 260, x + 14, 300), fill=(230, 220, 200, A))
+        else:
+            d.line((x, 80, x, 120), fill=(120, 100, 70, A), width=3); d.polygon([(x - 18, 120), (x + 18, 120), (x + 8, 220), (x - 8, 220)], fill=random.Random(x).choice([(90, 120, 60), (110, 130, 70), (150, 120, 60)]) + (A,))
+    shadow(im, (580, 260, 790, 810), 12, 160); d = ImageDraw.Draw(im)
+    d.rectangle((590, 260, 780, 800), fill=OAK_L + (A,), outline=OAK_D + (A,), width=5)          # the icebox
+    for y0, y1 in ((280, 500), (520, 780)): d.rectangle((610, y0, 760, y1), outline=OAK_D + (A,), width=4); d.rectangle((736, y0 + 70, 756, y0 + 110), fill=BRASS + (A,))
+    d.rectangle((630, 230, 740, 256), fill=BRASS_D + (A,)); d.text((654, 236), 'ICE', fill=(240, 220, 170, A))
+    return im
+def kit_floor():
+    im, d = new(824, 824, (80, 74, 66, A)); rnd = random.Random(5)
+    for y in range(0, 824, 103):
+        for x in range(0 if (y // 103) % 2 == 0 else -60, 824, 120):
+            c = rnd.choice([(104, 96, 84), (96, 90, 80), (112, 104, 90), (90, 86, 78)]); d.rectangle((x + 3, y + 3, x + 117, y + 100), fill=c + (A,))
+    d.rectangle((300, 240, 524, 584), fill=(140, 50, 40, A), outline=(90, 30, 20, A), width=8)   # a rag rug
+    for y in range(260, 580, 24): d.line((310, y, 514, y), fill=(170, 80, 60, A), width=4)
+    return im
+def kit_ceiling():
+    im, d = new(824, 824, (170, 156, 130, A))
+    for x in range(40, 824, 150): d.rectangle((x, 0, x + 50, 824), fill=(70, 50, 34, A), outline=(50, 34, 22, A), width=3)
+    return im
+
+def bathwall():
+    im, d = new(bg=(214, 222, 210, A))
+    d.rectangle((0, 0, W, 22), fill=(60, 80, 70, A))
+    d.rectangle((0, 380, W, 396), fill=(40, 90, 70, A))
+    for y in range(396, 800, 36):
+        for x in range(0, W, 36): d.rectangle((x + 1, y + 1, x + 35, y + 35), fill=(232, 236, 228, A) if (x // 36 + y // 36) % 7 else (60, 120, 96, A), outline=(180, 186, 176, A))
+    d.rectangle((0, 796, W, H), fill=(40, 60, 50, A))
+    return im, d
+def bath_front():                                                                           # the claw-foot tub, and what's in it
+    im, d = bathwall(); shadow(im, (110, 520, 720, 810), 16, 150); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((120, 520, 710, 760), 90, fill=(240, 240, 234, A), outline=(170, 170, 160, A), width=5)
+    d.rectangle((120, 510, 710, 560), fill=(240, 240, 234, A)); d.rectangle((110, 500, 720, 530), fill=(250, 250, 246, A), outline=(170, 170, 160, A), width=4)
+    for x in (160, 640):
+        d.polygon([(x, 740), (x + 30, 740), (x + 44, 800), (x - 14, 800)], fill=BRASS + (A,)); d.ellipse((x - 20, 788, x + 50, 806), fill=BRASS_D + (A,))
+    d.rectangle((620, 380, 640, 500), fill=BRASS + (A,)); d.line((610, 400, 690, 400), fill=BRASS + (A,), width=10)   # taps
+    for x in (600, 680): d.ellipse((x - 14, 386, x + 14, 414), fill=BRASS_L + (A,))
+    # a large specimen jar, standing in the tub (rule one, broken)
+    d.rectangle((330, 380, 470, 520), fill=(150, 170, 120, A), outline=(90, 100, 80, A), width=4)
+    d.rectangle((320, 366, 480, 386), fill=IRON + (A,))
+    d.ellipse((370, 410, 430, 480), fill=(200, 170, 150, A)); d.line((400, 480, 400, 510), fill=(200, 170, 150, A), width=6)
+    d.rectangle((350, 440, 450, 470), fill=(236, 228, 206, A)); d.text((362, 448), '???', fill=(60, 30, 20, A))
+    d.rectangle((40, 120, 780, 140), fill=BRASS_D + (A,))                                      # the curtain rail and a pulled-back curtain
+    d.polygon([(40, 140), (130, 140), (110, 480), (60, 500)], fill=(200, 210, 200, A), outline=(160, 170, 160, A))
+    return im
+def bath_right():                                                                           # washstand, basin and jug; the mirror; towels
+    im, d = bathwall(); shadow(im, (250, 120, 590, 810), 14, 150); d = ImageDraw.Draw(im)
+    d.rectangle((280, 120, 560, 380), fill=BRASS_D + (A,)); d.rectangle((296, 136, 544, 364), fill=(150, 170, 170, A))   # mirror
+    d.line((320, 160, 380, 230), fill=(220, 230, 230, A), width=4); d.line((340, 160, 400, 230), fill=(220, 230, 230, A), width=2)
+    d.rectangle((250, 470, 590, 500), fill=(230, 228, 220, A), outline=(160, 156, 146, A), width=3)   # the marble top
+    d.rectangle((270, 500, 570, 800), fill=OAK + (A,), outline=OAK_D + (A,), width=4)
+    for x0 in (290, 430): d.rectangle((x0, 530, x0 + 120, 770), outline=OAK_D + (A,), width=3)
+    d.ellipse((300, 440, 450, 490), fill=(240, 240, 234, A), outline=(60, 90, 140, A), width=4)   # basin
+    d.polygon([(470, 380), (530, 380), (546, 470), (454, 470)], fill=(240, 240, 234, A), outline=(60, 90, 140, A)); d.arc((520, 396, 560, 440), 270, 90, fill=(240, 240, 234, A), width=8)
+    d.rectangle((640, 300, 800, 316), fill=BRASS + (A,))
+    for k, c in enumerate([(240, 236, 226), (200, 60, 70)]): d.rectangle((650 + k * 70, 316, 714 + k * 70, 520), fill=c + (A,))
+    d.rectangle((40, 440, 200, 460), fill=(230, 228, 220, A))                                   # a shelf: soap, a razor, a bottle
+    d.rectangle((60, 420, 100, 440), fill=(230, 200, 160, A)); d.rectangle((120, 400, 140, 440), fill=(90, 50, 40, A)); d.rectangle((160, 426, 190, 440), fill=(180, 180, 186, A))
+    return im
+def bath_back():                                                                            # the door back to the landing, a hook with a dressing gown
+    im, d = bathwall(); door(d, 300, 178, 524, 800, wood=WOOD, plate='THE LANDING')
+    d.ellipse((610, 250, 630, 270), fill=BRASS + (A,))
+    d.polygon([(590, 260), (650, 260), (700, 700), (540, 700)], fill=(110, 40, 60, A), outline=(70, 20, 40, A)); d.line((620, 400, 620, 700), fill=(80, 26, 44, A), width=4)
+    d.rectangle((90, 600, 200, 800), fill=(120, 100, 80, A), outline=(80, 60, 40, A), width=3); d.text((110, 680), 'LINEN', fill=(230, 220, 200, A))   # a linen basket
+    return im
+def bath_left():                                                                            # the high-cistern WC with its chain; the gas geyser; a small window
+    im, d = bathwall()
+    d.rectangle((90, 120, 290, 200), fill=IRON + (A,), outline=IRON_D + (A,), width=3)          # the cistern
+    d.line((260, 200, 260, 470), fill=BRASS_D + (A,), width=3); d.ellipse((248, 470, 272, 500), fill=(240, 236, 226, A))
+    d.rectangle((180, 200, 196, 600), fill=IRON + (A,))
+    d.rectangle((120, 600, 260, 640), fill=OAK + (A,), outline=OAK_D + (A,), width=3); d.polygon([(130, 640), (250, 640), (230, 790), (150, 790)], fill=(240, 240, 234, A), outline=(170, 170, 160, A))
+    d.rectangle((380, 130, 520, 330), fill=(0, 0, 0, 0), outline=(230, 226, 214, A), width=10)    # a small window (sky behind, rooms.js)
+    d.line((450, 130, 450, 330), fill=(230, 226, 214, A), width=6)
+    shadow(im, (600, 160, 780, 640), 12, 140); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((610, 170, 770, 520), 30, fill=(184, 100, 56, A), outline=(120, 60, 30, A), width=5)   # the copper geyser
+    d.ellipse((650, 300, 730, 380), fill=(30, 20, 14, A), outline=BRASS + (A,), width=5)
+    for k in range(3): d.ellipse((676 + k * 10 - 8, 350 - k * 14, 690 + k * 10, 374 - k * 14), fill=(110, 150, 255, A))
+    d.line((690, 170, 690, 40), fill=(120, 60, 30, A), width=14); d.line((690, 520, 690, 600), fill=(120, 60, 30, A), width=10)
+    d.rectangle((640, 560, 740, 580), fill=BRASS + (A,)); d.rectangle((640, 420, 740, 470), fill=(236, 228, 206, A)); d.text((650, 430), 'LIGHT WITH', fill=(80, 30, 20, A)); d.text((650, 448), 'CAUTION', fill=(80, 30, 20, A))
+    return im
+def bath_floor():
+    im, d = new(824, 824, (230, 232, 226, A))
+    for y in range(0, 824, 24):
+        for x in range(0 if (y // 24) % 2 == 0 else 14, 824, 28): d.regular_polygon((x, y, 12), 6, fill=(60, 120, 96, A) if (x * 7 + y * 3) % 11 == 0 else (240, 242, 236, A), outline=(190, 194, 186, A))
+    return im
+def bath_ceiling():
+    im, d = new(824, 824, (226, 230, 222, A)); d.ellipse((350, 350, 474, 474), outline=(190, 196, 186, A), width=8); return im
+
+def land_front2():                                                                          # the study door, and now the bathroom door beside it
+    im = land_front(); d = ImageDraw.Draw(im)
+    door(d, 610, 220, 790, 800, wood=WOOD, plate='BATH')
+    return im
+
 if __name__ == '__main__':
     save(hall_right2(), 'hall-right'); save(hall_front2(), 'hall-front'); save(lab_back2(), 'lab-back')
     save(out_front(), 'out-front'); save(out_side(65), 'out-right'); save(out_side(66), 'out-left'); save(out_back(), 'out-back'); save(out_floor(), 'out-floor'); save(out_ceiling(), 'out-ceiling')
@@ -457,13 +660,16 @@ if __name__ == '__main__':
     save(mus_front(), 'music-front'); save(mus_right(), 'music-right'); save(mus_back(), 'music-back'); save(mus_left(), 'music-left'); save(mus_floor(), 'music-floor'); save(mus_ceiling(), 'music-ceiling')
     save(map_front(), 'map-front'); save(map_right(), 'map-right'); save(map_back(), 'map-back'); save(map_left(), 'map-left'); save(map_floor(), 'map-floor'); save(map_ceiling(), 'map-ceiling')
     save(attic_front(), 'attic-front'); save(attic_right(), 'attic-right'); save(attic_back(), 'attic-back'); save(attic_left(), 'attic-left'); save(attic_floor(), 'attic-floor'); save(attic_ceiling(), 'attic-ceiling')
+    save(hall_left2(), 'hall-left'); save(land_front2(), 'land-front')
+    save(kit_front(), 'kitchen-front'); save(kit_right(), 'kitchen-right'); save(kit_back(), 'kitchen-back'); save(kit_left(), 'kitchen-left'); save(kit_floor(), 'kitchen-floor'); save(kit_ceiling(), 'kitchen-ceiling')
+    save(bath_front(), 'bath-front'); save(bath_right(), 'bath-right'); save(bath_back(), 'bath-back'); save(bath_left(), 'bath-left'); save(bath_floor(), 'bath-floor'); save(bath_ceiling(), 'bath-ceiling')
     save(tun_front(), 'tunnels-front'); save(tun_right(), 'tunnels-right'); save(tun_back(), 'tunnels-back'); save(tun_left(), 'tunnels-left'); save(tun_floor(), 'tunnels-floor'); save(tun_ceiling(), 'tunnels-ceiling')
 
 # Shapes drawn with part-transparent colours replace the pixels under them instead of blending, which would leave holes
 # in a wall. Finish every room picture by blending those pixels onto the room's own colour; fully clear pixels (the
 # windows, where rooms.js puts the live sky) stay clear.
 FLAT = {'hall': (70, 30, 32), 'lab': (64, 62, 58), 'parlor': (40, 22, 38), 'land': (52, 44, 48), 'music': (30, 52, 50),
-        'map': (26, 40, 58), 'attic': (70, 54, 40), 'tunnels': (52, 48, 44)}
+        'map': (26, 40, 58), 'attic': (70, 54, 40), 'tunnels': (52, 48, 44), 'kitchen': (196, 184, 156), 'bath': (214, 222, 210)}
 def flatten_all():
     import numpy as np
     for f in sorted(os.listdir(OUT)):
