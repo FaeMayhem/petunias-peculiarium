@@ -303,15 +303,18 @@ def hall_back():
         x = 66 + i * 42; y = 800 - i * 48 - 48
         d.line((x + 20, y, x + 20, y - 150), fill=OAK_D + (A,), width=5)
     d.rectangle((62, 560, 96, 800), fill=OAK_D + (A,)); d.ellipse((54, 540, 104, 580), fill=OAK_L + (A,), outline=OAK_D + (A,), width=3)   # newel post
-    # the cellar door under the stairs (rooms.js puts its tap target here)
-    d.rectangle((470, 560, 620, 800), fill=(30, 20, 14, A))
-    d.rectangle((482, 572, 608, 800), fill=OAK + (A,), outline=OAK_D + (A,), width=4)
-    d.line((482, 610, 608, 600), fill=IRON_D + (A,), width=6); d.line((482, 760, 608, 750), fill=IRON_D + (A,), width=6)
-    d.ellipse((586, 676, 600, 690), fill=IRON + (A,)); d.rectangle((590, 694, 598, 710), fill=(10, 10, 10, A))
-    d.rectangle((506, 630, 584, 652), fill=(226, 214, 186, A)); d.text((514, 634), 'CELLAR', fill=(60, 30, 20, A))
-    # a gas wall lamp where the stairs turn
-    d.line((740, 300, 740, 340), fill=BRASS_D + (A,), width=6); d.ellipse((720, 260, 760, 304), fill=(236, 226, 200, 220))
-    glow(im, (660, 200, 820, 360), (255, 214, 140), 70, 26)
+    # the cellar door under the stairs, full height where the stairs are highest (rooms.js puts its tap target here)
+    d.rectangle((560, 404, 750, 800), fill=(24, 16, 10, A))
+    d.rectangle((574, 418, 736, 800), fill=OAK + (A,), outline=OAK_D + (A,), width=5)
+    for (y0, y1) in [(440, 600), (624, 780)]: d.rectangle((594, y0, 716, y1), outline=OAK_D + (A,), width=4)
+    d.line((574, 470, 736, 462), fill=IRON_D + (A,), width=8); d.line((574, 750, 736, 742), fill=IRON_D + (A,), width=8)
+    for x in (586, 724): d.ellipse((x - 5, 461, x + 5, 471), fill=IRON + (A,))
+    d.ellipse((706, 600, 724, 618), fill=IRON + (A,)); d.rectangle((712, 624, 720, 644), fill=(10, 10, 10, A))
+    d.rectangle((604, 494, 706, 522), fill=(226, 214, 186, A)); d.text((628, 502), 'CELLAR', fill=(60, 30, 20, A))
+    d.rectangle((560, 798, 750, 806), fill=(255, 190, 110, 60))
+    # a gas wall lamp above the foot of the stairs
+    d.line((300, 230, 300, 270), fill=BRASS_D + (A,), width=6); d.ellipse((280, 190, 320, 234), fill=(236, 226, 200, 220))
+    glow(im, (220, 130, 380, 290), (255, 214, 140), 70, 26)
     return im
 def hall_left():
     im, d = hallwall()
@@ -349,16 +352,18 @@ def hall_phone():
     d.arc(S(0, 100, 50, 150), 90, 200, fill=(40, 30, 24, A), width=2 * k)
     save(im, 'hall-phone')
 def hall_floor():
-    im, d = new(824, 824, (230, 228, 220, A))
+    # small black-and-white marble set on the diagonal, so the angle reads as a floor, not a warped chessboard (11 Dec)
+    import numpy as np
+    n = 824; s = n / 10.0
+    y, x = np.mgrid[0:n, 0:n].astype(np.float32)
+    par = (np.floor((x + y) / s) + np.floor((x - y + n) / s)) % 2
+    arr = np.where(par[..., None] > 0, np.array([28, 28, 30], np.uint8), np.array([226, 224, 216], np.uint8)).astype(np.uint8)
+    im = Image.fromarray(arr, 'RGB').convert('RGBA'); d = ImageDraw.Draw(im)
     rnd = random.Random(41)
-    s = 103
-    for gy in range(8):
-        for gx in range(8):
-            if (gx + gy) % 2: d.rectangle((gx * s, gy * s, gx * s + s, gy * s + s), fill=(26, 26, 28, A))
-            for _ in range(2):
-                x, y = gx * s + rnd.randint(4, 96), gy * s + rnd.randint(4, 96)
-                d.line((x, y, x + rnd.randint(-30, 30), y + rnd.randint(-20, 20)), fill=((200, 198, 190) if (gx + gy) % 2 == 0 else (60, 60, 64)) + (A,), width=1)
-    d.rectangle((300, 0, 524, 824), fill=(120, 30, 36, 200)); d.rectangle((310, 0, 514, 824), outline=(180, 140, 60, 200), width=4)   # the runner
+    for _ in range(220):                                                     # veining
+        x0, y0 = rnd.randint(0, n), rnd.randint(0, n)
+        d.line((x0, y0, x0 + rnd.randint(-20, 20), y0 + rnd.randint(-14, 14)), fill=(140, 138, 132, 110), width=1)
+    d.rectangle((310, 0, 514, 824), fill=(120, 30, 36, A)); d.rectangle((320, 0, 504, 824), outline=(180, 140, 60, A), width=4)   # the runner
     return im
 def hall_ceiling():
     im, d = new(824, 824, (220, 212, 192, A))

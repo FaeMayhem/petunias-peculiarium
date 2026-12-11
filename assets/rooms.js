@@ -68,12 +68,12 @@
   }
   function build(name) {
     var h = H(); clear(); var L = layers();
-    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + name + '-' + n + '.png">'; });
+    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + name + '-' + n + '.png?v=3">'; });
     // floor and ceiling in 64 tiles, like the house's own: a browser drops a whole flat surface that crosses the eye
     ['floor', 'ceiling'].forEach(function (n) {
       for (var i = 0; i < 64; i++) { var t = el('span', 'h-tile', L[n]), cx = i % 8, cy = Math.floor(i / 8);
         t.style.left = (cx * 100 / 8) + '%'; t.style.top = (cy * 100 / 8) + '%';
-        t.style.backgroundImage = 'url(' + A + name + '-' + n + '.png)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
+        t.style.backgroundImage = 'url(' + A + name + '-' + n + '.png?v=3)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
     });
     h.stage.classList.add('rm-' + name); h.guest(true); cur = name;
     bar = el('div', 'soc-gbar rm-bar', h.stage, '<span class="soc-r-plate">' + esc(NAMES[name]) + '</span><button type="button" class="soc-btn rm-study">Back to the study</button>');
@@ -147,14 +147,14 @@
         '<p class="rm-small">Members whose cups are on the shelf are listed here, the way they chose to be shown. Private cups stay private.</p>');
     });
     // back: the stairs up, and the cellar door under them
-    tap(L, 'back', 'The stairs, up to the landing', 100, 80, 700, 540, function () { creak(); stairsUp(); });
-    tap(L, 'back', 'The cellar door, under the stairs', 470, 560, 620, 800, function (b) {
+    tap(L, 'back', 'The stairs, up to the landing', 60, 60, 560, 800, function () { creak(); stairsUp(); });
+    tap(L, 'back', 'The cellar door, under the stairs', 560, 404, 750, 800, function (b) {
       var So = window.PeculiariumSociety;
       if (So && So.hasRoom && So.hasRoom()) { creak(); go('lab', 'cellar'); return; }
       b.classList.add('rattle'); setTimeout(function () { b.classList.remove('rattle'); }, 600);
       say('Locked. The cellar is for members of the Society.');
     });
-    at(L, 'back', 'rm-gas', 690, 210, 790, 330);
+    at(L, 'back', 'rm-gas', 250, 140, 350, 260);
     // left: the parlor doors, the clock, the telephone
     tap(L, 'left', 'The parlor doors', 266, 160, 558, 800, function () { creak(); go('parlor', 'door'); });
     tap(L, 'left', 'A longcase clock', 630, 100, 730, 800, function () {
