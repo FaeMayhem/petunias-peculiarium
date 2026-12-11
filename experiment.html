@@ -12,6 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
   <script src="assets/access.js?v=5"></script>
   <style>
+    *, *::before, *::after { box-sizing: border-box; }
     html, body { margin: 0; height: 100%; background: #120d10; color: #eadfc8; overflow: hidden; overscroll-behavior: none; }
     body { font: 16px/1.45 'Source Serif 4', Georgia, serif; -webkit-tap-highlight-color: transparent; }
     #view { position: fixed; inset: 0; touch-action: none; }
@@ -40,11 +41,14 @@
     .pics p { max-width: 1100px; margin: 10px auto; color: #f3e8d2; }
     .pics header { display: flex; align-items: center; gap: 10px; max-width: 1100px; margin: 0 auto 10px; }
     .pics h2 { font: 400 22px 'IM Fell English', Georgia, serif; margin: 0 auto 0 0; }
-    .wait, .shut { position: fixed; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px; font: italic 20px/1.4 'IM Fell English', Georgia, serif; z-index: 4; }
-    .shut { z-index: 20; background: #120d10; }
-    .shut[hidden] { display: none; }
-    .shut a { color: #e0b860; }
-    @media (max-width: 520px) { h1 { font-size: 19px; width: 100%; } }
+    .wait { position: fixed; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px; font: italic 20px/1.4 'IM Fell English', Georgia, serif; z-index: 4; }
+    [hidden] { display: none !important; }
+    .note { inset: auto auto 84px 12px; width: min(92vw, 380px); }
+    .note textarea, .note input { width: 100%; font: 16px/1.4 'Source Serif 4', serif; background: #f1e6cf; color: #2a1810; border: 1px solid #8a6a3a; border-radius: 4px; padding: 8px; margin: 4px 0; }
+    .hand { font: italic 17px/1.4 'IM Fell English', Georgia, serif; margin: 0 0 8px; }
+    .err { color: #f0a090; min-height: 1em; margin: 4px 0; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    @media (max-width: 520px) { h1 { font-size: 19px; width: 100%; } .panel, .note { bottom: 148px; } button, .btn { padding: 9px 10px; font-size: 14px; } }
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
   </style>
 </head>
@@ -59,8 +63,9 @@
   </div>
 
   <div class="bar bot">
-    <a class="btn" href="index.html?room=private">&larr; My rooms</a>
+    <a class="btn" id="back" href="index.html?room=wing">&larr; The corridor</a>
     <span>
+      <button type="button" id="bNote">Tester’s note</button>
       <button type="button" id="bPics">Blender pictures</button>
       <button type="button" id="bTest" aria-expanded="false">Test settings</button>
     </span>
@@ -87,8 +92,20 @@
     </div>
   </div>
 
-  <div class="shut" id="shut" hidden><p>Only Petunia goes in there. Stay out.<br><br><a href="./">Back to the study</a></p></div>
+  <div class="panel note" id="note" role="dialog" aria-label="A note for the testers">
+    <h2>For the Society’s testers</h2>
+    <p class="hand">Petunia is trying a new way to build her rooms. Wander about, walk round the bed, flick the lights, try Test settings. Then tell Marie how it ran and how it felt.</p>
+    <form id="noteF" autocomplete="off">
+      <label for="noteMsg" class="sr">Your note</label>
+      <textarea id="noteMsg" rows="4" maxlength="800" placeholder="Smooth or juddery? Does it feel like a real room?"></textarea>
+      <label for="noteName" class="sr">Your name</label>
+      <input id="noteName" maxlength="40" placeholder="Sign it, if you like">
+      <p class="read">Your screen size and how fast the room drew are added, so Marie can see what your phone made of it.</p>
+      <p class="err" id="noteErr" role="alert"></p>
+      <span><button type="button" id="noteX">Not now</button> <button type="submit">Send to Marie</button></span>
+    </form>
+  </div>
 
-  <script type="module" src="assets/experiment/room.js?v=1"></script>
+  <script type="module" src="assets/experiment/room.js?v=2"></script>
 </body>
 </html>

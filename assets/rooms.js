@@ -190,7 +190,7 @@
         var r = b.getAttribute('data-room');
         for (var j = 0; j < 7; j++) (function (j) { setTimeout(function () { tone(2600 + Math.random() * 2600, .2, 'triangle', .035); }, j * 45 + Math.random() * 30); })(j);
         if (r === cur) { closeFrame(); return; }
-        if (r === 'experiment') { closeFrame(); fade('The experiment room…', function () { location.href = 'experiment.html'; }); return; }
+        if (r === 'experiment') { closeFrame(); fade('The experiment room…', function () { location.href = 'experiment.html?from=private'; }); return; }
         closeFrame(); var So = window.PeculiariumSociety; fade(NAMES[r], function () { if (So && So.inRoom && So.inRoom()) So.closeRoom(); build(r); });
       });
     });
@@ -454,7 +454,7 @@
     tap(L, 'back', 'The writing desk: the scripts', 570, 340, 800, 796, function () { card('<h2>The writing desk</h2><p class="rm-hand">The scripts, the season plan, the parcels, the post. Everything that runs the place.</p><p><a class="soc-btn" href="backstage-7q2x.html">Open the drawer: backstage</a></p>'); });
     // the experiment room (11 Dec): a brass plate by the door; Marie's devices only, like these rooms
     at(L, 'back', 'rm-xplate', 70, 300, 250, 352, '<span style="display:grid;place-items:center;height:100%;background:#a87c34;border:3px solid #5a3a14;border-radius:3px;color:#2a1608;font:clamp(7px,1.6vw,15px)/1 \'IM Fell English\',Georgia,serif;letter-spacing:.08em;box-shadow:0 2px 4px #0008">EXPERIMENTS</span>').style.position = 'absolute';
-    tap(L, 'back', 'A brass plate: Experiments. Through there.', 60, 290, 260, 362, function () { creak(); fade('The experiment room…', function () { location.href = 'experiment.html'; }); });
+    tap(L, 'back', 'A brass plate: Experiments. Through there.', 60, 290, 260, 362, function () { creak(); fade('The experiment room…', function () { location.href = 'experiment.html?from=private'; }); });
     tap(L, 'back', 'A strongbox marked Parcels', 44, 560, 236, 790, function () { say('The parcels. Mine to open.'); });
     tap(L, 'left', 'A birdcage with a very small skeleton in it', 100, 40, 260, 440, function () { tone(1800, .15, 'sine', .03); setTimeout(function () { tone(2100, .15, 'sine', .03); }, 180); say('Pip. He still sings, on the anniversary. Don’t ask which anniversary.'); });
     [['front', 680, 560, 806, 600], ['right', 310, 480, 370, 524], ['back', 560, 450, 780, 506], ['left', 420, 470, 720, 524]].forEach(function (p) {
@@ -559,7 +559,11 @@
       fill(mine.concat(others).slice(0, 4));
     }).catch(function () { fill(mine); }); else fill(mine);
     tap(L, 'back', 'The arch, back to the landing', 290, 90, 534, 800, function () { go('land', 'door'); });
-    tap(L, 'front', 'The corridor, running on', 250, 160, 574, 760, function () { say(pick('cor', ['It goes on further than the house is wide. Nobody has walked to the end. Nobody needs to.', 'More rooms down there, for the lodgers to come.'])); });
+    // the corridor runs on to the experiment room (open to anyone who wanders, Marie 11 Dec)
+    tap(L, 'front', 'The corridor, running on', 250, 160, 574, 760, function () {
+      say(pick('cor', ['It goes on further than the house is wide. There’s a door at the end that wasn’t there yesterday.', 'More rooms down there, for the lodgers to come. And one that isn’t for lodgers.']));
+      setTimeout(function () { fade('Down the corridor…', function () { location.href = 'experiment.html?from=wing'; }); }, 1400);
+    });
   }
 
   /* ================= PENELOPE'S ROOM (Marie's devices; visitors later, by her invitation) ================= */

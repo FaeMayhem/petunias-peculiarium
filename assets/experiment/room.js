@@ -6,10 +6,16 @@ import { GLTFLoader } from './GLTFLoader.js';
 import { OutlineEffect } from './OutlineEffect.js';
 
 const $ = id => document.getElementById(id);
-let curator = false;
-try { curator = localStorage.getItem('pec-curator') === '1'; } catch (e) {}
-if (!curator) { $('shut').hidden = false; $('wait').remove(); }
-else main();
+// Open to anyone who wanders in (Marie, 11 Dec). Testers and Petunia also get the test bench and a note to Marie.
+let curator = false, tester = false;
+try {
+  curator = localStorage.getItem('pec-curator') === '1';
+  const info = JSON.parse(localStorage.getItem('pec-member-info') || 'null');
+  tester = !!(info && info.tester) || localStorage.getItem('pec-member-backstage') === '1';
+} catch (e) {}
+const from = /[?&]from=private/.test(location.search) && curator ? 'private' : 'wing';
+const backTo = 'index.html?room=' + from;
+main();
 
 function main() {
   const RX = 2.2, RZ = 2.2, H = 3.1;
@@ -152,7 +158,7 @@ function main() {
 
   /* ---------- the door, with a transom over it ---------- */
   const dz = RZ - 0.02;
-  add(B(0.95, 2.1, 0.05), M.wood, 0, 1.05, dz, { tap: () => { say('Back to my rooms.'); setTimeout(() => { location.href = 'index.html?room=private'; }, 900); } });
+  add(B(0.95, 2.1, 0.05), M.wood, 0, 1.05, dz, { tap: () => { say(from === 'private' ? 'Back to my rooms.' : 'Back down the corridor.'); setTimeout(() => { location.href = backTo; }, 900); } });
   [[-0.2, 1.55], [0.2, 1.55], [-0.2, 0.55], [0.2, 0.55]].forEach(([x, y]) => add(B(0.32, 0.72, 0.02), M.woodL, x, y, dz - 0.035));
   add(new THREE.SphereGeometry(0.035, 12, 8), M.brass, 0.38, 1.0, dz - 0.07);
   [[-0.53, 1.25, 0.1, 2.5], [0.53, 1.25, 0.1, 2.5], [0, 2.52, 1.16, 0.08], [0, 2.12, 1.16, 0.06]].forEach(([x, y, w, h]) => add(B(w, h, 0.07), M.wood, x, y, dz - 0.03));
@@ -261,7 +267,9 @@ function main() {
       tappable.push(o);
     });
     scene.add(bed); $('wait').remove(); req();
-    if (!sessionStorage.getItem('pec-exp-hi')) { sessionStorage.setItem('pec-exp-hi', '1'); setTimeout(() => say('The experiment room. Nothing in here is finished. Drag to look about; tap the switch by the door.'), 600); }
+    if (!sessionStorage.getItem('pec-exp-hi')) { sessionStorage.setItem('pec-exp-hi', '1');
+      setTimeout(() => say(curator ? 'My experiment room. Nothing in here is finished.' : 'You weren’t meant to find this one. Well. Mind the wiring.'), 600);
+      if (tester && !curator) setTimeout(() => $('note').classList.add('on'), 5200); }
   }, undefined, () => { $('wait').textContent = 'The bed wouldn’t come in. Try again later.'; });
 
   /* ---------- looking about ---------- */
@@ -337,6 +345,29 @@ function main() {
   $('tInk').onchange = e => { useInk = e.target.checked; req(); };
   $('tShadow').onchange = e => { ceilingLight.castShadow = e.target.checked; renderer.shadowMap.needsUpdate = true; scene.traverse(o => { if (o.material) o.material.needsUpdate = true; }); req(); };
   $('tSharp').onchange = e => { sharp = +e.target.value; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, sharp)); renderer.setSize(innerWidth, innerHeight); req(); };
+  /* ---------- who sees what ---------- */
+  const back = $('back'); back.href = backTo; back.innerHTML = from === 'private' ? '&larr; My rooms' : '&larr; The corridor';
+  if (!(curator || tester)) { $('bPics').hidden = true; $('bTest').hidden = true; $('bNote').hidden = true; }
+  if (curator && !tester) $('bNote').hidden = true;
+
+  /* ---------- the testers' note to Marie (posted like a letter through the slot; she reads it backstage) ---------- */
+  $('bNote').onclick = () => $('note').classList.toggle('on');
+  $('noteX').onclick = () => $('note').classList.remove('on');
+  $('noteF').onsubmit = e => {
+    e.preventDefault();
+    const msg = $('noteMsg').value.trim(), err = $('noteErr');
+    if (msg.length < 2) { err.textContent = 'Write something first, dear.'; return; }
+    const dev = `[Experiment room] ${innerWidth}×${innerHeight} @${devicePixelRatio}x · ${$('read').textContent} · ink ${useInk ? 'on' : 'off'}, shadows ${ceilingLight.castShadow ? 'on' : 'off'}, sharpness ${sharp} · ${navigator.userAgent.slice(0, 160)}`;
+    err.textContent = 'Posting…';
+    fetch('data/notes.json', { cache: 'no-store' }).then(r => r.json()).then(c => String(c.api_url || '').replace(/\/$/, ''))
+      .then(api => fetch(api + '/letter', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ vid: '', name: $('noteName').value, message: (msg + '\n\n' + dev).slice(0, 1000), trail: {}, website: '' }) }))
+      .then(r => r.json().then(j => ({ ok: r.ok && j.ok, j })))
+      .then(res => { if (!res.ok) { err.textContent = (res.j && res.j.error) || 'The post is stuck. Try again in a moment.'; return; }
+        err.textContent = ''; $('noteF').innerHTML = '<p class="hand">Posted. Marie will read it. Thank you, tester.</p>'; })
+      .catch(() => { err.textContent = 'The post is stuck. Try again in a moment.'; });
+  };
+
   $('bPics').onclick = () => $('pics').classList.add('on');
   $('picsX').onclick = () => $('pics').classList.remove('on');
 
