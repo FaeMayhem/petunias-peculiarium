@@ -30,6 +30,7 @@ def head(title, desc, up):
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{E(title)}</title>
+  <script>if (/[?&]embed=1/.test(location.search)) document.documentElement.classList.add("embed");</script>
   <meta name="description" content="{E(desc)}">
   <meta name="theme-color" content="#111614">
   <meta property="og:title" content="{E(title)}">

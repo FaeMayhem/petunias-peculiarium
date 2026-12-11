@@ -85,6 +85,25 @@
     })();
     </script>
 
+    <h2>The house plan</h2>
+    <p class="small">Tap a room to walk straight into it. Petunia's rooms open only on your devices.</p>
+    <div class="house-plan">
+      <div class="hp-floor"><span class="hp-name">Attic</span><a href="./?room=attic">The attic</a></div>
+      <div class="hp-floor"><span class="hp-name">Upstairs</span><a href="./?room=land">The landing</a><a href="./">The study</a><a href="./?room=bath">The bathroom</a></div>
+      <div class="hp-floor"><span class="hp-name">Ground floor</span><a href="./?room=out">Outside, on the steps</a><a href="./?room=hall">The hall</a><a href="./?room=parlor">The séance parlor</a><a href="./?room=library">The library</a><a href="./?room=music">The music room</a><a href="./?room=map">The map room</a><a href="./?room=kitchen">The kitchen</a><a href="./?room=glass">The glasshouse</a></div>
+      <div class="hp-floor hp-secret"><span class="hp-name">Behind the cupboard</span><a href="./?room=society">The Society room</a><a href="./?room=private">&#128274; Petunia's rooms</a></div>
+      <div class="hp-floor hp-below"><span class="hp-name">Below</span><a href="./?room=lab">The laboratory</a><a href="./?room=tunnels">Atticus's tunnels</a></div>
+    </div>
+    <style>
+      .house-plan { display: grid; gap: .45rem; margin: .6rem 0 1.4rem; }
+      .hp-floor { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; padding: .6rem; border: 2px solid #6b4a24; border-radius: 4px; background: rgba(40, 24, 16, .5); }
+      .hp-name { flex: 0 0 100%; font-variant: small-caps; letter-spacing: .06em; color: #c8a868; font-size: .95rem; }
+      .hp-floor a { display: inline-block; padding: .45rem .7rem; min-height: 40px; line-height: 1.5; border: 1px solid #8a6a3a; border-radius: 3px; background: #efe4c8; color: #2a1a10; text-decoration: none; }
+      .hp-floor a:hover, .hp-floor a:focus-visible { background: #fff3d6; }
+      .hp-secret { border-style: dashed; }
+      .hp-below { background: rgba(20, 16, 12, .6); }
+    </style>
+
     <h2>Personal parcels</h2>
     <p class="small">Sealed envelopes in the desk drawer of the walk-in study. Everyone can see who an envelope is for; only the word you give that person opens it, and the first to open it keeps it. Inside: a teacup to paint and a guest room. Tick the boxes to make them a tester (their visits are logged with their name) or to let them backstage (the sigil token works for them, and they can look here but not change anything).</p>
     <form class="bs-row" id="parcel-form" autocomplete="off" style="flex-wrap:wrap;gap:.5rem">

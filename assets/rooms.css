@@ -87,3 +87,13 @@ html.embed .room-tone { display: none !important; }
 .house .h-glayer .rm-fog { position: absolute; background: rgba(232, 238, 236, .82); display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 1.4s ease; pointer-events: none; }
 .rm-fog span { font: italic 2.2em/1 Georgia, serif; color: rgba(90, 104, 104, .85); transform: rotate(-6deg); }
 .house .h-glayer .rm-fog.on { opacity: 1; }
+/* the glasshouse's tentacled thing sways, and grabs when touched */
+.house .h-glayer .rm-sway { transform-origin: 50% 96%; animation: rmSway 5s ease-in-out infinite; }
+.house .h-glayer .rm-sway.grab { animation: rmGrab .9s ease-in-out, rmSway 5s ease-in-out .9s infinite; }
+@keyframes rmSway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg) skewX(-2deg); } }
+@keyframes rmGrab { 0% { transform: rotate(0); } 30% { transform: rotate(-14deg) scale(1.08); } 60% { transform: rotate(10deg) scale(1.04); } 100% { transform: rotate(0); } }
+html.calm .house .h-glayer .rm-sway { animation: none; }
+/* the dumbwaiter's choices */
+.rm-dw { display: flex; flex-wrap: wrap; gap: .4rem; margin: .6rem 0; }
+.rm-dw .soc-btn { font-size: .95rem; }
+.rm-dw-out { min-height: 3.2em; }
