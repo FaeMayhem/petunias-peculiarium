@@ -415,10 +415,13 @@
   var ROOM = { wall: [['damask', 'Green damask'], ['stripe', 'Plum stripe'], ['moth', 'Moths on grey'], ['ivy', 'Ivy vine'], ['dragon', 'Green and black, with dragons']],
     quilt: [['crazy', 'Crazy quilt'], ['star', 'Red stars'], ['velvet', 'Black velvet'], ['ivy', 'Ivy'], ['scales', 'Dragon scales']],
     lamp: [['oil', 'Oil lamp'], ['candle', 'Candlestick'], ['dragonfly', 'Dragonfly shade']],
-    vine: [['none', 'Bare'], ['window', 'Ivy round the window']], plant: [['none', 'Nothing'], ['ivy', 'A little potted ivy']] };
+    vine: [['none', 'Bare'], ['window', 'Ivy round the window']], plant: [['none', 'Nothing'], ['ivy', 'A little potted ivy']],
+    trunk: [['none'], ['yes']], chair: [['none'], ['yes']], readlamp: [['none'], ['yes']], shelves: [['none'], ['yes']], stand: [['none'], ['yes']] };
+  // furniture a lodger can add (Marie, 11 Dec), offered as tick boxes
+  var FURN = [['trunk', 'A trunk for clothes, at the foot of the bed'], ['chair', 'An armchair by the desk'], ['readlamp', 'A reading lamp behind the chair'], ['shelves', 'Bookshelves over the desk and dresser'], ['stand', 'A coat stand: dressing gown, shawl, bonnet, slippers']];
   var ROOM_KEEP = { wall: ['dragon'], quilt: ['scales'] };
   var ROOM_LEGEND = { wall: 'Wallpaper', quilt: 'Quilt', lamp: 'Lamp', vine: 'At the window', plant: 'On the dresser' };
-  function roomPrefs() { var r = (me && me.room) || {}; return { wall: r.wall || 'damask', quilt: r.quilt || 'crazy', lamp: r.lamp || 'oil', vine: r.vine || 'none', plant: r.plant || 'none', gifts: Array.isArray(r.gifts) ? r.gifts : [], note: r.note || '' }; }
+  function roomPrefs() { var r = (me && me.room) || {}; return { wall: r.wall || 'damask', quilt: r.quilt || 'crazy', lamp: r.lamp || 'oil', vine: r.vine || 'none', plant: r.plant || 'none', trunk: r.trunk || 'none', chair: r.chair || 'none', readlamp: r.readlamp || 'none', shelves: r.shelves || 'none', stand: r.stand || 'none', gifts: Array.isArray(r.gifts) ? r.gifts : [], note: r.note || '' }; }
   function openRoom(direct) {
     if (!hasRoom() || G) return;
     var name = me.name || 'C.';
@@ -636,6 +639,20 @@
     var plantEl = tap('left', 'A little potted ivy', 600, 440, 710, 570, function () { rsay(pick('ivy', ['Ivy. It clings to whatever it loves and won’t be talked out of it.', 'It’s grown an inch since yesterday. Toward you.', 'Water it on Sundays. It knows when you forget.'])); });
     plantEl.classList.add('soc-g-img'); plantEl.innerHTML = '<img alt="" src="' + A + 'ivyplant.png">'; if (p.plant !== 'ivy') plantEl.style.display = 'none';
     var vineEl = at('right', 'soc-g-img soc-ivywin', 0, 0, 824, 820, '<img alt="" src="' + A + 'ivywin.png">'); vineEl.style.pointerEvents = 'none'; if (p.vine !== 'window') vineEl.style.display = 'none';
+    // FURNITURE the lodger has chosen (Change the room > Furniture)
+    var furn = {};
+    function fpiece(key, face, label, x0, y0, x1, y1, src, lines) {
+      var n = lines ? tap(face, label, x0, y0, x1, y1, function () { rsay(pick('f-' + key + label.length, lines)); }) : at(face, 'soc-g-img', x0, y0, x1, y1);
+      n.classList.add('soc-g-img'); n.innerHTML = '<img alt="" src="' + (src.indexOf('/') > -1 ? src : A + src) + '">';
+      (furn[key] = furn[key] || []).push(n); if (p[key] !== 'yes') n.style.display = 'none'; return n;
+    }
+    fpiece('trunk', 'front', 'A trunk for clothes at the foot of the bed', 40, 712, 210, 812, 'g-trunk.png', ['Your clothes, folded. The winter things are at the bottom, where winter belongs.', 'It locks. You have the only key. Probably.']);
+    var rl = fpiece('readlamp', 'left', 'A reading lamp, leaning over the chair', 14, 396, 134, 816, 'g-floorlamp.png', ['A good lamp. It leans in when the story gets good.', 'Reading light. Petunia approves of reading in bed, in chairs, and in the bath, in that order.']);
+    var rlg = at('left', 'soc-r-glow soc-g-glow', -60, 360, 240, 620); (furn.readlamp = furn.readlamp || []).push(rlg); if (p.readlamp !== 'yes') rlg.style.display = 'none';
+    fpiece('chair', 'left', 'An armchair in the corner by the desk', 60, 512, 240, 812, 'assets/house/armchair.png?v=2', ['Sit. The springs only complain a little.', 'The best chair in the room. Vesalius thinks so too.']);
+    fpiece('shelves', 'left', 'Books on a shelf over the desk', 292, 344, 532, 408, 'g-shelf-desk.png', ['Your books. One of them has been borrowed and put back in the wrong place.', 'There’s a skull for a bookend. Of course there is.']);
+    fpiece('shelves', 'left', 'Books on a shelf over the dresser', 572, 360, 802, 424, 'g-shelf-dresser.png', ['More books. A room without them isn’t a room, it’s a corridor with a bed.']);
+    fpiece('stand', 'right', 'A coat stand: a dressing gown, a shawl, a bonnet, slippers', 346, 374, 536, 814, 'g-coatstand.png', ['Your dressing gown, your shawl, your bonnet, your slippers. The slippers are warm. Don’t ask why.', 'Everything for a cold night and a dark landing.']);
     // GIFTS: things waiting in a room Marie got ready for someone (from their envelope)
     var gifts = p.gifts || [];
     function has(g) { return gifts.indexOf(g) > -1; }
@@ -690,6 +707,7 @@
     bar.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
     bar.querySelector('.soc-g-change').addEventListener('click', function () { chooser(); });
     bar.querySelector('.soc-g-out').addEventListener('click', function () { out(); });
+    if (lsRaw('pec-curator') === '1' && window.PeculiariumRooms && window.PeculiariumRooms.keys) { var kb = el('button', 'soc-btn soc-g-keys', null, 'My keys'); kb.type = 'button'; bar.insertBefore(kb, bar.querySelector('.soc-g-out')); kb.addEventListener('click', function () { window.PeculiariumRooms.keys(); }); }
     var dn = bar.querySelector('.soc-g-down'); if (dn) dn.addEventListener('click', function () { out(true); window.PeculiariumRooms.go('land', 'door'); });
     var lampOn = true;
     function lampHit() { lampOn = !lampOn; H.stage.classList.toggle('gdark', !lampOn); rsay(lampOn ? 'Better.' : pick('dark', ['Dark. The moon does what it can.', 'Lamp out. The house is listening now.'])); }
@@ -700,7 +718,7 @@
       if (!quiet) { H.guest(false); H.turn(180); } G = null;
       var bk = document.querySelector('.soc-door-glow'); if (bk) bk.classList.remove('on');
     }
-    G = { out: out, L: L, p: p, art: artEl, bed: bed, lamp: lamp, vine: vineEl, plant: plantEl };
+    G = { out: out, L: L, p: p, art: artEl, bed: bed, lamp: lamp, vine: vineEl, plant: plantEl, furn: furn };
     H.guest(true);
     if (!ls('pec-room-seen')) { ls('pec-room-seen', '1'); setTimeout(function () { rsay('Your room. Make yourself at home. Letters on the desk, behind you.'); }, 900); }
     if (C && !PREVIEW) call('/society/save', { token: token, jars: jarsFound(), rank: rankNow() }).then(function (j) { if (j.ok) remember(null, j.member); }).catch(function () {});
@@ -739,14 +757,15 @@
   function chooser() {
     var H = window.PeculiariumHouse.ui; if (!G || H.stage.querySelector('.soc-choose')) return;
     var p = roomPrefs(), art = roomArt();
-    var c = el('div', 'soc-choose soc-choose-g', H.stage, Object.keys(ROOM).map(function (k) {
+    var c = el('div', 'soc-choose soc-choose-g', H.stage, Object.keys(ROOM).filter(function (k) { return !FURN.some(function (f) { return f[0] === k; }); }).map(function (k) {
       return '<fieldset><legend>' + ROOM_LEGEND[k] + '</legend>' + ROOM[k].filter(function (v) { return !(ROOM_KEEP[k] && ROOM_KEEP[k].indexOf(v[0]) > -1) || p[k] === v[0]; }).map(function (v) { return '<label><input type="radio" name="' + k + '" value="' + v[0] + '"' + (p[k] === v[0] ? ' checked' : '') + '> ' + v[1] + '</label>'; }).join('') + '</fieldset>';
-    }).join('') + '<fieldset><legend>Over the bed</legend>' + ARTS.map(function (v) { return '<label><input type="radio" name="art" value="' + v[0] + '"' + (art === v[0] ? ' checked' : '') + '> ' + v[1] + '</label>'; }).join('') + '</fieldset>' +
+    }).join('') + '<fieldset><legend>Furniture</legend>' + FURN.map(function (f) { return '<label><input type="checkbox" name="' + f[0] + '"' + (p[f[0]] === 'yes' ? ' checked' : '') + '> ' + f[1] + '</label>'; }).join('') + '</fieldset>' + '<fieldset><legend>Over the bed</legend>' + ARTS.map(function (v) { return '<label><input type="radio" name="art" value="' + v[0] + '"' + (art === v[0] ? ' checked' : '') + '> ' + v[1] + '</label>'; }).join('') + '</fieldset>' +
       '<div class="soc-btns"><button type="button" class="soc-btn soc-repaint">Repaint my cup</button><button type="button" class="soc-btn soc-go">Done</button></div>');
     c.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
     c.querySelector('.soc-repaint').addEventListener('click', function () { c.remove(); paint(false); });
     c.addEventListener('change', function () {
       var room = Object.assign({}, me.room || {}); Object.keys(ROOM).forEach(function (k) { var i = c.querySelector('input[name=' + k + ']:checked'); if (i) room[k] = i.value; });
+      FURN.forEach(function (f) { var i = c.querySelector('input[name=' + f[0] + ']'); room[f[0]] = i && i.checked ? 'yes' : 'none'; (G.furn[f[0]] || []).forEach(function (n) { n.style.display = room[f[0]] === 'yes' ? '' : 'none'; }); });
       if (G.vine) G.vine.style.display = room.vine === 'window' ? '' : 'none';
       if (G.plant) G.plant.style.display = room.plant === 'ivy' ? '' : 'none';
       Object.keys(G.L).forEach(function (k) { var w = G.L[k].querySelector('.h-gwall'); if (w) w.src = A + 'gwall-' + room.wall + '-' + k + '.png?v=2'; });

@@ -438,15 +438,18 @@
       stage.style.setProperty('--S', S + 'px'); stage.style.setProperty('--H', HH + 'px');
     }
     // zoom (pinch, or the mouse wheel) narrows the view instead of letting the browser magnify the page
-    var zoom = 1, tZoom = 1, ZMAX = 2.8, unzoomBtn = null, lastTap = 0;
+    var zoom = 1, tZoom = 1, ZMAX = 2.8, unzoomBtn = null, lastTap = 0, lastCam = '', lastP = 0;
     function pitchLimit() { return 44 + (tZoom - 1) * 14; }      // zoomed in, you can look further up and down
     function render() {
       yaw += (tYaw - yaw) * .18; pitch += (tPitch - pitch) * .18; zoom += (tZoom - zoom) * .2;
       if (unzoomBtn) unzoomBtn.classList.toggle('on', tZoom > 1.05);
-      var p = S / 2 * zoom;
-      stage.style.perspective = p + 'px';
+      if (Math.abs(tYaw - yaw) < .02) yaw = tYaw; if (Math.abs(tPitch - pitch) < .02) pitch = tPitch; if (Math.abs(tZoom - zoom) < .001) zoom = tZoom;
+      var p = Math.round(S / 2 * zoom * 10) / 10;
+      // only touch the page when the view has actually moved: every change restyles hundreds of tiles, which an iPad feels (11 Dec)
+      var cam = 'translateY(' + (-LIFT) + 'px) translateZ(' + (p - 2) + 'px) rotateX(' + (Math.round(pitch * 20) / 20) + 'deg) rotateY(' + (Math.round(yaw * 20) / 20) + 'deg)';
+      if (p !== lastP) { lastP = p; stage.style.perspective = p + 'px'; }
       // the camera goes on every face, not on the box: a box turned edge-on can't be tapped through
-      cube.style.setProperty('--cam', 'translateY(' + (-LIFT) + 'px) translateZ(' + (p - 2) + 'px) rotateX(' + pitch + 'deg) rotateY(' + yaw + 'deg)');
+      if (cam !== lastCam) { lastCam = cam; cube.style.setProperty('--cam', cam); }
     }
     function loop() {
       tYaw = dragYaw + (gyroOn && gyro ? gyro.yaw : 0);
@@ -511,7 +514,7 @@
       if (!gyro) { gyro = { h0: head, yaw: 0, pitch: 0, raw: 0 }; gyroOff = elev; }   // however you're holding it when you come in counts as looking straight ahead
       var dh = head - gyro.h0; dh = ((dh + 540) % 360) - 180;             // unwrap
       var cont = gyro.raw + (((dh - gyro.raw + 540) % 360) - 180);       // keep turning past 180 smoothly
-      gyro.raw = cont; gyro.yaw = cont; gyro.pitch = elev;
+      gyro.raw = cont; if (Math.abs(cont - gyro.yaw) > .25) gyro.yaw = cont; if (Math.abs(elev - gyro.pitch) > .25) gyro.pitch = elev;   // a steady hand shouldn't redraw the room
     }
     function askGyro() {
       if (calm() || !window.DeviceOrientationEvent) return;

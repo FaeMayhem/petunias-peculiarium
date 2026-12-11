@@ -114,6 +114,77 @@ def tun_left3():                                                                
     d.line((366, 0, 366, 40), fill=(90, 110, 110, A), width=3); d.ellipse((360, 40, 372, 54), fill=(120, 150, 150, A))
     return im
 
+# ---------------- stairs you could actually climb: an oblique view, so every step shows its tread, its riser and the stringer ----------------
+def stair_flight(w, h, xb, yb, xt, yt, n, depth=(46, -26), tread=(150, 104, 66), riser=(96, 62, 38), side=(70, 44, 26), runner=None, rail=True, rail_col=(54, 32, 18)):
+    """a flight rising from (xb, yb) at the bottom to (xt, yt) at the top, left to right, drawn on a transparent w x h layer"""
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    run = (xt - xb) / n; rise = (yb - yt) / n; dx, dy = depth
+    pts_edge = []
+    for i in range(n):
+        x = xb + i * run; y = yb - i * rise
+        # riser i: the vertical face, going back into the wall
+        d.polygon([(x, y), (x, y - rise), (x + dx, y - rise + dy), (x + dx, y + dy)], fill=riser + (A,))
+        if runner: d.polygon([(x, y - rise * .02), (x, y - rise), (x + dx * .8, y - rise + dy * .8), (x + dx * .8, y + dy * .8)], fill=dk(runner, .8) + (A,)) if False else None
+        # tread i: the top, the lightest face
+        d.polygon([(x, y - rise), (x + run, y - rise), (x + run + dx, y - rise + dy), (x + dx, y - rise + dy)], fill=tread + (A,))
+        if runner:
+            a, b = .18, .82
+            d.polygon([(x + dx * a, y - rise + dy * a), (x + run + dx * a, y - rise + dy * a), (x + run + dx * b, y - rise + dy * b), (x + dx * b, y - rise + dy * b)], fill=runner + (A,))
+            d.polygon([(x + dx * a, y + dy * a), (x + dx * a, y - rise + dy * a), (x + dx * b, y - rise + dy * b), (x + dx * b, y + dy * b)], fill=dk(runner, .78) + (A,))
+            d.line([(x + dx * a - 2, y - rise + dy * a), (x + dx * b + 2, y - rise + dy * b)], fill=(226, 190, 110, A), width=3)   # stair rod
+        d.line([(x, y - rise), (x + run, y - rise)], fill=lt(tread, 1.25) + (A,), width=3)          # the nosing catches the light
+        pts_edge += [(x, y), (x, y - rise)]
+    pts_edge.append((xt, yt))
+    # the near stringer: a solid board under the steps, so the flight looks like it could carry you
+    th = max(18, rise * 1.1)
+    d.polygon(pts_edge + [(xt, yt + th), (xb + 2, yb + th)], fill=side + (A,))
+    d.line(pts_edge, fill=dk(side, .6) + (A,), width=3)
+    d.line([(xb, yb + th), (xt, yt + th)], fill=lt(side, 1.3) + (A,), width=4)
+    for i in range(1, n, 2):                                                                        # panel lines on the stringer
+        x = xb + i * run; d.line([(x, yb - i * rise + 4), (x, yb - i * rise + th - 6)], fill=dk(side, .75) + (A,), width=2)
+    if rail:                                                                                        # balusters on every tread, a handrail along the slope
+        top = []
+        for i in range(n):
+            x = xb + i * run + run * .5; y = yb - (i + 1) * rise
+            hgt = rise * 3.2 if rise > 20 else 70
+            d.line([(x, y), (x, y - hgt)], fill=rail_col + (A,), width=5); top.append((x, y - hgt))
+        d.line([(xb, top[0][1] + rise * .5)] + top + [(xt + 10, top[-1][1] - rise * .5)], fill=dk(rail_col, .8) + (A,), width=12)
+        d.line([(xb, top[0][1] + rise * .5 - 4)] + [(x, y - 4) for (x, y) in top] + [(xt + 10, top[-1][1] - rise * .5 - 4)], fill=lt(rail_col, 1.6) + (A,), width=3)
+        sphere(im, (xb - 16, top[0][1] + rise * .5 - 26, xb + 16, top[0][1] + rise * .5 + 6), lt(rail_col, 1.3)); d = ImageDraw.Draw(im)
+    return im
+
+def land_back4():
+    im, d = R2.landwall()
+    # the stairwell, left: across the gap you see the flight going down along the far wall, past the banister on your side
+    d.rectangle((40, 300, 490, 800), fill=(18, 12, 10, A))
+    vshade(im, (40, 300, 490, 800), (60, 40, 46), .9, .4); d = ImageDraw.Draw(im)
+    glow(im, (40, 640, 260, 860), (255, 200, 130), 90, 30); d = ImageDraw.Draw(im)
+    fl = stair_flight(W, H, 20, 930, 470, 600, 9, depth=(60, -30), tread=(150, 104, 66), riser=(92, 58, 36), side=(66, 40, 24), runner=(120, 36, 60), rail=False)
+    mask = Image.new('L', (W, H), 0); ImageDraw.Draw(mask).rectangle((40, 300, 490, 800), fill=255)
+    im.paste(fl, (0, 0), Image.composite(fl.getchannel('A'), Image.new('L', (W, H), 0), mask)); d = ImageDraw.Draw(im)
+    d.rectangle((40, 300, 60, 800), fill=WOOD + (A,)); d.rectangle((470, 300, 490, 800), fill=WOOD + (A,))
+    # your side: the landing's banister, close, along the edge of the well
+    # the banister runs only part way: it stops at a newel post, and the gap beyond it is the top of the stairs (Marie: it blocked the way)
+    for x in range(56, 270, 34): cylinder(im, (x, 600, x + 14, 800), WOOD_D)
+    d = ImageDraw.Draw(im); cylinder(im, (36, 580, 290, 604), WOOD_L, horizontal=True)
+    cylinder(im, (20, 560, 64, 800), WOOD); sphere(im, (12, 530, 72, 584), WOOD_L)
+    cylinder(im, (272, 560, 314, 800), WOOD); sphere(im, (264, 530, 322, 584), WOOD_L)
+    # through the gap, the landing floor runs on to the head of the stairs, with the runner leading onto them
+    d = ImageDraw.Draw(im)
+    d.polygon([(316, 800), (490, 800), (490, 598), (404, 598)], fill=(86, 58, 38, A))
+    for k in range(1, 8): y = 800 - k * 28; d.line((316 + (404 - 316) * (800 - y) / 202, y, 490, y), fill=(66, 44, 28, A), width=2)
+    d.polygon([(372, 800), (452, 800), (462, 600), (430, 600)], fill=(120, 36, 60, A))
+    # the attic stair, right: steep and narrow, a rail on the open side, a hatch at the top
+    d = ImageDraw.Draw(im); d.rectangle((520, 0, 800, 800), fill=(26, 20, 22, A))
+    vshade(im, (520, 0, 800, 800), (50, 40, 44), .6, 1.0); d = ImageDraw.Draw(im)
+    at = stair_flight(W, H, 540, 800, 770, 70, 12, depth=(26, -16), tread=(150, 108, 70), riser=(96, 64, 40), side=(70, 46, 28), rail=True, rail_col=(60, 38, 22))
+    im.alpha_composite(at); d = ImageDraw.Draw(im)
+    d.rectangle((600, 0, 800, 40), fill=(10, 8, 6, A)); d.rectangle((596, 36, 804, 48), fill=(70, 50, 34, A))
+    glow(im, (620, -40, 800, 70), (180, 190, 210), 60, 20); d = ImageDraw.Draw(im)
+    d.rectangle((560, 120, 700, 148), fill=(226, 214, 186, A)); d.text((588, 128), 'THE ATTIC', fill=(60, 30, 20, A))
+    return im
+
 if __name__ == '__main__':
+    save(land_back4(), 'land-back')
     save(tun_front3(), 'tunnels-front'); save(tun_right3(), 'tunnels-right'); save(tun_back3(), 'tunnels-back'); save(tun_left3(), 'tunnels-left')
     R2.flatten_all()

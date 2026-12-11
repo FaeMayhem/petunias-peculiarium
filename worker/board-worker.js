@@ -153,7 +153,8 @@ const CARD_WORDS = ("amber anchor attic ballast bellows bonnet brass bramble can
   "walnut wick willow wren yarrow").split(" ");
 const PATTERNS = ["willow", "roses", "moths", "skull"];
 const ROOM = { wall: ["damask", "stripe", "moth", "ivy", "dragon"], quilt: ["crazy", "star", "velvet", "ivy", "scales"], lamp: ["oil", "candle", "dragonfly"],
-  vine: ["none", "window"], plant: ["none", "ivy"] };
+  vine: ["none", "window"], plant: ["none", "ivy"],
+  trunk: ["none", "yes"], chair: ["none", "yes"], readlamp: ["none", "yes"], shelves: ["none", "yes"], stand: ["none", "yes"] };
 // a room Marie gets ready for someone she invites (11 Dec): chosen on their envelope backstage, set up when they open it.
 // Gifts and the pillow note are only ever set from an envelope; a lodger's own saves keep them.
 const PRESETS = { max: { wall: "dragon", quilt: "scales", lamp: "candle", vine: "none", plant: "none", gifts: ["dragons", "egg", "records", "map", "desk", "tunnel", "note"] } };
