@@ -21,7 +21,7 @@
   function lsRaw(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function el(tag, cls, parent, htmlStr) { var e = document.createElement(tag); if (cls) e.className = cls; if (htmlStr != null) e.innerHTML = htmlStr; if (parent) parent.appendChild(e); return e; }
-  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/society.css?v=8'; document.head.appendChild(link);
+  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/society.css?v=9'; document.head.appendChild(link);
 
   /* ---------- talking to the worker ---------- */
   var apiP = fetch('data/notes.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (c) { return String(c.api_url || '').replace(/\/$/, ''); }).catch(function () { return ''; });
@@ -296,7 +296,7 @@
   }
   function paint(first) {
     var cur = { name: me && me.name && me.name !== 'C.' ? me.name : '', pattern: (me && me.pattern) || 'willow', shown: (me && me.shown) || 'initials', public_name: (me && me.public_name) || '' };
-    var o = overlay('soc-paper soc-paint', '<form class="soc-card" autocomplete="off"><h2>' + (first ? 'Paint your cup' : 'Your cup') + '</h2>' +
+    var o = overlay('soc-paper soc-paint', '<form class="soc-card" autocomplete="off">' + (first ? '' : '<button type="button" class="soc-x soc-xtop" aria-label="Close">&times;</button>') + '<h2>' + (first ? 'Paint your cup' : 'Your cup') + '</h2>' +
       '<div class="soc-cup-big"></div>' +
       '<label for="soc-name">Your name, in gold</label><input id="soc-name" maxlength="18" value="' + esc(cur.name) + '" placeholder="as it should read on the cup">' +
       '<fieldset class="soc-pats"><legend>The pattern</legend>' + PATTERNS.map(function (p) { return '<label><input type="radio" name="pat" value="' + p[0] + '"' + (p[0] === cur.pattern ? ' checked' : '') + '><span class="soc-pat">' + cupSVG(p[0], '', 0, { alt: p[1] }) + '<small>' + p[1] + '</small></span></label>'; }).join('') + '</fieldset>' +
@@ -310,7 +310,7 @@
     function val(n) { var c = f.querySelector('input[name=' + n + ']:checked'); return c ? c.value : ''; }
     function draw() { big.innerHTML = cupSVG(val('pat'), nm.value.trim(), Math.max(rankNow(), (me && me.rank) || 0), { alt: 'Your teacup' }); warn.hidden = val('show') !== 'name'; }
     f.addEventListener('input', draw); f.addEventListener('change', draw); draw();
-    var x = f.querySelector('.soc-x'); if (x) x.addEventListener('click', function () { o._close(); });
+    f.querySelectorAll('.soc-x').forEach(function (x) { x.addEventListener('click', function () { o._close(); }); });
     f.addEventListener('submit', function (e) {
       e.preventDefault(); var name = nm.value.trim();
       if (!name) { err.textContent = 'A cup with no name gets borrowed. Put your name on it.'; nm.focus(); return; }
@@ -393,7 +393,19 @@
     var H = window.PeculiariumHouse && window.PeculiariumHouse.ui; if (!H) return;
     var p = roomPrefs(), name = me.name || 'C.';
     var L = { front: H.layer('front'), right: H.layer('right'), back: H.layer('back'), left: H.layer('left') };
-    Object.keys(L).forEach(function (k) { L[k].innerHTML = '<img class="h-gwall" alt="" src="' + A + 'gwall-' + p.wall + '-' + k + '.png">'; });
+    Object.keys(L).forEach(function (k) { L[k].innerHTML = '<img class="h-gwall" alt="" src="' + A + 'gwall-' + p.wall + '-' + k + '.png?v=2">'; });
+    // the window's glass is clear in the art: behind it, the real sky over Boston (time of day, moon phase, stars), like the study's
+    (function () {
+      var bh = +new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', hourCycle: 'h23' }).format(new Date());
+      var bm = +new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', minute: 'numeric' }).format(new Date());
+      var hr = bh + bm / 60, tod = hr < 5.5 || hr >= 19 ? 'night' : hr < 7.5 ? 'dawn' : hr < 16 ? 'day' : 'dusk';
+      var sky = document.createElement('div'); sky.className = 'soc-sky sky-' + tod; L.right.insertBefore(sky, L.right.firstChild); H.pos(sky, 66, 116, 304, 444);
+      if (tod === 'night' || tod === 'dusk') {
+        var age = ((Date.now() / 864e5 - 10962.75) % 29.530588 + 29.530588) % 29.530588, ph = age / 29.530588, lit = ph < 0.5 ? ph * 2 : (1 - ph) * 2;
+        if (lit > 0.06) { var mo = el('span', 'soc-moon', sky, '<i></i>'); mo.firstChild.style.left = (ph < 0.5 ? -1 : 1) * Math.round(lit * 100) + '%'; }
+        if (tod === 'night') el('span', 'soc-stars', sky);
+      }
+    })();
     function at(face, cls, x0, y0, x1, y1, inner) { var n = el('div', cls, L[face], inner || ''); H.pos(n, x0, y0, x1, y1); return n; }
     function tap(face, label, x0, y0, x1, y1, fn) { return H.hot(L[face], label, x0, y0, x1, y1, fn); }
     function rsay(t) { H.say(t); }
@@ -407,7 +419,10 @@
     var glow = at('front', 'soc-r-glow soc-g-glow', 560, 380, 860, 700);
     var lamp = tap('front', 'Your lamp. Tap to put it out.', 676, 500, 796, 650, function () { lampHit(); });
     lamp.classList.add('soc-g-img'); lamp.innerHTML = '<img alt="" src="' + A + 'lamp-' + p.lamp + '.png">';
-    var cup = tap('front', 'Your teacup. Tap to repaint it.', 654, 604, 698, 646, function () { paint(false); });
+    var cup = tap('front', 'Your teacup', 654, 604, 698, 646, function () {      // repainting lives under Change the room now (Marie, 11 Dec)
+      if (cup.classList.contains('tea')) rsay(pick('sip', ['You sip. Still hot.', 'Good and strong.', 'Mind the leaves at the bottom. They tell fortunes, and not nice ones.']));
+      else rsay(pick('cupnote', ['Your cup. Empty, for now. The kettle’s on the stove.', 'It’s yours, gold name and all. To repaint it: Change the room.']));
+    });
     cup.classList.add('soc-r-cup'); cup.innerHTML = cupSVG(me.pattern, '', Math.max(me.rank || 0, rankNow()), { alt: 'Your teacup' });
     // RIGHT: the window and two shelves of specimens
     tap('right', 'The window', 40, 90, 330, 460, function () { rsay(pick('win', ['Boston, asleep. Mostly.', 'Rooftops all the way to the harbor.', 'Something on the roof opposite is watching the moon. Let it.'])); });
@@ -612,11 +627,12 @@
     var c = el('div', 'soc-choose soc-choose-g', H.stage, Object.keys(ROOM).map(function (k) {
       return '<fieldset><legend>' + { wall: 'Wallpaper', quilt: 'Quilt', lamp: 'Lamp' }[k] + '</legend>' + ROOM[k].map(function (v) { return '<label><input type="radio" name="' + k + '" value="' + v[0] + '"' + (p[k] === v[0] ? ' checked' : '') + '> ' + v[1] + '</label>'; }).join('') + '</fieldset>';
     }).join('') + '<fieldset><legend>Over the bed</legend>' + ARTS.map(function (v) { return '<label><input type="radio" name="art" value="' + v[0] + '"' + (art === v[0] ? ' checked' : '') + '> ' + v[1] + '</label>'; }).join('') + '</fieldset>' +
-      '<div class="soc-btns"><button type="button" class="soc-btn soc-go">Done</button></div>');
+      '<div class="soc-btns"><button type="button" class="soc-btn soc-repaint">Repaint my cup</button><button type="button" class="soc-btn soc-go">Done</button></div>');
     c.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+    c.querySelector('.soc-repaint').addEventListener('click', function () { c.remove(); paint(false); });
     c.addEventListener('change', function () {
       var room = {}; Object.keys(ROOM).forEach(function (k) { room[k] = c.querySelector('input[name=' + k + ']:checked').value; });
-      Object.keys(G.L).forEach(function (k) { var w = G.L[k].querySelector('.h-gwall'); if (w) w.src = A + 'gwall-' + room.wall + '-' + k + '.png'; });
+      Object.keys(G.L).forEach(function (k) { var w = G.L[k].querySelector('.h-gwall'); if (w) w.src = A + 'gwall-' + room.wall + '-' + k + '.png?v=2'; });
       G.bed.querySelector('img').src = A + 'bed-' + room.quilt + '.png';
       G.lamp.querySelector('img').src = A + 'lamp-' + room.lamp + '.png';
       var a = c.querySelector('input[name=art]:checked').value; ls('pec-room-art', a); G.art.querySelector('img').src = 'assets/house/paintings/' + a + '.png';
@@ -643,7 +659,7 @@
         'First week of each month, a visiting specimen hides. The ledger gives a riddle.',
         'Pin notes and stickers on the notice board.']) +
       '<h3>Yours, as a member</h3>' + li([
-        'Tap your cup on the nightstand to repaint it.',
+        'To repaint your cup: Change the room, then Repaint my cup.',
         '“Change the room” for wallpaper, quilt and lamp.',
         'Your calling card (on the desk) brings your cup, room and jars to another phone or computer: give the three words on the ledger page, or press and hold the brass token in the study’s desk drawer.'].concat(me && me.backstage ? ['Tap the brass token in the desk drawer to go backstage. Look at anything you like there.'] : [])) +
       '<h3>Coming</h3>' + li(['The fireplace is unveiled on Sunday, December 13.', 'More rooms open as the podcast goes on.', 'A map of the house, in the desk drawer.']) +

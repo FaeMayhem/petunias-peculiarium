@@ -246,10 +246,9 @@ def gwall(kind, side):
     if side == 'right':
         wx0, wy0, wx1, wy1 = 70, 120, 300, 440
         shadow(im, (wx0 - 12, wy0 - 6, wx1 + 12, wy1 + 18), 8, 120); d = ImageDraw.Draw(im)
-        d.rectangle((wx0, wy0, wx1, wy1), fill=(18, 24, 44, A))
+        # the glass is left clear (11 Dec): society.js puts the live sky (Boston time of day, real moon phase, stars) behind it
+        d.rectangle((wx0, wy0, wx1, wy1), fill=(0, 0, 0, 0))
         rnd = random.Random(9)
-        for _ in range(40): x, y = rnd.randrange(wx0 + 4, wx1 - 4), rnd.randrange(wy0 + 4, wy1 - 80); d.point((x, y), fill=(220, 220, 200, A))
-        d.ellipse((wx1 - 80, wy0 + 30, wx1 - 40, wy0 + 70), fill=(236, 228, 196, A)); d.ellipse((wx1 - 70, wy0 + 24, wx1 - 32, wy0 + 64), fill=(18, 24, 44, A))
         for x in range(wx0, wx1, 34): d.polygon([(x, wy1), (x + 16, wy1 - 60 - rnd.randint(0, 50)), (x + 34, wy1)], fill=(30, 30, 40, A))
         d.rectangle((wx0, wy0, wx1, wy1), outline=WOOD_D + (A,), width=10)
         d.line(((wx0 + wx1) // 2, wy0, (wx0 + wx1) // 2, wy1), fill=WOOD_D + (A,), width=6); d.line((wx0, (wy0 + wy1) // 2, wx1, (wy0 + wy1) // 2), fill=WOOD_D + (A,), width=6)
