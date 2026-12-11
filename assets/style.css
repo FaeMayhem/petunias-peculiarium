@@ -1986,3 +1986,11 @@ a.bs-locked::before { content: "\1F512"; font-size: .85em; margin-right: .3em; o
 .bs-locked::before { content: "\1F512"; font-size: .85em; margin-right: .3em; opacity: .85; display: inline-block; }
 span.bs-shut { color: var(--ink-soft); cursor: not-allowed; position: relative; }
 span.bs-shut.bs-said::after { content: attr(data-say); margin-left: .5em; font-family: var(--mono); font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: #c96a6f; }
+
+/* Home page: the name above the study (Marie, 10 Dec), and the study sized so name + study fit a laptop screen */
+body.home header.site .tagline { margin: .6rem 0 1.1rem; padding-top: .6rem; }
+body.home header.site .wrap { padding-top: 1.4rem; }
+@media (min-width: 700px) {
+  body.home header.site h1 { font-size: clamp(2.1rem, 5.4vh, 3.5rem); }
+  body.home .study { max-width: min(520px, max(340px, calc(100svh - 292px))); }
+}
