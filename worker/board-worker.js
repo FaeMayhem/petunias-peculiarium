@@ -158,7 +158,7 @@ const ROOM = { wall: ["damask", "stripe", "moth", "ivy", "dragon", "lace"], quil
   trunk: ["none", "yes"], chair: ["none", "yes"], readlamp: ["none", "yes"], shelves: ["none", "yes"], stand: ["none", "yes"] };
 // a room Marie gets ready for someone she invites (11 Dec): chosen on their envelope backstage, set up when they open it.
 // Gifts and the pillow note are only ever set from an envelope; a lodger's own saves keep them.
-const PRESETS = { max: { wall: "dragon", quilt: "scales", lamp: "candle", vine: "none", plant: "none", gifts: ["dragons", "egg", "records", "map", "desk", "tunnel", "note"] },
+const PRESETS = { max: { wall: "dragon", quilt: "scales", lamp: "candle", vine: "none", plant: "none", gifts: ["bedshelf", "dragons", "egg", "records", "map", "desk", "tunnel", "note"] },
   cassidy: { wall: "lace", quilt: "roses", lamp: "candle", rug: "moth", vine: "none", plant: "none", gifts: ["tv", "studio", "candelabra", "roses", "raven", "cameo", "note"] } };
 function initialsOf(name) {
   const parts = String(name || "").trim().split(/\s+/).filter(Boolean).slice(0, 3);

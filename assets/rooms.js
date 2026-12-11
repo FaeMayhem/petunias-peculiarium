@@ -518,7 +518,7 @@
   (function () {
     var re = false; try { re = sessionStorage.getItem('pec-reenter') === '1'; sessionStorage.removeItem('pec-reenter'); } catch (e) {}
     if (re) { var t0 = 0; (function back() { var k = document.querySelector('.study .st-key'); if (k && !H()) { k.click(); return; } if (t0++ < 40) setTimeout(back, 200); })(); return; }   // back into the walk-in after a change that needed a reload
-    var m = /[?&]room=([a-z]+)/.exec(location.search); if (!m || !(NAMES[m[1]] || m[1] === 'mine')) return;
+    var m = /[?&]room=([a-z-]+)/.exec(location.search); if (!m || !(NAMES[m[1]] || m[1] === 'mine' || /^peek-/.test(m[1]))) return;
     var want = m[1], tries = 0;
     (function wait() {
       var key = document.querySelector('.study .st-key');
@@ -528,6 +528,7 @@
       if (!(So && So.hasRoom && So.hasRoom())) { say('The house is for members of the Society. Find your cup first.'); return; }
       if (want === 'private' && ls('pec-curator') !== '1') { say('Only Petunia goes in there. Stay out.'); return; }
       if (want === 'mine') { So.enterRoom(); return; }
+      if (/^peek-/.test(want)) { if (ls('pec-curator') === '1' && So.peek) So.peek(want.slice(5)); return; }
       fade(NAMES[want], function () { build(want); });
     })();
   })();

@@ -476,6 +476,10 @@
   var ARTS = [['nightmare', 'Fuseli, The Nightmare'], ['isle', 'Böcklin, Isle of the Dead'], ['gravedigger', 'Schwabe, The Death of the Gravedigger'], ['flight', 'Goya, Witches’ Flight']];
   function roomArt() { var a = ls('pec-room-art'); return ARTS.some(function (x) { return x[0] === a; }) ? a : 'nightmare'; }
   var G = null;      // the open guest room
+  // Marie (curator) can look into the rooms she has made ready for her guests, as they'll first see them. Nothing is saved while peeking.
+  var PEEKS = { max: { name: 'Max', room: { wall: 'dragon', quilt: 'scales', lamp: 'candle', gifts: ['bedshelf', 'dragons', 'egg', 'records', 'map', 'desk', 'tunnel', 'note'], note: '(Your pillow note to Max goes here.)' } },
+                cassidy: { name: 'Cassidy', room: { wall: 'lace', quilt: 'roses', lamp: 'candle', rug: 'moth', gifts: ['tv', 'studio', 'candelabra', 'roses', 'raven', 'cameo', 'note'], note: '(Your pillow note to Cassidy goes here.)' } } };
+  var PEEK = null;
   function buildRoom() {
     var H = window.PeculiariumHouse && window.PeculiariumHouse.ui; if (!H) return;
     var p = roomPrefs(), name = me.name || 'C.';
@@ -689,6 +693,10 @@
     // GIFTS: things waiting in a room Marie got ready for someone (from their envelope)
     var gifts = p.gifts || [];
     function has(g) { return gifts.indexOf(g) > -1; }
+    if (has('bedshelf')) {         // Max: two long shelves over the bed, under the painting
+      at('front', 'soc-g-img', 212, 318, 612, 446, '<img alt="" src="' + A + 'g-shelf-bed.png">');
+      tap('front', 'Two long bookshelves over the bed', 212, 318, 612, 446, function () { rsay(pick('mxb', ['Dragons, wizards, a sea voyage or two, and a very old book of fairy tales with the scary bits left in.', 'The dragon at the end guards the shelf. It has opinions about who borrows what.', 'More books than a lodger needs. Exactly as many as Max needs.'])); });
+    }
     if (has('dragons')) {
       at('right', 'soc-g-img', 46, 474, 336, 644, '<img alt="" src="' + A + 'dragons.png">');
       [['A jade dragon', 'Jade, from a market stall that wasn’t there the next day.'], ['A red dragon, mid-roar', 'Red lacquer. It was roaring when it arrived; nobody taught it that.'], ['A brass dragon, the biggest', 'Brass, and heavy. The pride of the collection, and it knows it.'], ['A blue dragon, looking back', 'Blue glaze, looking over its shoulder. They always look back, the clever ones.'], ['A small black dragon', 'Black iron, the smallest. Never underestimate the smallest.']].forEach(function (d, i) {
@@ -798,12 +806,13 @@
       var tc = H.stage.querySelector('.soc-tea'); if (tc) tc.remove();
       Object.keys(L).forEach(function (k) { L[k].innerHTML = ''; }); FL.innerHTML = '';
       if (!quiet) { H.guest(false); H.turn(180); } G = null; if (H.roomTone) H.roomTone(true);
+      if (PEEK) { me = PEEK; PEEK = null; }
       var bk = document.querySelector('.soc-door-glow'); if (bk) bk.classList.remove('on');
     }
     G = { out: out, L: L, p: p, art: artEl, bed: bed, lamp: lamp, vine: vineEl, plant: plantEl, furn: furn, rug: rugFloor };
     H.guest(true); if (H.roomTone) H.roomTone(false);
     if (!ls('pec-room-seen')) { ls('pec-room-seen', '1'); setTimeout(function () { rsay('Your room. Make yourself at home. Letters on the desk, behind you.'); }, 900); }
-    if (C && !PREVIEW) call('/society/save', { token: token, jars: jarsFound(), rank: rankNow() }).then(function (j) { if (j.ok) remember(null, j.member); }).catch(function () {});
+    if (C && !PREVIEW && !PEEK) call('/society/save', { token: token, jars: jarsFound(), rank: rankNow() }).then(function (j) { if (j.ok) remember(null, j.member); }).catch(function () {});
   }
   window.addEventListener('pec-house-leave', function () { if (G) G.out(); });
   // ---------- the mirror: your own face, faintly (front camera, only after you tap and say yes; nothing saved or sent).
@@ -860,7 +869,7 @@
       var sendRoom = {}; Object.keys(ROOM).forEach(function (k) { sendRoom[k] = room[k]; });
       var sp = c.querySelector('input[name=spotify]');
       if (sp) { var sm = /open\.spotify\.com\/(?:intl-[a-z]{2}\/)?(playlist|album)\/([A-Za-z0-9]{10,40})/.exec(sp.value); sendRoom.spotify = sp.value.trim(); if (sm) room.spotify = sm[1] + ':' + sm[2]; else if (!sp.value.trim()) delete room.spotify; }
-      if (!PREVIEW) call('/society/save', { token: token, room: sendRoom }).then(function (j) { if (j.ok) remember(null, j.member); }).catch(function () {});
+      if (!PREVIEW && !PEEK) call('/society/save', { token: token, room: sendRoom }).then(function (j) { if (j.ok) remember(null, j.member); }).catch(function () {});
     });
     c.querySelector('.soc-go').addEventListener('click', function () { c.remove(); });
   }
@@ -905,7 +914,9 @@
   if (H()) setupStudy();
   window.PeculiariumSociety = { hasRoom: hasRoom, openRoom: openRoom, cup: cupSVG, member: function () { return me; }, token: function () { return token; },
     enterRoom: function () { if (!G && hasRoom()) buildRoom(); }, closeRoom: function () { if (G) G.out(true); }, inRoom: function () { return !!G; },
-    shelf: function () { return call('/society/shelf'); } };
+    shelf: function () { return call('/society/shelf'); },
+    peek: function (who) { var P = PEEKS[who]; if (!P || G || PEEK) return; PEEK = me; me = { name: P.name, room: JSON.parse(JSON.stringify(P.room)) }; buildRoom();
+      setTimeout(function () { var h = H(); if (h) h.say('Peeking: ' + P.name + '’s room as it will look the day they open the envelope. Nothing you change here is kept.'); }, 900); } };
   // tell the visitor log who's here, for Marie's testers (worker tags only members she marked as testers)
   window.PeculiariumSocietyToken = function () { return PREVIEW ? '' : token; };
 })();
