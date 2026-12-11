@@ -205,3 +205,20 @@ body > .soc-ov { position: fixed; z-index: 9000; }
 .soc-g-glass.skull .soc-g-skull { animation: socSkull 4.5s ease-in-out; }
 @keyframes socSkull { 0%, 100% { opacity: 0; transform: scale(.94); } 45%, 60% { opacity: .75; transform: scale(1); } }
 html.calm .soc-g-ava, html.calm .soc-g-glass.skull .soc-g-skull { animation: none; }
+/* the guest room's little wood stove (11 Dec): dust sheet → unveiled → lit */
+.house .h-glayer .soc-stove-pipe, .house .h-glayer .soc-stove { visibility: hidden; }
+.house .h-glayer .soc-stove-pipe.shown, .house .h-glayer .soc-stove.shown { visibility: visible; }
+.house .h-glayer .soc-stove { position: absolute; }
+.house .h-glayer .soc-stove .soc-stove-hot { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity .8s ease; }
+.house .h-glayer .soc-stove.lit .soc-stove-hot { opacity: 1; animation: socStove 1.7s ease-in-out infinite alternate; }
+.house .h-glayer .soc-stove-sheet { transition: transform 1.05s cubic-bezier(.5,0,.3,1), opacity 1.05s ease; transform-origin: 70% 10%; }
+.house .h-glayer .soc-stove-sheet.gone { transform: translate(38%, -46%) rotate(18deg) scale(.9); opacity: 0; pointer-events: none; }
+.house .h-glayer .soc-stove-fire, .house .h-glayer .soc-stove-glow { position: absolute; pointer-events: none; opacity: 0; transition: opacity 1s ease; z-index: 6; mix-blend-mode: screen; }
+.house .h-glayer .soc-stove-fire { border-radius: 50%; background: radial-gradient(circle, rgba(255,170,70,.75), rgba(255,110,30,.25) 45%, transparent 70%); }
+.house .h-glayer .soc-stove-glow { border-radius: 50%; background: radial-gradient(circle at 50% 70%, rgba(255,150,70,.32), rgba(255,120,50,.12) 40%, transparent 70%); }
+.house .h-glayer .soc-stove-fire.lit { opacity: 1; animation: socStove 1.3s ease-in-out infinite alternate; }
+.house .h-glayer .soc-stove-glow.lit { opacity: 1; animation: socStoveRoom 3.1s ease-in-out infinite alternate; }
+@keyframes socStove { 0% { opacity: .78; } 40% { opacity: 1; } 70% { opacity: .86; } 100% { opacity: .97; } }
+@keyframes socStoveRoom { 0% { opacity: .8; } 50% { opacity: 1; } 100% { opacity: .88; } }
+html.calm .house .h-glayer .soc-stove.lit .soc-stove-hot, html.calm .house .h-glayer .soc-stove-fire.lit, html.calm .house .h-glayer .soc-stove-glow.lit { animation: none; }
+html.calm .house .h-glayer .soc-stove-sheet { transition: none; }

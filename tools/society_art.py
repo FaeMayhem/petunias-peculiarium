@@ -285,3 +285,82 @@ def gwall(kind, side):
         d.ellipse((mx0 + 16, my0 + 16, mx1 - 16, my1 - 16), fill=(60, 72, 80, A)); d.ellipse((mx0 + 20, my0 + 20, mx1 - 20, my1 - 20), fill=(34, 42, 48, A))
         d.polygon([((mx0 + mx1) // 2 - 14, my0 + 2), ((mx0 + mx1) // 2, my0 - 16), ((mx0 + mx1) // 2 + 14, my0 + 2)], fill=BRASS + (A,))
     save(im, 'gwall-' + kind + '-' + side)
+
+# ---------------- the little wood stove in the guest room (11 Dec, Marie: "can my room have a little wood stove") ----------------
+# A cast-iron pot-bellied stove in the back-left corner (back wall, left of the door), under a dust sheet until the lodger
+# unveils it. Drawn at 2x for sharpness. stove.png (cold), stove-lit.png (fire behind the mica window), stovepipe.png, stove-sheet.png.
+IRON, IRON_D, IRON_L, NICKEL = (44, 42, 46), (22, 21, 24), (88, 84, 90), (196, 194, 186)
+def stove(lit):
+    k = 2; w, h = 200 * k, 310 * k
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+    shadow(im, (14 * k, 288 * k, 186 * k, 308 * k), 8 * k, 150, True); d = ImageDraw.Draw(im)
+    S = lambda *v: tuple(int(round(x * k)) for x in v)
+    # three curled feet
+    for fx in (40, 100, 160):
+        d.polygon([S(fx - 10, 262), S(fx + 10, 262), S(fx + 14, 300), S(fx + 4, 304), S(fx - 6, 296)], fill=IRON_D + (A,))
+    # ash-pit base with its little door
+    d.rounded_rectangle(S(30, 222, 170, 268), 6 * k, fill=IRON + (A,), outline=IRON_D + (A,), width=3 * k)
+    d.rounded_rectangle(S(72, 232, 128, 258), 4 * k, fill=IRON_D + (A,))
+    for vx in range(80, 124, 10): d.rectangle(S(vx, 238, vx + 4, 252), fill=((230, 120, 40) if lit else (34, 32, 34)) + (A,))
+    d.rectangle(S(24, 214, 176, 226), fill=NICKEL + (A,), outline=IRON_D + (A,), width=2 * k)
+    # the round belly
+    d.ellipse(S(18, 92, 182, 226), fill=IRON + (A,), outline=IRON_D + (A,), width=3 * k)
+    d.arc(S(30, 100, 150, 214), 150, 250, fill=IRON_L + (A,), width=5 * k)                     # light on the curve
+    # feed door with a mica window
+    d.rounded_rectangle(S(64, 128, 136, 194), 10 * k, fill=IRON_D + (A,), outline=NICKEL + (A,), width=3 * k)
+    win = S(72, 136, 128, 186)
+    if lit:
+        d.rounded_rectangle(win, 7 * k, fill=(150, 46, 12, A))
+        rnd = random.Random(7)
+        for i in range(9):
+            x = rnd.randint(76, 122); d.polygon([S(x - 7, 186), S(x, 186 - rnd.randint(18, 40)), S(x + 7, 186)], fill=(rnd.choice([235, 250, 255]), rnd.choice([130, 170, 200]), 40, A))
+        d.rounded_rectangle(S(78, 174, 122, 186), 5 * k, fill=(255, 226, 140, A))
+    else:
+        d.rounded_rectangle(win, 7 * k, fill=(46, 40, 36, A))
+        d.line(S(80, 180, 112, 176), fill=(70, 66, 60, A), width=3 * k); d.ellipse(S(84, 172, 98, 182), fill=(60, 56, 52, A))   # a cold log
+    d.line(S(100, 136, 100, 186), fill=IRON_D + (A,), width=2 * k); d.line(S(72, 161, 128, 161), fill=IRON_D + (A,), width=2 * k)  # the mica panes
+    d.rounded_rectangle(S(134, 152, 148, 168), 3 * k, fill=NICKEL + (A,))                       # door latch
+    # neck, the flat top with its nickel rim, and the collar the pipe goes into
+    d.rectangle(S(44, 70, 156, 98), fill=IRON + (A,), outline=IRON_D + (A,), width=3 * k)
+    d.rectangle(S(32, 60, 168, 72), fill=NICKEL + (A,), outline=IRON_D + (A,), width=2 * k)
+    for bx in range(40, 164, 16): d.ellipse(S(bx, 63, bx + 5, 68), fill=IRON_L + (A,))
+    d.rectangle(S(80, 16, 120, 62), fill=IRON + (A,), outline=IRON_D + (A,), width=3 * k)
+    d.rectangle(S(76, 40, 124, 48), fill=IRON_D + (A,))
+    d.ellipse(S(82, 4, 118, 22), fill=IRON_D + (A,))
+    # a kettle-warming trivet rail on the belly
+    d.line(S(26, 120, 174, 120), fill=NICKEL + (A,), width=2 * k)
+    if lit:
+        gl = Image.new('RGBA', im.size, (0, 0, 0, 0)); gd = ImageDraw.Draw(gl)
+        gd.ellipse(S(54, 118, 146, 204), fill=(255, 150, 60, 110))
+        im.alpha_composite(gl.filter(ImageFilter.GaussianBlur(10 * k)))
+    save(im, 'stove-lit' if lit else 'stove')
+def stovepipe():
+    k = 2; w, h = 44 * k, 520 * k
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    S = lambda *v: tuple(int(round(x * k)) for x in v)
+    d.rectangle(S(4, 0, 40, 520), fill=IRON + (A,), outline=IRON_D + (A,), width=2 * k)
+    d.rectangle(S(10, 0, 16, 520), fill=IRON_L + (A,))
+    for jy in (110, 250, 390): d.rectangle(S(0, jy, 44, jy + 10), fill=IRON_D + (A,))
+    d.rectangle(S(0, 0, 44, 14), fill=NICKEL + (A,), outline=IRON_D + (A,), width=2 * k)             # ceiling plate
+    d.line(S(-2, 330, 46, 322), fill=NICKEL + (A,), width=3 * k); d.ellipse(S(36, 316, 48, 330), fill=NICKEL + (A,))   # damper key
+    save(im, 'stovepipe')
+def stovesheet():
+    k = 2; w, h = 224 * k, 330 * k
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+    shadow(im, (10 * k, 308 * k, 214 * k, 328 * k), 8 * k, 150, True); d = ImageDraw.Draw(im)
+    S = lambda *v: tuple(int(round(x * k)) for x in v)
+    CL, CM, CD = (214, 208, 192), (186, 178, 160), (150, 142, 124)
+    outline = [S(102, 8), S(122, 8), S(128, 40), S(170, 60), S(176, 76), S(196, 130), S(204, 196), S(198, 250), S(212, 316),
+               S(186, 320), S(170, 312), S(150, 322), S(126, 314), S(100, 324), S(76, 314), S(52, 322), S(30, 312), S(12, 318),
+               S(24, 250), S(18, 196), S(26, 130), S(46, 76), S(54, 60), S(96, 40)]
+    d.polygon(outline, fill=CM + (A,), outline=CD + (A,))
+    d.polygon([S(104, 10), S(120, 10), S(124, 42), S(150, 58), S(120, 64), S(100, 44)], fill=CL + (A,))
+    # folds: long creases from the shoulders and the belly down to the hem
+    for (x0, y0, x1, y1, c) in [(60, 70, 40, 312, CD), (90, 64, 80, 314, CL), (130, 66, 150, 318, CD), (160, 76, 186, 318, CL),
+                                (112, 70, 114, 300, CD), (36, 140, 26, 300, CL), (186, 150, 198, 300, CD)]:
+        d.line(S(x0, y0, (x0 + x1) / 2 + 6, (y0 + y1) / 2, x1, y1), fill=c + (A,), width=3 * k, joint='curve')
+    d.arc(S(30, 110, 194, 230), 200, 340, fill=CL + (A,), width=4 * k)                        # the belly showing through
+    rnd = random.Random(11)
+    for _ in range(140):                                                                      # dust
+        x, y = rnd.randint(30, 190), rnd.randint(50, 300); d.point(S(x, y), fill=(120, 112, 96, 90))
+    save(im, 'stove-sheet')

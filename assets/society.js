@@ -21,7 +21,7 @@
   function lsRaw(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function el(tag, cls, parent, htmlStr) { var e = document.createElement(tag); if (cls) e.className = cls; if (htmlStr != null) e.innerHTML = htmlStr; if (parent) parent.appendChild(e); return e; }
-  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/society.css?v=5'; document.head.appendChild(link);
+  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/society.css?v=6'; document.head.appendChild(link);
 
   /* ---------- talking to the worker ---------- */
   var apiP = fetch('data/notes.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (c) { return String(c.api_url || '').replace(/\/$/, ''); }).catch(function () { return ''; });
@@ -428,6 +428,51 @@
     [[2, 4, -14], [80, 2, 12], [0, 80, 8], [82, 84, -10]].forEach(function (sp, k) { if (!list[k]) return; var im = el('img', 'soc-stk', stk); im.alt = ''; im.src = 'assets/stickers/' + list[k] + '.svg'; im.style.left = sp[0] + '%'; im.style.top = sp[1] + '%'; im.style.transform = 'rotate(' + sp[2] + 'deg)'; });
     var glass = at('back', 'soc-g-glass', 618, 170, 750, 410, '<div class="soc-g-refl"></div><svg class="soc-g-skull" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="rgba(225,232,236,.6)" stroke-width="2.2" stroke-linecap="round"><path d="M50 22c-17 0-27 12-27 27 0 9 4 15 9 19v8h36v-8c5-4 9-10 9-19 0-15-10-27-27-27z" fill="rgba(210,220,226,.10)"/><ellipse cx="40" cy="50" rx="6" ry="7" fill="rgba(5,8,10,.75)"/><ellipse cx="60" cy="50" rx="6" ry="7" fill="rgba(5,8,10,.75)"/><path d="M50 58l-3 7h6z" fill="rgba(5,8,10,.7)"/><path d="M38 76v5M44 76v6M50 76v6M56 76v6M62 76v5"/></g></svg>');
     tap('back', 'The mirror. Tap to look into it.', 598, 150, 770, 430, function () { mirror(glass); });
+    // BACK-LEFT CORNER: a little wood stove under a dust sheet (Marie, 11 Dec). Unveiled once, it stays unveiled on this
+    // device (pec-room-stove); tap its door to light it or damp it down (pec-room-stove-lit). It glows even with the lamp out.
+    var stoveOpen = ls('pec-room-stove') === '1', stoveLit = stoveOpen && ls('pec-room-stove-lit') === '1';
+    var sGlow = at('back', 'soc-stove-glow', -160, 360, 440, 820);
+    var sPipe = at('back', 'soc-g-img soc-stove-pipe', 118, -14, 162, 506, '<img alt="" src="' + A + 'stovepipe.png">');
+    var sBody = tap('back', 'A little wood stove. Tap to light it.', 40, 494, 240, 804, function () { stoveHit(); });
+    sBody.classList.add('soc-g-img', 'soc-stove'); sBody.innerHTML = '<img alt="" src="' + A + 'stove.png"><img alt="" class="soc-stove-hot" src="' + A + 'stove-lit.png">';
+    var sFire = at('back', 'soc-stove-fire', 92, 612, 188, 700);
+    var sSheet = tap('back', 'Something under a dust sheet. Tap to pull the sheet off.', 28, 478, 252, 808, function () { unveil(); });
+    sSheet.classList.add('soc-g-img', 'soc-stove-sheet'); sSheet.innerHTML = '<img alt="" src="' + A + 'stove-sheet.png">';
+    function stoveShow() {
+      sSheet.classList.toggle('gone', stoveOpen); sSheet.hidden = stoveOpen && !sSheet.classList.contains('lifting');
+      [sPipe, sBody].forEach(function (n) { n.classList.toggle('shown', stoveOpen); });
+      [sBody, sFire, sGlow].forEach(function (n) { n.classList.toggle('lit', stoveLit); });
+      sBody.setAttribute('aria-label', stoveLit ? 'Your wood stove, burning. Tap to damp it down.' : 'Your wood stove. Tap to light it.');
+      if (stoveLit) crackleOn(); else crackleOff();
+    }
+    function unveil() {
+      if (stoveOpen) return;
+      stoveOpen = true; ls('pec-room-stove', '1'); sSheet.classList.add('lifting');
+      setTimeout(function () { sSheet.classList.remove('lifting'); stoveShow(); }, calm() ? 0 : 1100);
+      stoveShow();
+      rsay(pick('stove-unveil', ['A stove. Small, but it heats the room and the kettle both.', 'There. It came with the house. So did the soot.', 'Cast iron. Older than me, and in better shape.']));
+    }
+    function stoveHit() {
+      stoveLit = !stoveLit; ls('pec-room-stove-lit', stoveLit ? '1' : null); stoveShow();
+      rsay(stoveLit ? pick('stove-lit', ['There she goes.', 'Warm in a minute. Keep your hem away from it.', 'Birch. It smells like somebody’s cabin.']) : pick('stove-out', ['Damped down. The iron stays warm a long while.', 'Banked for the night.']));
+    }
+    var crk = null;
+    function crackleOn() {
+      if (crk || calm()) return;
+      var Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return;
+      try { crk = { c: new Ctx(), t: null }; } catch (e) { crk = null; return; }
+      var c = crk.c, buf = c.createBuffer(1, c.sampleRate * .06, c.sampleRate), dt = buf.getChannelData(0);
+      for (var i = 0; i < dt.length; i++) dt[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / dt.length, 3);
+      (function pop() {
+        if (!crk) return;
+        var s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+        s.buffer = buf; f.type = 'bandpass'; f.frequency.value = 900 + Math.random() * 2600; g.gain.value = .05 + Math.random() * .09;
+        s.connect(f); f.connect(g); g.connect(c.destination); s.start();
+        crk.t = setTimeout(pop, 60 + Math.random() * (Math.random() < .2 ? 900 : 260));
+      })();
+    }
+    function crackleOff() { if (!crk) return; clearTimeout(crk.t); try { crk.c.close(); } catch (e) {} crk = null; }
+    stoveShow();
     // LEFT: the writing desk: letters, the register book, calling card, tester pin; House notes; a small seascape
     at('left', 'soc-g-img', 292, 602, 532, 812, '<img alt="" src="' + A + 'desk.png">');
     tap('left', 'Letters addressed to you', 300, 588, 368, 624, function () { letters(); }); (function (n) { n.classList.add('soc-r-letters'); n.innerHTML = '<span></span>'; })(L.left.lastChild);
@@ -446,7 +491,7 @@
     var lampOn = true;
     function lampHit() { lampOn = !lampOn; H.stage.classList.toggle('gdark', !lampOn); rsay(lampOn ? 'Better.' : pick('dark', ['Dark. The moon does what it can.', 'Lamp out. The house is listening now.'])); }
     function out() {
-      stopMirror(); H.stage.classList.remove('gdark'); bar.remove();
+      stopMirror(); crackleOff(); H.stage.classList.remove('gdark'); bar.remove();
       Object.keys(L).forEach(function (k) { L[k].innerHTML = ''; });
       H.guest(false); H.turn(180); G = null;
       var bk = document.querySelector('.soc-door-glow'); if (bk) bk.classList.remove('on');
