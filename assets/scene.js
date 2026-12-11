@@ -130,7 +130,7 @@
   }
 
   // the portrait: the jar medallion, hung on the wall by a wire
-  var wire = document.createElement('span'); wire.className = 'st-wire'; wire.innerHTML = '<svg viewBox="0 0 250 90" preserveAspectRatio="none"><path d="M10 88 L125 6 L240 88" fill="none" stroke="#a8823e" stroke-width="3"/><circle cx="125" cy="6" r="5" fill="#c9a063"/></svg>';
+  var wire = document.createElement('span'); wire.className = 'st-wire'; wire.innerHTML = '<svg viewBox="0 0 250 90" preserveAspectRatio="none"><path d="M60 88 L125 6 L190 88" fill="none" stroke="#a8823e" stroke-width="3"/><circle cx="125" cy="6" r="5" fill="#c9a063"/></svg>';
   study.appendChild(place(wire, 200, 150, 220));
   var portrait = document.createElement('div'); portrait.className = 'st-portrait';
   study.appendChild(place(portrait, 200, 400, 250));

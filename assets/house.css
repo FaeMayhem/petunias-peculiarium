@@ -242,3 +242,5 @@ html.calm .house .h-vial svg { animation: none; }
 /* In the guest room the study's own wall pieces are hidden outright, not just covered by a layer 3px in front:
    on large screens / desktop-mode phones the depth test flickered and the study showed through (Marie, 11 Dec). */
 .house.guest .h-face:has(> .h-glayer) > :not(.h-glayer) { visibility: hidden !important; }
+/* the jar's ghosts come out in the walk-in too (11 Dec): above the room, not behind it */
+body.in-house .drifting-ghost, body.in-house .parade-ghost, body.in-house .companion, body.in-house .flung-cane, body.in-house .paradox-puff, body.in-house .g-fx, body.in-house .scream-waves { z-index: 9600; }
