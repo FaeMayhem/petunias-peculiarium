@@ -239,3 +239,6 @@ html.calm .house .h-mpeek { display: none; }
 html.calm .house .h-vial svg { animation: none; }
 /* the page itself is magnified (phone zoom): let a two-finger pinch shrink it back (11 Dec) */
 .house.magnified, .house.magnified * { touch-action: pinch-zoom pan-x pan-y !important; }
+/* In the guest room the study's own wall pieces are hidden outright, not just covered by a layer 3px in front:
+   on large screens / desktop-mode phones the depth test flickered and the study showed through (Marie, 11 Dec). */
+.house.guest .h-face:has(> .h-glayer) > :not(.h-glayer) { visibility: hidden !important; }
