@@ -105,12 +105,35 @@ def tun_back3():                                                                
         for k in range(3): d.line((x + 8, y + 18 + k * 12, x + 46, y + 18 + k * 12 + rnd.randint(-2, 2)), fill=(90, 70, 50, A), width=1)
         d.ellipse((x + 24, y + 2, x + 32, y + 10), fill=(140, 30, 30, A))
     return im
-def tun_left3():                                                                            # the cot, the trunk, his coat and hat; the drip from the ceiling
-    im = R2.tun_left(); fresh, _ = tunwall(); im.paste(fresh.crop((0, 680, W, H)), (0, 680)); d = ImageDraw.Draw(im)
-    d.rectangle((70, 680, 470, 700), fill=OAK_D + (A,))
+def tun_left3():                                                                            # the cot, a coat rack with his coat and top hat, the trunk; the drip
+    im, d = tunwall()
+    # the narrow cot
+    floorshadow(im, 270, 800, 420, 24, 150); d = ImageDraw.Draw(im)
+    d.rectangle((80, 620, 460, 680), fill=(120, 110, 90, A), outline=(60, 50, 40, A), width=3); d.rectangle((70, 680, 470, 700), fill=OAK_D + (A,))
+    vshade(im, (84, 624, 456, 676), (130, 118, 96), 1.15, .8); d = ImageDraw.Draw(im)
     for lx in (90, 440): d.rectangle((lx, 700, lx + 14, 790), fill=OAK_D + (A,))
-    d.rectangle((520, 680, 760, 790), fill=(60, 44, 30, A), outline=(30, 20, 12, A), width=4); d.text((610, 720), 'A. N.', fill=BRASS_L + (A,))
-    d.ellipse((300, 776, 430, 800), fill=(50, 66, 66, A)); d.ellipse((330, 780, 400, 794), fill=(80, 100, 100, A))   # a puddle under the drip
+    d.rounded_rectangle((90, 600, 180, 640), 14, fill=(200, 194, 176, A))
+    d.polygon([(250, 626), (420, 622), (430, 676), (240, 680)], fill=(60, 40, 50, A))                 # a folded blanket
+    # his coat rack (Marie, 11 Dec): a bentwood stand, his long black coat, the top hat on the top hook, a muffler
+    floorshadow(im, 580, 806, 170, 26, 160); d = ImageDraw.Draw(im)
+    for a_ in (-1, 0, 1): d.line((580, 790, 580 + a_ * 58, 808), fill=OAK_D + (A,), width=8)
+    cylinder(im, (572, 170, 588, 796), OAK); d = ImageDraw.Draw(im)
+    sphere(im, (568, 150, 592, 174), OAK_L); d = ImageDraw.Draw(im)
+    for (x1, y1) in [(536, 186), (624, 186), (546, 220), (614, 220)]: d.line((580, 200, x1, y1), fill=OAK_D + (A,), width=6)
+    d.polygon([(528, 196), (566, 196), (586, 640), (500, 640)], fill=(26, 24, 30, A))                 # the frock coat
+    d.polygon([(528, 196), (546, 196), (540, 330), (520, 330)], fill=(40, 38, 46, A))                 # its lapel
+    for y in (300, 360, 420): sphere(im, (544, y, 552, y + 8), BRASS_D); d = ImageDraw.Draw(im)
+    d.line((520, 200, 516, 640), fill=(14, 12, 16, A), width=2)
+    d.polygon([(600, 200), (628, 196), (640, 380), (612, 384)], fill=(110, 30, 40, A))                 # a muffler, wine red
+    for x in range(614, 640, 5): d.line((x, 380, x + 1, 396), fill=(110, 30, 40, A), width=2)
+    d.rectangle((554, 84, 610, 160), fill=(20, 18, 24, A)); d.ellipse((540, 150, 624, 170), fill=(18, 16, 22, A))   # the top hat, on the top of the stand
+    d.rectangle((554, 138, 610, 148), fill=(90, 30, 40, A)); d.line((556, 86, 556, 156), fill=(50, 48, 56, A), width=3); d.ellipse((554, 78, 610, 92), fill=(30, 28, 34, A))
+    # the trunk, moved along to make room
+    floorshadow(im, 735, 800, 160); d = ImageDraw.Draw(im)
+    d.rectangle((660, 680, 810, 790), fill=(60, 44, 30, A), outline=(30, 20, 12, A), width=4); d.line((660, 712, 810, 712), fill=BRASS_D + (A,), width=6)
+    d.text((718, 742), 'A. N.', fill=BRASS_L + (A,))
+    # the drip and its puddle
+    d.ellipse((300, 776, 430, 800), fill=(50, 66, 66, A)); d.ellipse((330, 780, 400, 794), fill=(80, 100, 100, A))
     d.line((366, 0, 366, 40), fill=(90, 110, 110, A), width=3); d.ellipse((360, 40, 372, 54), fill=(120, 150, 150, A))
     return im
 

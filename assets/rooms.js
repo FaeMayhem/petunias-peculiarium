@@ -68,12 +68,12 @@
   }
   function build(name) {
     var h = H(); clear(); var L = layers();
-    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + name + '-' + n + '.png?v=14">'; });
+    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + name + '-' + n + '.png?v=15">'; });
     // floor and ceiling in 64 tiles, like the house's own: a browser drops a whole flat surface that crosses the eye
     ['floor', 'ceiling'].forEach(function (n) {
       for (var i = 0; i < 64; i++) { var t = el('span', 'h-tile', L[n]), cx = i % 8, cy = Math.floor(i / 8);
         t.style.left = (cx * 100 / 8) + '%'; t.style.top = (cy * 100 / 8) + '%';
-        t.style.backgroundImage = 'url(' + A + name + '-' + n + '.png?v=14)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
+        t.style.backgroundImage = 'url(' + A + name + '-' + n + '.png?v=15)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
     });
     h.stage.classList.add('rm-' + name); h.guest(true); cur = name;
     bar = el('div', 'soc-gbar rm-bar', h.stage, '<span class="soc-r-plate">' + esc(NAMES[name]) + '</span><button type="button" class="soc-btn rm-study">Back to the study</button>');
@@ -575,8 +575,8 @@
     var nIdx = -1;
     tap(L, 'back', 'Notes he’s pinned up for himself, in case he forgets', 600, 170, 800, 560, function () { nIdx = (nIdx + 1) % ANOTES.length; say('“' + ANOTES[nIdx] + '”'); });
     tap(L, 'left', 'A narrow cot', 70, 600, 470, 790, function () { say('He doesn’t sleep. He lies down to be polite.'); });
-    tap(L, 'left', 'A trunk marked A. N.', 520, 640, 760, 790, function () { say('A. N. Atticus Nobody, last of the Nobodys. The trunk is the only thing he hasn’t sold.'); });
-    tap(L, 'left', 'A coat and top hat on a nail', 580, 160, 720, 560, function () { say('His other coat. The hat’s the same hat. He only has the one.'); });
+    tap(L, 'left', 'A trunk marked A. N.', 656, 670, 814, 800, function () { say('A. N. Atticus Nobody, last of the Nobodys. The trunk is the only thing he hasn’t sold.'); });
+    tap(L, 'left', 'His coat rack: the long black coat, the top hat, a red muffler', 496, 64, 676, 810, function () { say(pick('coat', ['His other coat. The hat’s the same hat. He only has the one.', 'Petunia bought him the coat rack. Before that, the coat lived on the floor and the hat lived on the skull.', 'The muffler is red so she can find him in the fog.'])); });
     tap(L, 'left', 'Water dripping from the ceiling', 336, 0, 400, 590, function () { [0, 1, 2].forEach(function (i) { setTimeout(function () { tone(1200 - i * 150, .12, 'sine', .03, 600); }, i * 900); }); say('The Charles comes through the brick at high tide. You can see the line on the walls. Keep your books off the floor.'); });
   }
 
