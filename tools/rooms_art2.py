@@ -505,8 +505,11 @@ def kit_front():                                                                
     d.rectangle((400, 540, 440, 760), fill=(20, 12, 8, A))
     for k in range(4): d.ellipse((404 + k * 3, 690 - k * 30, 436 - k * 3, 730 - k * 30), fill=(250, 140 + k * 25, 50, A))   # the firebox
     glow(im, (360, 600, 480, 800), (255, 140, 60), 120, 20); d = ImageDraw.Draw(im)
-    d.ellipse((410, 380, 530, 460), fill=IRON_D + (A,)); d.rectangle((414, 420, 526, 462), fill=IRON_D + (A,))   # the kettle, well clear of the cat
-    d.polygon([(420, 420), (370, 390), (364, 400), (414, 432)], fill=IRON_D + (A,)); d.arc((420, 350, 520, 430), 180, 360, fill=IRON_L + (A,), width=5)
+    KG, KG_D, KG_L = (128, 126, 130), (84, 82, 88), (176, 174, 178)
+    d.ellipse((410, 380, 530, 460), fill=KG + (A,), outline=KG_D + (A,), width=3); d.rectangle((414, 420, 526, 462), fill=KG + (A,))   # the kettle, grey, well clear of the cat
+    d.line((414, 462, 526, 462), fill=KG_D + (A,), width=3); d.ellipse((440, 392, 474, 412), fill=KG_L + (A,))                       # a shine
+    d.polygon([(420, 420), (370, 390), (364, 400), (414, 432)], fill=KG + (A,), outline=KG_D + (A,)); d.arc((420, 350, 520, 430), 180, 360, fill=KG_D + (A,), width=5)
+    d.ellipse((458, 374, 482, 386), fill=KG_D + (A,))                                                                                # the lid knob
     d.rectangle((220, 400, 300, 458), fill=(120, 110, 100, A)); d.rectangle((214, 396, 306, 406), fill=(90, 84, 78, A))   # a stockpot
     # Vesalius, the cat, curled on the warm end
     d.ellipse((560, 418, 690, 470), fill=(26, 24, 26, A)); d.ellipse((644, 398, 690, 440), fill=(26, 24, 26, A))
