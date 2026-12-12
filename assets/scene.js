@@ -636,16 +636,20 @@
     }, 1300);
   }
   function music() {
-    if (wireless) { wireless.remove(); wireless = null; }
+    if (wireless) { wireless.classList.remove('st-w-away'); wireless.querySelector('.st-w-off').focus({ preventScroll: true }); return; }   // still playing: bring the set back
     var w = document.createElement('div'); w.className = 'st-wireless'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', 'The music channel');
     var own = songs.map(function (x, i) { return '<li><button type="button" data-i="' + i + '">&#9654; ' + x.title + '</button></li>'; }).join('');
     w.innerHTML = '<div class="st-w-card"><p class="st-w-kick">The Peculiarium wireless</p><h3>The music channel</h3>' +
       (own ? '<p class="st-w-sub">From the house band</p><ul class="st-w-own">' + own + '</ul>' : '') +
       '<p class="st-w-sub">Petunia’s gramophone records</p>' +
       '<iframe title="Petunia’s Peculiarium playlist on Spotify" src="https://open.spotify.com/embed/playlist/' + PLAYLIST + '?utm_source=generator&theme=0" height="352" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>' +
-      '<p class="st-w-foot"><a href="https://open.spotify.com/playlist/' + PLAYLIST + '" target="_blank" rel="noopener">Open in Spotify</a><button type="button" class="st-w-off">Switch off</button></p></div>';
-    var off = function () { if (playing) { playing.pause(); playing = null; } w.remove(); wireless = null; radio.classList.remove('on'); };
-    w.addEventListener('click', function (e) { if (e.target === w) off(); });
+      '<p class="st-w-foot"><a href="https://open.spotify.com/playlist/' + PLAYLIST + '" target="_blank" rel="noopener">Open in Spotify</a><button type="button" class="st-w-close">Close, keep playing</button><button type="button" class="st-w-off">Switch off</button></p></div>';
+    // close = the set goes away but the music plays on from the radio (Marie, 12 Dec: the original design); switch off = silence
+    var off = function () { if (playing) { playing.pause(); playing = null; } w.remove(); wireless = null; radio.classList.remove('on'); document.removeEventListener('keydown', esc); };
+    var away = function () { w.classList.add('st-w-away'); radio.classList.add('on'); };
+    var esc = function (e) { if (e.key === 'Escape' && !w.classList.contains('st-w-away')) away(); };
+    w.addEventListener('click', function (e) { if (e.target === w) away(); });
+    w.querySelector('.st-w-close').addEventListener('click', away);
     w.querySelector('.st-w-off').addEventListener('click', off);
     w.querySelectorAll('.st-w-own button').forEach(function (bt) {
       bt.addEventListener('click', function () {
@@ -654,11 +658,12 @@
         w.querySelectorAll('.st-w-own button').forEach(function (o) { o.classList.toggle('now', o === bt); });
       });
     });
-    document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape') { off(); document.removeEventListener('keydown', esc); } });
+    document.addEventListener('keydown', esc);
     document.body.appendChild(w); wireless = w; w.querySelector('.st-w-off').focus({ preventScroll: true });
   }
   radio.addEventListener('click', function (e) {
     var target = e.currentTarget;
+    if (wireless && wireless.classList.contains('st-w-away')) { music(); return; }
     if (playing) { playing.pause(); playing = null; }
     clearTimeout(stTimer); radio.classList.add('on'); hush(); staticNoise(1.6, true);
     stTimer = setTimeout(function () {

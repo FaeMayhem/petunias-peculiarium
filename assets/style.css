@@ -1936,7 +1936,10 @@ html:has(.specimen-card-wrap), html:has(.beyond-wrap) { overflow: hidden; }
 .st-w-card iframe { display: block; width: 100%; border: 0; border-radius: 10px; }
 .st-w-foot { display: flex; justify-content: space-between; align-items: center; gap: .6rem; margin: .7rem 0 0; }
 .st-w-foot a { color: #f2dfae; }
-.st-w-off { min-height: 40px; padding: 0 1rem; font-family: var(--mono); font-size: .8rem; background: #1d1612; color: #efe6d0; border: 1px solid #7a5a30; border-radius: 3px; cursor: pointer; }
+/* closed but still playing (12 Dec): kept in the page, out of sight, so the music goes on */
+.st-wireless.st-w-away { visibility: hidden; opacity: 0; pointer-events: none; animation: none; }
+.st-w-foot { flex-wrap: wrap; } .st-w-foot a { flex-basis: 100%; }
+.st-w-close, .st-w-off { min-height: 40px; padding: 0 1rem; font-family: var(--mono); font-size: .8rem; background: #1d1612; color: #efe6d0; border: 1px solid #7a5a30; border-radius: 3px; cursor: pointer; }
 html:has(.st-wireless) { overflow: hidden; }
 
 /* The ledger as a desk on wider screens (Marie, 10 Dec): smaller jars on the left, Petunia's whispers
