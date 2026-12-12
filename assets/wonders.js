@@ -119,7 +119,7 @@
     w.appendChild(b); set(on);
   }
   function jarWrap() {
-    var jar = document.querySelector("header.site .medallion");
+    var jar = document.querySelector("header.site .medallion, .study .medallion");
     if (!jar) return null;
     if (jar.parentNode.classList && jar.parentNode.classList.contains("jar-wrap")) return jar.parentNode;
     var holder = jar.closest("a") || jar;

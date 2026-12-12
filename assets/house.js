@@ -19,7 +19,7 @@
   var IS_CURATOR = false; try { IS_CURATOR = localStorage.getItem('pec-curator') === '1'; } catch (e) {}
   var FIRE_OPEN = DAY >= '2026-12-13';          // Ep 6, Boon Appétit: the fireplace sheet comes off
   try { if (IS_CURATOR && localStorage.getItem('pec-cur-fire') === '1') FIRE_OPEN = true; } catch (e) {}   // Marie may take it off early, for herself only (11 Dec)
-  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/house.css?v=21'; document.head.appendChild(link);
+  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/house.css?v=22'; document.head.appendChild(link);
 
   function start() {
     var study = document.querySelector('header.site .study');

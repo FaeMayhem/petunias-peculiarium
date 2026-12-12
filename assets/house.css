@@ -244,3 +244,5 @@ html.calm .house .h-vial svg { animation: none; }
 .house.guest .h-face:has(> .h-glayer) > :not(.h-glayer) { visibility: hidden !important; }
 /* the jar's ghosts come out in the walk-in too (11 Dec): above the room, not behind it */
 body.in-house .drifting-ghost, body.in-house .parade-ghost, body.in-house .companion, body.in-house .flung-cane, body.in-house .paradox-puff, body.in-house .g-fx, body.in-house .scream-waves { z-index: 9600; }
+/* pop-ups opened from inside the walk-in sit above it (12 Dec: the radio's music channel was opening behind the walls) */
+body.in-house .st-wireless, body.in-house .specimen-card-wrap, body.in-house .beyond-wrap, body.in-house .ra-wrap { z-index: 9700; }
