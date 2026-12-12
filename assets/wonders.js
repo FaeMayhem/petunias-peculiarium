@@ -200,6 +200,12 @@
     if (code >= 95) return "thunderstorms";
     return "unsettled";
   }
+  // the trunk opens on any day if you tap it (12 Dec): out come the scarf and hat
+  document.addEventListener("pec-trunk-open", function () {
+    var w = jarWrap(); if (!w || !isHome) return;
+    if (w.querySelector(".jar-warm")) return;
+    onStand(warmers, w);
+  });
   function weather() {
     var w = jarWrap();
     if (!w) return;

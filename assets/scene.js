@@ -164,7 +164,8 @@
     '<rect x="20" y="26" width="5" height="24" fill="#2a1a10"/><rect x="71" y="26" width="5" height="24" fill="#2a1a10"/>' +
     '<path d="M4 26h7v-0 M85 26h7 M4 50h7v-6 M92 50h-7v-6 M4 26v6 M92 26v6" stroke="#c49a48" stroke-width="2" fill="none"/>' +
     '<circle cx="22.5" cy="38" r="1.6" fill="#c49a48"/><circle cx="73.5" cy="38" r="1.6" fill="#c49a48"/></svg><span class="st-stand-label">Weather things</span>';
-  stand.addEventListener('click', function (e) { if (!stand.classList.contains('kitted')) note(cycle(['The weather trunk. A scarf, a hat, a tiny fan and an umbrella, folded away until Boston needs them.', 'Nothing needed today. The trunk stays shut.', 'Clothes for the weather. The jar ghost has a better wardrobe than I do.'], 'st-trunk'), e.currentTarget); });
+  // tap the shut trunk on any day and the lid opens on the scarf and hat (Marie, 12 Dec: she wanted them on a mild night); wonders.js listens for pec-trunk-open
+  stand.addEventListener('click', function (e) { if (stand.classList.contains('kitted')) return; note(cycle(['The weather trunk. A scarf and a hat, in case the jar feels a draught.', 'Not cold enough for it, strictly. Still, a ghost likes to be fussed over.', 'Clothes for the weather. The jar ghost has a better wardrobe than I do.'], 'st-trunk'), e.currentTarget); try { document.dispatchEvent(new CustomEvent('pec-trunk-open')); } catch (er) {} });
   function shelfThing(n, x) {
     if (n === 'belljar') {
       var b = thing('belljar', 'Pinned moths under a bell jar', x, 472, 64, 'belljar');
