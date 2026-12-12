@@ -6,7 +6,7 @@ import * as THREE from './three.module.min.js';
 import { mergeGeometries } from './BufferGeometryUtils.js';
 
 export function furnish(k) {
-  const { scene, toon, noInk, canvasTex, say, pick, req, tappable, M, RX, RZ, H, Bed } = k;
+  const { scene, toon, noInk, canvasTex, say, pick, req, tappable, M, RX, RZ, H, Bed, lite } = k;
   const TAU = Math.PI * 2;
   const memo = new Map(); const T = c => { if (!memo.has(c)) memo.set(c, toon(c)); return memo.get(c); };   // one material per colour, so merged pieces share draw calls
 
@@ -93,7 +93,7 @@ export function furnish(k) {
     g.scale(w, h, d); g.computeVertexNormals(); return g;
   }
   const tasselGeo = (() => { const a = C(0.001, 0.018, 0.05, 8); a.translate(0, -0.03, 0); const b = S(0.011, 8, 6); return [a, b]; })();
-  function tassel(x, y, z, s = 1, m) { put(tasselGeo[0], gold, x, y, z, null, [s, s, s], m); put(tasselGeo[1], gold, x, y, z, null, [s, s, s], m); }
+  function tassel(x, y, z, s = 1, m) { if (lite) return; put(tasselGeo[0], gold, x, y, z, null, [s, s, s], m); put(tasselGeo[1], gold, x, y, z, null, [s, s, s], m); }
   function pillow(fabric, w, h, d, x, y, z, rot = [0, 0, 0], opts = {}) {
     tmp.position.set(x, y, z); tmp.rotation.set(...rot); tmp.scale.set(1, 1, 1); tmp.updateMatrix(); const mx = tmp.matrix.clone();
     put(pillowGeo(w, h, d, opts.round), FM[fabric], 0, 0, 0, null, null, mx);
@@ -121,6 +121,7 @@ export function furnish(k) {
   }
   const velvetDrape = noInk(toon('#7a1424', { side: THREE.DoubleSide })), goldDrape = noInk(toon('#b8893a', { side: THREE.DoubleSide })), tentDrape = noInk(toon('#ffffff', { map: F.tent, side: THREE.DoubleSide }));
   function fringe(x0, z0, x1, z1, y, n, len = 0.06, mat = gold) {   // a row of hanging fringe
+    if (lite) return;
     for (let i = 0; i <= n; i++) { const t = i / n; put(C(0.004, 0.004, len, 4), mat, x0 + (x1 - x0) * t, y - len / 2, z0 + (z1 - z0) * t); put(S(0.007, 6, 4), mat, x0 + (x1 - x0) * t, y - len, z0 + (z1 - z0) * t); }
   }
 

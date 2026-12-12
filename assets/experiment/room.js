@@ -4,7 +4,7 @@
 import * as THREE from './three.module.min.js';
 import { GLTFLoader } from './GLTFLoader.js';
 import { OutlineEffect } from './OutlineEffect.js';
-import { furnish } from './lush.js?v=3';
+import { furnish } from './lush.js?v=4';
 
 const $ = id => document.getElementById(id);
 // Open to anyone who wanders in (Marie, 11 Dec). Testers and Petunia also get the test bench and a note to Marie.
@@ -16,31 +16,47 @@ try {
 } catch (e) {}
 const from = /[?&]from=private/.test(location.search) && curator ? 'private' : 'wing';
 const backTo = 'index.html?room=' + from;
-main();
+// if anything goes wrong, say so on screen (with the error, for Marie's screenshots) instead of hanging on "Lighting the lamps" (12 Dec)
+function card(msg, detail) {
+  if (document.querySelector('.lost')) return;
+  const w = $('wait'); if (w) w.remove();
+  const d = document.createElement('div'); d.className = 'lost';
+  d.style.cssText = 'position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;background:#120d10;color:#eadfc8;text-align:center;font:italic 18px/1.4 "IM Fell English",Georgia,serif';
+  d.innerHTML = '<p style="margin:0;max-width:22rem"></p><span style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button type="button" data-a="again">Light them again</button><button type="button" data-a="pics">See it as pictures</button><a class="btn" href="' + backTo + '">&larr; Back</a></span>' +
+    (detail ? '<p style="margin:0;max-width:22rem;font:12px/1.4 monospace;opacity:.6;word-break:break-word"></p>' : '');
+  d.querySelector('p').textContent = msg; if (detail) d.querySelectorAll('p')[1].textContent = detail;
+  d.querySelector('[data-a=again]').onclick = () => location.reload();
+  d.querySelector('[data-a=pics]').onclick = () => { $('pics').classList.add('on'); $('pics').style.zIndex = 30; };
+  document.body.appendChild(d);
+}
+addEventListener('error', e => { if ($('wait')) card('Something in the room has jammed. Send Marie a picture of this, would you?', String(e.message || e.error || e).slice(0, 200)); });
+addEventListener('unhandledrejection', e => { if ($('wait')) card('Something in the room has jammed. Send Marie a picture of this, would you?', String(e.reason && e.reason.message || e.reason).slice(0, 200)); });
+try { main(); } catch (e) {
+  try { localStorage.setItem('pec-exp-lite', '1'); } catch (er) {}
+  card(/WebGL|context/i.test(String(e && e.message)) ? 'The lamps won’t light on this phone just now. Close the browser completely, open it again, and try once more.' : 'Something in the room has jammed. Send Marie a picture of this, would you?', String(e && e.message || e).slice(0, 200));
+}
 
 function main() {
   const RX = 2.2, RZ = 2.2, H = 3.1;
   const view = $('view');
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'low-power' });
-  // phones: if the room ever drops out (the browser takes the 3D view back when memory runs short), the next visit is lighter (12 Dec)
-  let lite = false; try { lite = localStorage.getItem('pec-exp-lite') === '1' || /[?&]lite=1/.test(location.search); } catch (e) {}
+  // phones: if the room ever drops out (the browser takes the 3D view back when memory runs short), the next visit is lighter (12 Dec).
+  // Lighter = no shadows, no ink lines, low sharpness, and no fringe or tassels. Phones with little memory start light.
   const small = matchMedia('(pointer: coarse)').matches;
+  let lite = small && navigator.deviceMemory && navigator.deviceMemory <= 4;
+  try { const v = localStorage.getItem('pec-exp-lite'); if (v === '1') lite = true; if (v === '0') lite = false; if (/[?&]lite=1/.test(location.search)) lite = true; } catch (e) {}
+  const renderer = new THREE.WebGLRenderer({ antialias: !lite, powerPreference: 'low-power' });
   let sharp = lite ? 1 : small ? 1.25 : 1.5;
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, sharp));
   renderer.setSize(innerWidth, innerHeight);
   renderer.shadowMap.enabled = !lite;
   renderer.domElement.addEventListener('webglcontextlost', e => {
     e.preventDefault(); try { localStorage.setItem('pec-exp-lite', '1'); } catch (er) {}
-    const d = document.createElement('div'); d.className = 'lost';
-    d.style.cssText = 'position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;background:#120d10;color:#eadfc8;text-align:center;font:italic 18px/1.4 "IM Fell English",Georgia,serif';
-    d.innerHTML = '<p style="margin:0;max-width:22rem">The lamps have gone out. Too many pillows for one little room, I expect.</p><button type="button">Light them again</button>';
-    d.querySelector('button').onclick = () => location.reload();
-    document.body.appendChild(d);
+    card('The lamps have gone out. Too many pillows for one little room, I expect. It will come back lighter.');
   });
   renderer.shadowMap.type = THREE.PCFShadowMap;
   view.appendChild(renderer.domElement);
   const ink = new OutlineEffect(renderer, { defaultThickness: 0.0035, defaultColor: [0.05, 0.015, 0.035], defaultAlpha: 1 });
-  let useInk = true;
+  let useInk = !lite;
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#120d10');
@@ -355,7 +371,7 @@ function main() {
   /* ---------- test settings, the Blender pictures, Petunia's lines ---------- */
   $('bTest').onclick = () => { const on = $('test').classList.toggle('on'); $('bTest').setAttribute('aria-expanded', on); };
   $('tInk').onchange = e => { useInk = e.target.checked; req(); };
-  $('tShadow').checked = !lite; if (lite) $('tSharp').value = '1';
+  $('tShadow').checked = !lite; $('tInk').checked = useInk; if (lite) $('tSharp').value = '1';
   $('tShadow').onchange = e => { renderer.shadowMap.enabled = e.target.checked; try { localStorage.setItem('pec-exp-lite', e.target.checked ? '0' : '1'); } catch (er) {} ceilingLight.castShadow = e.target.checked; renderer.shadowMap.needsUpdate = true; scene.traverse(o => { if (o.material) o.material.needsUpdate = true; }); req(); };
   $('tSharp').onchange = e => { sharp = +e.target.value; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, sharp)); renderer.setSize(innerWidth, innerHeight); req(); };
   /* ---------- who sees what ---------- */
@@ -399,7 +415,9 @@ function main() {
   function knock() { [0, 260, 420].forEach(ms => setTimeout(() => tone(70, 0.12, 'square', 0.05, 50), ms)); }
 
   /* ---------- Victorian maximalism: pillows, canopy, chaise, palms, paintings, the Turkish corner (12 Dec) ---------- */
-  furnish({ scene, toon, noInk, canvasTex, say: (...a) => say(...a), pick: (...a) => pick(...a), req: () => req(), tappable, M, RX, RZ, H, Bed: { z: -1.07 } });
+  try {
+    furnish({ scene, toon, noInk, canvasTex, say: (...a) => say(...a), pick: (...a) => pick(...a), req: () => req(), tappable, M, RX, RZ, H, Bed: { z: -1.07 }, lite });
+  } catch (e) { console.error(e); }   // if the furnishings fail, the plain room still stands
 
   req();
 }
