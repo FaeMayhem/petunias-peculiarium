@@ -31,6 +31,7 @@
     .panel.on { display: block; }
     .panel h2 { font: 400 19px 'IM Fell English', Georgia, serif; margin: 0 0 8px; }
     .panel label { display: flex; align-items: center; gap: 10px; min-height: 40px; }
+    .panel select { flex: 1; min-width: 0; max-width: 100%; }
     .panel input[type=checkbox] { width: 22px; height: 22px; accent-color: #c0913c; }
     .panel select { font: 16px 'Source Serif 4', serif; background: #2a1820; color: #eadfc8; border: 1px solid #8a6a3a; border-radius: 4px; padding: 6px; }
     .read { font-size: 14px; color: #cbb894; margin: 8px 0 0; }
@@ -75,6 +76,16 @@
 
   <div class="panel" id="test">
     <h2>Test settings</h2>
+    <label>Detail
+      <select id="tDetail">
+        <option value="1">1 · Lightest: no shadows or ink, plain fabrics</option>
+        <option value="2">2 · Light: ink, small shadows, fringe and tassels</option>
+        <option value="3">3 · Medium: sharper fabrics, smoother shapes</option>
+        <option value="4">4 · Rich: fine fabrics with a raised weave, soft shadows</option>
+        <option value="5">5 · Lavish: finest fabrics, raised patterns, sharpest screen</option>
+      </select>
+    </label>
+    <p class="read" style="margin-top:0">Changing detail reopens the room. Step up until turning stutters or it goes blank; if it goes out, it comes back one level lower.</p>
     <label><input type="checkbox" id="tInk" checked> Ink lines</label>
     <label><input type="checkbox" id="tShadow" checked> Shadows</label>
     <label>Sharpness
@@ -106,6 +117,6 @@
     </form>
   </div>
 
-  <script type="module" src="assets/experiment/room.js?v=5"></script>
+  <script type="module" src="assets/experiment/room.js?v=6"></script>
 </body>
 </html>

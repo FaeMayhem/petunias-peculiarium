@@ -6,7 +6,9 @@ import * as THREE from './three.module.min.js';
 import { mergeGeometries } from './BufferGeometryUtils.js';
 
 export function furnish(k) {
-  const { scene, toon, noInk, canvasTex, say, pick, req, tappable, M, RX, RZ, H, Bed, lite } = k;
+  const { scene, toon, noInk, canvasTex, say, pick, req, tappable, M, RX, RZ, H, Bed, lite, renderer } = k;
+  const LV = k.LV || { seg: 1, relief: 0, tex: 1 };
+  const sg = n => Math.max(4, Math.round(n * LV.seg));   // segment counts follow the Detail dial
   const TAU = Math.PI * 2;
   const memo = new Map(); const T = c => { if (!memo.has(c)) memo.set(c, toon(c)); return memo.get(c); };   // one material per colour, so merged pieces share draw calls
 
@@ -36,9 +38,31 @@ export function furnish(k) {
     m.userData.tap = typeof lines === 'function' ? lines : () => say(pick(lines)); tappable.push(m);
     return m;
   }
-  const B = (x, y, z, s = 1) => new THREE.BoxGeometry(x, y, z, s, s, s);
-  const C = (rt, rb, h, s = 14, open = false) => new THREE.CylinderGeometry(rt, rb, h, s, 1, open);
-  const S = (r, w = 12, h = 8) => new THREE.SphereGeometry(r, w, h);
+  // smooth shading: one normal per corner position, so light rolls over a shape instead of breaking at its faces
+  function smooth(g) {
+    if (g.index) g = g.toNonIndexed();
+    const p = g.attributes.position, acc = new Map(), key = i => Math.round(p.getX(i) * 2e3) + ',' + Math.round(p.getY(i) * 2e3) + ',' + Math.round(p.getZ(i) * 2e3);
+    const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3();
+    for (let i = 0; i < p.count; i += 3) {
+      a.fromBufferAttribute(p, i); b.fromBufferAttribute(p, i + 1); c.fromBufferAttribute(p, i + 2);
+      n.subVectors(c, b).cross(a.clone().sub(b));   // area-weighted face normal
+      for (let j = 0; j < 3; j++) { const kk = key(i + j); const v = acc.get(kk) || new THREE.Vector3(); v.add(n); acc.set(kk, v); }
+    }
+    const nr = new Float32Array(p.count * 3);
+    for (let i = 0; i < p.count; i++) { const v = acc.get(key(i)).clone().normalize(); nr[i * 3] = v.x; nr[i * 3 + 1] = v.y; nr[i * 3 + 2] = v.z; }
+    g.setAttribute('normal', new THREE.BufferAttribute(nr, 3)); return g;
+  }
+  // boxes with softly rounded edges, like real upholstery and turned wood (plain boxes at the lightest detail)
+  function B(x, y, z) {
+    const rr = Math.min(0.03, Math.min(x, y, z) * 0.3);
+    if (LV.seg < 1 || rr < 0.004) return new THREE.BoxGeometry(x, y, z);
+    const sgs = 3, g = new THREE.BoxGeometry(x, y, z, sgs, sgs, sgs), p = g.attributes.position, hx = x / 2 - rr, hy = y / 2 - rr, hz = z / 2 - rr, v = new THREE.Vector3(), cl = new THREE.Vector3();
+    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); cl.set(Math.max(-hx, Math.min(hx, v.x)), Math.max(-hy, Math.min(hy, v.y)), Math.max(-hz, Math.min(hz, v.z)));
+      const d = v.clone().sub(cl); if (d.lengthSq() > 0) v.copy(cl).add(d.normalize().multiplyScalar(rr)); p.setXYZ(i, v.x, v.y, v.z); }
+    g.computeVertexNormals(); return smooth(g);
+  }
+  const C = (rt, rb, h, s = 14, open = false) => new THREE.CylinderGeometry(rt, rb, h, sg(s), 1, open);
+  const S = (r, w = 12, h = 8) => new THREE.SphereGeometry(r, sg(w), sg(h));
 
   /* ---------- painted fabrics ---------- */
   const rnd = (a => () => (a = (a * 16807) % 2147483647) / 2147483647)(1871);   // same pattern every visit
@@ -72,7 +96,18 @@ export function furnish(k) {
       g.strokeStyle = '#7a1424'; g.lineWidth = 16; g.strokeRect(38, 38, w - 76, h - 76); g.fillStyle = '#b8893a'; g.save(); g.translate(w / 2, h / 2);
       for (let i = 0; i < 8; i++) { g.rotate(TAU / 8); g.beginPath(); g.ellipse(0, -46, 14, 40, 0, 0, TAU); g.fill(); } g.fillStyle = '#7a1424'; g.beginPath(); g.arc(0, 0, 26, 0, TAU); g.fill(); g.restore(); })
   };
-  const fab = name => toon('#ffffff', { map: F[name] });
+  // a fine woven texture, used as relief at detail 4; at 5 the print itself is raised too (brocade, tapestry)
+  const weave = LV.relief ? canvasTex(64, 64, (g, w, h) => { g.fillStyle = '#808080'; g.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y += 4) for (let x = 0; x < w; x += 4) { g.fillStyle = ((x + y) / 4) % 2 ? '#a8a8a8' : '#5a5a5a'; g.fillRect(x, y, 4, 2); g.fillStyle = ((x + y) / 4) % 2 ? '#6a6a6a' : '#9a9a9a'; g.fillRect(x, y + 2, 4, 2); } }, 14, 14) : null;
+  function raised(name) {
+    const src = F[name].image, c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
+    const g = c.getContext('2d'); g.filter = 'grayscale(1) contrast(1.3)'; g.drawImage(src, 0, 0); g.filter = 'none';
+    if (weave) { g.globalAlpha = 0.35; g.fillStyle = g.createPattern(weave.image, 'repeat'); g.setTransform(src.width / 64 / 14, 0, 0, src.width / 64 / 14, 0, 0); g.fillRect(0, 0, c.width * 20, c.height * 20); }
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.copy(F[name].repeat); return t;
+  }
+  const fab = name => { const m = toon('#ffffff', { map: F[name] });
+    if (LV.relief === 1) { m.bumpMap = weave; m.bumpScale = 1.2; } else if (LV.relief >= 2) { m.bumpMap = raised(name); m.bumpScale = 2; }
+    m.userData.outlineParameters = { thickness: 0.0024 }; return m; };
   const FM = {}; for (const n of Object.keys(F)) FM[n] = fab(n);
   const gold = T('#c49a48'), goldD = T('#8a6420'), mahog = T('#3a1610'), ebony = T('#1a1012'), glass = toon('#a8c8c0', { transparent: true, opacity: 0.35 });
   glass.userData.noShadow = true;
@@ -83,14 +118,16 @@ export function furnish(k) {
   /* ---------- shapes ---------- */
   // a plump pillow: a box puffed in the middle and pinched to the corners
   function pillowGeo(w, h, d, round = false) {
-    const g = round ? new THREE.CylinderGeometry(0.5, 0.5, 1, 16, 1, false) : new THREE.BoxGeometry(1, 1, 1, 6, 6, 2);
-    const p = g.attributes.position;
+    // round: a squashed sphere, plumped; square: a box puffed in the middle and pinched to the corners.
+    // The print is laid on from the front, so it isn't squeezed onto the sides (the edges read as piping).
+    const n = sg(8), g = round ? new THREE.SphereGeometry(0.5, sg(20), sg(10)) : new THREE.BoxGeometry(1, 1, 1, n, n, Math.max(2, Math.round(n / 3)));
+    const p = g.attributes.position, uv = g.attributes.uv;
     for (let i = 0; i < p.count; i++) {
       let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
-      if (round) { const r = Math.hypot(x, z) * 2, f = 0.35 + 0.65 * (1 - Math.pow(Math.min(r, 1), 3)); p.setY(i, y * f); }
-      else { const f = (1 - Math.pow(Math.abs(2 * x), 3)) * (1 - Math.pow(Math.abs(2 * y), 3)); p.setZ(i, z * (0.18 + 0.82 * f)); p.setX(i, x * (1 - 0.06 * (1 - Math.pow(2 * y, 2)))); }
+      if (round) { uv.setXY(i, x + 0.5, z + 0.5); p.setY(i, Math.sign(y) * Math.pow(Math.abs(y) * 2, 0.65) / 2); }
+      else { uv.setXY(i, x + 0.5, y + 0.5); const f = (1 - Math.pow(Math.abs(2 * x), 3)) * (1 - Math.pow(Math.abs(2 * y), 3)); p.setZ(i, z * (0.12 + 0.88 * f)); p.setX(i, x * (1 - 0.06 * (1 - Math.pow(2 * y, 2)))); }
     }
-    g.scale(w, h, d); g.computeVertexNormals(); return g;
+    g.scale(w, h, d); return smooth(g);
   }
   const tasselGeo = (() => { const a = C(0.001, 0.018, 0.05, 8); a.translate(0, -0.03, 0); const b = S(0.011, 8, 6); return [a, b]; })();
   function tassel(x, y, z, s = 1, m) { if (lite) return; put(tasselGeo[0], gold, x, y, z, null, [s, s, s], m); put(tasselGeo[1], gold, x, y, z, null, [s, s, s], m); }
@@ -108,7 +145,7 @@ export function furnish(k) {
 
   // a curtain hung from the top and gathered at a tieback; pleats run across the width
   function drape(w, h, tieY, tieX, pleats, x, y, z, ry, mat) {
-    const g = new THREE.PlaneGeometry(w, h, Math.max(16, pleats * 4), 18), p = g.attributes.position;
+    const g = new THREE.PlaneGeometry(w, h, sg(Math.max(16, pleats * 4)), sg(18)), p = g.attributes.position;
     for (let i = 0; i < p.count; i++) {
       const u = p.getX(i) / w + 0.5, v = p.getY(i) / h + 0.5, yy = v * h;
       const pinch = tieY == null ? 1 : 0.22 + 0.78 * Math.min(1, Math.abs(yy - tieY) / (yy > tieY ? (h - tieY) * 0.9 : tieY * 0.7));

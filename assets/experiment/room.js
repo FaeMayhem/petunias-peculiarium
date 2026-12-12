@@ -4,7 +4,7 @@
 import * as THREE from './three.module.min.js';
 import { GLTFLoader } from './GLTFLoader.js';
 import { OutlineEffect } from './OutlineEffect.js';
-import { furnish } from './lush.js?v=4';
+import { furnish } from './lush.js?v=5';
 
 const $ = id => document.getElementById(id);
 // Open to anyone who wanders in (Marie, 11 Dec). Testers and Petunia also get the test bench and a note to Marie.
@@ -32,48 +32,59 @@ function card(msg, detail) {
 addEventListener('error', e => { if ($('wait')) card('Something in the room has jammed. Send Marie a picture of this, would you?', String(e.message || e.error || e).slice(0, 200)); });
 addEventListener('unhandledrejection', e => { if ($('wait')) card('Something in the room has jammed. Send Marie a picture of this, would you?', String(e.reason && e.reason.message || e.reason).slice(0, 200)); });
 try { main(); } catch (e) {
-  try { localStorage.setItem('pec-exp-lite', '1'); } catch (er) {}
+  try { localStorage.setItem('pec-exp-detail', '1'); } catch (er) {}
   card(/WebGL|context/i.test(String(e && e.message)) ? 'The lamps won’t light on this phone just now. Close the browser completely, open it again, and try once more.' : 'Something in the room has jammed. Send Marie a picture of this, would you?', String(e && e.message || e).slice(0, 200));
 }
 
 function main() {
   const RX = 2.2, RZ = 2.2, H = 3.1;
   const view = $('view');
-  // phones: if the room ever drops out (the browser takes the 3D view back when memory runs short), the next visit is lighter (12 Dec).
-  // Lighter = no shadows, no ink lines, low sharpness, and no fringe or tassels. Phones with little memory start light.
+  // THE DETAIL DIAL (Marie, 12 Dec: "keep pushing levels of refinement until I find the breakpoint that phones can't handle").
+  // 1 lightest ... 5 lavish. Remembered on the device. If the room drops out, the next visit comes back one level lower.
   const small = matchMedia('(pointer: coarse)').matches;
-  let lite = small && navigator.deviceMemory && navigator.deviceMemory <= 4;
-  try { const v = localStorage.getItem('pec-exp-lite'); if (v === '1') lite = true; if (v === '0') lite = false; if (/[?&]lite=1/.test(location.search)) lite = true; } catch (e) {}
-  const renderer = new THREE.WebGLRenderer({ antialias: !lite, powerPreference: 'low-power' });
-  let sharp = lite ? 1 : small ? 1.25 : 1.5;
+  let detail = small ? (navigator.deviceMemory && navigator.deviceMemory <= 4 ? 2 : 3) : 4;
+  try { const v = +localStorage.getItem('pec-exp-detail'); if (v >= 1 && v <= 5) detail = v; else if (localStorage.getItem('pec-exp-lite') === '1') detail = 2; } catch (e) {}
+  const q = new URLSearchParams(location.search); if (q.get('lite') === '1') detail = 1; if (+q.get('detail') >= 1 && +q.get('detail') <= 5) detail = +q.get('detail');
+  const LV = [null,
+    { px: 1, shadow: 0, soft: false, ink: false, tex: 1, seg: 0.6, relief: 0, aniso: 1 },
+    { px: 1, shadow: 512, soft: false, ink: true, tex: 1, seg: 1, relief: 0, aniso: 2 },
+    { px: 1.25, shadow: 1024, soft: false, ink: true, tex: 2, seg: 1.3, relief: 0, aniso: 4 },
+    { px: 1.5, shadow: 1024, soft: true, ink: true, tex: 3, seg: 1.7, relief: 1, aniso: 8 },
+    { px: 2, shadow: 2048, soft: true, ink: true, tex: 4, seg: 2.2, relief: 2, aniso: 16 }][detail];
+  const lite = detail === 1;
+  const renderer = new THREE.WebGLRenderer({ antialias: detail > 1, powerPreference: 'low-power' });
+  let sharp = LV.px;
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, sharp));
   renderer.setSize(innerWidth, innerHeight);
-  renderer.shadowMap.enabled = !lite;
+  renderer.shadowMap.enabled = LV.shadow > 0;
   renderer.domElement.addEventListener('webglcontextlost', e => {
-    e.preventDefault(); try { localStorage.setItem('pec-exp-lite', '1'); } catch (er) {}
-    card('The lamps have gone out. Too many pillows for one little room, I expect. It will come back lighter.');
+    e.preventDefault(); const lower = Math.max(1, detail - 1); try { localStorage.setItem('pec-exp-detail', String(lower)); } catch (er) {}
+    card('The lamps have gone out at detail ' + detail + '. Too many pillows for one little room, I expect. It will come back at detail ' + lower + '.');
   });
-  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.shadowMap.type = LV.soft ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
   view.appendChild(renderer.domElement);
   const ink = new OutlineEffect(renderer, { defaultThickness: 0.0035, defaultColor: [0.05, 0.015, 0.035], defaultAlpha: 1 });
-  let useInk = !lite;
+  let useInk = LV.ink;
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#120d10');
   const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.05, 30);
 
   /* ---------- toon materials ---------- */
-  const steps = new Uint8Array([70, 150, 255]);
-  const grad = new THREE.DataTexture(steps, 3, 1, THREE.RedFormat);
-  grad.minFilter = grad.magFilter = THREE.NearestFilter; grad.needsUpdate = true;
+  // shading ramp: four bands with soft edges between them, so curves roll instead of breaking into stripes (12 Dec)
+  const steps = new Uint8Array(32);
+  for (let i = 0; i < 32; i++) { const x = i / 31, band = [62, 112, 170, 228, 255], f = x * 3.999, b = Math.floor(f), t = f - b, e = Math.min(1, Math.max(0, (t - 0.72) / 0.28));
+    steps[i] = Math.round(band[b] + (band[b + 1] - band[b]) * e * e * (3 - 2 * e)); }
+  const grad = new THREE.DataTexture(steps, 32, 1, THREE.RedFormat);
+  grad.minFilter = grad.magFilter = THREE.LinearFilter; grad.needsUpdate = true;
   const toon = (color, extra = {}) => new THREE.MeshToonMaterial({ color, gradientMap: grad, ...extra });
   const noInk = m => { m.userData.outlineParameters = { visible: false }; return m; };
 
   function canvasTex(w, h, draw, rx = 1, ry = 1) {
-    const c = document.createElement('canvas'); c.width = w; c.height = h;
-    draw(c.getContext('2d'), w, h);
+    const k = LV.tex, c = document.createElement('canvas'); c.width = w * k; c.height = h * k;
+    const g = c.getContext('2d'); g.scale(k, k); g.imageSmoothingQuality = 'high'; draw(g, w, h);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 4;
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = Math.min(LV.aniso, renderer.capabilities.getMaxAnisotropy());
     return t;
   }
   const paper = canvasTex(256, 256, (g, w, h) => {
@@ -248,7 +259,7 @@ function main() {
   }
   const ceilingLight = new THREE.SpotLight('#ffe0b0', 14, 7, 1.15, 0.6, 1.2);
   ceilingLight.position.set(0, gy + 0.05, gz); ceilingLight.target.position.set(0, 0, -0.4);
-  ceilingLight.castShadow = true; ceilingLight.shadow.mapSize.set(small ? 512 : 1024, small ? 512 : 1024); ceilingLight.shadow.bias = -0.0015; ceilingLight.shadow.camera.near = 0.3;
+  ceilingLight.castShadow = LV.shadow > 0; ceilingLight.shadow.mapSize.set(LV.shadow || 512, LV.shadow || 512); if (LV.soft) ceilingLight.shadow.radius = 3; ceilingLight.shadow.bias = -0.0015; ceilingLight.shadow.camera.near = 0.3;
   scene.add(ceilingLight, ceilingLight.target);
   let ceilingOn = true;
   function setCeiling(on) {
@@ -363,7 +374,7 @@ function main() {
     while (stamps.length && t - stamps[0] > 1000) { stamps.shift(); costs.shift(); }
     if (stamps.length > 10) {
       const avg = costs.reduce((a, b) => a + b, 0) / costs.length;
-      $('read').textContent = `While turning: ${stamps.length} frames a second, ${avg.toFixed(1)} ms each to draw. Screen ${renderer.domElement.width}×${renderer.domElement.height}.`;
+      $('read').textContent = `Detail ${detail} of 5. While turning: ${stamps.length} frames a second, ${avg.toFixed(1)} ms each to draw. Screen ${renderer.domElement.width}×${renderer.domElement.height}.`;
     }
   }
   addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; req(); });
@@ -371,8 +382,11 @@ function main() {
   /* ---------- test settings, the Blender pictures, Petunia's lines ---------- */
   $('bTest').onclick = () => { const on = $('test').classList.toggle('on'); $('bTest').setAttribute('aria-expanded', on); };
   $('tInk').onchange = e => { useInk = e.target.checked; req(); };
-  $('tShadow').checked = !lite; $('tInk').checked = useInk; if (lite) $('tSharp').value = '1';
-  $('tShadow').onchange = e => { renderer.shadowMap.enabled = e.target.checked; try { localStorage.setItem('pec-exp-lite', e.target.checked ? '0' : '1'); } catch (er) {} ceilingLight.castShadow = e.target.checked; renderer.shadowMap.needsUpdate = true; scene.traverse(o => { if (o.material) o.material.needsUpdate = true; }); req(); };
+  $('tShadow').checked = LV.shadow > 0; $('tInk').checked = useInk;
+  if (![...$('tSharp').options].some(o => +o.value === sharp)) $('tSharp').add(new Option(String(sharp), String(sharp))); $('tSharp').value = String(sharp);
+  $('tDetail').value = String(detail);
+  $('tDetail').onchange = e => { try { localStorage.setItem('pec-exp-detail', e.target.value); } catch (er) {} location.reload(); };
+  $('tShadow').onchange = e => { renderer.shadowMap.enabled = e.target.checked; ceilingLight.castShadow = e.target.checked; renderer.shadowMap.needsUpdate = true; scene.traverse(o => { if (o.material) o.material.needsUpdate = true; }); req(); };
   $('tSharp').onchange = e => { sharp = +e.target.value; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, sharp)); renderer.setSize(innerWidth, innerHeight); req(); };
   /* ---------- who sees what ---------- */
   const back = $('back'); back.href = backTo; back.innerHTML = from === 'private' ? '&larr; My rooms' : '&larr; The corridor';
@@ -416,7 +430,7 @@ function main() {
 
   /* ---------- Victorian maximalism: pillows, canopy, chaise, palms, paintings, the Turkish corner (12 Dec) ---------- */
   try {
-    furnish({ scene, toon, noInk, canvasTex, say: (...a) => say(...a), pick: (...a) => pick(...a), req: () => req(), tappable, M, RX, RZ, H, Bed: { z: -1.07 }, lite });
+    furnish({ scene, toon, noInk, canvasTex, say: (...a) => say(...a), pick: (...a) => pick(...a), req: () => req(), tappable, M, RX, RZ, H, Bed: { z: -1.07 }, lite, LV, renderer });
   } catch (e) { console.error(e); }   // if the furnishings fail, the plain room still stands
 
   req();
