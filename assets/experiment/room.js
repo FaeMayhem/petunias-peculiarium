@@ -4,6 +4,7 @@
 import * as THREE from './three.module.min.js';
 import { GLTFLoader } from './GLTFLoader.js';
 import { OutlineEffect } from './OutlineEffect.js';
+import { furnish } from './lush.js?v=2';
 
 const $ = id => document.getElementById(id);
 // Open to anyone who wanders in (Marie, 11 Dec). Testers and Petunia also get the test bench and a note to Marie.
@@ -384,6 +385,9 @@ function main() {
   }
   function click() { tone(1800, 0.04, 'square', 0.04); }
   function knock() { [0, 260, 420].forEach(ms => setTimeout(() => tone(70, 0.12, 'square', 0.05, 50), ms)); }
+
+  /* ---------- Victorian maximalism: pillows, canopy, chaise, palms, paintings, the Turkish corner (12 Dec) ---------- */
+  furnish({ scene, toon, noInk, canvasTex, say: (...a) => say(...a), pick: (...a) => pick(...a), req: () => req(), tappable, M, RX, RZ, H, Bed: { z: -1.07 } });
 
   req();
 }
