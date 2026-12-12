@@ -8,6 +8,7 @@ import { mergeGeometries } from './BufferGeometryUtils.js';
 export function furnish(k) {
   const { scene, toon, noInk, canvasTex, say, pick, req, tappable, M, RX, RZ, H, Bed } = k;
   const TAU = Math.PI * 2;
+  const memo = new Map(); const T = c => { if (!memo.has(c)) memo.set(c, toon(c)); return memo.get(c); };   // one material per colour, so merged pieces share draw calls
 
   /* ---------- batching: static bits merged per material ---------- */
   const buckets = new Map();
@@ -73,15 +74,16 @@ export function furnish(k) {
   };
   const fab = name => toon('#ffffff', { map: F[name] });
   const FM = {}; for (const n of Object.keys(F)) FM[n] = fab(n);
-  const gold = toon('#c49a48'), goldD = toon('#8a6420'), mahog = toon('#3a1610'), ebony = toon('#1a1012'), glass = toon('#a8c8c0', { transparent: true, opacity: 0.35 });
+  const gold = T('#c49a48'), goldD = T('#8a6420'), mahog = T('#3a1610'), ebony = T('#1a1012'), glass = toon('#a8c8c0', { transparent: true, opacity: 0.35 });
   glass.userData.noShadow = true;
-  const china = toon('#e8eef4'), chinaB = toon('#2a4a8a'), leaf = toon('#2e6a3a'), leafD = toon('#1e4a2a'), cream = toon('#f2e6c8');
+  const china = T('#e8eef4'), chinaB = T('#2a4a8a'), leaf = T('#2e6a3a'), leafD = T('#1e4a2a'), cream = T('#f2e6c8');
+  const ruby = toon('#8a1430', { transparent: true, opacity: 0.8 }); ruby.userData.noShadow = true;
   const flame = noInk(toon('#ffd27a', { emissive: new THREE.Color('#ffb040'), emissiveIntensity: 1 })); flame.userData.noShadow = true;
 
   /* ---------- shapes ---------- */
   // a plump pillow: a box puffed in the middle and pinched to the corners
   function pillowGeo(w, h, d, round = false) {
-    const g = round ? new THREE.CylinderGeometry(0.5, 0.5, 1, 24, 1, false) : new THREE.BoxGeometry(1, 1, 1, 10, 10, 3);
+    const g = round ? new THREE.CylinderGeometry(0.5, 0.5, 1, 16, 1, false) : new THREE.BoxGeometry(1, 1, 1, 6, 6, 2);
     const p = g.attributes.position;
     for (let i = 0; i < p.count; i++) {
       let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
@@ -93,13 +95,10 @@ export function furnish(k) {
   const tasselGeo = (() => { const a = C(0.001, 0.018, 0.05, 8); a.translate(0, -0.03, 0); const b = S(0.011, 8, 6); return [a, b]; })();
   function tassel(x, y, z, s = 1, m) { put(tasselGeo[0], gold, x, y, z, null, [s, s, s], m); put(tasselGeo[1], gold, x, y, z, null, [s, s, s], m); }
   function pillow(fabric, w, h, d, x, y, z, rot = [0, 0, 0], opts = {}) {
-    const g = pillowGeo(w, h, d, opts.round);
-    const mesh = new THREE.Mesh(g, FM[fabric]); mesh.position.set(x, y, z); mesh.rotation.set(...rot); mesh.castShadow = mesh.receiveShadow = true;
-    scene.add(mesh); mesh.updateMatrix();
-    if (!opts.round && opts.tassels !== false) for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) tassel(sx * w / 2, sy * h / 2, 0, 1.1, mesh.matrix);
-    if (opts.round) put(S(0.025, 10, 8), gold, 0, h * 0.55, 0, null, [1, 0.6, 1], mesh.matrix);   // a covered button in the middle
-    mesh.userData.tap = () => say(pick(PILLOW)); tappable.push(mesh);
-    return mesh;
+    tmp.position.set(x, y, z); tmp.rotation.set(...rot); tmp.scale.set(1, 1, 1); tmp.updateMatrix(); const mx = tmp.matrix.clone();
+    put(pillowGeo(w, h, d, opts.round), FM[fabric], 0, 0, 0, null, null, mx);
+    if (!opts.round && opts.tassels !== false) for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) tassel(sx * w / 2, sy * h / 2, 0, 1.1, mx);
+    if (opts.round) put(S(0.025, 8, 6), gold, 0, h * 0.55, 0, null, [1, 0.6, 1], mx);   // a covered button in the middle
   }
   const PILLOW = ['Forty-one pillows. I counted them all on Sunday and then lay down among them and lost count.',
     'Goose down, horsehair, buckwheat hulls, and one stuffed with my letters from Atticus. I won’t say which.',
@@ -147,8 +146,8 @@ export function furnish(k) {
   [[-0.46, 'stripe'], [-0.15, 'leopard'], [0.14, 'velvet'], [0.45, 'stripe']].forEach(([x, f], i) => pillow(f, 0.34, 0.32, 0.15, x, mt + 0.16, bz - 0.55, [-0.42, 0, (1.5 - i) * 0.15]));
   [[-0.32, 'roses'], [0.3, 'damask']].forEach(([x, f]) => pillow(f, 0.28, 0.22, 0.12, x, mt + 0.1, bz - 0.4, [-0.6, 0, x * 0.4]));
   // a long bolster in gold brocade with tasselled ends, and a round buttoned cushion on top
-  { const m = new THREE.Mesh(C(0.09, 0.09, 1.1, 18), FM.brocade); m.position.set(0, mt + 0.08, bz - 0.33); m.rotation.z = Math.PI / 2; m.castShadow = m.receiveShadow = true; scene.add(m);
-    m.userData.tap = () => say(pick(PILLOW)); tappable.push(m);
+  { put(C(0.09, 0.09, 1.1, 14), FM.brocade, 0, mt + 0.08, bz - 0.33, [0, 0, Math.PI / 2]);
+    hot(1.5, 0.7, 1.0, 0, mt + 0.25, bz - 0.55, PILLOW);
     [-0.56, 0.56].forEach(x => { put(C(0.095, 0.095, 0.03, 18), gold, x, mt + 0.08, bz - 0.33, [0, 0, Math.PI / 2]); tassel(x + Math.sign(x) * 0.03, mt + 0.06, bz - 0.33, 2); }); }
   pillow('velvet', 0.3, 0.07, 0.3, 0.02, mt + 0.2, bz - 0.24, [-0.5, 0, 0], { round: true });
   pillow('peacock', 0.26, 0.06, 0.26, -0.42, mt + 0.05, bz - 0.1, [0.05, 0.4, 0.1], { round: true });
@@ -158,7 +157,7 @@ export function furnish(k) {
   pillow('leopard', 0.34, 0.3, 0.14, -0.95, 0.11, bz + 0.85, [-1.5, 0.9, 0]);
   // a paisley shawl thrown over the foot, hanging down both sides, fringed
   put(B(1.56, 0.02, 0.62), FM.paisley, 0, mt + 0.015, bz + 0.62);
-  [-1, 1].forEach(s => { put(B(0.02, 0.34, 0.62), FM.paisley, s * 0.79, mt - 0.16, bz + 0.62); fringe(s * 0.8, bz + 0.32, s * 0.8, bz + 0.92, mt - 0.33, 14, 0.07, toon('#c0913c')); });
+  [-1, 1].forEach(s => { put(B(0.02, 0.34, 0.62), FM.paisley, s * 0.79, mt - 0.16, bz + 0.62); fringe(s * 0.8, bz + 0.32, s * 0.8, bz + 0.92, mt - 0.33, 14, 0.07, T('#c0913c')); });
   hot(1.6, 0.4, 0.66, 0, mt - 0.05, bz + 0.62, ['A Kashmir shawl. My aunt wore it to séances. It still smells of candle smoke and somebody else’s grandmother.', 'Paisley. The little teardrops are meant to be pine cones. I’ve decided they’re kidneys.']);
 
   /* ================= second nightstand: candelabra, decanter, books ================= */
@@ -171,8 +170,8 @@ export function furnish(k) {
   [-0.15, 0, 0.15].forEach((dx, i) => { put(C(0.022, 0.018, 0.03, 10), gold, -0.1 + dx, 1.0, -0.05, null, null, L); put(C(0.012, 0.012, 0.12 - i % 2 * 0.03, 8), cream, -0.1 + dx, 1.07 - i % 2 * 0.015, -0.05, null, null, L);
     put(new THREE.ConeGeometry(0.009, 0.03, 6), flame, -0.1 + dx, 1.15 - i % 2 * 0.03, -0.05, null, null, L); });
   // a cut-glass decanter of something ruby, and its glass
-  put(C(0.05, 0.06, 0.16, 12), toon('#8a1430', { transparent: true, opacity: 0.8 }), 0.12, 0.74, 0.06, null, null, L); put(C(0.015, 0.03, 0.06, 10), glass, 0.12, 0.85, 0.06, null, null, L); put(S(0.025), glass, 0.12, 0.9, 0.06, null, null, L);
-  put(C(0.025, 0.012, 0.05, 10), toon('#8a1430', { transparent: true, opacity: 0.8 }), 0.2, 0.71, -0.06, null, null, L);
+  put(C(0.05, 0.06, 0.16, 12), ruby, 0.12, 0.74, 0.06, null, null, L); put(C(0.015, 0.03, 0.06, 10), glass, 0.12, 0.85, 0.06, null, null, L); put(S(0.025), glass, 0.12, 0.9, 0.06, null, null, L);
+  put(C(0.025, 0.012, 0.05, 10), ruby, 0.2, 0.71, -0.06, null, null, L);
   [0, 1, 2].forEach(i => put(B(0.2 - i * 0.02, 0.035, 0.14), toon(['#3a1a4a', '#1a3a2a', '#6a1a1a'][i]), 0.08, 0.69 + i * 0.035, -0.1, [0, i * 0.3, 0], null, L));
   hot(0.5, 0.6, 0.5, -1.12, 0.95, -1.65, ['Port. A gift from a grateful patient. He was grateful for about a fortnight.', 'Three candles. One to read by, one to see who’s at the door, one in case the first two go out at once.', 'Poems, a French novel and a book on poisons. In that order, most nights.']);
 
@@ -185,13 +184,13 @@ export function furnish(k) {
   function palm(x, z, ht, n, scale) {
     put(C(0.13, 0.16, 0.7, 16), mahog, x, 0.35, z); put(C(0.2, 0.18, 0.05, 16), mahog, x, 0.72, z);
     put(C(0.2, 0.14, 0.28, 18), china, x, 0.89, z); put(C(0.205, 0.205, 0.05, 18), chinaB, x, 0.98, z); put(C(0.17, 0.165, 0.04, 18), chinaB, x, 0.82, z);
-    put(C(0.18, 0.18, 0.02, 14), toon('#2a1a10'), x, 1.02, z);
+    put(C(0.18, 0.18, 0.02, 14), T('#2a1a10'), x, 1.02, z);
     for (let i = 0; i < n; i++) {
       const a = (i / n) * TAU + i * 0.4, len = scale * (0.9 + (i % 3) * 0.15);
       const g = new THREE.PlaneGeometry(0.34 * scale, len, 1, 10), p = g.attributes.position;
       for (let j = 0; j < p.count; j++) { const v = p.getY(j) / len + 0.5; p.setZ(j, -Math.pow(v, 2) * len * 0.55); p.setY(j, v * len * 0.85); }
       g.computeVertexNormals();
-      const m = new THREE.Mesh(g, frondMat); m.position.set(x, ht, z); m.rotation.set(-0.35 - (i % 2) * 0.25, a, 0); m.castShadow = true; scene.add(m);
+      tmp.position.set(x, ht, z); tmp.rotation.set(0, a, 0); tmp.scale.set(1, 1, 1); tmp.updateMatrix(); put(g, frondMat, 0, 0, 0, [-0.35 - (i % 2) * 0.25, 0, 0], null, tmp.matrix.clone());
     }
     hot(0.5, 1.6, 0.5, x, 0.9, z, ['A Kentia palm. Every good house has one. It hides the damp patch and listens at parties.', 'I water it with cold tea. It has never complained, and it has never grown.']);
   }
@@ -236,14 +235,14 @@ export function furnish(k) {
   // a bell jar of hummingbirds on a twig
   put(C(0.13, 0.13, 0.03, 18), ebony, tx - 0.1, 0.765, tz - 0.12);
   put(C(0.11, 0.11, 0.28, 18, true), glass, tx - 0.1, 0.92, tz - 0.12); put(new THREE.SphereGeometry(0.11, 18, 8, 0, TAU, 0, Math.PI / 2), glass, tx - 0.1, 1.06, tz - 0.12);
-  put(C(0.006, 0.008, 0.2, 5), toon('#4a2a1a'), tx - 0.1, 0.87, tz - 0.12, [0, 0, 0.2]);
-  [['#2a9a6a', 0.04, 0.92], ['#c02a4a', -0.05, 0.86], ['#3a6ac0', 0.02, 0.99], ['#d0a020', -0.03, 0.95]].forEach(([c, dx, y]) => { put(S(0.016, 8, 6), toon(c), tx - 0.1 + dx, y, tz - 0.12, null, [1.4, 1, 1]); put(new THREE.ConeGeometry(0.003, 0.03, 4), ebony, tx - 0.1 + dx + 0.03, y, tz - 0.12, [0, 0, -Math.PI / 2]); });
+  put(C(0.006, 0.008, 0.2, 5), T('#4a2a1a'), tx - 0.1, 0.87, tz - 0.12, [0, 0, 0.2]);
+  [['#2a9a6a', 0.04, 0.92], ['#c02a4a', -0.05, 0.86], ['#3a6ac0', 0.02, 0.99], ['#d0a020', -0.03, 0.95]].forEach(([c, dx, y]) => { put(S(0.016, 8, 6), T(c), tx - 0.1 + dx, y, tz - 0.12, null, [1.4, 1, 1]); put(new THREE.ConeGeometry(0.003, 0.03, 4), ebony, tx - 0.1 + dx + 0.03, y, tz - 0.12, [0, 0, -Math.PI / 2]); });
   // champagne on ice
-  put(C(0.08, 0.065, 0.16, 16), toon('#b8b8c0'), tx + 0.16, 0.82, tz + 0.08); put(C(0.03, 0.03, 0.2, 10), toon('#1a3a1a'), tx + 0.16, 0.92, tz + 0.08); put(C(0.012, 0.03, 0.06, 8), toon('#1a3a1a'), tx + 0.16, 1.05, tz + 0.08); put(C(0.014, 0.014, 0.03, 8), gold, tx + 0.16, 1.09, tz + 0.08);
+  put(C(0.08, 0.065, 0.16, 16), T('#b8b8c0'), tx + 0.16, 0.82, tz + 0.08); put(C(0.03, 0.03, 0.2, 10), T('#1a3a1a'), tx + 0.16, 0.92, tz + 0.08); put(C(0.012, 0.03, 0.06, 8), T('#1a3a1a'), tx + 0.16, 1.05, tz + 0.08); put(C(0.014, 0.014, 0.03, 8), gold, tx + 0.16, 1.09, tz + 0.08);
   [[0.0, 0.2], [0.12, 0.26]].forEach(([dx, dz]) => { put(C(0.035, 0.002, 0.04, 10), glass, tx + dx, 0.82, tz + dz); put(C(0.003, 0.003, 0.05, 5), glass, tx + dx, 0.775, tz + dz); put(C(0.025, 0.025, 0.004, 10), glass, tx + dx, 0.752, tz + dz); });
   // a box of bonbons, opened, mostly eaten
-  put(B(0.16, 0.04, 0.12), toon('#9a1a30'), tx - 0.2, 0.765, tz + 0.18, [0, 0.4, 0]); put(B(0.16, 0.012, 0.12), gold, tx - 0.24, 0.8, tz + 0.12, [0.9, 0.4, 0]);
-  [[-0.03, 0], [0.03, 0.02]].forEach(([dx, dz]) => put(S(0.014, 8, 6), toon('#3a1a0a'), tx - 0.2 + dx, 0.79, tz + 0.18 + dz));
+  put(B(0.16, 0.04, 0.12), T('#9a1a30'), tx - 0.2, 0.765, tz + 0.18, [0, 0.4, 0]); put(B(0.16, 0.012, 0.12), gold, tx - 0.24, 0.8, tz + 0.12, [0.9, 0.4, 0]);
+  [[-0.03, 0], [0.03, 0.02]].forEach(([dx, dz]) => put(S(0.014, 8, 6), T('#3a1a0a'), tx - 0.2 + dx, 0.79, tz + 0.18 + dz));
   hot(1.0, 0.7, 1.0, tx, 0.85, tz, ['Hummingbirds under glass. They never stop for anything when they’re alive, so I thought they’d earned a rest.', 'Champagne. Opened for a reason I’ve forgotten. Finished for several I haven’t.', 'Violet creams. I leave the last one for whoever is brave enough. Nobody ever is.', 'A piano shawl. There is no piano. The shawl was too good to waste on one.']);
 
   /* ================= peacock feathers in a tall vase, and a canary in a cage ================= */
@@ -258,8 +257,8 @@ export function furnish(k) {
     const a = (i / 9) * TAU, lean = 0.18 + (i % 3) * 0.1, len = 1.0 + (i % 4) * 0.15;
     const tip = new THREE.Vector3(fx + Math.cos(a) * Math.sin(lean) * len, 0.6 + Math.cos(lean) * len, fz + Math.sin(a) * Math.sin(lean) * len);
     const base = new THREE.Vector3(fx, 0.55, fz), v = tip.clone().sub(base);
-    const st = new THREE.Mesh(C(0.003, 0.004, v.length(), 4), toon('#d8d0b0')); st.position.copy(base).addScaledVector(v, 0.5); st.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.normalize()); st.updateMatrix(); put(st.geometry, st.material, 0, 0, 0, null, null, st.matrix);
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.24), eyeMat); m.position.copy(tip); m.rotation.set(0, a + Math.PI / 2, 0); scene.add(m);
+    const st = new THREE.Mesh(C(0.003, 0.004, v.length(), 4), cream); st.position.copy(base).addScaledVector(v, 0.5); st.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.normalize()); st.updateMatrix(); put(st.geometry, st.material, 0, 0, 0, null, null, st.matrix);
+    put(new THREE.PlaneGeometry(0.16, 0.24), eyeMat, tip.x, tip.y, tip.z, [0, a + Math.PI / 2, 0]);
   }
   hot(0.6, 1.4, 0.6, fx, 1.0, fz, ['Peacock feathers. Terribly unlucky indoors, my aunt said. She kept forty.', 'Every one of those eyes is watching the bed. That’s rather the point of them.']);
   // the canary, in a brass cage on a stand
@@ -268,9 +267,9 @@ export function furnish(k) {
   put(C(0.14, 0.14, 0.03, 16), gold, cx, 1.26, cz);
   for (let i = 0; i < 16; i++) { const a = i / 16 * TAU; const g = new THREE.TorusGeometry(0.14, 0.003, 4, 20, Math.PI); put(g, gold, cx, 1.42, cz, [0, a, 0]); put(C(0.003, 0.003, 0.16, 4), gold, cx + Math.cos(a) * 0.14, 1.34, cz + Math.sin(a) * 0.14); }
   put(new THREE.TorusGeometry(0.01, 0.003, 4, 10), gold, cx, 1.57, cz);
-  put(C(0.004, 0.004, 0.26, 4), toon('#6a4a2a'), cx, 1.36, cz, [Math.PI / 2, 0, Math.PI / 2]);
-  put(S(0.03, 10, 8), toon('#f0d030'), cx, 1.39, cz, null, [1, 0.9, 1.4]); put(S(0.018, 8, 6), toon('#f0d030'), cx, 1.425, cz + 0.03); put(new THREE.ConeGeometry(0.006, 0.014, 5), toon('#e07a20'), cx, 1.425, cz + 0.052, [Math.PI / 2, 0, 0]);
-  put(B(0.03, 0.006, 0.05), toon('#e0c020'), cx, 1.39, cz - 0.05, [0.5, 0, 0]);
+  put(C(0.004, 0.004, 0.26, 4), T('#6a4a2a'), cx, 1.36, cz, [Math.PI / 2, 0, Math.PI / 2]);
+  put(S(0.03, 10, 8), T('#f0d030'), cx, 1.39, cz, null, [1, 0.9, 1.4]); put(S(0.018, 8, 6), T('#f0d030'), cx, 1.425, cz + 0.03); put(new THREE.ConeGeometry(0.006, 0.014, 5), T('#e07a20'), cx, 1.425, cz + 0.052, [Math.PI / 2, 0, 0]);
+  put(B(0.03, 0.006, 0.05), T('#e0c020'), cx, 1.39, cz - 0.05, [0.5, 0, 0]);
   hot(0.4, 0.6, 0.4, cx, 1.35, cz, () => { chirp(); say(pick(['Caruso. He sings at four in the morning. He has never once sung when anyone was listening.', 'He came from a coal mine. He was very good at his job, and he’s retired.', 'Don’t open the door. He doesn’t want to leave. He wants you to think he does.'])); });
 
   /* ================= salon-hung paintings in gilt frames, wall to wall ================= */
@@ -286,26 +285,25 @@ export function furnish(k) {
     ['flight', 'front', -1.55, 2.55, 0.38, 'I bought it for the frame. I kept it for the face.'],
     ['vangogh', 'front', 1.38, 2.05, 0.46, 'A skeleton having a cigarette. I find him restful.']
   ];
+  const SIZE = { rosine: [208, 281], vesalius: [208, 341], isle: [380, 284], fiddle: [208, 252], sabbath: [300, 120], burial: [340, 246], gravedigger: [208, 283], flight: [208, 286], vangogh: [220, 283] };
   const loader = new THREE.TextureLoader();
-  PAINT.forEach(([file, wall, u, y, ph, line]) => loader.load('assets/house/paintings/' + file + '.png', t => {
-    t.colorSpace = THREE.SRGBColorSpace; const pw = ph * t.image.width / t.image.height, f = 0.07;
+  PAINT.forEach(([file, wall, u, y, ph, line]) => {
+    const pw = ph * SIZE[file][0] / SIZE[file][1], f = 0.07;
     const grp = new THREE.Group();
     if (wall === 'left') { grp.position.set(-RX + 0.04, y, u); grp.rotation.y = Math.PI / 2; }
     else if (wall === 'right') { grp.position.set(RX - 0.04, y, u); grp.rotation.y = -Math.PI / 2; }
     else { grp.position.set(u, y, RZ - 0.04); grp.rotation.y = Math.PI; }
-    scene.add(grp);
-    const pic = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), noInk(new THREE.MeshLambertMaterial({ map: t }))); pic.position.z = 0.012; grp.add(pic);
-    [[0, ph / 2 + f / 2, pw + f * 2, f], [0, -ph / 2 - f / 2, pw + f * 2, f], [-pw / 2 - f / 2, 0, f, ph], [pw / 2 + f / 2, 0, f, ph]].forEach(([x, yy, w, h]) => {
-      const fr = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.035), gold); fr.position.set(x, yy, 0.005); fr.castShadow = true; grp.add(fr);
-    });
+    scene.add(grp); grp.updateMatrixWorld(); const G = grp.matrixWorld;
+    const picMat = noInk(new THREE.MeshLambertMaterial({ color: '#2a1a14' }));
+    const pic = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), picMat); pic.position.z = 0.012; grp.add(pic);
+    loader.load('assets/house/paintings/' + file + '.png', t => { t.colorSpace = THREE.SRGBColorSpace; picMat.map = t; picMat.color.set('#ffffff'); picMat.needsUpdate = true; req(); });
+    [[0, ph / 2 + f / 2, pw + f * 2, f], [0, -ph / 2 - f / 2, pw + f * 2, f], [-pw / 2 - f / 2, 0, f, ph], [pw / 2 + f / 2, 0, f, ph]].forEach(([x, yy, w, h]) => put(B(w, h, 0.035), gold, x, yy, 0.005, null, null, G));
     pic.userData.tap = () => say(line); tappable.push(pic);
     // hung from the picture rail on cords
-    grp.updateMatrixWorld();
     const top = new THREE.Vector3(0, ph / 2 + f, 0).applyMatrix4(grp.matrixWorld), rail = top.clone(); rail.y = H - 0.42;
     if (rail.y - top.y > 0.05) { const v = rail.clone().sub(top); [-1, 1].forEach(s => { const side = new THREE.Vector3(s * pw * 0.3, 0, 0).applyQuaternion(grp.quaternion);
-      const c = new THREE.Mesh(C(0.003, 0.003, v.length(), 4), toon('#8a6a3a')); c.position.copy(top).add(side.multiplyScalar(0.5)).addScaledVector(v, 0.5); c.lookAt(rail); c.rotateX(Math.PI / 2); scene.add(c); }); }
-    req();
-  }));
+      const c = new THREE.Object3D(); c.position.copy(top).add(side.multiplyScalar(0.5)).addScaledVector(v, 0.5); c.lookAt(rail); c.rotateX(Math.PI / 2); c.updateMatrix(); put(C(0.003, 0.003, v.length(), 4), goldD, 0, 0, 0, null, null, c.matrix); }); }
+  });
 
   /* ================= the Turkish corner: a divan, a tented ceiling, a pierced lantern ================= */
   const dx0 = RX - 0.48, dz0 = RZ - 0.62;
@@ -328,8 +326,8 @@ export function furnish(k) {
   put(C(0.003, 0.003, H - ly - 0.2, 4), gold, lx, (H + ly) / 2 + 0.1, lz);
   const lan = new THREE.Mesh(C(0.08, 0.1, 0.24, 8), toon('#a87c34', { emissive: new THREE.Color('#ff9a30'), emissiveIntensity: 0.6 })); lan.position.set(lx, ly, lz); scene.add(lan);
   put(new THREE.ConeGeometry(0.1, 0.12, 8), gold, lx, ly + 0.18, lz); put(new THREE.ConeGeometry(0.1, 0.08, 8), gold, lx, ly - 0.16, lz, [Math.PI, 0, 0]);
-  const panes = []; for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + 0.39; const pm = noInk(toon(['#c02a3a', '#2a8a5a', '#d0a020', '#3a5ac0'][i % 4], { emissive: new THREE.Color(['#ff3040', '#30ff80', '#ffd040', '#4070ff'][i % 4]), emissiveIntensity: 0.7 }));
-    const pn = new THREE.Mesh(new THREE.PlaneGeometry(0.05, 0.12), pm); pn.position.set(lx + Math.cos(a) * 0.092, ly, lz + Math.sin(a) * 0.092); pn.rotation.y = -a + Math.PI / 2; scene.add(pn); panes.push(pm); }
+  const panes = [0, 1, 2, 3].map(i => { const pm = noInk(toon(['#c02a3a', '#2a8a5a', '#d0a020', '#3a5ac0'][i], { emissive: new THREE.Color(['#ff3040', '#30ff80', '#ffd040', '#4070ff'][i]), emissiveIntensity: 0.7 })); pm.userData.noShadow = true; return pm; });
+  for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + 0.39; put(new THREE.PlaneGeometry(0.05, 0.12), panes[i % 4], lx + Math.cos(a) * 0.092, ly, lz + Math.sin(a) * 0.092, [0, -a + Math.PI / 2, 0]); }
   const glow = new THREE.PointLight('#ff9a50', 1.6, 2.8, 1.6); glow.position.set(lx, ly - 0.05, lz); scene.add(glow);
   let lanOn = true;
   lan.userData.tap = () => { lanOn = !lanOn; glow.visible = lanOn; lan.material.emissiveIntensity = lanOn ? 0.6 : 0; panes.forEach(p => p.emissiveIntensity = lanOn ? 0.7 : 0); req();
@@ -343,7 +341,7 @@ export function furnish(k) {
   fringe(wx, -0.85, wx, 1.25, 2.67, 34, 0.08);
   [-0.85, 1.25].forEach(z => { drape(0.3, 1.1, null, 0, 3, 0, 2.15, 0, 0, velvetDrape).position.set(wx + 0.02, 2.15, z); tassel(wx + 0.02, 1.58, z, 2.4); });
   const sh = new THREE.Vector3(1.04, 0.89, -1.69);   // the bedside lamp's shade, bottom rim
-  for (let i = 0; i < 26; i++) { const a = i / 26 * TAU; put(C(0.003, 0.003, 0.07, 4), toon('#c04a3a'), sh.x + Math.cos(a) * 0.17, sh.y - 0.035, sh.z + Math.sin(a) * 0.17); put(S(0.008, 6, 4), toon('#e0a030'), sh.x + Math.cos(a) * 0.17, sh.y - 0.075, sh.z + Math.sin(a) * 0.17); }
+  for (let i = 0; i < 26; i++) { const a = i / 26 * TAU; put(C(0.003, 0.003, 0.07, 4), T('#c04a3a'), sh.x + Math.cos(a) * 0.17, sh.y - 0.035, sh.z + Math.sin(a) * 0.17); put(S(0.008, 6, 4), T('#e0a030'), sh.x + Math.cos(a) * 0.17, sh.y - 0.075, sh.z + Math.sin(a) * 0.17); }
 
   flush();
   req();

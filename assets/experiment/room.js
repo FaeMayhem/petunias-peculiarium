@@ -4,7 +4,7 @@
 import * as THREE from './three.module.min.js';
 import { GLTFLoader } from './GLTFLoader.js';
 import { OutlineEffect } from './OutlineEffect.js';
-import { furnish } from './lush.js?v=2';
+import { furnish } from './lush.js?v=3';
 
 const $ = id => document.getElementById(id);
 // Open to anyone who wanders in (Marie, 11 Dec). Testers and Petunia also get the test bench and a note to Marie.
@@ -22,10 +22,21 @@ function main() {
   const RX = 2.2, RZ = 2.2, H = 3.1;
   const view = $('view');
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'low-power' });
-  let sharp = 1.5;
+  // phones: if the room ever drops out (the browser takes the 3D view back when memory runs short), the next visit is lighter (12 Dec)
+  let lite = false; try { lite = localStorage.getItem('pec-exp-lite') === '1' || /[?&]lite=1/.test(location.search); } catch (e) {}
+  const small = matchMedia('(pointer: coarse)').matches;
+  let sharp = lite ? 1 : small ? 1.25 : 1.5;
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, sharp));
   renderer.setSize(innerWidth, innerHeight);
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = !lite;
+  renderer.domElement.addEventListener('webglcontextlost', e => {
+    e.preventDefault(); try { localStorage.setItem('pec-exp-lite', '1'); } catch (er) {}
+    const d = document.createElement('div'); d.className = 'lost';
+    d.style.cssText = 'position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;background:#120d10;color:#eadfc8;text-align:center;font:italic 18px/1.4 "IM Fell English",Georgia,serif';
+    d.innerHTML = '<p style="margin:0;max-width:22rem">The lamps have gone out. Too many pillows for one little room, I expect.</p><button type="button">Light them again</button>';
+    d.querySelector('button').onclick = () => location.reload();
+    document.body.appendChild(d);
+  });
   renderer.shadowMap.type = THREE.PCFShadowMap;
   view.appendChild(renderer.domElement);
   const ink = new OutlineEffect(renderer, { defaultThickness: 0.0035, defaultColor: [0.05, 0.015, 0.035], defaultAlpha: 1 });
@@ -221,7 +232,7 @@ function main() {
   }
   const ceilingLight = new THREE.SpotLight('#ffe0b0', 14, 7, 1.15, 0.6, 1.2);
   ceilingLight.position.set(0, gy + 0.05, gz); ceilingLight.target.position.set(0, 0, -0.4);
-  ceilingLight.castShadow = true; ceilingLight.shadow.mapSize.set(1024, 1024); ceilingLight.shadow.bias = -0.0015; ceilingLight.shadow.camera.near = 0.3;
+  ceilingLight.castShadow = true; ceilingLight.shadow.mapSize.set(small ? 512 : 1024, small ? 512 : 1024); ceilingLight.shadow.bias = -0.0015; ceilingLight.shadow.camera.near = 0.3;
   scene.add(ceilingLight, ceilingLight.target);
   let ceilingOn = true;
   function setCeiling(on) {
@@ -344,7 +355,8 @@ function main() {
   /* ---------- test settings, the Blender pictures, Petunia's lines ---------- */
   $('bTest').onclick = () => { const on = $('test').classList.toggle('on'); $('bTest').setAttribute('aria-expanded', on); };
   $('tInk').onchange = e => { useInk = e.target.checked; req(); };
-  $('tShadow').onchange = e => { ceilingLight.castShadow = e.target.checked; renderer.shadowMap.needsUpdate = true; scene.traverse(o => { if (o.material) o.material.needsUpdate = true; }); req(); };
+  $('tShadow').checked = !lite; if (lite) $('tSharp').value = '1';
+  $('tShadow').onchange = e => { renderer.shadowMap.enabled = e.target.checked; try { localStorage.setItem('pec-exp-lite', e.target.checked ? '0' : '1'); } catch (er) {} ceilingLight.castShadow = e.target.checked; renderer.shadowMap.needsUpdate = true; scene.traverse(o => { if (o.material) o.material.needsUpdate = true; }); req(); };
   $('tSharp').onchange = e => { sharp = +e.target.value; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, sharp)); renderer.setSize(innerWidth, innerHeight); req(); };
   /* ---------- who sees what ---------- */
   const back = $('back'); back.href = backTo; back.innerHTML = from === 'private' ? '&larr; My rooms' : '&larr; The corridor';
