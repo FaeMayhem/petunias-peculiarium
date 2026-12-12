@@ -4,6 +4,7 @@
    Small static pieces are merged into one mesh per material, to keep phones and older iPads turning smoothly. */
 import * as THREE from './three.module.min.js';
 import { mergeGeometries } from './BufferGeometryUtils.js';
+import { GLTFLoader } from './GLTFLoader.js';
 
 export function furnish(k) {
   const { scene, toon, noInk, canvasTex, say, pick, req, tappable, M, RX, RZ, H, Bed, lite, renderer } = k;
@@ -248,8 +249,27 @@ export function furnish(k) {
   // cushions and a leopard throw on it
   pillow('roses', 0.4, 0.38, 0.15, -1.68, 0.72, 2.02, [-0.2, 0.15, 0]);
   pillow('brocade', 0.32, 0.3, 0.13, -1.5, 0.65, 1.86, [-0.4, 0.4, 0.2]);
-  pillow('stripe', 0.3, 0.06, 0.3, -1.58, 0.58, 1.1, [0.1, 0.3, 0], { round: true });
-  put(B(0.5, 0.02, 0.62), FM.leopard, -1.55, 0.53, 0.98, [0, 0.2, 0]); put(B(0.02, 0.3, 0.5), FM.leopard, -1.3, 0.4, 0.95, [0, 0.2, 0]);
+  pillow('stripe', 0.3, 0.06, 0.3, -1.6, 0.6, 1.25, [0.1, 0.3, 0], { round: true });
+  // the leopard throw: draped in Blender by cloth simulation (tools/experiment/throw_blender.py), with the shadow in its folds
+  // baked in. Two looks to compare (12 Dec): toon-and-ink like the rest of the room, or painterly (soft light, no outline).
+  { const ao = new THREE.TextureLoader().load('assets/experiment/throw-ao.png?v=1', () => req()); ao.flipY = false; ao.colorSpace = THREE.NoColorSpace;
+    const spots = F.leopard.clone(); spots.needsUpdate = true; spots.repeat.set(2.2, 2.2);
+    const looks = {
+      toon: toon('#ffffff', { map: spots, aoMap: ao, aoMapIntensity: 1, side: THREE.DoubleSide }),
+      paint: noInk(new THREE.MeshStandardMaterial({ map: spots, aoMap: ao, aoMapIntensity: 1.15, roughness: 0.92, metalness: 0, side: THREE.DoubleSide }))
+    };
+    looks.toon.userData.outlineParameters = { thickness: 0.0024 };
+    let look = 'toon'; try { look = localStorage.getItem('pec-exp-throw') === 'paint' ? 'paint' : 'toon'; } catch (e) {}
+    const sel = document.getElementById('tThrow');
+    new GLTFLoader().load('assets/experiment/throw.glb?v=1', gl => {
+      const m = gl.scene.getObjectByProperty('type', 'Mesh'); if (!m) return;
+      m.material = looks[look]; m.castShadow = m.receiveShadow = true;
+      const holder = new THREE.Group(); holder.position.copy(ch.position); holder.rotation.copy(ch.rotation); holder.add(gl.scene); scene.add(holder);
+      m.userData.tap = () => say(pick(['The throw is leopard. The leopard was a gift. Not to me. I acquired it afterwards.', 'Thrown over the end, the way you leave a thing when you mean to come straight back.']));
+      tappable.push(m);
+      if (sel) { sel.value = look; sel.onchange = () => { look = sel.value; m.material = looks[look]; try { localStorage.setItem('pec-exp-throw', look); } catch (e) {} req(); }; }
+      req();
+    }); }
   hot(0.7, 0.8, 1.6, -1.62, 0.45, 1.45, ['A fainting couch. Nobody in this house has ever fainted on it. Several people have lain down on it for a very long time.', 'Buttoned velvet. Sit too long and it leaves a pattern on you.', 'The throw is leopard. The leopard was a gift. Not to me. I acquired it afterwards.']);
   // a white fur rug, no head, thank you, and a second carpet laid over the first
   { const sh = new THREE.Shape(); const pts = 16; for (let i = 0; i <= pts; i++) { const a = (i / pts) * TAU, r = 0.55 + 0.12 * Math.sin(a * 5) + 0.05 * Math.cos(a * 3); const px = Math.cos(a) * r * 1.3, pz = Math.sin(a) * r * 0.8; i ? sh.lineTo(px, pz) : sh.moveTo(px, pz); }
