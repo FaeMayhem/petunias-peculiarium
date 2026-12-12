@@ -206,6 +206,12 @@
     if (w.querySelector(".jar-warm")) return;
     onStand(warmers, w);
   });
+  // tapping the open trunk hands out the next thing: the hat, then the scarf; once both are on, both go back in
+  document.addEventListener("pec-trunk-tap", function () {
+    var all = [].slice.call(document.querySelectorAll(".jar-warm")); if (!all.length) return;
+    var next = all.filter(function (b) { return !b.classList.contains("on"); }).sort(function (a) { return a.classList.contains("jar-warm-hat") ? -1 : 1; })[0];
+    if (next) next.click(); else all.forEach(function (b) { b.click(); });
+  });
   function weather() {
     var w = jarWrap();
     if (!w) return;

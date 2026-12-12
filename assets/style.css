@@ -1799,6 +1799,10 @@ html.calm .study .st-cat.arriving { animation: none; }
 .jar-warm-scarf .worn { display: none; }
 .jar-warm-scarf .folded { transform: scaleY(.75); transform-origin: 50% 100%; }
 .jar-warm-hat { left: calc((var(--sx) + var(--sw) * .52) * 1%); bottom: calc((var(--sb) - .5) * 1%); width: calc(var(--sw) * .5 * 1%); transform: rotate(6deg); }
+/* packed away, the scarf and hat sit down inside the open trunk, only their tops showing over the rim (Marie, 12 Dec) */
+.jar-warm-scarf:not(.on) { transform: translateY(40%); clip-path: inset(0 0 40% 0); }
+.jar-warm-hat:not(.on) { transform: translateY(35%) rotate(6deg); clip-path: inset(0 0 35% 0); }
+.jar-warm.on { clip-path: none; }
 .jar-warm-hat.on { left: 22%; bottom: 59%; width: 56%; transform: rotate(-4deg); z-index: 5; }
 .jar-warm-scarf.on { left: 18%; bottom: 14%; width: 64%; transform: rotate(0); }
 .jar-warm-scarf.on .folded { display: none; } .jar-warm-scarf.on .worn { display: block; }
