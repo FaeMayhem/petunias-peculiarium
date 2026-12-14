@@ -10,7 +10,7 @@
     { "id": "my-therapist-1840", "file": "tv-my-therapist-1840", "title": "My Therapist (1840)", "kind": "Oddity", "desc": "A great listener. Bills by the pint.", "release": "2026-12-08" },
     { "id": "full-price", "file": "tv-full-price", "title": "Full Price", "kind": "Sketch", "desc": "Petunia brings the curio dealer a customer. She gets her cut.", "release": "2026-12-08" },
     { "id": "christmas-party", "file": "tv-nobody-christmas-party", "title": "Petunia at the Christmas Party", "kind": "Sketch", "desc": "Nobody asked about the wishbone.", "release": "2026-12-08" },
-    { "id": "skull-on-the-shelf", "file": "tv-skull-on-the-shelf", "title": "Skull on the Shelf", "kind": "Sketch", "desc": "Atticus thought he was finally rid of Uncle Mortimer.", "release": "2026-12-08" },
+    { "id": "skull-on-the-shelf", "file": "tv-skull-on-the-shelf-v2", "title": "Skull on the Shelf", "kind": "Sketch", "desc": "Atticus thought he was finally rid of Uncle Mortimer.", "release": "2026-12-08" },
     { "id": "brr-basket", "file": "tv-brr-basket", "title": "Brr Baskets", "kind": "Sketch", "desc": "His keeps you warm. Hers keeps things cold.", "release": "2026-12-08" },
     { "id": "decorate-my-lab", "file": "tv-decorate-my-lab", "title": "Decorate My Lab With Me", "kind": "Sketch", "desc": "Rib wreath, skull garland. Don't ask what's under the sheet.", "release": "2026-12-08" },
     { "id": "wipe-the-lens", "file": "tv-wipe-the-lens", "title": "Wait, Let Me Wipe the Lens", "kind": "Sketch", "desc": "It was not the lens.", "release": "2026-12-08" },
