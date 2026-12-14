@@ -82,9 +82,9 @@ def footer(up):
       <p>Write to Petunia: <a href="mailto:{MAIL}">{MAIL}</a></p>
     </div>
   </footer>
-  <script src="{up}assets/cabinet.js?v=8" defer></script>
+  <script src="{up}assets/cabinet.js?v=9" defer></script>
   <script src="{up}assets/curios.js?v=43" defer></script>
-  <script src="{up}assets/wonders.js?v=15" defer></script>
+  <script src="{up}assets/wonders.js?v=17" defer></script>
 </body>
 </html>
 """
@@ -110,6 +110,8 @@ TRANSCRIPTS = [
      "episodes/bonus-padihershef.html", "0liGEsS58scAmuc09cfaEM"),
     ("ep05.txt", "ep05-worth-his-weight-in-dimes", "Worth His Weight in Dimes", "Episode 5",
      "episodes/ep05-worth-his-weight-in-dimes.html", "3oNqITQ03BxLQNaYP7NaDj"),
+    ("ep06.txt", "ep06-boon-appetit", "Boon Appétit", "Episode 6",
+     "episodes/ep06-boon-appetit.html", "1fet7oP2iwjuxGEWfpxsG2"),
 ]
 
 SPEAKER = re.compile(r"^([A-Z][A-Z .'\-]{1,40}):\s*(.*)$")
@@ -340,6 +342,43 @@ NEW_EPISODES = {
                "“Maple Leaf Rag” (Scott Joplin), Fred Van Eps, banjo, Indestructible 823, about 1908. Courtesy of University of California, Santa Barbara Library.",
                "Drawer and wind sounds: BigSoundBank (CC0). Gas hiss: kyles, Freesound (CC0).",
                "Carriage, crowd, door knock, lamp, cabinet, footstep and stair sounds: Pixabay."],
+    ),
+    "ep06-boon-appetit": dict(
+        kicker='Season 1, Episode 6 · <span class="tag">Dark history</span>',
+        title="Boon Appétit",
+        tagline="December 1710, Boon Island, off York, Maine",
+        desc="Sources and transcript for Episode 6: the wreck of the Nottingham Galley on Boon Island, and the two accounts of what the survivors did.",
+        spotify="1fet7oP2iwjuxGEWfpxsG2", transcript="ep06-boon-appetit",
+        chapters=[("0:00", "The drawer opens"), ("1:41", "Late in the year"), ("3:46", "The rock"), ("5:47", "The boat"),
+                  ("7:26", "The raft"), ("9:15", "The carpenter"), ("11:20", "Fire"), ("13:19", "Footnotes"),
+                  ("21:31", "Goodnight"), ("22:33", "From the archive: “Rocked in the Cradle of the Deep”")],
+        story=["In December 1710 the Nottingham Galley, bound from Ireland for Boston with butter and cheese, ran onto Boon Island, a bare rock about six miles off York, Maine. Fourteen men were aboard. Ten were taken off alive twenty-four days later. They had no fire and three small cheeses, and they ate the ship's carpenter. The next summer, a London bookseller sold two sworn accounts of those twenty-four days: one by Captain John Dean, and one by his mate, boatswain and a sailor, who said the captain wrecked the ship on purpose, proposed eating the body and ate more than anyone. Petunia gives each side its say and lets you decide whose sixpence you would have spent.",
+               "Then Marie looks at the record: the version Dean rewrote in 1726, the coroner called to the beach at Wells, the old calendar, where the island's name may come from, the cannon raised in 1995, the lighthouse, Kenneth Roberts' novel, the legend of Katherine Bright, and what became of Captain Dean."],
+        note="This episode describes cannibalism, death by exposure and an assault.",
+        images=[],  # TODO: Marie's downloads go in images/ep06/
+        visit="Boon Island lies about six miles off York, Maine. There is no landing for visitors; its lighthouse can be seen from the shore at York on a clear day.",
+        sources=[
+            ("John Dean, A Narrative of the Sufferings, Preservation and Deliverance of Capt. John Dean and Company (London, 1711)", "https://www.gutenberg.org/ebooks/51457"),
+            ("Christopher Langman, Nicholas Mellen and George White, A True Account of the Voyage of the Nottingham-Galley (London, 1711)", "https://www.gutenberg.org/ebooks/52769"),
+            ("John Deane, A Narrative of the Shipwreck of the Nottingham Galley, revised edition (1726)", "https://archive.org/details/bim_eighteenth-century_a-narrative-of-the-shipw_dean-john_1726"),
+            ("Warren C. Riess, “Nottingham Galley at Boon Island: History, Archaeology, and Novel,” The Northern Mariner 18 (2008)", "https://tnm.journals.yorku.ca/index.php/default/article/download/353/335"),
+            ("Down East, September 1995, on the cannon expedition", "https://digitalcommons.portlandlibrary.com/news_downeast/2108"),
+            ("Wikipedia, “John Deane (sailor)”", "https://en.wikipedia.org/wiki/John_Deane_(sailor)"),
+            ("Wikipedia, “Boon Island”", "https://en.wikipedia.org/wiki/Boon_Island"),
+            ("J. Dennis Robinson, “Horrific Boon Island Wreck Has Portsmouth Link,” SeacoastNH", "https://www.seacoastnh.com/horrific-boon-island-wreck-has-portsmouth-link/"),
+            ("Leslie Landrigan, “The Boon Island Cannibals of Maine,” New England Historical Society", "https://newenglandhistoricalsociety.com/the-boon-island-cannibals-of-maine/"),
+            ("U.S. Coast Guard Historian's Office, Boon Island Light", "https://www.history.uscg.mil/Browse-by-Topic/Assets/Land/All/Article/1900749/boon-island-light/"),
+            ("U.S. Lighthouse Society, Boon Island Lighthouse", "https://uslhs.org/resources/keepers-log/select-articles/boon-island-lighthouse"),
+            ("New England Lighthouse Treasures, hauntings at Boon Island Light", "https://www.nelights.com/blog/hauntings-at-boon-island-lighthouse-in-maine/"),
+            ("Wellcome Collection, the 1762 edition", "https://wellcomecollection.org/concepts/nfscegya"),
+            ("Kenneth Roberts, Boon Island (Doubleday, 1956)", ""),
+            ("Andrew Vietze and Stephen Erickson, Boon Island: A True Story of Mutiny, Shipwreck, and Cannibalism (2012)", ""),
+        ],
+        music=["“Petunia's Peculiarium” theme.",
+               "“Rocked in the Cradle of the Deep” (words by Emma Willard, music by Joseph P. Knight), William F. Hooley, Victor, 1904. Courtesy of the Library of Congress National Jukebox.",
+               "Drawer, cliff waves, gulls and wind sounds: BigSoundBank (CC0).",
+               "Storm waves: crosbychris, Freesound. Wood breaking: InspectorJ, Freesound (CC BY 4.0). Wood planks: LampEight, Freesound.",
+               "Lamp and cabinet sounds: Pixabay."],
     ),
 }
 

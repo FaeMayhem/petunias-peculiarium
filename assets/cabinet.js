@@ -17,7 +17,8 @@
     "episodes/ep03-ether-dome.html",
     "episodes/ep04-turkey-for-mr-littlefield.html",
     "episodes/bonus-padihershef.html",
-    "episodes/ep05-worth-his-weight-in-dimes.html"
+    "episodes/ep05-worth-his-weight-in-dimes.html",
+    "episodes/ep06-boon-appetit.html"
   ];
 
   /* ---------- the ghost blinks ---------- */
