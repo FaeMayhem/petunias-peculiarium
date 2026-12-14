@@ -72,11 +72,15 @@
   var lastTap = 0;
   video.addEventListener('touchend', function (e) { var n = Date.now(); if (n - lastTap < 320) { e.preventDefault(); full(); } lastTap = n; });
   video.addEventListener('ended', function () { if (binge.checked) show(cur + 1, true); });
-  share.addEventListener('click', function () {
-    var url = location.href.split('#')[0] + '#' + (list[cur] ? list[cur].id : '');
-    (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { share.textContent = 'Link copied'; setTimeout(function () { share.textContent = 'Copy a link to this one'; }, 1800); })
+  function linkFor(p) { return location.href.split('#')[0] + '#' + (p ? p.id : ''); }
+  function shareProgramme(p, btn, label) {
+    var url = linkFor(p), title = p ? p.title + ' | Petunia\'s Peculiarium' : 'Petunia\'s Peculiarium';
+    function done(msg) { btn.textContent = msg; setTimeout(function () { btn.innerHTML = label; }, 1800); }
+    if (navigator.share) { navigator.share({ title: title, text: p && p.desc ? p.desc : '', url: url }).catch(function () {}); return; }
+    (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { done('Link copied'); })
       .catch(function () { prompt('Copy this link:', url); });
-  });
+  }
+  share.addEventListener('click', function () { shareProgramme(list[cur], share, '&#x2934; Share this one'); });
 
   fetch('data/tv.json?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (data) {
     var d = today();
@@ -84,13 +88,18 @@
     // newest first; keep the file's order for things released the same day
     list = list.map(function (p, i) { return [p, i]; }).sort(function (a, b) { return a[0].release === b[0].release ? a[1] - b[1] : (a[0].release < b[0].release ? 1 : -1); }).map(function (x) { return x[0]; });
     list.forEach(function (p, i) {
-      var b = document.createElement('button'); b.className = 'tv-card'; b.type = 'button';
+      var card = document.createElement('div'); card.className = 'tv-card';
+      var b = document.createElement('button'); b.className = 'tv-card-play'; b.type = 'button';
       var im = document.createElement('img'); im.src = 'assets/video/' + p.file + '.jpg'; im.alt = ''; im.loading = 'lazy';
       var s = document.createElement('span'); s.textContent = p.title;
       var e = document.createElement('em'); e.textContent = p.kind;
       b.appendChild(im); b.appendChild(s); b.appendChild(e);
+      var sh = document.createElement('button'); sh.className = 'tv-card-share'; sh.type = 'button'; sh.innerHTML = '&#x2934; Share';
+      sh.setAttribute('aria-label', 'Share ' + p.title);
+      sh.addEventListener('click', function () { shareProgramme(p, sh, '&#x2934; Share'); });
+      card.appendChild(b); card.appendChild(sh);
       b.addEventListener('click', function () { if (!on) { on = true; off.style.display = 'none'; video.controls = true; } show(i, true); var t = document.querySelector('.televisor'), r = t.getBoundingClientRect(), nb = document.querySelector('nav.site-nav'), nh = nb ? nb.getBoundingClientRect().height : 0, room = innerHeight - nh, h = r.height + 30; window.scrollTo({ top: Math.max(0, r.top + scrollY - 30 - nh - Math.max(12, (room - h) / 2)), behavior: 'smooth' }); });
-      guide.appendChild(b);
+      guide.appendChild(card);
     });
     var want = location.hash.slice(1), start = 0;
     list.forEach(function (p, i) { if (p.id === want) start = i; });

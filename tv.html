@@ -65,7 +65,10 @@
     #tv-full { border-color: var(--brass, #c9a24f); color: var(--brass, #c9a24f); font-weight: 600; }
     .tv-opts button { background: none; border: 1px solid var(--card-edge, #555); color: inherit; border-radius: 20px; padding: .35rem .9rem; cursor: pointer; font: inherit; }
     .tv-guide { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: .8rem; margin: 1rem 0 2rem; }
-    .tv-card { background: var(--card, #1c1a18); border: 1px solid var(--card-edge, #333); border-radius: 10px; overflow: hidden; cursor: pointer; text-align: left; padding: 0; color: inherit; font: inherit; }
+    .tv-card { background: var(--card, #1c1a18); border: 1px solid var(--card-edge, #333); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
+    .tv-card-play { background: none; border: 0; cursor: pointer; text-align: left; padding: 0; color: inherit; font: inherit; flex: 1; }
+    .tv-card-share { margin: 0 .6rem .6rem; background: none; border: 1px solid var(--card-edge, #555); color: inherit; border-radius: 20px; padding: .3rem .6rem; cursor: pointer; font: inherit; font-size: .8rem; }
+    .tv-card-share:hover, .tv-card-share:focus-visible { border-color: var(--brass, #c9a24f); color: var(--brass, #c9a24f); }
     .tv-card img { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; display: block; }
     .tv-card span { display: block; padding: .45rem .6rem .1rem; font-family: var(--display, serif); font-size: .95rem; }
     .tv-card em { display: block; padding: 0 .6rem .55rem; font-style: normal; font-size: .7rem; color: var(--brass, #c9a24f); text-transform: uppercase; letter-spacing: .05em; }
@@ -111,7 +114,7 @@
         <label><input type="checkbox" id="tv-binge" checked> Keep watching (play the next one by itself)</label>
         <button id="tv-full" type="button">&#x26F6; Full screen</button>
         <button id="tv-power" type="button">&#x23FB; Switch off</button>
-        <button id="tv-share" type="button">Copy a link to this one</button>
+        <button id="tv-share" type="button">&#x2934; Share this one</button>
       </div>
     </div>
 
