@@ -64,15 +64,15 @@
     .tv-opts { display: flex; gap: 1rem; justify-content: center; align-items: center; font-size: .9rem; margin: .5rem 0; flex-wrap: wrap; }
     #tv-full { border-color: var(--brass, #c9a24f); color: var(--brass, #c9a24f); font-weight: 600; }
     .tv-opts button { background: none; border: 1px solid var(--card-edge, #555); color: inherit; border-radius: 20px; padding: .35rem .9rem; cursor: pointer; font: inherit; }
-    .tv-guide { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: .8rem; margin: 1rem 0 2rem; }
-    .tv-card { background: var(--card, #1c1a18); border: 1px solid var(--card-edge, #333); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
-    .tv-card-play { background: none; border: 0; cursor: pointer; text-align: left; padding: 0; color: inherit; font: inherit; flex: 1; }
-    .tv-card-share { margin: 0 .6rem .6rem; background: none; border: 1px solid var(--card-edge, #555); color: inherit; border-radius: 20px; padding: .3rem .6rem; cursor: pointer; font: inherit; font-size: .8rem; }
-    .tv-card-share:hover, .tv-card-share:focus-visible { border-color: var(--brass, #c9a24f); color: var(--brass, #c9a24f); }
-    .tv-card img { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; display: block; }
-    .tv-card span { display: block; padding: .45rem .6rem .1rem; font-family: var(--display, serif); font-size: .95rem; }
-    .tv-card em { display: block; padding: 0 .6rem .55rem; font-style: normal; font-size: .7rem; color: var(--brass, #c9a24f); text-transform: uppercase; letter-spacing: .05em; }
-    .tv-card.playing { outline: 2px solid var(--brass, #c9a24f); }
+    .tv-guide { margin: .6rem 0 2rem; }
+    .tv-shelf h3 { font-family: var(--display, serif); font-size: 1.05rem; margin: 1rem 0 .35rem; font-weight: normal; }
+    .tv-shelf h3 small { font-family: var(--mono, monospace); font-size: .7rem; color: var(--brass, #c9a24f); }
+    .tv-strip { display: flex; gap: .55rem; overflow-x: auto; scroll-snap-type: x proximity; padding: .2rem .1rem .6rem; scrollbar-width: thin; scrollbar-color: var(--brass, #c9a24f) transparent; }
+    .tv-card { flex: 0 0 96px; scroll-snap-align: start; background: var(--card, #1c1a18); border: 1px solid var(--card-edge, #333); border-radius: 8px; overflow: hidden; padding: 0; cursor: pointer; color: inherit; font: inherit; text-align: left; }
+    .tv-card img { width: 100%; height: 118px; object-fit: cover; object-position: center 30%; display: block; }
+    .tv-card span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; padding: .3rem .4rem .4rem; font-family: var(--display, serif); font-size: .78rem; line-height: 1.15; min-height: 2.3em; }
+    .tv-card.playing { outline: 2px solid var(--brass, #c9a24f); outline-offset: -2px; }
+    .tv-card:focus-visible { outline: 2px solid var(--brass, #c9a24f); }
     .tv-socials { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: center; margin: .5rem 0 2rem; }
     .tv-socials a { border: 1px solid var(--card-edge, #555); border-radius: 20px; padding: .4rem 1rem; text-decoration: none; }
   </style>
@@ -119,7 +119,7 @@
     </div>
 
     <h2>Programme guide</h2>
-    <p class="small">Newest first. Tap one to tune in.</p>
+    <p class="small">Slide each shelf sideways. Tap one to tune in.</p>
     <div class="tv-guide" id="tv-guide"></div>
 
     <h2>Follow Petunia</h2>
@@ -135,6 +135,6 @@
   <script src="assets/cabinet.js?v=9" defer></script>
   <script src="assets/curios.js?v=43" defer></script>
   <script src="assets/wonders.js?v=17" defer></script>
-  <script src="assets/tv.js?v=4" defer></script>
+  <script src="assets/tv.js?v=5" defer></script>
 </body>
 </html>
