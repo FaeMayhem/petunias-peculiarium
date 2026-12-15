@@ -355,7 +355,12 @@ NEW_EPISODES = {
         story=["In December 1710 the Nottingham Galley, bound from Ireland for Boston with butter and cheese, ran onto Boon Island, a bare rock about six miles off York, Maine. Fourteen men were aboard. Ten were taken off alive twenty-four days later. They had no fire and three small cheeses, and they ate the ship's carpenter. The next summer, a London bookseller sold two sworn accounts of those twenty-four days: one by Captain John Dean, and one by his mate, boatswain and a sailor, who said the captain wrecked the ship on purpose, proposed eating the body and ate more than anyone. Petunia gives each side its say and lets you decide whose sixpence you would have spent.",
                "Then Marie looks at the record: the version Dean rewrote in 1726, the coroner called to the beach at Wells, the old calendar, where the island's name may come from, the cannon raised in 1995, the lighthouse, Kenneth Roberts' novel, the legend of Katherine Bright, and what became of Captain Dean."],
         note="This episode describes cannibalism, death by exposure and an assault.",
-        images=[],  # TODO: Marie's downloads go in images/ep06/
+        images=[
+            ("../images/ep06/chase-shipwreck-loc.jpg", "A ship breaking up on the rocks in a winter sea, drawn by the marine painter Harry Chase.", "Harry Chase, pen and ink. Library of Congress.", "wide"),
+            ("../images/ep06/dean-narrative-1711-title.jpg", "Captain Dean's side of the story, sold in London in 1711.", "John Dean, A Narrative of the Sufferings, Preservation and Deliverance of Capt. John Dean and Company, 1711; from William Abbatt's reprint, Tarrytown, 1917. Public domain.", ""),
+            ("../images/ep06/true-account-1711-title.jpg", "The crew's answer, from the same bookseller: the captain's “Obstinacy,” the French, and the companion they were forced to eat. Price six pence.", "Christopher Langman, Nicholas Mellen and George White, A True Account of the Voyage of the Nottingham-Galley, London, 1711. Public domain.", ""),
+            ("../images/ep06/deane-1762-fifth-edition-title.jpg", "Fifty years on, Deane's narrative was in its fifth edition, and he was His Majesty's Consul at Ostend.", "John Deane, A Narrative of the Shipwreck of the Nottingham Galley, fifth edition, 1762. Public domain.", ""),
+        ],
         visit="Boon Island lies about six miles off York, Maine. There is no landing for visitors; its lighthouse can be seen from the shore at York on a clear day.",
         sources=[
             ("John Dean, A Narrative of the Sufferings, Preservation and Deliverance of Capt. John Dean and Company (London, 1711)", "https://www.gutenberg.org/ebooks/51457"),
