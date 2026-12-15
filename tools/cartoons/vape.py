@@ -8,7 +8,7 @@ MOTES = make_motes(seed=7)
 GS = 1.45
 
 def cloud_of(name):
-    g = ghost(name, GS)
+    g = Image.open(G + name + '.png').convert('RGBA'); g = g.resize((int(g.width * GS), int(g.height * GS)), Image.LANCZOS)
     base = g.getchannel('A').point(lambda v: 255 if v > 40 else 0)
     # billowy edge: little round puffs along the outline
     m = base.copy(); d = ImageDraw.Draw(m); A = np.array(base); r = random.Random(5)

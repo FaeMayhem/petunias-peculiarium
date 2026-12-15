@@ -1,6 +1,6 @@
 # Ghost cartoons, detailed style (15 Dec 2026)
 
-hd.py is the shared look: the parlour (cairo), candle light and dust, ghost auras and floor shadows,
+hd.py is the shared look ("the mix", 15 Dec: stage lighting, candlelight on the walls, polished floor with reflections, stronger glows, bloom):
 speech bubbles, plaques, end cards, phone helpers, quiet synthesised sound (Marie: quieter dings by default).
 
 Setup in a fresh workspace:

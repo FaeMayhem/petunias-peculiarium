@@ -157,7 +157,7 @@ def make_room(seed=7, portrait=True, jar=True, drape=True, decor=None):
         rgb(c, 60, 40, 30); c.set_line_width(1.5); c.move_to(jx - 22, 1103); c.line_to(jx + 22, 1103); c.move_to(jx - 22, 1111); c.line_to(jx + 14, 1111); c.stroke()
     img = to_pil(s)
     if decor: decor(img)
-    return img
+    return stage_room(img) if globals().get('STAGE', True) else img
 
 # per-frame light: candle flames that flicker, a warm glow, drifting dust
 _flick = [random.Random(3), random.Random(11)]
@@ -207,9 +207,11 @@ def ghost(name, scale):
     if k not in _gc:
         im = Image.open(G + name + '.png').convert('RGBA')
         im = im.resize((int(im.width * scale), int(im.height * scale)), Image.LANCZOS)
+        P = 70   # room for the glow so it never gets cut off square
+        padded = Image.new('RGBA', (im.width + 2 * P, im.height + P), (0, 0, 0, 0)); padded.alpha_composite(im, (P, P)); im = padded
         # a soft pale aura behind each ghost
-        a = im.getchannel('A').filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(18))
-        aura = Image.new('RGBA', im.size, (220, 236, 255, 0)); aura.putalpha(a.point(lambda v: int(v * .45)))
+        a = im.getchannel('A').filter(ImageFilter.MaxFilter(17)).filter(ImageFilter.GaussianBlur(26))
+        aura = Image.new('RGBA', im.size, (210, 230, 255, 0)); aura.putalpha(a.point(lambda v: int(v * .62)))
         pad = Image.new('RGBA', im.size, (0, 0, 0, 0)); pad.alpha_composite(aura); pad.alpha_composite(im)
         _gc[k] = pad
     return _gc[k]
@@ -393,3 +395,63 @@ def banner(img, text, y, a=1.0, sub=None):
     d.text((112, y + 44), text, font=F(FELL, 36), fill=(20, 20, 24, int(255 * a)), anchor='lm')
     if sub: d.text((112, y + 88), sub, font=F(FELLI, 30), fill=(70, 70, 80, int(255 * a)), anchor='lm')
     img.alpha_composite(lay)
+
+# ---------------------------------------------------------------- "the mix" (Marie, 15 Dec): stage lighting from look 3,
+# floor reflections and candlelight on the walls from look 5. Kept bright enough to see the room.
+STAGE = True
+def stage_room(room, beam=True):
+    """light the static room once: warm pools on the wall round each candle, a cool moonbeam, glossy floor"""
+    L = np.full((H // 4, W // 4), .46, np.float32)
+    yy, xx = np.mgrid[0:H // 4, 0:W // 4].astype(np.float32)
+    for sx in SCONCES:   # candlelight washing the wall, strongest just above the flame
+        L += .95 * np.exp(-(((xx - sx / 4) ** 2) / (2 * 62 ** 2) + ((yy - 140) ** 2) / (2 * 95 ** 2)))
+    L += .22 * np.exp(-(((xx - W / 8) ** 2) / (2 * 150 ** 2) + ((yy - 400) ** 2) / (2 * 120 ** 2)))   # the middle of the floor where they act
+    B = np.zeros_like(L)
+    if beam:
+        B = np.clip(1 - np.abs(xx - (yy * .5 + 8)) / 40, 0, 1) * np.clip(1 - yy / 420, 0, 1) * .45
+        L += B
+    L = cv2.resize(L, (W, H), interpolation=cv2.INTER_CUBIC)[..., None]
+    Bf = cv2.resize(B, (W, H))[..., None]
+    warm = np.array([1.06, .97, .86], np.float32); cool = np.array([.82, .92, 1.10], np.float32)
+    tint = warm * (1 - np.clip(Bf * 2, 0, 1)) + cool * np.clip(Bf * 2, 0, 1)
+    a = np.asarray(room.convert('RGB'), np.float32) * L * tint
+    # candle flames reflected in the polished floor: soft warm streaks
+    for sx in SCONCES:
+        streak = np.zeros((H, W), np.float32)
+        cv2.ellipse(streak, (int(sx), FLOOR + 120), (26, 150), 0, 0, 360, 1.0, -1)
+        streak = cv2.GaussianBlur(streak, (0, 0), 22)
+        a += streak[..., None] * np.array([90, 60, 26], np.float32)
+    # a faint sheen across the floorboards
+    sheen = np.zeros((H, W), np.float32); sheen[FLOOR:, :] = np.linspace(.10, 0, H - FLOOR)[:, None]
+    a += sheen[..., None] * 120 * np.array([1, .85, .7], np.float32)
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).convert('RGBA')
+
+def reflect(f, im, cx, bottom, floor_y, alpha=1.0):
+    """the figure mirrored in the floor, fading and blurring with distance"""
+    gap = max(0, floor_y - bottom)
+    r = im.transpose(Image.FLIP_TOP_BOTTOM)
+    h = min(r.height, 420); r = r.crop((0, 0, r.width, h))
+    fade = np.linspace(.42, 0, h, dtype=np.float32)[:, None] * alpha * max(0, 1 - gap / 420)
+    if fade.max() <= 0.01: return
+    A = np.asarray(r.getchannel('A'), np.float32) * fade
+    r.putalpha(Image.fromarray(A.astype(np.uint8)))
+    r = r.filter(ImageFilter.GaussianBlur(5))
+    f.alpha_composite(r, (int(cx - r.width / 2), int(floor_y + gap * .5)))
+
+_put_plain = put
+def put(f, im, cx, bottom, rot=0, alpha=1.0, flip=False, squash=0.0, floor_y=None):
+    if STAGE and floor_y is not None:
+        rim = im.transpose(Image.FLIP_LEFT_RIGHT) if flip else im
+        reflect(f, rim, cx, bottom, floor_y + 10, alpha)
+    _put_plain(f, im, cx, bottom, rot=rot, alpha=alpha, flip=flip, squash=squash, floor_y=floor_y)
+
+_finish_plain = finish
+VIG2 = (VIG ** 1.35).astype(np.float32)
+def finish(f, i):
+    if not STAGE: return _finish_plain(f, i)
+    a = np.asarray(f.convert('RGB'), np.float32)
+    small = cv2.resize(a, (W // 4, H // 4), interpolation=cv2.INTER_AREA)
+    hi = cv2.GaussianBlur(np.clip(small - 190, 0, 255), (0, 0), 6)       # bloom on candles and glows
+    a = a + cv2.resize(hi, (W, H), interpolation=cv2.INTER_LINEAR) * 1.1
+    a = a * VIG2 + GRAINS[i % 4]
+    return np.clip(a, 0, 255).astype(np.uint8)
