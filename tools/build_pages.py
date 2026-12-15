@@ -83,7 +83,7 @@ def footer(up):
     </div>
   </footer>
   <script src="{up}assets/cabinet.js?v=9" defer></script>
-  <script src="{up}assets/curios.js?v=43" defer></script>
+  <script src="{up}assets/curios.js?v=44" defer></script>
   <script src="{up}assets/wonders.js?v=17" defer></script>
 </body>
 </html>

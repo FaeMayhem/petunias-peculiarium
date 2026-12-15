@@ -11,6 +11,8 @@
   var me = document.currentScript;
   var root = me ? me.src.replace(/assets\/curios\.js.*$/, "") : "/";
   var KEY = "pec-specimens";
+  // the Subject (body game): marks on cards, the chart in the ledger
+  (function () { var sj = document.createElement("script"); sj.src = root + "assets/subject.js?v=1"; sj.defer = true; document.head.appendChild(sj); })();
   var html = document.documentElement;
 
   var SPECIMENS = [
@@ -150,6 +152,7 @@
         '<p class="sc-label">' + s.label + "</p>" +
         '<p class="sc-line">“' + s.line + '”<span class="sc-sig">P. P.</span></p>' +
         '<p class="sc-fact">' + s.fact + "</p>" +
+        (window.PeculiariumSubject ? window.PeculiariumSubject.cardMark(s.id, fresh) : "") +
         (fresh ? (function () {
           var w = WHISPERS.filter(function (x) { return x.at === n; })[0];
           return w ? '<p class="sc-whisper"><span>Petunia leans close and whispers:</span> ' + w.text + "</p>" : "";

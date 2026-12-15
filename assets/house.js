@@ -19,7 +19,7 @@
   var IS_CURATOR = false; try { IS_CURATOR = localStorage.getItem('pec-curator') === '1'; } catch (e) {}
   var FIRE_OPEN = DAY >= '2026-12-13';          // Ep 6, Boon Appétit: the fireplace sheet comes off
   try { if (IS_CURATOR && localStorage.getItem('pec-cur-fire') === '1') FIRE_OPEN = true; } catch (e) {}   // Marie may take it off early, for herself only (11 Dec)
-  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/house.css?v=22'; document.head.appendChild(link);
+  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/house.css?v=23'; document.head.appendChild(link);
 
   function start() {
     var study = document.querySelector('header.site .study');
@@ -255,6 +255,26 @@
         lampLit = !lampLit; tbl.classList.toggle('low', !lampLit);
         say(lampLit ? pickLine('lampup', ['There. Better. Never trust a room you can’t see the corners of.', 'Wick up. The shadows step back a little.']) : pickLine('lampdn', ['Wick down. Now the fire does the talking.', 'Low light. That’s when the paintings start looking back.']));
       });
+      // THE CRATE (15 Dec, Marie): by the door, waiting to go down to the cellar. It carries the Subject's mark
+      // (the pencil skull, as on the specimen cards and in the ledger) so the body game has a clue in plain sight.
+      var crate = prop('h-crate', null, -.3, .36, .2, .72, 10, 'A wooden crate by the door, stamped THE SUBJECT, parts to follow, with a tag: to the basement', function (b) {
+        b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge');
+        var S = window.PeculiariumSubject, n = S ? S.total() : 0;
+        say(n ? pickLine('crate1', ['THE SUBJECT. Parts to follow. That’s him, a piece at a time. You’ve found ' + n + ' of 23. Your ledger keeps the chart.',
+                                    'The tag says “To the basement.” He goes down when he’s ready. ' + n + ' of 23 so far.'])
+              : pickLine('crate0', ['Stamped THE SUBJECT, parts to follow. Every keyhole in this house hides a piece of him. Start looking.',
+                                    'The tag says “To the basement.” It’s empty for now. The pieces are hidden all over the house, behind little brass keyholes.']));
+      });
+      crate.innerHTML = '<svg viewBox="0 0 200 144" aria-hidden="true"><defs><linearGradient id="hcr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a6238"/><stop offset="1" stop-color="#5a3c20"/></linearGradient></defs>' +
+        '<rect x="4" y="14" width="192" height="126" rx="3" fill="url(#hcr)" stroke="#2e1c0e" stroke-width="3"/>' +
+        '<g stroke="#3e2814" stroke-width="2" opacity=".7"><path d="M4 46h192M4 78h192M4 110h192"/></g>' +
+        '<g fill="none" stroke="#2e1c0e" stroke-width="7"><path d="M10 20L190 134M190 20L10 134" opacity=".25"/></g>' +
+        '<rect x="4" y="8" width="192" height="12" rx="2" fill="#9a7044" stroke="#2e1c0e" stroke-width="2.5"/>' +
+        '<g fill="#1c120a" opacity=".82" font-family="Georgia,serif" font-weight="bold" text-anchor="middle"><text x="100" y="64" font-size="21" letter-spacing="3">THE SUBJECT</text>' +
+        '<text x="100" y="92" font-size="13" letter-spacing="2">PARTS TO FOLLOW</text></g>' +
+        '<g transform="translate(18 98) scale(1.3)" fill="none" stroke="#1c120a" stroke-width="1.5" opacity=".7"><path d="M12 2.5c-5.3 0-8.5 3.6-8.5 8.2 0 3 1.4 5 3.2 6.2v3.4h10.6v-3.4c1.8-1.2 3.2-3.2 3.2-6.2 0-4.6-3.2-8.2-8.5-8.2z"/><path d="M7.6 10.6c.8-.9 2.6-.9 3.1.4-.4 1.4-2.4 1.8-3.1-.4zM16.4 10.6c-.8-.9-2.6-.9-3.1.4.4 1.4 2.4 1.8 3.1-.4z" fill="#1c120a"/></g>' +
+        '<g transform="rotate(-8 150 112)"><path d="M126 100h44l8 10-8 10h-44z" fill="#e8dcc0" stroke="#6a5a40" stroke-width="1.5"/><circle cx="170" cy="110" r="2.5" fill="#6a5a40"/>' +
+        '<text x="148" y="114" font-family="Georgia,serif" font-style="italic" font-size="10" fill="#3a2a1a" text-anchor="middle">to the basement</text></g></svg>';
       // HIDDEN POTIONS (9 Dec, Marie: surprises, nothing to collect). Tiny glowing vials tucked into corners; which ones are out changes daily.
       var VIALS = [
         ['left', 650, 742, 676, 790, '#9548ff', 'Tucked under the dust sheet. Nightshade cordial. She hides the good ones.'],
