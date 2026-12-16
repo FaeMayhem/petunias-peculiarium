@@ -14,7 +14,7 @@
   // the Subject (body game): marks on cards, the chart in the ledger
   // the games of the house (which ones you've opted into) load first; the Subject asks them before showing anything
   (function () {
-    var gj = document.createElement("script"); gj.src = root + "assets/games.js?v=4"; gj.async = false; document.head.appendChild(gj);
+    var gj = document.createElement("script"); gj.src = root + "assets/games.js?v=5"; gj.async = false; document.head.appendChild(gj);
     var sj = document.createElement("script"); sj.src = root + "assets/subject.js?v=3"; sj.async = false; document.head.appendChild(sj);
   })();
   var html = document.documentElement;

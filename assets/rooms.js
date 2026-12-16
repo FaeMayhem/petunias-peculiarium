@@ -94,7 +94,7 @@
   var LIGHTS = {
     parlor:   [['front', 'candle', 240, 468, 1], ['front', 'candle', 588, 484, 1], ['left', 'candle', 534, 338, .8], ['left', 'candle', 553, 345, .8]],
     hall:     [['back', 'gas', 790, 209, 1.1]],
-    out:      [['front', 'street', 646, 266, 1.4]],
+    out:      [['front', 'street', 506, 362, .7]],
     land:     [['right', 'gas', 378, 102, 1]],
     music:    [['front', 'candle', 240, 266, 1], ['front', 'candle', 590, 266, 1]],
     library:  [['right', 'lamp', 383, 322, 1.3]],
@@ -183,7 +183,7 @@
     var b = el('button', 'h-hot rm-hot', L[face], html); b.type = 'button'; b.setAttribute('aria-label', label); H().pos(b, x0, y0, x1, y1);
     b.addEventListener('click', function (e) { e.stopPropagation(); fn(b, e); }); return b;
   }
-  var NAMES = { hall: 'The hall', parlor: 'The séance parlor', lab: 'The laboratory', out: 'Outside, on the steps', land: 'The landing', music: 'The music room', map: 'The map room', attic: 'The attic', tunnels: 'Atticus’s tunnels', kitchen: 'The kitchen', bath: 'The bathroom', library: 'The library', society: 'The Society room', private: 'Petunia’s rooms', glass: 'The glasshouse', wing: 'The Lodger Wing', penelope: 'Penelope’s room' };
+  var NAMES = { hall: 'The hall', parlor: 'The séance parlor', lab: 'The laboratory', out: 'The front yard', street: 'In the street', gatel: 'Up the hill: the burying ground', gater: 'Down the hill: the Medical College', occult: 'Behind the chained case', land: 'The landing', music: 'The music room', map: 'The map room', attic: 'The attic', tunnels: 'Atticus’s tunnels', kitchen: 'The kitchen', bath: 'The bathroom', library: 'The library', society: 'The Society room', private: 'Petunia’s rooms', glass: 'The glasshouse', wing: 'The Lodger Wing', penelope: 'Penelope’s room' };
   function fade(caption, then) {
     var f = el('div', 'rm-fade', document.body, '<p>' + esc(caption) + '</p>');
     requestAnimationFrame(function () { f.classList.add('on'); });
@@ -197,20 +197,20 @@
   }
   function build(name) {
     var h = H(); clear(); var L = layers();
-    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + name + '-' + n + '.webp?v=18">'; });
+    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + name + '-' + n + '.webp?v=19">'; });
     // floor and ceiling in 64 tiles, like the house's own: a browser drops a whole flat surface that crosses the eye
     ['floor', 'ceiling'].forEach(function (n) {
       for (var i = 0; i < 64; i++) { var t = el('span', 'h-tile', L[n]), cx = i % 8, cy = Math.floor(i / 8);
         t.style.left = (cx * 100 / 8) + '%'; t.style.top = (cy * 100 / 8) + '%';
-        t.style.backgroundImage = 'url(' + A + name + '-' + n + '.webp?v=18)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
+        t.style.backgroundImage = 'url(' + A + name + '-' + n + '.webp?v=19)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
     });
     h.stage.classList.add('rm-' + name); h.guest(true); cur = name;
-    if (h.roomTone) h.roomTone(name === 'hall' || name === 'kitchen'); outdoors(name === 'glass' || name === 'out'); scape(name);
+    if (h.roomTone) h.roomTone(name === 'hall' || name === 'kitchen'); outdoors(name === 'glass' || name === 'out' || name === 'street' || name === 'gatel' || name === 'gater'); scape(name);
     bar = el('div', 'soc-gbar rm-bar', h.stage, '<span class="soc-r-plate">' + esc(NAMES[name]) + '</span><button type="button" class="soc-btn rm-study">Back to the study</button>');
     bar.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
     bar.querySelector('.rm-study').addEventListener('click', function () { out(); });
     if (ls('pec-curator') === '1') { var kb = el('button', 'soc-btn rm-keys', null, '<span aria-hidden="true">\u{1F5DD}\uFE0E</span> My keys'); kb.type = 'button'; bar.insertBefore(kb, bar.querySelector('.rm-study')); kb.addEventListener('click', keyRing); }
-    ({ hall: hall, parlor: parlor, lab: lab, out: outside, land: landing, music: music, map: maps, attic: attic, tunnels: tunnels, kitchen: kitchen, bath: bath, library: library, society: society, private: privateRooms, glass: glasshouse, wing: wing, penelope: penelope })[name](L);
+    ({ hall: hall, parlor: parlor, lab: lab, out: outside, street: street, gatel: gateL, gater: gateR, occult: occult, land: landing, music: music, map: maps, attic: attic, tunnels: tunnels, kitchen: kitchen, bath: bath, library: library, society: society, private: privateRooms, glass: glasshouse, wing: wing, penelope: penelope })[name](L);
     lightsFor(name, L);
     var k = 'pec-rm-seen-' + name; if (!ls(k)) { ls(k, '1'); setTimeout(function () { say(FIRST[name]); }, 900); }
   }
@@ -218,7 +218,11 @@
     hall: 'The hall. Wipe your feet. The parlor’s on your left, the cellar’s beside the stairs, and the cups are behind you.',
     parlor: 'The parlor. Sit, if you like. Atticus will want to use the board; let him.',
     lab: 'Mind the step. This is where the work gets done. The Subject is on the slab, as far as he’s got.',
-    out: 'Fresh air. Don’t get used to it. That’s us behind you: Pickman House, rooms to let.',
+    out: 'Fresh air. Don’t get used to it. That’s us behind you: Pickman House, rooms to let. The path goes out to the street, if you want to stretch your legs.',
+    street: 'The street. Left, up the hill; right, down it. Neither goes far tonight.',
+    gatel: 'Copp’s Hill. They lock it at dusk. The dead don’t mind.',
+    gater: 'The Medical College. Locked. They know me here, and they still lock it.',
+    occult: 'You found the way in. Mind the chalk. Don’t step over the line unless you mean it.',
     land: 'The landing. The study, the Lodger Wing, the stairs, and the ladder to the attic. The red door is Penelope’s.',
     wing: 'The Lodger Wing. A room for every lodger, and a few still being aired for whoever comes next.',
     penelope: 'Penelope’s room. Mind the papers. Everything on that wall is evidence, she says, of something.',
@@ -413,10 +417,50 @@
     tap(L, 'back', 'The knocker', 390, 224, 434, 268, function (b, e) { e.stopPropagation(); tone(160, .12, 'square', .05); setTimeout(function () { tone(150, .12, 'square', .05); }, 220); setTimeout(function () { tone(150, .12, 'square', .05); }, 440); say(pick('knock', ['Nobody answers. You live here, more or less. Use the door.', 'Somebody inside says “It’s open,” in a voice you don’t recognise.'])); });
     tap(L, 'back', 'A sign: Pickman House, Rooms to Let', 560, 450, 780, 560, function () { say('Rooms to let. Respectable lodgers only. We decide what respectable means.'); });
     tap(L, 'back', 'A lit window', 640, 120, 790, 420, function () { say(pick('win', ['The parlor. Somebody’s left a candle going. Somebody always has.', 'A shadow crosses it. Atticus, pacing.'])); });
-    tap(L, 'front', 'A gas lamp at the kerb', 600, 200, 700, 800, function () { say(pick('lamp', ['The lamplighter comes at dusk. He doesn’t look at our house.', 'Gas. It hisses if you stand close.'])); });
-    tap(L, 'front', 'The houses across the street', 0, 200, 600, 640, function () { say(pick('across', ['The neighbours. They keep their curtains open and their opinions shut, mostly.', 'Number 14 had a lodger who left in a hurry. We bought his furniture.'])); });
-    tap(L, 'right', 'Iron railings, and the street going on', 0, 300, 824, 660, function () { say('Down that way: the Common, the river, the Medical College. Most of the season is within a long walk.'); });
-    tap(L, 'left', 'Iron railings, and the street going on', 0, 300, 824, 660, function () { say('Up that way: the hill, the old burying ground, and the harbour beyond.'); });
+    tap(L, 'front', 'The path, out through the gate to the street', 330, 470, 494, 820, function () { tone(300, .2, 'triangle', .02, 240); go('street', 'door'); });
+    tap(L, 'front', 'A gas lamp across the street', 480, 300, 540, 500, function () { say(pick('lamp', ['The lamplighter comes at dusk. He doesn’t look at our house.', 'Gas. It hisses if you stand close.'])); });
+    tap(L, 'front', 'Pots of geraniums along the path', 140, 560, 320, 700, function () { say('Red geraniums. They come in for the winter, mostly. These are stubborn.'); });
+    tap(L, 'front', 'A fig tree, wrapped up for the winter', 560, 380, 620, 560, function () { say('Every fig in the North End gets wrapped like a mummy for the winter: burlap, twine, a bucket for a hat. Mine is the only one with a toe tag.'); });
+    tap(L, 'left', 'An iron table and chairs, under a striped umbrella', 290, 300, 760, 796, function () { say(pick('ytab', ['Coffee out here in the mornings, if there is a morning. Atticus takes his black, and spills it.', 'The umbrella’s for the sun. We get very little sun. We bought it on principle.'])); });
+    tap(L, 'left', 'A fig tree in a pot, wrapped in burlap', 40, 440, 150, 796, function () { say('Don’t unwrap it. It’s sleeping. It bites.'); });
+    tap(L, 'left', 'Pots of rosemary and basil', 170, 660, 260, 796, function () { say('Rosemary for remembrance, basil for the sauce. The basil is not long for this world.'); });
+    tap(L, 'right', 'Tomatoes on their stakes, finished for the year', 30, 560, 220, 796, function () { say('One green tomato, holding on. I admire that in a tomato.'); });
+    tap(L, 'right', 'A watering can', 420, 680, 560, 796, function () { drip(5); say(pick('wcan', ['You water the pots. They look grateful. It’s hard to tell with geraniums.', 'Rainwater. The good stuff. Petunia says it remembers where it fell.'])); });
+    tap(L, 'right', 'A stone birdbath', 540, 600, 704, 796, function () { say('The birds won’t use it. A crow did once, and then it left very quickly.'); });
+    tap(L, 'front', 'The houses across the street', 0, 200, 330, 470, function () { say(pick('across', ['The neighbours. They keep their curtains open and their opinions shut, mostly.', 'Number 14 had a lodger who left in a hurry. We bought his furniture.'])); });
+  }
+
+  /* ================= THE STREET (16 Dec, Marie): out of the gate, left or right, as far as the locked gates ================= */
+  function street(L) {
+    ['front', 'right', 'left', 'back'].forEach(function (f) { skyAt(L, f, 0, 0, 824, f === 'front' ? 640 : 520, f === 'front' ? [20, 10, 9] : null); });
+    tap(L, 'back', 'The gate of Pickman House, back into the yard', 300, 520, 524, 820, function () { creak(); go('out', 'door'); });
+    tap(L, 'back', 'Pickman House', 132, 60, 692, 520, function () { say('Number 13. From out here it looks almost respectable.'); });
+    tap(L, 'left', 'Walk left, up the hill', 250, 300, 574, 700, function () { tone(220, .15, 'triangle', .02); go('gatel', 'door'); });
+    tap(L, 'right', 'Walk right, down the hill', 250, 300, 574, 700, function () { tone(220, .15, 'triangle', .02); go('gater', 'door'); });
+    tap(L, 'front', 'The houses across the street', 0, 200, 824, 640, function () { say(pick('across', ['The neighbours. They keep their curtains open and their opinions shut, mostly.', 'Number 14 had a lodger who left in a hurry. We both know why.'])); });
+  }
+  function gateEnd(L, kind) {
+    ['front', 'right', 'left', 'back'].forEach(function (f) { skyAt(L, f, 0, 0, 824, 520, f === 'front' ? [30, 10, 9] : null); });
+    tap(L, 'back', 'Walk back along the street', 250, 300, 574, 760, function () { tone(220, .15, 'triangle', .02); go('street', 'door'); });
+    tap(L, 'front', kind === 'grave' ? 'The gates of the burying ground, chained' : 'The gates of the Medical College, locked', 230, 260, 594, 760, function (b) {
+      b.classList.add('rattle'); setTimeout(function () { b.classList.remove('rattle'); }, 600); tone(120, .3, 'square', .03);
+      say(kind === 'grave' ? pick('grv', ['Chained. The sexton has the key, and the sexton is asleep, or something like it.', 'Copp’s Hill. Cotton Mather is in there, and he doesn’t take visitors.', 'Not tonight. Bring a lantern another time, and maybe the gate will remember you.'])
+                           : pick('mcg', ['Locked. The porter knows my face, which is exactly why it’s locked.', 'The anatomy theatre is up those stairs. They still talk about me in there.', 'Not tonight. The resurrection men use the back way anyway.']));
+    });
+  }
+  function gateL(L) { gateEnd(L, 'grave'); }
+  function gateR(L) { gateEnd(L, 'college'); }
+
+  /* ================= BEHIND THE CHAINED CASE (Petunia only, for now) ================= */
+  function occult(L) {
+    tap(L, 'back', 'The arch, back to the library', 300, 80, 525, 800, function () { tone(70, 1.2, 'sawtooth', .02, 50); fade('Back through the case…', function () { build('library'); }); });
+    tap(L, 'front', 'An altar, with candles, a cup and a book', 180, 440, 650, 720, function () { say(pick('alt', ['My grandmother’s altar. She believed in it. I believe in her.', 'Don’t touch the cup. It isn’t wine and it isn’t empty.'])); });
+    tap(L, 'front', 'A print of a winged figure', 270, 50, 550, 340, function () { say('Eliphas Lévi drew him in 1856. The family thought he looked like Uncle Ambrose.'); });
+    tap(L, 'right', 'Grimoires on the shelves', 38, 60, 500, 560, function () { say(pick('grim', ['The family library. Half of it is nonsense, and the other half works.', 'The Key of Solomon, three copies. They disagree with each other.'])); });
+    tap(L, 'right', 'Aunt Celandine’s case: a spirit trumpet, notebooks, a black mirror', 540, 260, 780, 796, function () { say('Aunt Celandine’s things. The trumpet still hums when someone dies on our street.'); });
+    tap(L, 'back', 'A zodiac wheel', 70, 190, 240, 340, function () { say('When the planets line up just so, the linen cupboard upstairs goes somewhere else. Not yet.'); });
+    tap(L, 'back', 'A chart: salt, sulphur, mercury', 560, 120, 770, 420, function () { say('Body, soul and spirit. Paracelsus. I keep the body part; the rest I leave to the family.'); });
+    tap(L, 'left', 'A divination table: cards, runes, a pendulum, a teacup', 120, 500, 640, 620, function () { say(pick('div', ['The cards say a journey. They always say a journey.', 'The pendulum swings yes. It always swings yes. That’s why I trust it least.', 'Tea leaves: a skull, a ship, and something that might be a cat.'])); });
   }
 
   /* ================= THE LANDING ================= */
@@ -598,6 +642,7 @@
     tap(L, 'right', 'A wing chair by a lamp', 60, 260, 430, 796, function () { say(pick('wing', ['My chair. It’s still warm. I haven’t been in it.', 'Sit. Read. The lamp stays lit as long as you do.'])); });
     tap(L, 'back', 'The doors, back to the parlor', 290, 120, 534, 800, function () { creak(); go('parlor', 'door'); });
     tap(L, 'left', 'A glass case, chained: not for lending', 430, 100, 750, 796, function (b) {
+      if (ls('pec-curator') === '1') { tone(70, 1.2, 'sawtooth', .02, 50); fade('The chain falls loose for you. The case swings back…', function () { build('occult'); }); return; }   // 16 Dec: Petunia's own way in
       b.classList.add('rattle'); setTimeout(function () { b.classList.remove('rattle'); }, 600);
       say(pick('restr', ['Not for lending. Not for reading, mostly. One of them is bound in something it shouldn’t be.', 'The chain isn’t to keep you out. Think about that.', 'Locked. Ask again in February.']));
     });

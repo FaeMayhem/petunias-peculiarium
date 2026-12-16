@@ -19,7 +19,7 @@
   var IS_CURATOR = false; try { IS_CURATOR = localStorage.getItem('pec-curator') === '1'; } catch (e) {}
   var FIRE_OPEN = DAY >= '2026-12-13';          // Ep 6, Boon Appétit: the fireplace sheet comes off
   try { if (IS_CURATOR && localStorage.getItem('pec-cur-fire') === '1') FIRE_OPEN = true; } catch (e) {}   // Marie may take it off early, for herself only (11 Dec)
-  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/house.css?v=28'; document.head.appendChild(link);
+  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/house.css?v=29'; document.head.appendChild(link);
 
   function start() {
     var study = document.querySelector('header.site .study');
@@ -95,7 +95,7 @@
       [['right', FIRE_OPEN ? 'wall-fire-open' : 'wall-fire'], ['back', 'wall-door'], ['left', 'wall-books']].forEach(function (w) {
         faces[w[0]].classList.add('h-tiled');
         for (var i = 0; i < 8; i++) { var t = el('span', 'h-strip', faces[w[0]]); t.style.left = (i * 12.5) + '%';
-          t.style.backgroundImage = 'url(' + A + w[1] + '.png?v=3)'; t.style.backgroundPosition = (i / 7 * 100) + '% 0'; }
+          t.style.backgroundImage = 'url(' + A + w[1] + '.webp?v=4)'; t.style.backgroundPosition = (i / 7 * 100) + '% 0'; }
       });
       // floor and ceiling pass under and over you, so they are cut into tiles: a browser drops a whole
       // flat surface that crosses the eye, but only the one tile right under your feet goes missing
@@ -140,12 +140,19 @@
         hot(faces.right, 'The fire, lit and crackling', 264, 440, 560, 790, function () {
           crackle(1.2); say(pickLine('fire2', ['Sit closer. It’s the warmest spot in the house, and the only one that doesn’t whisper.', 'Mind the sparks. Vesalius has lost one whisker to them already.', 'There. The dust sheet’s off. One down.']));
         });
-        hot(faces.right, 'A mirror moved aside, still under its sheet', 50, 104, 198, 334, function () {
-          say(pickLine('mirror2', ['I had the mirror moved out of the way. It didn’t like being moved.', 'Still covered. Not yet.']));
+        hot(faces.right, 'An oval mirror in a gilt frame', 50, 104, 198, 334, function () {
+          say(pickLine('mirror2', ['The sheet’s off. Look all you like. Mirrors in this house show who is standing behind you, so don’t turn round too fast.', 'Foxed and old. On a good night it shows you. On a bad night it shows the room as it was in 1861.']));
         });
       }
+      // 16 Dec (Marie): the dust sheets are off. The bookcase, full
+      hot(faces.left, 'Petunia’s bookcase', 140, 88, 684, 800, function () {
+        say(pickLine('books3', ['Vesalius, the Fabrica, top shelf. The cat is named for it, not the other way round.', 'Gray’s Anatomy, the first edition. I have notes in the margins. Some of them are corrections.',
+          'Frankenstein. Mary Shelley got most of it right. The lightning is optional.', 'Burton’s Anatomy of Melancholy. Never finished it. Nobody has.', 'Carmilla, Varney the Vampire, and The Monk. For the bath. Don’t judge me.',
+          'Goblin Market. Read it aloud once, at a dinner. We weren’t asked back.', 'Poe, all of him. He came to Boston and hated it. We hated him back, affectionately.', 'Darwin. Atticus borrows it to argue with.',
+          'The jars are specimens; the skulls are bookends. Try not to mix them up when you put a book back.']));
+      });
       // a note pinned beside the bookcase (Marie's words): the house is still being built
-      var NOTE = FIRE_OPEN ? 'One dust cover down. More will be unveiled the next time we come back.' : 'Don’t mind the dust cover. Things will be unveiled the next time we come back.';
+      var NOTE = 'The dust sheets are off. More will be unveiled the next time we come back.';
       var wip = el('button', 'h-hot h-wip', faces.left); wip.type = 'button'; pos(wip, 700, 210, 816, 470);
       wip.setAttribute('aria-label', 'A note pinned to the wall: ' + NOTE);
       wip.innerHTML = '<span>' + NOTE + '</span>';
@@ -272,7 +279,7 @@
         say(lampLit ? pickLine('lampup', ['There. Better. Never trust a room you can’t see the corners of.', 'Wick up. The shadows step back a little.']) : pickLine('lampdn', ['Wick down. Now the fire does the talking.', 'Low light. That’s when the paintings start looking back.']));
       });
       // THE GAMING TABLE (16 Dec, Marie): one place that explains the games of the house. A baize card table with three books.
-      var gtable = prop('h-gtable', null, -.34, .04, .3, .78, -20, 'A small gaming table with three books on it: the games of the house', function (b) {
+      var gtable = prop('h-gtable', null, -.34, .04, .34, 1.055, 0, 'A small gaming table with three books on it: the games of the house', function (b) {
         b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge');
         b.classList.remove('h-glint'); try { localStorage.setItem('pec-table-seen', '1'); } catch (e) {}
         if (window.PeculiariumGames) window.PeculiariumGames.table();
@@ -283,9 +290,9 @@
       lodger.innerHTML = '<span>New lodgers: start at the gaming table, just below. The house key hangs on the hook by the door. P.&nbsp;P.</span>';
       lodger.setAttribute('aria-label', 'A note for new lodgers: start at the gaming table, just below. The house key hangs on the hook by the door.');
       lodger.addEventListener('click', function () { if (window.PeculiariumGames) window.PeculiariumGames.table(); });
-      gtable.innerHTML = '<svg viewBox="0 0 220 172" aria-hidden="true"><defs><linearGradient id="hgt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a4a26"/><stop offset="1" stop-color="#4a2a14"/></linearGradient>' +
+      gtable.innerHTML = '<svg viewBox="0 0 220 232" aria-hidden="true"><defs><linearGradient id="hgt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a4a26"/><stop offset="1" stop-color="#4a2a14"/></linearGradient>' +
         '<radialGradient id="hgb" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#3f6a44"/><stop offset="1" stop-color="#22402a"/></radialGradient></defs>' +
-        '<path d="M40 70l-14 98M180 70l14 98M84 74l-6 94M136 74l6 94" stroke="#3a200e" stroke-width="7" stroke-linecap="round"/>' +
+        '<path d="M40 70l-14 158M180 70l14 158M84 74l-6 154M136 74l6 154" stroke="#3a200e" stroke-width="7" stroke-linecap="round"/>' +
         '<ellipse cx="110" cy="66" rx="104" ry="26" fill="url(#hgt)" stroke="#2a160a" stroke-width="3"/><ellipse cx="110" cy="62" rx="92" ry="19" fill="url(#hgb)"/>' +
         '<g stroke="#1c0e06" stroke-width="1.5"><rect x="56" y="30" width="44" height="12" rx="2" fill="#3d5a6e"/><rect x="60" y="20" width="40" height="11" rx="2" fill="#6e2a24"/><rect x="58" y="11" width="38" height="10" rx="2" fill="#3e4a2a"/></g>' +
         '<g fill="#d9b46a"><rect x="60" y="34" width="36" height="2"/><rect x="64" y="24" width="32" height="2"/><rect x="62" y="15" width="30" height="2"/></g>' +

@@ -64,6 +64,11 @@
     ".pg-sig{text-align:right;font-style:italic;margin:.4rem 0 0}" +
     ".pg-x{position:absolute;top:.4rem;right:.5rem;border:0;background:none;font:1.5rem/1 Georgia,serif;cursor:pointer;color:#5a4128;padding:.2rem .4rem}" +
     ".pg-books{display:grid;gap:.6rem;margin-top:.4rem}" +
+    ".pg-row{display:flex;gap:.5rem;align-items:stretch}.pg-row .pg-book{flex:1}.pg-book em{display:block;margin-top:.3rem;font-size:.85em;color:#6e4a20;text-decoration:underline}" +
+    ".pg-tick{flex:none;width:5.2rem;display:flex;flex-direction:column;gap:.35rem;align-items:center;justify-content:center;text-align:center;font-size:.85em;font-style:italic;border:1px dashed rgba(110,42,36,.5);border-radius:3px;padding:.4rem;cursor:pointer}" +
+    ".pg-tick input{-webkit-appearance:none;appearance:none;width:1.5rem;height:1.5rem;border:2px solid #6e4a20;border-radius:3px;background:#fffaf0;cursor:pointer;display:grid;place-items:center;margin:0}" +
+    ".pg-tick input:checked{background:#6e2a24;border-color:#6e2a24}.pg-tick input:checked::before{content:'';width:.75rem;height:.4rem;border:solid #fffaf0;border-width:0 0 3px 3px;transform:translateY(-.1rem) rotate(-45deg)}.pg-tick input:disabled{opacity:.75;cursor:default}" +
+    ".pg-toggle input{-webkit-appearance:none;appearance:none;width:1.4rem;height:1.4rem;border:2px solid #6e4a20;border-radius:3px;background:#fffaf0;display:grid;place-items:center}.pg-toggle input:checked{background:#6e2a24}.pg-toggle input:checked::before{content:'';width:.7rem;height:.38rem;border:solid #fffaf0;border-width:0 0 3px 3px;transform:translateY(-.1rem) rotate(-45deg)}" +
     ".pg-book{display:flex;gap:.8rem;align-items:center;text-align:left;font:inherit;cursor:pointer;background:rgba(255,255,255,.35);border:1px solid rgba(120,80,40,.45);border-radius:3px;padding:.6rem .7rem;color:inherit}" +
     ".pg-book i{flex:none;width:1.6rem;height:2.2rem;border-radius:2px 4px 4px 2px;box-shadow:inset 3px 0 0 rgba(0,0,0,.25),0 1px 2px rgba(0,0,0,.4)}" +
     ".pg-book small{display:block;font-style:italic;color:#6e2a24}" +
@@ -119,10 +124,17 @@
     var w = show("<h2>Games of the House</h2><p class=\"pg-sub\">Three books on a baize table. Read any of them; take part in any you like.</p>" +
       '<div class="pg-books">' + GAMES.map(function (x) {
         var state = x.always ? "Always in play" : (g[x.id] ? "You’re taking part" : "Not taking part");
-        return '<button type="button" class="pg-book" data-g="' + x.id + '"><i style="background:' + COLORS[x.id] + '"></i><span><b>' + esc(x.name) + "</b><small>" + state + "</small>" + esc(x.short) + "</span></button>";
+        // 16 Dec, Marie: tick to take part right here at the table, without opening the book
+        var tick = x.always ? '<label class="pg-tick" title="Always in play"><input type="checkbox" checked disabled> Always on</label>'
+                            : '<label class="pg-tick"><input type="checkbox" data-t="' + x.id + '"' + (g[x.id] ? " checked" : "") + "> Take part</label>";
+        return '<div class="pg-row">' + tick + '<button type="button" class="pg-book" data-g="' + x.id + '"><i style="background:' + COLORS[x.id] + '"></i><span><b>' + esc(x.name) + "</b><small>" + state + "</small>" + esc(x.short) + "<em>Read the book</em></span></button></div>";
       }).join("") + "</div>" +
       '<p class="pg-note">You don’t have to play any of them. With the key from the hook by the door, the house is yours to look around. Whatever you choose, nothing you have found is ever lost.</p>', "Games of the House");
     Array.prototype.forEach.call(w.querySelectorAll(".pg-book"), function (b) { b.addEventListener("click", function () { book(b.getAttribute("data-g")); }); });
+    Array.prototype.forEach.call(w.querySelectorAll("input[data-t]"), function (cb) { cb.addEventListener("change", function () {
+      var id = cb.getAttribute("data-t"), n = get(); n[id] = cb.checked; n.signed = true; delete n.later; put(n); changed();
+      var sm = cb.closest(".pg-row").querySelector("small"); if (sm) sm.textContent = cb.checked ? "You’re taking part" : "Not taking part";
+    }); });
   }
   function book(id) {
     var x = GAMES.filter(function (y) { return y.id === id; })[0]; if (!x) return;

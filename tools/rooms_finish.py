@@ -141,7 +141,10 @@ if __name__ == '__main__':
     for room in rooms:
         tot = 0
         for face in FACES:
-            src = cv2.imread(f'{a.src}/{room}-{face}.png', cv2.IMREAD_COLOR)
-            out = finish(src, face, (sum(map(ord, room + face)) * 2654435761) & 0xffff, P)
-            dst = f'{a.src}/{room}-{face}.webp'; cv2.imwrite(dst, out, [cv2.IMWRITE_WEBP_QUALITY, a.q]); tot += os.path.getsize(dst)
+            seed = (sum(map(ord, room + face)) * 2654435761) & 0xffff; dst = f'{a.src}/{room}-{face}.webp'
+            src = cv2.imread(f'{a.src}/{room}-{face}.png', cv2.IMREAD_UNCHANGED)
+            if src.ndim == 3 and src.shape[2] == 4 and src[..., 3].min() < 255:   # see-through sky (outdoors, the glasshouse): keep it, so the live sky shows
+                tot += finish_file(f'{a.src}/{room}-{face}.png', dst, face, seed, a.q); continue
+            out = finish(src[..., :3] if src.ndim == 3 and src.shape[2] == 4 else src, face, seed, P)
+            cv2.imwrite(dst, out, [cv2.IMWRITE_WEBP_QUALITY, a.q]); tot += os.path.getsize(dst)
         print(f'{room}: {tot // 1024} KB')
