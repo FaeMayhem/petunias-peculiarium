@@ -135,7 +135,7 @@
     if (!tone) {
       tone = new Audio(root + "assets/audio/cabinet-room-tone.mp3");
       tone.loop = true;
-      tone.volume = 0.5;
+      tone.volume = 0.25;                       // quieter (16 Dec, Marie)
       if (document.documentElement.classList.contains("witching")) {
         // after midnight the clock runs slow and low
         tone.preservesPitch = false; tone.mozPreservesPitch = false; tone.webkitPreservesPitch = false;

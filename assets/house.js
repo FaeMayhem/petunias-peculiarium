@@ -19,7 +19,7 @@
   var IS_CURATOR = false; try { IS_CURATOR = localStorage.getItem('pec-curator') === '1'; } catch (e) {}
   var FIRE_OPEN = DAY >= '2026-12-13';          // Ep 6, Boon Appétit: the fireplace sheet comes off
   try { if (IS_CURATOR && localStorage.getItem('pec-cur-fire') === '1') FIRE_OPEN = true; } catch (e) {}   // Marie may take it off early, for herself only (11 Dec)
-  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/house.css?v=25'; document.head.appendChild(link);
+  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/house.css?v=26'; document.head.appendChild(link);
 
   function start() {
     var study = document.querySelector('header.site .study');
@@ -81,6 +81,11 @@
       stage = el('div', 'house', document.body);
       stage.setAttribute('role', 'dialog'); stage.setAttribute('aria-modal', 'true'); stage.setAttribute('aria-label', 'Inside Petunia’s study. Drag or use the arrow keys to look around. Press Escape to step out.');
       veil = el('div', 'h-veil', stage);
+      var hush = el('button', 'h-hush', stage); hush.type = 'button';
+      function hushLabel() { var off = hushed(); hush.innerHTML = '<span aria-hidden="true">&#128339;&#xFE0E;</span> ' + (off ? 'Clock: off' : 'Clock: on'); hush.setAttribute('aria-pressed', off ? 'false' : 'true'); hush.setAttribute('aria-label', off ? 'The ticking clock is off. Tap to turn it on.' : 'The ticking clock is on. Tap to hush it.'); }
+      hushLabel();
+      hush.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+      hush.addEventListener('click', function (e) { e.stopPropagation(); var off = !hushed(); try { localStorage.setItem('pec-clock-off', off ? '1' : '0'); } catch (x) {} hushLabel(); ambience(!off && inside); });
       world = el('div', 'h-world', stage);
       cube = el('div', 'h-cube', world);
       ['front', 'right', 'back', 'left', 'floor', 'ceiling'].forEach(function (n) { faces[n] = el('div', 'h-face h-' + n, cube); });
@@ -489,11 +494,15 @@
       }
     }
     function knock() { thunk(120, 0, .16); thunk(110, .18, .14); }
+    // the ticking clock, quieter now (16 Dec, Marie), and it can be hushed with the little clock button (kept in pec-clock-off)
+    var TICK = .14;
+    function hushed() { try { return localStorage.getItem('pec-clock-off') === '1'; } catch (e) { return false; } }
     function ambience(on) {
+      if (on && hushed()) on = false;
       if (on) {
         if (!tone) { tone = new Audio('assets/audio/cabinet-room-tone.mp3'); tone.loop = true; }
         tone.volume = 0; var p = tone.play(); if (p && p.catch) p.catch(function () {});
-        var v = 0, f = setInterval(function () { v = Math.min(.35, v + .03); tone.volume = v; if (v >= .35) clearInterval(f); }, 120);
+        var v = 0, f = setInterval(function () { v = Math.min(TICK, v + .02); tone.volume = v; if (v >= TICK) clearInterval(f); }, 120);
       } else if (tone) {
         var w = tone.volume, g = setInterval(function () { w = Math.max(0, w - .05); tone.volume = w; if (w <= 0) { clearInterval(g); tone.pause(); } }, 60);
       }
