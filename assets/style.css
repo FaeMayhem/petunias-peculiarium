@@ -2034,3 +2034,5 @@ html.embed main { padding-top: 1rem; }
 .backstage .wk .wk-date { color: #6b1f24; } .backstage .wk .small, .backstage .wk .wk-next { color: #4a3420; }
 .backstage .wk .wk-list label { cursor: pointer; } .backstage .wk .wk-list input { accent-color: #6b1f24; }
 .backstage .wk .wk-list input:checked + * , .backstage .wk .wk-list label:has(input:checked) { text-decoration: line-through; text-decoration-color: #6b1f24; opacity: .75; }
+/* 16 Dec (Marie): in the study, weather stays inside the jar's picture frame (and outside the window), never in the room */
+.study .jar-wrap .wx-flakes, .study .jar-wrap .wx-mist, .study .jar-wrap .wx-gusts { inset: 9% 11% 9% 11%; border-radius: 50%; overflow: hidden; }
