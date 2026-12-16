@@ -23,7 +23,8 @@
 
   /* ---------- sounds (Web Audio, short and quiet) ---------- */
   var ac = null;
-  function ctx() { if (calm()) return null; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; } catch (e) { return null; } }
+  function ctx() { try {             // sounds play in calm-motion mode too (16 Dec: calm is about movement, not sound)
+     ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; } catch (e) { return null; } }
   function tone(f, dur, type, vol, glide) {
     var c = ctx(); if (!c) return; var t = c.currentTime, o = c.createOscillator(), g = c.createGain();
     o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (glide) o.frequency.exponentialRampToValueAtTime(glide, t + dur);
