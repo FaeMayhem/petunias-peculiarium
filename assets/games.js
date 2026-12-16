@@ -157,7 +157,46 @@
   }
   css.textContent += ".pg-ledger{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:.6rem 0 1rem;font-style:italic}.pg-ledger .pg-btn{font-style:normal}";
   document.addEventListener("pec-games", function () { var l = document.getElementById("pg-ledger"); if (l) { l.remove(); ledgerLink(); } });
-  function boot() { ledgerLink(); setTimeout(movedNote, 2500); }
+  /* ---------- Marie's "View as visitor" (backstage): set her things aside, browse as a stranger, put them back ---------- */
+  var SNAP = "pecpreview-snapshot", FLAG = "pecpreview-on";
+  function pecKeys() { var k = []; for (var i = 0; i < localStorage.length; i++) { var n = localStorage.key(i); if (/^pec-/.test(n) && n !== "pec-access") k.push(n); } return k; }
+  function rootUrl(page) { var me = document.querySelector('script[src*="assets/games.js"]'); var r = me ? me.src.replace(/assets\/games\.js.*$/, "") : "/"; return r + (page || ""); }
+  function startPreview() {
+    try {
+      var snap = {}; pecKeys().forEach(function (k) { snap[k] = localStorage.getItem(k); });
+      localStorage.setItem(SNAP, JSON.stringify(snap)); localStorage.setItem(FLAG, "1");
+      pecKeys().forEach(function (k) { localStorage.removeItem(k); }); sessionStorage.clear();
+    } catch (e) { return; }
+    location.href = rootUrl("index.html");
+  }
+  function freshVisitor() { try { pecKeys().forEach(function (k) { localStorage.removeItem(k); }); sessionStorage.clear(); } catch (e) {} location.href = rootUrl("index.html"); }
+  function endPreview() {
+    try {
+      var snap = JSON.parse(localStorage.getItem(SNAP) || "{}");
+      pecKeys().forEach(function (k) { localStorage.removeItem(k); });
+      for (var k in snap) if (snap.hasOwnProperty(k)) localStorage.setItem(k, snap[k]);
+      localStorage.removeItem(SNAP); localStorage.removeItem(FLAG); sessionStorage.clear();
+    } catch (e) {}
+    location.href = rootUrl("backstage-7q2x.html");
+  }
+  function previewTab() {
+    var on = false; try { on = localStorage.getItem(FLAG) === "1"; } catch (e) {}
+    if (!on || document.getElementById("pg-preview")) return;
+    var t = document.createElement("div"); t.id = "pg-preview";
+    t.innerHTML = '<span>Viewing as a visitor</span><button type="button" data-a="fresh">Start over</button><button type="button" data-a="back">Back to curator view</button>';
+    ["pointerdown", "touchstart", "mousedown"].forEach(function (ev) { t.addEventListener(ev, function (e) { e.stopPropagation(); }); });
+    t.querySelector('[data-a="fresh"]').addEventListener("click", freshVisitor);
+    t.querySelector('[data-a="back"]').addEventListener("click", endPreview);
+    document.body.appendChild(t);
+  }
+  css.textContent += "#pg-preview{position:fixed;left:50%;bottom:.6rem;transform:translateX(-50%);z-index:9900;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;justify-content:center;" +
+    "background:rgba(30,18,10,.92);color:#f0e2c0;border:1px solid #c9a24f;border-radius:999px;padding:.35rem .5rem .35rem .9rem;font:italic .9rem/1.2 'IM Fell English',Georgia,serif;box-shadow:0 4px 14px rgba(0,0,0,.5)}" +
+    "#pg-preview button{font:inherit;font-style:normal;cursor:pointer;border:1px solid #c9a24f;background:#3a2514;color:#f0e2c0;border-radius:999px;padding:.25rem .7rem}" +
+    "#pg-preview button[data-a=back]{background:linear-gradient(#d9b46a,#b08a3c);color:#2b1a08}";
+  function boot() {
+    ledgerLink(); setTimeout(movedNote, 2500); previewTab();
+    var b = document.getElementById("bs-visitor"); if (b) b.addEventListener("click", startPreview);
+  }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 
   window.PeculiariumGames = { on: on, get: get, signed: function () { return !!get().signed; }, agreement: agreement, table: table, book: book, close: close };
