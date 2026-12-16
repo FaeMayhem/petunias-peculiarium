@@ -459,29 +459,79 @@
 
   /* ================= THE BATHROOM (off the landing) ================= */
   function bath(L) {
+    /* Phase 1 of Keeping House (16 Dec 2026): the bathroom works. The geyser lights, the tub fills (hot if the geyser is lit,
+       cold if not) and drains, the jug pours into the basin, the chain flushes. Everyone can use these; no numbers are shown.
+       The state is kept in pec-bath so the house is as you left it. */
+    var st = {}; try { st = JSON.parse(ls('pec-bath') || '{}'); } catch (e) {}
+    function save() { ls('pec-bath', JSON.stringify(st)); }
     skyAt(L, 'left', 380, 130, 520, 330, [10, 8, 10]);
-    tap(L, 'front', 'A claw-foot tub', 110, 500, 720, 810, function () { say(pick('tub', ['Cast iron. It takes an hour to fill and a whole evening to get out of.', 'The feet are lion’s feet. At night they shift a little. Not much.'])); });
-    tap(L, 'front', 'A specimen jar, standing in the bathtub', 320, 366, 480, 520, function () { say(pick('jar', ['Rule one: no specimens in the bathtub. Who did this? … Fine. It was me.', 'It needed a soak. Don’t look at me like that.', 'I’ll move it after. After what? After.'])); });
+
+    // the geyser: lit or not; hot water only when it's lit
+    var gFlame = at(L, 'left', 'rm-gflame', 656, 306, 724, 374), gGlow = at(L, 'left', 'rm-halo rm-gglow', 600, 240, 780, 440);
+    function geyser() { gFlame.classList.toggle('off', !st.gey); gGlow.classList.toggle('off', !st.gey); }
+    tap(L, 'left', 'A copper gas geyser: light with caution', 600, 150, 790, 540, function () {
+      st.gey = !st.gey; save(); geyser();
+      if (st.gey) { tone(70, .3, 'sawtooth', .05, 40); setTimeout(function () { noise(1.2, 500, .14); }, 200);
+        say(pick('gey', ['Whoomp. Hot water in ten minutes, eyebrows in a fortnight.', 'Turn the gas, count to three, strike the match. Never count to four.', 'Light with caution, it says. The last lodger read it afterwards.'])); }
+      else { noise(.4, 900, .05); say(pick('geyo', ['Off. Good. It hums when it’s lit, and I don’t trust a thing that hums.', 'Gas off. The house breathes easier.'])); }
+    });
+    geyser();
+
+    // the tub: the tap runs, the water rises to the rim, steam if hot; tap again to pull the plug
+    var stream = at(L, 'front', 'rm-stream', 622, 408, 638, 506), surf = at(L, 'front', 'rm-surface', 126, 490, 706, 512);
+    var steam = at(L, 'front', 'rm-steam', 140, 300, 700, 500, '<i></i><i></i><i></i><i></i><i></i>');
+    var fog = at(L, 'right', 'rm-fog', 296, 136, 544, 364, '<span>' + esc(pick('fog', ['hello', 'behind you', 'not yet', 'P. P.'])) + '</span>');
+    function tub() {
+      surf.classList.toggle('on', st.tub === 'full'); surf.classList.toggle('hot', st.tub === 'full' && !!st.hot);
+      steam.classList.toggle('on', st.tub === 'full' && !!st.hot); fog.classList.toggle('on', st.tub === 'full' && !!st.hot);
+    }
+    var busy = false;
+    tap(L, 'front', 'A claw-foot tub. Tap to run a bath, or to pull the plug', 110, 500, 720, 810, function () {
+      if (busy) return; busy = true;
+      if (st.tub === 'full') {
+        water(3.2, 700, .16, true); surf.classList.add('draining');
+        setTimeout(function () { st.tub = ''; st.hot = false; save(); surf.classList.remove('draining'); tub(); busy = false; }, 3200);
+        say(pick('drain', ['Out it goes. All the way down to the harbour, eventually.', 'Plug pulled. Mind the jar; it doesn’t like the gurgle.']));
+        return;
+      }
+      st.hot = !!st.gey; stream.classList.add('on'); water(5.5, st.hot ? 1500 : 2000, .12);
+      say(st.hot ? pick('tubh', ['Hot water, thanks to the geyser. It takes an hour, usually. I hurried it.', 'Run it deep. The lion’s feet like it deep.']) : pick('tubc', ['Cold. Light the geyser if you want it hot.', 'Brr. That’s straight from the main. The geyser’s on the wall, if you’re brave.']));
+      setTimeout(function () { stream.classList.remove('on'); st.tub = 'full'; save(); tub(); busy = false; if (st.hot) setTimeout(function () { say('Look at the mirror.'); }, 1800); }, 5200);
+    });
+    tub();
+    tap(L, 'front', 'A specimen jar, standing in the bathtub', 320, 366, 480, 500, function () { say(st.tub === 'full' ? pick('jarw', ['It’s having a soak. Leave it.', 'Don’t splash it.']) : pick('jar', ['Rule one: no specimens in the bathtub. Who did this? … Fine. It was me.', 'It needed a soak. Don’t look at me like that.', 'I’ll move it after. After what? After.'])); });
+
+    // the washstand: pour the jug into the basin; tap again to tip it out
+    var pour = at(L, 'right', 'rm-pour', 396, 392, 466, 470), basin = at(L, 'right', 'rm-basin', 318, 452, 434, 482);
+    function bowl() { basin.classList.toggle('on', !!st.basin); }
+    tap(L, 'right', 'A washstand, basin and jug. Tap to pour, or to empty the basin', 250, 380, 590, 800, function () {
+      if (st.basin) { st.basin = 0; save(); bowl(); water(1.2, 1100, .1, true); say('Into the slop pail. Somebody else carries it down.'); return; }
+      pour.classList.add('on'); water(1.8, 2400, .1);
+      setTimeout(function () { pour.classList.remove('on'); st.basin = 1; save(); bowl(); }, 1800);
+      say(pick('basin', ['Cold water in the jug. Hot water from the geyser, if you’re brave.', 'Wash your hands. You’ve been touching things in this house.']));
+    });
+    bowl();
     tap(L, 'right', 'The mirror over the washstand', 280, 120, 560, 380, function () {
-      var f = at(L, 'right', 'rm-fog', 296, 136, 544, 364, '<span>' + esc(pick('fog', ['hello', 'behind you', 'not yet', 'P. P.'])) + '</span>');
-      requestAnimationFrame(function () { f.classList.add('on'); });
-      setTimeout(function () { f.classList.remove('on'); setTimeout(function () { f.remove(); }, 1600); }, 3600);
+      if (st.tub === 'full' && st.hot) { say('The steam writes on it. I don’t. Mostly.'); return; }
+      fog.classList.add('on'); setTimeout(function () { tub(); }, 3600);
       say('The steam writes on it sometimes. Nobody’s run a bath.');
     });
-    tap(L, 'right', 'A washstand, basin and jug', 250, 380, 590, 800, function () { water(1.6, 2400, .1); say('Cold water in the jug. Hot water from the geyser, if you’re brave.'); });
     tap(L, 'right', 'Towels on a brass rail', 640, 290, 800, 520, function () { say('The red one’s Atticus’s. He doesn’t use it. He doesn’t need to dry off. Don’t ask.'); });
     tap(L, 'right', 'A shelf: soap, a razor, a little brown bottle', 40, 390, 200, 470, function () { say('Carbolic soap, a cutthroat razor, and laudanum. A Victorian bathroom in three objects.'); });
-    tap(L, 'back', 'The door, back to the landing', 300, 160, 524, 800, function () { creak(); go('land', 'door'); });
-    tap(L, 'left', 'The WC: a high cistern with a pull chain', 80, 110, 300, 800, function () { tone(900, .05, 'square', .02); water(2.6, 1600, .22, true);
-      say(pick('wc', ['Pull the chain firmly. Then step back. It has opinions.', 'Mr. Crapper’s patent. Well, one of his. The man had a lot of patents.', 'It flushes. Eventually something flushes back. That’s just the pipes. Probably.'])); });
-    tap(L, 'left', 'The gas geyser over the tub', 600, 150, 790, 540, function () { tone(70, .3, 'sawtooth', .05, 40); setTimeout(function () { noise(1.2, 500, .14); }, 200);
-      say(pick('gey', ['Light it with caution, it says. It means it. It ate my eyebrows in 1892.', 'Turn the gas, count to three, strike the match. Never count to four.'])); });
+
+    // the WC: pull the chain
+    var chain = at(L, 'left', 'rm-chain', 252, 196, 268, 486, '<i></i>');
+    tap(L, 'left', 'The water closet. Tap to pull the chain', 80, 110, 300, 800, function () {
+      chain.classList.remove('pull'); void chain.offsetWidth; chain.classList.add('pull');
+      tone(900, .05, 'square', .02); setTimeout(function () { water(2.6, 1600, .22, true); }, 250);
+      var back = Math.random() < .17;
+      if (back) setTimeout(function () { [0, 1, 2].forEach(function (k) { setTimeout(function () { tone(120 - k * 20, .3, 'sine', .04, 70); }, k * 320); }); say('…It flushed back. That’s just the pipes. Probably.'); }, 3200);
+      else say(pick('wc', ['Pull the chain firmly. Then step back. It has opinions.', 'Mr. Crapper’s patent. Well, one of his. The man had a lot of patents.', 'The pipes have a lot to say.']));
+    });
     tap(L, 'left', 'A small window, frosted', 380, 130, 530, 340, function () { say('Frosted, so the neighbours can’t see in. They try anyway.'); });
+    tap(L, 'back', 'The door, back to the landing', 300, 160, 524, 800, function () { creak(); go('land', 'door'); });
     tap(L, 'back', 'A dressing gown on a hook', 540, 240, 700, 700, function () { say('Mine. Silk, from a widow who no longer needed it. She insisted.'); });
     tap(L, 'back', 'The linen basket', 90, 600, 200, 800, function () { say('Sheets. Clean ones. The clean ones go on the bottom.'); });
-    tap(L, 'left', 'The water closet, with a pull chain', 90, 120, 290, 800, function () { tone(140, 1.4, 'sawtooth', .02, 60); setTimeout(function () { tone(300, 1.2, 'sine', .02, 500); }, 300); say(pick('wc', ['Pull the chain and stand back. The pipes have a lot to say.', 'Mr. Crapper’s patent. The house is very modern, in places.'])); });
-    tap(L, 'left', 'A copper gas geyser: light with caution', 600, 40, 780, 600, function () { tone(90, .6, 'sawtooth', .03, 50); say(pick('gey', ['Whoomp. Hot water in ten minutes, eyebrows in a fortnight.', 'Light with caution, it says. The last lodger read it afterwards.'])); });
-    tap(L, 'left', 'A small window', 380, 130, 520, 330, function () { say('Frosted, so the neighbours can’t see in. They try.'); });
   }
 
 
@@ -869,6 +919,6 @@
   }
 
   // the style sheet for the rooms, alongside the house's
-  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=7'; document.head.appendChild(l); })();
+  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=8'; document.head.appendChild(l); })();
   window.PeculiariumRooms = { go: go, out: out, current: function () { return cur; }, keys: keyRing };
 })();
