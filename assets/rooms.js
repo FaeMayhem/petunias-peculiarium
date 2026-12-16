@@ -279,7 +279,7 @@
   }
 
   /* ================= THE HALL ================= */
-  var RULES = ['No specimens in the bathtub.', 'Rent is due Fridays, in coin or in curiosities.', 'Do not feed the cat after midnight. He will tell you he hasn’t eaten. He has.',
+  var RULES = ['No specimens in the bathtub.', 'Rent is due Fridays, in coin or in curiosities.', 'Do not feed Vesalius, the cat, after midnight. He will tell you he hasn’t eaten. He has.',
     'The cellar is for members of the Society. The cellar knows who is a member.', 'Gentlemen callers leave their hats in the hall. Ladies may keep theirs, and their hatpins.',
     'Anything left on the slab overnight is considered donated.', 'Lights out at three. The house prefers it.'];
   function hall(L) {

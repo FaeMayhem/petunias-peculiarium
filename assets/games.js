@@ -13,10 +13,10 @@
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 
   var GAMES = [
-    { id: "jars", name: "The Jar Hunt", always: true, short: "Specimens hide behind little brass keyholes on the site and in the house. The episodes tell you where to look.",
+    { id: "jars", name: "The Jar Hunt", always: true, short: "Specimens hide behind little brass keyholes on the site and in the house. The clues are in the episodes and on each episode’s page.",
       book: [
         ["What it is", "Petunia keeps specimens, and she has hidden them. Each one sits behind a small brass keyhole somewhere on the site: on an episode page, in the study, in a room of the house."],
-        ["Where the clues are", "Every page has a note in Petunia’s hand that hints at its keyhole. The episodes themselves carry the rest: listen for the object she mentions, then go and look for it."],
+        ["Where the clues are", "Two places. Listen to the episode: Petunia mentions the object, and that is your first hint. Then read that episode’s page on this site: each episode page carries a handwritten note from her that hints at where its keyhole is, and the keyhole is usually on that page too. Other pages have notes of their own."],
         ["What you get", "Each find goes into your ledger with a card from Petunia: what it is, why she kept it, and one true fact from the story. Finds open things in the house: a drawer, a door, a line she would not have told you otherwise."],
         ["Why it’s here", "So that Petunia’s world is a place you can walk around in, and not only a voice in your ears. Everything you find comes from a real story on the show."],
         ["How long it takes", "As long as you like. New keyholes arrive with new episodes. Nothing is ever lost, and there is no hurry."]] },
@@ -51,7 +51,10 @@
     ".pg-game{display:flex;gap:.7rem;align-items:flex-start;padding:.55rem .2rem;border-bottom:1px dotted rgba(120,80,40,.35)}" +
     ".pg-game:last-child{border-bottom:0}" +
     ".pg-game input{margin-top:.3rem;width:1.15rem;height:1.15rem;accent-color:#6e2a24;flex:none}" +
-    ".pg-game .pg-always{flex:none;margin-top:.15rem;font-size:.8rem;font-style:italic;color:#6e2a24;width:3.2rem}" +
+    ".pg-card input[type=checkbox]{-webkit-appearance:none;appearance:none;width:1.2rem;height:1.2rem;flex:none;border:2px solid #6e4a20;border-radius:3px;background:#fffaf0;cursor:pointer;display:inline-grid;place-content:center;margin:.25rem 0 0}" +
+    ".pg-card input[type=checkbox]:checked{background:#6e2a24;border-color:#6e2a24}" +
+    ".pg-card input[type=checkbox]:checked::before{content:'';width:.65rem;height:.35rem;border:solid #fffaf0;border-width:0 0 3px 3px;transform:translateY(-.08rem) rotate(-45deg)}" +
+    ".pg-game input:disabled{opacity:.75;cursor:default}.pg-game .pg-alw{display:block;font-size:.82rem;color:#6e2a24;margin:.05rem 0 .15rem}.pg-pre{font-style:italic;margin:.2rem 0 .3rem;color:#4a3420}" +
     ".pg-game b{display:block;font-size:1.05rem}.pg-game span{color:#4a3420}" +
     ".pg-btns{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;margin-top:1.1rem}" +
     ".pg-btn{font:inherit;cursor:pointer;border:1px solid #6e4a20;background:linear-gradient(#d9b46a,#b08a3c);color:#2b1a08;padding:.45rem 1rem;border-radius:3px;box-shadow:0 2px 4px rgba(0,0,0,.35)}" +
@@ -87,19 +90,19 @@
   function changed() { try { document.dispatchEvent(new CustomEvent("pec-games", { detail: get() })); } catch (e) {} }
 
   /* ---------- the tenancy agreement (once; then any time at the gaming table) ---------- */
-  var RULES = ["Rent is due Fridays, in coin or in curiosities.", "No specimens in the bathtub.", "Do not feed the cat after midnight. He will tell you he hasn’t eaten. He has.", "Lights out at three. The house prefers it."];
+  var RULES = ["Rent is due Fridays, in coin or in curiosities.", "No specimens in the bathtub.", "Do not feed Vesalius, the cat, after midnight. He will tell you he hasn’t eaten. He has.", "Lights out at three. The house prefers it."];
   function agreement(then) {
     var g = get();
     var rows = GAMES.map(function (x) {
-      return '<label class="pg-game">' + (x.always ? '<span class="pg-always">always</span>' : '<input type="checkbox" name="' + x.id + '"' + (g[x.id] ? " checked" : "") + ">") +
-        "<span><b>" + esc(x.name) + "</b>" + esc(x.short) + "</span></label>";
+      return '<label class="pg-game">' + (x.always ? '<input type="checkbox" checked disabled aria-describedby="pg-alw">' : '<input type="checkbox" name="' + x.id + '"' + (g[x.id] ? " checked" : "") + ">") +
+        "<span><b>" + esc(x.name) + "</b>" + (x.always ? '<em class="pg-alw" id="pg-alw">Always available. Already ticked for you.</em>' : "") + esc(x.short) + "</span></label>";
     }).join("");
     var w = show("<h2>Tenancy Agreement</h2><p class=\"pg-sub\">Pickman House, Beacon Hill</p>" +
       "<p>Welcome, lodger. The proprietor asks two things of you: mind the house rules, and choose which of the house’s games you’d like to be part of.</p>" +
       "<p>You needn’t play anything. Take the key from the hook by the door and look around first; see how you feel. Some rooms stay locked until you’ve earned them, one way or another.</p>" +
       "<h3>The house rules, in short</h3><ol>" + RULES.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ol>" +
       "<p class=\"pg-note\">The full rules hang framed in the hall.</p>" +
-      "<h3>The games of the house</h3>" + rows +
+      "<h3>The games of the house</h3><p class=\"pg-pre\">Tick the games you’d like to take part in. The Jar Hunt is always on. To join the other two, tick their boxes yourself.</p>" + rows +
       '<div class="pg-btns"><button type="button" class="pg-btn" data-a="sign">Sign the book</button><button type="button" class="pg-btn ghost" data-a="later">Just look around for now</button></div>' +
       '<p class="pg-note">Change your mind any time: at the gaming table in the study, or from your ledger.</p><p class="pg-sig">P. Pickman, landlady</p>', "Tenancy agreement");
     w.querySelector('[data-a="sign"]').addEventListener("click", function () {

@@ -1,6 +1,6 @@
 /* Petunia's potions and vices (index.html, after society.js).
    - Her pipe is nearly always in the desk drawer (one day in ten it's missing: Atticus borrowed it), with one to three
-     tins of her herbal blends, a different mix each day. Tap a tin to pack the pipe with it; tap the pipe to take a puff.
+     tins of her herbal blends (ten in all; usually two or three a day), a different mix each day. Tap a tin to pack the pipe with it; tap the pipe to take a puff.
      Each blend has its own haze (window.PeculiariumHaze(blendId)).
    - Preview: ?pipe=1 = pipe every day; ?blends=mourning,sailor = those tins.
    The glowing flask on the desk lives in scene.js (slot B, 'flask'). */
@@ -59,12 +59,33 @@
                 lines: ['Massachusetts General, 1846. They called them ether frolics.', 'Light as a feather. Lighter. Where did the floor go?', 'Don’t tell the dentists.'],
                 tinLines: ['Ether Frolic. Pale tin, and it rattles like it’s empty. It isn’t.', 'Sweet, cold, a little like a hospital corridor.'] }
   };
-  var ORDER = ['special', 'mourning', 'wormwood', 'sailor', 'mandrake', 'ether'];
+  // four more (16 Dec 2026, Marie: more mixes, and more than one tin on most days)
+  BLENDS.chamomile = { name: 'Chamomile & Valerian', tin: '#b0882e', lid: '#d4aa48', ember: '#ffd27a',
+    tint: 'radial-gradient(ellipse at 50% 55%,rgba(255,230,150,.12),rgba(200,160,70,.26) 70%,rgba(70,50,20,.5))',
+    warp: 'sepia(.35) saturate(1.2) blur(1.2px)', sway: 'pot-drift-slow', bits: 'sparkles', smoke: '255,240,200',
+    lines: ['Sleepy. So very sleepy. The cat approves.', 'Valerian. The cat will be up here in a minute; he can smell it through two floors.', 'Everything is warm and gold and slightly slower.'],
+    tinLines: ['Chamomile & Valerian. “For the nerves, and for lodgers who will not go to bed.”', 'Apples, hay and old socks. That last one is the valerian.'] };
+  BLENDS.graveyard = { name: 'Graveyard Dust', tin: '#5c5a56', lid: '#7a7872', ember: '#d8d4c8',
+    tint: 'radial-gradient(ellipse at 50% 50%,rgba(220,220,210,.10),rgba(120,120,115,.34) 70%,rgba(30,30,30,.6))',
+    warp: 'grayscale(.85) contrast(1.1) blur(1px)', sway: 'pot-drift-slow', bits: 'smoke', smoke: '215,215,205',
+    lines: ['The colour has gone out of everything. It’s restful, isn’t it?', 'Granary, King’s Chapel, Copp’s Hill. A pinch from each. For luck.', 'Shh. Somebody’s walking over your grave. It’s only Atticus.'],
+    tinLines: ['Graveyard Dust. Gathered by moonlight, from three Boston burying grounds, with permission. Mostly.', 'It smells like rain on old stone.'] };
+  BLENDS.peppermint = { name: 'Peppermint & Camphor', tin: '#2e7a78', lid: '#58b0aa', ember: '#a8fff4',
+    tint: 'radial-gradient(ellipse at 50% 50%,rgba(200,255,250,.14),rgba(90,200,200,.28) 70%,rgba(20,70,80,.55))',
+    warp: 'saturate(1.3) hue-rotate(-60deg) brightness(1.08) blur(.6px)', sway: 'pot-float-up', bits: 'sparkles', smoke: '220,255,250',
+    lines: ['Bracing! Your eyes are watering. That means it’s working.', 'Clears the head. Clears the room, too.', 'For the dissection of a very old specimen. You’ll thank me.'],
+    tinLines: ['Peppermint & Camphor. “For the anatomy theatre, when the subject has been waiting a while.”', 'Cold enough to make your teeth ache.'] };
+  BLENDS.rose = { name: 'Rose & Clove', tin: '#7a2a40', lid: '#a84a62', ember: '#ff8aa8',
+    tint: 'radial-gradient(ellipse at 50% 50%,rgba(255,170,190,.14),rgba(190,70,110,.28) 70%,rgba(60,15,30,.55))',
+    warp: 'saturate(1.5) hue-rotate(-20deg) blur(1.1px)', sway: 'pot-sway', bits: 'fairies', smoke: '255,200,215',
+    lines: ['Everyone in the room is suddenly rather lovely. Even Mortimer.', 'A love philter, they called it. It isn’t. Probably.', 'Don’t look at the portrait. He’s blushing.'],
+    tinLines: ['Rose & Clove. “A philter for the lovelorn,” in very curly handwriting.', 'Like a valentine that has been kept in a spice drawer.'] };
+  var ORDER = ['special', 'mourning', 'chamomile', 'wormwood', 'graveyard', 'sailor', 'peppermint', 'mandrake', 'rose', 'ether'];
   function todaysBlends() {
     var q = /[?&]blends=([a-z,]+)/.exec(location.search);
     if (q) return q[1].split(',').filter(function (k) { return BLENDS[k]; });
     var n = day(), r = function (salt) { return Math.abs(Math.sin(n * 3.17 + salt * 11.3) * 43758.5453) % 1; };
-    var count = r(1) < 0.5 ? 1 : (r(2) < 0.7 ? 2 : 3);
+    var count = r(1) < 0.15 ? 1 : (r(2) < 0.55 ? 2 : 3);           // two or three tins on most days
     var out = [], i = Math.floor(r(3) * ORDER.length);
     while (out.length < count) { out.push(ORDER[i % ORDER.length]); i += 1 + Math.floor(r(4 + out.length) * 2); }
     return out;
