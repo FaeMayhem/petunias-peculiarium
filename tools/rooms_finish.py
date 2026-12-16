@@ -107,10 +107,36 @@ class P:  # "medium", Marie's pick on 16 Dec 2026 (light and rich were the other
     bth, bsig, bamt = .72, 6, .75
     tex, grain, soft = .05, 3.2 / 255, .7
 
+def finish_file(src, dst, face, seed, q=80):
+    """One picture, keeping any transparency (the guest rooms' windows, the study's fireplace opening)."""
+    im = cv2.imread(src, cv2.IMREAD_UNCHANGED)
+    alpha = im[..., 3] if im.ndim == 3 and im.shape[2] == 4 else None
+    rgb = im[..., :3].copy() if alpha is not None else im
+    if alpha is not None:   # keep see-through pixels from bleeding dark edges into the finish
+        rgb[alpha == 0] = cv2.blur(rgb, (9, 9))[alpha == 0]
+    out = finish(rgb, face, seed, P)
+    if alpha is not None: out = np.dstack([out, alpha])
+    cv2.imwrite(dst, out, [cv2.IMWRITE_WEBP_QUALITY, q] if alpha is None else [cv2.IMWRITE_WEBP_QUALITY, 90])
+    return os.path.getsize(dst)
+
+def others():
+    """The guest rooms (every wallpaper and rug) and the walk-in study's three painted walls, floor and ceiling."""
+    tot = 0
+    for f in sorted(os.listdir('assets/society')):
+        if f.startswith('gwall-') and f.endswith('.png'):
+            face = f[:-4].rsplit('-', 1)[1]; tot += finish_file('assets/society/' + f, 'assets/society/' + f[:-4] + '.webp', face, sum(map(ord, f)))
+        elif f.startswith('floor-') and f.endswith('.png'):
+            tot += finish_file('assets/society/' + f, 'assets/society/' + f[:-4] + '.webp', 'floor', sum(map(ord, f)))
+    for f, face in (('wall-books', 'left'), ('wall-door', 'back'), ('wall-fire', 'right'), ('wall-fire-open', 'right'), ('floor', 'floor'), ('ceiling', 'ceiling')):
+        tot += finish_file('assets/house/' + f + '.png', 'assets/house/' + f + '.webp', face, sum(map(ord, f)))
+    print('guest rooms and study:', tot // 1024, 'KB')
+
 if __name__ == '__main__':
     # reads the drawn PNGs (kept as the source) and writes the finished WebP next to them, which the site loads
     ap = argparse.ArgumentParser(); ap.add_argument('rooms', nargs='*'); ap.add_argument('--src', default='assets/rooms'); ap.add_argument('--q', type=int, default=80)
+    ap.add_argument('--others', action='store_true')
     a = ap.parse_args()
+    if a.others: others(); sys.exit()
     rooms = a.rooms or sorted({f.rsplit('-', 1)[0] for f in os.listdir(a.src) if f.endswith('-front.png')})
     for room in rooms:
         tot = 0

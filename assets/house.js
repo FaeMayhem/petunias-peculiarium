@@ -19,7 +19,7 @@
   var IS_CURATOR = false; try { IS_CURATOR = localStorage.getItem('pec-curator') === '1'; } catch (e) {}
   var FIRE_OPEN = DAY >= '2026-12-13';          // Ep 6, Boon Appétit: the fireplace sheet comes off
   try { if (IS_CURATOR && localStorage.getItem('pec-cur-fire') === '1') FIRE_OPEN = true; } catch (e) {}   // Marie may take it off early, for herself only (11 Dec)
-  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/house.css?v=26'; document.head.appendChild(link);
+  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/house.css?v=27'; document.head.appendChild(link);
 
   function start() {
     var study = document.querySelector('header.site .study');
@@ -101,7 +101,7 @@
       ['floor', 'ceiling'].forEach(function (n) {
         for (var i = 0; i < 64; i++) { var t = el('span', 'h-tile', faces[n]); var cx = i % 8, cy = Math.floor(i / 8);
           t.style.left = (cx * 100 / 8) + '%'; t.style.top = (cy * 100 / 8) + '%';
-          t.style.backgroundImage = 'url(' + A + n + '.png)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
+          t.style.backgroundImage = 'url(' + A + n + '.webp)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
       });
 
       // things on the other walls

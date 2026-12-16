@@ -2036,3 +2036,12 @@ html.embed main { padding-top: 1rem; }
 .backstage .wk .wk-list input:checked + * , .backstage .wk .wk-list label:has(input:checked) { text-decoration: line-through; text-decoration-color: #6b1f24; opacity: .75; }
 /* 16 Dec (Marie): in the study, weather stays inside the jar's picture frame (and outside the window), never in the room */
 .study .jar-wrap .wx-flakes, .study .jar-wrap .wx-mist, .study .jar-wrap .wx-gusts { inset: 9% 11% 9% 11%; border-radius: 50%; overflow: hidden; }
+/* 16 Dec 2026 (Marie): the study scene gets the same soft finish as the house rooms: warm light at sitting height, shade in the corners,
+   and a fine plaster/paper tooth. One overlay over the whole picture; it never takes taps. */
+.study::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 40; border-radius: inherit;
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .45  0 0 0 0 .4  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='600'><filter id='m'><feTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .45  0 0 0 0 .4  0 0 0 .5 0'/></filter><rect width='100%' height='100%' filter='url(%23m)'/></svg>"),
+    radial-gradient(ellipse at 50% 58%, rgba(255,214,150,.10), transparent 55%, rgba(20,10,4,.38) 100%);
+  background-size: 220px 220px, 600px 600px, 100% 100%; mix-blend-mode: soft-light; opacity: .9; }
+html.plain .study::after, html.contrast .study::after { display: none; }
