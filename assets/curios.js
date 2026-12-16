@@ -12,7 +12,11 @@
   var root = me ? me.src.replace(/assets\/curios\.js.*$/, "") : "/";
   var KEY = "pec-specimens";
   // the Subject (body game): marks on cards, the chart in the ledger
-  (function () { var sj = document.createElement("script"); sj.src = root + "assets/subject.js?v=1"; sj.defer = true; document.head.appendChild(sj); })();
+  // the games of the house (which ones you've opted into) load first; the Subject asks them before showing anything
+  (function () {
+    var gj = document.createElement("script"); gj.src = root + "assets/games.js?v=1"; gj.async = false; document.head.appendChild(gj);
+    var sj = document.createElement("script"); sj.src = root + "assets/subject.js?v=2"; sj.async = false; document.head.appendChild(sj);
+  })();
   var html = document.documentElement;
 
   var SPECIMENS = [

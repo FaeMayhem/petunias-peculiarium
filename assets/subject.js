@@ -83,7 +83,10 @@
   document.head.appendChild(css);
 
   /* ---------- on a specimen card ---------- */
+  // The Works is opt-in (16 Dec 2026): nothing of it shows unless you chose it in the tenancy agreement or at the gaming table
+  function worksOn() { var G = window.PeculiariumGames; return !!(G && G.on("works")); }
   function cardMark(id, fresh) {
+    if (!worksOn()) return "";
     var b = frameOf(id);
     if (!b) return "";
     var out = '<p class="sc-subject">' + mark(b[1], '<span class="subj-bone">' + b[2] + "</span>") + "</p>";
@@ -157,6 +160,7 @@
 
   function ledger() {
     if (!document.querySelector("main.ledger-page")) return;
+    if (!worksOn()) return;
     buildChart();
     var tries = 0;
     (function again() { if (!decorateJars() && tries++ < 20) setTimeout(again, 150); })();
@@ -168,6 +172,6 @@
     o[id] = Date.now(); ls("pec-organs", JSON.stringify(o)); return true;
   }
 
-  window.PeculiariumSubject = { cardMark: cardMark, mark: mark, skull: skull, total: total, collectOrgan: collectOrgan, frame: FRAME, works: WORKS };
+  window.PeculiariumSubject = { on: worksOn, cardMark: cardMark, mark: mark, skull: skull, total: total, collectOrgan: collectOrgan, frame: FRAME, works: WORKS };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ledger); else ledger();
 })();

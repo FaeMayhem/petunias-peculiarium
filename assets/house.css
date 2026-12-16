@@ -249,3 +249,8 @@ body.in-house .st-wireless, body.in-house .specimen-card-wrap, body.in-house .be
 .house .h-crate svg { width: 100%; height: 100%; display: block; }
 .house .h-crate::after { content: ""; position: absolute; left: 3%; right: 3%; bottom: -4%; height: 9%; border-radius: 50%; background: radial-gradient(rgba(0,0,0,.55), transparent 70%); z-index: -1; }
 .house .h-crate.nudge { animation: hRattle .5s; }
+/* the gaming table and the heart jar on the crate (16 Dec 2026) */
+.house .h-gtable svg { width: 100%; height: 100%; display: block; }
+.house .h-gtable::after { content: ""; position: absolute; left: 6%; right: 6%; bottom: -3%; height: 8%; border-radius: 50%; background: radial-gradient(rgba(0,0,0,.55), transparent 70%); z-index: -1; }
+.house .h-gtable.nudge { animation: hRattle .5s; }
+.house .h-crate .h-heartjar { position: absolute; width: 30%; left: 58%; bottom: 84%; pointer-events: none; filter: drop-shadow(0 2px 2px rgba(0,0,0,.5)); }
