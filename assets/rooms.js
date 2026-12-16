@@ -197,12 +197,12 @@
   }
   function build(name) {
     var h = H(); clear(); var L = layers();
-    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + name + '-' + n + '.webp?v=20">'; });
+    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + name + '-' + n + '.webp?v=21">'; });
     // floor and ceiling in 64 tiles, like the house's own: a browser drops a whole flat surface that crosses the eye
     ['floor', 'ceiling'].forEach(function (n) {
       for (var i = 0; i < 64; i++) { var t = el('span', 'h-tile', L[n]), cx = i % 8, cy = Math.floor(i / 8);
         t.style.left = (cx * 100 / 8) + '%'; t.style.top = (cy * 100 / 8) + '%';
-        t.style.backgroundImage = 'url(' + A + name + '-' + n + '.webp?v=20)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
+        t.style.backgroundImage = 'url(' + A + name + '-' + n + '.webp?v=21)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
     });
     h.stage.classList.add('rm-' + name); h.guest(true); cur = name;
     if (h.roomTone) h.roomTone(name === 'hall' || name === 'kitchen'); outdoors(name === 'glass' || name === 'out' || name === 'street' || name === 'gatel' || name === 'gater'); scape(name);
@@ -976,6 +976,23 @@
     tap(L, 'right', 'The souvenir shelves', 360, 80, 780, 140, function () { say('Something comes home from every story. The shelf fills as the season goes.'); });
     tap(L, 'right', 'A globe', 76, 406, 284, 800, function (b) { b.classList.remove('tapped'); void b.offsetWidth; b.classList.add('tapped'); say(pick('globe', ['It spins. It always stops at Boston. I’ve stopped asking why.', 'Somebody has drawn a small skull on Massachusetts.'])); });
     tap(L, 'back', 'The door, back to the hall', 300, 170, 524, 800, function () { creak(); go('hall', 'door'); });
+    // the map cabinet (16 Dec, Marie): one drawer per story; open one and the map unrolls. Maps: tools/rooms_art10.py
+    var MAPS = [['ep01', 'Beach Street', 'Episode 1: Forty Feet Down', 'episodes/ep01-forty-feet-down.html'], ['ep02', 'Boston Harbor', 'Episode 2: The Lady in Black', 'episodes/ep02-lady-in-black.html'],
+      ['ep03', 'The Ether Dome', 'Episode 3', 'episodes/ep03-ether-dome.html'], ['ep04', 'The Medical College', 'Episode 4: A Turkey for Mr. Littlefield', 'episodes/ep04-turkey-for-mr-littlefield.html'],
+      ['ep05', 'Scollay Square', 'Episode 5: Worth His Weight in Dimes', 'episodes/ep05-worth-his-weight-in-dimes.html'], ['ep06', 'Boon Island', 'Episode 6: Boon Appétit', 'episodes/ep06-boon-appetit.html'],
+      ['padihershef', 'Padihershef’s Journey', 'Bonus episode', 'episodes/bonus-padihershef.html']];
+    function chest() {
+      card('<h2>Maps of the Stories</h2><p class="rm-hand">One drawer for every story. I drew them myself, from memory, so don’t navigate by them.</p><div class="rm-drawers">' +
+        MAPS.map(function (m, i) { return '<button type="button" class="rm-drawer" data-m="' + i + '"><b>' + m[1] + '</b><small>' + m[2] + '</small></button>'; }).join('') + '<button type="button" class="rm-drawer" disabled><b>Episode 7</b><small>Not yet drawn. Sunday.</small></button></div>');
+      Array.prototype.forEach.call(document.querySelectorAll('.rm-drawer[data-m]'), function (b) { b.addEventListener('click', function () {
+        var m = MAPS[+b.getAttribute('data-m')]; tone(180, .4, 'sawtooth', .015, 120);
+        card('<h2>' + m[1] + '</h2><p class="rm-hand">' + m[2] + '</p><img class="rm-map" alt="Petunia’s hand-drawn map: ' + m[1] + '" src="images/maps/' + m[0] + '.webp"><p><a class="soc-btn" href="' + m[3] + '">The story</a> <button type="button" class="soc-btn rm-back">Back to the drawers</button></p>');
+        var bk = document.querySelector('.rm-back'); if (bk) bk.addEventListener('click', chest);
+      }); });
+    }
+    tap(L, 'back', 'A plan chest: maps of the stories, one drawer each', 20, 440, 280, 800, function () { tone(160, .5, 'sawtooth', .015, 110); chest(); });
+    tap(L, 'left', 'Framed sea charts', 60, 100, 790, 340, function () { say(pick('chrt', ['Soundings off Cape Ann. The numbers are fathoms. The little crosses are wrecks.', 'Charts of the harbour, 1790s. Two of the islands aren’t there any more.'])); });
+    tap(L, 'left', 'A barrel of rolled charts', 10, 560, 160, 800, function () { say('Charts nobody has unrolled since 1880. One of them is warm.'); });
     tap(L, 'back', 'Tide tables, framed', 600, 160, 780, 420, function () { say('High water at the wrong times, mostly. They were printed for 1910.'); });
     tap(L, 'left', 'A sea chest', 110, 600, 430, 790, function () { say('A sailor’s chest. The sailor is not included. Probably.'); });
     tap(L, 'left', 'A ship in a bottle', 180, 540, 380, 600, function () { say('The Nottingham Galley, before the rock. I like her better in the bottle.'); });
@@ -1139,6 +1156,6 @@
   }
 
   // the style sheet for the rooms, alongside the house's
-  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=13'; document.head.appendChild(l); })();
+  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=14'; document.head.appendChild(l); })();
   window.PeculiariumRooms = { go: go, out: out, current: function () { return cur; }, keys: keyRing };
 })();
