@@ -96,7 +96,7 @@
     hall:     [['back', 'gas', 790, 209, 1.1]],
     out:      [['front', 'street', 646, 266, 1.4]],
     land:     [['right', 'gas', 378, 102, 1]],
-    music:    [['front', 'candle', 240, 266, 1], ['front', 'candle', 590, 266, 1], ['left', 'lamp', 702, 420, 1.2]],
+    music:    [['front', 'candle', 240, 266, 1], ['front', 'candle', 590, 266, 1]],
     library:  [['right', 'lamp', 383, 322, 1.3]],
     private:  [['front', 'candle', 744, 500, .9], ['back', 'lamp', 778, 385, 1.1]],
     penelope: [['front', 'lamp', 610, 494, 1.1]],
@@ -174,6 +174,7 @@
     var h = H(); if (!h) return;
     FACES.forEach(function (n) { var l = h.faces[n].querySelector(':scope > .h-glayer'); if (l) l.innerHTML = ''; });
     if (bar) { bar.remove(); bar = null; } closeFrame();
+    stopRoll(); rollEl = null;
     h.stage.classList.remove('rm-hall', 'rm-parlor', 'rm-lab', 'rm-lights'); h.stage.style.removeProperty('--lit');
   }
   function at(L, face, cls, x0, y0, x1, y1, html) { var e = el('div', cls, L[face], html); H().pos(e, x0, y0, x1, y1); return e; }
@@ -793,25 +794,94 @@
 
   /* ================= THE MUSIC ROOM ================= */
   var themeAudio = null;
+  /* ================= THE MUSIC ROOM (redone 16 Dec, Marie): a player piano with rolls you can choose, shelves of instruments
+     that each make their sound, a pedal harp, and three family portraits. All the music is synthesised here (Web Audio). ================= */
+  function mtof(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+  function pianoNote(f, t0, dur, vol) {
+    var c = ctx(); if (!c) return;
+    var g = c.createGain(), lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2600;
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + .01); g.gain.exponentialRampToValueAtTime(vol * .35, t0 + .25); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur + .6);
+    [[1, 'triangle', 1], [2, 'sine', .35], [1.003, 'triangle', .5]].forEach(function (h) {      // a slightly honky, out-of-true upright
+      var o = c.createOscillator(), og = c.createGain(); o.type = h[1]; o.frequency.value = f * h[0]; og.gain.value = h[2]; o.connect(og); og.connect(g); o.start(t0); o.stop(t0 + dur + .7);
+    });
+    g.connect(lp); lp.connect(c.destination);
+  }
+  function pluck(f, t0, vol, damp) {                    // a plucked string (Karplus-Strong): harp, banjo, a pizzicato fiddle
+    var c = ctx(); if (!c) return; var n = Math.round(c.sampleRate / f), len = Math.round(c.sampleRate * 2.2), b = c.createBuffer(1, len, c.sampleRate), d = b.getChannelData(0), ring = new Float32Array(n);
+    for (var i = 0; i < n; i++) ring[i] = Math.random() * 2 - 1; var k = 0, dm = damp || .996;
+    for (i = 0; i < len; i++) { var nx = (k + 1) % n; d[i] = ring[k]; ring[k] = (ring[k] + ring[nx]) * .5 * dm; k = nx; }
+    var src = c.createBufferSource(), g = c.createGain(); src.buffer = b; g.gain.value = vol || .25; src.connect(g); g.connect(c.destination); src.start(t0 || c.currentTime);
+  }
+  function voice(type, f, dur, vol, opts) {             // a held note with vibrato: fiddle, flute, horn, the saw
+    var c = ctx(); if (!c) return; opts = opts || {}; var t0 = c.currentTime;
+    var o = c.createOscillator(), g = c.createGain(), lp = c.createBiquadFilter(), lfo = c.createOscillator(), lg = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t0); if (opts.glide) o.frequency.exponentialRampToValueAtTime(opts.glide, t0 + dur);
+    lfo.frequency.value = opts.vib || 5.5; lg.gain.value = f * (opts.depth || .008); lfo.connect(lg); lg.connect(o.frequency);
+    lp.type = 'lowpass'; lp.frequency.value = opts.lp || 2400;
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + (opts.att || .12)); g.gain.setValueAtTime(vol, t0 + dur - .2); g.gain.linearRampToValueAtTime(0, t0 + dur);
+    o.connect(lp); lp.connect(g); g.connect(c.destination); o.start(t0); lfo.start(t0); o.stop(t0 + dur + .05); lfo.stop(t0 + dur + .05);
+    if (opts.breath) noise(dur * .6, 1800, .02);
+  }
+  function phrase(notes, step, fn) { notes.forEach(function (m, i) { if (m) setTimeout(function () { fn(mtof(m)); }, i * step); }); }
+  // the piano rolls: [midi or 0 for a rest, length in beats]; all long out of copyright
+  var ROLLS = [
+    ['Für Elise', 'Beethoven, 1810', 150, [[76,1],[75,1],[76,1],[75,1],[76,1],[71,1],[74,1],[72,1],[69,3],[48,1],[52,1],[57,1],[71,3],[52,1],[56,1],[71,1],[72,3],[52,1],[76,1],[75,1],[76,1],[75,1],[76,1],[71,1],[74,1],[72,1],[69,3],[48,1],[52,1],[57,1],[71,3],[52,1],[72,1],[71,1],[69,4]]],
+    ['Toccata in D minor', 'J. S. Bach, about 1704', 150, [[81,1],[79,1],[81,6],[79,1],[77,1],[76,1],[74,1],[73,3],[74,6],[0,2],[69,1],[67,1],[69,6],[64,2],[65,2],[61,2],[62,6]]],
+    ['Funeral March', 'Chopin, 1837', 430, [[58,1.5],[58,1],[58,.5],[58,2],[61,1.5],[60,.5],[60,1],[58,.5],[58,1],[57,.5],[58,2]]],
+    ['Dies Irae', 'plainchant, 13th century', 420, [[65,1],[64,1],[65,1],[62,1],[64,1],[60,1],[62,1],[62,2],[65,1],[65,1],[67,1],[65,1],[64,1],[62,1],[60,1],[64,1],[62,2]]],
+    ['Silent Night', 'Gruber, 1818', 300, [[67,1.5],[69,.5],[67,1],[64,3],[67,1.5],[69,.5],[67,1],[64,3],[74,2],[74,1],[71,3],[72,2],[72,1],[67,3]]],
+    ['Greensleeves', 'English ballad, 1580s', 260, [[69,1],[72,2],[74,1],[76,1.5],[77,.5],[76,1],[74,2],[71,1],[67,1.5],[69,.5],[71,1],[72,2],[69,1],[69,1.5],[68,.5],[69,1],[71,2],[68,1],[64,2]]]
+  ];
+  var rollT = [], rollEl = null;
+  function stopRoll() { rollT.forEach(clearTimeout); rollT = []; if (rollEl) rollEl.classList.remove('on'); }
+  function playRoll(r) {
+    stopRoll(); var c = ctx(); if (!c) return; var t = 0, beat = r[2] / 1000;
+    r[3].forEach(function (n) {
+      var at = t; if (n[0]) rollT.push(setTimeout(function () { var cc = ctx(); if (!cc) return; var now = cc.currentTime;
+        pianoNote(mtof(n[0]), now, n[1] * beat, .09); if (n[1] >= 2) pianoNote(mtof(n[0] - 24), now, n[1] * beat, .045); }, at * 1000));
+      t += n[1] * beat;
+    });
+    if (rollEl) rollEl.classList.add('on');
+    rollT.push(setTimeout(stopRoll, (t + 1.2) * 1000));
+  }
   function music(L) {
-    tap(L, 'front', 'An upright piano', 170, 330, 654, 800, function () {
-      [440, 523, 659, 622, 523, 440, 415, 440].forEach(function (f, i) { setTimeout(function () { tone(f, .9, 'triangle', .05); }, i * 260); });
-      say(pick('piano', ['Atticus taught himself. It shows.', 'Middle C sticks. Something is lodged in it. We don’t look.', 'Out of tune, and proud of it.']));
+    rollEl = at(L, 'front', 'rm-roll', 258, 386, 566, 484);
+    tap(L, 'front', 'The player piano. Tap to choose a roll', 170, 330, 654, 800, function () {
+      var f = card('<h2>The player piano</h2><p class="rm-hand">Pick a roll, pump the pedals, and the keys go down by themselves. Atticus finds this restful. Nobody else does.</p><div class="rm-dw">' +
+        ROLLS.map(function (r, i) { return '<button type="button" class="soc-btn" data-r="' + i + '">' + esc(r[0]) + ' <small>(' + esc(r[1]) + ')</small></button>'; }).join('') +
+        '<button type="button" class="soc-btn" data-r="stop">Stop the roll</button></div>');
+      f.querySelectorAll('[data-r]').forEach(function (b) { b.addEventListener('click', function () { var k = b.getAttribute('data-r'); if (k === 'stop') { stopRoll(); return; } stopTheme(); closeFrame(); playRoll(ROLLS[+k]); say('“' + ROLLS[+k][0] + '.” The roll turns, and the keys go down on their own.'); }); });
     });
     tap(L, 'front', 'Sheet music on the piano', 330, 280, 494, 330, function () { say('“Rocked in the Cradle of the Deep.” Atticus sings the low part, very low, very badly.'); });
     tap(L, 'right', 'A gramophone on the record cabinet. Tap to play the theme.', 300, 110, 620, 480, function () {
       if (themeAudio && !themeAudio.paused) { themeAudio.pause(); say('There. Silence. It has its own tune.'); return; }
-      themeAudio = themeAudio || new Audio('assets/audio/theme-soft.mp3'); themeAudio.volume = .6; themeAudio.currentTime = 0; themeAudio.play().catch(function () {});
+      stopRoll(); themeAudio = themeAudio || new Audio('assets/audio/theme-soft.mp3'); themeAudio.volume = .6; themeAudio.currentTime = 0; themeAudio.play().catch(function () {});
       say('The theme. Wind it up, put the needle down, and stand back.');
     });
     tap(L, 'right', 'The record cabinet', 270, 480, 590, 800, function () { openFrame('music.html?embed=1', 'The record cabinet'); });
-    tap(L, 'back', 'The door, back to the hall', 300, 170, 524, 800, function () { stopTheme(); creak(); go('hall', 'door'); });
-    tap(L, 'back', 'A harp in the corner', 640, 240, 800, 800, function () { [262, 330, 392, 523, 659, 784, 1047].forEach(function (f, i) { setTimeout(function () { tone(f, 1.2, 'sine', .04); }, i * 70); }); say('Nobody plays it. It plays itself, on damp nights.'); });
-    tap(L, 'left', 'Three portraits of composers', 80, 140, 690, 360, function () { say(pick('comp', ['Composers, all three. Well. Two composers and one who decomposed.', 'The one in the middle doesn’t take requests.'])); });
+    tap(L, 'back', 'The door, back to the hall', 300, 170, 524, 800, function () { stopTheme(); stopRoll(); creak(); go('hall', 'door'); });
+    tap(L, 'back', 'A pedal harp. Tap to run your hand across the strings', 606, 240, 800, 800, function () {
+      var c = ctx(); if (!c) return; [48, 52, 55, 60, 64, 67, 72, 76, 79, 84].forEach(function (m, i) { pluck(mtof(m), c.currentTime + i * .07, .22, .997); });
+      say(pick('harp', ['Nobody plays it. It plays itself, on wet nights.', 'Forty-seven strings. The red ones are the Cs. The one that’s missing, I needed for something.']));
+    });
+    // the family portraits
+    tap(L, 'left', 'A portrait: P.P.', 70, 70, 190, 236, function () { say(pick('pp', ['Me, in my best hat. The painter asked me to smile. I declined.', 'P.P. The frame cost more than the painter.'])); });
+    tap(L, 'left', 'A portrait: A.N.', 230, 60, 360, 240, function () { say(pick('an', ['Atticus, tipping his hat to the painter. He was doing it to annoy me.', 'A.N. He sat for it for eleven hours and never once blinked. He doesn’t need to.'])); });
+    tap(L, 'left', 'A portrait: C.P.', 400, 70, 520, 236, function () { say(pick('cp', ['Great-Aunt Celandine. She played the glass harmonica until it drove her out of her mind, or she said it did.', 'C.P. Asleep, as usual. She taught me my scales, and my poisons.'])); });
+    // the instruments, each with its own sound
+    tap(L, 'left', 'A violin', 70, 250, 170, 340, function () { voice('sawtooth', mtof(76), 1.2, .05, { lp: 3200, vib: 6, depth: .01 }); say(pick('vln', ['A fiddle. Every family has one. Ours plays at night with no one holding it.', 'Gut strings. Sheep, not people. I checked.'])); });
+    tap(L, 'left', 'A wooden flute', 185, 310, 335, 345, function () { voice('sine', mtof(84), 1.3, .07, { breath: 1, vib: 5, depth: .006 }); say('Boxwood. It plays one tune, and I don’t know where it learned it.'); });
+    tap(L, 'left', 'A French horn', 345, 255, 470, 345, function () { voice('sawtooth', mtof(53), 1.6, .07, { lp: 900, att: .2, vib: 4 }); say('Atticus played it at a funeral once. Not his own. The guests thought he was the ghost of someone.'); });
+    tap(L, 'left', 'A concertina', 465, 280, 560, 345, function () { [57, 61, 64].forEach(function (m) { voice('square', mtof(m), 1.1, .025, { lp: 1600 }); }); say('A concertina off a whaling ship. It wheezes like the man who sold it to me.'); });
+    tap(L, 'left', 'A banjo', 60, 380, 190, 500, function () { var c = ctx(); if (!c) return; [62, 67, 71, 74, 79].forEach(function (m, i) { pluck(mtof(m), c.currentTime + i * .11, .2, .99); }); say('The banjo was a lodger’s. He left in a hurry. He left the banjo.'); });
+    tap(L, 'left', 'A tambourine', 240, 440, 300, 500, function () { for (var k = 0; k < 6; k++) (function (k) { setTimeout(function () { noise(.12, 6500, .08); }, k * 90); })(k); say('For séances. The spirits like a bit of rhythm.'); });
+    tap(L, 'left', 'A musical saw', 300, 456, 470, 500, function () { voice('sine', mtof(72), 2.4, .08, { glide: mtof(79), vib: 6.5, depth: .02, att: .3 }); say('A carpenter’s saw, played with a bow. It sounds exactly like the house at three in the morning.'); });
+    tap(L, 'left', 'An ocarina', 510, 456, 560, 500, function () { phrase([79, 76, 72], 280, function (f) { voice('sine', f, .4, .07, { vib: 4 }); }); say('A clay ocarina. Little sweet potato, the Italians call it. Hollow, like me.'); });
+    tap(L, 'left', 'A cello, leaning on the wall', 170, 560, 330, 800, function () { voice('sawtooth', mtof(43), 2.2, .07, { lp: 700, vib: 4.5, depth: .006, att: .3 }); say(pick('cel', ['The cello. Atticus’s, though he says he only holds it for a friend.', 'Low enough to rattle the jars in the cellar.'])); });
     tap(L, 'left', 'A music stand', 630, 380, 770, 780, function () { say('A song Marie hums. I wrote it down. Don’t tell her.'); });
-    tap(L, 'left', 'A fiddle case', 100, 640, 400, 720, function () { say('Not a fiddle. Never ask what’s in a fiddle case in this house.'); });
   }
   function stopTheme() { if (themeAudio) { themeAudio.pause(); } }
+  window.addEventListener('pec-house-leave', function () { stopRoll(); });
   window.addEventListener('pec-house-leave', stopTheme);
 
   /* ================= THE MAP ROOM ================= */
@@ -993,6 +1063,6 @@
   }
 
   // the style sheet for the rooms, alongside the house's
-  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=11'; document.head.appendChild(l); })();
+  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=12'; document.head.appendChild(l); })();
   window.PeculiariumRooms = { go: go, out: out, current: function () { return cur; }, keys: keyRing };
 })();
