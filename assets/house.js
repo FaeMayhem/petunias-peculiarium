@@ -19,7 +19,7 @@
   var IS_CURATOR = false; try { IS_CURATOR = localStorage.getItem('pec-curator') === '1'; } catch (e) {}
   var FIRE_OPEN = DAY >= '2026-12-13';          // Ep 6, Boon Appétit: the fireplace sheet comes off
   try { if (IS_CURATOR && localStorage.getItem('pec-cur-fire') === '1') FIRE_OPEN = true; } catch (e) {}   // Marie may take it off early, for herself only (11 Dec)
-  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/house.css?v=27'; document.head.appendChild(link);
+  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/house.css?v=28'; document.head.appendChild(link);
 
   function start() {
     var study = document.querySelector('header.site .study');
@@ -81,6 +81,7 @@
       stage = el('div', 'house', document.body);
       stage.setAttribute('role', 'dialog'); stage.setAttribute('aria-modal', 'true'); stage.setAttribute('aria-label', 'Inside Petunia’s study. Drag or use the arrow keys to look around. Press Escape to step out.');
       veil = el('div', 'h-veil', stage);
+      el('div', 'h-lens', stage);
       var hush = el('button', 'h-hush', stage); hush.type = 'button';
       function hushLabel() { var off = hushed(); hush.innerHTML = '<span aria-hidden="true">&#128339;&#xFE0E;</span> ' + (off ? 'Clock: off' : 'Clock: on'); hush.setAttribute('aria-pressed', off ? 'false' : 'true'); hush.setAttribute('aria-label', off ? 'The ticking clock is off. Tap to turn it on.' : 'The ticking clock is on. Tap to hush it.'); }
       hushLabel();
@@ -522,10 +523,14 @@
       yaw += (tYaw - yaw) * .18; pitch += (tPitch - pitch) * .18; zoom += (tZoom - zoom) * .2;
       if (unzoomBtn) unzoomBtn.classList.toggle('on', tZoom > 1.05);
       if (Math.abs(tYaw - yaw) < .02) yaw = tYaw; if (Math.abs(tPitch - pitch) < .02) pitch = tPitch; if (Math.abs(tZoom - zoom) < .001) zoom = tZoom;
-      var p = Math.round(S / 2 * zoom * 10) / 10;
+      // the lens (16 Dec, Marie: "very Alice in Wonderland"). A flat-wall 3D view stretches badly past about 50 degrees off centre.
+      // Up and down: never wider than ~100 degrees (tall phones). Across: the view is framed at ~100 degrees with soft dark sides (lens frame below),
+      // instead of the old 120-degree fisheye on wide screens.
+      var base = Math.max(S / 2, innerHeight * .42);
+      var p = Math.round(base * zoom * 10) / 10;
       // only touch the page when the view has actually moved: every change restyles hundreds of tiles, which an iPad feels (11 Dec)
       var cam = 'translateY(' + (-LIFT) + 'px) translateZ(' + (p - 2) + 'px) rotateX(' + (Math.round(pitch * 20) / 20) + 'deg) rotateY(' + (Math.round(yaw * 20) / 20) + 'deg)';
-      if (p !== lastP) { lastP = p; stage.style.perspective = p + 'px'; }
+      if (p !== lastP) { lastP = p; stage.style.perspective = p + 'px'; stage.style.setProperty('--lens', Math.round(base * 1.19) + 'px'); }
       // the camera goes on every face, not on the box: a box turned edge-on can't be tapped through
       if (cam !== lastCam) { lastCam = cam; cube.style.setProperty('--cam', cam); }
     }

@@ -266,3 +266,7 @@ html.calm .house .h-glint, html.calm .house .h-glint::before { animation: none; 
 .house .h-hush { position: absolute; top: 10px; right: 12px; z-index: 30; font: italic 13px/1 'IM Fell English', Georgia, serif; color: #f0e2c0; background: rgba(30,18,10,.72);
   border: 1px solid rgba(201,162,79,.6); border-radius: 999px; padding: 6px 11px; cursor: pointer; opacity: .8; }
 .house .h-hush:hover, .house .h-hush:focus-visible { opacity: 1; }
+/* the lens frame: soft dark sides past ~50 degrees either way, so nothing at the edge of a wide screen gets stretched */
+.house .h-lens { position: absolute; inset: 0; pointer-events: none; z-index: 20;
+  background: linear-gradient(to right, #050302 0, #050302 calc(50% - var(--lens, 9999px) - 30px), rgba(5,3,2,0) calc(50% - var(--lens, 9999px) + 50px),
+    rgba(5,3,2,0) calc(50% + var(--lens, 9999px) - 50px), #050302 calc(50% + var(--lens, 9999px) + 30px), #050302 100%); }
