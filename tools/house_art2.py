@@ -66,7 +66,19 @@ def wall_books2():
     bd.rectangle((2, 2, 37, 147), fill=(92, 30, 34, A), outline=(20, 12, 6, A), width=2)
     for yy in (18, 124): bd.line((6, yy, 33, yy), fill=BRASS + (A,), width=3)
     b = b.rotate(-14, expand=True, resample=Image.BICUBIC); im.alpha_composite(b, (700, 636))
+    basket(im, 16, 128, 796)
     HA.save(im, 'wall-books')
+
+def basket(im, x0, x1, foot):
+    """a wicker basket of novels beside the case: not on show, not hidden (Marie's answer, 16 Dec)"""
+    shadow(im, (x0 - 4, foot - 70, x1 + 8, foot + 6), 8, 140); d = ImageDraw.Draw(im); rnd = random.Random(9)
+    for k, c in enumerate([(128, 46, 40), (200, 150, 170), (60, 76, 60), (180, 60, 90), (40, 40, 60)]):          # paperbacks and dreadfuls poking out
+        bx = x0 + 10 + k * 20; ang = rnd.uniform(-12, 12); h = rnd.randint(60, 84)
+        d.polygon([(bx, foot - 50), (bx + 18, foot - 50), (bx + 18 + h * math.sin(math.radians(ang)) * .3, foot - 50 - h), (bx + h * math.sin(math.radians(ang)) * .3, foot - 50 - h)], fill=c + (A,), outline=(20, 12, 6, A))
+    d.polygon([(x0, foot - 64), (x1, foot - 64), (x1 - 8, foot), (x0 + 8, foot)], fill=(150, 112, 62, A))
+    for y in range(int(foot - 60), int(foot), 8): d.line((x0 + 4, y, x1 - 4, y), fill=(110, 78, 40, A), width=3)
+    for x in range(x0 + 10, x1, 14): d.line((x, foot - 64, x + 2, foot), fill=(170, 130, 74, A), width=2)
+    d.rectangle((x0 - 2, foot - 70, x1 + 2, foot - 60), fill=(170, 128, 70, A), outline=(110, 78, 40, A))
 
 def mirror(im, box):
     x0, y0, x1, y1 = box; d = ImageDraw.Draw(im)

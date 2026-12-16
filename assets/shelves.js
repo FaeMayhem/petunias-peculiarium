@@ -1,0 +1,142 @@
+/* Petunia's shelves (16 Dec 2026, from Marie's 20 answers): tap a bookcase and read what's on it, shelf by shelf.
+   Every title has a line from Petunia. The sensation novels and romances are in baskets to the side: not on show, not hidden.
+   Behind one book: letters, tied in black ribbon. Window.PeculiariumShelves.open('study' | 'library' | 'occult' | 'private' | 'penelope' | 'land') */
+(function () {
+  "use strict";
+  var B = {
+    anat: ["Anatomy and medicine", [
+      ["Vesalius, De humani corporis fabrica (1543)", "He looked, instead of believing Galen. Everything I do starts there. The cat is named for him, and has never read him."],
+      ["Gray, Anatomy, Descriptive and Surgical (1858)", "First edition. Henry Carter’s drawings are better than Gray’s prose, and I’ve said so in the margins."],
+      ["John Hunter, A Treatise on the Blood (1794)", "A collector after my own heart. He bought the Irish Giant against the man’s dying wishes. I admire the science and I’d have stopped him."],
+      ["Semmelweis, The Etiology of Childbed Fever (1861)", "Wash your hands. That’s the whole book. They put him in an asylum for it."],
+      ["Elizabeth Blackwell, Pioneer Work in Opening the Medical Profession to Women", "Geneva College, 1849. They admitted her as a joke. The joke graduated first in her class."],
+      ["Harriot Hunt, Glances and Glimpses (1856)", "Boston’s own. Harvard let her in and then let her out again when the men complained."],
+      ["Holmes, The Contagiousness of Puerperal Fever (1843)", "Oliver Wendell Holmes said it before Semmelweis, on Beacon Hill. Nobody listened to him either."],
+      ["Burton, The Anatomy of Melancholy", "Never finished it. Nobody has. It’s the only book in the house that reads you back."],
+      ["Darwin, On the Origin of Species", "Atticus borrows it to argue with."],
+      ["Mary Roach, Stiff (2003)", "She thinks she’s being cheeky. She’s being accurate. I laughed out loud, and I don’t, often."]
+    ]],
+    goth: ["Gothic and horror", [
+      ["Mary Shelley, Frankenstein (1818)", "She got most of it right. The lightning is optional."],
+      ["Edgar Allan Poe, Tales", "Born in Boston, disowned it, and we disowned him back. The Premature Burial is the only how-to on the shelf."],
+      ["Hawthorne, Rappaccini’s Daughter", "A poison garden and a girl who is the poison. I see nothing wrong with her."],
+      ["Le Fanu, Carmilla", "Slow, and lovely, and nobody is sorry enough at the end."],
+      ["Stevenson, The Body Snatcher and Jekyll and Hyde", "One is about resurrection men and the other is about chemistry. I keep them together for company."],
+      ["Gilman, The Yellow Wallpaper", "Prescribed rest. The rest cure has killed more women than arsenic."],
+      ["Machen, The Great God Pan", "Brain surgery to see the god Pan. Poor technique. Excellent results."],
+      ["Stoker, Dracula (1897)", "Four blood transfusions from four men and not one of them asked about blood type. I have notes."],
+      ["Lovecraft, Pickman’s Model", "A painter with my surname and a cellar full of things. No relation. Probably."],
+      ["Shirley Jackson, The Haunting of Hill House", "A house that wants someone. I recognised the house."]
+    ]],
+    poet: ["Poetry", [
+      ["Poe, The Raven and other poems", "Nevermore. He says it like a man who never dissected a raven."],
+      ["Emily Dickinson, Poems (1890)", "Because I could not stop for Death. A Massachusetts woman who stayed in her room. I understand her entirely."],
+      ["Christina Rossetti, Goblin Market", "Read it aloud once, at a dinner. We weren’t asked back."],
+      ["Byron, Darkness, and Shelley, Ozymandias", "The summer of 1816, no sun, a villa in Geneva, and Frankenstein at the end of it. The best bad weather in history."]
+    ]],
+    newer: ["Since 1861", [
+      ["Bram Stoker, The Lady of the Shroud", "A ghost bride who isn’t a ghost. I enjoyed being fooled."],
+      ["H. Rider Haggard, She", "She who must be obeyed. A reasonable request."],
+      ["Gaston Leroux, The Phantom of the Opera", "A man in the cellar of the opera house, and a woman who goes down to him anyway."],
+      ["Fouqué, Undine", "A water spirit marries a knight for a soul. She should have asked for something better."],
+      ["Madame de Villeneuve, La Belle et la Bête", "The long version. The Beast is much more interesting before he turns back."]
+    ]],
+    basket: ["In the basket by the chair", [
+      ["Varney the Vampire", "A penny dreadful, two hundred and thirty-two chapters. I was eleven. I hid it from Mother in the coal scuttle."],
+      ["Sweeney Todd, The String of Pearls", "Penny dreadful. I worked out the pie trick by chapter three."],
+      ["Matthew Lewis, The Monk", "Harrumph."],
+      ["Mary Elizabeth Braddon, Lady Audley’s Secret", "Bigamy, a well, and a fire. I don’t read these. Somebody keeps leaving them here."],
+      ["Wilkie Collins, The Woman in White", "I read it for the asylum details. Only for those."],
+      ["Marie Corelli, The Sorrows of Satan", "Satan as a handsome Prince. Harrumph. Page 212 is dog-eared. By someone else."],
+      ["Three modern paperbacks with a doctor on the cover", "Research. Their anatomy is appalling. I’ve corrected it in pencil, at length."]
+    ]],
+    fam: ["The family shelf", [
+      ["Paracelsus, Archidoxis", "Salt, sulphur, mercury. The Pickmans have been arguing about the proportions for three hundred years."],
+      ["Agrippa, Three Books of Occult Philosophy", "Grandmother’s copy. The margins are in two hands, and one of them isn’t hers."],
+      ["The Emerald Tablet, in a Latin translation", "As above, so below. Also: as in the parlor, so in the cellar."],
+      ["Eliphas Lévi, Dogme et Rituel de la Haute Magie (1856)", "He drew the goat that hangs in there. The family thought he looked like Uncle Ambrose."],
+      ["Blavatsky, Isis Unveiled (1877)", "Two volumes of Egypt, India and Tibet, mostly from other people’s books. The family loved it. I loved the footnotes."],
+      ["Aleister Crowley, The Book of the Law (1904)", "Cousin Hieronymus went to one of his parties in 1910 and came back with a tattoo and opinions."],
+      ["The Key of Solomon, three copies", "They disagree with each other. So do the demons, apparently."],
+      ["An ephemeris, annotated", "The planets, year by year. Someone has circled a date. It hasn’t come yet."]
+    ]],
+    music: ["Music and sheet music", [
+      ["Saint-Saëns, Danse macabre", "Death tunes his fiddle in the churchyard at midnight. The xylophone is the bones."],
+      ["Mozart, Requiem", "He died writing it. I find that professional."],
+      ["Liszt, Totentanz", "Dies Irae, played like a man who meant it."],
+      ["Paganini, Caprices", "They said he sold his soul. Have you heard the twenty-fourth? Fair price."],
+      ["A folio of tangos, Buenos Aires", "Atticus won’t dance it. I dance it with the coat stand."],
+      ["Wagner, Tristan und Isolde", "Four hours. I timed it. I could have done a full dissection and a nap."]
+    ]]
+  };
+  var SETS = {
+    study:    ["Petunia’s bookcase", ["anat", "goth", "poet", "basket"], true],
+    library:  ["The library shelves", ["anat", "goth", "poet", "newer", "music", "basket"], true],
+    occult:   ["The family library", ["fam"], false],
+    private:  ["By Petunia’s bed", ["newer", "poet", "basket"], false],
+    penelope: ["Penelope’s shelf", [], false]
+  };
+  var told = {};
+  function open(which) {
+    var G = window.PeculiariumGames; if (!G || !G.show) return;
+    var s = SETS[which] || SETS.study, e = G.esc, n = 0;
+    var html = "<h2>" + e(s[0]) + '</h2><p class="pg-sub">Tap a book to hear what she thinks of it.</p>' +
+      s[1].map(function (k) { var sec = B[k];
+        return '<h3>' + e(sec[0]) + '</h3><div class="ps-shelf">' + sec[1].map(function (b) { var i = n++;
+          return '<button type="button" class="ps-book" data-i="' + i + '"><b>' + e(b[0]) + '</b><span hidden>' + e(b[1]) + "</span></button>"; }).join("") + "</div>"; }).join("") +
+      (s[2] ? '<p class="ps-note"><button type="button" class="ps-behind">One book on the bottom shelf sits a little proud of the rest</button><span hidden>Behind it: a bundle of letters, tied in black ribbon. The hand is not hers. “Don’t,” she says, from somewhere. “Put them back.” You put them back.</span></p>' : "");
+    var w = G.show(html, s[0]);
+    Array.prototype.forEach.call(w.querySelectorAll(".ps-book, .ps-behind"), function (b) { b.addEventListener("click", function () {
+      var sp = b.querySelector("span") || b.nextElementSibling; sp.hidden = !sp.hidden; b.classList.toggle("on", !sp.hidden);
+    }); });
+  }
+  var css = document.createElement("style");
+  css.textContent = ".ps-shelf{display:grid;gap:.35rem}.ps-book,.ps-behind{text-align:left;font:inherit;cursor:pointer;background:rgba(255,255,255,.3);border:1px solid rgba(120,80,40,.4);border-left:6px solid #6e2a24;border-radius:2px;padding:.45rem .6rem;color:inherit}" +
+    ".ps-book b{font-weight:600}.ps-book span,.ps-note span{display:block;margin-top:.3rem;font-style:italic;color:#4a2a14}.ps-shelf .ps-book:nth-child(3n+2){border-left-color:#3d5a6e}.ps-shelf .ps-book:nth-child(3n){border-left-color:#3e4a2a}" +
+    ".ps-note{margin-top:1rem}.ps-note span{margin-top:.5rem}";
+  document.head.appendChild(css);
+  /* ---------- potions you can use (16 Dec, Marie: "potions lying around should be usable as well").
+     Tap one, read the label, sip or leave it. A sip does something small for about twenty seconds: the light changes,
+     the sound goes odd, and Petunia has something to say. Nothing lasts; nothing is lost. Calm mode: a tint, no swimming. */
+  var POT = {
+    nightshade: ['Nightshade cordial', '#9548ff', 'Belladonna, a drop. Your pupils go wide as coins and the room gets very beautiful and slightly too bright.', 'dilate', 220],
+    donot:      ['Labelled only “DO NOT”', '#86e04f', 'You did. Everything hums. The paint on the walls breathes, just a little, in and out.', 'breathe', 110],
+    laudanum:   ['Rose and laudanum', '#ff5fa5', 'A lady’s restorative. The edges of the world go soft and pink, and you’re suddenly not in any hurry at all.', 'drowse', 330],
+    prussian:   ['Prussian blue', '#3c86ff', 'It tastes of cold metal and a winter night. Your ears ring, very prettily, in B flat.', 'chill', 466],
+    wake:       ['One to wake', '#ffb030', 'Coca leaf and coffee and something from a sailor. Your heart taps along like a telegraph.', 'jitter', 880],
+    sleep:      ['One to sleep', '#4a5aa8', 'Valerian and poppy. The lamps blur into little moons.', 'drowse', 196],
+    forget:     ['One to forget', '#9aa0a8', 'Lethe water, allegedly. You forget what you were doing. So does the room, for a moment: it goes grey.', 'grey', 262],
+    tonic:      ['A green tonic, from the glasshouse', '#4fb06a', 'Mostly wormwood. A green fairy sits on the rim of your eye for a while and comments on everything.', 'breathe', 349]
+  };
+  var vfx = null, vT = 0;
+  function sip(id) {
+    var p = POT[id] || POT.tonic, html = document.documentElement, calm = html.classList.contains('calm') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    clearTimeout(vT); if (vfx) vfx.remove();
+    vfx = document.createElement('div'); vfx.className = 'pv-fx pv-' + p[3] + (calm ? ' calm' : ''); vfx.style.setProperty('--pv', p[1]); document.body.appendChild(vfx);
+    
+    try { var AC = window.AudioContext || window.webkitAudioContext, ac = new AC(), o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = p[4]; o.type = 'sine';
+      g.gain.setValueAtTime(0, ac.currentTime); g.gain.linearRampToValueAtTime(.03, ac.currentTime + 1.5); g.gain.linearRampToValueAtTime(0, ac.currentTime + 14);
+      o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + 15); } catch (e) {}
+    vT = setTimeout(function () { if (vfx) { vfx.classList.add('off'); var v = vfx; setTimeout(function () { v.remove(); }, 1500); vfx = null; }
+      if (window.PeculiariumSay) window.PeculiariumSay('It wears off. They always do. Mostly.'); }, 20000);
+    try { var n = +(localStorage.getItem('pec-sips') || 0) + 1; localStorage.setItem('pec-sips', n); } catch (e) {}
+    return p[2];
+  }
+  function potion(id, where) {
+    var G = window.PeculiariumGames, p = POT[id] || POT.tonic; if (!G || !G.show) { if (window.PeculiariumSay) window.PeculiariumSay(where || p[0]); return; }
+    var w = G.show('<h2>' + G.esc(p[0]) + '</h2><p class="pg-sub">' + G.esc(where || 'A little bottle, still corked.') + '</p><div class="pv-bottle" style="--pv:' + p[1] + '"></div>' +
+      '<div class="pg-btns"><button type="button" class="pg-btn" data-a="sip">Take a sip</button><button type="button" class="pg-btn ghost" data-a="no">Put it back</button></div>', p[0]);
+    w.querySelector('[data-a="sip"]').addEventListener('click', function () { var t = sip(id); G.close(); if (window.PeculiariumSay) window.PeculiariumSay(t); });
+    w.querySelector('[data-a="no"]').addEventListener('click', function () { G.close(); });
+  }
+  css.textContent += '.pv-fx{position:fixed;inset:0;z-index:9000;pointer-events:none;background:radial-gradient(circle at 50% 50%,transparent 35%,var(--pv) 140%);mix-blend-mode:screen;opacity:0;animation:pvIn 1.5s ease forwards}' +
+    '.pv-fx.off{animation:pvOut 1.5s ease forwards}@keyframes pvIn{to{opacity:.55}}@keyframes pvOut{from{opacity:.55}to{opacity:0}}' +
+    '.pv-dilate{backdrop-filter:brightness(1.18) saturate(1.5)}.pv-grey{backdrop-filter:grayscale(.9)}.pv-chill{backdrop-filter:hue-rotate(-14deg) saturate(.8)}.pv-drowse{backdrop-filter:blur(.8px) saturate(.9)}' +
+    '.pv-breathe:not(.calm){animation:pvIn 1.5s ease forwards,pvBreathe 5s ease-in-out 1.5s infinite}@keyframes pvBreathe{0%,100%{opacity:.55}50%{opacity:.25}}' +
+    '.pv-jitter{backdrop-filter:contrast(1.1) saturate(1.2)}.pv-jitter:not(.calm){animation:pvIn 1.5s ease forwards,pvJit .9s steps(2) 1.5s infinite}@keyframes pvJit{0%,100%{opacity:.55}50%{opacity:.4}}' +
+    '.ps-book [hidden],.ps-note [hidden]{display:none!important}' +
+    '.pv-bottle{width:70px;height:110px;margin:2.4rem auto 1rem;border-radius:10px 10px 22px 22px;background:linear-gradient(90deg,rgba(255,255,255,.35),transparent 40%),var(--pv);box-shadow:0 0 30px var(--pv),inset 0 -20px 30px rgba(0,0,0,.3);position:relative}' +
+    '.pv-bottle::before{content:"";position:absolute;left:24px;top:-26px;width:22px;height:28px;background:#8a5a32;border-radius:3px}';
+  window.PeculiariumShelves = { open: open, books: B, potion: potion, sip: sip };
+  window.PeculiariumPotion = potion;
+})();

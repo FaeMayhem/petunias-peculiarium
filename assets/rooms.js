@@ -456,7 +456,7 @@
     tap(L, 'back', 'The arch, back to the library', 300, 80, 525, 800, function () { tone(70, 1.2, 'sawtooth', .02, 50); fade('Back through the case…', function () { build('library'); }); });
     tap(L, 'front', 'An altar, with candles, a cup and a book', 180, 440, 650, 720, function () { say(pick('alt', ['My grandmother’s altar. She believed in it. I believe in her.', 'Don’t touch the cup. It isn’t wine and it isn’t empty.'])); });
     tap(L, 'front', 'A print of a winged figure', 270, 50, 550, 340, function () { say('Eliphas Lévi drew him in 1856. The family thought he looked like Uncle Ambrose.'); });
-    tap(L, 'right', 'Grimoires on the shelves', 38, 60, 500, 560, function () { say(pick('grim', ['The family library. Half of it is nonsense, and the other half works.', 'The Key of Solomon, three copies. They disagree with each other.'])); });
+    tap(L, 'right', 'Grimoires on the shelves', 38, 60, 500, 560, function () { if (window.PeculiariumShelves) { window.PeculiariumShelves.open('occult'); return; } say(pick('grim', ['The family library. Half of it is nonsense, and the other half works.', 'The Key of Solomon, three copies. They disagree with each other.'])); });
     tap(L, 'right', 'Aunt Celandine’s case: a spirit trumpet, notebooks, a black mirror', 540, 260, 780, 796, function () { say('Aunt Celandine’s things. The trumpet still hums when someone dies on our street.'); });
     tap(L, 'back', 'A zodiac wheel', 70, 190, 240, 340, function () { say('When the planets line up just so, the linen cupboard upstairs goes somewhere else. Not yet.'); });
     tap(L, 'back', 'A chart: salt, sulphur, mercury', 560, 120, 770, 420, function () { say('Body, soul and spirit. Paracelsus. I keep the body part; the rest I leave to the family.'); });
@@ -636,7 +636,7 @@
       card('<h2>The Footnotes</h2><p class="rm-hand">Everything that didn’t fit in an episode ends up written in here: the dates, the doubts, the bits I can’t prove.</p><p><a class="soc-btn" href="transcripts.html">Read the transcripts</a></p>');
     });
     tap(L, 'front', 'The rolling library ladder', 420, 70, 580, 800, function () { tone(300, .5, 'sawtooth', .015, 200); say(pick('lad', ['It rolls. Wheee. Don’t do that again.', 'The top shelf is where I keep the books I don’t want Atticus reading. He floats. It doesn’t help.'])); });
-    tap(L, 'front', 'Shelves of books, floor to ceiling', 30, 60, 794, 470, function () { say(pick('lbk', ['Anatomy, law, folklore, ghost stories, sea stories, and three copies of Gray’s, because people keep giving it to me.', 'Arranged by how much they frightened me. The top left is fine. The bottom right, less so.'])); });
+    tap(L, 'front', 'Shelves of books, floor to ceiling. Tap to read them.', 30, 60, 794, 470, function () { if (window.PeculiariumShelves) { window.PeculiariumShelves.open('library'); return; } say(pick('lbk', ['Anatomy, law, folklore, ghost stories, sea stories, and three copies of Gray’s, because people keep giving it to me.', 'Arranged by how much they frightened me. The top left is fine. The bottom right, less so.'])); });
     tap(L, 'right', 'The card catalogue: every episode, transcribed', 440, 400, 740, 600, function () { openFrame('transcripts.html?embed=1', 'The card catalogue'); });
     tap(L, 'right', 'The reference drawers: every source, for every episode', 440, 600, 740, 796, function () { openFrame('sources.html?embed=1', 'The reference shelf'); });
     tap(L, 'right', 'A wing chair by a lamp', 60, 260, 430, 796, function () { say(pick('wing', ['My chair. It’s still warm. I haven’t been in it.', 'Sit. Read. The lamp stays lit as long as you do.'])); });
@@ -683,7 +683,7 @@
     tap(L, 'back', 'A strongbox marked Parcels', 44, 560, 236, 790, function () { say('The parcels. Mine to open.'); });
     tap(L, 'left', 'A birdcage with a very small skeleton in it', 100, 40, 260, 440, function () { tone(1800, .15, 'sine', .03); setTimeout(function () { tone(2100, .15, 'sine', .03); }, 180); say('Pip. He still sings, on the anniversary. Don’t ask which anniversary.'); });
     [['front', 680, 560, 806, 600], ['right', 310, 480, 370, 524], ['back', 560, 450, 780, 506], ['left', 420, 470, 720, 524]].forEach(function (p) {
-      tap(L, p[0], 'Her potions', p[1], p[2], p[3], p[4], function () { say(pick('ppot', ['Her restoratives. One to wake, one to sleep, one to forget she needs the other two.', 'Don’t uncork the green one. It remembers being opened.', 'They’re everywhere because she is: a bottle in every room she’s ever stopped in.'])); });
+      tap(L, p[0], 'Her potions', p[1], p[2], p[3], p[4], function () { if (window.PeculiariumPotion) { window.PeculiariumPotion(['wake', 'sleep', 'forget', 'nightshade'][['front', 'right', 'back', 'left'].indexOf(p[0])], 'Her restoratives. One to wake, one to sleep, one to forget she needs the other two. This is the ' + ['first', 'second', 'third', 'one she won’t talk about'][['front', 'right', 'back', 'left'].indexOf(p[0])] + '.'); return; } say(pick('ppot', ['Her restoratives. One to wake, one to sleep, one to forget she needs the other two.', 'Don’t uncork the green one. It remembers being opened.', 'They’re everywhere because she is: a bottle in every room she’s ever stopped in.'])); });
     });
     tap(L, 'left', 'A chaise longue, and a book left face down: Poe', 330, 540, 780, 796, function () { say('Poe: Tales of Mystery and Imagination. I keep him face down so he can’t see what I get up to.'); });
   }
@@ -708,6 +708,7 @@
     tap(L, 'back', 'The glazed door, back to the kitchen', 290, 96, 534, 800, function () { creak(); go('kitchen', 'door'); });
     tap(L, 'back', 'Aloe', 60, 380, 240, 612, function () { say('Aloe, for burns. In this house there are a lot of burns.'); });
     tap(L, 'back', 'Feverfew', 600, 380, 770, 612, function () { say('Feverfew, for the headaches. Also for the fevers, in theory. Mostly the headaches.'); });
+    tap(L, 'left', 'Three potions on the bench, by the shears', 320, 500, 440, 562, function () { if (window.PeculiariumPotion) window.PeculiariumPotion('tonic', 'Fresh from the bench. Brewed from something in this room. She won’t say which.'); });
     tap(L, 'left', 'A glass fern case', 60, 290, 330, 560, function () { say('A Wardian case. Every parlor in Boston had ferns in glass in the 1850s. Fern madness, they called it.'); });
     tap(L, 'left', 'A skull with something growing out of it', 430, 400, 540, 560, function () { say('Moss, and a little yellow flower. Nature finds a way to make even me look sentimental.'); });
     tap(L, 'left', 'Seed packets and a trowel', 590, 470, 790, 560, function () { say('Seeds labelled in my hand. Some of them I don’t remember buying.'); });

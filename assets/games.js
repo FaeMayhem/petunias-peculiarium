@@ -214,5 +214,5 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 
-  window.PeculiariumGames = { on: on, get: get, signed: function () { return !!get().signed; }, agreement: agreement, table: table, book: book, close: close };
+  window.PeculiariumGames = { on: on, get: get, signed: function () { return !!get().signed; }, agreement: agreement, table: table, book: book, close: close, show: show, esc: esc };
 })();

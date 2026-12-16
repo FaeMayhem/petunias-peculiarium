@@ -95,7 +95,7 @@
       [['right', FIRE_OPEN ? 'wall-fire-open' : 'wall-fire'], ['back', 'wall-door'], ['left', 'wall-books']].forEach(function (w) {
         faces[w[0]].classList.add('h-tiled');
         for (var i = 0; i < 8; i++) { var t = el('span', 'h-strip', faces[w[0]]); t.style.left = (i * 12.5) + '%';
-          t.style.backgroundImage = 'url(' + A + w[1] + '.webp?v=4)'; t.style.backgroundPosition = (i / 7 * 100) + '% 0'; }
+          t.style.backgroundImage = 'url(' + A + w[1] + '.webp?v=5)'; t.style.backgroundPosition = (i / 7 * 100) + '% 0'; }
       });
       // floor and ceiling pass under and over you, so they are cut into tiles: a browser drops a whole
       // flat surface that crosses the eye, but only the one tile right under your feet goes missing
@@ -145,12 +145,14 @@
         });
       }
       // 16 Dec (Marie): the dust sheets are off. The bookcase, full
-      hot(faces.left, 'Petunia’s bookcase', 140, 88, 684, 800, function () {
+      hot(faces.left, 'Petunia’s bookcase. Tap to read the shelves.', 140, 88, 684, 800, function () {
+        if (window.PeculiariumShelves) { window.PeculiariumShelves.open('study'); return; }
         say(pickLine('books3', ['Vesalius, the Fabrica, top shelf. The cat is named for it, not the other way round.', 'Gray’s Anatomy, the first edition. I have notes in the margins. Some of them are corrections.',
           'Frankenstein. Mary Shelley got most of it right. The lightning is optional.', 'Burton’s Anatomy of Melancholy. Never finished it. Nobody has.', 'Carmilla, Varney the Vampire, and The Monk. For the bath. Don’t judge me.',
           'Goblin Market. Read it aloud once, at a dinner. We weren’t asked back.', 'Poe, all of him. He came to Boston and hated it. We hated him back, affectionately.', 'Darwin. Atticus borrows it to argue with.',
           'The jars are specimens; the skulls are bookends. Try not to mix them up when you put a book back.']));
       });
+      hot(faces.left, 'A basket of novels beside the bookcase', 10, 700, 134, 800, function () { if (window.PeculiariumShelves) window.PeculiariumShelves.open('study'); else say('Not mine. Somebody keeps leaving them here.'); });
       // a note pinned beside the bookcase (Marie's words): the house is still being built
       var NOTE = 'The dust sheets are off. More will be unveiled the next time we come back.';
       var wip = el('button', 'h-hot h-wip', faces.left); wip.type = 'button'; pos(wip, 700, 210, 816, 470);
@@ -328,16 +330,16 @@
       worksShown(); document.addEventListener('pec-games', worksShown);
       // HIDDEN POTIONS (9 Dec, Marie: surprises, nothing to collect). Tiny glowing vials tucked into corners; which ones are out changes daily.
       var VIALS = [
-        ['left', 650, 742, 676, 790, '#9548ff', 'Tucked under the dust sheet. Nightshade cordial. She hides the good ones.'],
-        ['right', 444, 318, 468, 358, '#86e04f', 'Behind the ship in the bottle. Labelled only “DO NOT”. So you won’t.'],
-        ['back', 540, 760, 562, 800, '#ff5fa5', 'By the door, where you’d kick it on the way out. Rose and laudanum. A lady’s restorative.'],
-        ['left', 40, 600, 62, 640, '#3c86ff', 'On the wainscot ledge. Prussian blue. It hums if you hold it to your ear.']];
+        ['left', 650, 742, 676, 790, '#9548ff', 'Tucked beside the bookcase. Nightshade cordial. She hides the good ones.', 'nightshade'],
+        ['right', 444, 318, 468, 358, '#86e04f', 'Behind the ship in the bottle. Labelled only “DO NOT”. So you won’t. Will you?', 'donot'],
+        ['back', 540, 760, 562, 800, '#ff5fa5', 'By the door, where you’d kick it on the way out. Rose and laudanum. A lady’s restorative.', 'laudanum'],
+        ['left', 40, 600, 62, 640, '#3c86ff', 'On the wainscot ledge. Prussian blue. It hums if you hold it to your ear.', 'prussian']];
       var vday = Math.floor(Date.now() / 864e5);
       VIALS.forEach(function (v, i) {
         if ((vday + i) % 3 === 2) return;                       // a couple are away each day
         if (v[0] === 'right' && !FIRE_OPEN) return;           // the mantel is under its sheet until Dec 13
         var b = hot(faces[v[0]], 'A tiny glowing vial', v[1], v[2], v[3], v[4], function () {
-          b.classList.remove('vpop'); void b.offsetWidth; b.classList.add('vpop'); say(v[6]);
+          b.classList.remove('vpop'); void b.offsetWidth; b.classList.add('vpop'); if (window.PeculiariumPotion) window.PeculiariumPotion(v[7], v[6]); else say(v[6]);
         });
         b.classList.add('h-vial'); b.style.setProperty('--v', v[5]);
         b.innerHTML = '<svg viewBox="0 0 20 40" aria-hidden="true"><rect x="7" y="1" width="6" height="6" rx="1" fill="#8a5a32"/><path d="M7 7h6v6l4 7v14a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V20l4-7z" fill="rgba(210,230,236,.18)" stroke="rgba(235,244,248,.8)" stroke-width="1.2"/><path d="M4 24h12v10a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="var(--v)"/></svg>';
