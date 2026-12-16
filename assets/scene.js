@@ -253,16 +253,25 @@
   mid.addEventListener('click', function (e) { var o = e.currentTarget.querySelector('.st-organ'); o.classList.add('bob'); setTimeout(function () { o.classList.remove('bob'); }, 1200); note('Today’s jar: ' + (LABELS[midOrgan] || midOrgan).toLowerCase() + '. Tomorrow’s is a surprise, even to me.', e.currentTarget); });
   var heart = jar('heart', 'l', 'heart', 252, DESK - 4, 98, 70, 40);
   heart.addEventListener('click', function (e) { heart.classList.add('racing'); setTimeout(function () { heart.classList.remove('racing'); }, 4000); note(cycle(['Still beating. Don’t ask whose.', 'It speeds up when you look at it. So do I.'], 'st-heart'), e.currentTarget); });
-  var eye = jar('eye', 's', 'eyeball', 192, DESK + 12, 80, 62, 46);
+  var eye = jar('eye', 's', 'eyeball', 192, DESK + 3, 80, 62, 46);    // raised (16 Dec, Marie): it was hovering off the front of the desk
   var eyeball = eye.querySelector('.st-organ');
   function look(cx, cy) {
     var r = eye.getBoundingClientRect(); var dx = cx - (r.left + r.width / 2), dy = cy - (r.top + r.height * .6);
     var d = Math.max(1, Math.hypot(dx, dy)), k = Math.min(1, d / 300);
     eyeball.style.transform = 'translate(calc(-50% + ' + (dx / d * 9 * k) + '%), ' + (dy / d * 7 * k) + '%) rotate(' + (dx / d * 14 * k) + 'deg)';
   }
-  document.addEventListener('pointermove', function (e) { if (!calm()) look(e.clientX, e.clientY); }, { passive: true });
-  document.addEventListener('pointerdown', function (e) { look(e.clientX, e.clientY); }, { passive: true });
-  setInterval(function () { if (calm()) return; var r = eye.getBoundingClientRect(); look(r.left + Math.random() * 600 - 300, r.top + Math.random() * 400 - 200); }, 3500);
+  var lastPtr = 0;
+  document.addEventListener('pointermove', function (e) { if (!calm()) { lastPtr = Date.now(); look(e.clientX, e.clientY); } }, { passive: true });
+  document.addEventListener('pointerdown', function (e) { lastPtr = Date.now(); look(e.clientX, e.clientY); }, { passive: true });
+  // when the Televisor is on, the eye watches it (16 Dec, Marie); it glances at you when you move, then goes back to the programme
+  function tvRunning() { var v = scr.querySelector('video'); return !tvOff && !!v; }
+  setInterval(function () {
+    if (calm() || !tvRunning() || Date.now() - lastPtr < 2500) return;
+    var t = scr.getBoundingClientRect(), r = eye.getBoundingClientRect(), ex = r.left + r.width / 2, ey = r.top + r.height * .6;
+    var tx = t.left + t.width * (.4 + Math.random() * .2), ty = t.top + t.height * (.45 + Math.random() * .1);
+    look(ex + (tx - ex) * 5, ey + (ty - ey) * 5);              // the set is close by, so aim well past it for a full sideways look
+  }, 900);
+  setInterval(function () { if (calm() || tvRunning()) return; var r = eye.getBoundingClientRect(); look(r.left + Math.random() * 600 - 300, r.top + Math.random() * 400 - 200); }, 3500);
   eye.addEventListener('click', function (e) { eye.classList.add('blink'); setTimeout(function () { eye.classList.remove('blink'); }, 500); note('It sees you. It always has.', e.currentTarget); });
 
   // the rotating middle of the desk: notebook most days, the frog some weekends
