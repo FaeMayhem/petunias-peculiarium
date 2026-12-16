@@ -66,7 +66,7 @@
   <div class="bar bot">
     <a class="btn" id="back" href="index.html?room=wing">&larr; The corridor</a>
     <span>
-      <button type="button" id="bNote">Tester’s note</button>
+      <button type="button" id="bNote">Something wrong? Tell Marie</button>
       <button type="button" id="bPics">Blender pictures</button>
       <button type="button" id="bTest" aria-expanded="false">Test settings</button>
     </span>
@@ -106,12 +106,12 @@
     </div>
   </div>
 
-  <div class="panel note" id="note" role="dialog" aria-label="A note for the testers">
-    <h2>For the Society’s testers</h2>
-    <p class="hand">Petunia is trying a new way to build her rooms. Wander about, walk round the bed, flick the lights, try Test settings. Then tell Marie how it ran and how it felt.</p>
+  <div class="panel note" id="note" role="dialog" aria-label="A note to Marie">
+    <h2>A note to Marie</h2>
+    <p class="hand">This room is where Petunia tries new ways to build. If something misbehaves (it judders, a texture goes odd, a tap does nothing), tell Marie and she’ll fix it. Praise is welcome too.</p>
     <form id="noteF" autocomplete="off">
       <label for="noteMsg" class="sr">Your note</label>
-      <textarea id="noteMsg" rows="4" maxlength="800" placeholder="Smooth or juddery? Does it feel like a real room?"></textarea>
+      <textarea id="noteMsg" rows="4" maxlength="800" placeholder="What happened? Smooth or juddery? Anything look wrong?"></textarea>
       <label for="noteName" class="sr">Your name</label>
       <input id="noteName" maxlength="40" placeholder="Sign it, if you like">
       <p class="read">Your screen size and how fast the room drew are added, so Marie can see what your phone made of it.</p>
@@ -120,6 +120,6 @@
     </form>
   </div>
 
-  <script type="module" src="assets/experiment/room.js?v=7"></script>
+  <script type="module" src="assets/experiment/room.js?v=8"></script>
 </body>
 </html>

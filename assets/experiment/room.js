@@ -390,7 +390,8 @@ function main() {
   $('tSharp').onchange = e => { sharp = +e.target.value; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, sharp)); renderer.setSize(innerWidth, innerHeight); req(); };
   /* ---------- who sees what ---------- */
   const back = $('back'); back.href = backTo; back.innerHTML = from === 'private' ? '&larr; My rooms' : '&larr; The corridor';
-  if (!(curator || tester)) { $('bPics').hidden = true; $('bTest').hidden = true; $('bNote').hidden = true; }
+  // the note to Marie is for every visitor now (16 Dec, Marie: if something misbehaves in here, tell her)
+  if (!(curator || tester)) { $('bPics').hidden = true; $('bTest').hidden = true; }
   if (curator && !tester) $('bNote').hidden = true;
 
   /* ---------- the testers' note to Marie (posted like a letter through the slot; she reads it backstage) ---------- */
@@ -407,7 +408,7 @@ function main() {
         body: JSON.stringify({ vid: '', name: $('noteName').value, message: (msg + '\n\n' + dev).slice(0, 1000), trail: {}, website: '' }) }))
       .then(r => r.json().then(j => ({ ok: r.ok && j.ok, j })))
       .then(res => { if (!res.ok) { err.textContent = (res.j && res.j.error) || 'The post is stuck. Try again in a moment.'; return; }
-        err.textContent = ''; $('noteF').innerHTML = '<p class="hand">Posted. Marie will read it. Thank you, tester.</p>'; })
+        err.textContent = ''; $('noteF').innerHTML = '<p class="hand">Posted. Marie will read it and put it right. Thank you.</p>'; })
       .catch(() => { err.textContent = 'The post is stuck. Try again in a moment.'; });
   };
 
