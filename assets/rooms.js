@@ -321,9 +321,11 @@
     tap(L, 'back', 'The stairs, up to the landing', 60, 60, 560, 800, function () { creak(); go('land', 'stairs'); });
     tap(L, 'back', 'The cellar door, under the stairs', 560, 404, 750, 800, function (b) {
       var So = window.PeculiariumSociety;
-      if (So && So.hasRoom && So.hasRoom()) { creak(); go('lab', 'cellar'); return; }
+      // 16 Dec (Marie): the cellar opens for Society members, for anyone taking part in The Works, or (no game needed) for a lodger who has found five specimens
+      var G = window.PeculiariumGames, found = 0; try { found = Object.keys(JSON.parse(ls('pec-specimens') || '{}')).length; } catch (e) {}
+      if ((So && So.hasRoom && So.hasRoom()) || (G && G.on('works')) || found >= 5 || ls('pec-curator') === '1') { creak(); go('lab', 'cellar'); return; }
       b.classList.add('rattle'); setTimeout(function () { b.classList.remove('rattle'); }, 600);
-      say('Locked. The cellar is for members of the Society.');
+      say('Locked. I let people down there once I know they can be trusted with specimens: five of them found, or a hand in The Works. You have ' + found + '.');
     });
     // left: the parlor doors, the clock, the telephone
     tap(L, 'left', 'The parlor doors', 266, 160, 558, 800, function () { creak(); go('parlor', 'door'); });
@@ -686,9 +688,9 @@
       if (!key) { if (tries++ < 60) setTimeout(wait, 200); return; }
       if (!H()) { key.click(); setTimeout(wait, 900); return; }
       var So = window.PeculiariumSociety;
-      if (!(So && So.hasRoom && So.hasRoom())) { say('The house is for members of the Society. Find your cup first.'); return; }
+      if (!(So && So.hasRoom && So.hasRoom()) && ls('pec-housekey') !== '1' && ls('pec-curator') !== '1') { say('The house key hangs on the hook beside the study door. Take it, and the house is yours to look around.'); return; }
       if (want === 'private' && ls('pec-curator') !== '1') { say('Only Petunia goes in there. Stay out.'); return; }
-      if (want === 'mine') { So.enterRoom(); return; }
+      if (want === 'mine') { if (So && So.hasRoom && So.hasRoom()) So.enterRoom(); else say('Your own room comes with a Society cup. Find yours first.'); return; }
       if (/^peek-/.test(want)) { if (ls('pec-curator') === '1' && So.peek) So.peek(want.slice(5)); return; }
       fade(NAMES[want], function () { build(want); });
     })();

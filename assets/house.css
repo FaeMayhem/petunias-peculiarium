@@ -254,3 +254,11 @@ body.in-house .st-wireless, body.in-house .specimen-card-wrap, body.in-house .be
 .house .h-gtable::after { content: ""; position: absolute; left: 6%; right: 6%; bottom: -3%; height: 8%; border-radius: 50%; background: radial-gradient(rgba(0,0,0,.55), transparent 70%); z-index: -1; }
 .house .h-gtable.nudge { animation: hRattle .5s; }
 .house .h-crate .h-heartjar { position: absolute; width: 30%; left: 58%; bottom: 84%; pointer-events: none; filter: drop-shadow(0 2px 2px rgba(0,0,0,.5)); }
+/* a soft glint on things a new lodger should look at (16 Dec 2026): the key ring until the key is taken, the gaming table until it's opened */
+.house .h-glint { animation: hGlint 2.8s ease-in-out infinite; }
+.house .h-glint::before { content: ""; position: absolute; inset: -12%; border-radius: 50%; pointer-events: none; mix-blend-mode: screen;
+  background: radial-gradient(circle, rgba(255,226,150,.45), rgba(255,210,120,.12) 45%, transparent 70%); animation: hGlintHalo 2.8s ease-in-out infinite; }
+@keyframes hGlint { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.18) drop-shadow(0 0 6px rgba(255,220,140,.7)); } }
+@keyframes hGlintHalo { 0%, 100% { opacity: .2; } 50% { opacity: 1; } }
+html.calm .house .h-glint, html.calm .house .h-glint::before { animation: none; }
+.house .h-lodger span { font-size: .92em; }

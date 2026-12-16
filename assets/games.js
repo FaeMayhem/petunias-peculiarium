@@ -20,13 +20,14 @@
         ["What you get", "Each find goes into your ledger with a card from Petunia: what it is, why she kept it, and one true fact from the story. Finds open things in the house: a drawer, a door, a line she would not have told you otherwise."],
         ["Why it’s here", "So that Petunia’s world is a place you can walk around in, and not only a voice in your ears. Everything you find comes from a real story on the show."],
         ["How long it takes", "As long as you like. New keyholes arrive with new episodes. Nothing is ever lost, and there is no hurry."]] },
-    { id: "house", name: "Keeping House", short: "Look after Petunia and Atticus in their house. Simple, gentle, no puzzles, and nothing to lose.",
+    { id: "house", name: "Keeping House", short: "Meet the neighbours. Petunia and Atticus move in alongside you, and you look after them. Gentle, no puzzles, nothing to lose.",
       book: [
-        ["What it is", "The house works: the bath runs, the range takes coal, the lamps light. In Keeping House, the two ghosts live in it too, and you look after them."],
-        ["How it plays", "Each ghost has a few needs. Petunia wants something to study, a tidy laboratory and a wrong put right. Atticus wants rest, his dignity and company. The rooms and the things in them answer those needs; you can send a ghost somewhere, or leave them be and watch."],
-        ["What you get", "Two ghosts who know you. They’ll greet you, thank you, and now and then bicker in front of you. Nobody can starve and nobody can die; they already have."],
-        ["Who it’s for", "Anyone who would rather potter than puzzle. If you leave this off, the house still works and still talks to you; you just won’t see the ghosts’ needs."],
-        ["Still being built", "The bathroom and kitchen work now. The ghosts move in next."]] },
+        ["What it is", "Without it, the house is yours to wander: the bath runs, the range takes coal, the lamps light, and nobody is home but you. Keeping House brings the neighbours in. Petunia and Atticus live in the house with you, and you share it."],
+        ["How it plays", "Each ghost wants a few things. Petunia: something to study, a tidy laboratory, and a wrong put right. Atticus: his rest, his dignity, and company. Every room and every object helps with some of those. A hot bath rests Atticus; a stoked range warms them both; the library feeds Petunia’s curiosity. Ask one of them to do something, or leave them be and watch what they choose."],
+        ["The two of them", "When they meet in a room, they talk: sometimes they get on, sometimes they bicker. How they feel about each other, and about you, changes with how the house is kept."],
+        ["What you get", "Two neighbours who know you. They’ll greet you, thank you, and now and then argue in front of you. Nobody can starve and nobody can die; they already have. Nothing goes wrong while you’re away."],
+        ["Who it’s for", "Anyone who would rather potter than puzzle. Leave it off and the house still works and still talks to you; you just won’t meet the neighbours or see what they need."],
+        ["Still being built", "The bathroom and kitchen work now. The neighbours move in next."]] },
     { id: "works", name: "The Works", short: "Help Petunia assemble the Subject, one piece at a time, as the season goes on. Anatomical, and a little gruesome.",
       book: [
         ["What it is", "Petunia is building someone. Every specimen you find is also a numbered piece of him, marked with a little pencil skull. A crate in the study waits for the parts."],
@@ -94,12 +95,13 @@
         "<span><b>" + esc(x.name) + "</b>" + esc(x.short) + "</span></label>";
     }).join("");
     var w = show("<h2>Tenancy Agreement</h2><p class=\"pg-sub\">Pickman House, Beacon Hill</p>" +
-      "<p>Welcome, lodger. Before you go further, the proprietor asks two things of you: mind the house rules, and choose which of the house’s games you’d like to be part of.</p>" +
+      "<p>Welcome, lodger. The proprietor asks two things of you: mind the house rules, and choose which of the house’s games you’d like to be part of.</p>" +
+      "<p>You needn’t play anything. Take the key from the hook by the door and look around first; see how you feel. Some rooms stay locked until you’ve earned them, one way or another.</p>" +
       "<h3>The house rules, in short</h3><ol>" + RULES.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ol>" +
       "<p class=\"pg-note\">The full rules hang framed in the hall.</p>" +
       "<h3>The games of the house</h3>" + rows +
-      '<div class="pg-btns"><button type="button" class="pg-btn" data-a="sign">Sign the book</button><button type="button" class="pg-btn ghost" data-a="later">Decide later</button></div>' +
-      '<p class="pg-note">You can change your mind at any time, at the gaming table in the study.</p><p class="pg-sig">P. Pickman, landlady</p>', "Tenancy agreement");
+      '<div class="pg-btns"><button type="button" class="pg-btn" data-a="sign">Sign the book</button><button type="button" class="pg-btn ghost" data-a="later">Just look around for now</button></div>' +
+      '<p class="pg-note">Change your mind any time: at the gaming table in the study, or from your ledger.</p><p class="pg-sig">P. Pickman, landlady</p>', "Tenancy agreement");
     w.querySelector('[data-a="sign"]').addEventListener("click", function () {
       var n = { signed: true }; Array.prototype.forEach.call(w.querySelectorAll("input"), function (i) { n[i.name] = i.checked; });
       put(n); changed(); close(); if (then) then("signed", n);
@@ -116,7 +118,7 @@
         var state = x.always ? "Always in play" : (g[x.id] ? "You’re taking part" : "Not taking part");
         return '<button type="button" class="pg-book" data-g="' + x.id + '"><i style="background:' + COLORS[x.id] + '"></i><span><b>' + esc(x.name) + "</b><small>" + state + "</small>" + esc(x.short) + "</span></button>";
       }).join("") + "</div>" +
-      '<p class="pg-note">Whatever you choose, nothing you have found is ever lost.</p>', "Games of the House");
+      '<p class="pg-note">You don’t have to play any of them. With the key from the hook by the door, the house is yours to look around. Whatever you choose, nothing you have found is ever lost.</p>', "Games of the House");
     Array.prototype.forEach.call(w.querySelectorAll(".pg-book"), function (b) { b.addEventListener("click", function () { book(b.getAttribute("data-g")); }); });
   }
   function book(id) {
@@ -131,6 +133,32 @@
     if (cb) cb.addEventListener("change", function () { var n = get(); n[id] = cb.checked; n.signed = true; delete n.later; put(n); changed(); });
     w.querySelector('[data-a="back"]').addEventListener("click", function () { table(); });
   }
+
+  /* ---------- the Subject's pieces, for people who found some before The Works became opt-in ---------- */
+  function movedNote() {
+    if (on("works")) return;
+    var had = false; try { had = localStorage.getItem("pec-subject-told") === "1" || Object.keys(JSON.parse(localStorage.getItem("pec-organs") || "{}")).length > 0; } catch (e) {}
+    if (!had) return;
+    try { if (localStorage.getItem("pec-works-moved-told") === "1") return; localStorage.setItem("pec-works-moved-told", "1"); } catch (e) { return; }
+    var w = show("<h2>Something has moved</h2><p class=\"pg-sub\">A note in Petunia’s hand</p>" +
+      "<p>The little skull marks and the chart of the Subject you started are now part of a game of their own: The Works. To keep them, join it at Games of the House.</p>" +
+      "<p>Nothing you found is lost. Every specimen is still in your ledger, and the pieces come back the moment you join.</p>" +
+      '<div class="pg-btns"><button type="button" class="pg-btn" data-a="works">Read about The Works</button><button type="button" class="pg-btn ghost" data-a="no">Not now</button></div>', "Something has moved");
+    w.querySelector('[data-a="works"]').addEventListener("click", function () { book("works"); });
+    w.querySelector('[data-a="no"]').addEventListener("click", close);
+  }
+  function ledgerLink() {
+    var main = document.querySelector("main.ledger-page"); if (!main || document.getElementById("pg-ledger")) return;
+    var g = get(), parts = GAMES.map(function (x) { return x.always || g[x.id] ? x.name : null; }).filter(Boolean);
+    var p = document.createElement("p"); p.id = "pg-ledger"; p.className = "pg-ledger";
+    p.innerHTML = '<button type="button" class="pg-btn">Games of the House</button> <span>You’re taking part in ' + esc(parts.join(", ").replace(/, ([^,]*)$/, " and $1")) + ".</span>";
+    var h = main.querySelector("h1"); if (h && h.nextSibling) main.insertBefore(p, h.nextSibling); else main.insertBefore(p, main.firstChild);
+    p.querySelector("button").addEventListener("click", function () { table(); });
+  }
+  css.textContent += ".pg-ledger{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:.6rem 0 1rem;font-style:italic}.pg-ledger .pg-btn{font-style:normal}";
+  document.addEventListener("pec-games", function () { var l = document.getElementById("pg-ledger"); if (l) { l.remove(); ledgerLink(); } });
+  function boot() { ledgerLink(); setTimeout(movedNote, 2500); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 
   window.PeculiariumGames = { on: on, get: get, signed: function () { return !!get().signed; }, agreement: agreement, table: table, book: book, close: close };
 })();

@@ -19,7 +19,7 @@
   var IS_CURATOR = false; try { IS_CURATOR = localStorage.getItem('pec-curator') === '1'; } catch (e) {}
   var FIRE_OPEN = DAY >= '2026-12-13';          // Ep 6, Boon Appétit: the fireplace sheet comes off
   try { if (IS_CURATOR && localStorage.getItem('pec-cur-fire') === '1') FIRE_OPEN = true; } catch (e) {}   // Marie may take it off early, for herself only (11 Dec)
-  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/house.css?v=24'; document.head.appendChild(link);
+  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/house.css?v=25'; document.head.appendChild(link);
 
   function start() {
     var study = document.querySelector('header.site .study');
@@ -151,10 +151,14 @@
       // the door: locked, with a keyhole you can peer through and light underneath
       var light = el('span', 'h-under', faces.back); pos(light, 300, 794, 524, 808);
       var fan = el('span', 'h-transom', faces.back); pos(fan, 296, 160, 528, 178);
-      var door = hot(faces.back, 'The study door. It is locked.', 296, 178, 528, 800, function (b) {
+      // 16 Dec (Marie): no barrier to the house. Take the key from the hook beside the door and the door opens for anyone.
+      function hasKey() { try { return localStorage.getItem('pec-housekey') === '1' || localStorage.getItem('pec-curator') === '1'; } catch (e) { return false; } }
+      var door = hot(faces.back, hasKey() ? 'The study door, out into the house' : 'The study door. It is locked.', 296, 178, 528, 800, function (b) {
         var So = window.PeculiariumSociety;                     // a Society member's room key fits it
         if (So && So.hasRoom()) { latch(); So.openRoom(); return; }
+        if (hasKey() && window.PeculiariumRooms) { latch(); window.PeculiariumRooms.go('hall', 'door'); return; }
         b.classList.add('rattle'); setTimeout(function () { b.classList.remove('rattle'); }, 600); knock();
+        if (!hasKey()) { ring.classList.add('h-glint'); say(pickLine('doorkey', ['Locked. There’s a key on the hook, just to the left.', 'Locked. You’ll want the iron key off the hook beside it.'])); return; }
         say(pickLine('door', ['Locked. You could always try the keyhole.', 'Locked. That door opens when it’s ready, and not before.', 'Not yet. Keep listening to the show; the house will let you know.', 'That door has opinions about you. Come back another night.']) + ' <a href="ledger.html#carry">Already a member? Bring your cup.</a>', true);
       });
       var hole = hot(faces.back, 'The keyhole. Tap to look through it.', 462, 524, 526, 616, function (b, ev) {
@@ -166,9 +170,15 @@
         b.classList.remove('jingle'); void b.offsetWidth; b.classList.add('jingle'); jingle();
         var curator = false; try { curator = localStorage.getItem('pec-curator') === '1'; } catch (e) {}
         if (curator && window.PeculiariumRooms && window.PeculiariumRooms.keys) { window.PeculiariumRooms.keys(); return; }   // Petunia's own keys open every door (Marie's devices)
+        if (!hasKey()) {                                         // a lodger takes the house key
+          try { localStorage.setItem('pec-housekey', '1'); } catch (e) {}
+          ring.classList.remove('h-glint'); door.setAttribute('aria-label', 'The study door, out into the house');
+          say('You take the big iron one. That’s the house key: the study door will open for you now. Look around as much as you like.'); return;
+        }
         say(pickLine('keys', ['Not yours. Not yet.', 'The cellar, the attic, the jar cabinet, and one nobody remembers.', 'Every key in the house but the one you want.', 'They’re warm. Someone was just holding them.']));
       });
       ring.classList.add('h-keyring'); ring.innerHTML = '<img src="assets/house/keyring.png" alt="">';
+      if (!hasKey()) ring.classList.add('h-glint');
       // PAINTINGS (9 Dec). Uncle Mortimer, right of the door: his eyes follow you.
       var mort = hot(faces.back, 'A portrait of Uncle Mortimer in an oval gilt frame. His eyes follow you.', 614, 72, 774, 304, function (b) {
         b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge');
@@ -258,8 +268,15 @@
       // THE GAMING TABLE (16 Dec, Marie): one place that explains the games of the house. A baize card table with three books.
       var gtable = prop('h-gtable', null, -.34, .04, .3, .78, -20, 'A small gaming table with three books on it: the games of the house', function (b) {
         b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge');
+        b.classList.remove('h-glint'); try { localStorage.setItem('pec-table-seen', '1'); } catch (e) {}
         if (window.PeculiariumGames) window.PeculiariumGames.table();
       });
+      try { if (localStorage.getItem('pec-table-seen') !== '1') gtable.classList.add('h-glint'); } catch (e) {}
+      // a note for new lodgers, pinned by the bookcase above the gaming table
+      var lodger = el('button', 'h-hot h-wip h-lodger', faces.left); lodger.type = 'button'; pos(lodger, 352, 300, 472, 470);
+      lodger.innerHTML = '<span>New lodgers: start at the gaming table, just below. The house key hangs on the hook by the door. P.&nbsp;P.</span>';
+      lodger.setAttribute('aria-label', 'A note for new lodgers: start at the gaming table, just below. The house key hangs on the hook by the door.');
+      lodger.addEventListener('click', function () { if (window.PeculiariumGames) window.PeculiariumGames.table(); });
       gtable.innerHTML = '<svg viewBox="0 0 220 172" aria-hidden="true"><defs><linearGradient id="hgt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a4a26"/><stop offset="1" stop-color="#4a2a14"/></linearGradient>' +
         '<radialGradient id="hgb" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#3f6a44"/><stop offset="1" stop-color="#22402a"/></radialGradient></defs>' +
         '<path d="M40 70l-14 98M180 70l14 98M84 74l-6 94M136 74l6 94" stroke="#3a200e" stroke-width="7" stroke-linecap="round"/>' +

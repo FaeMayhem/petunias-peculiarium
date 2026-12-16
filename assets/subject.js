@@ -174,4 +174,5 @@
 
   window.PeculiariumSubject = { on: worksOn, cardMark: cardMark, mark: mark, skull: skull, total: total, collectOrgan: collectOrgan, frame: FRAME, works: WORKS };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ledger); else ledger();
+  document.addEventListener("pec-games", function () { var sec = document.getElementById("subject"); if (worksOn()) ledger(); else if (sec) sec.remove(); });
 })();
