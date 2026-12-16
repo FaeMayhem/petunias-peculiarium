@@ -239,3 +239,12 @@ html.calm .house .h-glayer .rm-roll.on { animation: none; }
 .rm-drawer small { color: #f3e3c3; font-style: italic; }
 .rm-drawer:disabled { opacity: .55; cursor: default; }
 .rm-map { display: block; width: 100%; height: auto; margin: .6rem 0; border-radius: 3px; box-shadow: 0 3px 12px #0008; }
+/* the dark walk into Atticus's tunnel: the screen goes nearly black, a few lines of what you feel, and back out */
+.rm-dark { position: absolute; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.4rem; padding: 2rem;
+  background: radial-gradient(circle at 50% 60%, rgba(8, 6, 4, var(--d, .85)), #000 60%); opacity: 0; transition: opacity .9s ease; }
+.rm-dark.on { opacity: 1; } .rm-dark.off { opacity: 0; }
+.rm-dark p { max-width: 30em; text-align: center; color: #b8ae9c; font: italic 1.1rem/1.5 'IM Fell English', Georgia, serif; text-shadow: 0 0 6px #000; opacity: 0; }
+.rm-dark p.in { animation: rmDarkIn 1.6s ease forwards; } @keyframes rmDarkIn { to { opacity: 1; } }
+.rm-dark-btns { display: flex; gap: .8rem; }
+.rm-dark button { font: inherit; cursor: pointer; padding: .45rem 1rem; color: #cfc4ae; background: #1a1410; border: 1px solid #4a3a28; border-radius: 3px; }
+.rm-dark button:focus-visible { outline: 2px solid #c49a48; }

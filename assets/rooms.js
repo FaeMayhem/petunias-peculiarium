@@ -197,12 +197,12 @@
   }
   function build(name) {
     var h = H(); clear(); var L = layers();
-    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + name + '-' + n + '.webp?v=22">'; });
+    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + name + '-' + n + '.webp?v=23">'; });
     // floor and ceiling in 64 tiles, like the house's own: a browser drops a whole flat surface that crosses the eye
     ['floor', 'ceiling'].forEach(function (n) {
       for (var i = 0; i < 64; i++) { var t = el('span', 'h-tile', L[n]), cx = i % 8, cy = Math.floor(i / 8);
         t.style.left = (cx * 100 / 8) + '%'; t.style.top = (cy * 100 / 8) + '%';
-        t.style.backgroundImage = 'url(' + A + name + '-' + n + '.webp?v=22)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
+        t.style.backgroundImage = 'url(' + A + name + '-' + n + '.webp?v=23)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
     });
     h.stage.classList.add('rm-' + name); h.guest(true); cur = name;
     if (h.roomTone) h.roomTone(name === 'hall' || name === 'kitchen'); outdoors(name === 'glass' || name === 'out' || name === 'street' || name === 'gatel' || name === 'gater'); scape(name);
@@ -1035,10 +1035,30 @@
   // through the brick at high tide, his father's cane, THE ANIMUS on the wall, the tally, his notes against forgetting, the bricked-up
   // way through to the receiving vault (Ep 8, 27 Dec). All lines are drafts for Marie.
   var ANOTES = ['You are Atticus Nobody. You live here.', 'Petunia is upstairs. She will want to know you are back. Tell her before she finds out.', 'Mind the third stair.', 'Your coat is on the nail. Your hat is on the coat.', 'Do not open the vault before the thaw.', 'If you have forgotten the snuffbox: you sold it. On a Wednesday.', 'Eat something. She will ask.', 'The furnace must not go out.', 'Whatever you found last time, write it down this time.', 'The tide comes in at the hour on the card by the bench. Move the books.', 'Whatever you are looking for, write it down before you go looking.'];
+  /* the dark walk (16 Dec, Marie): a short way into the tunnel, in the dark. It bends, and bends, and brings you back out where you
+     went in. No light to see by; that comes later, with a lantern (pec-lantern). */
+  function darkWalk() {
+    var lamp = ls('pec-lantern') === '1', step = 0, h = H();
+    var STEPS = lamp ? ['Your lantern makes a small room of light, and the tunnel walks along inside it.', 'Old brick, then older stone. Chalk marks at shoulder height: arrows, and a name you nearly read.', 'The way splits. One side smells of the river. The other smells of lilies. Not tonight.', 'You turn back, and the workshop is right there, closer than it should be.']
+                      : ['Ten steps in, the furnace light gives up. You put a hand on the wall. It’s wet, and colder than the air.', 'Your feet find the floor sloping down. Water somewhere, dripping in no rhythm at all.', 'The tunnel bends left. Then left again. Something breathes out, slowly, a long way ahead. Or behind.', 'Left again. A warm glow ahead: the furnace. You’re back where you started, and you never turned round.'];
+    var v = el('div', 'rm-dark', h.stage, '<p></p><div class="rm-dark-btns"><button type="button" class="rm-dark-go">Keep going</button><button type="button" class="rm-dark-back">Turn back</button></div>');
+    v.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+    var p = v.querySelector('p');
+    function show() {
+      p.textContent = STEPS[step]; p.classList.remove('in'); void p.offsetWidth; p.classList.add('in'); v.style.setProperty('--d', Math.min(1, .86 + step * .05));
+      drip(1 + step); if (step === 2) tone(55, 2.4, 'sine', .04, 48);
+      if (step === STEPS.length - 1) { v.querySelector('.rm-dark-go').textContent = 'Step out'; v.querySelector('.rm-dark-back').hidden = true; }
+    }
+    function done() { v.classList.add('off'); setTimeout(function () { v.remove(); }, 900);
+      say(lamp ? 'Not tonight. But it goes somewhere.' : pick('dark', ['It doesn’t go anywhere, says Atticus. Not without a light, it doesn’t.', 'Bring a lantern next time. The tunnel likes to be looked at.', 'You were gone four minutes. It felt like one. It always does, in there.'])); }
+    v.querySelector('.rm-dark-go').addEventListener('click', function () { if (step >= STEPS.length - 1) { done(); return; } step++; show(); });
+    v.querySelector('.rm-dark-back').addEventListener('click', function () { done(); });
+    requestAnimationFrame(function () { v.classList.add('on'); show(); });
+  }
   function tunnels(L) {
     var vaultDay = '2026-12-27', day = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
     tap(L, 'front', 'The furnace, glowing', 30, 40, 270, 800, function () { tone(70, 1.2, 'sawtooth', .03, 50); say(pick('furn', ['His furnace. It hasn’t gone out in sixty years. He has, several times.', 'Warm your hands. Not too close; it remembers who it’s burned.', 'He keeps it fed day and night. Something down here needs the heat.'])); });
-    tap(L, 'front', 'The tunnel, going on into the dark', 290, 200, 534, 800, function () { say(pick('tun', ['It runs on under Mount Vernon Street. Atticus says it comes out somewhere old. He won’t say where.', 'Don’t follow the green light. He means that, and so do I.'])); });
+    tap(L, 'front', 'The tunnel, going on into the dark. Tap to walk in.', 290, 200, 534, 800, function () { darkWalk(); });
     tap(L, 'front', 'A bricked-up arch, the mortar still pale: VAULT, not till the thaw', 556, 150, 806, 800, function (b) {
       b.classList.add('rattle'); setTimeout(function () { b.classList.remove('rattle'); }, 600);
       if (day >= vaultDay) say('The receiving vault. In winter the ground was too hard to dig, so the dead waited here for spring. Some of them are still waiting.');
@@ -1168,6 +1188,6 @@
   }
 
   // the style sheet for the rooms, alongside the house's
-  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=14'; document.head.appendChild(l); })();
+  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=16'; document.head.appendChild(l); })();
   window.PeculiariumRooms = { go: go, out: out, current: function () { return cur; }, keys: keyRing };
 })();
