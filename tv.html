@@ -43,6 +43,8 @@
     .tv-screen::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: 20px;
       background: repeating-linear-gradient(0deg, rgba(0,0,0,.10) 0 1px, transparent 1px 3px),
                   radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.55) 100%); }
+    /* the old-set lines show only while the set is off; the new cartoons carry their own grain and the two patterns clash (Marie, 16 Dec) */
+    .tv-screen.live::after { background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.55) 100%); }
     .tv-static { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .15s; pointer-events: none; }
     .tv-static.on { opacity: 1; }
     .tv-off { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column;
@@ -135,6 +137,6 @@
   <script src="assets/cabinet.js?v=9" defer></script>
   <script src="assets/curios.js?v=44" defer></script>
   <script src="assets/wonders.js?v=17" defer></script>
-  <script src="assets/tv.js?v=5" defer></script>
+  <script src="assets/tv.js?v=6" defer></script>
 </body>
 </html>

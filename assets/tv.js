@@ -8,6 +8,11 @@
   var now = document.getElementById('tv-now'), guide = document.getElementById('tv-guide');
   var binge = document.getElementById('tv-binge'), share = document.getElementById('tv-share');
   var list = [], cur = 0, on = false;
+  var screen = video.closest('.tv-screen');
+  if (screen) {
+    video.addEventListener('playing', function () { screen.classList.add('live'); });
+    ['pause', 'ended', 'emptied'].forEach(function (ev) { video.addEventListener(ev, function () { screen.classList.remove('live'); }); });
+  }
 
   function today() {
     try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); }

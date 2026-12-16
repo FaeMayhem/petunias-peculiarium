@@ -1,0 +1,116 @@
+# Gives the house's 360 rooms the "mix" look from the cartoons (16 Dec 2026, Marie: "less flat", "roundness where it looks angular").
+# Works on the finished face pictures, so every room drawn by rooms_art*.py can go through it.
+#   python3 tools/rooms_finish.py parlor [--out DIR] [--q 80]
+# What it adds, all of it seam-safe (the same value on both sides of every edge where two faces meet):
+#   1. soft corners: light falls off into the corners and along the floor and ceiling lines, so the box reads as a room
+#   2. room light: warm and brighter at sitting height, dimmer up by the ceiling, a pool of light in the middle of the floor
+#   3. relief: shapes in the drawing get a faint top-left light and soft shadow, from their own brightness, so flat fills read as rounded
+#   4. glow: bright things (candles, lamps, windows) bloom softly
+#   5. texture: plaster/paper tooth and a fine grain
+import sys, os, argparse
+import numpy as np, cv2
+
+FACES = ['front', 'right', 'back', 'left', 'floor', 'ceiling']
+WALLS = FACES[:4]
+
+def edge_d(n):  # 0 at the edge, 1 in the middle
+    x = np.linspace(0, 1, n, dtype=np.float32); return np.minimum(x, 1 - x) * 2
+
+def corner(d, depth=.28, dark=.42):
+    # soft falloff into an edge: 1 - dark at the edge, 1 from `depth` inward, smooth (round, not a hard stripe)
+    t = np.clip(d / depth, 0, 1); s = t * t * (3 - 2 * t)
+    return (1 - dark) + dark * s
+
+def light_map(face, h, w, P):
+    dx = edge_d(w)[None, :]; dy = edge_d(h)[:, None]
+    if face in WALLS:
+        v = np.linspace(0, 1, h, dtype=np.float32)[:, None]           # 0 top, 1 bottom
+        m = corner(dx, P.cd, P.cdark) * corner(dy, P.cd * .7, P.cdark * .8)
+        # brighter at sitting height (about 60% down), dimmer near the ceiling; equals the floor/ceiling edge values at v=1 / v=0
+        band = np.exp(-((v - .58) / .33) ** 2)
+        top, bot = P.ceil, P.floor_edge
+        base = top + (bot - top) * v
+        m = m * (base + P.band * band * (1 - np.abs(v - .5) * 2) ** .5)
+    else:
+        m = corner(dx, P.cd * .7, P.cdark * .8) * corner(dy, P.cd * .7, P.cdark * .8)
+        r = np.sqrt((dx - 1) ** 2 + (dy - 1) ** 2)                      # 0 centre, ~1.4 corners
+        pool = np.exp(-(r / .75) ** 2)
+        if face == 'floor': m = m * (P.floor_edge + P.pool * pool)
+        else: m = m * (P.ceil + P.cpool * pool)
+    return m.astype(np.float32)
+
+def tint(face, h, w, P):
+    # warm candle colour where it is lit, a cooler shade in the corners
+    m = light_map(face, h, w, P)
+    k = np.clip((m - m.min()) / (m.max() - m.min() + 1e-6), 0, 1)[..., None]
+    warm = np.array(P.warm, np.float32)[None, None]; cool = np.array(P.cool, np.float32)[None, None]
+    return m[..., None] * (cool + (warm - cool) * k)
+
+def relief(img, P):
+    # light from the top left, from the picture's own shapes: flat fills get a rounded edge
+    g = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY).astype(np.float32) / 255
+    b = cv2.GaussianBlur(g, (0, 0), P.rsig)
+    gx = cv2.Sobel(b, cv2.CV_32F, 1, 0, ksize=3); gy = cv2.Sobel(b, cv2.CV_32F, 0, 1, ksize=3)
+    sh = -(gx + gy) * P.rel                 # lit on the top-left side of a rise, shaded on the far side
+    # a soft inner shade: things look slightly domed in the middle and darker at their outlines
+    edges = cv2.GaussianBlur(np.abs(cv2.Laplacian(b, cv2.CV_32F)), (0, 0), P.rsig)
+    sh -= edges * P.rim
+    return np.clip(1 + sh, .75, 1.25)[..., None]
+
+def texture(h, w, seed, P):
+    rng = np.random.default_rng(seed)
+    t = np.zeros((h, w), np.float32)
+    for s, a in ((90, .5), (24, .35), (6, .25)):           # plaster: large soft mottling + finer tooth
+        n = rng.normal(0, 1, (max(2, h // s), max(2, w // s))).astype(np.float32)
+        t += cv2.resize(n, (w, h), interpolation=cv2.INTER_CUBIC) * a
+    t = t / (t.std() + 1e-6) * P.tex
+    g = rng.normal(0, P.grain, (h, w)).astype(np.float32)
+    return (1 + t)[..., None], g[..., None]
+
+def bloom(img, P):
+    f = img.astype(np.float32) / 255
+    lum = f.max(axis=2)
+    hi = np.clip((lum - P.bth) / (1 - P.bth), 0, 1)[..., None] * f
+    small = cv2.resize(hi, (f.shape[1] // 4, f.shape[0] // 4), interpolation=cv2.INTER_AREA)
+    small = cv2.GaussianBlur(small, (0, 0), P.bsig)
+    return cv2.resize(small, (f.shape[1], f.shape[0]), interpolation=cv2.INTER_LINEAR) * P.bamt
+
+def soften(img, P):
+    # take the hard digital edge off the drawn lines, keep them sharp enough to read
+    if P.soft <= 0: return img
+    b = cv2.GaussianBlur(img, (0, 0), P.soft)
+    return cv2.addWeighted(img, .55, b, .45, 0)
+
+def finish(img, face, seed, P):
+    h, w = img.shape[:2]
+    img = soften(img, P)
+    f = img.astype(np.float32) / 255
+    f = f * relief(img, P)
+    lm = tint(face, h, w, P)
+    f = f * lm
+    f = f + bloom(np.clip(f * 255, 0, 255).astype(np.uint8), P) * np.clip(lm, 0, 1.2)
+    tx, gr = texture(h, w, seed, P)
+    f = f * tx + gr
+    return np.clip(f * 255, 0, 255).astype(np.uint8)
+
+class P:  # "medium", Marie's pick on 16 Dec 2026 (light and rich were the other two tested)
+    cd, cdark = .30, .38          # how far the corner shade reaches, how dark it gets
+    ceil, floor_edge = .88, 1.04  # light near the ceiling line / the floor line
+    band, pool, cpool = .22, .20, .08
+    warm, cool = (1.06, 1.0, .88), (.86, .88, .98)   # BGR multipliers (OpenCV order)
+    rsig, rel, rim = 3.0, 2.6, 4.0
+    bth, bsig, bamt = .72, 6, .75
+    tex, grain, soft = .05, 3.2 / 255, .7
+
+if __name__ == '__main__':
+    # reads the drawn PNGs (kept as the source) and writes the finished WebP next to them, which the site loads
+    ap = argparse.ArgumentParser(); ap.add_argument('rooms', nargs='*'); ap.add_argument('--src', default='assets/rooms'); ap.add_argument('--q', type=int, default=80)
+    a = ap.parse_args()
+    rooms = a.rooms or sorted({f.rsplit('-', 1)[0] for f in os.listdir(a.src) if f.endswith('-front.png')})
+    for room in rooms:
+        tot = 0
+        for face in FACES:
+            src = cv2.imread(f'{a.src}/{room}-{face}.png', cv2.IMREAD_COLOR)
+            out = finish(src, face, (sum(map(ord, room + face)) * 2654435761) & 0xffff, P)
+            dst = f'{a.src}/{room}-{face}.webp'; cv2.imwrite(dst, out, [cv2.IMWRITE_WEBP_QUALITY, a.q]); tot += os.path.getsize(dst)
+        print(f'{room}: {tot // 1024} KB')
