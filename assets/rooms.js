@@ -371,7 +371,17 @@
     img(L, 'back', 'parlor-ball.png', 116, 470, 206, 570, 'rm-ball');
     tap(L, 'back', 'A crystal ball on a small table', 108, 460, 214, 580, function (b) {
       var bl = L.back.querySelector('.rm-ball'); bl.classList.remove('swirl'); void bl.offsetWidth; bl.classList.add('swirl');
-      say(pick('ball', ['Fog. Then a ship. Then fog again. It’s been showing me that ship all week.', 'I see… a listener. In bed, when they ought to be asleep.', 'It’s a paperweight, mostly.']));
+      // ask it a question (16 Dec, Marie: a Magic 8 Ball, Pickman style): a random answer each time, swirling up out of the fog
+      var ANS = ['The spirits say yes.', 'The spirits say no, and they’re laughing.', 'Ask again after midnight.', 'It is certain. Unfortunately.', 'Fog. Only fog.',
+        'Not while Atticus is listening.', 'Yes, but you won’t like it.', 'The cards say no. The ball says maybe. The cat says feed him.', 'Signs point to the cellar.',
+        'Better not tell you now. Better not tell you ever.', 'Without a doubt. Bring a lantern.', 'My sources say no. My sources are dead.', 'Outlook grim. Outlook fascinating.',
+        'Concentrate, and ask again. Louder. The dead are a little deaf.', 'Yes. Mind the stairs.', 'Very doubtful. Very, very doubtful.', 'It will happen on a Tuesday.',
+        'Ask Penelope. She’ll find out by morning.', 'Most likely, if the planets behave.', 'I see a ship, again. I don’t know what it wants.'];
+      var ansEl = L.back.querySelector('.rm-ballans') || at(L, 'back', 'rm-ballans', 60, 380, 262, 470);
+      var q = ANS[Math.floor(Math.random() * ANS.length)];
+      ansEl.textContent = q; ansEl.classList.remove('on'); void ansEl.offsetWidth; ansEl.classList.add('on');
+      tone(880, 1.4, 'sine', .02, 660);
+      say('Hold a question in your head, and look into the glass… “' + q + '”');
     });
     // left: the fireplace, the stopped clock, the mirror
     tap(L, 'left', 'A clock on the mantel, stopped', 250, 318, 322, 382, function () { say('Stopped at three. We stop the clocks when someone dies. Nobody remembers who.'); });
@@ -1063,6 +1073,6 @@
   }
 
   // the style sheet for the rooms, alongside the house's
-  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=12'; document.head.appendChild(l); })();
+  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=13'; document.head.appendChild(l); })();
   window.PeculiariumRooms = { go: go, out: out, current: function () { return cur; }, keys: keyRing };
 })();

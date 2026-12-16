@@ -226,3 +226,8 @@ html.calm .house .h-glayer .rm-core, html.calm .house .h-glayer .rm-halo { anima
 .house .h-glayer .rm-roll.on { opacity: 1; animation: rmRoll 1.2s linear infinite; }
 @keyframes rmRoll { to { background-position: 0 -36px, 11px -47px; } }
 html.calm .house .h-glayer .rm-roll.on { animation: none; }
+/* the crystal ball's answer, rising out of the fog above it */
+.house .h-glayer .rm-ballans { position: absolute; z-index: 8; pointer-events: none; display: flex; align-items: center; justify-content: center; text-align: center;
+  font: italic 1.05em/1.15 'IM Fell English', Georgia, serif; color: #e8e4ff; text-shadow: 0 0 8px rgba(160,140,255,.9), 0 0 2px #000; opacity: 0; }
+.house .h-glayer .rm-ballans.on { animation: rmBallAns 5s ease forwards; }
+@keyframes rmBallAns { 0% { opacity: 0; filter: blur(6px); transform: translateY(12px); } 20%, 75% { opacity: 1; filter: none; transform: none; } 100% { opacity: 0; filter: blur(4px); transform: translateY(-8px); } }
