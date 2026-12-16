@@ -197,12 +197,12 @@
   }
   function build(name) {
     var h = H(); clear(); var L = layers();
-    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + name + '-' + n + '.webp?v=19">'; });
+    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + name + '-' + n + '.webp?v=20">'; });
     // floor and ceiling in 64 tiles, like the house's own: a browser drops a whole flat surface that crosses the eye
     ['floor', 'ceiling'].forEach(function (n) {
       for (var i = 0; i < 64; i++) { var t = el('span', 'h-tile', L[n]), cx = i % 8, cy = Math.floor(i / 8);
         t.style.left = (cx * 100 / 8) + '%'; t.style.top = (cy * 100 / 8) + '%';
-        t.style.backgroundImage = 'url(' + A + name + '-' + n + '.webp?v=19)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
+        t.style.backgroundImage = 'url(' + A + name + '-' + n + '.webp?v=20)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
     });
     h.stage.classList.add('rm-' + name); h.guest(true); cur = name;
     if (h.roomTone) h.roomTone(name === 'hall' || name === 'kitchen'); outdoors(name === 'glass' || name === 'out' || name === 'street' || name === 'gatel' || name === 'gater'); scape(name);
@@ -886,6 +886,7 @@
     ['Funeral March', 'Chopin, 1837', 430, [[58,1.5],[58,1],[58,.5],[58,2],[61,1.5],[60,.5],[60,1],[58,.5],[58,1],[57,.5],[58,2]]],
     ['Dies Irae', 'plainchant, 13th century', 420, [[65,1],[64,1],[65,1],[62,1],[64,1],[60,1],[62,1],[62,2],[65,1],[65,1],[67,1],[65,1],[64,1],[62,1],[60,1],[64,1],[62,2]]],
     ['Silent Night', 'Gruber, 1818', 300, [[67,1.5],[69,.5],[67,1],[64,3],[67,1.5],[69,.5],[67,1],[64,3],[74,2],[74,1],[71,3],[72,2],[72,1],[67,3]]],
+    ['Tango of the Lodgers', 'an unsigned roll, Buenos Aires, 1913', 210, [[62,1.5],[62,.5],[65,1],[69,1],[70,2],[69,1],[67,1],[69,1.5],[67,.5],[65,1],[64,1],[62,2],[0,1],[57,1],[62,1.5],[61,.5],[62,1],[64,1],[65,2],[67,1],[69,1],[74,1.5],[73,.5],[70,1],[69,1],[67,1],[65,1],[64,1],[61,1],[62,3]]],
     ['Greensleeves', 'English ballad, 1580s', 260, [[69,1],[72,2],[74,1],[76,1.5],[77,.5],[76,1],[74,2],[71,1],[67,1.5],[69,.5],[71,1],[72,2],[69,1],[69,1.5],[68,.5],[69,1],[71,2],[68,1],[64,2]]]
   ];
   var rollT = [], rollEl = null;
@@ -983,14 +984,33 @@
 
   /* ================= THE ATTIC ================= */
   function attic(L) {
+    // 16 Dec (Marie): weirder, creepier, explorable. tools/rooms_art9.py
     skyAt(L, 'front', 330, 200, 494, 364, [22, 20, 34]);
-    tap(L, 'front', 'A glass case, locked: Season One', 180, 420, 644, 800, function () { say('The season museum. Season One goes in here when it’s over, in April. Locked till then; I have the only key, and I’m not telling.'); });
+    tap(L, 'front', 'A glass case, locked: Season One', 180, 420, 644, 800, function () { say('The season museum. Season One goes in here when it’s over, in April. Locked till then; I have the only key, and I’ve put it somewhere clever.'); });
     tap(L, 'front', 'A round window', 330, 200, 494, 364, function () { say('The only window up here. The pigeons think it’s theirs.'); });
-    tap(L, 'right', 'Three old trunks', 60, 500, 600, 800, function () { say(pick('trunk', ['Costumes, mostly. And one trunk nobody has the key to.', 'Labels from Liverpool, Calcutta and Lowell. Busy trunk.'])); });
-    tap(L, 'right', 'A dress form in a mourning dress', 610, 220, 790, 800, function () { say('It came with the house, like most things up here. It moves when you’re not looking. It’s fine.'); });
-    tap(L, 'back', 'The hatch, down to the landing', 300, 540, 524, 800, function () { creak(); go('land', 'down'); });
-    tap(L, 'left', 'Picture frames, leaning', 60, 480, 520, 790, function () { say('Empty frames. The pictures got out.'); });
-    tap(L, 'left', 'A rocking horse', 520, 460, 780, 720, function (b) { b.classList.remove('tapped'); void b.offsetWidth; b.classList.add('tapped'); say('It rocks by itself sometimes. Draughts. Let’s say draughts.'); });
+    tap(L, 'front', 'A stuffed raven on the case', 186, 310, 334, 420, function () { tone(300, .2, 'sawtooth', .02, 200); say(pick('rav', ['Nevermore, says nobody. He was a gift from a Mr. Poe’s admirer. He came stuffed. I checked.', 'His eye follows you. It’s glass. It still follows you.'])); });
+    tap(L, 'front', 'A two-headed lamb under a glass dome', 496, 296, 624, 424, function () { say(pick('lamb', ['Born in Vermont in 1858, lived a day. The left head was the clever one.', 'Taxidermy oddities are a weakness of mine. So are lambs. Don’t tell the butcher.'])); });
+    tap(L, 'right', 'Three old trunks, and a stack of hatboxes', 40, 460, 300, 800, function () { say(pick('trunk', ['Costumes, mostly. And one trunk nobody has the key to.', 'Labels from Liverpool, Calcutta and Lowell. Somebody in this family travelled, and came back with less than they took.', 'Hatboxes. One of them is heavy. Hats aren’t heavy.'])); });
+    tap(L, 'right', 'A tray of mourning jewellery: jet beads, a hairwork brooch', 340, 630, 500, 676, function () { say('Jet from Whitby, and a brooch woven from someone’s hair. I collect them. Every one is somebody who was missed.'); });
+    tap(L, 'right', 'A dress form in a mourning dress', 600, 220, 790, 800, function () { say(pick('form', ['It came with the house, like most things up here. It moves when you’re not looking. It’s fine.', 'Full mourning: two years in black crape. I wore it for a week and then took up anatomy instead.'])); });
+    tap(L, 'left', 'A classroom skeleton on a stand: Mr. Bones', 60, 100, 280, 800, function (b) {
+      b.classList.remove('tapped'); void b.offsetWidth; b.classList.add('tapped'); for (var k = 0; k < 5; k++) setTimeout(function () { tone(900 + Math.random() * 600, .05, 'square', .02); }, k * 70);
+      say(pick('bones', ['Mr. Bones, from the Medical College. Retired. He clatters when the trams go by. There are no trams.', 'Articulated with brass wire. I did his left hand myself; the college did it backwards.', 'Two hundred and six bones. Count them. He’s got two hundred and seven. I don’t know where the extra came from.']));
+    });
+    tap(L, 'left', 'A mannequin in an enormous dress and an enormous hat', 300, 120, 640, 800, function () { say(pick('lady', ['Aunt Celandine’s afternoon dress, 1885, with the bustle. The hat has a whole ostrich on it, more or less.', 'Nobody puts the hat on. The last person who did started speaking in Celandine’s voice for a week.', 'She faces the window at night. I turn her back every morning.'])); });
+    tap(L, 'left', 'A rocking horse', 560, 520, 824, 800, function (b) { b.classList.remove('tapped'); void b.offsetWidth; b.classList.add('tapped'); tone(120, .4, 'triangle', .02, 100); say(pick('horse', ['It rocks by itself sometimes. Draughts. Let’s say draughts.', 'Its name is Bucephalus. Nobody rode it. Something does.'])); });
+    tap(L, 'back', 'The hatch, down to the landing', 264, 500, 560, 800, function () { creak(); go('land', 'down'); });
+    tap(L, 'back', 'A phonograph with a great brass horn, and a crate of 78s', 40, 380, 320, 800, function () {
+      // a crackly tango, from her collection of old recordings
+      say(pick('phono', ['A tango, on a record from Buenos Aires, 1913. Atticus won’t dance it. The coat stand will.', 'Old recordings are a weakness of mine. Voices that stopped, still going round.']));
+      var n = [392, 0, 392, 440, 466, 0, 440, 392, 349, 0, 392, 330, 294, 0, 0, 294, 330, 349, 392, 440, 0, 392, 349, 330];
+      n.forEach(function (f, i) { setTimeout(function () { if (f) tone(f, .26, 'triangle', .035); if (i % 4 === 0) tone(f ? f / 2 : 98, .2, 'sine', .03); noise(.05, 2500, .006); }, i * 210); });
+    });
+    tap(L, 'back', 'Boxes for when the neighbours move in', 590, 520, 790, 800, function () {
+      var G = window.PeculiariumGames;
+      if (G && G.on('house')) say(pick('nbx', ['The guest room things, a tea set, and Atticus’s coats. Petunia had them brought up when you signed for Keeping House. They come down when the ghosts do.', 'A.N. – coats. He has eleven. They all look the same. He says they don’t.']));
+      else say('Boxes marked GUEST ROOM, TEA SET and A.N. – COATS. Things for when the neighbours move in. That’s Keeping House, at the gaming table, if you’d like them to.');
+    });
   }
 
   /* ================= ATTICUS'S TUNNELS ================= */
