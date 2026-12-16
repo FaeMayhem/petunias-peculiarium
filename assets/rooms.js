@@ -197,12 +197,12 @@
   }
   function build(name) {
     var h = H(); clear(); var L = layers();
-    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + name + '-' + n + '.webp?v=21">'; });
+    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + name + '-' + n + '.webp?v=22">'; });
     // floor and ceiling in 64 tiles, like the house's own: a browser drops a whole flat surface that crosses the eye
     ['floor', 'ceiling'].forEach(function (n) {
       for (var i = 0; i < 64; i++) { var t = el('span', 'h-tile', L[n]), cx = i % 8, cy = Math.floor(i / 8);
         t.style.left = (cx * 100 / 8) + '%'; t.style.top = (cy * 100 / 8) + '%';
-        t.style.backgroundImage = 'url(' + A + name + '-' + n + '.webp?v=21)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
+        t.style.backgroundImage = 'url(' + A + name + '-' + n + '.webp?v=22)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
     });
     h.stage.classList.add('rm-' + name); h.guest(true); cur = name;
     if (h.roomTone) h.roomTone(name === 'hall' || name === 'kitchen'); outdoors(name === 'glass' || name === 'out' || name === 'street' || name === 'gatel' || name === 'gater'); scape(name);
@@ -1135,13 +1135,25 @@
     });
     tap(L, 'back', 'A leather apron on a hook', 744, 246, 824, 566, function () { say('My apron. That stain was there when I bought it, I promise you.'); });
     // left: the workbench
-    tap(L, 'left', 'A roll of surgical instruments', 106, 440, 336, 504, function () { tone(2200, .25, 'triangle', .03); say('Scalpels, lancets, a tenaculum. Clean, all of them. Cleaner than you’d think.'); });
-    tap(L, 'left', 'A bone saw', 356, 470, 544, 510, function () { say('The saw. Don’t look at it like that; it’s a tool, like a spoon.'); });
-    tap(L, 'left', 'A brown bottle labelled ETHER', 576, 376, 636, 504, function () {
+    tap(L, 'left', 'A roll of surgical instruments', 96, 460, 330, 504, function () { tone(2200, .25, 'triangle', .03); say('Scalpels, lancets, a tenaculum. Clean, all of them. Cleaner than you’d think.'); });
+    // 16 Dec (Marie): recognisable equipment, the tools on the wall, the ether mask. tools/rooms_art11.py
+    tap(L, 'left', 'A rack of surgical instruments on the wall', 90, 248, 720, 384, function () { tone(2400, .2, 'triangle', .02);
+      say(pick('rack', ['The amputation saw, a trephine for opening skulls, bone forceps, a catlin knife, a mallet, and a tourniquet. In that order, usually.', 'The trephine. Twist it and it cuts a neat round door in the skull. People have been doing that for seven thousand years, and some of them lived.', 'A good surgeon in 1840 could take a leg off in under a minute. Speed was the only anaesthetic.'])); });
+    tap(L, 'left', 'A pewter bleeding bowl on a hook', 724, 270, 830, 340, function () { say('A bleeding bowl, with the lines for measuring ounces. Bleeding never cured anything. I keep it to remind me.'); });
+    tap(L, 'left', 'A glass retort over a spirit lamp', 320, 400, 520, 504, function () { tone(500, .6, 'sine', .015, 520); say(pick('ret', ['Something purple, reducing nicely. Don’t breathe in for a bit.', 'The retort: the oldest shape in chemistry. The alchemists drew it as a bird.'])); });
+    tap(L, 'left', 'Brass apothecary scales', 460, 400, 580, 504, function () { say('Grains and scruples. Twenty grains to a scruple, and I have very few scruples.'); });
+    tap(L, 'left', 'A wire-frame ether mask', 630, 420, 720, 504, function () {
+      if (!calm()) { var v = el('div', 'rm-veil', H().stage); setTimeout(function () { v.remove(); }, 3200); }
+      say(pick('mask', ['The mask goes over the nose and mouth, the gauze takes the drops, and you count backwards from ten. Nobody gets past six.', 'Morton used a glass globe with a sponge in it. This is kinder. Lie down first.']));
+    });
+    tap(L, 'left', 'A stone demijohn: Aqua Vitae', 150, 600, 310, 800, function () { say('Water of life. Alcohol, for the specimens and occasionally for me.'); });
+    tap(L, 'right', 'A copper alembic on a little furnace', 270, 500, 600, 800, function () { tone(140, 1, 'sine', .02, 120); drip(3);
+      say(pick('alem', ['The alembic. Heat in the pot, vapour in the head, drops down the beak. The Pickmans have distilled everything in this house at least once.', 'Rosewater, spirits, and once, something from a chemist’s widow that she said was her husband. It wasn’t. Probably.'])); });
+    tap(L, 'left', 'A brown bottle labelled ETHER', 576, 356, 626, 504, function () {
       if (!calm()) { var v = el('div', 'rm-veil', H().stage); setTimeout(function () { v.remove(); }, 3200); }
       say(pick('ether', ['Don’t sniff it! … Well. Sit down a moment.', 'Ether. They first used it for surgery across the river, at the Mass General, in 1846. Before that, they just held you down.']));
     });
-    tap(L, 'left', 'A mortar and pestle', 656, 420, 736, 504, function () { say('Ground bone, for the garden. The roses love it.'); });
+    tap(L, 'left', 'A mortar and pestle', 680, 400, 770, 504, function () { say('Ground bone, for the garden. The roses love it.'); });
     tap(L, 'left', 'A shelf of books', 96, 100, 734, 236, function () { say(pick('books', ['Gray’s, Vesalius, Bell on the nerves, and a cookbook. The cookbook is the most dangerous.', 'Somebody’s been at the Vesalius. Pawprints.'])); });
     tap(L, 'left', 'A crate stamped: the Subject, parts to follow', 470, 610, 720, 800, function () {
       say('Parts to follow. They come with the episodes. The first of the works is due with the next one.');
