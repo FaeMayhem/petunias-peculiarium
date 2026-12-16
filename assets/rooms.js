@@ -430,11 +430,28 @@
     skyAt(L, 'back', 410, 90, 740, 420, [24, 14, 10]);
     tap(L, 'front', 'A sampler: Bless this house, and whatever is in it', 250, 120, 430, 300, function () { say('I stitched it the winter I took the house. The second line took longer than the first.'); });
     tap(L, 'front', 'The kitchen clock', 510, 150, 610, 250, function () { say('Kitchen time runs five minutes fast, so supper is never late. It has never once been on time.'); });
-    tap(L, 'front', 'The kitchen range', 160, 470, 680, 800, function () { say(pick('rng', ['Coal range. Black-leaded every Saturday. It eats more than the lodgers.', 'The left oven bakes bread. The right oven is for other things, at low heat, for a long time.'])); });
+    /* Keeping House, phase 1 (16 Dec 2026): the kitchen works. Stoke the range or bank it down; the kettle boils and whistles
+       only on a stoked range; the pump fills the stone sink and the plug empties it. Kept in pec-kitchen. */
+    var ks = {}; try { ks = JSON.parse(ls('pec-kitchen') || '{}'); } catch (e) {}
+    function ksave() { ls('pec-kitchen', JSON.stringify(ks)); }
+    var fire = at(L, 'front', 'rm-kfire', 382, 520, 458, 770, '<i></i><i></i><i></i>'), fglow = at(L, 'front', 'rm-halo rm-kglow', 240, 470, 600, 830);
+    var kst = at(L, 'front', 'rm-ksteam', 300, 250, 400, 400, '<i></i><i></i><i></i>');
+    function range() { fire.classList.toggle('on', !!ks.stoked); fglow.classList.toggle('off', !ks.stoked); if (!ks.stoked) kst.classList.remove('on'); }
+    tap(L, 'front', 'The kitchen range. Tap to stoke it up or bank it down', 160, 470, 680, 800, function () {
+      ks.stoked = !ks.stoked; ksave(); range();
+      if (ks.stoked) { noise(.5, 300, .12); setTimeout(function () { noise(1.4, 700, .05); }, 300);
+        say(pick('rngu', ['Coal on, damper open. Hear it roar? It eats more than the lodgers.', 'Stoked. The left oven bakes bread. The right oven is for other things, at low heat, for a long time.'])); }
+      else { noise(.6, 500, .06); say(pick('rngd', ['Banked down for the night. It keeps a little red heart in there, always.', 'Damper shut. The cat will complain.'])); }
+    });
+    range();
     tap(L, 'front', 'Copper pans', 150, 400, 680, 470, function () { tone(880, .8, 'triangle', .03); say('Copper. You can see your face in them. Don’t look too long; sometimes it isn’t your face.'); });
-    tap(L, 'front', 'The kettle on the range', 360, 340, 540, 466, function () {
-      tone(1400, 1.6, 'sine', .03, 1900);
-      say(pick('ktl', ['It’s always nearly boiling. Take a cup up to your room; there’s a stove up there now.', 'Tea’s in the pantry cabinet in your room. This kettle is for emergencies, and for the cat.']));
+    var boiling = false;
+    tap(L, 'front', 'The kettle on the range. Tap to put it on to boil', 360, 340, 540, 466, function () {
+      if (!ks.stoked) { tone(300, .2, 'triangle', .02); say(pick('ktlc', ['Cold. The range is banked down. Stoke it first.', 'Nothing boils on a banked range. Not even tempers.'])); return; }
+      if (boiling) return; boiling = true; water(1.5, 600, .03); say('On to boil. Give it a moment.');
+      setTimeout(function () { kst.classList.add('on'); tone(1400, 2.2, 'sine', .03, 1900); setTimeout(function () { tone(1900, 1.2, 'sine', .025, 2100); }, 2000);
+        say(pick('ktl', ['There she blows. Tea’s in the pantry cabinet in your room.', 'Boiled. This kettle is for emergencies, and for the cat.', 'Whistling. Take it off before Atticus complains about the noise. He will.']));
+        setTimeout(function () { kst.classList.remove('on'); boiling = false; }, 9000); }, 3500);
     });
     tap(L, 'front', 'Vesalius, the cat, asleep on the warm end of the range', 556, 380, 694, 482, function () {
       tone(70, .9, 'sawtooth', .02, 60);
@@ -445,16 +462,26 @@
     tap(L, 'right', 'A glazed door to the glasshouse', 14, 120, 186, 800, function () { creak(); go('glass', 'door'); });
     tap(L, 'right', 'The dresser, with the good china', 200, 60, 640, 800, function () { say(pick('chn', ['The willow pattern. The two birds on it were lovers once. Everybody in this house was something once.', 'Count the cups. There’s always one more than yesterday.'])); });
     tap(L, 'right', 'The bread crock', 680, 586, 790, 800, function () { say('Bread from the baker on Charles Street. Day-old, because day-old is cheaper and nobody here is fussy.'); });
-    tap(L, 'left', 'The icebox', 590, 240, 790, 800, function () { creak(); setTimeout(function () { drip(3); }, 300);
+    tap(L, 'left', 'The icebox', 590, 230, 780, 800, function () { creak(); setTimeout(function () { drip(3); }, 300);
       say(pick('ice', ['The iceman comes Tuesdays and Fridays, a block on his shoulder with tongs. The drip tray is always full.', 'Butter, milk, a jar of cream, and one jar that is not for eating. It’s labelled. Read the labels.', 'Ice from Fresh Pond, cut in January. Boston sent ice all the way to India once. Imagine shipping winter.'])); });
     tap(L, 'left', 'Herbs drying, and a ham', 60, 70, 530, 310, function () { say('Sage, thyme, rosemary, and some things that are not for cooking. They hang the same way. Ask before you use any.'); });
     tap(L, 'left', 'The scrubbed table: a loaf, a knife, a bowl', 60, 500, 520, 800, function () { tone(300, .06, 'triangle', .03); say('Scrubbed white with sand every morning. You can still see the knife marks. Some of them aren’t from bread.'); });
     tap(L, 'back', 'The baize door, back to the hall', 60, 150, 260, 800, function () { creak(); go('hall', 'door'); });
     tap(L, 'back', 'The dumbwaiter', 266, 222, 380, 510, function () { dumbwaiter(); });
-    tap(L, 'back', 'The stone sink and the pump', 380, 430, 770, 800, function () { [0, 1, 2].forEach(function (i) { setTimeout(function () { tone(220 - i * 30, .25, 'sine', .04, 120); }, i * 280); }); say('Hand pump. Three good pulls and it coughs up water, cold as a cellar.'); });
-    tap(L, 'left', 'The kitchen table, with bread and a cleaver', 60, 460, 520, 800, function () { say(pick('tbl', ['Scrubbed with sand every morning. It has seen bread, and it has seen other things. Mostly bread.', 'Leave the cleaver where it is. It has a place, and it likes it.'])); });
-    tap(L, 'left', 'Herbs drying, and a ham', 60, 60, 520, 310, function () { say('Sage, thyme, rosemary, rue. The ham is a ham. I checked.'); });
-    tap(L, 'left', 'The icebox', 590, 230, 780, 800, function () { say(pick('ice', ['The ice man comes Tuesdays. Nothing in here is a specimen. Nothing on the top shelf, anyway.', 'Milk, butter, and a jar I don’t remember labelling. Shut it.'])); });
+    var gush = at(L, 'back', 'rm-stream rm-gush', 636, 524, 662, 576), sink = at(L, 'back', 'rm-sinkwater', 404, 540, 748, 588), handle = at(L, 'back', 'rm-handle', 640, 400, 750, 450);
+    function sinkShow() { sink.classList.toggle('on', !!ks.sink); }
+    var pumping = false;
+    tap(L, 'back', 'The stone sink and the hand pump. Tap to pump, or to pull the plug', 380, 400, 770, 800, function () {
+      if (pumping) return;
+      if (ks.sink) { ks.sink = 0; ksave(); sink.classList.add('draining'); water(2.4, 800, .14, true); setTimeout(function () { sink.classList.remove('draining'); sinkShow(); }, 2400);
+        say(pick('sinkd', ['Plug out. It goes to the drain, then the sewer, then the harbour. Everything in Boston ends up in the harbour.', 'Empty. Rinse the jar before you put it back.'])); return; }
+      pumping = true;
+      [0, 1, 2].forEach(function (i) { setTimeout(function () { handle.classList.remove('pump'); void handle.offsetWidth; handle.classList.add('pump'); tone(220 - i * 30, .25, 'sine', .04, 120); }, i * 420); });
+      setTimeout(function () { gush.classList.add('on'); water(2.6, 1300, .14); }, 1300);
+      setTimeout(function () { gush.classList.remove('on'); ks.sink = 1; ksave(); sinkShow(); pumping = false; }, 3800);
+      say(pick('pump', ['Hand pump. Three good pulls and it coughs up water, cold as a cellar.', 'Pump, pump, pump. There. The pipes in this house prefer to be asked nicely.']));
+    });
+    sinkShow();
   }
 
   /* ================= THE BATHROOM (off the landing) ================= */
@@ -919,6 +946,6 @@
   }
 
   // the style sheet for the rooms, alongside the house's
-  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=8'; document.head.appendChild(l); })();
+  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=9'; document.head.appendChild(l); })();
   window.PeculiariumRooms = { go: go, out: out, current: function () { return cur; }, keys: keyRing };
 })();

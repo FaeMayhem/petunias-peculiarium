@@ -162,3 +162,26 @@ html.calm .house .h-glayer .rm-flame, html.calm .house .h-glayer .rm-halo, html.
 .house .h-glayer .rm-chain.pull { animation: rmChain .9s ease; }
 @keyframes rmChain { 30% { transform: translateY(9%); } 60% { transform: translateY(-2%); } 100% { transform: translateY(0); } }
 html.calm .house .h-glayer .rm-steam i, html.calm .house .h-glayer .rm-gflame, html.calm .house .h-glayer .rm-stream.on { animation: none; }
+
+/* ---------- the working kitchen ---------- */
+.house .h-glayer .rm-kfire { position: absolute; pointer-events: none; z-index: 6; opacity: 0; transition: opacity .8s ease; }
+.house .h-glayer .rm-kfire.on { opacity: 1; }
+.house .h-glayer .rm-kfire i { position: absolute; bottom: 4%; width: 46%; height: 80%; border-radius: 50% 50% 40% 40% / 70% 70% 30% 30%; transform-origin: 50% 100%;
+  background: radial-gradient(ellipse at 50% 78%, #fff6d0 0 14%, #ffc860 34%, rgba(255,120,30,.9) 62%, rgba(220,60,10,0) 100%); animation: rmFlame 1.3s ease-in-out infinite; }
+.house .h-glayer .rm-kfire i:nth-child(1) { left: 4%; height: 62%; animation-delay: -.4s; } .house .h-glayer .rm-kfire i:nth-child(2) { left: 27%; }
+.house .h-glayer .rm-kfire i:nth-child(3) { left: 50%; height: 70%; animation-delay: -.9s; }
+.house .h-glayer .rm-kglow { background: radial-gradient(ellipse at 50% 55%, rgba(255,150,60,.38), rgba(255,120,40,.12) 45%, transparent 70%); }
+.house .h-glayer .rm-ksteam { position: absolute; pointer-events: none; z-index: 7; opacity: 0; transition: opacity 1s; }
+.house .h-glayer .rm-ksteam.on { opacity: 1; }
+.house .h-glayer .rm-ksteam i { position: absolute; bottom: 0; right: 0; width: 60%; height: 50%; border-radius: 50%; background: radial-gradient(circle, rgba(245,245,240,.75), transparent 70%); animation: rmKsteam 2.6s ease-out infinite; }
+.house .h-glayer .rm-ksteam i:nth-child(2) { animation-delay: -.9s; } .house .h-glayer .rm-ksteam i:nth-child(3) { animation-delay: -1.8s; }
+@keyframes rmKsteam { 0% { transform: translate(0, 0) scale(.4); opacity: 0; } 20% { opacity: 1; } 100% { transform: translate(-40%, -120%) scale(1.6); opacity: 0; } }
+.house .h-glayer .rm-gush.on { animation: rmStream .2s linear infinite; }
+.house .h-glayer .rm-sinkwater { position: absolute; pointer-events: none; z-index: 6; opacity: 0; transform-origin: 50% 100%; transform: scaleY(.1);
+  background: linear-gradient(rgba(190,220,230,.95), rgba(110,150,166,.85)); box-shadow: inset 0 3px 2px rgba(255,255,255,.7); border-radius: 3px; transition: opacity 1.2s, transform 1.4s ease; }
+.house .h-glayer .rm-sinkwater.on { opacity: 1; transform: scaleY(1); }
+.house .h-glayer .rm-sinkwater.draining { opacity: 0; transform: scaleY(.1); transition: opacity 2.4s, transform 2.4s ease-in; }
+.house .h-glayer .rm-handle { position: absolute; pointer-events: none; z-index: 6; }
+.house .h-glayer .rm-handle.pump { animation: rmPump .42s ease; transform-origin: 0% 50%; }
+@keyframes rmPump { 40% { transform: rotate(9deg); } }
+html.calm .house .h-glayer .rm-kfire i, html.calm .house .h-glayer .rm-ksteam i { animation: none; }
