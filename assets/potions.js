@@ -97,7 +97,7 @@
       setTimeout(function () { haze(packed); }, 350);
     });
     function ember() { pipe.style.setProperty('--ember', BLENDS[packed].ember); pipe.classList.remove('packed'); void pipe.offsetWidth; pipe.classList.add('packed'); pipe.setAttribute('aria-label', 'Petunia’s pipe, packed with ' + BLENDS[packed].name + '. Tap to take a puff.'); }
-    ember();
+    ember(); pipe.style.zIndex = 12;      // always on top of the envelopes (16 Dec, Marie: it was hidden under them)
     try { if (!sessionStorage.getItem('pec-pipe-hint')) { sessionStorage.setItem('pec-pipe-hint', '1'); setTimeout(function () { say('Her pipe. Tap one of the tins to fill it, then tap the pipe to take a puff.'); }, 900); } } catch (e) {}
     list.forEach(function (k, i) {
       var b = BLENDS[k];

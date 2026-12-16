@@ -218,11 +218,12 @@
     sig.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     // envelopes
     loadParcels().then(function () {
-      var x = 90;
+      var x = 60;
+      // collected envelopes leave the drawer (16 Dec, Marie): only sealed ones stay, stacked at the back so the pipe and tins show
+      parcels = parcels.filter(function (p) { return !p.collected; });
       parcels.forEach(function (p, i) {
-        if (p.collected && me && ls('pec-member-parcel') === String(p.id)) return;     // yours, already taken out
-        var env = put('soc-env' + (p.collected ? ' collected' : ''), p.collected ? 'An opened envelope. Already collected.' : 'A sealed envelope, addressed ' + p.addressee,
-          x + (i % 3) * 30, 110 + (i % 3) * 40 + (i ? 20 : 0), 230, envelopeSVG(p.addressee, p.collected) + (p.collected ? '<span class="soc-slip">Already collected.</span>' : ''), function () {
+        var env = put('soc-env', 'A sealed envelope, addressed ' + p.addressee,
+          x + (i % 3) * 26, 18 + (i % 3) * 22, 200, envelopeSVG(p.addressee, p.collected) + (p.collected ? '<span class="soc-slip">Already collected.</span>' : ''), function () {
             if (p.collected) { say(pick('env', ['Already collected. Whatever was in it found its owner.', 'Empty. Somebody had the word.'])); return; }
             seal(p);
           });
