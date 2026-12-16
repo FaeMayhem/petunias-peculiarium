@@ -19,7 +19,7 @@
   function pick(k, list) { var n = 0; try { n = +sessionStorage.getItem('rm-' + k) || 0; sessionStorage.setItem('rm-' + k, n + 1); } catch (e) {} return list[n % list.length]; }
   function say(t) { var h = H(); if (h) h.say(t); }
   var FACES = ['front', 'right', 'back', 'left', 'floor', 'ceiling'];
-  var cur = null, bar = null, frame = null;
+  var cur = null, bar = null, frame = null, dwBox = null;
 
   /* ---------- sounds (Web Audio, short and quiet) ---------- */
   var ac = null;
@@ -105,7 +105,7 @@
     wing:     [['right', 'gas', 409, 92, 1], ['left', 'gas', 409, 92, 1]],
     // lamps added for the era
     bath:     [['back', 'gas', 150, 222, 1, [120, 200, 180, 310]]],
-    kitchen:  [['left', 'oil', 389, 402, 1, [359, 365, 419, 515]]],
+    kitchen:  [['left', 'oil', 660, 147, 1, [630, 110, 690, 260]]],   // on top of the icebox
     attic:    [['right', 'oil', 206, 387, 1, [176, 350, 236, 500]]],
     maps:     [['left', 'gas', 250, 262, 1, [220, 240, 280, 350]], ['left', 'gas', 574, 262, 1, [544, 240, 604, 350]]]
   };
@@ -430,7 +430,7 @@
   function bostonHour() { return +new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', hourCycle: 'h23' }).format(new Date()); }
   function kitchen(L) {
     skyAt(L, 'back', 410, 90, 740, 420, [24, 14, 10]);
-    tap(L, 'front', 'A sampler: Bless this house, and whatever is in it', 250, 120, 430, 300, function () { say('I stitched it the winter I took the house. The second line took longer than the first.'); });
+    tap(L, 'front', 'A cross-stitch sampler: Home is where the heart is. Underneath, smaller: the icebox, second shelf', 250, 120, 430, 300, function () { say(pick('smp', ['I stitched it the winter I took the house. The little note underneath is not a joke. Look.', 'Every stitch by hand. The hearts are anatomically correct. I insisted.'])); });
     tap(L, 'front', 'The kitchen clock', 510, 150, 610, 250, function () { say('Kitchen time runs five minutes fast, so supper is never late. It has never once been on time.'); });
     /* Keeping House, phase 1 (16 Dec 2026): the kitchen works. Stoke the range or bank it down; the kettle boils and whistles
        only on a stoked range; the pump fills the stone sink and the plug empties it. Kept in pec-kitchen. */
@@ -438,10 +438,16 @@
     function ksave() { ls('pec-kitchen', JSON.stringify(ks)); }
     var fire = at(L, 'front', 'rm-kfire', 382, 520, 458, 770, '<i></i><i></i><i></i>'), fglow = at(L, 'front', 'rm-halo rm-kglow', 240, 470, 600, 830);
     var kst = at(L, 'front', 'rm-ksteam', 300, 250, 400, 400, '<i></i><i></i><i></i>');
-    function range() { fire.classList.toggle('on', !!ks.stoked); fglow.classList.toggle('off', !ks.stoked); if (!ks.stoked) kst.classList.remove('on'); }
+    // Vesalius sleeps on the warm end of a banked range; stoke it and he hops down to the floor (16 Dec, Marie)
+    var cat = img(L, 'front', 'kitchen-cat.png', 530, 376, 700, 486, 'rm-cat');
+    function range() {
+      fire.classList.toggle('on', !!ks.stoked); fglow.classList.toggle('off', !ks.stoked); if (!ks.stoked) kst.classList.remove('on');
+      cat.classList.toggle('down', !!ks.stoked);
+      if (catBtn) { if (ks.stoked) H().pos(catBtn, 654, 706, 824, 816); else H().pos(catBtn, 556, 380, 694, 482); }
+    }
     tap(L, 'front', 'The kitchen range. Tap to stoke it up or bank it down', 160, 470, 680, 800, function () {
-      ks.stoked = !ks.stoked; ksave(); range();
-      if (ks.stoked) { noise(.5, 300, .12); setTimeout(function () { noise(1.4, 700, .05); }, 300);
+      ks.stoked = !ks.stoked; ksave(); cat.classList.add('hop'); setTimeout(function () { cat.classList.remove('hop'); }, 700); range();
+      if (ks.stoked) { setTimeout(function () { tone(620, .12, 'triangle', .03, 900); tone(90, .15, 'sine', .04); }, 250); noise(.5, 300, .12); setTimeout(function () { noise(1.4, 700, .05); }, 300);
         say(pick('rngu', ['Coal on, damper open. Hear it roar? It eats more than the lodgers.', 'Stoked. The left oven bakes bread. The right oven is for other things, at low heat, for a long time.'])); }
       else { noise(.6, 500, .06); say(pick('rngd', ['Banked down for the night. It keeps a little red heart in there, always.', 'Damper shut. The cat will complain.'])); }
     });
@@ -455,20 +461,23 @@
         say(pick('ktl', ['There she blows. Tea’s in the pantry cabinet in your room.', 'Boiled. This kettle is for emergencies, and for the cat.', 'Whistling. Take it off before Atticus complains about the noise. He will.']));
         setTimeout(function () { kst.classList.remove('on'); boiling = false; }, 9000); }, 3500);
     });
-    tap(L, 'front', 'Vesalius, the cat, asleep on the warm end of the range', 556, 380, 694, 482, function () {
+    var catBtn = tap(L, 'front', 'Vesalius, the cat', 556, 380, 694, 482, function () {
+      if (ks.stoked) { tone(70, .9, 'sawtooth', .02, 60); say(pick('catd', ['Down on the floor, sulking. He likes the range warm, not on fire.', 'He’ll be back up the moment it’s banked. He keeps an eye on it.'])); return; }
       tone(70, .9, 'sawtooth', .02, 60);
       var hr = bostonHour();
       if (hr < 6) say(pick('catn', ['He says he hasn’t eaten. It’s after midnight. He has. Rule three.', 'Don’t. He’s had two suppers and a moth.']));
       else say(pick('cat', ['Vesalius. Named for the anatomist. He has opinions about bones too, mostly that they’re for him.', 'He purrs like a coffin lid sliding. Lovely, if you know the sound.', 'Asleep. Or listening. With him it’s the same thing.']));
     });
+    range();
     tap(L, 'right', 'A glazed door to the glasshouse', 14, 120, 186, 800, function () { creak(); go('glass', 'door'); });
     tap(L, 'right', 'The dresser, with the good china', 200, 60, 640, 800, function () { say(pick('chn', ['The willow pattern. The two birds on it were lovers once. Everybody in this house was something once.', 'Count the cups. There’s always one more than yesterday.'])); });
     tap(L, 'right', 'The bread crock', 680, 586, 790, 800, function () { say('Bread from the baker on Charles Street. Day-old, because day-old is cheaper and nobody here is fussy.'); });
-    tap(L, 'left', 'The icebox', 590, 230, 780, 800, function () { creak(); setTimeout(function () { drip(3); }, 300);
-      say(pick('ice', ['The iceman comes Tuesdays and Fridays, a block on his shoulder with tongs. The drip tray is always full.', 'Butter, milk, a jar of cream, and one jar that is not for eating. It’s labelled. Read the labels.', 'Ice from Fresh Pond, cut in January. Boston sent ice all the way to India once. Imagine shipping winter.'])); });
+    tap(L, 'left', 'The icebox. Tap to open it', 590, 230, 780, 800, function () { creak(); setTimeout(function () { drip(3); }, 300); icebox(); });
     tap(L, 'left', 'Herbs drying, and a ham', 60, 70, 530, 310, function () { say('Sage, thyme, rosemary, and some things that are not for cooking. They hang the same way. Ask before you use any.'); });
     tap(L, 'left', 'The scrubbed table: a loaf, a knife, a bowl', 60, 500, 520, 800, function () { tone(300, .06, 'triangle', .03); say('Scrubbed white with sand every morning. You can still see the knife marks. Some of them aren’t from bread.'); });
     tap(L, 'back', 'The baize door, back to the hall', 60, 150, 260, 800, function () { creak(); go('hall', 'door'); });
+    // the dumbwaiter's box rides in its shaft (16 Dec): up when you send something, back down with the answer
+    dwBox = at(L, 'back', 'rm-dwshaft', 274, 264, 372, 474, '<i class="rm-dwrope"></i><i class="rm-dwrope r"></i><b class="rm-dwbox"></b>').querySelector('.rm-dwbox');
     tap(L, 'back', 'The dumbwaiter', 266, 222, 380, 510, function () { dumbwaiter(); });
     var gush = at(L, 'back', 'rm-stream rm-gush', 636, 524, 662, 576), sink = at(L, 'back', 'rm-sinkwater', 404, 540, 748, 588), handle = at(L, 'back', 'rm-handle', 640, 400, 750, 450);
     function sinkShow() { sink.classList.toggle('on', !!ks.sink); }
@@ -656,6 +665,31 @@
     ['A note for Atticus', ['The note comes back. Under your words, in brown ink: “No.”', 'The note comes back folded into a very small bird. It flies out of the window.', 'The note comes back blank. All of it. Even your part.']],
     ['Yourself', ['You do not fit. You knew you wouldn’t fit. You tried anyway, and so did everyone who ever lived here.', 'You fold yourself in. The rope creaks, the box lurches, and you get as far as the second floor before you think better of it.']]];
   var DW_DOWN = ['A single glove comes down. Left hand. Still warm.', 'A cup marked with somebody’s name comes down. It’s full of buttons.', 'A tray comes down with a boiled egg on it, still in its cup, and a spoon bent double.', 'A bone comes down. A small one. Not one of yours. Probably.', 'A letter comes down, sealed in black wax, addressed to “Whoever rang.”', 'Nothing comes down. Then the rope moves on its own, up, and up, and up.', 'Vesalius comes down. He wasn’t sent up. Nobody ever sends him up.'];
+  /* ---------- the icebox (16 Dec, Marie): food, odd things, and cold storage on the bottom shelf ---------- */
+  function svgI(inner) { return '<svg viewBox="0 0 60 60" aria-hidden="true">' + inner + '</svg>'; }
+  var ICE = [
+    ['A block of ice from Fresh Pond', svgI('<rect x="8" y="14" width="44" height="34" rx="3" fill="#d8eef4" stroke="#8ab" stroke-width="2"/><path d="M14 20l10 8M30 18l8 12M20 38l14-6" stroke="#fff" stroke-width="2"/>'), 'Cut on Fresh Pond in January. The iceman comes Tuesdays and Fridays, a block on his shoulder with tongs.', 0],
+    ['A bottle of milk', svgI('<path d="M24 10h12v8l4 6v26a4 4 0 0 1-4 4H24a4 4 0 0 1-4-4V24l4-6z" fill="#f8f6ee" stroke="#889" stroke-width="2"/><rect x="23" y="7" width="14" height="5" fill="#c33"/>'), 'From the dairy on Charles Street. Atticus can’t drink it. He likes to watch me drink it, which is worse.', 0],
+    ['Butter in a crock', svgI('<path d="M12 26h36l-3 22H15z" fill="#e8dcc2" stroke="#865" stroke-width="2"/><rect x="18" y="18" width="24" height="10" rx="2" fill="#f2d25a"/>'), 'Butter. Salted, because I am not a monster.', 0],
+    ['A heart on a china plate', svgI('<ellipse cx="30" cy="46" rx="24" ry="7" fill="#f4f0e6" stroke="#557" stroke-width="2"/><path d="M30 44c-10-6-16-12-14-20 2-6 9-7 14-1 5-6 12-5 14 1 2 8-4 14-14 20z" fill="#a8323c" stroke="#5a1418" stroke-width="2"/><path d="M28 18c0-4 2-6 5-7M33 20c2-3 5-4 8-3" stroke="#8a2a30" stroke-width="3" fill="none"/>'), 'Home is where the heart is. Second shelf, exactly as the sampler says. It isn’t for supper.', 1],
+    ['A wedge of cheese', svgI('<path d="M8 44L48 26v18z" fill="#f0c650" stroke="#a87" stroke-width="2"/><circle cx="34" cy="38" r="3" fill="#d8a838"/><circle cx="22" cy="41" r="2" fill="#d8a838"/>'), 'Cheddar. Hard as a boot. Shipwrecked men would have killed for it. One or two did.', 1],
+    ['A bowl of eggs', svgI('<ellipse cx="30" cy="42" rx="22" ry="9" fill="#7a8a9a"/><ellipse cx="22" cy="34" rx="7" ry="9" fill="#f4ead4"/><ellipse cx="34" cy="32" rx="7" ry="9" fill="#efe0c0"/><ellipse cx="28" cy="38" rx="7" ry="8" fill="#f8f0de"/>'), 'Eggs. One of them is not a hen’s. I’m keeping it warm on the off chance. Well, cold. On the off chance.', 1],
+    ['A jar of oysters in brine', svgI('<rect x="14" y="14" width="32" height="38" rx="4" fill="#c8dcd6" opacity=".8" stroke="#577" stroke-width="2"/><rect x="12" y="10" width="36" height="6" fill="#9a7a3a"/><ellipse cx="24" cy="38" rx="6" ry="4" fill="#d8d0c0"/><ellipse cx="34" cy="30" rx="6" ry="4" fill="#cfc6b4"/>'), 'Oysters, a penny apiece at the market. Boston eats them by the barrel. So, now and then, do the barrels.', 1],
+    ['A brain in a pudding basin', svgI('<path d="M10 30h40l-5 20H15z" fill="#e8e2d2" stroke="#887" stroke-width="2"/><path d="M14 30c0-10 8-16 16-16s16 6 16 16" fill="#e4a6a6" stroke="#a46" stroke-width="2"/><path d="M20 24c4 2 6-2 10 0s6-2 10 0" stroke="#a46" stroke-width="2" fill="none"/>'), 'Labelled NOT PUDDING, in my hand, underlined. There was an incident.', 2],
+    ['A jar of eyes', svgI('<rect x="14" y="12" width="32" height="40" rx="4" fill="#d8eae4" opacity=".75" stroke="#577" stroke-width="2"/><rect x="12" y="8" width="36" height="6" fill="#9a7a3a"/><circle cx="24" cy="36" r="6" fill="#fff"/><circle cx="25" cy="36" r="2.5" fill="#357"/><circle cx="36" cy="28" r="6" fill="#fff"/><circle cx="35" cy="28" r="2.5" fill="#583"/><circle cx="32" cy="44" r="5" fill="#fff"/><circle cx="33" cy="44" r="2" fill="#622"/>'), 'They do follow you. It’s the brine. Mostly.', 2],
+    ['A hand wrapped in muslin, labelled MONDAY', svgI('<path d="M12 40c2-10 8-16 18-16h14c4 0 6 4 4 8l-6 10c-2 4-6 6-10 6H18c-4 0-7-4-6-8z" fill="#efe6d4" stroke="#998" stroke-width="2"/><path d="M38 24l6-10M32 24l3-12M26 26l-1-12" stroke="#d8c8b8" stroke-width="5" stroke-linecap="round"/><rect x="18" y="44" width="18" height="6" fill="#c9a24f"/>'), 'Monday’s hand. There is no Tuesday’s hand. Don’t ask about Tuesday.', 2],
+    ['A single lemon', svgI('<ellipse cx="30" cy="34" rx="16" ry="12" fill="#f4dc3a" stroke="#b9a020" stroke-width="2"/><path d="M44 30l5-2" stroke="#6a8a3a" stroke-width="3"/>'), 'A lemon. Perfectly ordinary. It is the most suspicious thing in here.', 2]
+  ];
+  function icebox() {
+    var shelves = ['Top: the ice', 'Second shelf', 'Bottom: cold storage'];
+    var f = card('<h2>The icebox</h2><p class="rm-hand">Oak outside, zinc inside, and a drip tray that is always full. Tap anything.</p><div class="rm-ice">' +
+      shelves.map(function (t, k) { return '<div class="rm-ice-shelf"><span class="rm-ice-label">' + t + '</span><div class="rm-ice-row">' +
+        ICE.map(function (it, i) { return it[3] === k ? '<button type="button" class="rm-ice-item" data-i="' + i + '" aria-label="' + esc(it[0]) + '">' + it[1] + '</button>' : ''; }).join('') + '</div></div>'; }).join('') +
+      '</div><p class="rm-hand rm-ice-out" aria-live="polite"></p>');
+    var out = f.querySelector('.rm-ice-out');
+    f.querySelectorAll('.rm-ice-item').forEach(function (b) { b.addEventListener('click', function () { var it = ICE[+b.getAttribute('data-i')]; out.innerHTML = '<b>' + esc(it[0]) + '.</b> ' + esc(it[2]); drip(1); }); });
+  }
+
   function dumbwaiter() {
     tone(160, .7, 'sawtooth', .015, 120);
     var f = card('<h2>The dumbwaiter</h2><p class="rm-hand">A box on ropes that goes up to the rooms. Put something in, give it a tug, and see what comes down. Or ring the bell.</p><div class="rm-dw">' +
@@ -665,6 +699,7 @@
     f.querySelectorAll('[data-dw]').forEach(function (b) {
       b.addEventListener('click', function () {
         if (busy) return; busy = true; outP.textContent = 'Creak… creak… creak…';
+        if (dwBox) { dwBox.classList.remove('down'); void dwBox.offsetWidth; dwBox.classList.add('up'); setTimeout(function () { dwBox.classList.remove('up'); dwBox.classList.add('down'); }, 1200); }
         var k = b.getAttribute('data-dw');
         if (k === 'ring') { tone(1500, .5, 'sine', .04); setTimeout(function () { tone(1500, .5, 'sine', .04); }, 400); }
         [0, 1, 2, 3].forEach(function (i) { setTimeout(function () { tone(150 + i * 10, .3, 'sawtooth', .012, 110); }, 300 + i * 450); });
@@ -948,6 +983,6 @@
   }
 
   // the style sheet for the rooms, alongside the house's
-  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=9'; document.head.appendChild(l); })();
+  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=10'; document.head.appendChild(l); })();
   window.PeculiariumRooms = { go: go, out: out, current: function () { return cur; }, keys: keyRing };
 })();
