@@ -1,4 +1,41 @@
 {
-  "stations": [],
-  "songs": []
+  "stations": [
+    {
+      "title": "Forty Feet Down From Forever",
+      "file": "assets/audio/ep01-cold-open.mp3",
+      "link": "episodes/ep01-forty-feet-down.html"
+    },
+    {
+      "title": "The Lady in Black",
+      "file": "assets/audio/story/ep02-lady-in-black.mp3",
+      "link": "episodes/ep02-lady-in-black.html"
+    },
+    {
+      "title": "Welcome to the Ether Dome",
+      "file": "assets/audio/story/ep03-ether-dome.mp3",
+      "link": "episodes/ep03-ether-dome.html"
+    },
+    {
+      "title": "Padihershef, the Mummy of the Ether Dome",
+      "file": "assets/audio/story/bonus-padihershef.mp3",
+      "link": "episodes/bonus-padihershef.html"
+    },
+    {
+      "title": "A Turkey for Mr. Littlefield",
+      "file": "assets/audio/story/ep04-turkey.mp3",
+      "link": "episodes/ep04-turkey-for-mr-littlefield.html"
+    },
+    {
+      "title": "Worth His Weight in Dimes",
+      "file": "assets/audio/story/ep05-dime-museum.mp3",
+      "link": "episodes/ep05-worth-his-weight-in-dimes.html"
+    },
+    {
+      "title": "Boon Appétit",
+      "file": "assets/audio/story/ep06-boon-appetit.mp3",
+      "link": "episodes/ep06-boon-appetit.html"
+    }
+  ],
+  "songs": [],
+  "_stations_note": "Story hour: one short clip per episode, taken from the episode's approved Instagram promo clip (16 Dec 2026). Add new episodes here after release."
 }
