@@ -86,13 +86,94 @@
   function zap() { noise(.35, 3200, .16); tone(120, .4, 'sawtooth', .04, 60); }
   function creak() { tone(180, .5, 'sawtooth', .015, 110); }
 
+
+  /* ---------- lights: every candle, gas lamp and lamp in the house can be lit or put out (Marie, 16 Dec 2026).
+     The room keeps a steady light; only the flame and the air right around it flicker, a touch. Put a light out and the
+     room dims; the house remembers how you left each one. Props marked img are lamps added for the era (tools/lamps_art.py). */
+  var LIGHTS = {
+    parlor:   [['front', 'candle', 240, 468, 1], ['front', 'candle', 588, 484, 1], ['left', 'candle', 534, 338, .8], ['left', 'candle', 553, 345, .8]],
+    hall:     [['back', 'gas', 790, 209, 1.1]],
+    out:      [['front', 'street', 646, 266, 1.4]],
+    land:     [['right', 'gas', 378, 102, 1]],
+    music:    [['front', 'candle', 240, 266, 1], ['front', 'candle', 590, 266, 1], ['left', 'lamp', 702, 420, 1.2]],
+    library:  [['right', 'lamp', 383, 322, 1.3]],
+    private:  [['front', 'candle', 744, 500, .9], ['back', 'lamp', 778, 385, 1.1]],
+    penelope: [['front', 'lamp', 610, 494, 1.1]],
+    lab:      [['front', 'lamp', 412, 125, 1.5]],
+    tunnels:  [['front', 'lantern', 415, 250, 1], ['right', 'candle', 697, 453, .9], ['right', 'spirit', 155, 528, .8]],
+    society:  [['front', 'candelabra', 259, 468, .9], ['front', 'candelabra', 565, 468, .9], ['back', 'gas', 120, 216, 1], ['back', 'gas', 697, 216, 1], ['left', 'lamp', 656, 509, 1.1]],
+    wing:     [['right', 'gas', 409, 92, 1], ['left', 'gas', 409, 92, 1]],
+    // lamps added for the era
+    bath:     [['back', 'gas', 150, 222, 1, [120, 200, 180, 310]]],
+    kitchen:  [['left', 'oil', 389, 402, 1, [359, 365, 419, 515]]],
+    attic:    [['right', 'oil', 206, 387, 1, [176, 350, 236, 500]]],
+    maps:     [['left', 'gas', 250, 262, 1, [220, 240, 280, 350]], ['left', 'gas', 574, 262, 1, [544, 240, 604, 350]]]
+  };
+  (function () {   // the wing's corridor: three gas lamps a side, smaller as they go
+    for (var side = -1; side <= 1; side += 2) for (var k = 0; k < 3; k++) {
+      var t = .22 + k * .2; LIGHTS.wing.push(['front', 'gas', 412 + side * (412 * (1 - t) + 60 * t), 130 + 240 * t, 1.2 * (1 - t) + .2]);
+    }
+  })();
+  var LNAME = { candle: 'A candle', candelabra: 'A candelabrum', gas: 'A gas lamp', lamp: 'A lamp', oil: 'A kerosene lamp', street: 'The street lamp', spirit: 'A spirit lamp', lantern: 'A lantern' };
+  function lightState(room) { try { return JSON.parse(ls('pec-lights-' + room) || '{}'); } catch (e) { return {}; } }
+  function lightsFor(room, L) {
+    var list = LIGHTS[room === 'map' ? 'maps' : room]; if (!list) return;
+    var h = H(), st = lightState(room), parts = [];
+    h.stage.classList.add('rm-lights');
+    function level() {
+      var on = 0; parts.forEach(function (p) { if (p.on) on++; });
+      h.stage.style.setProperty('--lit', (.6 + .4 * on / parts.length).toFixed(3));
+    }
+    list.forEach(function (d, i) {
+      var face = d[0], kind = d[1], x = d[2], y = d[3], s = d[4], box = d[5];
+      if (box) img(L, face, kind === 'oil' ? 'lamp-oil.png' : 'lamp-gas.png', box[0], box[1], box[2], box[3], 'rm-lampimg');
+      var R = { candle: 70, candelabra: 95, gas: 105, lamp: 130, oil: 105, street: 170, spirit: 45, lantern: 80 }[kind] * s;
+      var halo = at(L, face, 'rm-halo rm-k-' + kind, x - R, y - R * .9, x + R, y + R * 1.1);
+      halo.style.animationDelay = (-(i * .73) % 3).toFixed(2) + 's';
+      var flames = [];
+      var fx = kind === 'candelabra' ? [-28, 0, 28] : (kind === 'candle' || kind === 'oil' || kind === 'spirit') ? [0] : [];
+      fx.forEach(function (o, j) {
+        var fw = 7 * s, fh = (kind === 'spirit' ? 14 : 22) * s, bx = x + o * s;
+        var f = at(L, face, 'rm-flame' + (kind === 'spirit' ? ' rm-blue' : ''), bx - fw, y - fh, bx + fw, y + 2 * s);
+        f.style.animationDelay = (-(i * .41 + j * .29) % 2).toFixed(2) + 's'; flames.push(f);
+      });
+      if (kind === 'gas' || kind === 'lamp' || kind === 'street' || kind === 'lantern') {
+        var cr = { gas: 20, lamp: 26, street: 30, lantern: 16 }[kind] * s;
+        flames.push(at(L, face, 'rm-core', x - cr, y - cr * .8, x + cr, y + cr * .8));
+      }
+      var hr = Math.max(18, 22 * s), p = { on: st[i] !== 0 };
+      function flip() {
+        p.on = !p.on; st[i] = p.on ? 1 : 0; ls('pec-lights-' + room, JSON.stringify(st)); show(); level();
+        if (p.on) { noise(.12, 3200, .05); tone(kind === 'gas' || kind === 'street' ? 220 : 700, .25, 'sine', .015, kind === 'gas' ? 160 : 520); }
+        else { noise(kind === 'gas' ? .35 : .18, kind === 'gas' ? 900 : 1600, .04); }
+        if (!ls('pec-lights-told')) { ls('pec-lights-told', '1'); setTimeout(function () { say('Leave the lamps as you like them. The house remembers.'); }, own ? 2600 : 0); }
+      }
+      // if the room already has a button for this very lamp (with Petunia's line), that button lights it too
+      var own = null;
+      Array.prototype.forEach.call(L[face].querySelectorAll('.rm-hot'), function (e) {
+        if (own || !/lamp|candle|lantern/i.test(e.getAttribute('aria-label') || '')) return;
+        var x0 = parseFloat(e.style.left) * 8.24, y0 = parseFloat(e.style.top) * 8.2, x1 = x0 + parseFloat(e.style.width) * 8.24, y1 = y0 + parseFloat(e.style.height) * 8.2;
+        if (x >= x0 && x <= x1 && y >= y0 && y <= y1) own = e;
+      });
+      var b = own || tap(L, face, '', x - hr, y - hr * 1.2, x + hr, y + hr * .8, flip);
+      if (own) own.addEventListener('click', flip); else b.classList.add('rm-lightbtn');
+      var baseLabel = own ? own.getAttribute('aria-label') + '. ' : '';
+      function show() {
+        halo.classList.toggle('off', !p.on); flames.forEach(function (f) { f.classList.toggle('off', !p.on); });
+        b.setAttribute('aria-label', (baseLabel || LNAME[kind]) + (p.on ? (baseLabel ? 'Lit. Tap to put it out.' : ', lit. Tap to put it out.') : (baseLabel ? 'Out. Tap to light it.' : ', out. Tap to light it.')));
+      }
+      parts.push(p); show();
+    });
+    level();
+  }
+
   /* ---------- building a room ---------- */
   function layers() { var h = H(), L = {}; FACES.forEach(function (n) { L[n] = h.layer(n); }); return L; }
   function clear() {
     var h = H(); if (!h) return;
     FACES.forEach(function (n) { var l = h.faces[n].querySelector(':scope > .h-glayer'); if (l) l.innerHTML = ''; });
     if (bar) { bar.remove(); bar = null; } closeFrame();
-    h.stage.classList.remove('rm-hall', 'rm-parlor', 'rm-lab');
+    h.stage.classList.remove('rm-hall', 'rm-parlor', 'rm-lab', 'rm-lights'); h.stage.style.removeProperty('--lit');
   }
   function at(L, face, cls, x0, y0, x1, y1, html) { var e = el('div', cls, L[face], html); H().pos(e, x0, y0, x1, y1); return e; }
   function img(L, face, src, x0, y0, x1, y1, cls) { return at(L, face, 'rm-img ' + (cls || ''), x0, y0, x1, y1, '<img alt="" src="' + A + src + '">'); }
@@ -128,6 +209,7 @@
     bar.querySelector('.rm-study').addEventListener('click', function () { out(); });
     if (ls('pec-curator') === '1') { var kb = el('button', 'soc-btn rm-keys', null, '<span aria-hidden="true">\u{1F5DD}\uFE0E</span> My keys'); kb.type = 'button'; bar.insertBefore(kb, bar.querySelector('.rm-study')); kb.addEventListener('click', keyRing); }
     ({ hall: hall, parlor: parlor, lab: lab, out: outside, land: landing, music: music, map: maps, attic: attic, tunnels: tunnels, kitchen: kitchen, bath: bath, library: library, society: society, private: privateRooms, glass: glasshouse, wing: wing, penelope: penelope })[name](L);
+    lightsFor(name, L);
     var k = 'pec-rm-seen-' + name; if (!ls(k)) { ls(k, '1'); setTimeout(function () { say(FIRST[name]); }, 900); }
   }
   var FIRST = {
@@ -243,7 +325,6 @@
       b.classList.add('rattle'); setTimeout(function () { b.classList.remove('rattle'); }, 600);
       say('Locked. The cellar is for members of the Society.');
     });
-    at(L, 'back', 'rm-gas', 742, 140, 838, 260);
     // left: the parlor doors, the clock, the telephone
     tap(L, 'left', 'The parlor doors', 266, 160, 558, 800, function () { creak(); go('parlor', 'door'); });
     tap(L, 'left', 'A longcase clock', 630, 100, 730, 800, function () {
@@ -274,7 +355,6 @@
   function parlor(L) {
     // front: the table, the spirit board, two candles
     img(L, 'front', 'parlor-board.png', 292, 488, 532, 588, 'rm-board');
-    [[234, 462], [582, 478]].forEach(function (c) { at(L, 'front', 'rm-candle', c[0] - 30, c[1] - 40, c[0] + 30, c[1] + 10); });
     tap(L, 'front', 'The spirit board on the table. Tap to sit down.', 200, 470, 624, 610, function () { openFrame('seance.html?embed=1', 'The séance table'); });
     tap(L, 'front', 'A chair, pulled up to the table', 96, 370, 206, 780, function () { say('Atticus’s chair. He sits on the edge of it.'); });
     tap(L, 'front', 'A chair, pulled up to the table', 618, 370, 728, 780, function () { say('Mine. The cushion’s flat on one side; I lean toward the board.'); });
@@ -789,6 +869,6 @@
   }
 
   // the style sheet for the rooms, alongside the house's
-  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=6'; document.head.appendChild(l); })();
+  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=7'; document.head.appendChild(l); })();
   window.PeculiariumRooms = { go: go, out: out, current: function () { return cur; }, keys: keyRing };
 })();

@@ -103,3 +103,24 @@ html.calm .house .h-glayer .rm-sway { animation: none; }
 .rm-key svg { flex: 0 0 auto; width: 46px; height: 18px; transform: rotate(-12deg); }
 .rm-key:hover, .rm-key:focus-visible { background: #fff3d6; }
 .rm-key.here { border-width: 2px; border-color: #3a2a14; }
+
+/* ---------- lights (16 Dec 2026): steady room light; a slight flicker only at the flame ---------- */
+.house.rm-lights .h-glayer .h-gwall, .house.rm-lights .h-glayer .rm-img, .house.rm-lights .h-floor .h-tile { filter: brightness(var(--lit, 1)); transition: filter .7s ease; }
+.house.rm-lights .h-ceiling .h-tile { filter: brightness(calc(var(--lit, 1) * .8)); transition: filter .7s ease; }
+.house .h-glayer .rm-lampimg { z-index: 5; }
+.house .h-glayer .rm-halo { position: absolute; pointer-events: none; z-index: 6; border-radius: 50%; mix-blend-mode: screen;
+  background: radial-gradient(ellipse at 50% 45%, rgba(255,214,150,.42), rgba(255,180,100,.16) 38%, transparent 70%);
+  animation: rmHalo 3.1s ease-in-out infinite; transition: opacity .5s ease; }
+.house .h-glayer .rm-halo.rm-k-lamp, .house .h-glayer .rm-halo.rm-k-street { animation-duration: 5.3s; }
+.house .h-glayer .rm-halo.rm-k-spirit { background: radial-gradient(circle, rgba(130,170,255,.45), transparent 70%); }
+.house .h-glayer .rm-flame { position: absolute; pointer-events: none; z-index: 7; border-radius: 50% 50% 45% 45% / 65% 65% 35% 35%;
+  background: radial-gradient(ellipse at 50% 72%, #fffbe8 0 22%, #ffd77a 45%, rgba(255,140,40,.85) 72%, rgba(255,110,30,0) 100%);
+  box-shadow: 0 0 6px 2px rgba(255,190,90,.55); transform-origin: 50% 100%; animation: rmFlame 1.9s ease-in-out infinite; transition: opacity .3s ease; }
+.house .h-glayer .rm-flame.rm-blue { background: radial-gradient(ellipse at 50% 70%, #e8f4ff 0 20%, #7fb0ff 50%, rgba(60,100,255,0) 100%); box-shadow: 0 0 5px 2px rgba(110,150,255,.5); }
+.house .h-glayer .rm-core { position: absolute; pointer-events: none; z-index: 7; border-radius: 50%; mix-blend-mode: screen;
+  background: radial-gradient(circle, rgba(255,246,214,.95), rgba(255,214,140,.55) 45%, transparent 72%); animation: rmHalo 4.2s ease-in-out infinite; transition: opacity .5s ease; }
+.house .h-glayer .rm-halo.off, .house .h-glayer .rm-flame.off, .house .h-glayer .rm-core.off { opacity: 0; animation-play-state: paused; }
+.house .h-glayer .rm-lightbtn { z-index: 8; border-radius: 50%; }
+@keyframes rmFlame { 0%, 100% { transform: scale(1, 1) rotate(0deg); } 23% { transform: scale(.97, 1.04) rotate(-1.5deg); } 51% { transform: scale(1.02, .97) rotate(1deg); } 77% { transform: scale(.99, 1.02) rotate(-.5deg); } }
+@keyframes rmHalo { 0%, 100% { opacity: 1; } 31% { opacity: .93; } 47% { opacity: .98; } 72% { opacity: .91; } }
+html.calm .house .h-glayer .rm-flame, html.calm .house .h-glayer .rm-halo, html.calm .house .h-glayer .rm-core { animation: none; }

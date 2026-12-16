@@ -60,7 +60,7 @@ def relief(img, P):
 def texture(h, w, seed, P):
     rng = np.random.default_rng(seed)
     t = np.zeros((h, w), np.float32)
-    for s, a in ((90, .5), (24, .35), (6, .25)):           # plaster: large soft mottling + finer tooth
+    for s, a in ((90, .25), (24, .3), (6, .3)):           # plaster: large soft mottling + finer tooth
         n = rng.normal(0, 1, (max(2, h // s), max(2, w // s))).astype(np.float32)
         t += cv2.resize(n, (w, h), interpolation=cv2.INTER_CUBIC) * a
     t = t / (t.std() + 1e-6) * P.tex
@@ -70,7 +70,9 @@ def texture(h, w, seed, P):
 def bloom(img, P):
     f = img.astype(np.float32) / 255
     lum = f.max(axis=2)
-    hi = np.clip((lum - P.bth) / (1 - P.bth), 0, 1)[..., None] * f
+    # only warm light glows (flames, lamps, lit windows); white tiles, paper and pillows stay as they are
+    warm = np.clip((f[..., 2] - f[..., 0]) / .22, 0, 1)
+    hi = (np.clip((lum - P.bth) / (1 - P.bth), 0, 1) * warm)[..., None] * f
     small = cv2.resize(hi, (f.shape[1] // 4, f.shape[0] // 4), interpolation=cv2.INTER_AREA)
     small = cv2.GaussianBlur(small, (0, 0), P.bsig)
     return cv2.resize(small, (f.shape[1], f.shape[0]), interpolation=cv2.INTER_LINEAR) * P.bamt
@@ -90,15 +92,18 @@ def finish(img, face, seed, P):
     f = f * lm
     f = f + bloom(np.clip(f * 255, 0, 255).astype(np.uint8), P) * np.clip(lm, 0, 1.2)
     tx, gr = texture(h, w, seed, P)
-    f = f * tx + gr
+    lum = f.max(axis=2, keepdims=True)
+    k = 1 - .75 * np.clip(lum, 0, 1)            # pale surfaces (tiles, a bathtub, paper) get much less tooth than dark ones
+    f = f * (1 + (tx - 1) * k) + gr * (.5 + .5 * k)
+    f = np.where(f > .85, .85 + (1 - np.exp(-(f - .85) / .15)) * .15, f)   # soft shoulder: whites don't clip into flat glare
     return np.clip(f * 255, 0, 255).astype(np.uint8)
 
 class P:  # "medium", Marie's pick on 16 Dec 2026 (light and rich were the other two tested)
     cd, cdark = .30, .38          # how far the corner shade reaches, how dark it gets
     ceil, floor_edge = .88, 1.04  # light near the ceiling line / the floor line
     band, pool, cpool = .22, .20, .08
-    warm, cool = (1.06, 1.0, .88), (.86, .88, .98)   # BGR multipliers (OpenCV order)
-    rsig, rel, rim = 3.0, 2.6, 4.0
+    warm, cool = (1.05, 1.0, .9), (.92, .93, .98)   # BGR multipliers (OpenCV order)
+    rsig, rel, rim = 3.0, 2.6, 2.6
     bth, bsig, bamt = .72, 6, .75
     tex, grain, soft = .05, 3.2 / 255, .7
 
