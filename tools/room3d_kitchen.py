@@ -23,23 +23,33 @@ EYE = (0, 0, 1.55)
 SPREADS = ['morning0', 'morning1', 'midday0', 'midday1', 'afternoon0', 'afternoon1', 'evening0', 'evening1', 'night0', 'night1', 'saturday']
 SP = {}
 
+def ktile_png():
+    """cream glazed kitchen tiles, a little uneven, grey grout"""
+    from PIL import ImageDraw
+    rnd = random.Random(6); im = Image.new('RGB', (1024, 1024), (150, 146, 136)); d = ImageDraw.Draw(im)
+    for r in range(16):
+        off = 0 if r % 2 == 0 else -64
+        for c in range(-1, 9):
+            g = rnd.randint(-10, 8); d.rectangle((c * 128 + off + 4, r * 64 + 4, c * 128 + off + 124, r * 64 + 60), fill=(226 + g, 218 + g, 196 + g))
+    p = os.path.join(TEX, 'ktile.png'); im.save(p); return p
+
 def anchor(key, size, loc):
     o = box(size, loc, None, 0); o.hide_render = True; hot(key, o); return o
 
 def build():
     s = reset(); T = gen_textures()
-    plaster = mat('plaster', (.72, .66, .52), rough=.85, tex=T['plaster'], scale=.6, amt=.3)
+    plaster = mat('plaster', (.66, .58, .44), rough=.85, tex=T['plaster'], scale=.6, amt=.5, bump=.3)
     wood = mat('wood', (.35, .22, .12), rough=.5, tex=T['woodv'], scale=.9, amt=.4)
-    floor = img_floor_mat(flag_png('kflags', seed=8), .35, rough=.5, coat=.3)
+    floor = img_floor_mat(flag_png('kflags', seed=8), .6, rough=.55, coat=.2)
     ceil = mat('ceil', (.6, .55, .45), rough=.9, tex=T['plaster'], scale=.5, amt=.25)
     iron = mat('iron', (.04, .04, .045), metal=.7, rough=.45, tex=T['stone'], scale=4, amt=.3)
     brass = mat('brass', (.75, .52, .2), metal=1, rough=.28, tex=T['scratch'], scale=3, amt=.15)
     copper = mat('copper', (.75, .35, .2), metal=1, rough=.22, tex=T['scratch'], scale=3, amt=.2)
     china = mat('china', (.92, .92, .95), rough=.2, coat=.6); blue = mat('willow', (.15, .25, .6), rough=.2, coat=.6)
     scrub = mat('scrub', (.75, .68, .55), rough=.8, tex=T['wood'], scale=.8, amt=.3)
-    teal = mat('teal', (.12, .3, .3), rough=.4, coat=.4)
-    stone = mat('stone', (.55, .53, .5), rough=.6, tex=T['stone'], scale=2, amt=.4)
-    room_shell(W, D, Hh, plaster, mat('tiles', (.88, .88, .86), rough=.15, coat=.7), floor, ceil, wood, dado=1.2, rail=2.3, wains_panels=False)
+    teal = mat('teal', (.08, .2, .2), rough=.45, coat=.35, tex=T['woodv'], scale=1.2, amt=.4, bump=.15)
+    stone = mat('stone', (.24, .24, .23), rough=.45, tex=T['stone'], scale=2.5, amt=.5, coat=.3, bump=.25)   # soapstone
+    room_shell(W, D, Hh, plaster, img_wall_mat(ktile_png(), 1.6, rough=.15, coat=.8), floor, ceil, wood, dado=1.2, rail=2.3, wains_panels=False)
     for k in range(6): box((.14, D, .2), (-W / 2 + .45 + k * (W - .9) / 5, 0, Hh - .1), mat('beam', (.2, .13, .07), rough=.7, tex=T['wood'], scale=.8, amt=.5), .02)
     # ---------------------------------------------------------------- ahead: the range in its brick recess
     FY = D / 2
@@ -76,7 +86,11 @@ def build():
     dr = [box((.5, 1.9, .9), (RX - .25, .45, .45), teal, .015), box((.3, 1.9, 1.3), (RX - .15, .45, 1.6), teal, .015), box((.35, 2.0, .08), (RX - .17, .45, 2.3), teal, .02)]
     for z in (1.25, 1.65, 2.05):
         dr.append(box((.32, 1.85, .03), (RX - .2, .45, z), teal, .004))
-        for k in range(8): dr.append(cyl(.075, .012, (RX - .3, -.35 + k * .23, z + .09), blue if k % 2 else china, rot=(0, math.pi / 2 - .2, 0)))
+        for k in range(8):
+            pr = (0, math.pi / 2 - .2, 0); pl = (RX - .3, -.35 + k * .23, z + .09)
+            dr.append(cyl(.075, .012, pl, china, rot=pr))
+            bpy.ops.mesh.primitive_torus_add(major_radius=.066, minor_radius=.006, location=(pl[0] - .007, pl[1], pl[2])); t = bpy.context.active_object; t.rotation_euler = pr; t.data.materials.append(blue); dr.append(t)
+            dr.append(cyl(.03, .002, (pl[0] - .008, pl[1], pl[2]), blue, rot=pr))
     for k in range(6): dr.append(cyl(.04, .07, (RX - .52, -.3 + k * .3, .94), china))
     hot('dresser', *dr)
     hot('crock', lathe([(.15, 0), (.18, .15), (.16, .38), (.12, .42), (0, .44)], (RX - .3, 2.0, 0), mat('crock', (.55, .45, .3), rough=.4, coat=.6)))
@@ -88,7 +102,14 @@ def build():
     ol = [lathe([(.08, 0), (.06, .06), (.07, .14), (.03, .18), (.03, .2)], (LX + .35, 1.8, 1.7), brass), lathe([(.03, 0), (.05, .08), (.04, .2), (.03, .22)], (LX + .35, 1.8, 1.9), mat('chimney', (1, .9, .7), rough=.1, transmission=.7, emit=((1, .75, .4), 6)))]
     point((LX + .35, 1.8, 2.0), 22, (1, .72, .4), .05); lamp_at('oil', (LX + .35, 1.8, 2.0), 1); hot('icebox', *ol)
     hb = [cyl(.01, 2.2, (LX + .5, -.2, 2.45), wood, rot=(math.pi / 2, 0, 0))]
-    for k in range(7): hb.append(cyl(.06, .3, (LX + .5, -1.2 + k * .3, 2.2), mat('herb%d' % k, (.25 + .05 * (k % 3), .35, .15), rough=.9), r2=.01))
+    rnd_h = random.Random(11)
+    for k in range(7):                                                                         # bunches drying upside down, tied with string
+        y0 = -1.2 + k * .3; hm = mat('herb%d' % k, (.16 + .04 * (k % 3), .22 + .03 * (k % 2), .09), rough=.9, sheen=.4)
+        hb.append(cyl(.012, .05, (LX + .5, y0, 2.4), mat('string', (.7, .62, .45), rough=1)))
+        for j in range(9):
+            a = j * .7; L = .22 + .06 * rnd_h.random(); dx, dy = .06 * math.cos(a) * rnd_h.random(), .06 * math.sin(a) * rnd_h.random()
+            hb.append(cyl(.004, L, (LX + .5 + dx / 2, y0 + dy / 2, 2.38 - L / 2), hm, rot=(-dy * 2, dx * 2, 0), verts=6))
+            for q in range(3): hb.append(sph(1, (LX + .5 + dx * (1 + q * .2), y0 + dy * (1 + q * .2), 2.38 - L * (.5 + .2 * q)), hm, (.018, .018, .03)))
     hb.append(sph(.15, (LX + .5, 1.0, 2.05), mat('ham', (.55, .25, .15), rough=.5, coat=.3), (1, .8, 1.5)))
     hot('herbs', *hb)
     tb = [box((.95, 1.9, .07), (LX + 1.15, -.2, .82), scrub, .01)] + [lathe([(.04, 0), (.035, .3), (.045, .5), (.04, .78)], (LX + 1.15 + sx, -.2 + sy, 0), wood) for sx in (-.38, .38) for sy in (-.85, .85)]
@@ -133,14 +154,15 @@ def build():
     dw = [box((.65, .1, .9), (-.5, BY + .05, 1.55), wood, .01), box((.5, .05, .7), (-.5, BY + .02, 1.55), mat('shaft', (.04, .03, .02), rough=.9), 0)]
     dw.append(plane_img(label_png('DUMBWAITER', bg=(176, 136, 64), fg=(50, 30, 10), w=360, h=70), .4, .07, (-.5, BY + .11, 2.06), (math.pi / 2, 0, math.pi)))
     hot('dumbwaiter', *dw); anchor('a-dw', (.48, .02, .68), (-.5, BY + .1, 1.55))
-    sk = [box((1.0, .6, .25), (.8, BY + .35, .8), stone, .03), box((.85, .48, .02), (.8, BY + .35, .9), mat('sinkin', (.35, .34, .32), rough=.4), 0)]
+    sk = [box((1.0, .6, .25), (.8, BY + .35, .8), stone, .03), box((.85, .48, .02), (.8, BY + .35, .9), mat('sinkin', (.12, .12, .12), rough=.25, coat=.6), 0), box((1.06, .66, .04), (.8, BY + .35, .94), stone, .01)]
+    sk += [box((.8, .05, .5), (.8, BY + .66, .45), mat('apron', (.7, .66, .58), rough=.9, sheen=.4, tex=T['nap'], scale=3, amt=.3), .01)]   # a gingham curtain under the sink
     sk += [box((.08, .5, .7), (.8 + sx, BY + .35, .35), stone, .02) for sx in (-.45, .45)]
     anchor('a-sink', (.8, .45, .02), (.8, BY + .35, .91))
     pm = [cyl(.05, .7, (1.15, BY + .12, 1.25), iron), cyl(.03, .3, (1.15, BY + .27, 1.45), iron, rot=(math.pi / 2, 0, 0)), box((.04, .35, .04), (1.15, BY + .25, 1.6), iron, .01, rot=(.6, 0, 0))]
     hot('sink', *(sk + pm)); anchor('a-gush', (.05, .02, .45), (1.15, BY + .42, 1.15)); anchor('a-handle', (.12, .02, .15), (1.15, BY + .3, 1.65))
     window(BY, 'x', .8, 1.1, .95, 1.35, wood, name='window')
-    area((0, 0, Hh - .1), 170, 4, (1, .84, .66)); area((0, -2, 2.2), 40, 3, (1, .82, .62), rot=(math.pi / 2, 0, 0))
-    point((0, FY - .9, .4), 10, (1, .5, .15), .2)
+    area((0, 0, Hh - .1), 105, 4, (1, .82, .62)); area((0, -2, 2.2), 25, 3, (1, .82, .62), rot=(math.pi / 2, 0, 0))
+    point((0, FY - .9, .4), 45, (1, .5, .15), .2); point((0, FY - 1.2, 1.2), 25, (1, .62, .3), .3)
     s.render.use_freestyle = False
     return s
 

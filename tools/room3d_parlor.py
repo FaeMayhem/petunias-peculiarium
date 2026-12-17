@@ -47,14 +47,15 @@ def build():
     coffered(W, D, Hh, mat('ctrim', (.15, .08, .1), rough=.6, tex=T['plaster'], scale=.8, amt=.2), step=1.25, rose_at=(0, 0), rose_m=mat('rose', (.35, .28, .32), rough=.8))
     box((3.2, 3.0, .016), (0, .5, .008), rug, 0)
     # ---------------------------------------------------------------- ahead: the séance table
-    FY = D / 2; ty = 1.1
-    tb = [lathe([(.72, 0), (.74, -.02), (.76, -.6)], (0, ty, .78), velvet, segs=64), cyl(.72, .04, (0, ty, .76), wood, verts=64)]
-    for k in range(48): a = k * 2 * math.pi / 48; tb.append(sph(.012, (.77 * math.cos(a), ty + .77 * math.sin(a), .14), mat('fringe', (.6, .45, .15), metal=.5, rough=.4)))
+    FY = D / 2; ty = 1.55
+    tb = [lathe([(.62, 0), (.64, -.02), (.66, -.6)], (0, ty, .78), velvet, segs=64), cyl(.62, .04, (0, ty, .76), wood, verts=64), cyl(.4, .006, (0, ty, .782), mat('doily', (.78, .72, .6), rough=.9, sheen=.6, tex=T['damask'], scale=6, amt=.5), verts=64)]
+    point((0, ty - .2, 2.3), 60, (1, .7, .4), .2)
+    for k in range(48): a = k * 2 * math.pi / 48; tb.append(sph(.012, (.67 * math.cos(a), ty + .67 * math.sin(a), .14), mat('fringe', (.6, .45, .15), metal=.5, rough=.4)))
     hot('table', *tb); anchor('a-board', (.6, .4, .01), (0, ty - .05, .8))
     for k, sx in enumerate((-1, 1)):
-        hot('chair%d' % (k + 1), *chair((sx * 1.05, ty + .1, 0), math.pi / 2 * sx, wood, redv))
-        cs = [lathe([(.05, 0), (.04, .02), (.012, .05), (.012, .2), (.03, .22)], (sx * .45, ty - .3, .8), brass), cyl(.012, .16, (sx * .45, ty - .3, 1.1), wax), sph(.009, (sx * .45, ty - .3, 1.2), flame, (1, 1, 2.2))]
-        point((sx * .45, ty - .3, 1.22), 3, (1, .6, .28), .01); lamp_at('candle', (sx * .45, ty - .3, 1.2), 1); hot('candle%d' % (k + 1), *cs)
+        hot('chair%d' % (k + 1), *chair((sx * .95, ty + .1, 0), math.pi / 2 * sx, wood, redv))
+        cs = [lathe([(.05, 0), (.04, .02), (.012, .05), (.012, .2), (.03, .22)], (sx * .4, ty - .25, .8), brass), cyl(.012, .16, (sx * .4, ty - .25, 1.1), wax), sph(.009, (sx * .4, ty - .25, 1.2), flame, (1, 1, 2.2))]
+        point((sx * .4, ty - .25, 1.22), 3, (1, .6, .28), .01); lamp_at('candle', (sx * .4, ty - .25, 1.2), 1); hot('candle%d' % (k + 1), *cs)
         frame_pic(spirit_png(k), .5, .66, (sx * 1.65, FY - .06, 1.9), (math.pi / 2, 0, 0), gilt, name='sp%d' % (k + 1), border=.05)
     # ---------------------------------------------------------------- right: the veiled portrait, the whatnot, the necrophone
     RX = W / 2

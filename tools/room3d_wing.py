@@ -49,8 +49,7 @@ def build():
     for k in range(5): point((0, FY + 1.5 + k * 2.6, Hh - .6), 10, (1, .75, .45), .2)
     for sx in (-1, 1): box((.25, .2, Hh), (sx * (cw / 2 + .12), FY - .05, Hh / 2), trim, .02)
     box((cw + .5, .2, .3), (0, FY - .05, Hh - .15), trim, .02)
-    hot('corridor', box((cw, .02, Hh - .4), (0, FY + 1, (Hh - .4) / 2), mat('nothing', (0, 0, 0)), 0))
-    bpy.data.objects[-1].hide_render = True
+    hot('corridor', ghost(box((cw, .02, Hh - .4), (0, FY + 1, (Hh - .4) / 2), mat('nothing', (0, 0, 0)), 0)))
     # silhouettes either side of the opening
     for k, sx in enumerate((-1.6, 1.6)):
         n, sex, label = FAMILY[k]
@@ -62,7 +61,9 @@ def build():
             door(X, 'y', y, .95, 2.15, wood, trim, brass, key)
             sg = 1 if X < 0 else -1
             hot('card-%s-%d' % (side, k), box((.01, .32, .09), (X + sg * .1, y, 1.62), brass, .004))
-            box((.04, .95, .32), (X + sg * .03, y, 2.42), mat('transom', (.6, .5, .35), rough=.2, transmission=.3, emit=((1, .75, .45), .35)), .004)
+            box((.04, .95, .32), (X + sg * .03, y, 2.42), mat('transom', (.12, .09, .06), rough=.15, coat=1, emit=((1, .7, .4), .12)), .004)
+            for j in range(4): box((.05, .025, .32), (X + sg * .045, y - .36 + j * .24, 2.42), trim, .003)
+            box((.05, .95, .03), (X + sg * .045, y, 2.42), trim, .003)
         # silhouettes between and beyond the doors
         for k, y in enumerate((-2.15, 0, 2.15)):
             n, sex, label = FAMILY[2 + (k + (3 if side == 'right' else 0)) % 6]

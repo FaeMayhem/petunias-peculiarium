@@ -18,10 +18,26 @@ W, D, Hh = 5.0, 5.0, 2.9
 EYE = (0, 0, 1.55)
 ART = os.path.join(HERE, 'room3d-art')
 
+def rubble_png(name='rubble', px=1024, seed=21):
+    """coursed rubble: rough stones of uneven length in low courses, in dark lime mortar, damp at the foot"""
+    from PIL import Image, ImageDraw, ImageFilter
+    rnd = random.Random(seed); im = Image.new('RGB', (px, px), (46, 42, 36)); d = ImageDraw.Draw(im); y = 0
+    while y < px:
+        h = rnd.randint(46, 84); x = -rnd.randint(0, 60)
+        while x < px:
+            w = rnd.randint(70, 170); g = rnd.randint(70, 112); c = (g + rnd.randint(0, 10), g, g - rnd.randint(4, 14))
+            pts = [(x + rnd.randint(3, 10), y + rnd.randint(3, 9)), (x + w - rnd.randint(3, 10), y + rnd.randint(3, 9)), (x + w - rnd.randint(2, 8), y + h // 2),
+                   (x + w - rnd.randint(3, 10), y + h - rnd.randint(3, 9)), (x + rnd.randint(3, 10), y + h - rnd.randint(3, 9)), (x + rnd.randint(1, 6), y + h // 2)]
+            d.polygon([(a % px if False else a, b) for (a, b) in pts], fill=c); x += w
+        y += h
+    im = im.filter(ImageFilter.GaussianBlur(1.2))
+    p = os.path.join(TEX, name + '.png'); im.save(p); return p
+
 def build():
     s = reset(); T = gen_textures()
-    stone = img_wall_mat(flag_png('tstone', seed=12), .6, rough=.75, coat=.15)
-    wet = img_floor_mat(flag_png('tfloor', seed=13), .35, rough=.3, coat=.6)
+    stone = img_wall_mat(rubble_png(), .55, rough=.7, coat=.25)
+    wet = img_floor_mat(flag_png('tfloor', seed=13), .55, rough=.3, coat=.6)
+    brickc = img_floor_mat(brick_png('tbrickc', wash=False, seed=17), .55, rough=.85, coat=0)
     brick = img_wall_mat(brick_png('tbrick', wash=False, seed=14), .55, rough=.85)
     wood = mat('wood', (.2, .12, .07), rough=.6, tex=T['woodv'], scale=.9, amt=.45)
     iron = mat('iron', (.05, .045, .045), metal=.8, rough=.5, tex=T['stone'], scale=4, amt=.4, bump=.3)
@@ -38,22 +54,22 @@ def build():
         else:
             box((W, .1, Hh) if al == 'x' else (.1, D, Hh), (0, sy + (.05 if sy > 0 else -.05), Hh / 2) if al == 'x' else (sx + (.05 if sx > 0 else -.05), 0, Hh / 2), stone, 0)
     # the vaulted ceiling: brick ribs
-    for k in range(6): box((W, .25, .2), (0, -2.2 + k * .88, Hh - .1), brick, .03)
-    box((W, D, .1), (0, 0, Hh + .05), brick, 0)
+    for k in range(6): box((W, .25, .2), (0, -2.2 + k * .88, Hh - .1), wood, .03)
+    box((W, D, .1), (0, 0, Hh + .05), brickc, 0)
     box((W, .3, .12), (0, FY - .15, .05), mat('slime', (.06, .1, .05), rough=.3, coat=.8), .02)
     # ---------------------------------------------------------------- ahead: the furnace, the tunnel mouth, the bricked arch
-    fu = [box((1.0, .8, 1.8), (-1.6, FY - .45, .9), img_floor_mat(brick_png('fbrick', wash=False, seed=15), 1.0, rough=.85, coat=0), .04),
-          box((.5, .05, .45), (-1.6, FY - .86, .6), iron, .01), box((.4, .02, .32), (-1.6, FY - .89, .6), mat('glow', (1, .45, .1), emit=((1, .45, .1), 10)), .01),
+    fu = [box((1.0, .8, 1.8), (-1.6, FY - .45, .9), img_wall_mat(brick_png('fbrick', wash=False, seed=15), 1.0, rough=.85, coat=0), .04),
+          box((.5, .05, .45), (-1.6, FY - .86, .6), iron, .01), box((.4, .02, .32), (-1.6, FY - .89, .6), mat('glow', (1, .45, .1), emit=((1, .45, .1), 3.5)), .01),
           cyl(.12, 1.2, (-1.6, FY - .45, 2.3), iron)]
     point((-1.6, FY - 1.1, .6), 25, (1, .45, .12), .3); hot('furnace', *fu)
     tm = []
     for k in range(12):                                                                       # the tunnel, running on into the dark
         y = FY + .3 + k * .8
-        tm.append(box((.15, .8, 2.1), (-.65, y, 1.05), stone, 0)); tm.append(box((.15, .8, 2.1), (.65, y, 1.05), stone, 0)); tm.append(box((1.4, .8, .12), (0, y, 2.1), brick, 0))
+        tm.append(box((.15, .8, 2.1), (-.65, y, 1.05), stone, 0)); tm.append(box((.15, .8, 2.1), (.65, y, 1.05), stone, 0)); tm.append(box((1.4, .8, .12), (0, y, 2.1), brickc, 0))
         tm.append(box((1.3, .8, .1), (0, y, -.05), wet, 0))
     point((0, FY + 1.2, 1.6), 4, (1, .7, .4), .2)
-    hot('tunnel', box((1.2, .02, 2.0), (0, FY + .4, 1.0), None, 0)); bpy.data.objects[-1].hide_render = True
-    va = [box((1.3, .12, 2.2), (1.7, FY - .05, 1.1), img_floor_mat(brick_png('vbrick', wash=True, seed=16), 1.0, rough=.85, coat=0), .02)]
+    hot('tunnel', ghost(box((1.2, .02, 2.0), (0, FY + .4, 1.0), None, 0)))
+    va = [box((1.3, .12, 2.2), (1.7, FY - .05, 1.1), img_wall_mat(brick_png('vbrick', wash=False, seed=16), 1.0, rough=.85, coat=0), .02)]
     va.append(plane_img(label_png('VAULT', 'not till the thaw', bg=(120, 110, 100), fg=(240, 236, 226), w=300, h=110), .5, .18, (1.7, FY - .115, 1.5), (math.pi / 2, 0, 0)))
     hot('vault', *va)
     # ---------------------------------------------------------------- right: the bench, the retorts, the letters, the candle, the tools
@@ -80,8 +96,8 @@ def build():
     point((0, BY - 3.2, 3.2), 25, (1, .8, .55), .3)
     point((0, BY + .3, 2.2), 15, (1, .8, .55), .3); hot('steps', *steps)
     hot('cane', cyl(.012, .95, (.75, BY + .2, .48), mat('canewood', (.04, .03, .02), rough=.3, coat=.8), rot=(.1, 0, 0)), sph(.035, (.75, BY + .25, .96), mat('skullhead', (.8, .78, .7), metal=.6, rough=.3)))
-    plane_img(os.path.join(ART, 'tunnels-animus.png'), 1.0, 1.64, (-1.55, BY + .06, 1.55), (math.pi / 2, 0, math.pi)); hot('animus', bpy.data.objects[-1])
-    plane_img(os.path.join(ART, 'tunnels-notes.png'), .8, 1.56, (1.6, BY + .06, 1.55), (math.pi / 2, 0, math.pi)); hot('notes', bpy.data.objects[-1])
+    hot('animus', plane_img(os.path.join(ART, 'tunnels-animus.png'), 1.0, 1.64, (-1.55, BY + .06, 1.55), (math.pi / 2, 0, math.pi)))
+    hot('notes', plane_img(os.path.join(ART, 'tunnels-notes.png'), .8, 1.56, (1.6, BY + .06, 1.55), (math.pi / 2, 0, math.pi)))
     # ---------------------------------------------------------------- left: the cot, the trunk, the coat rack, the drip
     ct = [box((.75, 1.8, .3), (LX + .45, -1.0, .35), wood, .01), box((.7, 1.75, .12), (LX + .45, -1.0, .56), mat('blanket', (.3, .05, .2), rough=.9, sheen=.6), .04),
           box((.6, .4, .12), (LX + .45, -1.7, .66), mat('pillow', (.85, .82, .75), rough=.85), .05)]

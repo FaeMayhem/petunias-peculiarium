@@ -49,7 +49,7 @@ def build():
     al.append(lathe([(.05, 0), (.012, .04), (.01, .14), (.06, .2), (.065, .27)], (-.15, FY - .3, .99), gilt))
     al.append(box((.3, .22, .06), (.2, FY - .35, 1.02), mat('book', (.25, .05, .05), rough=.5), .01))
     al.append(lathe([(.05, 0), (.07, .05), (.06, .1)], (0, FY - .55, .99), brass))
-    for k in range(6): sph(.03 + .015 * k, (.02 * math.sin(k), FY - .55 + .01 * k, 1.12 + .1 * k), mat('smoke%d' % k, (.8, .8, .85), rough=1, transmission=.9, alpha=.4))
+    for k in range(4): sph(.05 + .03 * k, (.03 * math.sin(k), FY - .55 + .01 * k, 1.16 + .14 * k), mat('smoke%d' % k, (.7, .7, .75), rough=1, alpha=.07 - .012 * k), (1, 1, 1.8))   # a thin haze, not beads
     hot('altar', *al)
     # ---------------------------------------------------------------- right: the grimoires, Celandine's case
     hot('grimoires', *bookcase(-1.9, .2, RX, 'y', .05, 2.5, 5, wood, 101, depth=.34))

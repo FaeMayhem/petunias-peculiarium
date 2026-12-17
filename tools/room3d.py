@@ -138,6 +138,10 @@ def text(s, loc, rot, size, m, name=None, extrude=.002, align='CENTER'):
 
 # ------------------------------------------------------------------------------------------------ hot spots: things you can tap
 HOT = {}
+def ghost(o):
+    """an invisible box: a tap target or an anchor, never rendered"""
+    o.hide_render = True; return o
+
 def hot(key, *objs):
     """mark objects as one tappable thing; its screen box is worked out per face after rendering"""
     HOT.setdefault(key, []).extend(objs)
@@ -161,7 +165,7 @@ FACES = {   # forward, up
 }
 def face_cam(eye, face):
     f, u = Vector(FACES[face][0]), Vector(FACES[face][1]); z = -f; x = u.cross(z); y = z.cross(x)
-    cd = bpy.data.cameras.new('cam-' + face); cd.angle = math.pi / 2; cd.sensor_fit = 'HORIZONTAL'; cd.clip_start = .02; cd.clip_end = 60
+    cd = bpy.data.cameras.new('cam-' + face); cd.angle = math.pi / 2; cd.sensor_fit = 'HORIZONTAL'; cd.clip_start = .02; cd.clip_end = 3000
     c = bpy.data.objects.new('cam-' + face, cd); bpy.context.collection.objects.link(c)
     c.matrix_world = Matrix(((x.x, y.x, z.x, eye[0]), (x.y, y.y, z.y, eye[1]), (x.z, y.z, z.z, eye[2]), (0, 0, 0, 1)))
     return c

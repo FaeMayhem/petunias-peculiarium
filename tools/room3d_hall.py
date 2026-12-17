@@ -63,7 +63,11 @@ def build():
     for k in range(7):                                                    # the fanlight: glazing bars like a sunrise
         a = math.pi * (k + .5) / 7; fan.append(box((.02, .02, .45), (math.cos(a) * .2, FY - .09, 2.65 + math.sin(a) * .2), brass, .002, rot=(0, math.pi / 2 - a, 0)))
     fan.append(box((1.3, .02, .4), (0, FY - .07, 2.85), mat('fanglass', (1, .85, .55), rough=.1, transmission=.6, emit=((1, .8, .5), 1.5)), 0))
-    for sx in (-1, 1): fan.append(box((.3, .04, 2.2), (sx * .82, FY - .06, 1.2), mat('side', (.9, .8, .6), rough=.2, transmission=.5, emit=((1, .8, .5), .8)), .004))
+    for sx in (-1, 1):                                                    # leaded side lights, amber and lit from the porch lamp outside
+        fan.append(box((.3, .04, 2.2), (sx * .82, FY - .06, 1.2), mat('side', (.45, .3, .15), rough=.15, coat=1, emit=((1, .7, .35), .28)), .004))
+        for z in (.35, .75, 1.15, 1.55, 1.95): fan.append(box((.3, .05, .015), (sx * .82, FY - .08, z), brass, .002))
+        fan.append(box((.015, .05, 2.2), (sx * .82, FY - .08, 1.2), brass, .002))
+        for k in range(5): fan.append(box((.04, .05, .04), (sx * .82, FY - .085, .55 + .4 * k), mat('jewel%d' % (k % 2), (.6, .05, .08) if k % 2 else (.1, .2, .5), rough=.1, emit=((.8, .1, .1) if k % 2 else (.2, .3, .8), .6)), .01, rot=(0, math.pi / 4, 0)))
     hot('frontdoor', *fan)
     # the hall stand: a mirror, hooks, a seat; Petunia's coat and her opera cape, hung by their loops
     hx = -1.35; stand = [box((.7, .3, .45), (hx, FY - .2, .25), wood, .015), box((.08, .08, 2.1), (hx - .32, FY - .1, 1.05), wood, .01), box((.08, .08, 2.1), (hx + .32, FY - .1, 1.05), wood, .01)]
@@ -72,6 +76,9 @@ def build():
     stand += hung_coat((hx - .25, FY - .3, 1.98), (.012, .01, .014), length=1.15, sheen=.12)
     stand += hung_coat((hx + .25, FY - .3, 1.98), (.18, .03, .12), length=.95, flare=.3, sleeves=False, lining=(.7, .6, .4))
     stand.append(lathe([(.0, 0), (.17, .01), (.17, .09), (.05, .12), (.02, .13)], (hx + .25, FY - .3, 2.0), mat('hat', (.02, .02, .02), rough=.6)))   # her hat on the peg
+    for k, (a_, t_) in enumerate(((.5, .1), (-.7, -.15))):                                    # her hat pins, through the crown, 9 inches and more (Marie, 16 Dec)
+        stand.append(cyl(.0015, .26, (hx + .25, FY - .3, 2.07 + .01 * k), brass, rot=(math.pi / 2 + t_, 0, a_), verts=8))
+        stand.append(sph(.009, (hx + .25 - .12 * math.sin(a_), FY - .3 + .12 * math.cos(a_), 2.07 + .01 * k + .12 * math.sin(t_)), mat('pinhead%d' % k, (.02, .02, .02) if k else (.85, .8, .7), rough=.1, coat=1)))
     hot('coats', *stand)
     # the house rules, framed; the visitors' book on its stand; an umbrella stand
     frame_pic(rules_png(), .5, .66, (1.25, FY - .06, 1.75), (math.pi / 2, 0, 0), brass, name='rules')

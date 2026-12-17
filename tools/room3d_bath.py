@@ -31,12 +31,21 @@ def subway_png():
             g = rnd.randint(-8, 8); d.rectangle((c * 128 + off + 3, r * 32 + 3, c * 128 + off + 125, r * 32 + 29), fill=(120 + g, 178 + g, 128 + g))
     p = os.path.join(TEX, 'subway.png'); im.save(p); return p
 def hex_png():
-    im = Image.new('RGB', (1024, 1024), (40, 44, 40)); d = ImageDraw.Draw(im); r = 22; rnd = random.Random(5)
-    for j in range(-1, 30):
-        for i in range(-1, 30):
-            cx = i * r * 1.74 + (j % 2) * r * .87; cy = j * r * 1.5
-            col = (30, 34, 30) if (i * 7 + j * 3) % 11 == 0 else (226 + rnd.randint(-6, 4),) * 3
-            d.polygon([(cx + (r - 2) * math.cos(math.pi / 3 * k + math.pi / 6), cy + (r - 2) * math.sin(math.pi / 3 * k + math.pi / 6)) for k in range(6)], fill=col)
+    """white hexagon mosaic with black rosettes, seamless: 32 columns across, 36 rows down"""
+    NX, NY = 32, 36; sx = 32.0; r = sx / math.sqrt(3); sy = 1.5 * r; Wd, Ht = int(NX * sx), int(round(NY * sy))
+    im = Image.new('RGB', (Wd, Ht), (40, 44, 40)); d = ImageDraw.Draw(im); rnd = random.Random(5)
+    shade = {(i, j): 226 + rnd.randint(-8, 4) for i in range(NX) for j in range(NY)}
+    def black(i, j):                                                       # a rosette: a centre and its six neighbours, every 8 x 6
+        i, j = i % NX, j % NY; ci, cj = (i // 8) * 8 + 4, (j // 6) * 6 + 3
+        if (i, j) == (ci, cj): return True
+        if j == cj and abs(i - ci) == 1: return True
+        if abs(j - cj) == 1: return i - ci in (0, 1)                     # cj is an odd (shifted) row: its neighbours above and below are i and i + 1
+        return False
+    for j in range(-1, NY + 1):
+        for i in range(-1, NX + 1):
+            cx = i * sx + (j % 2) * sx / 2; cy = j * sy
+            col = (24, 28, 24) if black(i, j) else (shade[(i % NX, j % NY)],) * 3
+            d.polygon([(cx + (r - 1.8) * math.cos(math.pi / 3 * k + math.pi / 6), cy + (r - 1.8) * math.sin(math.pi / 3 * k + math.pi / 6)) for k in range(6)], fill=col)
     p = os.path.join(TEX, 'hex.png'); im.save(p); return p
 
 def build():
@@ -136,7 +145,7 @@ def build():
     hot('gown', *gw)
     hot('basket', lathe([(.18, 0), (.22, .45), (.23, .5)], (-1.6, BY + .35, 0), mat('wicker', (.55, .42, .25), rough=.9, tex=T['nap'], scale=6, amt=.5)))
     # ---------------------------------------------------------------- light: the hard overhead, the candles
-    ov = [cyl(.01, .5, (0, 0, Hh - .25), nickel), lathe([(.2, 0), (.05, .15)], (0, 0, Hh - .65), mat('opal', (.95, .95, .9), rough=.3, transmission=.4, emit=((1, .98, .9), 6)))]
+    ov = [cyl(.01, .5, (0, 0, Hh - .25), nickel), lathe([(.0, -.02), (.16, 0), (.2, .06), (.05, .15)], (0, 0, Hh - .65), mat('opal', (.95, .95, .9), rough=.3, transmission=.4, emit=((1, .95, .85), 1.6)))]
     point((0, 0, Hh - .7), 110, (1, .98, .9), .1); lamp_at('gas', (0, 0, Hh - .6), 1.1); hot('light', *ov)
     area((0, 0, Hh - .1), 60, 3, (.95, 1, .92))
     settle_cloth(70)

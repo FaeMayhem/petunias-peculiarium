@@ -193,8 +193,13 @@ def build(quick=False):
     pl = plane_img(P['plate-pp'], .5, .1, (LX + .05, -.9, 2.42), (math.pi / 2, 0, math.pi / 2)); hot('ppdoor', pl)
     # the lectern with the minute book
     lec = [lathe([(.2, 0), (.15, .05), (.05, .12), (.04, .95), (.06, 1.0)], (LX + .55, .25, 0), oak)]
-    lec.append(box((.45, .55, .04), (LX + .55, .25, 1.08), oak, .01, rot=(0, -.35, 0)))
-    lec.append(plane_img(P['minutes'], .38, .5, (LX + .58, .25, 1.115), (0, -.35, -math.pi / 2)))
+    lec.append(box((.45, .55, .04), (LX + .55, .25, 1.08), oak, .01, rot=(0, .35, 0)))        # the top tilts toward you, as a lectern does
+    for sy in (-.13, .13):                                                                      # the open book: two page blocks and a red cover
+        lec.append(box((.34, .25, .035), (LX + .56, .25 + sy, 1.115), mat('pages', (.88, .82, .68), rough=.9), .006, rot=(0, .35, 0)))
+    lec.append(box((.37, .54, .012), (LX + .555, .25, 1.096), mat('cover', (.35, .04, .05), rough=.5), .004, rot=(0, .35, 0)))
+    pg = plane_img(P['minutes'], .32, .48, (0, 0, 0), (0, 0, 0))
+    pg.matrix_world = Matrix.Translation((LX + .565, .25, 1.142)) @ Matrix.Rotation(.35, 4, 'Y') @ Matrix.Rotation(math.pi / 2, 4, 'Z')
+    lec.append(pg)
     hot('minutes', *lec)
     lamp_l = gas_sconce((LX + .02, 1.25, 1.95), (1, 0), brass, glass)
     # a radiator (the furnace is in the cellar)

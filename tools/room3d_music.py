@@ -20,13 +20,37 @@ ST = os.path.join(ROOT, 'assets', 'stickers')
 def anchor(key, size, loc):
     o = box(size, loc, None, 0); o.hide_render = True; hot(key, o); return o
 def violin(loc, s_, m_body, m_neck, rot=(0, 0, 0)):
-    x, y, z = loc; parts = []
-    R = Euler(rot).to_matrix()
-    def P(dx, dz): v = R @ Vector((dx, 0, dz)); return (x + v.x, y + v.y, z + v.z)
-    for (dz, r) in ((0, .1), (.17, .08)): parts.append(sph(r * s_, P(0, dz * s_), m_body, (1, .35, 1.1)))
-    parts.append(box((.03 * s_, .025 * s_, .28 * s_), P(0, .38 * s_), m_neck, .005, rot=rot))
-    parts.append(box((.04 * s_, .03 * s_, .06 * s_), P(0, .54 * s_), m_neck, .01, rot=rot))
-    for o in parts[:2]: o.rotation_euler = rot
+    """a violin (or, scaled up, a cello) facing +x: a waisted, arched body with f-holes, fingerboard, bridge, strings and scroll"""
+    e = bpy.data.objects.new('violin', None); bpy.context.collection.objects.link(e); parts = []
+    # the outline: upper and lower bouts with a waist (the C-bouts), sampled down the body's height
+    def half_w(v):                                     # v from 0 (bottom) to 1 (top) -> half width
+        lower = .105 * math.sqrt(max(0, 1 - ((v - .27) / .29) ** 2)); upper = .085 * math.sqrt(max(0, 1 - ((v - .76) / .25) ** 2))
+        return max(lower, upper, .058 if .42 < v < .62 else 0)
+    Hb = .36; n = 40; bm = bmesh.new(); ring = []
+    for i in range(n + 1):
+        v = i / n; ring.append((half_w(v), v * Hb))
+    pts = [(w, h) for (w, h) in ring] + [(-w, h) for (w, h) in reversed(ring)]
+    for depth, arch in ((.0, 0), (.025, 1)):
+        pass
+    vb = [bm.verts.new((-.022, w, h)) for (w, h) in pts]; vf = [bm.verts.new((.022 + .012 * (1 - (abs(w) / .11) ** 2), w, h)) for (w, h) in pts]
+    bm.faces.new(vb[::-1]); bm.faces.new(vf)
+    for i in range(len(pts)):
+        j = (i + 1) % len(pts); bm.faces.new((vb[i], vb[j], vf[j], vf[i]))
+    me = bpy.data.meshes.new('vbody'); bm.to_mesh(me); body = bpy.data.objects.new('vbody', me); bpy.context.collection.objects.link(body)
+    body.data.materials.append(m_body); sd = body.modifiers.new('sub', 'SUBSURF'); sd.levels = sd.render_levels = 1
+    for pl in body.data.polygons: pl.use_smooth = True
+    parts.append(body)
+    parts.append(box((.012, .045, .27), (.036, 0, Hb + .06), m_neck, .004))                    # neck and fingerboard
+    parts.append(box((.008, .04, .2), (.045, 0, Hb - .06), m_neck, .002))
+    parts.append(cyl(.02, .02, (.035, 0, Hb + .2), m_neck, rot=(0, math.pi / 2, 0)))           # the scroll
+    parts.append(box((.03, .03, .04), (.03, 0, Hb + .175), m_neck, .006))
+    hole = mat('fhole', (.01, .005, .003), rough=.9)
+    for sy in (-1, 1): parts.append(box((.004, .006, .07), (.035, sy * .04, Hb * .47), hole, .002, rot=(.15 * sy, 0, 0)))
+    parts.append(box((.012, .05, .02), (.042, 0, Hb * .42), mat('bridge', (.85, .75, .55), rough=.6), .002))
+    for k in range(4): parts.append(cyl(.0008, Hb * .75, (.05, -.0075 + .005 * k, Hb * .55), mat('string', (.85, .85, .8), metal=1, rough=.3), verts=6))
+    parts.append(box((.012, .045, .07), (.033, 0, Hb * .12), m_neck, .004))                    # the tailpiece
+    for o in parts: o.parent = e
+    e.location = loc; e.rotation_euler = rot; e.scale = (s_, s_, s_)
     return parts
 
 def build():
@@ -85,7 +109,7 @@ def build():
     for z in (1.6, 1.05):
         box((.3, 2.6, .03), (LX + .15, 0, z), wood, .006)
         for sy in (-1.2, 1.2): box((.25, .03, .12), (LX + .13, sy, z - .07), brass, .004)
-    hot('violin', *violin((LX + .18, -1.05, 1.75), 1.0, spruce, ebony, rot=(0, 0, 0)))
+    hot('violin', *violin((LX + .16, -1.05, 1.62), 1.0, spruce, ebony, rot=(0, 0, 0)))
     hot('flute', cyl(.012, .62, (LX + .18, -.45, 1.63), mat('silver', (.8, .8, .82), metal=1, rough=.15), rot=(math.pi / 2, 0, 0)))
     bpy.ops.mesh.primitive_torus_add(major_radius=.15, minor_radius=.02, location=(LX + .2, .25, 1.8), rotation=(0, math.pi / 2, 0)); hn = bpy.context.active_object; hn.data.materials.append(brass); bpy.ops.object.shade_smooth()
     hot('horn', hn, cyl(.02, .25, (LX + .2, .45, 1.75), brass, rot=(math.pi / 2, 0, 0), r2=.12))
@@ -96,7 +120,7 @@ def build():
     hot('tambourine', *tm)
     hot('saw', box((.005, .6, .12), (LX + .18, .25, 1.15), mat('steel', (.7, .72, .74), metal=1, rough=.2), 0, rot=(.15, 0, 0)), box((.03, .12, .1), (LX + .18, -.07, 1.17), wood, .01))
     hot('ocarina', sph(.05, (LX + .2, .95, 1.12), mat('terracotta', (.6, .32, .2), rough=.5, coat=.3), (1, 1.6, .8)))
-    hot('cello', *violin((LX + .3, -.3, .35), 2.6, spruce, ebony, rot=(0, -.15, 0)))
+    hot('cello', *violin((LX + .32, -.3, .12), 2.4, spruce, ebony, rot=(0, -.12, 0)))
     ms = [lathe([(.15, 0), (.02, .05), (.015, 1.2)], (LX + .7, 1.9, 0), black), box((.03, .45, .32), (LX + .7, 1.9, 1.3), black, .005, rot=(0, -.3, 0)),
           box((.01, .38, .26), (LX + .71, 1.9, 1.32), mat('score', (.92, .9, .84), rough=.9), 0, rot=(0, -.3, 0))]
     hot('stand', *ms)
