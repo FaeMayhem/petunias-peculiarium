@@ -2052,3 +2052,5 @@ html.plain .study::after, html.contrast .study::after { display: none; }
 /* 16 Dec (Marie): the little floating ghosts stay outside the walk-in. In the house you can't ring the bell to send them home,
    and the tenants there will be met as people, not as floating stickers. They're back the moment you step out. */
 body.in-house .companion, body.in-house .bell-btn, body.in-house .bell-menu { display: none !important; }
+.st-w-app { margin: .2rem 0 .6rem; text-align: center; }
+.st-w-appbtn { display: inline-block; padding: .55rem 1.1rem; border-radius: 999px; background: #1db954; color: #0b0b0b !important; font-weight: 700; text-decoration: none; letter-spacing: .01em; }

@@ -670,7 +670,10 @@
     w.innerHTML = '<div class="st-w-card"><p class="st-w-kick">The Peculiarium wireless</p><h3>The music channel</h3>' +
       (own ? '<p class="st-w-sub">From the house band</p><ul class="st-w-own">' + own + '</ul>' : '') +
       '<p class="st-w-sub">Petunia’s gramophone records</p>' +
-      '<iframe title="Petunia’s Peculiarium playlist on Spotify" src="https://open.spotify.com/embed/playlist/' + PLAYLIST + '?utm_source=generator&theme=0" height="352" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>' +
+      // 17 Dec (Marie: "still doesn't connect"): a browser that keeps Spotify's sign-in out of other sites' frames only gives the
+      // embed 30-second previews, or nothing. So the app is one tap away, above the set, as well as the set itself.
+      '<p class="st-w-app"><a class="st-w-appbtn" href="https://open.spotify.com/playlist/' + PLAYLIST + '" target="_blank" rel="noopener">&#9654; Play the whole playlist in Spotify</a></p>' +
+      '<iframe title="Petunia’s Peculiarium playlist on Spotify" src="https://open.spotify.com/embed/playlist/' + PLAYLIST + '?utm_source=generator&theme=0" height="352" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>' +
       '<p class="st-w-foot"><a href="https://open.spotify.com/playlist/' + PLAYLIST + '" target="_blank" rel="noopener">Open in Spotify</a><button type="button" class="st-w-close">Close, keep playing</button><button type="button" class="st-w-off">Switch off</button></p></div>';
     // close = the set goes away but the music plays on from the radio (Marie, 12 Dec: the original design); switch off = silence
     var off = function () { if (playing) { playing.pause(); playing = null; } w.remove(); wireless = null; radio.classList.remove('on'); document.removeEventListener('keydown', esc); };
