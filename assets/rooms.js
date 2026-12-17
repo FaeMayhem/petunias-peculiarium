@@ -105,7 +105,7 @@
     society:  [['front', 'candelabra', 259, 468, .9], ['front', 'candelabra', 565, 468, .9], ['back', 'gas', 120, 216, 1], ['back', 'gas', 697, 216, 1], ['left', 'lamp', 656, 509, 1.1]],
     wing:     [['right', 'gas', 409, 92, 1], ['left', 'gas', 409, 92, 1]],
     // lamps added for the era
-    bath:     [['back', 'gas', 150, 222, 1, [120, 200, 180, 310]]],
+    bath:     [['back', 'gas', 150, 222, 1, [120, 200, 180, 310]], ['front', 'candle', 150, 430, .55], ['front', 'candle', 190, 450, .45], ['front', 'candle', 690, 440, .5], ['back', 'candle', 270, 510, .45]],
     kitchen:  [['left', 'oil', 660, 147, 1, [630, 110, 690, 260]]],   // on top of the icebox
     attic:    [['right', 'oil', 206, 387, 1, [176, 350, 236, 500]]],
     maps:     [['left', 'gas', 250, 262, 1, [220, 240, 280, 350]], ['left', 'gas', 574, 262, 1, [544, 240, 604, 350]]]
@@ -197,12 +197,12 @@
   }
   function build(name) {
     var h = H(); clear(); var L = layers();
-    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + name + '-' + n + '.webp?v=24">'; });
+    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + name + '-' + n + '.webp?v=25">'; });
     // floor and ceiling in 64 tiles, like the house's own: a browser drops a whole flat surface that crosses the eye
     ['floor', 'ceiling'].forEach(function (n) {
       for (var i = 0; i < 64; i++) { var t = el('span', 'h-tile', L[n]), cx = i % 8, cy = Math.floor(i / 8);
         t.style.left = (cx * 100 / 8) + '%'; t.style.top = (cy * 100 / 8) + '%';
-        t.style.backgroundImage = 'url(' + A + name + '-' + n + '.webp?v=24)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
+        t.style.backgroundImage = 'url(' + A + name + '-' + n + '.webp?v=25)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
     });
     h.stage.classList.add('rm-' + name); h.guest(true); cur = name;
     if (h.roomTone) h.roomTone(name === 'hall' || name === 'kitchen'); outdoors(name === 'glass' || name === 'out' || name === 'street' || name === 'gatel' || name === 'gater'); scape(name);
@@ -377,7 +377,7 @@
     tap(L, 'front', 'A spirit photograph: a woman, and someone behind her', 40, 110, 230, 364, function () { say(pick('sp1', ['William Mumler, Boston, 1862. He photographed Mary Todd Lincoln with Abraham’s hands on her shoulders. He was tried for fraud and acquitted.', 'Double exposure, the sceptics said. She paid five dollars for it, and she looked at it every day.'])); });
     tap(L, 'front', 'Another spirit photograph', 594, 110, 784, 364, function () { say(pick('sp2', ['The extra is always a little blurred. The dead don’t sit still for the exposure.', 'I know who that is behind her. So does she. Neither of us will say.'])); });
     tap(L, 'right', 'A whatnot of séance things: a trumpet, a slate, a planchette, a bell jar of wax flowers, a skull', 320, 140, 490, 790, function () { say(pick('what', ['The trumpet floats round the table in the dark, and the voices come out of it. Luminous paint on the rim, so you can see it fly.', 'Slate writing: you hold the slate under the table and a message appears. The chalk is in a fingernail. Usually.', 'Wax flowers under glass, from a funeral in 1858. They’ve outlasted everyone at it.'])); });
-    tap(L, 'back', 'A hair wreath in a shadow box: In Memory', 60, 200, 260, 410, function () { say('A wreath made from the hair of everyone in the family who died that decade. You can see the different colours. The grey loops are Grandmother. The red are my brother.'); });
+    tap(L, 'back', 'A hair wreath in a shadow box: In Memory', 60, 200, 260, 410, function () { say('A wreath made from the hair of everyone in the family who died that decade. You can see the different colours. The grey loops are Grandmother. The red ones I won’t talk about.'); });
     tap(L, 'left', 'Cabinet photographs of the departed', 40, 140, 236, 330, function () { say(pick('pm', ['Post-mortem portraits. You sat for one photograph in your life, and sometimes it was after it.', 'The one on the chaise is a girl of ten, with violets. They propped her eyes open with a little paint. I won’t.'])); });
     tap(L, 'left', 'Shelves: books, black-ribboned candles, witch balls', 40, 330, 236, 780, function () { say(pick('lsh', ['Witch balls: hang one in the window and anything coming in gets caught in the glass. Mine are full.', 'Candles with black ribbon, for the anniversaries. I go through a lot of candles.'])); });
     tap(L, 'left', 'A stuffed owl and a jet casket', 590, 330, 786, 640, function () { say(pick('owl', ['The owl came from a medium in Lynn. She said it carried the messages. It does look like it knows something.', 'Jet beads on the casket. Inside: one glove, one tooth, one letter. All different people.'])); });
@@ -602,7 +602,25 @@
       setTimeout(function () { stream.classList.remove('on'); st.tub = 'full'; save(); tub(); busy = false; if (st.hot) setTimeout(function () { say('Look at the mirror.'); }, 1800); }, 5200);
     });
     tub();
-    tap(L, 'front', 'A specimen jar, standing in the bathtub', 320, 366, 480, 500, function () { say(st.tub === 'full' ? pick('jarw', ['It’s having a soak. Leave it.', 'Don’t splash it.']) : pick('jar', ['Rule one: no specimens in the bathtub. Who did this? … Fine. It was me.', 'It needed a soak. Don’t look at me like that.', 'I’ll move it after. After what? After.'])); });
+    // the specimen jar (16 Dec, Marie): lift it out of the tub and onto the console table, so you can have a proper bath
+    var jarIn = { f: 'front', b: [320, 366, 480, 500] }, jarOut = { f: 'back', b: [196, 464, 276, 544] };
+    var jarEl = null, jarTap = null;
+    function jar() {
+      if (jarEl) jarEl.remove(); if (jarTap) jarTap.remove(); var w = st.jar === 'out' ? jarOut : jarIn;
+      jarEl = img(L, w.f, 'bath-jar.png', w.b[0], w.b[1], w.b[2], w.b[3], 'rm-bjar');
+      jarTap = tap(L, w.f, st.jar === 'out' ? 'The specimen jar, on the console table. Tap to put it back in the tub.' : 'A specimen jar, standing in the bathtub. Tap to lift it out.', w.b[0], w.b[1], w.b[2], w.b[3], function () {
+        if (st.tub === 'full' && st.jar !== 'out') { say(pick('jarw', ['It’s having a soak. Pull the plug first.', 'Not while it’s in the water. Drain the tub.'])); return; }
+        st.jar = st.jar === 'out' ? '' : 'out'; save(); tone(300, .2, 'triangle', .02); jar();
+        say(st.jar === 'out' ? pick('jarout', ['There. The tub is yours. Light the candles, run it hot, and don’t look at the jar.', 'Rule one: no specimens in the bathtub. You’ve restored order.']) : 'Back it goes. It missed the tub. Don’t ask me how I know.');
+      });
+    }
+    jar();
+    tap(L, 'front', 'Candles on the rim of the bath', 130, 420, 210, 500, function () { say('Lit for you. A bath by candlelight, a glass of something green, and a book you’re not supposed to get wet.'); });
+    tap(L, 'front', 'Botanical plates: foxglove and belladonna', 60, 80, 230, 320, function () { say('Digitalis. One leaf steadies the heart and two stop it. I hang it where I can see it from the bath.'); });
+    tap(L, 'front', 'A botanical plate: deadly nightshade', 594, 80, 764, 320, function () { say('Belladonna. Ladies dropped it in their eyes to make their pupils large and lovely. Some of them went blind. They were very lovely.'); });
+    tap(L, 'front', 'A shelf of bath oils in coloured glass, and a fern', 260, 230, 560, 304, function () { if (window.PeculiariumPotion) window.PeculiariumPotion('laudanum', 'Rose oil, lavender oil, and one small bottle at the end that isn’t for the bath at all.'); });
+    tap(L, 'back', 'A console table: flowers, bath oils, a powder box, a candle, and towels', 26, 500, 290, 800, function () { say(pick('cons', ['Fresh towels on the shelf. Warm ones, if the geyser’s been on.', 'Lavender, rose and bergamot. The flowers are from the glasshouse; they’re only slightly poisonous.', 'Help yourself to the powder. It’s rice powder. The other box is arsenic. The other box is not here.'])); });
+    tap(L, 'back', 'A little painting of the sea at dusk, signed P.P.', 60, 330, 230, 470, function () { say('Mine. I painted it from the window at Nahant. The ship on the horizon wasn’t there. I painted it anyway.'); });
 
     // the washstand: pour the jug into the basin; tap again to tip it out
     var pour = at(L, 'right', 'rm-pour', 396, 392, 466, 470), basin = at(L, 'right', 'rm-basin', 318, 452, 434, 482);
@@ -614,11 +632,8 @@
       say(pick('basin', ['Cold water in the jug. Hot water from the geyser, if you’re brave.', 'Wash your hands. You’ve been touching things in this house.']));
     });
     bowl();
-    tap(L, 'right', 'The mirror over the washstand', 280, 120, 560, 380, function () {
-      if (st.tub === 'full' && st.hot) { say('The steam writes on it. I don’t. Mostly.'); return; }
-      fog.classList.add('on'); setTimeout(function () { tub(); }, 3600);
-      say('The steam writes on it sometimes. Nobody’s run a bath.');
-    });
+    // write in the mirror (16 Dec, Marie): your words in the steam, and after a moment, an answer underneath
+    tap(L, 'right', 'The mirror over the washstand. Tap to write in the steam.', 280, 120, 560, 380, function () { mirrorWrite(fog, function () { tub(); }); });
     tap(L, 'right', 'Towels on a brass rail', 640, 290, 800, 520, function () { say('The red one’s Atticus’s. He doesn’t use it. He doesn’t need to dry off. Don’t ask.'); });
     tap(L, 'right', 'A shelf: soap, a razor, a little brown bottle', 40, 390, 200, 470, function () { say('Carbolic soap, a cutthroat razor, and laudanum. A Victorian bathroom in three objects.'); });
 
@@ -633,8 +648,8 @@
     });
     tap(L, 'left', 'A small window, frosted', 380, 130, 530, 340, function () { say('Frosted, so the neighbours can’t see in. They try anyway.'); });
     tap(L, 'back', 'The door, back to the landing', 300, 160, 524, 800, function () { creak(); go('land', 'door'); });
-    tap(L, 'back', 'A dressing gown on a hook', 540, 240, 700, 700, function () { say('Mine. Silk, from a widow who no longer needed it. She insisted.'); });
-    tap(L, 'back', 'The linen basket', 90, 600, 200, 800, function () { say('Sheets. Clean ones. The clean ones go on the bottom.'); });
+    tap(L, 'back', 'A dressing gown on a hook', 550, 240, 700, 700, function () { say('Mine. Silk, from a widow who no longer needed it. She insisted.'); });
+    tap(L, 'back', 'The linen basket', 712, 640, 810, 800, function () { say('Sheets. Clean ones. The clean ones go on the bottom.'); });
   }
 
 
@@ -1063,6 +1078,25 @@
     v.querySelector('.rm-dark-go').addEventListener('click', function () { if (step >= STEPS.length - 1) { done(); return; } step++; show(); });
     v.querySelector('.rm-dark-back').addEventListener('click', function () { done(); });
     requestAnimationFrame(function () { v.classList.add('on'); show(); });
+  }
+  var MIRROR = [
+    [/\b(who|what) are you\b/i, ['a lodger', 'older than the glass', 'P.P. and not P.P.']], [/\b(hello|hi|hey)\b/i, ['hello', 'hello yourself', 'I see you']],
+    [/\b(help|scared|afraid)\b/i, ['you are safe here', 'light a candle', 'not yet']], [/\b(petunia|pickman)\b/i, ['she knows', 'upstairs', 'behind you']],
+    [/\b(atticus)\b/i, ['downstairs', 'he hears you', 'tell him nothing']], [/\b(love)\b/i, ['so did I', 'once', 'black ribbon']],
+    [/\?$/, ['yes', 'no', 'ask the ball', 'after the thaw', 'not in this house']]];
+  var MDEF = ['I see you', 'behind you', 'stay', 'not yet', 'run the bath', 'we were here first', 'P. P.'];
+  function mirrorWrite(fog, after) {
+    card('<h2>Write in the mirror</h2><p class="rm-hand">Breathe on the glass and write something with your finger. Keep it short; the steam doesn’t last.</p><form class="rm-mw"><input maxlength="28" autocomplete="off" aria-label="What you write in the mirror" placeholder="hello?"><button type="submit" class="soc-btn">Write it</button></form>');
+    var f = document.querySelector('.rm-mw'), inp = f && f.querySelector('input'); if (!f) return; setTimeout(function () { inp.focus(); }, 300);
+    f.addEventListener('submit', function (e) {
+      e.preventDefault(); var t = (inp.value || '').trim().slice(0, 28); if (!t) return; closeFrame();
+      var ans = MDEF; MIRROR.some(function (m) { if (m[0].test(t)) { ans = m[1]; return true; } return false; });
+      var reply = ans[Math.floor(Math.random() * ans.length)], sp = fog.querySelector('span');
+      sp.textContent = t; fog.classList.add('on'); tone(1800, .4, 'sine', .01, 1700);
+      setTimeout(function () { sp.textContent = t + ' … ' + reply; tone(220, 1.2, 'sine', .02, 200); }, 3200);
+      setTimeout(function () { say(pick('mwr', ['The steam writes back sometimes. I don’t. Mostly.', 'Don’t write your name. It remembers names.', 'Wipe it, if you like. It comes back.'])); }, 4200);
+      setTimeout(function () { fog.classList.remove('on'); after && after(); }, 9000);
+    });
   }
   function tunnels(L) {
     var vaultDay = '2026-12-27', day = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
