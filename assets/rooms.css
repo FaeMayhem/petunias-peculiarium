@@ -259,5 +259,5 @@ html.calm .house .h-glayer .rm-roll.on { animation: none; }
 /* Bartholomew the crow hops down to the peanuts and back up to his branch */
 .house .h-glayer .rm-crow { pointer-events: none; z-index: 7; transform-origin: 50% 100%; }
 .house .h-glayer .rm-crow.hop { animation: rmCrowHop 2.6s ease-in-out; }
-@keyframes rmCrowHop { 0% { transform: none; } 15% { transform: translate(-10%, -18%) rotate(-8deg); } 35%, 70% { transform: translate(-75%, 190%) rotate(4deg); } 45%, 60% { transform: translate(-75%, 196%) rotate(14deg); } 85% { transform: translate(-20%, -14%) rotate(-6deg); } 100% { transform: none; } }
+@keyframes rmCrowHop { 0% { transform: none; } 15% { transform: translate(-10%, -18%) rotate(-8deg); } 35%, 70% { transform: translate(-95%, 92%) rotate(4deg); } 45%, 60% { transform: translate(-95%, 96%) rotate(14deg); } 85% { transform: translate(-20%, -14%) rotate(-6deg); } 100% { transform: none; } }
 html.calm .house .h-glayer .rm-crow.hop { animation: none; }
