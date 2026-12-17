@@ -197,12 +197,12 @@
   }
   function build(name) {
     var h = H(); clear(); var L = layers();
-    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + name + '-' + n + '.webp?v=23">'; });
+    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + name + '-' + n + '.webp?v=24">'; });
     // floor and ceiling in 64 tiles, like the house's own: a browser drops a whole flat surface that crosses the eye
     ['floor', 'ceiling'].forEach(function (n) {
       for (var i = 0; i < 64; i++) { var t = el('span', 'h-tile', L[n]), cx = i % 8, cy = Math.floor(i / 8);
         t.style.left = (cx * 100 / 8) + '%'; t.style.top = (cy * 100 / 8) + '%';
-        t.style.backgroundImage = 'url(' + A + name + '-' + n + '.webp?v=23)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
+        t.style.backgroundImage = 'url(' + A + name + '-' + n + '.webp?v=24)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
     });
     h.stage.classList.add('rm-' + name); h.guest(true); cur = name;
     if (h.roomTone) h.roomTone(name === 'hall' || name === 'kitchen'); outdoors(name === 'glass' || name === 'out' || name === 'street' || name === 'gatel' || name === 'gater'); scape(name);
@@ -373,6 +373,15 @@
     tap(L, 'back', 'The door, back to the hall', 316, 166, 508, 780, function () { creak(); go('hall', 'door'); });
     tap(L, 'back', 'Double doors to the library', 578, 120, 806, 780, function () { creak(); go('library', 'door'); });
     img(L, 'back', 'parlor-ball.png', 116, 470, 206, 570, 'rm-ball');
+    // 16 Dec (Marie): more detail, shelves, artwork. tools/rooms_art13.py
+    tap(L, 'front', 'A spirit photograph: a woman, and someone behind her', 40, 110, 230, 364, function () { say(pick('sp1', ['William Mumler, Boston, 1862. He photographed Mary Todd Lincoln with Abraham’s hands on her shoulders. He was tried for fraud and acquitted.', 'Double exposure, the sceptics said. She paid five dollars for it, and she looked at it every day.'])); });
+    tap(L, 'front', 'Another spirit photograph', 594, 110, 784, 364, function () { say(pick('sp2', ['The extra is always a little blurred. The dead don’t sit still for the exposure.', 'I know who that is behind her. So does she. Neither of us will say.'])); });
+    tap(L, 'right', 'A whatnot of séance things: a trumpet, a slate, a planchette, a bell jar of wax flowers, a skull', 320, 140, 490, 790, function () { say(pick('what', ['The trumpet floats round the table in the dark, and the voices come out of it. Luminous paint on the rim, so you can see it fly.', 'Slate writing: you hold the slate under the table and a message appears. The chalk is in a fingernail. Usually.', 'Wax flowers under glass, from a funeral in 1858. They’ve outlasted everyone at it.'])); });
+    tap(L, 'back', 'A hair wreath in a shadow box: In Memory', 60, 200, 260, 410, function () { say('A wreath made from the hair of everyone in the family who died that decade. You can see the different colours. The grey loops are Grandmother. The red are my brother.'); });
+    tap(L, 'left', 'Cabinet photographs of the departed', 40, 140, 236, 330, function () { say(pick('pm', ['Post-mortem portraits. You sat for one photograph in your life, and sometimes it was after it.', 'The one on the chaise is a girl of ten, with violets. They propped her eyes open with a little paint. I won’t.'])); });
+    tap(L, 'left', 'Shelves: books, black-ribboned candles, witch balls', 40, 330, 236, 780, function () { say(pick('lsh', ['Witch balls: hang one in the window and anything coming in gets caught in the glass. Mine are full.', 'Candles with black ribbon, for the anniversaries. I go through a lot of candles.'])); });
+    tap(L, 'left', 'A stuffed owl and a jet casket', 590, 330, 786, 640, function () { say(pick('owl', ['The owl came from a medium in Lynn. She said it carried the messages. It does look like it knows something.', 'Jet beads on the casket. Inside: one glove, one tooth, one letter. All different people.'])); });
+    tap(L, 'left', 'More cabinet photographs', 590, 140, 786, 330, function () { say('Cartes de visite of the family. Never put the dead ones and the living ones on the same shelf. They argue.'); });
     tap(L, 'back', 'A crystal ball on a small table', 108, 460, 214, 580, function (b) {
       var bl = L.back.querySelector('.rm-ball'); bl.classList.remove('swirl'); void bl.offsetWidth; bl.classList.add('swirl');
       // ask it a question (16 Dec, Marie: a Magic 8 Ball, Pickman style): a random answer each time, swirling up out of the fog
