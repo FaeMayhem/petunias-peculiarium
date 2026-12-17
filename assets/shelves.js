@@ -14,7 +14,7 @@
       ["Holmes, The Contagiousness of Puerperal Fever (1843)", "Oliver Wendell Holmes said it before Semmelweis, on Beacon Hill. Nobody listened to him either."],
       ["Burton, The Anatomy of Melancholy", "Never finished it. Nobody has. It’s the only book in the house that reads you back."],
       ["Darwin, On the Origin of Species", "Atticus borrows it to argue with."],
-      ["J. Marion Sims, Clinical Notes on Uterine Surgery (1866)", "Shelved spine-in, with my note tucked in the cover. Read the note. Then put the book back the way you found it, facing the wall."],
+      ["J. Marion Sims, Clinical Notes on Uterine Surgery (1866)", "Facing the wall, where it belongs. I don’t discuss him. Read the note."],
       ["Mary Roach, Stiff (2003)", "She thinks she’s being cheeky. She’s being accurate. I laughed out loud, and I don’t, often."]
     ]],
     goth: ["Gothic and horror", [
@@ -80,9 +80,8 @@
   var told = {};
   /* Marie, 16 Dec: Sims's book has a note in Petunia's hand that you see before you look through the shelves. */
   var SIMS = '<div class="ps-sims"><p class="ps-pin">A note, pinned to the shelf edge, in Petunia’s hand:</p>' +
-    '<p>J. Marion Sims. They call him the father of gynaecology. In Montgomery, Alabama, between 1845 and 1849, he operated again and again on enslaved women who could not refuse him: Anarcha, Betsey, Lucy, and others whose names he never wrote down. Anarcha alone, thirty times. No ether, though ether was in use by late 1846. He shared the belief of his day that they did not feel pain as white women did, and he operated as if it were true.</p>' +
-    '<p>His book stays on my shelf, facing the wall, so that I remember what the work cost and who paid. Medicine is full of advances bought like this, and every one of them comes with a reason why it was necessary. Mostly the reasons were for the doctor.</p>' +
-    '<p>I have done things in my cellar that I would not defend. I chose them. They did not.</p><p class="ps-sig">P. P.</p></div>';
+    '<p>J. Marion Sims. What he did was torture, in its essence, done in the name of science. That it was done to women, in gynaecology, makes it more frightening still.</p>' +
+    '<p>His book faces the wall. I keep it so I remember.</p><p class="ps-sig">P. P.</p></div>';
   function open(which) {
     var G = window.PeculiariumGames; if (!G || !G.show) return;
     var simsSet = (SETS[which] || SETS.study)[1].indexOf('anat') >= 0, seen = false; try { seen = localStorage.getItem('pec-sims-note') === '1'; } catch (e) {}

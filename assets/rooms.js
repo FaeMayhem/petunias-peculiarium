@@ -1050,7 +1050,7 @@
       var pin = at(L, 'front', 'rm-pin', p[1] - 10, p[2] - 22, p[1] + 10, p[2] + 2);
       tap(L, 'front', 'A pin on the map: ' + p[3], p[1] - 22, p[2] - 30, p[1] + 22, p[2] + 10, function () { say(p[4]); });
     });
-    tap(L, 'front', 'A great chart of New England', 60, 60, 764, 512, function () { say('The season’s route. A pin goes in for every place we’ve been. It fills in as the episodes come out.'); });
+    tap(L, 'front', 'A great chart of New England. Tap to open the map board.', 60, 60, 764, 512, function () { openFrame('map-board.html?embed=1', 'The map board'); });
     var shelf = SOUV.filter(function (it) { return day >= it[0]; });
     shelf.forEach(function (it, i) {
       var row = i < 4 ? 0 : 1, col = i % 4, x = 372 + col * 102, y = row ? 336 : 176;

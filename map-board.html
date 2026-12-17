@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The map board | Petunia&#x27;s Peculiarium</title>
+  <script>if (/[?&]embed=1/.test(location.search)) document.documentElement.classList.add("embed");</script>
+  <meta name="description" content="Every place in Petunia&#x27;s Peculiarium, pinned on a map.">
+  <meta name="theme-color" content="#111614">
+  <meta property="og:title" content="The map board | Petunia&#x27;s Peculiarium">
+  <meta property="og:description" content="Every place in Petunia&#x27;s Peculiarium, pinned on a map.">
+  <meta property="og:image" content="https://petuniaspeculiarium.com/assets/img/show-art-1200.jpg">
+  <link rel="icon" type="image/png" href="assets/img/favicon.png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css?v=112">
+  <script src="assets/access.js?v=5"></script>
+  <link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css">
+  <style>#board{height:70vh;min-height:420px;border:6px solid #5a3a1c;border-radius:6px;box-shadow:0 6px 20px #000a}html.embed #board{height:86vh}.leaflet-popup-content-wrapper{background:#f3ead0;color:#2a160a;border-radius:4px;font-family:"Source Serif 4",Georgia,serif}.leaflet-popup-tip{background:#f3ead0}.mb-pop h3{margin:0 0 .2em;font:1.15em "IM Fell English",Georgia,serif;color:#2a160a}.mb-pop p{margin:.3em 0}.mb-pop .when{font-style:italic;color:#6e2a24}.mb-pop a{color:#6e2a24}.mb-pop img{width:100%;border-radius:3px;margin-top:.4em}.mb-legend{font-style:italic;opacity:.85}.mb-pin{width:26px;height:26px;border-radius:50% 50% 50% 0;background:#8a1c1c;border:2px solid #f3ead0;transform:rotate(-45deg);box-shadow:0 2px 4px #0008}.mb-pin.home{background:#3e4a2a}.mb-pin i{display:block;width:8px;height:8px;margin:7px;border-radius:50%;background:#f3ead0}</style>
+</head>
+<body>
+  <header class="site">
+    <div class="wrap">
+      <span class="corners"></span>
+      <a href="./"><img class="medallion small" src="assets/img/jar-medallion.png" alt="Petunia's Peculiarium home" width="370" height="437"></a>
+      <p class="kicker">Petunia's Peculiarium</p>
+      <h1>The map board</h1>
+      <p class="tagline plain">Every story, pinned where it happened.</p>
+    </div>
+  </header>
+  <nav class="site-nav" aria-label="Site"><a href="./">&#8962; Home</a><a href="petunia.html">Meet Petunia</a><a href="transcripts.html">Transcripts</a><a href="noticeboard.html">Notice Board</a><a href="extras.html">Extras</a><a href="mailto:petunia@petuniaspeculiarium.com">Write to Petunia</a></nav>
+  <main class="wrap">
+    <p class="mb-legend">Every place the stories have taken us, pinned on a real map. Tap a pin for the story, Petunia’s own drawing of the place, and the episode. A new pin goes in with each episode.</p>
+    <div id="board" role="region" aria-label="Map of the places in the stories"></div>
+    <noscript><p>The map needs JavaScript. Every place is also listed on each episode’s page.</p></noscript>
+  </main>
+  <script src="assets/vendor/leaflet/leaflet.js"></script>
+  <script>
+  (function () {
+    // Pins: [lat, lng, title, when, Petunia's line, episode page, hand-drawn map (images/maps), shown from (Boston date)]
+    var PINS = [
+      [42.3512, -71.0605, 'The Pickwick Club, Beach Street', '4 July 1925', 'The dance hall that fell forty feet, with the dancers in it.', 'episodes/ep01-forty-feet-down.html', 'ep01', '2026-10-01'],
+      [42.3196, -70.9300, 'Fort Warren, Georges Island', 'the 1860s', 'Where the Lady in Black walks the ramparts, still looking for her husband.', 'episodes/ep02-lady-in-black.html', 'ep02', '2026-10-01'],
+      [42.3633, -71.0690, 'The Ether Dome, Massachusetts General Hospital', '16 October 1846', 'The first public operation under ether, and three men who each said it was theirs.', 'episodes/ep03-ether-dome.html', 'ep03', '2026-10-01'],
+      [42.3618, -71.0666, 'The Medical College, North Grove Street', 'November 1849', 'Where Dr. Parkman went in and did not come out, except in pieces.', 'episodes/ep04-turkey-for-mr-littlefield.html', 'ep04', '2026-10-01'],
+      [42.3593, -71.0592, 'Scollay Square: the dime museums', '1880s', 'Isaac W. Sprague, the Living Skeleton, paid by the week and by the pound.', 'episodes/ep05-worth-his-weight-in-dimes.html', 'ep05', '2026-10-01'],
+      [43.1214, -70.4764, 'Boon Island, off York, Maine', 'December 1710', 'The Nottingham Galley struck here. Twenty-four days on the rock.', 'episodes/ep06-boon-appetit.html', 'ep06', '2026-12-13'],
+      [42.3629, -71.0684, 'Padihershef, at the General', 'since 1823', 'An Egyptian stonecutter who came to Boston by ship, and has been in the Ether Dome ever since.', 'episodes/bonus-padihershef.html', 'padihershef', '2026-10-01']
+    ];
+    var day = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
+    var map = L.map('board', { scrollWheelZoom: false }).setView([42.62, -70.9], 9);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(map);
+    function icon(cls) { return L.divIcon({ className: '', html: '<div class="mb-pin ' + (cls || '') + '"><i></i></div>', iconSize: [26, 26], iconAnchor: [13, 26], popupAnchor: [0, -24] }); }
+    var pts = [];
+    PINS.forEach(function (p) {
+      if (day < p[7]) return;
+      pts.push([p[0], p[1]]);
+      L.marker([p[0], p[1]], { icon: icon(), title: p[2], alt: p[2] }).addTo(map).bindPopup('<div class="mb-pop"><h3>' + p[2] + '</h3><p class="when">' + p[3] + '</p><p>' + p[4] + '</p><a href="images/maps/' + p[6] + '.webp" target="_blank" rel="noopener"><img src="images/maps/' + p[6] + '.webp" alt="Petunia’s hand-drawn map of ' + p[2] + '"></a><p><a href="' + p[5] + '" target="_top">The story</a></p></div>', { maxWidth: 280 });
+    });
+    L.marker([42.3588, -71.0676], { icon: icon('home'), title: 'Pickman House, Beacon Hill (roughly)' }).addTo(map).bindPopup('<div class="mb-pop"><h3>Pickman House</h3><p class="when">Beacon Hill, roughly</p><p>I won’t tell you the number. You found the house once; you can find it again.</p></div>');
+    if (pts.length) map.fitBounds(pts, { padding: [30, 30] });
+  })();
+  </script>
+  <footer class="site">
+    <div class="wrap">
+      <p><a href="./">All episodes</a> · Petunia's Peculiarium is written and performed by Marie Alessandro. Petunia Pickman is a character created by Marie Alessandro.</p>
+      <p>Write to Petunia: <a href="mailto:petunia@petuniaspeculiarium.com">petunia@petuniaspeculiarium.com</a></p>
+    </div>
+  </footer>
+  <script src="assets/cabinet.js?v=10" defer></script>
+  <script src="assets/curios.js?v=52" defer></script>
+  <script src="assets/wonders.js?v=17" defer></script>
+</body>
+</html>
