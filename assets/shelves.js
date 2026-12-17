@@ -14,6 +14,7 @@
       ["Holmes, The Contagiousness of Puerperal Fever (1843)", "Oliver Wendell Holmes said it before Semmelweis, on Beacon Hill. Nobody listened to him either."],
       ["Burton, The Anatomy of Melancholy", "Never finished it. Nobody has. It’s the only book in the house that reads you back."],
       ["Darwin, On the Origin of Species", "Atticus borrows it to argue with."],
+      ["J. Marion Sims, Clinical Notes on Uterine Surgery (1866)", "Shelved spine-in, with my note tucked in the cover. Read the note. Then put the book back the way you found it, facing the wall."],
       ["Mary Roach, Stiff (2003)", "She thinks she’s being cheeky. She’s being accurate. I laughed out loud, and I don’t, often."]
     ]],
     goth: ["Gothic and horror", [
@@ -77,13 +78,25 @@
     penelope: ["Penelope’s shelf", [], false]
   };
   var told = {};
+  /* Marie, 16 Dec: Sims's book has a note in Petunia's hand that you see before you look through the shelves. */
+  var SIMS = '<div class="ps-sims"><p class="ps-pin">A note, pinned to the shelf edge, in Petunia’s hand:</p>' +
+    '<p>J. Marion Sims. They call him the father of gynaecology. In Montgomery, Alabama, between 1845 and 1849, he operated again and again on enslaved women who could not refuse him: Anarcha, Betsey, Lucy, and others whose names he never wrote down. Anarcha alone, thirty times. No ether, though ether was in use by late 1846. He shared the belief of his day that they did not feel pain as white women did, and he operated as if it were true.</p>' +
+    '<p>His book stays on my shelf, facing the wall, so that I remember what the work cost and who paid. Medicine is full of advances bought like this, and every one of them comes with a reason why it was necessary. Mostly the reasons were for the doctor.</p>' +
+    '<p>I have done things in my cellar that I would not defend. I chose them. They did not.</p><p class="ps-sig">P. P.</p></div>';
   function open(which) {
     var G = window.PeculiariumGames; if (!G || !G.show) return;
+    var simsSet = (SETS[which] || SETS.study)[1].indexOf('anat') >= 0, seen = false; try { seen = localStorage.getItem('pec-sims-note') === '1'; } catch (e) {}
+    if (simsSet && !seen) {
+      var n0 = G.show('<h2>Before you look</h2>' + SIMS + '<div class="pg-btns"><button type="button" class="pg-btn" data-a="go">Go on to the shelves</button></div>', 'A note from Petunia');
+      n0.querySelector('[data-a="go"]').addEventListener('click', function () { try { localStorage.setItem('pec-sims-note', '1'); } catch (e) {} open(which); });
+      return;
+    }
     var s = SETS[which] || SETS.study, e = G.esc, n = 0;
     var html = "<h2>" + e(s[0]) + '</h2><p class="pg-sub">Tap a book to hear what she thinks of it.</p>' +
       s[1].map(function (k) { var sec = B[k];
         return '<h3>' + e(sec[0]) + '</h3><div class="ps-shelf">' + sec[1].map(function (b) { var i = n++;
           return '<button type="button" class="ps-book" data-i="' + i + '"><b>' + e(b[0]) + '</b><span hidden>' + e(b[1]) + "</span></button>"; }).join("") + "</div>"; }).join("") +
+      (simsSet ? '<details class="ps-simsre"><summary>Petunia’s note about Sims</summary>' + SIMS + '</details>' : '') +
       (s[2] ? '<p class="ps-note"><button type="button" class="ps-behind">One book on the bottom shelf sits a little proud of the rest</button><span hidden>Behind it: a bundle of letters, tied in black ribbon. The hand is not hers. “Don’t,” she says, from somewhere. “Put them back.” You put them back.</span></p>' : "");
     var w = G.show(html, s[0]);
     Array.prototype.forEach.call(w.querySelectorAll(".ps-book, .ps-behind"), function (b) { b.addEventListener("click", function () {
@@ -93,7 +106,9 @@
   var css = document.createElement("style");
   css.textContent = ".ps-shelf{display:grid;gap:.35rem}.ps-book,.ps-behind{text-align:left;font:inherit;cursor:pointer;background:rgba(255,255,255,.3);border:1px solid rgba(120,80,40,.4);border-left:6px solid #6e2a24;border-radius:2px;padding:.45rem .6rem;color:inherit}" +
     ".ps-book b{font-weight:600}.ps-book span,.ps-note span{display:block;margin-top:.3rem;font-style:italic;color:#4a2a14}.ps-shelf .ps-book:nth-child(3n+2){border-left-color:#3d5a6e}.ps-shelf .ps-book:nth-child(3n){border-left-color:#3e4a2a}" +
-    ".ps-note{margin-top:1rem}.ps-note span{margin-top:.5rem}";
+    ".ps-note{margin-top:1rem}.ps-note span{margin-top:.5rem}" +
+    ".ps-sims{background:#f6efd8;border:1px solid #b8a070;box-shadow:2px 3px 8px rgba(0,0,0,.25);padding:.8rem 1rem;transform:rotate(-.6deg);font-style:italic;color:#3a2412}.ps-sims p{margin:.4rem 0}.ps-pin{font-style:normal;font-size:.85em;color:#6e2a24}.ps-sig{text-align:right}" +
+    ".ps-simsre{margin-top:1rem}.ps-simsre summary{cursor:pointer;color:#6e2a24}";
   document.head.appendChild(css);
   /* ---------- potions you can use (16 Dec, Marie: "potions lying around should be usable as well").
      Tap one, read the label, sip or leave it. A sip does something small for about twenty seconds: the light changes,
@@ -106,8 +121,19 @@
     wake:       ['One to wake', '#ffb030', 'Coca leaf and coffee and something from a sailor. Your heart taps along like a telegraph.', 'jitter', 880],
     sleep:      ['One to sleep', '#4a5aa8', 'Valerian and poppy. The lamps blur into little moons.', 'drowse', 196],
     forget:     ['One to forget', '#9aa0a8', 'Lethe water, allegedly. You forget what you were doing. So does the room, for a moment: it goes grey.', 'grey', 262],
-    tonic:      ['A green tonic, from the glasshouse', '#4fb06a', 'Mostly wormwood. A green fairy sits on the rim of your eye for a while and comments on everything.', 'breathe', 349]
+    tonic:      ['A green tonic, from the glasshouse', '#4fb06a', 'Mostly wormwood. A green fairy sits on the rim of your eye for a while and comments on everything.', 'breathe', 349],
+    bathoil:    ['Rose and lavender bath oil', '#e8a0c0', 'Not for drinking, strictly, but you’ve had a sniff and your shoulders come down from round your ears.', 'drowse', 294]
   };
+  /* Marie, 16 Dec: Petunia keeps dangerous things about, but she won't let you drink them. She snatches them out of your hand
+     and they vanish (for the rest of the day). The safe ones give a boost the games can use later (pec-boosts). */
+  var DANGER = { nightshade: 'Not that one. Belladonna. Give it here.', donot: 'It says DO NOT. In capitals. I wrote it. Hand it over.', laudanum: 'Laudanum is not a restorative, whatever the label says. I wrote the label. Mine.' };
+  var BOOST = { prussian: ['resolve', 'Steadiness'], wake: ['energy', 'Energy: you’ll need less rest for a while'], sleep: ['rest', 'Rest: you feel as if you slept a whole night'], forget: ['calm', 'Calm'], tonic: ['vitality', 'Vitality'], bathoil: ['rest', 'Rest'] };
+  function boost(id) {
+    var b = BOOST[id]; if (!b) return '';
+    try { var o = JSON.parse(localStorage.getItem('pec-boosts') || '{}'); o[b[0]] = { n: ((o[b[0]] || {}).n || 0) + 1, at: Date.now() }; localStorage.setItem('pec-boosts', JSON.stringify(o)); } catch (e) {}
+    return b[1];
+  }
+  function snatched(id) { try { return localStorage.getItem('pec-snatch-' + id) === String(Math.floor(Date.now() / 864e5)); } catch (e) { return false; } }
   var vfx = null, vT = 0;
   function sip(id) {
     var p = POT[id] || POT.tonic, html = document.documentElement, calm = html.classList.contains('calm') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -122,11 +148,21 @@
     try { var n = +(localStorage.getItem('pec-sips') || 0) + 1; localStorage.setItem('pec-sips', n); } catch (e) {}
     return p[2];
   }
-  function potion(id, where) {
+  function potion(id, where, el) {
     var G = window.PeculiariumGames, p = POT[id] || POT.tonic; if (!G || !G.show) { if (window.PeculiariumSay) window.PeculiariumSay(where || p[0]); return; }
+    if (DANGER[id]) {
+      var w0 = G.show('<h2>' + G.esc(p[0]) + '</h2><p class="pg-sub">' + G.esc(where || '') + '</p><div class="pv-bottle" style="--pv:' + p[1] + '"></div>' +
+        '<div class="pg-btns"><button type="button" class="pg-btn" data-a="sip">Take a sip</button><button type="button" class="pg-btn ghost" data-a="no">Put it back</button></div>', p[0]);
+      w0.querySelector('[data-a="sip"]').addEventListener('click', function () {
+        var bt = w0.querySelector('.pv-bottle'); bt.classList.add('pv-snatch');
+        setTimeout(function () { G.close(); if (el) el.style.display = 'none'; try { localStorage.setItem('pec-snatch-' + id, String(Math.floor(Date.now() / 864e5))); } catch (e) {} if (window.PeculiariumSay) window.PeculiariumSay(DANGER[id]); }, 700);
+      });
+      w0.querySelector('[data-a="no"]').addEventListener('click', function () { G.close(); });
+      return;
+    }
     var w = G.show('<h2>' + G.esc(p[0]) + '</h2><p class="pg-sub">' + G.esc(where || 'A little bottle, still corked.') + '</p><div class="pv-bottle" style="--pv:' + p[1] + '"></div>' +
       '<div class="pg-btns"><button type="button" class="pg-btn" data-a="sip">Take a sip</button><button type="button" class="pg-btn ghost" data-a="no">Put it back</button></div>', p[0]);
-    w.querySelector('[data-a="sip"]').addEventListener('click', function () { var t = sip(id); G.close(); if (window.PeculiariumSay) window.PeculiariumSay(t); });
+    w.querySelector('[data-a="sip"]').addEventListener('click', function () { var t = sip(id), bo = boost(id); G.close(); if (window.PeculiariumSay) window.PeculiariumSay(t + (bo ? ' [' + bo + ']' : '')); });
     w.querySelector('[data-a="no"]').addEventListener('click', function () { G.close(); });
   }
   css.textContent += '.pv-fx{position:fixed;inset:0;z-index:9000;pointer-events:none;background:radial-gradient(circle at 50% 50%,transparent 35%,var(--pv) 140%);mix-blend-mode:screen;opacity:0;animation:pvIn 1.5s ease forwards}' +
@@ -136,7 +172,9 @@
     '.pv-jitter{backdrop-filter:contrast(1.1) saturate(1.2)}.pv-jitter:not(.calm){animation:pvIn 1.5s ease forwards,pvJit .9s steps(2) 1.5s infinite}@keyframes pvJit{0%,100%{opacity:.55}50%{opacity:.4}}' +
     '.ps-book [hidden],.ps-note [hidden]{display:none!important}' +
     '.pv-bottle{width:70px;height:110px;margin:2.4rem auto 1rem;border-radius:10px 10px 22px 22px;background:linear-gradient(90deg,rgba(255,255,255,.35),transparent 40%),var(--pv);box-shadow:0 0 30px var(--pv),inset 0 -20px 30px rgba(0,0,0,.3);position:relative}' +
+    '.pv-snatch{animation:pvSnatch .7s ease-in forwards}@keyframes pvSnatch{30%{transform:translate(10px,-6px) rotate(8deg)}100%{transform:translate(260px,-200px) rotate(40deg) scale(.4);opacity:0}}' +
+    '.pv-boost{display:inline-block;margin-left:.4em;padding:0 .4em;border-radius:3px;background:#3e4a2a;color:#f3ead0;font-style:normal;font-size:.85em}' +
     '.pv-bottle::before{content:"";position:absolute;left:24px;top:-26px;width:22px;height:28px;background:#8a5a32;border-radius:3px}';
-  window.PeculiariumShelves = { open: open, books: B, potion: potion, sip: sip };
+  window.PeculiariumShelves = { open: open, books: B, potion: potion, sip: sip, snatched: snatched };
   window.PeculiariumPotion = potion;
 })();

@@ -622,7 +622,7 @@
     tap(L, 'front', 'Candles on the rim of the bath', 130, 420, 210, 500, function () { say('Lit for you. A bath by candlelight, a glass of something green, and a book you’re not supposed to get wet.'); });
     tap(L, 'front', 'Botanical plates: foxglove and belladonna', 60, 80, 230, 320, function () { say('Digitalis. One leaf steadies the heart and two stop it. I hang it where I can see it from the bath.'); });
     tap(L, 'front', 'A botanical plate: deadly nightshade', 594, 80, 764, 320, function () { say('Belladonna. Ladies dropped it in their eyes to make their pupils large and lovely. Some of them went blind. They were very lovely.'); });
-    tap(L, 'front', 'A shelf of bath oils in coloured glass, and a fern', 260, 230, 560, 304, function () { if (window.PeculiariumPotion) window.PeculiariumPotion('laudanum', 'Rose oil, lavender oil, and one small bottle at the end that isn’t for the bath at all.'); });
+    tap(L, 'front', 'A shelf of bath oils in coloured glass, and a fern', 260, 230, 560, 304, function () { if (window.PeculiariumPotion) window.PeculiariumPotion('bathoil', 'Rose oil, lavender oil, bergamot, and one small brown bottle at the end that Petunia keeps an eye on.'); });
     tap(L, 'back', 'A console table: flowers, bath oils, a powder box, a candle, and towels', 26, 500, 290, 800, function () { say(pick('cons', ['Fresh towels on the shelf. Warm ones, if the geyser’s been on.', 'Lavender, rose and bergamot. The flowers are from the glasshouse; they’re only slightly poisonous.', 'Help yourself to the powder. It’s rice powder. The other box is arsenic. The other box is not here.'])); });
     tap(L, 'back', 'A little painting of the sea at dusk, signed P.P.', 60, 330, 230, 470, function () { say('Mine. I painted it from the window at Nahant. The ship on the horizon wasn’t there. I painted it anyway.'); });
 
@@ -1139,12 +1139,20 @@
     v.querySelector('.rm-dark-back').addEventListener('click', function () { done(); });
     requestAnimationFrame(function () { v.classList.add('on'); show(); });
   }
+  /* who answers in the mirror (16 Dec, Marie): any spirit at all, but most often Great-Aunt Celandine, who has opinions.
+     Petunia, who doesn't believe in ghosts, is annoyed whenever she has to acknowledge it. */
   var MIRROR = [
-    [/\b(who|what) are you\b/i, ['a lodger', 'older than the glass', 'P.P. and not P.P.']], [/\b(hello|hi|hey)\b/i, ['hello', 'hello yourself', 'I see you']],
-    [/\b(help|scared|afraid)\b/i, ['you are safe here', 'light a candle', 'not yet']], [/\b(petunia|pickman)\b/i, ['she knows', 'upstairs', 'behind you']],
-    [/\b(atticus)\b/i, ['downstairs', 'he hears you', 'tell him nothing']], [/\b(love)\b/i, ['so did I', 'once', 'black ribbon']],
-    [/\?$/, ['yes', 'no', 'ask the ball', 'after the thaw', 'not in this house']]];
-  var MDEF = ['I see you', 'behind you', 'stay', 'not yet', 'run the bath', 'we were here first', 'P. P.'];
+    [/\b(who|what) are you\b/i, ['a lodger, like you', 'older than the glass', 'Celandine. Tell Petunia to sit up straight. — C.']],
+    [/\b(hello|hi|hey|good (evening|morning|night))\b/i, ['hello', 'hello yourself', 'I see you', 'Finally, a caller. — C.']],
+    [/\b(help|scared|afraid)\b/i, ['you are safe here', 'light a candle', 'not in this house', 'Nothing here will hurt you. Not tonight. — C.']],
+    [/\b(petunia|pickman)\b/i, ['she knows', 'upstairs', 'behind you', 'My niece. She never visits. — C.']],
+    [/\b(atticus)\b/i, ['downstairs', 'he hears you', 'tell him nothing', 'That boy owes me a waltz. — C.']],
+    [/\b(celandine|aunt)\b/i, ['Present. — C.', 'You rang? — C.', 'Don’t touch my hat in the attic. — C.']],
+    [/\b(love)\b/i, ['so did I', 'once', 'black ribbon', 'The letters behind the book. Ask her. — C.']],
+    [/\b(planet|portal|linen|astrology|stars)\b/i, ['not yet', 'the planets in a row', 'Count the days in my ephemeris. — C.']],
+    [/\?$/, ['yes', 'no', 'ask the ball', 'after the thaw', 'not in this house', 'Yes, dear. — C.', 'Certainly not. — C.']]];
+  var MDEF = ['I see you', 'behind you', 'stay', 'not yet', 'we were here first', 'who let you in', 'Lovely handwriting. — C.', 'wipe it before she sees'];
+  var MPET = ['There’s no one in the mirror. It’s condensation. I’m a woman of science.', 'If that was Aunt Celandine, she can stop it. She’s been dead since 1871 and she still interrupts.', 'Don’t encourage it.', 'The steam writes back sometimes. I don’t. Mostly.'];
   function mirrorWrite(fog, after) {
     card('<h2>Write in the mirror</h2><p class="rm-hand">Breathe on the glass and write something with your finger. Keep it short; the steam doesn’t last.</p><form class="rm-mw"><input maxlength="28" autocomplete="off" aria-label="What you write in the mirror" placeholder="hello?"><button type="submit" class="soc-btn">Write it</button></form>');
     var f = document.querySelector('.rm-mw'), inp = f && f.querySelector('input'); if (!f) return; setTimeout(function () { inp.focus(); }, 300);
@@ -1154,7 +1162,7 @@
       var reply = ans[Math.floor(Math.random() * ans.length)], sp = fog.querySelector('span');
       sp.textContent = t; fog.classList.add('on'); tone(1800, .4, 'sine', .01, 1700);
       setTimeout(function () { sp.textContent = t + ' … ' + reply; tone(220, 1.2, 'sine', .02, 200); }, 3200);
-      setTimeout(function () { say(pick('mwr', ['The steam writes back sometimes. I don’t. Mostly.', 'Don’t write your name. It remembers names.', 'Wipe it, if you like. It comes back.'])); }, 4200);
+      setTimeout(function () { say(pick('mwr', MPET)); }, 4200);
       setTimeout(function () { fog.classList.remove('on'); after && after(); }, 9000);
     });
   }

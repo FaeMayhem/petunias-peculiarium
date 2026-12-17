@@ -16,7 +16,7 @@
   (function () {
     var gj = document.createElement("script"); gj.src = root + "assets/games.js?v=6"; gj.async = false; document.head.appendChild(gj);
     var sj = document.createElement("script"); sj.src = root + "assets/subject.js?v=3"; sj.async = false; document.head.appendChild(sj);
-    var bj = document.createElement("script"); bj.src = root + "assets/shelves.js?v=1"; bj.async = false; document.head.appendChild(bj);
+    var bj = document.createElement("script"); bj.src = root + "assets/shelves.js?v=3"; bj.async = false; document.head.appendChild(bj);
   })();
   var html = document.documentElement;
 

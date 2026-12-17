@@ -337,9 +337,10 @@
       var vday = Math.floor(Date.now() / 864e5);
       VIALS.forEach(function (v, i) {
         if ((vday + i) % 3 === 2) return;                       // a couple are away each day
+        if (window.PeculiariumShelves && window.PeculiariumShelves.snatched && window.PeculiariumShelves.snatched(v[7])) return;   // Petunia took it off you today
         if (v[0] === 'right' && !FIRE_OPEN) return;           // the mantel is under its sheet until Dec 13
         var b = hot(faces[v[0]], 'A tiny glowing vial', v[1], v[2], v[3], v[4], function () {
-          b.classList.remove('vpop'); void b.offsetWidth; b.classList.add('vpop'); if (window.PeculiariumPotion) window.PeculiariumPotion(v[7], v[6]); else say(v[6]);
+          b.classList.remove('vpop'); void b.offsetWidth; b.classList.add('vpop'); if (window.PeculiariumPotion) window.PeculiariumPotion(v[7], v[6], b); else say(v[6]);
         });
         b.classList.add('h-vial'); b.style.setProperty('--v', v[5]);
         b.innerHTML = '<svg viewBox="0 0 20 40" aria-hidden="true"><rect x="7" y="1" width="6" height="6" rx="1" fill="#8a5a32"/><path d="M7 7h6v6l4 7v14a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V20l4-7z" fill="rgba(210,230,236,.18)" stroke="rgba(235,244,248,.8)" stroke-width="1.2"/><path d="M4 24h12v10a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="var(--v)"/></svg>';
