@@ -207,12 +207,12 @@
       return;
     }
     var h = H(); clear(); var L = layers();
-    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + name + '-' + n + '.webp?v=34">'; });
+    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + name + '-' + n + '.webp?v=35">'; });
     // floor and ceiling in 64 tiles, like the house's own: a browser drops a whole flat surface that crosses the eye
     ['floor', 'ceiling'].forEach(function (n) {
       for (var i = 0; i < 64; i++) { var t = el('span', 'h-tile', L[n]), cx = i % 8, cy = Math.floor(i / 8);
         t.style.left = (cx * 100 / 8) + '%'; t.style.top = (cy * 100 / 8) + '%';
-        t.style.backgroundImage = 'url(' + A + name + '-' + n + '.webp?v=34)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
+        t.style.backgroundImage = 'url(' + A + name + '-' + n + '.webp?v=35)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
     });
     h.stage.classList.add('rm-' + name); h.guest(true); cur = name;
     if (window.PeculiariumAtmos) window.PeculiariumAtmos.set(name, h.stage);
@@ -421,12 +421,38 @@
   }
 
 
+  /* ---------- the sky as a dome (17 Dec 2026, Marie: the roof's sky looked like a room). Each face's sky is worked out from the
+     direction you're looking, so its colour depends only on height above the horizon and the faces meet without a seam. ---------- */
+  var DOME = { night: ['#24315c', '#1a2548', '#121b38', '#0b1228', '#090e20'], dawn: ['#f2c890', '#e2a27e', '#a98aa0', '#5b5a8a', '#474878'],
+               day: ['#dbe7ee', '#bfd5e6', '#9fc2e1', '#7caad7', '#6d9ed1'], dusk: ['#e8905c', '#c96c6a', '#a0587a', '#4a3a6a', '#2b2a5a'] },
+      DOME_AT = [0, 8, 25, 60, 90], domeCache = {};
+  function domeSky(sky, face, x0, y0, x1, y1, tod) {
+    if (face === 'floor' || !DOME[tod]) return;
+    var key = [face === 'ceiling' ? 'c' : 'w', x0, y0, x1, y1, tod].join(','), url = domeCache[key];
+    if (!url) {
+      var N = 96, cv = document.createElement('canvas'); cv.width = cv.height = N; var g = cv.getContext('2d'), im = g.createImageData(N, N);
+      var st = DOME[tod].map(function (h) { return [parseInt(h.substr(1, 2), 16), parseInt(h.substr(3, 2), 16), parseInt(h.substr(5, 2), 16)]; });
+      var W = 824, Hh = face === 'ceiling' ? 824 : 820;
+      for (var j = 0; j < N; j++) for (var i = 0; i < N; i++) {
+        var u = (x0 + (x1 - x0) * (i + .5) / N) / W * 2 - 1, v = (y0 + (y1 - y0) * (j + .5) / N) / Hh * 2 - 1;
+        var el_ = face === 'ceiling' ? Math.atan2(1, Math.sqrt(u * u + v * v)) : Math.atan2(-v, Math.sqrt(1 + u * u));
+        var d = Math.max(0, el_ * 180 / Math.PI), k = 0; while (k < DOME_AT.length - 2 && d > DOME_AT[k + 1]) k++;
+        var t = Math.min(1, (d - DOME_AT[k]) / (DOME_AT[k + 1] - DOME_AT[k])), o = (j * N + i) * 4;
+        for (var c = 0; c < 3; c++) im.data[o + c] = st[k][c] + (st[k + 1][c] - st[k][c]) * t;
+        im.data[o + 3] = 255;
+      }
+      g.putImageData(im, 0, 0); url = domeCache[key] = cv.toDataURL();
+    }
+    sky.style.background = 'url(' + url + ') 0 0 / 100% 100% no-repeat';
+  }
+
   /* ---------- the sky behind a window (same as the guest room's): Boston time of day, the real moon, stars ---------- */
   function skyAt(L, face, x0, y0, x1, y1, moonPos) {
     var bh = +new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', hourCycle: 'h23' }).format(new Date());
     var bm = +new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', minute: 'numeric' }).format(new Date());
     var hr = bh + bm / 60, tod = hr < 5.5 || hr >= 19 ? 'night' : hr < 7.5 ? 'dawn' : hr < 16 ? 'day' : 'dusk';
     var sky = el('div', 'soc-sky rm-sky sky-' + tod); L[face].insertBefore(sky, L[face].firstChild); H().pos(sky, x0, y0, x1, y1);
+    domeSky(sky, face, x0, y0, x1, y1, tod);
     if (tod === 'night' || tod === 'dusk') {
       var age = ((Date.now() / 864e5 - 10962.75) % 29.530588 + 29.530588) % 29.530588, ph = age / 29.530588, lit = ph < 0.5 ? ph * 2 : (1 - ph) * 2;
       if (moonPos && lit > 0.06) { var mo = el('span', 'soc-moon', sky, '<i></i>'); mo.firstChild.style.left = (ph < 0.5 ? -1 : 1) * Math.round(lit * 100) + '%'; mo.style.right = moonPos[0] + '%'; mo.style.top = moonPos[1] + '%'; mo.style.width = moonPos[2] + '%'; }
@@ -684,7 +710,7 @@
       if (pumping) return;
       if (ks.sink && Math.random() < .25 && !calm()) {
         ks.sink = 0; ksave(); sink.classList.add('draining'); water(2.4, 800, .14, true);
-        var sw = B('back', 'a-sink', [404, 540, 748, 588]), tt = img(L, 'back', 'glass-tentacle.png?v=3d1', sw[0] + (sw[2] - sw[0]) * .35, sw[1] - 200, sw[0] + (sw[2] - sw[0]) * .65, sw[1] + 20, 'rm-wctent rm-sway');
+        var sw = B('back', 'a-sink', [404, 540, 748, 588]), tc = (sw[0] + sw[2]) / 2, tt = img(L, 'back', 'kitchen-tentacle.png?v=1', tc - 106, sw[1] - 440, tc + 106, sw[1] + 12, 'rm-wctent rm-sway');   // one great arm up out of the plughole, standing in the sink (17 Dec, Marie)
         var thing = TAKE[spread] || 'a spoon'; lodgerTake(thing); tone(70, 1.4, 'sawtooth', .03, 45);
         setTimeout(function () { tt.classList.add('down'); }, 2200); setTimeout(function () { tt.remove(); sink.classList.remove('draining'); sinkShow(); }, 3200);
         say('Plug out, and the water goes, and something comes up the other way. It takes ' + thing + ' off the table and goes back down with it. The Lodger Below. It always gives things back, eventually. Check the drain in the yard.');

@@ -53,9 +53,15 @@ def build():
         ch.append(box((.9, .55, 2.2), (cx, cy, .2), brick, .02))
         for k in range(3): ch.append(lathe([(.1, 0), (.12, .2), (.09, .45), (.11, .5)], (cx - .3 + k * .3, cy, 1.3), mat('pot%d' % k, (.6, .35, .22), rough=.6)))
     hot('chimneys', *ch)
-    hot('rod', cyl(.008, 2.2, (2.6, -1.0, 2.6), copper), sph(.03, (2.6, -1.0, 3.7), copper))
-    wv = [cyl(.01, 1.2, (-1.4, -1.4, 1.5), iron), box((.5, .02, .2), (-1.25, -1.4, 2.0), iron, .005)]
-    for k in range(4): a = k * math.pi / 2; wv.append(box((.25, .01, .01), (-1.4 + .12 * math.cos(a), -1.4 + .12 * math.sin(a), 1.8), iron, 0, rot=(0, 0, a)))
+    hot('rod', cyl(.014, 2.2, (2.6, -1.0, 2.4), copper), sph(.035, (2.6, -1.0, 3.5), copper))
+    # the weathervane, planted on the corner post of the railing: a brass pole, the compass letters, an arrow with a crow riding it
+    wv = [cyl(.028, 2.2, (-1.5, -1.5, 1.1), copper), sph(.05, (-1.5, -1.5, 2.2), gold)]
+    for k, lt in enumerate('NESW'):
+        a = k * math.pi / 2; wv.append(box((.34, .018, .018), (-1.5 + .17 * math.sin(a), -1.5 + .17 * math.cos(a), 1.85), copper, .004, rot=(0, 0, -a)))
+        t = text(lt, (-1.5 + .36 * math.sin(a), -1.5 + .36 * math.cos(a), 1.85), (math.pi / 2, 0, -a), .1, copper); wv.append(t)
+    wv.append(box((.7, .015, .03), (-1.5, -1.5, 2.06), copper, .004, rot=(0, 0, .5)))
+    wv.append(box((.16, .015, .14), (-1.5 + .3 * math.cos(.5), -1.5 + .3 * math.sin(.5), 2.06), copper, .004, rot=(0, 0, .5)))
+    wv.append(sph(.07, (-1.5 - .08 * math.cos(.5), -1.5 - .08 * math.sin(.5), 2.15), copper, (1.6, .4, 1)))
     hot('vane', *wv)
     wl = [cyl(.02, 1.6, (x, 1.3, .8), iron) for x in (-1.3, 1.3)] + [cyl(.004, 2.6, (0, 1.3, 1.55), white, rot=(0, math.pi / 2, 0))]
     for k, x in enumerate((-.8, -.1, .6)): wl.append(box((.5, .01, .7), (x, 1.3, 1.2), mat('sheet%d' % k, (.92, .9, .86), rough=.9, sheen=.3), .005, rot=(.1 * (k - 1), 0, 0)))
@@ -75,9 +81,14 @@ def build():
             a = rr.uniform(0, 2 * math.pi); d = rr.uniform(r0, r1); x, y = cx + d * math.cos(a), cy + d * math.sin(a); h = rr.uniform(hmin, hmax)
             out.append(box((rr.uniform(5, 10), rr.uniform(5, 10), h), (x, y, z0 + h / 2), img_wall_mat(windows_png(k % 6 + seed), .25, rough=.8) if k % 2 else brick, 0))
         return out
+    # the ground under the whole city out to the horizon (16 Dec build had none, so the sky showed under the buildings)
+    cyl(3000, .1, (0, 0, -12.2), mat('streets', (.025, .023, .025), rough=.9, tex=T['stone'], scale=.05, amt=.4), verts=96, bevel=0)
+    lampm = mat('streetlamp', (1, .8, .5), emit=((1, .75, .45), 25))
+    for k in range(140):
+        a = rnd.uniform(0, 2 * math.pi); d = rnd.uniform(12, 260); sph(.25, (d * math.cos(a), d * math.sin(a), -11.2), lampm)
     town(0, 0, 70, 14, 60, 1)                                                                 # the North End, all round
     # north: the river, Charlestown, Bunker Hill
-    box((400, 60, .1), (0, 130, -14), mat('river', (.02, .04, .08), metal=.6, rough=.1), 0)
+    box((400, 60, .1), (0, 130, -12.1), mat('river', (.02, .04, .08), metal=.6, rough=.1), 0)
     town(0, 260, 60, 0, 90, 3, 6, 16, -14)
     hot('monument', box((8, 8, 70), (20, 250, 21), mat('granite', (.6, .58, .55), rough=.7), 0), cyl(5.6, 6, (20, 250, 59), mat('granite2', (.6, .58, .55), rough=.7), verts=4, r2=.1))
     # Copp's Hill burying ground, below to the north-west
@@ -85,9 +96,9 @@ def build():
     for k in range(40): box((.6, .1, .9), (-45 + (k % 10) * 3.2, 30 + (k // 10) * 5, -11.1), mat('stone%d' % (k % 3), (.35 + .05 * (k % 3), .35, .33), rough=.8), .05)
     hot('burying', ghost(box((40, 30, .1), (-30, 40, -11.5), None, 0)))
     # east: the harbour, wharves, ships
-    box((300, 400, .1), (190, 0, -14), mat('harbour', (.015, .03, .06), metal=.6, rough=.08), 0)
+    box((300, 400, .1), (190, 0, -12.1), mat('harbour', (.015, .03, .06), metal=.6, rough=.08), 0)
     for k in range(8):
-        y = -120 + k * 32; box((40, 6, 3), (90, y, -12.5), mat('wharf', (.2, .14, .09), rough=.8), 0)
+        y = -120 + k * 32; box((40, 6, 3), (90, y, -11.4), mat('wharf', (.2, .14, .09), rough=.8), 0)
     sh = []
     for k in range(5):
         x, y = 150 + 30 * k, -60 + 35 * k

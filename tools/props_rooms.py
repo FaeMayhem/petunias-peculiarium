@@ -180,4 +180,45 @@ def glass_tentacle():
 T = {'lamp-gas': lamp_gas, 'lamp-oil': lamp_oil, 'hall-phone': hall_phone, 'lab-jar': lab_jar, 'bath-jar': bath_jar, 'lab-lever': lab_lever,
      'lab-straps': lab_straps, 'parlor-ball': parlor_ball, 'parlor-board': parlor_board, 'shackle-velvet': shackle_velvet,
      'shackle-wall': shackle_wall, 'glass-tentacle': glass_tentacle}
+
+def kitchen_tentacle():
+    """the Lodger's arm, one great tentacle up out of the kitchen sink's plughole (17 Dec, Marie: "a large and singular
+    tentacle is preferred"): thick at the drain, an S up past the window, the tip rolled into a curl, suckers down its front,
+    a dark ring of water where it comes up"""
+    s = reset()
+    pts = []
+    for k in range(26):
+        t = k / 25; z = .9 * t; x = .09 * math.sin(t * 3.4) - .04 * t
+        pts.append((x, -.02 * math.sin(t * 5), z))
+    cx, cz = pts[-1][0], pts[-1][2]
+    for k in range(1, 18):
+        a = k / 17 * math.pi * 1.75; rr = .12 * (1 - k / 22)
+        pts.append((cx + rr - rr * math.cos(a), -.01, cz + rr * math.sin(a)))
+    n = len(pts) - 1
+    def rad(i): return .075 * (1 - i / n) ** 1.1 + .007
+    def f(P):
+        d = None
+        for i in range(n):
+            c = D.cap(P, pts[i], pts[i + 1], rad(i), rad(i + 1)); d = c if d is None else D.U(d, c, .02)
+        return np.maximum(d, -P[..., 2])          # cut flat at the water
+    sk = mat('tent', (.28, .07, .32), rough=.25, coat=.6); sk.node_tree.nodes['Principled BSDF'].inputs['Subsurface Weight'].default_value = .3
+    v, fc = D.mesh(f, (-.2, -.12, -.01), (.35, .12, 1.25), .005); o = D.to_blender(v, fc, 'tent'); o.data.materials.append(sk)
+    su = mat('sucker', (.86, .66, .8), rough=.3); rim = mat('srim', (.55, .32, .55), rough=.35)
+    for i in range(2, n - 2):
+        r = rad(i); p0 = Vector(pts[i]); tng = (Vector(pts[i + 1]) - Vector(pts[i - 1])).normalized()
+        side = tng.cross(Vector((0, 1, 0))).normalized()
+        for sgn in ((-1, 1) if r > .03 else (1,)):
+            c = p0 + Vector((0, -r * 1.0, 0)) + side * sgn * r * .38; sz = r * .3
+            bpy.ops.mesh.primitive_torus_add(major_radius=sz, minor_radius=sz * .35, location=tuple(c), rotation=(math.pi / 2, 0, 0))
+            bpy.context.active_object.data.materials.append(rim)
+            cyl(sz * .8, sz * .3, tuple(c + Vector((0, .0005, 0))), su, rot=(math.pi / 2, 0, 0), verts=12)
+    # the water it comes up through: a dark disc with ripples
+    water = mat('sinkwater', (.05, .07, .07), rough=.05, coat=1.)
+    cyl(.16, .004, (0, 0, .002), water, verts=48)
+    for k, r in enumerate((.1, .13, .155)):
+        bpy.ops.mesh.primitive_torus_add(major_radius=r, minor_radius=.003, location=(0, 0, .005)); bpy.context.active_object.data.materials.append(water)
+    shoot(s, RM + 'kitchen-tentacle.png', elev=8, anchor='bottom', target=((300, 640), (8, 8, 292, 632)))
+
+T['kitchen-tentacle'] = kitchen_tentacle
+
 if __name__ == '__main__': run(T)
