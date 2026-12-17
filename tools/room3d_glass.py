@@ -43,7 +43,18 @@ def build():
     wood = mat('bench', (.3, .2, .12), rough=.7, tex=T['planks'], scale=.5, amt=.5, bump=.2)
     terracotta = mat('terracotta', (.55, .26, .15), rough=.8); soil = mat('soil', (.06, .04, .03), rough=1)
     leaf = mat('leaf', (.07, .16, .06), rough=.6, sheen=.3, coat=.2); leaf2 = mat('leaf2', (.12, .2, .08), rough=.6, sheen=.3)
-    hold = holdout()
+    # the panes are real glass now (17 Dec), so the garden outside shows through them; where only sky is behind, the render
+    # stays see-through (film_transparent_glass) and the site's live sky shows
+    hold = bpy.data.materials.new('pane'); hold.use_nodes = True; _nt = hold.node_tree; _nt.nodes.clear()   # see-through, with only a faint glint of glass
+    _tr = _nt.nodes.new('ShaderNodeBsdfTransparent'); _gl = _nt.nodes.new('ShaderNodeBsdfGlossy'); _gl.inputs['Roughness'].default_value = .05
+    _mx = _nt.nodes.new('ShaderNodeMixShader'); _mx.inputs['Fac'].default_value = .05; _o = _nt.nodes.new('ShaderNodeOutputMaterial')
+    _nt.links.new(_tr.outputs[0], _mx.inputs[1]); _nt.links.new(_gl.outputs[0], _mx.inputs[2]); _nt.links.new(_mx.outputs[0], _o.inputs[0]); s.cycles.film_transparent_glass = True
+    cyl(400, .05, (0, 0, -.12), mat('garden', (.05, .07, .035), rough=.95, tex=T['nap'], scale=.4, amt=.5, bump=.3), verts=96, bevel=0)
+    rg = random.Random(12)
+    for k in range(40):   # shrubs and box hedging about the back garden
+        a = rg.uniform(0, 2 * math.pi); d = rg.uniform(5, 25); sph(rg.uniform(.4, 1.1), (d * math.cos(a), d * math.sin(a), .2), mat('shrub%d' % (k % 3), (.03 + .01 * (k % 3), .07, .03), rough=.8, sheen=.3), (1, 1, .7))
+    for (x, y, L_, rot) in ((0, 18, 40, 0), (0, -18, 40, 0), (-20, 0, 36, math.pi / 2), (20, 0, 36, math.pi / 2)):
+        box((L_, .35, 2.4), (x, y, 1.2), brick, 0, rot=(0, 0, rot))       # the garden walls
     box((W, D, .1), (0, 0, -.05), tiles, 0)
     FY = D / 2; RX = W / 2; BY = -D / 2; LX = -W / 2; KN = .9
     # the knee walls and the glass
@@ -94,7 +105,7 @@ def build():
     md += [sph(.07, (-.15, FY - .55, 1.1), face, (1, .7, 1.1)), sph(.012, (-.17, FY - .61, 1.12), soil), sph(.012, (-.13, FY - .61, 1.12), soil), sph(.014, (-.15, FY - .61, 1.07), soil, (1.4, 1, .7))]
     hot('mandrake', *md)
     tp = [lathe([(0, 0), (.3, 0), (.42, .55), (.46, .6), (.4, .6)], (1.15, FY - .55, 0), mat('urn', (.3, .3, .28), rough=.6, tex=T['stone'], scale=3, amt=.4)), cyl(.38, .03, (1.15, FY - .55, .58), soil)]
-    for k in range(5): tp.append(stem((1.15 + .1 * math.cos(k), FY - .55 + .1 * math.sin(k), .6), (1.15 + .35 * math.cos(k * 1.3), FY - .5 + .2 * math.sin(k), 1.0 + .15 * k), .05 - .005 * k, mat('tent', (.25, .12, .22), rough=.35, coat=.6)))
+    for k in range(0): tp.append(stem((1.15 + .1 * math.cos(k), FY - .55 + .1 * math.sin(k), .6), (1.15 + .35 * math.cos(k * 1.3), FY - .5 + .2 * math.sin(k), 1.0 + .15 * k), .05 - .005 * k, mat('tent', (.25, .12, .22), rough=.35, coat=.6)))
     hot('tentacle', *tp)
     hot('a-tent', ghost(box((.9, .4, 1.5), (1.15, FY - .55, 1.4), iron, 0)))
     # ---------------------------------------------------------------- right

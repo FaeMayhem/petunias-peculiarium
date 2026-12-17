@@ -35,7 +35,7 @@ body.in-house { overflow: hidden; }
 .house .h-cube { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; pointer-events: none; }
 .house .h-face { position: absolute; pointer-events: auto; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }
 /* walls: S wide, H tall; the box is S deep */
-.house .h-front, .house .h-right, .house .h-back, .house .h-left { width: calc(var(--S) + 2px); height: var(--H); left: calc(var(--S) / -2 - 1px); top: calc(var(--H) / -2); }
+.house .h-front, .house .h-right, .house .h-back, .house .h-left { width: calc(var(--S) + 2px); height: calc(var(--H) + 2px); left: calc(var(--S) / -2 - 1px); top: calc(var(--H) / -2 - 1px); }   /* 1px overlap on every edge: no hairline where walls meet floor and ceiling (17 Dec) */
 .house .h-front { transform: var(--cam) translateZ(calc(var(--S) / -2)); }
 .house .h-right { transform: var(--cam) rotateY(-90deg) translateZ(calc(var(--S) / -2)); }
 .house .h-back  { transform: var(--cam) rotateY(180deg) translateZ(calc(var(--S) / -2)); }
@@ -273,3 +273,6 @@ html.calm .house .h-glint, html.calm .house .h-glint::before { animation: none; 
 /* 16 Dec: the mirror's sheet is off. The skeletal face still surfaces in the bare glass now and then; no flap to lift */
 .house .h-mpeek .h-mflap { display: none; }
 .house .h-mpeek .h-mglass { border-radius: 50%; }
+
+/* outdoors the sky runs across the faces, so no darkened face edges there (17 Dec 2026, Marie: a seam in the sky) */
+.house.rm-roof .h-face::after, .house.rm-out .h-face::after, .house.rm-street .h-face::after, .house.rm-gatel .h-face::after, .house.rm-gater .h-face::after, .house.rm-glass .h-face::after { display: none; }

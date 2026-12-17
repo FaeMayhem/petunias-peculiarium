@@ -224,6 +224,7 @@ def build_out():
 def build_street():
     s = reset(); world(s); K = Kit()
     box((120, 9, .1), (0, 0, -.12), K.cob, 0)
+    cyl(2500, .05, (0, 0, -.2), mat('farstreets', (.035, .034, .036), rough=.85, tex=gen_textures()['stone'], scale=.03, amt=.35), verts=96, bevel=0)   # the ground runs on to the horizon (17 Dec)
     for sy in (-5.5, 5.5): box((120, 2.0, .22), (0, sy, -.05), K.flag, .01)
     # behind: number 13, its fence and gate, set back behind the yard; the houses on either side
     hot('house', *facade(K, 0, -16, math.pi, 8, 3, 7, door=True, number='13', lit_p=.45, door_i=-1))
@@ -252,6 +253,7 @@ def build_street():
 def build_gate(kind):
     s = reset(); world(s); K = Kit()
     box((60, 12, .1), (0, 0, -.12), K.cob, 0)
+    cyl(2500, .05, (0, 0, -.2), mat('farstreets', (.035, .034, .036), rough=.85, tex=gen_textures()['stone'], scale=.03, amt=.35), verts=96, bevel=0)   # the ground runs on to the horizon (17 Dec)
     for sx in (-5.5, 5.5): box((2.0, 60, .22), (sx, 0, -.05), K.flag, .01)
     # left and right: row houses along the street; behind: the street running back toward number 13
     for sx in (-1, 1):

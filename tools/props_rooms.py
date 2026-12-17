@@ -110,7 +110,7 @@ def parlor_board():
     o.data.materials.append(pl); o.modifiers.new('s', 'SOLIDIFY').thickness = .01; o.modifiers.new('b', 'BEVEL').width = .003
     cyl(.016, .012, (-.03, .03, .042), glass(), verts=24)
     for (x, y) in ((0, -.05), (.03, .03), (-.03, .03)): cyl(.004, .02, (x - .03, y + .02, .019), pl, verts=8)
-    floor_shadow(); shoot(s, RM + 'parlor-board.png', elev=34)
+    floor_shadow(); shoot(s, RM + 'parlor-board.png', elev=16, target=((480, 130), (0, 4, 480, 126)))   # flatter, to sit on the table as the room sees it (17 Dec)
 
 def shackle_velvet():
     """a single open shackle lined in red velvet, its chain lying loose"""
@@ -181,7 +181,7 @@ T = {'lamp-gas': lamp_gas, 'lamp-oil': lamp_oil, 'hall-phone': hall_phone, 'lab-
      'lab-straps': lab_straps, 'parlor-ball': parlor_ball, 'parlor-board': parlor_board, 'shackle-velvet': shackle_velvet,
      'shackle-wall': shackle_wall, 'glass-tentacle': glass_tentacle}
 
-def kitchen_tentacle():
+def kitchen_tentacle(out='kitchen-tentacle.png', water_on=True):
     """the Lodger's arm, one great tentacle up out of the kitchen sink's plughole (17 Dec, Marie: "a large and singular
     tentacle is preferred"): thick at the drain, an S up past the window, the tip rolled into a curl, suckers down its front,
     a dark ring of water where it comes up"""
@@ -213,12 +213,16 @@ def kitchen_tentacle():
             bpy.context.active_object.data.materials.append(rim)
             cyl(sz * .8, sz * .3, tuple(c + Vector((0, .0005, 0))), su, rot=(math.pi / 2, 0, 0), verts=12)
     # the water it comes up through: a dark disc with ripples
-    water = mat('sinkwater', (.05, .07, .07), rough=.05, coat=1.)
-    cyl(.16, .004, (0, 0, .002), water, verts=48)
-    for k, r in enumerate((.1, .13, .155)):
-        bpy.ops.mesh.primitive_torus_add(major_radius=r, minor_radius=.003, location=(0, 0, .005)); bpy.context.active_object.data.materials.append(water)
-    shoot(s, RM + 'kitchen-tentacle.png', elev=8, anchor='bottom', target=((300, 640), (8, 8, 292, 632)))
+    if water_on:
+        water = mat('sinkwater', (.05, .07, .07), rough=.05, coat=1.)
+        cyl(.16, .004, (0, 0, .002), water, verts=48)
+        for k, r in enumerate((.1, .13, .155)):
+            bpy.ops.mesh.primitive_torus_add(major_radius=r, minor_radius=.003, location=(0, 0, .005)); bpy.context.active_object.data.materials.append(water)
+    else:   # planted: a mound of dark earth heaped round its base
+        sph(.12, (0, 0, 0), mat('earth', (.05, .035, .025), rough=1, tex=TX['nap'], scale=12, amt=.5, bump=.5), scale=(1, .8, .3))
+    shoot(s, RM + out, elev=8, anchor='bottom', target=((300, 640), (8, 8, 292, 632)))
 
 T['kitchen-tentacle'] = kitchen_tentacle
+T['glass-tentacle'] = lambda: kitchen_tentacle('glass-tentacle.png', False)
 
 if __name__ == '__main__': run(T)

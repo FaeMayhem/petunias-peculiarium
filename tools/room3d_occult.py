@@ -74,8 +74,9 @@ def build():
     orr = [lathe([(.2, 0), (.05, .06), (.03, .9), (.05, .95)], (LX + .6, -1.6, 0), brass), sph(.08, (LX + .6, -1.6, 1.05), mat('sun', (1, .8, .3), emit=((1, .7, .2), 3)))]
     for k, (r, c) in enumerate(((.15, (.6, .6, .6)), (.22, (.9, .7, .4)), (.3, (.2, .4, .8)), (.38, (.8, .3, .2)), (.48, (.8, .7, .5)), (.56, (.9, .8, .6)))):
         a = k * 1.7 + .5
-        orr.append(cyl(.004, r, (LX + .6 + r / 2 * math.cos(a), -1.6 + r / 2 * math.sin(a), 1.05), brass, rot=(0, math.pi / 2, a)))
-        orr.append(sph(.025 + .006 * k, (LX + .6 + r * math.cos(a), -1.6 + r * math.sin(a), 1.05), mat('pl%d' % k, c, rough=.4)))
+        orr.append(cyl(.009, r, (LX + .6 + r / 2 * math.cos(a), -1.6 + r / 2 * math.sin(a), 1.05), brass, rot=(0, math.pi / 2, a)))   # arms thick enough to read: the planets were floating (17 Dec)
+        orr.append(cyl(.006, .05, (LX + .6 + r * math.cos(a), -1.6 + r * math.sin(a), 1.05 - .025), brass))
+        orr.append(sph(.025 + .006 * k, (LX + .6 + r * math.cos(a), -1.6 + r * math.sin(a), 1.05 + .02 + .006 * k), mat('pl%d' % k, c, rough=.4)))
     hot('orrery', *orr)
     area((0, 0, Hh - .1), 80, 3.6, (.9, .8, 1))
     s.render.use_freestyle = False

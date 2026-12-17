@@ -207,12 +207,12 @@
       return;
     }
     var h = H(); clear(); var L = layers();
-    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + name + '-' + n + '.webp?v=35">'; });
+    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + name + '-' + n + '.webp?v=36">'; });
     // floor and ceiling in 64 tiles, like the house's own: a browser drops a whole flat surface that crosses the eye
     ['floor', 'ceiling'].forEach(function (n) {
       for (var i = 0; i < 64; i++) { var t = el('span', 'h-tile', L[n]), cx = i % 8, cy = Math.floor(i / 8);
         t.style.left = (cx * 100 / 8) + '%'; t.style.top = (cy * 100 / 8) + '%';
-        t.style.backgroundImage = 'url(' + A + name + '-' + n + '.webp?v=35)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
+        t.style.backgroundImage = 'url(' + A + name + '-' + n + '.webp?v=36)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
     });
     h.stage.classList.add('rm-' + name); h.guest(true); cur = name;
     if (window.PeculiariumAtmos) window.PeculiariumAtmos.set(name, h.stage);
@@ -380,7 +380,7 @@
   /* ================= THE SÉANCE PARLOR ================= */
   function parlor(L) {
     // front: the table, the spirit board, two candles
-    img(L, 'front', 'parlor-board.png?v=3d1', ...B('front', 'a-board', [292, 488, 532, 588]), 'rm-board');
+    img(L, 'front', 'parlor-board.png?v=3d2', ...B('front', 'a-board', [292, 488, 532, 588]), 'rm-board');
     tap(L, 'front', 'The spirit board on the table. Tap to sit down.', ...B('front', 'table', [200, 470, 624, 610]), function () { openFrame('seance.html?embed=1', 'The séance table'); });
     tap(L, 'front', 'A chair, pulled up to the table', ...B('front', 'chair1', [96, 370, 206, 780]), function () { say('Atticus’s chair. He sits on the edge of it.'); });
     tap(L, 'front', 'A chair, pulled up to the table', ...B('front', 'chair2', [618, 370, 728, 780]), function () { say('Mine. The cushion’s flat on one side; I lean toward the board.'); });
@@ -455,7 +455,9 @@
     domeSky(sky, face, x0, y0, x1, y1, tod);
     if (tod === 'night' || tod === 'dusk') {
       var age = ((Date.now() / 864e5 - 10962.75) % 29.530588 + 29.530588) % 29.530588, ph = age / 29.530588, lit = ph < 0.5 ? ph * 2 : (1 - ph) * 2;
-      if (moonPos && lit > 0.06) { var mo = el('span', 'soc-moon', sky, '<i></i>'); mo.firstChild.style.left = (ph < 0.5 ? -1 : 1) * Math.round(lit * 100) + '%'; mo.style.right = moonPos[0] + '%'; mo.style.top = moonPos[1] + '%'; mo.style.width = moonPos[2] + '%'; }
+      if (moonPos && lit > 0.06) {   // the moon as an orb: a rendered sphere at tonight's phase (17 Dec 2026; tools/props_moon.py)
+        var mo = el('span', 'soc-moon rm-orb', sky, '<img alt="" src="' + A + 'moon/moon-' + ('0' + (Math.round(ph * 24) % 24)).slice(-2) + '.png">');
+        mo.style.right = moonPos[0] + '%'; mo.style.top = moonPos[1] + '%'; mo.style.width = moonPos[2] + '%'; }
       if (tod === 'night') el('span', 'soc-stars', sky);
     }
     return tod;
@@ -569,7 +571,7 @@
     return P.filter(function (p) { var h = hel(p[1], p[2], p[3]), g = Math.atan2(h[1] - e[1], h[0] - e[0]), el = Math.abs(((g - sun) * 180 / Math.PI + 540) % 360 - 180); return el > 28; }).map(function (p) { return p[0]; });
   }
   function roof(L) {
-    ['front', 'right', 'back', 'left'].forEach(function (f, i) { skyAt(L, f, 0, 0, 824, 560, i === 0 ? [30, 8, 8] : null); }); skyAt(L, 'ceiling', 0, 0, 824, 824, null);
+    ['front', 'right', 'back', 'left'].forEach(function (f, i) { skyAt(L, f, 0, 0, 824, 560, i === 0 ? [30, 22, 10] : null); }); skyAt(L, 'ceiling', 0, 0, 824, 824, null);
     var bh = bostonHour(), night = bh >= 17 || bh < 7;
     hotTaps(L, 'roof', {
       hatch: ['The hatch, back down to the attic', function () { creak(); go('attic', 'stairs'); }],
@@ -826,9 +828,10 @@
     var r = Math.random(), moths = ls('pec-moths') === '1';
     if (r < .1 || /[?&]tentacle=1/.test(location.search)) {
       var bw = B('left', 'a-bowl', [120, 560, 260, 640]), up = true;
-      var t = img(L, 'left', 'glass-tentacle.png?v=3d1', bw[0] - 30, bw[1] - 260, bw[2] + 30, bw[1] + 30, 'rm-wctent' + (calm() ? '' : ' rm-sway'));
+      var tcx = (bw[0] + bw[2]) / 2, tb = [tcx - 100, bw[1] - 400, tcx + 100, bw[1] + 22];   // one great arm up out of the bowl (17 Dec, Marie: the single tentacle everywhere)
+      var t = img(L, 'left', 'kitchen-tentacle.png?v=1', tb[0], tb[1], tb[2], tb[3], 'rm-wctent' + (calm() ? '' : ' rm-sway'));
       tone(80, 1, 'sawtooth', .03, 50); water(1.2, 300, .1);
-      var t1 = tap(L, 'left', 'A tentacle, up out of the water closet. Push it back down.', bw[0] - 30, bw[1] - 260, bw[2] + 30, bw[1] + 30, function () {
+      var t1 = tap(L, 'left', 'A tentacle, up out of the water closet. Push it back down.', tb[0], tb[1], tb[2], tb[3], function () {
         if (!up) return; up = false; t.classList.add('down'); water(1.4, 260, .14, true); tone(60, .6, 'sine', .05, 40);
         say('Down it goes, with a noise like a boot leaving mud. Now shut the lid, quickly.');
         var lid = tap(L, 'left', 'The lid of the water closet. Shut it.', bw[0] - 20, bw[1] - 40, bw[2] + 20, bw[3] + 30, function () {
@@ -955,7 +958,7 @@
   function glasshouse(L) {
     // 16 Dec: rebuilt in 3D, tools/room3d_glass.py; the sky shows through every pane
     ['front', 'right', 'left', 'ceiling'].forEach(function (f, i) { skyAt(L, f, 0, 0, 824, f === 'ceiling' ? 824 : 820, i === 0 ? [24, 10, 9] : null); });
-    img(L, 'front', 'glass-tentacle.png?v=3d1', ...B('front', 'a-tent', [520, 140, 760, 520]), 'rm-sway');
+    var gt = B('front', 'a-tent', [560, 251, 824, 648]), gx = (gt[0] + gt[2]) / 2; img(L, 'front', 'glass-tentacle.png?v=4', gx - 95, gt[3] - 395, gx + 95, gt[3] + 10, 'rm-sway');   // one great arm, planted (17 Dec)
     T3(L, 'lantern', 'A lantern hanging from the roof', function () { say('Paraffin. It keeps the frost off the belladonna on the bad nights. The tentacled one leans toward it.'); });
     T3(L, 'tentacle', 'Something with tentacles, in a big pot: do not feed', function (b) {
       var t = L.front.querySelector('.rm-sway'); if (t) { t.classList.remove('grab'); void t.offsetWidth; t.classList.add('grab'); }
@@ -1639,6 +1642,6 @@
   }
 
   // the style sheet for the rooms, alongside the house's
-  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=24'; document.head.appendChild(l); })();
+  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=25'; document.head.appendChild(l); })();
   window.PeculiariumRooms = { go: go, out: out, current: function () { return cur; }, keys: keyRing };
 })();
