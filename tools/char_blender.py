@@ -95,7 +95,7 @@ def mats():
     M['stitch'] = mat('stitch', (.2, .08, .1), rough=.7)
     M['felt'] = mat('felt', (.015, .012, .014), rough=.8, sheen=.6)
     M['feather'] = mat('feather', (.01, .01, .015), rough=.4, sheen=1, coat=.4)
-    M['bone'] = mat('cbone', (.85, .8, .68), rough=.5)
+    M['bone'] = mat('cbone', (.68, .62, .5), rough=.55)
     M['pearl'] = mat('pearl', (.9, .86, .8), rough=.15, coat=1, sheen=.5)
     M['port'] = mat('cport', (.35, .02, .05), rough=.05, transmission=.9)
     M['crystal'] = mat('ccrystal', (.95, .97, 1), rough=.02, transmission=1)
@@ -175,7 +175,7 @@ def band(r, h, loc, m, segs=96, name='band'):
     hi = [bm.verts.new((r * math.cos(2 * math.pi * i / segs), r * math.sin(2 * math.pi * i / segs), h / 2)) for i in range(segs)]
     for i in range(segs):
         j = (i + 1) % segs; f = bm.faces.new((lo[i], lo[j], hi[j], hi[i])); u0, u1 = i / segs, (i + 1) / segs
-        for lp, (u, v) in zip(f.loops, ((u0, 0), (u1, 0), (u1, 1), (u0, 1))): lp[uv].uv = (1 - u, v)
+        for lp, (u, v) in zip(f.loops, ((u0, 0), (u1, 0), (u1, 1), (u0, 1))): lp[uv].uv = (u, v)
     me = bpy.data.meshes.new(name); bm.to_mesh(me); o = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(o)
     o.location = loc; o.data.materials.append(m)
     for pl in o.data.polygons: pl.use_smooth = True
@@ -184,16 +184,18 @@ def band(r, h, loc, m, segs=96, name='band'):
 def hatpins(cx, cy, cz, r, M, n=2, seed=3):
     """her hat pins, always: 9 inches or longer, skewered right through the crown, heads out one side, points out the other"""
     rnd = random.Random(seed); out = []; L = .25
-    heads = [('jet', .009), ('skull', .011), ('pearl', .008)]
+    heads = [('jet', .006), ('skull', .011), ('pearl', .005)]
     for k in range(n):
         a = -.6 + k * 1.2 + rnd.uniform(-.15, .15); tilt = rnd.uniform(-.25, .15)
         d = Vector((math.cos(a), math.sin(a), tilt)).normalized(); c = Vector((cx, cy, cz + .01 * k))
         p0, p1 = c - d * (L * .45), c + d * (L * .55)
         out.append(tube([tuple(p0), tuple(p1)], .0016, M['brass'], 'hatpin', r_end=.0005))
         kind, hr = heads[k % 3]
-        if kind == 'skull':
-            out.append(sph(1, tuple(p0), M['bone'], (hr, hr * .95, hr * 1.1)))
-            for sx in (-1, 1): out.append(sph(.0025, tuple(p0 + Vector((sx * .004, -.009, .001))), M['pupil']))
+        if kind == 'skull':                                        # a little carved skull: cranium, jaw, deep sockets, a nose hole
+            out.append(sph(1, tuple(p0), M['bone'], (hr * .85, hr * .9, hr)))
+            out.append(sph(1, tuple(p0 + Vector((0, -.003, -.007))), M['bone'], (hr * .5, hr * .45, hr * .4)))
+            for sx in (-1, 1): out.append(sph(1, tuple(p0 + Vector((sx * .0032, -.0072, -.0005))), M['pupil'], (.0026, .0012, .0028)))
+            out.append(sph(1, tuple(p0 + Vector((0, -.0078, -.0042))), M['pupil'], (.0011, .0008, .0016)))
         else: out.append(sph(hr, tuple(p0), M['jet'] if kind == 'jet' else M['pearl']))
     return out
 
@@ -206,9 +208,9 @@ def petunia_tophat(F, M, top, tilt=.25):
     for k in range(5):
         o = sph(1, (cx + .04 + .01 * k, .03 + .008 * k, cz + .09 + .02 * k), M['feather'], (.012, .012, .07)); o.rotation_euler = (.3, .5 + .15 * k, 0); hat.append(o)
     sk0 = Vector((cx - .043, -.028, cz + .032))                                         # a little skull pinned to the band
-    hat += [sph(1, tuple(sk0), M['bone'], (.011, .01, .012)), sph(1, tuple(sk0 + Vector((0, -.004, -.011))), M['bone'], (.007, .006, .005))]
-    for sx in (-1, 1): hat.append(sph(1, tuple(sk0 + Vector((sx * .0042, -.0085, -.001))), M['pupil'], (.0032, .002, .0036)))
-    hat.append(sph(1, tuple(sk0 + Vector((0, -.0095, -.0055))), M['pupil'], (.0015, .0015, .002)))
+    hat += [sph(1, tuple(sk0), M['bone'], (.0085, .008, .0095)), sph(1, tuple(sk0 + Vector((0, -.003, -.0075))), M['bone'], (.005, .0045, .004))]
+    for sx in (-1, 1): hat.append(sph(1, tuple(sk0 + Vector((sx * .0033, -.0068, -.0005))), M['pupil'], (.0026, .0012, .0028)))
+    hat.append(sph(1, tuple(sk0 + Vector((0, -.0074, -.0043))), M['pupil'], (.0011, .0008, .0016)))
     hat += hatpins(cx, .02, cz + .05, .05, M)
     e = bpy.data.objects.new('hat', None); bpy.context.collection.objects.link(e); e.location = (cx, .02, cz); bpy.context.view_layer.update()
     for o in hat: o.parent = e; o.matrix_parent_inverse = e.matrix_world.inverted()
