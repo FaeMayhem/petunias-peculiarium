@@ -149,7 +149,7 @@ def point(loc, energy, col=(1, .72, .42), radius=.03, name='lamp'):
     o = bpy.data.objects.new(name, ld); bpy.context.collection.objects.link(o); o.location = loc; return o
 def area(loc, energy, size, col=(1, .8, .6), rot=(0, 0, 0)):
     ld = bpy.data.lights.new('a', 'AREA'); ld.energy = energy; ld.size = size; ld.color = col
-    o = bpy.data.objects.new('a', ld); bpy.context.collection.objects.link(o); o.location = loc; o.rotation_euler = rot; return o
+    o = bpy.data.objects.new('a', ld); bpy.context.collection.objects.link(o); o.location = loc; o.rotation_euler = rot; o.visible_camera = False; o.visible_glossy = False; return o
 LAMPS = []   # (kind, world position, strength) for assets/rooms.js LIGHTS
 def lamp_at(kind, loc, strength=1.):
     LAMPS.append((kind, tuple(loc), strength))
@@ -190,6 +190,12 @@ def lamp_screen(s, cam, face):
         if p.z > 0 and 0 <= p.x <= 1 and 0 <= p.y <= 1: out.append([face, kind, round(p.x * 824), round((1 - p.y) * Hp), st])
     return out
 
+def hot_only(room, eye):
+    """work out the tap boxes and lamp spots without rendering (after a change that doesn't alter the pictures)"""
+    s = bpy.context.scene; hotj = {'eye': list(eye), 'faces': {}, 'lights': []}
+    for face in FACES:
+        cam = face_cam(eye, face); s.camera = cam; hotj['faces'][face] = screen_boxes(s, cam, face); hotj['lights'] += lamp_screen(s, cam, face)
+    json.dump(hotj, open(os.path.join(OUT, room + '-hot.json'), 'w'), indent=1); print('hot boxes written')
 def render_room(room, eye, faces=None, samples=64):
     s = bpy.context.scene; s.cycles.samples = samples
     hotj = {'eye': list(eye), 'faces': {}, 'lights': []}
@@ -207,26 +213,42 @@ def render_room(room, eye, faces=None, samples=64):
     json.dump(hotj, open(jp, 'w'), indent=1)
 
 # ------------------------------------------------------------------------------------------------ furniture and fittings
-def room_shell(W, D, Hh, wall, wains, floor, ceil, trim, dado=1.0, rail=2.35, wains_panels=True):
-    """walls, wainscot with raised panels, skirting, dado rail, picture rail, cornice; floor and ceiling"""
+def coffered(W, D, Hh, ceil_trim, step=1.0, depth=.12, rose_at=None, rose_m=None):
+    """a beamed, coffered ceiling with a plaster rose where the light hangs"""
+    nx, ny = int(W / step), int(D / step)
+    for i in range(1, nx): box((.12, D, depth), (-W / 2 + i * W / nx, 0, Hh - depth / 2), ceil_trim, .02)
+    for j in range(1, ny): box((W, .12, depth), (0, -D / 2 + j * D / ny, Hh - depth / 2), ceil_trim, .02)
+    if rose_at:
+        lathe([(.42, 0), (.4, -.02), (.3, -.04), (.22, -.03), (.12, -.06), (.05, -.08), (.0, -.08)], (rose_at[0], rose_at[1], Hh - .005), rose_m or ceil_trim, segs=48)
+def room_shell(W, D, Hh, wall, wains, floor, ceil, trim, dado=1.0, rail=2.35, wains_panels=True, gaps=None):
+    """walls, wainscot with raised panels, skirting, dado rail, picture rail, cornice; floor and ceiling.
+    gaps = {'front'|'back'|'left'|'right': (t0, t1, top)}: an opening in that wall from t0 to t1 (along it), up to height top."""
+    gaps = gaps or {}
     box((W, D, .1), (0, 0, -.05), floor, 0, name='floor')
     box((W, D, .1), (0, 0, Hh + .05), ceil, 0, name='ceiling')
-    for (sx, sy, along) in ((0, D / 2, 'x'), (0, -D / 2, 'x'), (W / 2, 0, 'y'), (-W / 2, 0, 'y')):
+    for (nm, sx, sy, along) in (('front', 0, D / 2, 'x'), ('back', 0, -D / 2, 'x'), ('right', W / 2, 0, 'y'), ('left', -W / 2, 0, 'y')):
         L = W if along == 'x' else D; inward = Vector((-sx, -sy, 0)).normalized()
         def at(t, off, z): return (t, sy + inward.y * off, z) if along == 'x' else (sx + inward.x * off, t, z)
         def sz(l, th, h): return (l, th, h) if along == 'x' else (th, l, h)
-        box(sz(L, .1, Hh), at(0, -.05, Hh / 2), wall, 0)                                   # the wall (papered)
-        box(sz(L, .03, dado), at(0, .015, dado / 2), wains, .004)                         # wainscot board
-        box(sz(L, .05, .18), at(0, .025, .09), trim, .006)                                # skirting
-        box(sz(L, .06, .05), at(0, .03, dado), trim, .01)                                 # dado rail
-        box(sz(L, .035, .035), at(0, .018, rail), trim, .008)                             # picture rail
-        box(sz(L, .16, .12), at(0, .06, Hh - .06), trim, .02)                             # cornice
+        segs = [(-L / 2, L / 2)]; g = gaps.get(nm)
+        if g: segs = [(-L / 2, g[0]), (g[1], L / 2)]
+        for (t0, t1) in segs:
+            l = t1 - t0; c = (t0 + t1) / 2
+            if l <= .01: continue
+            box(sz(l, .1, Hh), at(c, -.05, Hh / 2), wall, 0)
+            box(sz(l, .03, dado), at(c, .015, dado / 2), wains, .004)
+            box(sz(l, .05, .18), at(c, .025, .09), trim, .006)
+            box(sz(l, .06, .05), at(c, .03, dado), trim, .01)
+            box(sz(l, .035, .035), at(c, .018, rail), trim, .008)
+            if wains_panels:
+                n = max(1, int(l / .62))
+                for k in range(n):
+                    t = t0 + (k + .5) * l / n
+                    box(sz(l / n - .12, .02, dado - .38), at(t, .035, dado / 2 + .04), wains, .012)
+        if g:
+            box(sz(g[1] - g[0], .1, Hh - g[2]), at((g[0] + g[1]) / 2, -.05, (Hh + g[2]) / 2), wall, 0)
+        box(sz(L, .16, .12), at(0, .06, Hh - .06), trim, .02)
         box(sz(L, .09, .08), at(0, .03, Hh - .16), trim, .015)
-        if wains_panels:
-            n = int(L / .62)
-            for k in range(n):
-                t = -L / 2 + (k + .5) * L / n
-                box(sz(L / n - .12, .02, dado - .38), at(t, .035, dado / 2 + .04), wains, .012)   # raised panel
 def door(wall_pos, axis, t, w, h, m, frame_m, knob_m, name, plate=None, plate_m=None, txt_m=None):
     """a six-panel door set in a wall: wall_pos is the wall's coordinate, axis 'x' (front/back wall) or 'y' (side wall)"""
     sgn = -1 if wall_pos > 0 else 1
@@ -292,3 +314,240 @@ def frame_pic(path, w, h, loc, rot, gilt, depth=.05, name=None, border=.07):
         off = R @ Vector((ox, oy, 0)); o = box((dw, dh, depth), tuple(Vector(loc) + off + n * depth / 2), gilt, .012, rot=rot); parts.append(o)
     if name: hot(name, *parts)
     return parts
+
+# ------------------------------------------------------------------------------------------------ more furniture (library and after)
+SPINES = [(.32, .05, .05), (.08, .14, .22), (.25, .16, .06), (.06, .16, .08), (.2, .08, .18), (.12, .09, .07), (.35, .25, .12), (.03, .03, .04), (.4, .3, .2), (.18, .03, .06)]
+def books_mesh(x0, x1, y_wall, z, depth, h_min, h_max, seed, axis='x', facing=1, lean=True):
+    """a row of books as one mesh (fast to render), each its own height, width and colour, a few leaning; colours in a colour attribute"""
+    rnd = random.Random(seed); bm = bmesh.new(); col = bm.loops.layers.color.new('Col'); x = x0
+    while x < x1 - .02:
+        w = rnd.uniform(.022, .05); h = rnd.uniform(h_min, h_max); d = depth * rnd.uniform(.8, 1)
+        if x + w > x1: break
+        if rnd.random() < .04: x += w; continue
+        c = rnd.choice(SPINES); c = tuple(min(1, v * rnd.uniform(.7, 1.3)) for v in c) + (1,)
+        tilt = rnd.uniform(.1, .3) if (lean and rnd.random() < .05) else 0
+        pts = [(0, 0), (w, 0), (w + h * math.sin(tilt), h * math.cos(tilt)), (h * math.sin(tilt), h * math.cos(tilt))]
+        vs = []
+        for (u, v) in pts:
+            for dd in (0, d):
+                if axis == 'x': vs.append(bm.verts.new((x + u, y_wall - facing * dd, z + v)))
+                else: vs.append(bm.verts.new((y_wall - facing * dd, x + u, z + v)))
+        quads = [(0, 2, 4, 6), (1, 7, 5, 3), (0, 1, 3, 2), (2, 3, 5, 4), (4, 5, 7, 6), (6, 7, 1, 0)]
+        for q in quads:
+            try:
+                f = bm.faces.new([vs[i] for i in q])
+                for lp in f.loops: lp[col] = c
+            except ValueError: pass
+        # gilt bands on the spine: two thin strips in gold
+        x += w + rnd.uniform(0, .004) + (h * math.sin(tilt))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new('books'); bm.to_mesh(me); o = bpy.data.objects.new('books', me); bpy.context.collection.objects.link(o)
+    m = bpy.data.materials.get('bookmat')
+    if not m:
+        m = bpy.data.materials.new('bookmat'); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']
+        a = nt.nodes.new('ShaderNodeVertexColor'); a.layer_name = 'Col'; nt.links.new(a.outputs['Color'], b.inputs['Base Color'])
+        b.inputs['Roughness'].default_value = .55; b.inputs['Sheen Weight'].default_value = .2
+    o.data.materials.append(m); return o
+def bookcase(x0, x1, wall, axis, z0, z1, shelves_n, case_m, seed, depth=.34):
+    """a built-in bookcase along a wall: carcass, shelves, books on every shelf, a cornice. axis 'x' = along a front/back wall at y=wall."""
+    sgn = -1 if wall > 0 else 1; L = x1 - x0; c = (x0 + x1) / 2; parts = []
+    def P(t, off, z): return (t, wall + sgn * off, z) if axis == 'x' else (wall + sgn * off, t, z)
+    def S(l, th, h): return (l, th, h) if axis == 'x' else (th, l, h)
+    parts.append(box(S(L, .02, z1 - z0), P(c, .01, (z0 + z1) / 2), case_m, 0))
+    for xx in (x0, x1): parts.append(box(S(.05, depth, z1 - z0), P(xx, depth / 2, (z0 + z1) / 2), case_m, .006))
+    n_up = max(1, int(L / .9))
+    for k in range(1, n_up): parts.append(box(S(.035, depth, z1 - z0), P(x0 + k * L / n_up, depth / 2, (z0 + z1) / 2), case_m, .004))
+    sh = (z1 - z0) / shelves_n
+    for k in range(shelves_n + 1):
+        parts.append(box(S(L, depth, .03), P(c, depth / 2, z0 + k * sh), case_m, .004))
+        if k < shelves_n:
+            parts.append(books_mesh(x0 + .03, x1 - .03, wall + sgn * .03 if True else 0, z0 + k * sh + .015, depth - .06, sh * .55, sh * .85, seed + k, axis=axis, facing=-sgn))
+    parts.append(box(S(L + .1, depth + .06, .1), P(c, depth / 2 + .02, z1 + .05), case_m, .015))
+    return parts
+def wing_chair(loc, ang, frame_m, uph):
+    x, y, z = loc; R = Matrix.Rotation(ang, 3, 'Z'); parts = []
+    def P(dx, dy, dz): v = R @ Vector((dx, dy, dz)); return (x + v.x, y + v.y, z + v.z)
+    parts.append(box((.78, .7, .36), P(0, 0, .3), uph, .06, rot=(0, 0, ang)))                 # seat base
+    parts.append(box((.62, .6, .14), P(0, .04, .53), uph, .06, rot=(0, 0, ang)))              # cushion
+    parts.append(box((.78, .18, .9), P(0, -.3, .85), uph, .08, rot=(-.1, 0, ang)))            # tall back
+    for sx in (-1, 1):
+        parts.append(box((.12, .62, .32), P(sx * .36, .02, .6), uph, .06, rot=(0, 0, ang)))   # arms
+        parts.append(box((.16, .3, .5), P(sx * .37, -.22, 1.0), uph, .07, rot=(0, 0, ang)))   # wings
+        for sy in (-.28, .28): parts.append(lathe([(.025, 0), (.035, .06), (.03, .12)], P(sx * .33, sy, 0), frame_m))
+    return parts
+def floor_lamp(loc, brass, shade_col, height=1.55, name=None):
+    x, y, z = loc
+    parts = [lathe([(.16, 0), (.14, .03), (.03, .07), (.018, .1), (.018, height - .1), (.03, height - .05)], (x, y, z), brass)]
+    sm = mat('shade', shade_col, rough=.8, transmission=.3, emit=(tuple(min(1, c * 1.6) for c in shade_col), 3.5))
+    parts.append(lathe([(.28, 0), (.27, .02), (.14, .3), (.13, .32)], (x, y, z + height - .25), sm))
+    point((x, y, z + height - .12), 35, (1, .75, .45), .08); lamp_at('lamp', (x, y, z + height - .12), 1.2)
+    if name: hot(name, *parts)
+    return parts
+def window(wall, axis, t, w, h, sill, frame_m, curtain_m=None, name=None):
+    """a tall sash window; the panes are holdout (see-through in the render) so the site's live sky shows behind them"""
+    sgn = -1 if wall > 0 else 1
+    def P(a, off, z): return (a, wall + sgn * off, z) if axis == 'x' else (wall + sgn * off, a, z)
+    def S(a, th, z): return (a, th, z) if axis == 'x' else (th, a, z)
+    hold = bpy.data.materials.new('holdout'); hold.use_nodes = True; nt = hold.node_tree
+    for n in list(nt.nodes):
+        if n.type != 'OUTPUT_MATERIAL': nt.nodes.remove(n)
+    ho = nt.nodes.new('ShaderNodeHoldout'); nt.links.new(ho.outputs[0], nt.nodes['Material Output'].inputs['Surface'])
+    parts = [box(S(w, .12, h), P(t, -.01, sill + h / 2), hold, 0)]       # the opening, cut through the paper with a holdout
+    for (dw, dh, ox, oz) in ((w + .16, .08, 0, h + .04), (w + .16, .1, 0, -.05), (.08, h, -(w / 2 + .04), h / 2), (.08, h, (w / 2 + .04), h / 2),
+                             (w, .05, 0, h / 2), (.04, h, 0, h / 2), (w, .03, 0, h * .25), (w, .03, 0, h * .75)):
+        parts.append(box(S(dw, .14, dh), P(t + ox, .03, sill + oz), frame_m, .006))
+    parts.append(box(S(w + .3, .22, .05), P(t, .1, sill - .07), frame_m, .01))
+    if curtain_m:
+        for sx in (-1, 1):
+            c = box(S(.35, .1, h + .5), P(t + sx * (w / 2 + .18), .1, sill + h / 2 + .1), curtain_m, .05)
+            parts.append(c)
+    if name: hot(name, *parts)
+    return parts
+def bottle(loc, profile, glass_m, liquid_m=None, level=.6, label=None, label_size=(.06, .05), name=None):
+    """a bottle or decanter: a glass lathe, liquid inside up to a level, and a paper label on the front (-y side)"""
+    parts = [lathe(profile, loc, glass_m)]
+    if liquid_m:
+        top = max(z for r, z in profile) * level
+        inner = [(max(0, r - .004), z) for r, z in profile if z <= top] + [(0, top)]
+        parts.append(lathe([(r, z + .002) for r, z in inner], loc, liquid_m))
+    if label:
+        zmid = max(z for r, z in profile) * .38; rmax = max(r for r, z in profile if z < zmid + .05)
+        parts.append(plane_img(label, label_size[0], label_size[1], (loc[0], loc[1] - rmax - .002, loc[2] + zmid), (math.pi / 2, 0, 0)))
+    if name: hot(name, *parts)
+    return parts
+def label_png(text, sub=None, bg=(232, 220, 190), fg=(70, 30, 20), w=240, h=200, skull=False):
+    from PIL import Image, ImageDraw, ImageFont
+    im = Image.new('RGB', (w, h), bg); d = ImageDraw.Draw(im)
+    F = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf', 30); F2 = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSerif-Italic.ttf', 20)
+    d.rectangle((4, 4, w - 5, h - 5), outline=fg, width=3)
+    lines = text.split('\n'); y = 30 if not skull else 20
+    if skull:
+        d.ellipse((w / 2 - 26, y, w / 2 + 26, y + 44), fill=fg); d.rectangle((w / 2 - 14, y + 38, w / 2 + 14, y + 56), fill=fg)
+        d.ellipse((w / 2 - 16, y + 12, w / 2 - 4, y + 26), fill=bg); d.ellipse((w / 2 + 4, y + 12, w / 2 + 16, y + 26), fill=bg); y += 66
+    for ln in lines: d.text((w / 2 - d.textlength(ln, font=F) / 2, y), ln, font=F, fill=fg); y += 36
+    if sub: d.text((w / 2 - d.textlength(sub, font=F2) / 2, y + 4), sub, font=F2, fill=fg)
+    p = os.path.join(TEX, 'label-' + ''.join(ch for ch in text if ch.isalnum())[:20] + '.png'); im.save(p); return p
+
+def hung_coat(loc, col, length=1.1, flare=.24, lining=(.3, .02, .05), sleeves=True, sheen=.3, facing=0., frames=70):
+    """a coat hung by its collar loop on a peg, cloth-simulated in the room (the same method as tools/props_blender.py coat())"""
+    cm = mat('coat%d' % len(bpy.data.materials), col, rough=.85, sheen=sheen); lm = mat('lin%d' % len(bpy.data.materials), lining, rough=.4, sheen=.3)
+    x0, y0, z0 = loc; R = Matrix.Rotation(facing, 3, 'Z'); objs = []
+    def P(v): w = R @ Vector(v); return (x0 + w.x, y0 + w.y, z0 + w.z)
+    bm = bmesh.new(); NA, NZ = 32, 36; rows = []
+    for j in range(NZ + 1):
+        t = j / NZ; z = -t * length; r = .035 + (flare - .035) * min(1, t * 3.2); row = []
+        for i in range(NA + 1):
+            a = -math.pi * .92 + 2 * math.pi * .92 * i / NA
+            row.append(bm.verts.new(P((r * math.sin(a), -r * math.cos(a) * .7, z))))
+        rows.append(row)
+    for j in range(NZ):
+        for i in range(NA): bm.faces.new((rows[j][i], rows[j][i + 1], rows[j + 1][i + 1], rows[j + 1][i]))
+    me = bpy.data.meshes.new('coat'); bm.to_mesh(me); c = bpy.data.objects.new('coat', me); bpy.context.collection.objects.link(c)
+    vg = c.vertex_groups.new(name='pin'); vg.add(list(range(0, NA + 1)), 1., 'REPLACE')
+    cl = c.modifiers.new('cloth', 'CLOTH'); cs = cl.settings; cs.vertex_group_mass = 'pin'; cs.quality = 5; cs.mass = .4
+    cs.tension_stiffness = 30; cs.compression_stiffness = 30; cs.bending_stiffness = 1.2; cs.air_damping = 4
+    cl.collision_settings.use_self_collision = True; cl.collision_settings.self_distance_min = .008; cl.point_cache.frame_end = frames
+    sol = c.modifiers.new('solid', 'SOLIDIFY'); sol.thickness = .01; sol.material_offset = 1
+    c.modifiers.new('sub', 'SUBSURF').levels = 1
+    c.data.materials.append(lm); c.data.materials.append(cm)
+    for p in c.data.polygons: p.use_smooth = True
+    objs.append(c)
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=1, location=P((0, .02, -.16))); sh = bpy.context.active_object; sh.scale = (.19, .07, .05); sh.rotation_euler = (0, 0, facing)
+    sh.modifiers.new('c', 'COLLISION'); sh.hide_render = True
+    if sleeves:
+        for side in (-1, 1):
+            sb = bmesh.new(); rr = []
+            for j in range(20):
+                t = j / 19; z = -.15 - t * length * .55
+                rr.append([sb.verts.new(P((side * (.17 + .02 * t) + .05 * math.cos(2 * math.pi * i / 12), .05 * math.sin(2 * math.pi * i / 12), z))) for i in range(12)])
+            for j in range(19):
+                for i in range(12): sb.faces.new((rr[j][i], rr[j][(i + 1) % 12], rr[j + 1][(i + 1) % 12], rr[j + 1][i]))
+            sm = bpy.data.meshes.new('sl'); sb.to_mesh(sm); so = bpy.data.objects.new('sleeve', sm); bpy.context.collection.objects.link(so)
+            g = so.vertex_groups.new(name='pin'); g.add(list(range(12)), 1., 'REPLACE')
+            sc = so.modifiers.new('cloth', 'CLOTH'); sc.settings.vertex_group_mass = 'pin'; sc.settings.quality = 4; sc.settings.bending_stiffness = 1; sc.point_cache.frame_end = frames
+            so.modifiers.new('solid', 'SOLIDIFY').thickness = .008; so.modifiers.new('sub', 'SUBSURF').levels = 1
+            so.data.materials.append(cm)
+            for pp in so.data.polygons: pp.use_smooth = True
+            objs.append(so)
+    return objs
+def settle_cloth(frames=70):
+    s = bpy.context.scene; s.frame_start, s.frame_end = 1, frames
+    for f in range(1, frames + 1): s.frame_set(f)
+def tiles_png(name='encaustic', n=8, px=1024):
+    """Victorian encaustic floor tiles: a repeating star-and-square pattern in terracotta, black, buff and blue"""
+    from PIL import Image, ImageDraw
+    im = Image.new('RGB', (px, px), (178, 92, 56)); d = ImageDraw.Draw(im); t = px / n
+    for i in range(n):
+        for j in range(n):
+            x, y = i * t, j * t; c = (i + j) % 2
+            d.rectangle((x, y, x + t, y + t), fill=(178, 92, 56) if c else (214, 196, 160))
+            d.polygon([(x + t / 2, y + 4), (x + t - 4, y + t / 2), (x + t / 2, y + t - 4), (x + 4, y + t / 2)], fill=(26, 24, 26) if c else (50, 66, 96))
+            d.ellipse((x + t * .38, y + t * .38, x + t * .62, y + t * .62), fill=(214, 196, 160) if c else (178, 92, 56))
+            d.rectangle((x, y, x + t, y + t), outline=(120, 110, 100), width=3)
+    p = os.path.join(TEX, name + '.png'); im.save(p); return p
+def img_floor_mat(path, scale, rough=.3, coat=.5):
+    """a floor (or any surface) carrying a picture texture, tiled in object space"""
+    m = bpy.data.materials.new('imgfloor'); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']; L = nt.links.new
+    tc = nt.nodes.new('ShaderNodeTexCoord'); mp = nt.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (scale, scale, scale)
+    im = nt.nodes.new('ShaderNodeTexImage'); im.image = bpy.data.images.load(path)
+    L(tc.outputs['Object'], mp.inputs['Vector']); L(mp.outputs['Vector'], im.inputs['Vector']); L(im.outputs['Color'], b.inputs['Base Color'])
+    b.inputs['Roughness'].default_value = rough; b.inputs['Coat Weight'].default_value = coat; b.inputs['Coat Roughness'].default_value = .1
+    return m
+def brick_png(name='brick', px=1024, wash=True, seed=3):
+    """limewashed brick in courses, greyscale-ish colour, for cellar walls (tiled in object space)"""
+    from PIL import Image, ImageDraw, ImageFilter
+    rnd = random.Random(seed); im = Image.new('RGB', (px, px), (60, 56, 50)); d = ImageDraw.Draw(im); bh, bw = px // 16, px // 4
+    for r in range(16):
+        off = 0 if r % 2 == 0 else -bw // 2
+        for c in range(-1, 5):
+            x = c * bw + off; col = rnd.choice([(150, 92, 70), (138, 84, 64), (160, 104, 78), (128, 80, 62), (170, 118, 90)])
+            d.rectangle((x + 3, r * bh + 3, x + bw - 3, r * bh + bh - 3), fill=col)
+    if wash:
+        w = Image.new('RGBA', im.size, (0, 0, 0, 0)); wd = ImageDraw.Draw(w)
+        for _ in range(40): x, y = rnd.randrange(-100, px), rnd.randrange(-100, px); wd.ellipse((x, y, x + rnd.randint(120, 380), y + rnd.randint(80, 260)), fill=(205, 200, 186, rnd.randint(60, 150)))
+        im = Image.alpha_composite(im.convert('RGBA'), w.filter(ImageFilter.GaussianBlur(10))).convert('RGB')
+    p = os.path.join(TEX, name + '.png'); im.save(p); return p
+def flag_png(name='flags', px=1024, seed=5):
+    from PIL import Image, ImageDraw
+    rnd = random.Random(seed); im = Image.new('RGB', (px, px), (40, 38, 36)); d = ImageDraw.Draw(im); n = 4; t = px / n
+    for i in range(n):
+        for j in range(n):
+            g = rnd.randint(82, 112); c = (g, g - 3, g - 8)
+            d.polygon([(i * t + rnd.randint(3, 9), j * t + rnd.randint(3, 9)), ((i + 1) * t - rnd.randint(3, 9), j * t + rnd.randint(3, 9)),
+                       ((i + 1) * t - rnd.randint(3, 9), (j + 1) * t - rnd.randint(3, 9)), (i * t + rnd.randint(3, 9), (j + 1) * t - rnd.randint(3, 9))], fill=c)
+    p = os.path.join(TEX, name + '.png'); im.save(p); return p
+def hook_rail(x0, x1, wall, axis, z, wood_m, brass_m):
+    sgn = -1 if wall > 0 else 1
+    def P(t, off, zz): return (t, wall + sgn * off, zz) if axis == 'x' else (wall + sgn * off, t, zz)
+    L = x1 - x0; parts = [box((L, .04, .1) if axis == 'x' else (.04, L, .1), P((x0 + x1) / 2, .02, z), wood_m, .01)]
+    return parts, P
+def silhouette_png(name, seed, sex='f', label=None):
+    """a Victorian cut-paper silhouette portrait: a black profile on cream in an oval, with the sitter's name under it"""
+    from PIL import Image, ImageDraw, ImageFont, ImageFilter
+    rnd = random.Random(seed); S = 3; w, h = 300 * S, 400 * S
+    im = Image.new('RGB', (w, h), (226, 214, 186)); d = ImageDraw.Draw(im)
+    cx, cy = w * .55, h * .4
+    def P(x, y): return (cx + x * S, cy + y * S)
+    nose = rnd.uniform(.9, 1.2); chin = rnd.uniform(.9, 1.1); ink = (16, 14, 14)
+    d.ellipse([*P(-78, -112), *P(30, 10)], fill=ink)                                                     # the skull
+    prof = [P(18, -100), P(30, -80), P(34, -58), P(31, -44), P(34 + 14 * nose, -24), P(33, -15), P(37, -7), P(32, 1), P(35, 8),
+            P(27, 18), P(30 + 3 * chin, 30), P(22, 40), P(6, 44), P(4, 72), P(26, 100), P(52, 130), P(66, 175), P(-150, 175),
+            P(-130, 120), P(-80, 85), P(-50, 55), P(-48, 20), P(-60, -20)]
+    d.polygon(prof, fill=ink)
+    if sex == 'f':
+        d.ellipse([*P(-60, -132), *P(22, -82)], fill=ink); d.ellipse([*P(-108, -96), *P(-54, -44)], fill=ink)           # piled hair and a bun
+        for k in range(3): d.ellipse([*P(-66 + k * 4, -36 + k * 16), *P(-50 + k * 4, -16 + k * 16)], fill=ink)           # ringlets at the nape
+        d.line([P(2, 60), P(14, 64), P(8, 70), P(20, 74), P(12, 80), P(26, 86)], fill=(226, 214, 186), width=3 * S)    # the lace collar, cut out
+    else:
+        style = rnd.choice(['top', 'whisk', 'bald']) if seed % 3 else 'top'
+        if style == 'top': d.polygon([P(-70, -100), P(24, -100), P(20, -175), P(-64, -175)], fill=ink); d.rectangle([*P(-88, -108), *P(42, -96)], fill=ink)
+        if style != 'bald': d.polygon([P(-22, -14), P(8, 20), P(24, 42), P(4, 58), P(-30, 40)], fill=ink)
+        d.polygon([P(4, 70), P(24, 78), P(8, 96)], fill=(226, 214, 186))                                              # a white stock at the throat
+    im = im.filter(ImageFilter.GaussianBlur(1)).resize((300, 400), Image.LANCZOS); d = ImageDraw.Draw(im)
+    m = Image.new('L', (300, 400), 0); ImageDraw.Draw(m).ellipse((20, 20, 280, 340), fill=255)
+    bg = Image.new('RGB', (300, 400), (30, 22, 18)); bg.paste(im, (0, 0), m); d = ImageDraw.Draw(bg)
+    d.ellipse((20, 20, 280, 340), outline=(176, 136, 64), width=6)
+    if label:
+        F = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSerif-Italic.ttf', 20)
+        d.text((150 - d.textlength(label, font=F) / 2, 352), label, font=F, fill=(214, 190, 140))
+    p = os.path.join(TEX, 'sil-' + name + '.png'); bg.save(p); return p

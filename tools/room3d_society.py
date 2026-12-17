@@ -25,7 +25,7 @@ def pictures():
     out = {}
     im = Image.new('RGBA', (360, 430), (40, 14, 20, 255)); R3.crest(im, 180, 215, 2.0); p = os.path.join(TEX, 'crest.png'); im.save(p); out['crest'] = p
     im = Image.new('RGBA', (700, 160), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    F = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf', 64)
+    F = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf', 50)
     d.rectangle((0, 0, 700, 160), fill=(214, 200, 168, 255)); d.rectangle((6, 6, 694, 154), outline=(90, 60, 30, 255), width=4)
     t = 'LANTERN & LANCET'; d.text((350 - d.textlength(t, font=F) / 2, 42), t, font=F, fill=(70, 24, 20, 255))
     p = os.path.join(TEX, 'banner.png'); im.save(p); out['banner'] = p
@@ -106,6 +106,7 @@ def build(quick=False):
     ink = mat('ink', (.04, .02, .02), rough=.6)
     # ---------------------------------------------------------------- the room
     room_shell(W, D, Hh, wallpaper, wains, floor, ceil, trim, dado=1.05, rail=2.5)
+    coffered(W, D, Hh, mat('ctrim', (.42, .36, .28), rough=.7, tex=T['plaster'], scale=.8, amt=.2), step=1.0, rose_at=(0, 1.65), rose_m=mat('rose', (.6, .55, .46), rough=.8))
     # the rug under the table, with a border
     box((3.2, 4.9, .012), (0, 1.55, .006), rugb, 0); box((2.9, 4.6, .016), (0, 1.55, .009), rug, 0)
     # ---------------------------------------------------------------- the long table and its chairs
@@ -124,7 +125,7 @@ def build(quick=False):
     head = chair((0, ty1 + .42, 0), math.pi, mahog, velvet); table_parts += head
     hot('table', *table_parts)
     hot('headchair', *head)
-    for cy_ in (.75, 2.35): candelabrum((0, cy_, th), brass, wax, flame, arms=3, name='candelabrum')
+    for k, cy_ in enumerate((.75, 2.35)): candelabrum((0, cy_, th), brass, wax, flame, arms=3, name='candelabrum%d' % (k + 1))
     # the minute decanter of Corpse Reviver, for after meetings
     dec = lathe([(.05, 0), (.07, .05), (.07, .14), (.025, .2), (.02, .26), (.03, .27), (.0, .27)], (.15, 3.1, th), mat('decanter', (.7, .45, .2), rough=.05, transmission=.85))
     stopper = sph(.03, (.15, 3.1, th + .3), mat('stopper', (.8, .7, .5), rough=.05, transmission=.9)); hot('reviver', dec, stopper)
@@ -132,7 +133,7 @@ def build(quick=False):
     frame_pic(P['crest'], .9, 1.07, (0, D / 2 - .06, 2.25), (math.pi / 2, 0, 0), brass, name='crest')
     bn = plane_img(P['banner'], 1.1, .25, (0, D / 2 - .05, 1.5), (math.pi / 2, 0, 0)); hot('crest', bn)
     for sx in (-1, 1):
-        gas_sconce((sx * 1.5, D / 2 - .02, 1.95), (0, -1), brass, glass, name='lamp')
+        gas_sconce((sx * 1.5, D / 2 - .02, 1.95), (0, -1), brass, glass)
         # two of the surgeons the Society admires (Warren, who held the knife at the first ether operation; Morton, who held the ether)
         frame_pic(os.path.join(ROOT, 'images/ep03', 'warren-daguerreotype-met.jpg' if sx < 0 else 'morton-nlm.jpg'), .55, .7, (sx * 2.3, D / 2 - .06, 2.05), (math.pi / 2, 0, 0), brass, name='portrait-' + ('warren' if sx < 0 else 'morton'))
     # ---------------------------------------------------------------- the right wall (x = +3)
@@ -166,20 +167,20 @@ def build(quick=False):
     rings = []
     def floor_ring(cx, cy, ang, n=5, seed=1):
         objs_before = set(bpy.data.objects)
-        plate = cyl(.075, .02, (cx, cy, .01), im_, verts=6)
-        eyeo = bpy.ops.mesh.primitive_torus_add(major_radius=.025, minor_radius=.01, location=(cx, cy, .03), rotation=(math.pi / 2, 0, ang)); bpy.context.active_object.data.materials.append(im_)
-        PB.ring(im_, (cx + .08 * math.cos(ang), cy + .08 * math.sin(ang), .014), R=.08, r=.013, rot=(0, math.radians(6), ang))
-        rr = random.Random(seed); pts = [(cx + .16 * math.cos(ang), cy + .16 * math.sin(ang), .014)]
+        # 16 Dec (Marie): "more prominent, and on the floor": a big plate let into the boards, a heavy ring, a chain of hand-sized links
+        plate = cyl(.14, .03, (cx, cy, .015), im_, verts=6)
+        for k in range(6): sph(.018, (cx + .1 * math.cos(k * math.pi / 3), cy + .1 * math.sin(k * math.pi / 3), .032), im_, (1, 1, .5))
+        bpy.ops.mesh.primitive_torus_add(major_radius=.045, minor_radius=.016, location=(cx, cy, .05), rotation=(math.pi / 2, 0, ang)); bpy.context.active_object.data.materials.append(im_)
+        PB.ring(im_, (cx + .15 * math.cos(ang), cy + .15 * math.sin(ang), .022), R=.14, r=.022, rot=(0, math.radians(6), ang))
+        rr = random.Random(seed); pts = [(cx + .3 * math.cos(ang), cy + .3 * math.sin(ang), .02)]
         a = ang
         for k in range(n):
-            a += rr.uniform(-.5, .5); pts.append((pts[-1][0] + .085 * math.cos(a), pts[-1][1] + .085 * math.sin(a), .014))
-        PB.chain(im_, pts, R=.035, r=.009)
-        PB.shackle_open(im_, (pts[-1][0] + .07 * math.cos(a), pts[-1][1] + .07 * math.sin(a), .012), (math.radians(90), 0, a), R=.06, band=.025, open_ang=55)
+            a += rr.uniform(-.45, .45); pts.append((pts[-1][0] + .14 * math.cos(a), pts[-1][1] + .14 * math.sin(a), .02))
+        PB.chain(im_, pts, R=.055, r=.014)
+        PB.shackle_open(im_, (pts[-1][0] + .12 * math.cos(a), pts[-1][1] + .12 * math.sin(a), .02), (math.radians(90), 0, a), R=.09, band=.045, open_ang=55)
         return [o for o in bpy.data.objects if o not in objs_before and o.type == 'MESH']
-    rings += floor_ring(1.1, -1.25, math.radians(200), 5, 1)
-    rings += floor_ring(1.1, .45, math.radians(160), 5, 2)
-    rings += floor_ring(2.45, -1.55, math.radians(250), 4, 3)
-    hot('rings', *rings)
+    for k, (rx, ry, ra, rn) in enumerate(((1.05, -1.3, 215, 5), (1.05, .5, 150, 5), (2.5, -1.7, 235, 4), (2.5, .85, 125, 4))):
+        hot('ring%d' % (k + 1), *floor_ring(rx, ry, math.radians(ra), rn, k + 1))
     # the roll of members, framed; the ballot box on its stand
     frame_pic(P['roll'], .62, .9, (RX - .03, 1.55, 1.75), (math.pi / 2, 0, -math.pi / 2), trim, name='roll')
     bb = [lathe([(.18, 0), (.14, .05), (.05, .1), (.04, .8), (.16, .86), (.16, .88)], (RX - .4, 2.7, 0), mahog)]
@@ -189,13 +190,13 @@ def build(quick=False):
     # ---------------------------------------------------------------- the left wall (x = -3)
     LX = -W / 2
     door(LX, 'y', -.9, .95, 2.2, mat('ppdoor', (.18, .05, .08), rough=.3, tex=T['woodv'], scale=1, amt=.4, coat=.6), trim, brass, 'ppdoor')
-    pl = plane_img(P['plate-pp'], .5, .1, (LX + .05, -.9, 2.42), (math.pi / 2, 0, -math.pi / 2)); hot('ppdoor', pl)
+    pl = plane_img(P['plate-pp'], .5, .1, (LX + .05, -.9, 2.42), (math.pi / 2, 0, math.pi / 2)); hot('ppdoor', pl)
     # the lectern with the minute book
-    lec = [lathe([(.2, 0), (.15, .05), (.05, .12), (.04, .95), (.06, 1.0)], (LX + .55, 1.0, 0), oak)]
-    lec.append(box((.45, .55, .04), (LX + .55, 1.0, 1.08), oak, .01, rot=(0, -.35, 0)))
-    lec.append(plane_img(P['minutes'], .38, .5, (LX + .58, 1.0, 1.115), (0, -.35, -math.pi / 2)))
+    lec = [lathe([(.2, 0), (.15, .05), (.05, .12), (.04, .95), (.06, 1.0)], (LX + .55, .25, 0), oak)]
+    lec.append(box((.45, .55, .04), (LX + .55, .25, 1.08), oak, .01, rot=(0, -.35, 0)))
+    lec.append(plane_img(P['minutes'], .38, .5, (LX + .58, .25, 1.115), (0, -.35, -math.pi / 2)))
     hot('minutes', *lec)
-    lamp_l = gas_sconce((LX + .02, 1.95, 1.95), (1, 0), brass, glass, name='lamp')
+    lamp_l = gas_sconce((LX + .02, 1.25, 1.95), (1, 0), brass, glass)
     # a radiator (the furnace is in the cellar)
     rad = [box((.12, .045, .62), (LX + .12, -2.4 + k * .07, .45), mat('radiator', (.35, .3, .26), metal=.6, rough=.5), .015) for k in range(12)]
     rad += [box((.1, .9, .04), (LX + .12, -2.0, .14), iron, .01)]
@@ -204,7 +205,7 @@ def build(quick=False):
     # ---------------------------------------------------------------- the back wall (y = -4): the cupboard door back to the hall
     door(-D / 2, 'x', 0, 1.0, 2.2, mat('backdoor', (.13, .08, .05), rough=.4, tex=T['woodv'], scale=1, amt=.45), trim, brass, 'backdoor')
     pl = plane_img(P['plate-hall'], .5, .1, (0, -D / 2 + .05, 2.42), (math.pi / 2, 0, math.pi)); hot('backdoor', pl)
-    for sx in (-1, 1): gas_sconce((sx * 1.45, -D / 2 + .02, 1.95), (0, 1), brass, glass, name='lamp')
+    for sx in (-1, 1): gas_sconce((sx * 1.45, -D / 2 + .02, 1.95), (0, 1), brass, glass)
     # ---------------------------------------------------------------- the gasolier over the table, converted to electric bulbs
     gz = Hh - .05
     gs = [cyl(.015, .9, (0, tc, gz - .45), brass), lathe([(.0, 0), (.12, .05), (.08, .14), (.02, .2)], (0, tc, gz - 1.08), brass)]
@@ -236,4 +237,5 @@ if __name__ == '__main__':
     if quick:
         import room3d; room3d.OUT = '/home/claude/scratch/q'; os.makedirs(room3d.OUT, exist_ok=True); room3d.FACE = 412
         s.render.resolution_x = s.render.resolution_y = 412
-    render_room(ROOM, EYE, faces, samples=16 if quick else 64)
+    if '--hot-only' in sys.argv: hot_only(ROOM, EYE)
+    else: render_room(ROOM, EYE, faces, samples=16 if quick else 40)
