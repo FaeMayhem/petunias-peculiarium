@@ -43,7 +43,7 @@ def build():
     for k in range(6): box((.14, D, .2), (-W / 2 + .45 + k * (W - .9) / 5, 0, Hh - .1), mat('beam', (.2, .13, .07), rough=.7, tex=T['wood'], scale=.8, amt=.5), .02)
     # ---------------------------------------------------------------- ahead: the range in its brick recess
     FY = D / 2
-    box((2.6, .5, 2.1), (0, FY - .2, 1.05), img_floor_mat(brick_png('kbrick', wash=False, seed=4), .9, rough=.8, coat=0), 0)
+    box((2.6, .5, 2.1), (0, FY - .2, 1.05), img_wall_mat(brick_png('kbrick', wash=False, seed=4), .9, rough=.8), 0)
     rg = [box((2.1, .65, .85), (0, FY - .6, .43), iron, .02), box((2.2, .7, .05), (0, FY - .6, .87), mat('steel', (.5, .5, .52), metal=.9, rough=.3), .01)]
     for sx in (-.6, .6): rg.append(box((.55, .02, .45), (sx, FY - .93, .45), iron, .01)); rg.append(box((.2, .03, .03), (sx, FY - .95, .62), brass, .004))
     rg.append(box((.4, .02, .3), (0, FY - .93, .35), mat('firedoor', (.08, .05, .04), rough=.5), .01))

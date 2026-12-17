@@ -262,3 +262,31 @@ html.calm .house .h-glayer .rm-roll.on { animation: none; }
 @keyframes rmCrowHop { 0% { transform: none; } 15% { transform: translate(-10%, -18%) rotate(-8deg); } 35%, 70% { transform: translate(-95%, 92%) rotate(4deg); } 45%, 60% { transform: translate(-95%, 96%) rotate(14deg); } 85% { transform: translate(-20%, -14%) rotate(-6deg); } 100% { transform: none; } }
 html.calm .house .h-glayer .rm-crow.hop { animation: none; }
 .house .h-glayer .rm-shackle { pointer-events: none; z-index: 5; }
+
+/* Penelope's case wall: this week's story, pinned in the middle (16 Dec 2026) */
+.rm-penpin { display: grid; place-items: center; background: #efe6cf; border: 1px solid #8a7a5a; box-shadow: 2px 3px 6px #0007; transform: rotate(-2deg); pointer-events: none; }
+.rm-penpin span { font: 700 clamp(6px, 1.5vw, 15px)/1.1 Georgia, serif; color: #2a1a10; text-align: center; padding: 4%; letter-spacing: .02em; }
+.rm-pen.playing { opacity: .8; }
+
+/* the plumbing (16 Dec 2026): the tentacle up the WC, the snake in the tub, spiders (or moths) down the curtain */
+.rm-wctent { transform-origin: 50% 100%; animation: rmRise 1.2s ease-out; } .rm-wctent.down { animation: rmSink .9s ease-in forwards; }
+@keyframes rmRise { from { transform: translateY(60%) scaleY(.3); opacity: 0; } } @keyframes rmSink { to { transform: translateY(70%) scaleY(.2); opacity: 0; } }
+.rm-snake svg { width: 100%; height: 100%; } .rm-snake:not(.calm) svg { animation: rmSway 2.6s ease-in-out infinite; transform-origin: 15% 100%; }
+@keyframes rmSway { 50% { transform: rotate(-6deg) translateY(-2%); } } .rm-snake.down { transition: transform .9s ease-in, opacity .9s; transform: translateY(60%) scaleY(.2); opacity: 0; }
+.rm-spiders { pointer-events: none; overflow: hidden; } .rm-spiders i { position: absolute; width: 9%; aspect-ratio: 1; border-radius: 50%; background: #111; box-shadow: 0 0 0 2px #1118, -6px 0 0 -2px #111, 6px 0 0 -2px #111;
+  left: calc(var(--x, 50) * 1%); top: -10%; animation: rmCrawl 5s linear infinite; }
+.rm-spiders i:nth-child(1) { --x: 10; animation-delay: -1s; } .rm-spiders i:nth-child(2) { --x: 30; animation-delay: -2.4s; } .rm-spiders i:nth-child(3) { --x: 55; animation-delay: -3.1s; }
+.rm-spiders i:nth-child(4) { --x: 75; animation-delay: -.4s; } .rm-spiders i:nth-child(5) { --x: 20; animation-delay: -4s; } .rm-spiders i:nth-child(6) { --x: 45; animation-delay: -1.7s; }
+.rm-spiders i:nth-child(7) { --x: 65; animation-delay: -2.9s; } .rm-spiders i:nth-child(8) { --x: 85; animation-delay: -3.6s; }
+@keyframes rmCrawl { to { top: 105%; } } .rm-spiders.calm i { animation: none; top: calc(var(--x) * .9%); }
+.rm-spiders.moths i { background: #d8cbb0; border-radius: 50% 50% 40% 40%; box-shadow: -5px -2px 0 -1px #c8b898, 5px -2px 0 -1px #c8b898; animation-name: rmFlutter; animation-direction: reverse; }
+@keyframes rmFlutter { 0% { top: 105%; transform: translateX(0); } 50% { transform: translateX(40%); } 100% { top: -10%; transform: translateX(-20%); } }
+.rm-spiders.gone { transition: opacity 1s; opacity: 0; }
+
+/* the dark walk's culvert (16 Dec 2026): a shadow, too big, rising on the brick by lantern light */
+.rm-lurk { position: absolute; left: 55%; bottom: 8%; width: 42%; height: 70%; background: radial-gradient(ellipse 40% 55% at 50% 60%, rgba(0,0,0,.85), rgba(0,0,0,.5) 60%, transparent 75%);
+  border-radius: 50% 50% 20% 20%; filter: blur(6px); transform-origin: 50% 100%; animation: rmLurk 6s ease-in-out forwards; pointer-events: none; }
+.rm-lurk::before, .rm-lurk::after { content: ""; position: absolute; top: 10%; width: 30%; height: 60%; background: inherit; border-radius: 50%; }
+.rm-lurk::before { left: -22%; transform: rotate(-25deg); } .rm-lurk::after { right: -22%; transform: rotate(25deg); }
+@keyframes rmLurk { 0% { transform: scale(.4, .2); opacity: 0; } 40% { opacity: 1; } 70% { transform: scale(1.1, 1.05) translateX(-6%); } 100% { transform: scale(1.15, 1.1) translateX(4%); opacity: .9; } }
+.rm-lurk.calm { animation: none; opacity: .85; }

@@ -220,12 +220,16 @@ def coffered(W, D, Hh, ceil_trim, step=1.0, depth=.12, rose_at=None, rose_m=None
     for j in range(1, ny): box((W, .12, depth), (0, -D / 2 + j * D / ny, Hh - depth / 2), ceil_trim, .02)
     if rose_at:
         lathe([(.42, 0), (.4, -.02), (.3, -.04), (.22, -.03), (.12, -.06), (.05, -.08), (.0, -.08)], (rose_at[0], rose_at[1], Hh - .005), rose_m or ceil_trim, segs=48)
-def room_shell(W, D, Hh, wall, wains, floor, ceil, trim, dado=1.0, rail=2.35, wains_panels=True, gaps=None):
+def room_shell(W, D, Hh, wall, wains, floor, ceil, trim, dado=1.0, rail=2.35, wains_panels=True, gaps=None, floor_hole=None, ceil_hole=None):
     """walls, wainscot with raised panels, skirting, dado rail, picture rail, cornice; floor and ceiling.
     gaps = {'front'|'back'|'left'|'right': (t0, t1, top)}: an opening in that wall from t0 to t1 (along it), up to height top."""
     gaps = gaps or {}
-    box((W, D, .1), (0, 0, -.05), floor, 0, name='floor')
-    box((W, D, .1), (0, 0, Hh + .05), ceil, 0, name='ceiling')
+    def slab(z, m, hole):
+        if not hole: box((W, D, .1), (0, 0, z), m, 0); return
+        x0, x1, y0, y1 = hole
+        for (a0, a1, b0, b1) in ((-W / 2, x0, -D / 2, D / 2), (x1, W / 2, -D / 2, D / 2), (x0, x1, -D / 2, y0), (x0, x1, y1, D / 2)):
+            if a1 - a0 > .01 and b1 - b0 > .01: box((a1 - a0, b1 - b0, .1), ((a0 + a1) / 2, (b0 + b1) / 2, z), m, 0)
+    slab(-.05, floor, floor_hole); slab(Hh + .05, ceil, ceil_hole)
     for (nm, sx, sy, along) in (('front', 0, D / 2, 'x'), ('back', 0, -D / 2, 'x'), ('right', W / 2, 0, 'y'), ('left', -W / 2, 0, 'y')):
         L = W if along == 'x' else D; inward = Vector((-sx, -sy, 0)).normalized()
         def at(t, off, z): return (t, sy + inward.y * off, z) if along == 'x' else (sx + inward.x * off, t, z)
@@ -551,3 +555,14 @@ def silhouette_png(name, seed, sex='f', label=None):
         F = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSerif-Italic.ttf', 20)
         d.text((150 - d.textlength(label, font=F) / 2, 352), label, font=F, fill=(214, 190, 140))
     p = os.path.join(TEX, 'sil-' + name + '.png'); bg.save(p); return p
+
+def img_wall_mat(path, scale, rough=.8, coat=0.):
+    """a picture laid flat on any wall, courses level: u runs along the wall (x + y, since one of them is constant on a wall), v up it"""
+    m = bpy.data.materials.new('imgwall'); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']; L = nt.links.new
+    tc = nt.nodes.new('ShaderNodeTexCoord'); sp = nt.nodes.new('ShaderNodeSeparateXYZ'); L(tc.outputs['Object'], sp.inputs[0])
+    ad = nt.nodes.new('ShaderNodeMath'); ad.operation = 'ADD'; L(sp.outputs['X'], ad.inputs[0]); L(sp.outputs['Y'], ad.inputs[1])
+    cb = nt.nodes.new('ShaderNodeCombineXYZ'); L(ad.outputs[0], cb.inputs['X']); L(sp.outputs['Z'], cb.inputs['Y'])
+    mp = nt.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (scale, scale, scale); L(cb.outputs[0], mp.inputs['Vector'])
+    im = nt.nodes.new('ShaderNodeTexImage'); im.image = bpy.data.images.load(path); L(mp.outputs['Vector'], im.inputs['Vector']); L(im.outputs['Color'], b.inputs['Base Color'])
+    b.inputs['Roughness'].default_value = rough; b.inputs['Coat Weight'].default_value = coat
+    return m

@@ -22,7 +22,7 @@ EYE = (0, -.2, 1.55)
 
 def build():
     s = reset(); T = gen_textures()
-    brick = img_floor_mat(brick_png(), .55, rough=.85, coat=0)
+    brick = img_wall_mat(brick_png(), .55, rough=.85)
     flags = img_floor_mat(flag_png(), .3, rough=.6, coat=.2)
     joist = mat('joist', (.12, .07, .04), rough=.7, tex=T['wood'], scale=.8, amt=.5)
     wood = mat('wood', (.22, .14, .08), rough=.6, tex=T['woodv'], scale=.9, amt=.45)
@@ -98,20 +98,21 @@ def build():
     hot('alembic', *al)
     # ---------------------------------------------------------------- behind: the stairs up, the tunnel door, the lab kit
     BY = -D / 2
-    n = 12; rise = Hh / n
-    st = []
+    # the stairs climb along the back wall to the hatch into the hall (16 Dec: moved aside, so they don't fill the view)
+    st = []; n = 11; rise = Hh / n
     for k in range(n):
-        z = (k + 1) * rise; y = BY + 2.9 - k * .24
-        st.append(box((1.1, .27, .05), (.3, y, z), wood, .006)); st.append(box((1.1, .02, rise), (.3, y + .13, z - rise / 2), wood, .002))
-    for sx in (-.27, .87): st.append(box((.06, 3.4, .22), (sx, BY + 1.6, Hh / 2), wood, .01, rot=(math.atan2(Hh, 2.9), 0, 0)))
-    for k in range(0, n, 2): st.append(cyl(.015, .9, (.87, BY + 2.9 - k * .24, (k + 1) * rise + .45), wood))
-    st.append(box((.06, 3.4, .05), (.87, BY + 1.6, Hh / 2 + .9), wood, .01, rot=(math.atan2(Hh, 2.9), 0, 0)))
+        x = -.9 + k * .26; z = (k + 1) * rise
+        st.append(box((.27, .8, .05), (x, BY + .5, z), wood, .006)); st.append(box((.02, .8, rise), (x - .13, BY + .5, z - rise / 2), wood, .002))
+    st.append(box((3.2, .06, .22), (.4, BY + .92, Hh / 2), wood, .01, rot=(0, -math.atan2(Hh, 2.86), 0)))
+    for k in range(0, n, 2): st.append(cyl(.015, .9, (-.9 + k * .26, BY + .9, (k + 1) * rise + .45), wood))
+    st.append(box((3.2, .05, .05), (.4, BY + .9, Hh / 2 + .9), wood, .01, rot=(0, -math.atan2(Hh, 2.86), 0)))
+    st.append(box((.9, .9, .05), (1.75, BY + .5, Hh - .02), mat('hatchlight', (1, .85, .6), emit=((1, .8, .55), 3)), 0)); point((1.75, BY + .5, Hh - .3), 20, (1, .8, .55), .3)
     hot('stairs', *st)
-    td = [box((1.0, .1, 1.9), (-1.9, BY + .05, .95), mat('arch', (.1, .07, .05), rough=.6, tex=T['woodv'], scale=1, amt=.5), .01)]
-    td.append(cyl(.5, .1, (-1.9, BY + .05, 1.9), td[0].data.materials[0], rot=(math.pi / 2, 0, 0)))
-    for z in (.5, 1.4): td.append(box((1.0, .03, .06), (-1.9, BY + .12, z), iron, .004))
-    before = set(bpy.data.objects); PB.chain(iron, [(-2.35, BY + .15, 1.5), (-1.9, BY + .18, .95), (-1.45, BY + .15, 1.5)], R=.04, r=.01)
-    td += [o for o in bpy.data.objects if o not in before]; td.append(box((.1, .04, .13), (-1.9, BY + .2, .86), brass, .01))
+    td = [box((1.0, .1, 1.9), (-2.1, BY + .05, .95), mat('arch', (.1, .07, .05), rough=.6, tex=T['woodv'], scale=1, amt=.5), .01)]
+    td.append(cyl(.5, .1, (-2.1, BY + .05, 1.9), td[0].data.materials[0], rot=(math.pi / 2, 0, 0)))
+    for z in (.5, 1.4): td.append(box((1.0, .03, .06), (-2.1, BY + .12, z), iron, .004))
+    before = set(bpy.data.objects); PB.chain(iron, [(-2.55, BY + .15, 1.5), (-2.1, BY + .18, .95), (-1.65, BY + .15, 1.5)], R=.04, r=.01)
+    td += [o for o in bpy.data.objects if o not in before]; td.append(box((.1, .04, .13), (-2.1, BY + .2, .86), brass, .01))
     hot('tunneldoor', *td)
     kit = [box((1.5, .04, .1), (2.05, BY + .02, 1.95), wood, .01)]
     for k in range(5): kit.append(sph(.025, (1.45 + k * .3, BY + .07, 1.97), brass))

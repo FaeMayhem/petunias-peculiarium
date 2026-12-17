@@ -15,8 +15,8 @@ from room3d import *                       # noqa
 import props_blender as PB
 
 ROOM = 'private'
-W, D, Hh = 5.2, 6.0, 3.4
-EYE = (0, -.4, 1.55)
+W, D, Hh = 5.2, 7.2, 3.4
+EYE = (0, -1.3, 1.55)
 
 def potion_set(cx, cy, z, seed, key):
     rnd = random.Random(seed); out = []
@@ -148,7 +148,7 @@ def build():
     hot('chaise', *ch)
     potion_set(LX + .2, 0, .82, 4, 'potion4')
     # ---------------------------------------------------------------- light
-    area((0, 0, Hh - .1), 140, 4, (1, .8, .62)); area((0, -2.5, 2.2), 40, 3, (1, .8, .6), rot=(math.pi / 2, 0, 0))
+    area((0, 0, Hh - .1), 230, 4.5, (1, .82, .66)); area((0, -3.0, 2.2), 70, 3, (1, .8, .6), rot=(math.pi / 2, 0, 0))
     lamp = [lathe([(.1, 0), (.02, .04), (.015, .4)], (1.85, BY + .45, .805), brass), lathe([(.13, 0), (.06, .16)], (1.85, BY + .45, 1.2), mat('lshade', (.7, .3, .4), rough=.8, transmission=.3, emit=((1, .6, .6), 3)))]
     point((1.85, BY + .45, 1.27), 18, (1, .7, .5), .05); lamp_at('lamp', (1.85, BY + .45, 1.27), 1.1); hot('desk', *lamp)
     s.render.use_freestyle = False

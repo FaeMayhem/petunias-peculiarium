@@ -1,0 +1,114 @@
+"""The music room, rebuilt in 3D (16 Dec 2026). Off the hall.
+
+Ahead: the upright player piano (the roll window is the site's own piece, a-roll), two candlesticks on top, sheet music.
+Right: the gramophone with its great brass horn on the record cabinet. Behind: the door to the hall, the pedal harp.
+Left: three family portraits (the ghost portraits Marie's site already uses: P.P., A.N., C.P.), two shelves of instruments,
+each one modelled and each one playable on the site (violin, flute, French horn, concertina; banjo, tambourine, musical saw,
+ocarina), the cello leaning on the wall, a music stand. Teal paper with a lyre-and-clef motif (damask texture, tinted).
+
+Run:  python3 tools/room3d_music.py [face ...] [--quick] [--hot-only]   then   python3 tools/rooms_finish.py music
+"""
+import sys, os, math, random
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from room3d import *                       # noqa
+
+ROOM = 'music'
+W, D, Hh = 4.8, 4.8, 3.3
+EYE = (0, 0, 1.55)
+ST = os.path.join(ROOT, 'assets', 'stickers')
+
+def anchor(key, size, loc):
+    o = box(size, loc, None, 0); o.hide_render = True; hot(key, o); return o
+def violin(loc, s_, m_body, m_neck, rot=(0, 0, 0)):
+    x, y, z = loc; parts = []
+    R = Euler(rot).to_matrix()
+    def P(dx, dz): v = R @ Vector((dx, 0, dz)); return (x + v.x, y + v.y, z + v.z)
+    for (dz, r) in ((0, .1), (.17, .08)): parts.append(sph(r * s_, P(0, dz * s_), m_body, (1, .35, 1.1)))
+    parts.append(box((.03 * s_, .025 * s_, .28 * s_), P(0, .38 * s_), m_neck, .005, rot=rot))
+    parts.append(box((.04 * s_, .03 * s_, .06 * s_), P(0, .54 * s_), m_neck, .01, rot=rot))
+    for o in parts[:2]: o.rotation_euler = rot
+    return parts
+
+def build():
+    s = reset(); T = gen_textures()
+    wall = mat('wall', (.08, .22, .22), rough=.8, tex=T['damask'], scale=.75, amt=.45, sheen=.35, bump=.12)
+    wood = mat('wood', (.18, .09, .05), rough=.35, tex=T['woodv'], scale=.9, amt=.45, coat=.55)
+    trim = mat('trim', (.12, .06, .03), rough=.35, tex=T['woodv'], scale=1.2, amt=.4, coat=.5)
+    floor = mat('floor', (.2, .11, .05), rough=.3, tex=T['planks'], scale=.32, amt=.55, coat=.6, bump=.15)
+    ceil = mat('ceil', (.7, .68, .6), rough=.9, tex=T['plaster'], scale=.5, amt=.2)
+    brass = mat('brass', (.75, .52, .2), metal=1, rough=.25, tex=T['scratch'], scale=3, amt=.15)
+    spruce = mat('spruce', (.55, .25, .08), rough=.25, coat=.8); ebony = mat('ebony', (.03, .02, .02), rough=.3, coat=.6)
+    ivory = mat('ivory', (.92, .9, .82), rough=.3, coat=.4); black = mat('black', (.02, .02, .02), rough=.3, coat=.6)
+    rug = mat('rug', (.12, .28, .3), rough=.95, sheen=.5, tex=T['nap'], scale=1.2, amt=.35)
+    wax = mat('wax', (.9, .86, .74), rough=.5); flame = mat('flame', (1, .7, .3), emit=((1, .6, .2), 30))
+    room_shell(W, D, Hh, wall, wood, floor, ceil, trim, dado=1.0, rail=2.5)
+    box((2.6, 2.4, .016), (0, 0, .008), rug, 0)
+    # ---------------------------------------------------------------- ahead: the player piano
+    FY = D / 2
+    pn = [box((1.5, .6, 1.3), (0, FY - .32, .65), wood, .02), box((1.6, .65, .05), (0, FY - .32, 1.32), wood, .02), box((1.4, .35, .08), (0, FY - .72, .72), wood, .01)]
+    for k in range(36): pn.append(box((.034, .14, .02), (-.63 + k * .036, FY - .8, .77), ivory, .002))
+    for k in range(36):
+        if k % 7 in (0, 3): continue
+        pn.append(box((.02, .09, .03), (-.615 + k * .036, FY - .76, .79), ebony, .002))
+    pn.append(box((.75, .02, .35), (0, FY - .63, 1.05), mat('rollglass', (.85, .85, .8), rough=.1, transmission=.5), .004))
+    pn.append(box((.08, .3, .08), (-.4, FY - .6, .1), brass, .01)); pn.append(box((.08, .3, .08), (.4, FY - .6, .1), brass, .01))
+    hot('piano', *pn); anchor('a-roll', (.7, .02, .3), (0, FY - .65, 1.05))
+    hot('sheet', box((.45, .02, .3), (0, FY - .58, 1.45), mat('sheetm', (.92, .9, .84), rough=.9), .002, rot=(.2, 0, 0)))
+    for k, sx in enumerate((-.6, .6)):
+        cs = [lathe([(.05, 0), (.04, .02), (.012, .05), (.012, .22), (.03, .24)], (sx, FY - .3, 1.345), brass), cyl(.012, .16, (sx, FY - .3, 1.66), wax), sph(.009, (sx, FY - .3, 1.76), flame, (1, 1, 2.2))]
+        point((sx, FY - .32, 1.78), 3, (1, .6, .28), .01); lamp_at('candle', (sx, FY - .3, 1.76), 1); hot('candle%d' % (k + 1), *cs)
+    hot('stool', cyl(.2, .06, (0, FY - 1.15, .55), mat('stoolv', (.3, .05, .08), rough=.85, sheen=.8)), lathe([(.18, 0), (.05, .1), (.04, .5)], (0, FY - 1.15, 0), wood))
+    # ---------------------------------------------------------------- right: the gramophone on the record cabinet
+    RX = W / 2
+    rc = [box((.55, .9, .85), (RX - .3, -.2, .43), wood, .02)]
+    for k in range(10): rc.append(box((.4, .012, .3), (RX - .35, -.55 + k * .075, .55), black, .001))
+    hot('records', *rc)
+    gr = [box((.45, .45, .2), (RX - .3, -.2, .97), wood, .02), cyl(.18, .01, (RX - .3, -.2, 1.08), black), cyl(.012, .3, (RX - .2, -.1, 1.18), brass, rot=(0, .6, 0))]
+    gr.append(cyl(.03, .5, (RX - .25, -.2, 1.35), brass, rot=(0, -.5, 0), r2=.08)); gr.append(lathe([(.08, 0), (.22, .25), (.45, .4), (.46, .41)], (RX - .55, -.2, 1.5), brass, rot=(0, -1.0, 0)))
+    hot('gramophone', *gr)
+    # ---------------------------------------------------------------- behind: the door, the pedal harp
+    BY = -D / 2
+    door(BY, 'x', 0, .95, 2.2, wood, trim, brass, 'door')
+    hp = [box((.35, .45, .12), (-1.5, BY + .5, .06), wood, .02), cyl(.04, 1.7, (-1.7, BY + .5, .95), mat('gold', (.75, .55, .2), metal=1, rough=.2))]
+    hp.append(cyl(.05, 1.1, (-1.35, BY + .5, 1.0), wood, rot=(0, -.35, 0), r2=.02))
+    hp.append(cyl(.03, .7, (-1.45, BY + .5, 1.8), mat('gold2', (.75, .55, .2), metal=1, rough=.2), rot=(0, 1.2, 0)))
+    for k in range(16):
+        t = k / 15; x = -1.65 + .35 * t; h = 1.45 - .9 * t
+        hp.append(cyl(.003, h, (x, BY + .5, .35 + h / 2 + .45 * t * .2), mat('string%d' % (k % 3), [(.9, .9, .85), (.7, .1, .1), (.2, .2, .7)][k % 3], rough=.3)))
+    hot('harp', *hp)
+    # ---------------------------------------------------------------- left: the portraits, the instrument shelves, the cello, the stand
+    LX = -W / 2
+    gilt = mat('gilt', (.7, .5, .2), metal=.9, rough=.3)
+    for k, (yc, f, n) in enumerate(((-1.3, 'ghost-petunia-normal.png', 'pp'), (0, 'ghost-atticus-tip.png', 'an'), (1.3, 'ghost-petunia-sleepy.png', 'cp'))):
+        p = os.path.join(HERE, 'music-portrait-%s.png' % n)      # Marie's ghost portraits, as the room already had them (tools/rooms_art7.py)
+        frame_pic(p, .42, .53, (LX + .03, yc, 2.45), (math.pi / 2, 0, math.pi / 2), gilt, name='por-' + n, border=.05)
+    for z in (1.6, 1.05):
+        box((.3, 2.6, .03), (LX + .15, 0, z), wood, .006)
+        for sy in (-1.2, 1.2): box((.25, .03, .12), (LX + .13, sy, z - .07), brass, .004)
+    hot('violin', *violin((LX + .18, -1.05, 1.75), 1.0, spruce, ebony, rot=(0, 0, 0)))
+    hot('flute', cyl(.012, .62, (LX + .18, -.45, 1.63), mat('silver', (.8, .8, .82), metal=1, rough=.15), rot=(math.pi / 2, 0, 0)))
+    bpy.ops.mesh.primitive_torus_add(major_radius=.15, minor_radius=.02, location=(LX + .2, .25, 1.8), rotation=(0, math.pi / 2, 0)); hn = bpy.context.active_object; hn.data.materials.append(brass); bpy.ops.object.shade_smooth()
+    hot('horn', hn, cyl(.02, .25, (LX + .2, .45, 1.75), brass, rot=(math.pi / 2, 0, 0), r2=.12))
+    cc = [box((.15, .12, .15), (LX + .18, .95 + sy, 1.69), mat('concert', (.4, .05, .05), rough=.4, coat=.5), .02) for sy in (-.12, .12)]
+    cc.append(box((.14, .14, .14), (LX + .18, .95, 1.69), mat('bellows', (.15, .1, .1), rough=.8), .01)); hot('concertina', *cc)
+    hot('banjo', cyl(.15, .06, (LX + .18, -1.05, 1.25), mat('drum', (.92, .88, .78), rough=.6), rot=(0, math.pi / 2, 0)), box((.03, .03, .5), (LX + .18, -1.05, 1.55), wood, .005))
+    tm = [cyl(.12, .04, (LX + .18, -.45, 1.2), wood, rot=(0, math.pi / 2, 0))] + [cyl(.02, .01, (LX + .2, -.45 + .12 * math.cos(k), 1.2 + .12 * math.sin(k)), brass, rot=(0, math.pi / 2, 0)) for k in range(6)]
+    hot('tambourine', *tm)
+    hot('saw', box((.005, .6, .12), (LX + .18, .25, 1.15), mat('steel', (.7, .72, .74), metal=1, rough=.2), 0, rot=(.15, 0, 0)), box((.03, .12, .1), (LX + .18, -.07, 1.17), wood, .01))
+    hot('ocarina', sph(.05, (LX + .2, .95, 1.12), mat('terracotta', (.6, .32, .2), rough=.5, coat=.3), (1, 1.6, .8)))
+    hot('cello', *violin((LX + .3, -.3, .35), 2.6, spruce, ebony, rot=(0, -.15, 0)))
+    ms = [lathe([(.15, 0), (.02, .05), (.015, 1.2)], (LX + .7, 1.9, 0), black), box((.03, .45, .32), (LX + .7, 1.9, 1.3), black, .005, rot=(0, -.3, 0)),
+          box((.01, .38, .26), (LX + .71, 1.9, 1.32), mat('score', (.92, .9, .84), rough=.9), 0, rot=(0, -.3, 0))]
+    hot('stand', *ms)
+    area((0, 0, Hh - .1), 140, 3.8, (1, .82, .64))
+    gas_sconce((RX - .02, 1.3, 2.0), (-1, 0), brass, mat('globe', (.95, .92, .85), rough=.25, transmission=.7, emit=((1, .8, .55), 4)))
+    s.render.use_freestyle = False
+    return s
+
+if __name__ == '__main__':
+    quick = '--quick' in sys.argv; faces = [a for a in sys.argv[1:] if a in FACES] or None
+    s = build()
+    if quick:
+        import room3d; room3d.OUT = '/home/claude/scratch/q'; os.makedirs(room3d.OUT, exist_ok=True); room3d.FACE = 412; s.render.resolution_x = s.render.resolution_y = 412
+    if '--hot-only' in sys.argv: hot_only(ROOM, EYE)
+    else: render_room(ROOM, EYE, faces, samples=16 if quick else 40)

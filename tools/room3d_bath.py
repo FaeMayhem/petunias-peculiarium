@@ -29,7 +29,7 @@ def subway_png():
         off = 0 if r % 2 else 64
         for c in range(-1, 9):
             g = rnd.randint(-8, 8); d.rectangle((c * 128 + off + 3, r * 32 + 3, c * 128 + off + 125, r * 32 + 29), fill=(120 + g, 178 + g, 128 + g))
-    im = im.transpose(Image.Transpose.ROTATE_90); p = os.path.join(TEX, 'subway.png'); im.save(p); return p
+    p = os.path.join(TEX, 'subway.png'); im.save(p); return p
 def hex_png():
     im = Image.new('RGB', (1024, 1024), (40, 44, 40)); d = ImageDraw.Draw(im); r = 22; rnd = random.Random(5)
     for j in range(-1, 30):
@@ -41,7 +41,7 @@ def hex_png():
 
 def build():
     s = reset(); T = gen_textures()
-    tile = img_floor_mat(subway_png(), .7, rough=.12, coat=.8)
+    tile = img_wall_mat(subway_png(), .7, rough=.12, coat=.8)
     upper = mat('upper', (.55, .62, .45), rough=.8, tex=T['plaster'], scale=.6, amt=.2)
     floor = img_floor_mat(hex_png(), .9, rough=.15, coat=.6)
     ceil = mat('ceil', (.75, .76, .68), rough=.9, tex=T['plaster'], scale=.5, amt=.2)

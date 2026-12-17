@@ -93,33 +93,16 @@
      The room keeps a steady light; only the flame and the air right around it flicker, a touch. Put a light out and the
      room dims; the house remembers how you left each one. Props marked img are lamps added for the era (tools/lamps_art.py). */
   var LIGHTS = {
-    parlor:   [['front', 'candle', 240, 468, 1], ['front', 'candle', 588, 484, 1], ['left', 'candle', 534, 338, .8], ['left', 'candle', 553, 345, .8]],
-    hall:     [['back', 'gas', 790, 209, 1.1]],
     out:      [['front', 'street', 506, 362, .7]],
-    land:     [['right', 'gas', 378, 102, 1], ['left', 'lamp', 392, 518, .9]],
-    music:    [['front', 'candle', 240, 266, 1], ['front', 'candle', 590, 266, 1]],
-    library:  [['right', 'lamp', 383, 322, 1.3]],
-    private:  [['front', 'candle', 744, 500, .9], ['back', 'lamp', 778, 385, 1.1]],
-    penelope: [['front', 'lamp', 610, 494, 1.1]],
-    lab:      [['front', 'lamp', 412, 125, 1.5]],
-    tunnels:  [['front', 'lantern', 415, 250, 1], ['right', 'candle', 697, 453, .9], ['right', 'spirit', 155, 528, .8]],
-    society:  [['front', 'candelabra', 259, 468, .9], ['front', 'candelabra', 565, 468, .9], ['back', 'gas', 120, 216, 1], ['back', 'gas', 697, 216, 1], ['left', 'lamp', 656, 509, 1.1]],
-    wing:     [['right', 'gas', 409, 92, 1], ['left', 'gas', 409, 92, 1]],
+    // society: built in 3D; its lamps come from assets/rooms/society-hot.json
     // lamps added for the era
-    bath:     [['back', 'gas', 150, 222, 1, [120, 200, 180, 310]], ['front', 'candle', 150, 430, .55], ['front', 'candle', 190, 450, .45], ['front', 'candle', 690, 440, .5], ['back', 'candle', 270, 510, .45]],
-    kitchen:  [['left', 'oil', 660, 147, 1, [630, 110, 690, 260]]],   // on top of the icebox
     attic:    [['right', 'oil', 206, 387, 1, [176, 350, 236, 500]]],
     maps:     [['left', 'gas', 250, 262, 1, [220, 240, 280, 350]], ['left', 'gas', 574, 262, 1, [544, 240, 604, 350]]]
   };
-  (function () {   // the wing's corridor: three gas lamps a side, smaller as they go
-    for (var side = -1; side <= 1; side += 2) for (var k = 0; k < 3; k++) {
-      var t = .22 + k * .2; LIGHTS.wing.push(['front', 'gas', 412 + side * (412 * (1 - t) + 60 * t), 130 + 240 * t, 1.2 * (1 - t) + .2]);
-    }
-  })();
-  var LNAME = { candle: 'A candle', candelabra: 'A candelabrum', gas: 'A gas lamp', lamp: 'A lamp', oil: 'A kerosene lamp', street: 'The street lamp', spirit: 'A spirit lamp', lantern: 'A lantern' };
+  var LNAME = { bulb: 'The gasolier', candle: 'A candle', candelabra: 'A candelabrum', gas: 'A gas lamp', lamp: 'A lamp', oil: 'A kerosene lamp', street: 'The street lamp', spirit: 'A spirit lamp', lantern: 'A lantern' };
   function lightState(room) { try { return JSON.parse(ls('pec-lights-' + room) || '{}'); } catch (e) { return {}; } }
   function lightsFor(room, L) {
-    var list = LIGHTS[room === 'map' ? 'maps' : room]; if (!list) return;
+    var list = LIGHTS[room] || LIGHTS[room === 'map' ? 'maps' : room]; if (!list) return;
     var h = H(), st = lightState(room), parts = [];
     h.stage.classList.add('rm-lights');
     function level() {
@@ -129,11 +112,11 @@
     list.forEach(function (d, i) {
       var face = d[0], kind = d[1], x = d[2], y = d[3], s = d[4], box = d[5];
       if (box) img(L, face, kind === 'oil' ? 'lamp-oil.png' : 'lamp-gas.png', box[0], box[1], box[2], box[3], 'rm-lampimg');
-      var R = { candle: 70, candelabra: 95, gas: 105, lamp: 130, oil: 105, street: 170, spirit: 45, lantern: 80 }[kind] * s;
+      var R = { candle: 70, candelabra: 95, gas: 105, lamp: 130, oil: 105, street: 170, spirit: 45, lantern: 80, bulb: 160 }[kind] * s;
       var halo = at(L, face, 'rm-halo rm-k-' + kind, x - R, y - R * .9, x + R, y + R * 1.1);
       halo.style.animationDelay = (-(i * .73) % 3).toFixed(2) + 's';
       var flames = [];
-      var fx = kind === 'candelabra' ? [-28, 0, 28] : (kind === 'candle' || kind === 'oil' || kind === 'spirit') ? [0] : [];
+      var fx = d[6] ? [] : kind === 'candelabra' ? [-28, 0, 28] : (kind === 'candle' || kind === 'oil' || kind === 'spirit') ? [0] : [];   // 3D rooms: the flames are in the render
       fx.forEach(function (o, j) {
         var fw = 7 * s, fh = (kind === 'spirit' ? 14 : 22) * s, bx = x + o * s;
         var f = at(L, face, 'rm-flame' + (kind === 'spirit' ? ' rm-blue' : ''), bx - fw, y - fh, bx + fw, y + 2 * s);
@@ -196,14 +179,38 @@
     var cap = how === 'stairs' ? (name === 'hall' ? 'Down the stairs…' : 'Up the stairs…') : how === 'cellar' ? 'Down to the cellar…' : how === 'up' ? 'Up the steps…' : how === 'door' ? 'Through the door…' : how === 'down' ? 'Down, down…' : NAMES[name];
     fade(cap, function () { build(name); });
   }
+  /* ---------- rooms built in 3D (16 Dec 2026, tools/room3d*.py): Blender writes where everything landed, per face ---------- */
+  var R3D = { society: 1, library: 1, hall: 1, private: 1, lab: 1, penelope: 1, kitchen: 1, wing: 1, bath: 1, parlor: 1, land: 1, music: 1, map: 1, occult: 1, tunnels: 1 }, HOTJ = {};
+  Object.keys(R3D).forEach(function (r) {
+    fetch(A + r + '-hot.json?v=1').then(function (x) { return x.json(); }).then(function (j) {
+      HOTJ[r] = j; if (j.lights) LIGHTS[r] = j.lights.map(function (l) { return [l[0], l[1], l[2], l[3], l[4], null, true]; });
+    }).catch(function () {});
+  });
+  function hotTaps(L, room, defs, after) {
+    function place(j) {
+      if (after) after(j);
+      Object.keys(j.faces || {}).forEach(function (face) {
+        var f = j.faces[face];
+        Object.keys(defs).forEach(function (k) { var bx = f[k]; if (bx) tap(L, face, defs[k][0], bx[0], bx[1], bx[2], bx[3], defs[k][1]); });
+      });
+    }
+    if (HOTJ[room]) place(HOTJ[room]);
+    else fetch(A + room + '-hot.json?v=1').then(function (x) { return x.json(); }).then(function (j) { HOTJ[room] = j; if (cur === room) place(j); }).catch(function () {});
+  }
+  function B(face, key, def) { var j = HOTJ[cur]; var b = j && j.faces && j.faces[face] && j.faces[face][key]; return b || def; }
   function build(name) {
+    if (R3D[name] && !HOTJ[name]) {
+      fetch(A + name + '-hot.json?v=1').then(function (x) { return x.json(); }).then(function (j) { HOTJ[name] = j; if (j.lights) LIGHTS[name] = j.lights.map(function (l) { return [l[0], l[1], l[2], l[3], l[4], null, true]; }); build(name); })
+        .catch(function () { HOTJ[name] = { faces: {} }; build(name); });
+      return;
+    }
     var h = H(); clear(); var L = layers();
-    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + name + '-' + n + '.webp?v=32">'; });
+    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + name + '-' + n + '.webp?v=33">'; });
     // floor and ceiling in 64 tiles, like the house's own: a browser drops a whole flat surface that crosses the eye
     ['floor', 'ceiling'].forEach(function (n) {
       for (var i = 0; i < 64; i++) { var t = el('span', 'h-tile', L[n]), cx = i % 8, cy = Math.floor(i / 8);
         t.style.left = (cx * 100 / 8) + '%'; t.style.top = (cy * 100 / 8) + '%';
-        t.style.backgroundImage = 'url(' + A + name + '-' + n + '.webp?v=32)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
+        t.style.backgroundImage = 'url(' + A + name + '-' + n + '.webp?v=33)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
     });
     h.stage.classList.add('rm-' + name); h.guest(true); cur = name;
     if (window.PeculiariumAtmos) window.PeculiariumAtmos.set(name, h.stage);
@@ -294,65 +301,64 @@
   }
 
   /* ================= THE HALL ================= */
-  var RULES = ['No specimens in the bathtub.', 'Rent is due Fridays, in coin or in curiosities.', 'Do not feed Vesalius, the cat, after midnight. He will tell you he hasn’t eaten. He has.',
-    'The cellar is for members of the Society. The cellar knows who is a member.', 'Gentlemen callers leave their hats in the hall. Ladies may keep theirs, and their hatpins.',
-    'Anything left on the slab overnight is considered donated.', 'Lights out at three. The house prefers it.'];
+  /* the house rules (16 Dec, Marie: "update the rules card to match the house rules elsewhere"): the first four are the ones in the
+     tenancy agreement (games.js), word for word and in the same order; the rest are the long version on the card in the hall */
+  var RULES = ['Rent is due Fridays, in coin or in curiosities.', 'No specimens in the bathtub.', 'Do not feed Vesalius, the cat, after midnight. He will tell you he hasn’t eaten. He has.',
+    'Lights out at three. The house prefers it.',
+    'The cellar opens to lodgers who have found five specimens, or have a hand in The Works, or belong to the Society. The cellar knows which.',
+    'Gentlemen callers leave their hats in the hall. Ladies may keep theirs, and their hatpins.', 'Anything left on the slab overnight is considered donated.',
+    'Keep the lid down. Whatever comes up the pipes, do not feed it.'];
+  /* ================= THE HALL, built in 3D (16 Dec 2026: tools/room3d_hall.py) ================= */
   function hall(L) {
-    // front: the door to the street, the hall tree, the house rules, the umbrella stand
-    img(L, 'front', 'hall-rules.png', 620, 230, 790, 450);
-    tap(L, 'front', 'The house rules, framed', 620, 230, 790, 450, function () {
-      card('<h2>House rules</h2><ol class="rm-rules">' + RULES.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ol><p class="rm-sig">P. Pickman, landlady</p>');
-    });
-    tap(L, 'front', 'The front door, out to the street', 300, 160, 524, 800, function () { creak(); go('out', 'door'); });
-    tap(L, 'front', 'A hall tree with a black coat and a tall hat', 60, 140, 200, 640, function () { say(pick('coat', ['My second-best coat. The best one is at the cleaner’s, for reasons.', 'Don’t touch the hat. There’s a hatpin in it, and the hatpin has opinions.'])); });
-    var bookAt = [590, 520, 730, 612];
-    // right: the china cupboard with the Society's cups, the barometer, the visitors' book
-    var cupsBox = at(L, 'right', 'rm-cups', 322, 166, 608, 560);
     var So = window.PeculiariumSociety, cups = [];
-    if (So && So.shelf) So.shelf().then(function (j) {
-      cups = (j && j.cups) || [];
-      var rows = [[180, 286], [306, 416], [436, 552]];
-      cups.slice(0, 12).forEach(function (c, i) {
-        var r = rows[Math.floor(i / 4)], x = 330 + (i % 4) * 70;
-        var b = tap(L, 'right', 'A teacup marked ' + c.label, x, r[1] - 62, x + 64, r[1] - 4, function () { say('A cup marked ' + c.label + '. ' + pick('hcup', ['One of ours.', 'They come down for tea when the house is quiet.', 'Not yours, I suspect. Put it back.'])); });
-        b.classList.add('rm-cup'); b.innerHTML = So.cup(c.pattern, '', c.rank, { alt: '' });
-      });
-    }).catch(function () {});
-    tap(L, 'right', 'A brass plate: Lantern & Lancet', 380, 120, 550, 150, function (b) {
-      var So = window.PeculiariumSociety;
-      if (So && So.hasRoom && So.hasRoom()) { tone(90, 1.4, 'sawtooth', .02, 60); fade('The cupboard swings out from the wall…', function () { build('society'); }); return; }
-      b.classList.add('rattle'); setTimeout(function () { b.classList.remove('rattle'); }, 600);
-      say('The plate is loose, and warm. Behind it, something clicks, and stops. Members only.');
-    });
-    tap(L, 'right', 'The china cupboard', 306, 560, 624, 796, function () { say(pick('china', ['Every member’s cup comes down here when they’re not using it. The good china, and the Society.', 'Glass doors, so everyone can see who’s in the house.'])); });
-    tap(L, 'right', 'The music room door', 60, 200, 236, 796, function () { creak(); go('music', 'door'); });
-    tap(L, 'right', 'The map room door', 680, 200, 810, 796, function () { creak(); go('map', 'door'); });
-    tap(L, 'front', 'The visitors’ book, open on its stand', bookAt[0], bookAt[1], bookAt[2], bookAt[3], function () {
-      var names = cups.map(function (c) { return c.label; });
-      card('<h2>The visitors’ book</h2><p class="rm-hand">' + (names.length ? 'Signed in this season:</p><ul class="rm-book">' + names.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>' : 'No names yet. The ink’s fresh.</p>') +
-        '<p class="rm-small">Members whose cups are on the shelf are listed here, the way they chose to be shown. Private cups stay private.</p>');
-    });
-    // back: the stairs up, and the cellar door under them
-    tap(L, 'back', 'The stairs, up to the landing', 60, 60, 560, 800, function () { creak(); go('land', 'stairs'); });
-    tap(L, 'back', 'The cellar door, under the stairs', 560, 404, 750, 800, function (b) {
-      var So = window.PeculiariumSociety;
-      // 16 Dec (Marie): the cellar opens for Society members, for anyone taking part in The Works, or (no game needed) for a lodger who has found five specimens
-      var G = window.PeculiariumGames, found = 0; try { found = Object.keys(JSON.parse(ls('pec-specimens') || '{}')).length; } catch (e) {}
-      if ((So && So.hasRoom && So.hasRoom()) || (G && G.on('works')) || found >= 5 || ls('pec-curator') === '1') { creak(); go('lab', 'cellar'); return; }
-      b.classList.add('rattle'); setTimeout(function () { b.classList.remove('rattle'); }, 600);
-      say('Locked. I let people down there once I know they can be trusted with specimens: five of them found, or a hand in The Works. You have ' + found + '.');
-    });
-    // left: the parlor doors, the clock, the telephone
-    tap(L, 'left', 'The double doors to the library, and the séance parlor beyond it', 266, 160, 558, 800, function () { creak(); go('library', 'door'); });
-    tap(L, 'left', 'A longcase clock', 630, 100, 730, 800, function () {
-      chime();
-      var t = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' }).format(new Date());
-      say(pick('clock', ['It says ' + t + '. It’s usually right, which is more than I can say for most clocks in this house.', t + '. Boston time. The house keeps Boston time even when it’s somewhere else.']));
-    });
-    tap(L, 'left', 'A green baize door to the kitchen', 30, 150, 230, 800, function () { creak(); go('kitchen', 'door'); });
-    img(L, 'left', 'hall-phone.png', 745, 410, 815, 560);
-    tap(L, 'left', 'A candlestick telephone', 738, 400, 822, 566, function () {
-      ring(); say(pick('phone', ['Hello? … Nobody. There’s never anybody. There’s breathing, sometimes.', 'The exchange says the line was disconnected in 1919. It rings anyway.', 'Wrong number. They wanted the undertaker. Easy mistake on this street.']));
+    hotTaps(L, 'hall', {
+      frontdoor: ['The front door, out to the street', function () { creak(); go('out', 'door'); }],
+      coats: ['The hall stand: a black coat, an opera cape and a tall hat', function () { say(pick('coat', ['My second-best coat. The best one is at the cleaner’s, for reasons.', 'The cape is for the opera, and for nights when I want to be looked at. Most nights.', 'Don’t touch the hat. There’s a hatpin in it, and the hatpin has opinions.'])); }],
+      rules: ['The house rules, framed', function () { card('<h2>House rules</h2><ol class="rm-rules">' + RULES.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ol><p class="rm-sig">P. Pickman, landlady</p>'); }],
+      book: ['The visitors’ book, open on its stand', function () {
+        var names = cups.map(function (c) { return c.label; });
+        card('<h2>The visitors’ book</h2><p class="rm-hand">' + (names.length ? 'Signed in this season:</p><ul class="rm-book">' + names.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>' : 'No names yet. The ink’s fresh.</p>') +
+          '<p class="rm-small">Members whose cups are on the shelf are listed here, the way they chose to be shown. Private cups stay private.</p>');
+      }],
+      umbrella: ['An umbrella stand, with a sword-stick in it', function () { say('Two umbrellas and a cane. The cane has a blade in it. This is Boston; it rains, and people follow you.'); }],
+      musicdoor: ['The music room door', function () { creak(); go('music', 'door'); }],
+      mapdoor: ['The map room door', function () { creak(); go('map', 'door'); }],
+      cupboard: ['The china cupboard', function () { say(pick('china', ['Every member’s cup comes down here when they’re not using it. The good china, and the Society.', 'Glass doors, so everyone can see who’s in the house.'])); }],
+      plate: ['A brass plate: Lantern & Lancet', function (b) {
+        if (So && So.hasRoom && So.hasRoom()) { tone(90, 1.4, 'sawtooth', .02, 60); fade('The cupboard swings out from the wall…', function () { build('society'); }); return; }
+        b.classList.add('rattle'); setTimeout(function () { b.classList.remove('rattle'); }, 600); say('The plate is loose, and warm. Behind it, something clicks, and stops. Members only.');
+      }],
+      stairs: ['The stairs, up to the landing', function () { creak(); go('land', 'stairs'); }],
+      cellar: ['The cellar door, beside the stairs', function (b) {
+        var G = window.PeculiariumGames, found = 0; try { found = Object.keys(JSON.parse(ls('pec-specimens') || '{}')).length; } catch (e) {}
+        if ((So && So.hasRoom && So.hasRoom()) || (G && G.on('works')) || found >= 5 || ls('pec-curator') === '1') { creak(); go('lab', 'cellar'); return; }
+        b.classList.add('rattle'); setTimeout(function () { b.classList.remove('rattle'); }, 600);
+        say('Locked. I let people down there once I know they can be trusted with specimens: five of them found, or a hand in The Works. You have ' + found + '.');
+      }],
+      baize: ['A green baize door to the kitchen', function () { creak(); go('kitchen', 'door'); }],
+      libdoors: ['The double doors to the library, and the séance parlor beyond it', function () { creak(); go('library', 'door'); }],
+      clock: ['A longcase clock', function () {
+        chime(); var t = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' }).format(new Date());
+        say(pick('clock', ['It says ' + t + '. It’s usually right, which is more than I can say for most clocks in this house.', t + '. Boston time. The house keeps Boston time even when it’s somewhere else.']));
+      }],
+      phone: ['A candlestick telephone', function () { ring(); say(pick('phone', ['Hello? … Nobody. There’s never anybody. There’s breathing, sometimes.', 'The exchange says the line was disconnected in 1919. It rings anyway.', 'Wrong number. They wanted the undertaker. Easy mistake on this street.'])); }],
+      tube: ['A speaking tube, marked TUNNELS', function () {
+        tone(1800, .6, 'sine', .03, 2200);
+        say(pick('tube', ['You blow the whistle. A long way down, Atticus: “Is it supper?” It is not supper.', 'You blow the whistle. Nothing. Then, very faintly, dripping. Then something that might be humming.', 'You blow the whistle. “If that’s about the furnace,” says the tube, “I know.”']));
+      }],
+      lantern: ['The hall lantern', function () { say('Gas, with a glass box round it so the draught from the door doesn’t put it out. The draught has tried.'); }]
+    }, function (j) {
+      // the members' cups on the cupboard's three glass shelves
+      var R = j.faces.right || {}, rows = [R.cups1, R.cups2, R.cups3].filter(Boolean);
+      if (!rows.length || !So || !So.shelf) return;
+      So.shelf().then(function (jj) {
+        cups = (jj && jj.cups) || [];
+        cups.slice(0, rows.length * 4).forEach(function (c, i) {
+          var r = rows[Math.floor(i / 4)], w = (r[2] - r[0]) / 4, x = r[0] + (i % 4) * w, h = Math.min(r[3] - r[1], w * .9);
+          var b = tap(L, 'right', 'A teacup marked ' + c.label, x + 2, r[3] - h, x + w - 2, r[3], function () { say('A cup marked ' + c.label + '. ' + pick('hcup', ['One of ours.', 'They come down for tea when the house is quiet.', 'Not yours, I suspect. Put it back.'])); });
+          b.classList.add('rm-cup'); b.innerHTML = So.cup(c.pattern, '', c.rank, { alt: '' });
+        });
+      }).catch(function () {});
     });
   }
   function stairsUp() {
@@ -371,27 +377,27 @@
   /* ================= THE SÉANCE PARLOR ================= */
   function parlor(L) {
     // front: the table, the spirit board, two candles
-    img(L, 'front', 'parlor-board.png', 292, 488, 532, 588, 'rm-board');
-    tap(L, 'front', 'The spirit board on the table. Tap to sit down.', 200, 470, 624, 610, function () { openFrame('seance.html?embed=1', 'The séance table'); });
-    tap(L, 'front', 'A chair, pulled up to the table', 96, 370, 206, 780, function () { say('Atticus’s chair. He sits on the edge of it.'); });
-    tap(L, 'front', 'A chair, pulled up to the table', 618, 370, 728, 780, function () { say('Mine. The cushion’s flat on one side; I lean toward the board.'); });
+    img(L, 'front', 'parlor-board.png', ...B('front', 'a-board', [292, 488, 532, 588]), 'rm-board');
+    tap(L, 'front', 'The spirit board on the table. Tap to sit down.', ...B('front', 'table', [200, 470, 624, 610]), function () { openFrame('seance.html?embed=1', 'The séance table'); });
+    tap(L, 'front', 'A chair, pulled up to the table', ...B('front', 'chair1', [96, 370, 206, 780]), function () { say('Atticus’s chair. He sits on the edge of it.'); });
+    tap(L, 'front', 'A chair, pulled up to the table', ...B('front', 'chair2', [618, 370, 728, 780]), function () { say('Mine. The cushion’s flat on one side; I lean toward the board.'); });
     // right: the veiled portrait, the necrophone
-    tap(L, 'right', 'A portrait under a black veil', 70, 120, 310, 470, function () { say(pick('veil', ['Leave the veil where it is.', 'Family. We don’t talk about her in the parlor. She can hear the parlor.', 'Not yet.'])); });
-    tap(L, 'right', 'The necrophone: a cabinet with a brass horn. Tap to listen.', 500, 360, 740, 780, function () { openFrame('seance.html?embed=1#messages', 'The séance table'); });
+    tap(L, 'right', 'A portrait under a black veil', ...B('right', 'veil', [70, 120, 310, 470]), function () { say(pick('veil', ['Leave the veil where it is.', 'Family. We don’t talk about her in the parlor. She can hear the parlor.', 'Not yet.'])); });
+    tap(L, 'right', 'The necrophone: a cabinet with a brass horn. Tap to listen.', ...B('right', 'necro', [500, 360, 740, 780]), function () { openFrame('seance.html?embed=1#messages', 'The séance table'); });
     // back: the door to the hall, the drapes, the crystal ball
-    tap(L, 'back', 'A door marked ASTROLOGY: not yet', 316, 166, 508, 780, function (b) { b.classList.add('rattle'); setTimeout(function () { b.classList.remove('rattle'); }, 600); say(pick('astro', ['The astrology room. Great-Aunt Celandine’s charts, and her telescope. It opens when the planets say so, and they haven’t.', 'Locked. The key is on a chain round Celandine’s neck, and Celandine has been dead since 1871. She still won’t give it up.'])); });
-    tap(L, 'back', 'Double doors, back to the library', 578, 120, 806, 780, function () { creak(); go('library', 'door'); });
-    img(L, 'back', 'parlor-ball.png', 116, 470, 206, 570, 'rm-ball');
+    tap(L, 'back', 'A door marked ASTROLOGY: not yet', ...B('back', 'astro', [316, 166, 508, 780]), function (b) { b.classList.add('rattle'); setTimeout(function () { b.classList.remove('rattle'); }, 600); say(pick('astro', ['The astrology room. Great-Aunt Celandine’s charts, and her telescope. It opens when the planets say so, and they haven’t.', 'Locked. The key is on a chain round Celandine’s neck, and Celandine has been dead since 1871. She still won’t give it up.'])); });
+    tap(L, 'back', 'Double doors, back to the library', ...B('back', 'libdoors', [578, 120, 806, 780]), function () { creak(); go('library', 'door'); });
+    img(L, 'back', 'parlor-ball.png', ...B('back', 'a-ball', [116, 470, 206, 570]), 'rm-ball');
     // 16 Dec (Marie): more detail, shelves, artwork. tools/rooms_art13.py
-    tap(L, 'front', 'A spirit photograph: a woman, and someone behind her', 40, 110, 230, 364, function () { say(pick('sp1', ['William Mumler, Boston, 1862. He photographed Mary Todd Lincoln with Abraham’s hands on her shoulders. He was tried for fraud and acquitted.', 'Double exposure, the sceptics said. She paid five dollars for it, and she looked at it every day.'])); });
-    tap(L, 'front', 'Another spirit photograph', 594, 110, 784, 364, function () { say(pick('sp2', ['The extra is always a little blurred. The dead don’t sit still for the exposure.', 'I know who that is behind her. So does she. Neither of us will say.'])); });
-    tap(L, 'right', 'A whatnot of séance things: a trumpet, a slate, a planchette, a bell jar of wax flowers, a skull', 320, 140, 490, 790, function () { say(pick('what', ['The trumpet floats round the table in the dark, and the voices come out of it. Luminous paint on the rim, so you can see it fly.', 'Slate writing: you hold the slate under the table and a message appears. The chalk is in a fingernail. Usually.', 'Wax flowers under glass, from a funeral in 1858. They’ve outlasted everyone at it.'])); });
-    tap(L, 'back', 'A hair wreath in a shadow box: In Memory', 60, 200, 260, 410, function () { say('A wreath made from the hair of everyone in the family who died that decade. You can see the different colours. The grey loops are Grandmother. The red ones I won’t talk about.'); });
-    tap(L, 'left', 'Cabinet photographs of the departed', 40, 140, 236, 330, function () { say(pick('pm', ['Post-mortem portraits. You sat for one photograph in your life, and sometimes it was after it.', 'The one on the chaise is a girl of ten, with violets. They propped her eyes open with a little paint. I won’t.'])); });
-    tap(L, 'left', 'Shelves: books, black-ribboned candles, witch balls', 40, 330, 236, 780, function () { say(pick('lsh', ['Witch balls: hang one in the window and anything coming in gets caught in the glass. Mine are full.', 'Candles with black ribbon, for the anniversaries. I go through a lot of candles.'])); });
-    tap(L, 'left', 'A stuffed owl and a jet casket', 590, 330, 786, 640, function () { say(pick('owl', ['The owl came from a medium in Lynn. She said it carried the messages. It does look like it knows something.', 'Jet beads on the casket. Inside: one glove, one tooth, one letter. All different people.'])); });
-    tap(L, 'left', 'More cabinet photographs', 590, 140, 786, 330, function () { say('Cartes de visite of the family. Never put the dead ones and the living ones on the same shelf. They argue.'); });
-    tap(L, 'back', 'A crystal ball on a small table', 108, 460, 214, 580, function (b) {
+    tap(L, 'front', 'A spirit photograph: a woman, and someone behind her', ...B('front', 'sp1', [40, 110, 230, 364]), function () { say(pick('sp1', ['William Mumler, Boston, 1862. He photographed Mary Todd Lincoln with Abraham’s hands on her shoulders. He was tried for fraud and acquitted.', 'Double exposure, the sceptics said. She paid five dollars for it, and she looked at it every day.'])); });
+    tap(L, 'front', 'Another spirit photograph', ...B('front', 'sp2', [594, 110, 784, 364]), function () { say(pick('sp2', ['The extra is always a little blurred. The dead don’t sit still for the exposure.', 'I know who that is behind her. So does she. Neither of us will say.'])); });
+    tap(L, 'right', 'A whatnot of séance things: a trumpet, a slate, a planchette, a bell jar of wax flowers, a skull', ...B('right', 'whatnot', [320, 140, 490, 790]), function () { say(pick('what', ['The trumpet floats round the table in the dark, and the voices come out of it. Luminous paint on the rim, so you can see it fly.', 'Slate writing: you hold the slate under the table and a message appears. The chalk is in a fingernail. Usually.', 'Wax flowers under glass, from a funeral in 1858. They’ve outlasted everyone at it.'])); });
+    tap(L, 'back', 'A hair wreath in a shadow box: In Memory', ...B('back', 'wreath', [60, 200, 260, 410]), function () { say('A wreath made from the hair of everyone in the family who died that decade. You can see the different colours. The grey loops are Grandmother. The red ones I won’t talk about.'); });
+    tap(L, 'left', 'Cabinet photographs of the departed', ...B('left', 'cab1', [40, 140, 236, 330]), function () { say(pick('pm', ['Post-mortem portraits. You sat for one photograph in your life, and sometimes it was after it.', 'The one on the chaise is a girl of ten, with violets. They propped her eyes open with a little paint. I won’t.'])); });
+    tap(L, 'left', 'Shelves: books, black-ribboned candles, witch balls', ...B('left', 'shelves', [40, 330, 236, 780]), function () { say(pick('lsh', ['Witch balls: hang one in the window and anything coming in gets caught in the glass. Mine are full.', 'Candles with black ribbon, for the anniversaries. I go through a lot of candles.'])); });
+    tap(L, 'left', 'A stuffed owl and a jet casket', ...B('left', 'owl', [590, 330, 786, 640]), function () { say(pick('owl', ['The owl came from a medium in Lynn. She said it carried the messages. It does look like it knows something.', 'Jet beads on the casket. Inside: one glove, one tooth, one letter. All different people.'])); });
+    tap(L, 'left', 'More cabinet photographs', ...B('left', 'cab2', [590, 140, 786, 330]), function () { say('Cartes de visite of the family. Never put the dead ones and the living ones on the same shelf. They argue.'); });
+    tap(L, 'back', 'A crystal ball on a small table', ...B('back', 'balltable', [108, 460, 214, 580]), function (b) {
       var bl = L.back.querySelector('.rm-ball'); bl.classList.remove('swirl'); void bl.offsetWidth; bl.classList.add('swirl');
       // ask it a question (16 Dec, Marie: a Magic 8 Ball, Pickman style): a random answer each time, swirling up out of the fog
       var ANS = ['The spirits say yes.', 'The spirits say no, and they’re laughing.', 'Ask again after midnight.', 'It is certain. Unfortunately.', 'Fog. Only fog.',
@@ -399,16 +405,16 @@
         'Better not tell you now. Better not tell you ever.', 'Without a doubt. Bring a lantern.', 'My sources say no. My sources are dead.', 'Outlook grim. Outlook fascinating.',
         'Concentrate, and ask again. Louder. The dead are a little deaf.', 'Yes. Mind the stairs.', 'Very doubtful. Very, very doubtful.', 'It will happen on a Tuesday.',
         'Ask Penelope. She’ll find out by morning.', 'Most likely, if the planets behave.', 'I see a ship, again. I don’t know what it wants.'];
-      var ansEl = L.back.querySelector('.rm-ballans') || at(L, 'back', 'rm-ballans', 60, 380, 262, 470);
+      var ansEl = L.back.querySelector('.rm-ballans') || at(L, 'back', 'rm-ballans', ...B('back', 'a-ballans', [60, 380, 262, 470]));
       var q = ANS[Math.floor(Math.random() * ANS.length)];
       ansEl.textContent = q; ansEl.classList.remove('on'); void ansEl.offsetWidth; ansEl.classList.add('on');
       tone(880, 1.4, 'sine', .02, 660);
       say('Hold a question in your head, and look into the glass… “' + q + '”');
     });
     // left: the fireplace, the stopped clock, the mirror
-    tap(L, 'left', 'A clock on the mantel, stopped', 250, 318, 322, 382, function () { say('Stopped at three. We stop the clocks when someone dies. Nobody remembers who.'); });
-    tap(L, 'left', 'A dark mirror over the mantel', 266, 146, 558, 312, function () { say(pick('pmirror', ['Don’t look too long. It’s an old mirror; it’s seen a lot of séances.', 'You, and the room behind you. Count the chairs.'])); });
-    tap(L, 'left', 'A black marble fireplace, nearly out', 322, 500, 502, 772, function () { say('Embers. Atticus prefers it dim. He says the dead are shy.'); });
+    tap(L, 'left', 'A clock on the mantel, stopped', ...B('left', 'clock', [250, 318, 322, 382]), function () { say('Stopped at three. We stop the clocks when someone dies. Nobody remembers who.'); });
+    tap(L, 'left', 'A dark mirror over the mantel', ...B('left', 'pmirror', [266, 146, 558, 312]), function () { say(pick('pmirror', ['Don’t look too long. It’s an old mirror; it’s seen a lot of séances.', 'You, and the room behind you. Count the chairs.'])); });
+    tap(L, 'left', 'A black marble fireplace, nearly out', ...B('left', 'fire', [322, 500, 502, 772]), function () { say('Embers. Atticus prefers it dim. He says the dead are shy.'); });
   }
 
 
@@ -484,75 +490,97 @@
 
   /* ================= BEHIND THE CHAINED CASE (Petunia only, for now) ================= */
   function occult(L) {
-    tap(L, 'back', 'The arch, back to the library', 300, 80, 525, 800, function () { tone(70, 1.2, 'sawtooth', .02, 50); fade('Back through the case…', function () { build('library'); }); });
-    tap(L, 'front', 'An altar, with candles, a cup and a book', 180, 440, 650, 720, function () { say(pick('alt', ['My grandmother’s altar. She believed in it. I believe in her.', 'Don’t touch the cup. It isn’t wine and it isn’t empty.'])); });
-    tap(L, 'front', 'A print of a winged figure', 270, 50, 550, 340, function () { say('Eliphas Lévi drew him in 1856. The family thought he looked like Uncle Ambrose.'); });
-    tap(L, 'right', 'Grimoires on the shelves', 38, 60, 500, 560, function () { if (window.PeculiariumShelves) { window.PeculiariumShelves.open('occult'); return; } say(pick('grim', ['The family library. Half of it is nonsense, and the other half works.', 'The Key of Solomon, three copies. They disagree with each other.'])); });
-    tap(L, 'right', 'Aunt Celandine’s case: a spirit trumpet, notebooks, a black mirror', 540, 260, 780, 796, function () { say('Aunt Celandine’s things. The trumpet still hums when someone dies on our street.'); });
-    tap(L, 'back', 'A zodiac wheel', 70, 190, 240, 340, function () { say('When the planets line up just so, the linen cupboard upstairs goes somewhere else. Not yet.'); });
-    tap(L, 'back', 'A chart: salt, sulphur, mercury', 560, 120, 770, 420, function () { say('Body, soul and spirit. Paracelsus. I keep the body part; the rest I leave to the family.'); });
-    tap(L, 'left', 'A divination table: cards, runes, a pendulum, a teacup', 120, 500, 640, 620, function () { say(pick('div', ['The cards say a journey. They always say a journey.', 'The pendulum swings yes. It always swings yes. That’s why I trust it least.', 'Tea leaves: a skull, a ship, and something that might be a cat.'])); });
+    tap(L, 'back', 'The arch, back to the library', ...B('back', 'arch', [300, 80, 525, 800]), function () { tone(70, 1.2, 'sawtooth', .02, 50); fade('Back through the case…', function () { build('library'); }); });
+    tap(L, 'front', 'An altar, with candles, a cup and a book', ...B('front', 'altar', [180, 440, 650, 720]), function () { say(pick('alt', ['My grandmother’s altar. She believed in it. I believe in her.', 'Don’t touch the cup. It isn’t wine and it isn’t empty.'])); });
+    tap(L, 'front', 'A print of a winged figure', ...B('front', 'print', [270, 50, 550, 340]), function () { say('Eliphas Lévi drew him in 1856. The family thought he looked like Uncle Ambrose.'); });
+    tap(L, 'right', 'Grimoires on the shelves', ...B('right', 'grimoires', [38, 60, 500, 560]), function () { if (window.PeculiariumShelves) { window.PeculiariumShelves.open('occult'); return; } say(pick('grim', ['The family library. Half of it is nonsense, and the other half works.', 'The Key of Solomon, three copies. They disagree with each other.'])); });
+    tap(L, 'right', 'Aunt Celandine’s case: a spirit trumpet, notebooks, a black mirror', ...B('right', 'celandine', [540, 260, 780, 796]), function () { say('Aunt Celandine’s things. The trumpet still hums when someone dies on our street.'); });
+    tap(L, 'back', 'A zodiac wheel', ...B('back', 'zodiac', [70, 190, 240, 340]), function () { say('When the planets line up just so, the linen cupboard upstairs goes somewhere else. Not yet.'); });
+    tap(L, 'back', 'A chart: salt, sulphur, mercury', ...B('back', 'chart', [560, 120, 770, 420]), function () { say('Body, soul and spirit. Paracelsus. I keep the body part; the rest I leave to the family.'); });
+    tap(L, 'left', 'A divination table: cards, runes, a pendulum, a teacup', ...B('left', 'divination', [120, 500, 640, 620]), function () { say(pick('div', ['The cards say a journey. They always say a journey.', 'The pendulum swings yes. It always swings yes. That’s why I trust it least.', 'Tea leaves: a skull, a ship, and something that might be a cat.'])); });
+    tap(L, 'left', 'A brass orrery: the planets, where the family wants them', ...B('left', 'orrery', [650, 300, 800, 700]), function () {
+      tone(660, .8, 'sine', .02, 880); say(pick('orr', ['The planets as the family wants them, not as they are. When the sky catches up with the orrery, the linen cupboard opens. Not yet.', 'Grandmother wound it every full moon. I wind it when I remember. It doesn’t seem to mind.'])); });
   }
 
   /* ================= THE LANDING ================= */
   function landing(L) {
     var So = window.PeculiariumSociety, me = So && So.member && So.member();
-    skyAt(L, 'left', 476, 84, 776, 600, [16, 12, 16]);
-    tap(L, 'front', 'The bathroom door', 610, 160, 790, 800, function () { creak(); go('bath', 'door'); });
-    tap(L, 'front', 'The study door', 296, 178, 528, 800, function () { creak(); fade('Into the study…', function () { out(); }); });
-    tap(L, 'right', 'An archway: the Lodger Wing', 70, 60, 300, 800, function () { go('wing', 'door'); });
+    skyAt(L, 'left', ...B('left', 'window', [476, 84, 776, 600]), [16, 12, 16]);
+    tap(L, 'front', 'The bathroom door', ...B('front', 'bath', [610, 160, 790, 800]), function () { creak(); go('bath', 'door'); });
+    tap(L, 'front', 'The study door', ...B('front', 'study', [296, 178, 528, 800]), function () { creak(); fade('Into the study…', function () { out(); }); });
+    tap(L, 'right', 'An archway: the Lodger Wing', ...B('right', 'arch', [70, 60, 300, 800]), function () { go('wing', 'door'); });
     // the linen cupboard opens (16 Dec, Marie): odd things in the linen, and at the back, a way that isn't open yet
-    tap(L, 'right', 'The linen cupboard. Tap to open it.', 520, 160, 730, 800, function () { creak(); linen(); });
-    tap(L, 'right', 'A gas lamp', 340, 60, 420, 180, function () { say('Turned low. The landing doesn’t need to be bright. It needs to be a landing.'); });
-    tap(L, 'back', 'The stairs, down to the hall', 40, 300, 500, 820, function () { creak(); go('hall', 'stairs'); });
-    tap(L, 'back', 'A ladder up through a hatch to the attic', 540, 0, 800, 820, function () { creak(); go('attic', 'stairs'); });
-    tap(L, 'left', 'A red door marked PENELOPE, with a press card tucked in the frame', 120, 200, 330, 800, function (b) {
+    tap(L, 'right', 'The linen cupboard. Tap to open it.', ...B('right', 'linen', [520, 160, 730, 800]), function () { creak(); linen(); });
+    tap(L, 'right', 'A gas lamp', ...B('right', 'lamp', [340, 60, 420, 180]), function () { say('Turned low. The landing doesn’t need to be bright. It needs to be a landing.'); });
+    tap(L, 'back', 'The stairs, down to the hall', ...B('back', 'stairs', [40, 300, 500, 820]), function () { creak(); go('hall', 'stairs'); });
+    tap(L, 'back', 'A ladder up through a hatch to the attic', ...B('back', 'ladder', [540, 0, 800, 820]), function () { creak(); go('attic', 'stairs'); });
+    tap(L, 'left', 'A red door marked PENELOPE, with a press card tucked in the frame', ...B('left', 'penny', [120, 200, 330, 800]), function (b) {
       if (ls('pec-curator') === '1') { creak(); go('penelope', 'door'); return; }       // Marie has every key
       b.classList.add('rattle'); setTimeout(function () { b.classList.remove('rattle'); }, 600);
       say(pick('penny', ['Penelope’s. Locked: she’s out on a story. Her press card stays in the frame so you know whose door it is.', 'She lets people in when she has something to show them. Not yet.']));
     });
-    tap(L, 'left', 'A window seat with cushions, and books in the base', 436, 560, 816, 800, function () { say(pick('seat', ['A good place to sit and watch the street. Vesalius thinks so too.', 'The cushion’s warm. Something was just sitting here.', 'The books under the seat are the ones I read twice. The ones I read three times are upstairs.'])); });
-    tap(L, 'left', 'The tall window, drapes tied back', 476, 84, 776, 560, function () { say(pick('lwin', ['Beacon Hill under the gas lamps. On a clear night you can see the State House dome.', 'Someone across the street is always at their window when I’m at mine.'])); });
-    tap(L, 'left', 'A little side table with a lamp', 346, 480, 440, 800, function () { say('A lamp for reading in the window. Turn it up; the landing is darker than it ought to be.'); });
-    tap(L, 'left', 'An oval portrait', 346, 250, 440, 380, function () { say('Great-Grandmother Pickman, on her wedding day. She looks happier than she was. That was the photographer’s skill.'); });
+    tap(L, 'left', 'A window seat with cushions, and books in the base', ...B('left', 'seat', [436, 560, 816, 800]), function () { say(pick('seat', ['A good place to sit and watch the street. Vesalius thinks so too.', 'The cushion’s warm. Something was just sitting here.', 'The books under the seat are the ones I read twice. The ones I read three times are upstairs.'])); });
+    tap(L, 'left', 'The tall window, drapes tied back', ...B('left', 'window', [476, 84, 776, 560]), function () { say(pick('lwin', ['Beacon Hill under the gas lamps. On a clear night you can see the State House dome.', 'Someone across the street is always at their window when I’m at mine.'])); });
+    tap(L, 'left', 'A little side table with a lamp', ...B('left', 'lamptable', [346, 480, 440, 800]), function () { say('A lamp for reading in the window. Turn it up; the landing is darker than it ought to be.'); });
+    tap(L, 'left', 'An oval portrait', ...B('left', 'portrait', [346, 250, 440, 380]), function () { say('Great-Grandmother Pickman, on her wedding day. She looks happier than she was. That was the photographer’s skill.'); });
   }
 
   /* ================= THE KITCHEN (through the baize door) ================= */
   function bostonHour() { return +new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', hourCycle: 'h23' }).format(new Date()); }
   function kitchen(L) {
-    skyAt(L, 'back', 410, 90, 740, 420, [24, 14, 10]);
-    tap(L, 'front', 'A cross-stitch sampler: Home is where the heart is. Underneath, smaller: the icebox, second shelf', 250, 120, 430, 300, function () { say(pick('smp', ['I stitched it the winter I took the house. The little note underneath is not a joke. Look.', 'Every stitch by hand. The hearts are anatomically correct. I insisted.'])); });
-    tap(L, 'front', 'The kitchen clock', 510, 150, 610, 250, function () { say('Kitchen time runs five minutes fast, so supper is never late. It has never once been on time.'); });
+    /* the table's spread (16 Dec, Marie: things on the counter change every few hours): five times of day, two versions each, picked by the day */
+    var bh = bostonHour(), slot = bh >= 5 && bh < 11 ? 'morning' : bh < 14 && bh >= 11 ? 'midday' : bh >= 14 && bh < 18 ? 'afternoon' : bh >= 18 && bh < 23 ? 'evening' : 'night';
+    var dn = Math.floor(Date.now() / 864e5), wd = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short' }).format(new Date());
+    var spread = (wd === 'Sat' && slot === 'evening') ? 'saturday' : slot + (dn % 2);
+    var lw = L.left.querySelector('img.h-gwall'); if (lw && B('left', 'spread-' + spread, null)) lw.src = A + 'kitchen-left-' + spread + '.webp?v=1';
+    var SPREAD = {
+      morning0: 'Bread dough rising under a cloth, the coffee pot, eggs in a bowl. Don’t poke the dough. It pokes back.',
+      morning1: 'Pickled beets, a loaf and the butter. Beets for breakfast. I won’t hear a word against it.',
+      midday0: 'A goose, half plucked, onions and the cleaver. Feathers everywhere. Vesalius has been helping.',
+      midday1: 'Tripe, onions and a jug of milk. Honeycomb tripe, stewed slow. You’ll love it or you’ll leave. Both are fine.',
+      afternoon0: 'A meat pie cooling, and a tray of scones. The scones are for anyone. The pie is for people who are perfectly comfortable not knowing what kind of meat it is.',
+      afternoon1: 'A jelly setting in its mould, and beets roasting. The jelly is calf’s foot. The beets are beets. Both wobble.',
+      evening0: 'The soup pot and the roast. Supper, if you’re here for it. Sit anywhere except the end; that’s the cat’s.',
+      evening1: 'Liver and onions in the pan, and a calf’s heart on the board. Heart is a muscle like any other. It just works harder.',
+      night0: 'A jar of leeches and the brining crock. The leeches are hungry and so is the crock. Don’t lean on either.',
+      night1: 'A tray of very small bones laid out to dry, marrow bones, and a pie with a tag on it. The tag says DO NOT. Read it again.',
+      saturday: 'Saturday night: Boston brown bread and a pot of beans, the way the city has had it since before anyone can remember. Even I keep Saturday.'
+    };
+    var sb = B('left', 'spread-' + spread, null);
+    if (sb) setTimeout(function () { tap(L, 'left', 'On the table: ' + SPREAD[spread].split('.')[0].toLowerCase(), sb[0], sb[1], sb[2], sb[3], function () { say(SPREAD[spread]); }); }, 0);
+    skyAt(L, 'back', ...B('back', 'window', [410, 90, 740, 420]), [24, 14, 10]);
+    tap(L, 'front', 'A cross-stitch sampler: Home is where the heart is. Underneath, smaller: the icebox, second shelf', ...B('front', 'sampler', [250, 120, 430, 300]), function () { say(pick('smp', ['I stitched it the winter I took the house. The little note underneath is not a joke. Look.', 'Every stitch by hand. The hearts are anatomically correct. I insisted.'])); });
+    tap(L, 'front', 'The kitchen clock', ...B('front', 'clock', [510, 150, 610, 250]), function () { say('Kitchen time runs five minutes fast, so supper is never late. It has never once been on time.'); });
     /* Keeping House, phase 1 (16 Dec 2026): the kitchen works. Stoke the range or bank it down; the kettle boils and whistles
        only on a stoked range; the pump fills the stone sink and the plug empties it. Kept in pec-kitchen. */
     var ks = {}; try { ks = JSON.parse(ls('pec-kitchen') || '{}'); } catch (e) {}
     function ksave() { ls('pec-kitchen', JSON.stringify(ks)); }
-    var fire = at(L, 'front', 'rm-kfire', 382, 520, 458, 770, '<i></i><i></i><i></i>'), fglow = at(L, 'front', 'rm-halo rm-kglow', 240, 470, 600, 830);
-    var kst = at(L, 'front', 'rm-ksteam', 300, 250, 400, 400, '<i></i><i></i><i></i>');
+    var fire = at(L, 'front', 'rm-kfire', ...B('front', 'a-fire', [382, 520, 458, 770]), '<i></i><i></i><i></i>'), fglow = at(L, 'front', 'rm-halo rm-kglow', ...(function (f) { return [f[0] - 150, f[1] - 60, f[2] + 150, f[3] + 60]; })(B('front', 'a-fire', [382, 520, 458, 770])));
+    var kst = at(L, 'front', 'rm-ksteam', ...B('front', 'a-steam', [300, 250, 400, 400]), '<i></i><i></i><i></i>');
     // Vesalius sleeps on the warm end of a banked range; stoke it and he hops down to the floor (16 Dec, Marie)
-    var cat = img(L, 'front', 'kitchen-cat.png', 530, 376, 700, 486, 'rm-cat');
+    var cat = img(L, 'front', 'kitchen-cat.png', ...B('front', 'a-cat', [530, 376, 700, 486]), 'rm-cat');
     function range() {
       fire.classList.toggle('on', !!ks.stoked); fglow.classList.toggle('off', !ks.stoked); if (!ks.stoked) kst.classList.remove('on');
       cat.classList.toggle('down', !!ks.stoked);
-      if (catBtn) { if (ks.stoked) H().pos(catBtn, 654, 706, 824, 816); else H().pos(catBtn, 556, 380, 694, 482); }
+      if (catBtn) { if (ks.stoked) H().pos(catBtn, ...B('front', 'a-catdown', [654, 706, 824, 816])); else H().pos(catBtn, ...B('front', 'a-cat', [556, 380, 694, 482])); }
     }
-    tap(L, 'front', 'The kitchen range. Tap to stoke it up or bank it down', 160, 470, 680, 800, function () {
+    tap(L, 'front', 'The kitchen range. Tap to stoke it up or bank it down', ...B('front', 'range', [160, 470, 680, 800]), function () {
       ks.stoked = !ks.stoked; ksave(); cat.classList.add('hop'); setTimeout(function () { cat.classList.remove('hop'); }, 700); range();
       if (ks.stoked) { setTimeout(function () { tone(620, .12, 'triangle', .03, 900); tone(90, .15, 'sine', .04); }, 250); noise(.5, 300, .12); setTimeout(function () { noise(1.4, 700, .05); }, 300);
         say(pick('rngu', ['Coal on, damper open. Hear it roar? It eats more than the lodgers.', 'Stoked. The left oven bakes bread. The right oven is for other things, at low heat, for a long time.'])); }
       else { noise(.6, 500, .06); say(pick('rngd', ['Banked down for the night. It keeps a little red heart in there, always.', 'Damper shut. The cat will complain.'])); }
     });
     range();
-    tap(L, 'front', 'Copper pans', 150, 400, 680, 470, function () { tone(880, .8, 'triangle', .03); say('Copper. You can see your face in them. Don’t look too long; sometimes it isn’t your face.'); });
+    tap(L, 'front', 'Copper pans', ...B('front', 'pans', [150, 400, 680, 470]), function () { tone(880, .8, 'triangle', .03); say('Copper. You can see your face in them. Don’t look too long; sometimes it isn’t your face.'); });
     var boiling = false;
-    tap(L, 'front', 'The kettle on the range. Tap to put it on to boil', 360, 340, 540, 466, function () {
+    tap(L, 'front', 'The kettle on the range. Tap to put it on to boil', ...B('front', 'kettle', [360, 340, 540, 466]), function () {
       if (!ks.stoked) { tone(300, .2, 'triangle', .02); say(pick('ktlc', ['Cold. The range is banked down. Stoke it first.', 'Nothing boils on a banked range. Not even tempers.'])); return; }
       if (boiling) return; boiling = true; water(1.5, 600, .03); say('On to boil. Give it a moment.');
       setTimeout(function () { kst.classList.add('on'); tone(1400, 2.2, 'sine', .03, 1900); setTimeout(function () { tone(1900, 1.2, 'sine', .025, 2100); }, 2000);
         say(pick('ktl', ['There she blows. Tea’s in the pantry cabinet in your room.', 'Boiled. This kettle is for emergencies, and for the cat.', 'Whistling. Take it off before Atticus complains about the noise. He will.']));
         setTimeout(function () { kst.classList.remove('on'); boiling = false; }, 9000); }, 3500);
     });
-    var catBtn = tap(L, 'front', 'Vesalius, the cat', 556, 380, 694, 482, function () {
+    var catBtn = tap(L, 'front', 'Vesalius, the cat', ...B('front', 'a-cat', [556, 380, 694, 482]), function () {
       if (ks.stoked) { tone(70, .9, 'sawtooth', .02, 60); say(pick('catd', ['Down on the floor, sulking. He likes the range warm, not on fire.', 'He’ll be back up the moment it’s banked. He keeps an eye on it.'])); return; }
       tone(70, .9, 'sawtooth', .02, 60);
       var hr = bostonHour();
@@ -560,20 +588,20 @@
       else say(pick('cat', ['Vesalius. Named for the anatomist. He has opinions about bones too, mostly that they’re for him.', 'He purrs like a coffin lid sliding. Lovely, if you know the sound.', 'Asleep. Or listening. With him it’s the same thing.']));
     });
     range();
-    tap(L, 'right', 'A glazed door to the glasshouse', 14, 120, 186, 800, function () { creak(); go('glass', 'door'); });
-    tap(L, 'right', 'The dresser, with the good china', 200, 60, 640, 800, function () { say(pick('chn', ['The willow pattern. The two birds on it were lovers once. Everybody in this house was something once.', 'Count the cups. There’s always one more than yesterday.'])); });
-    tap(L, 'right', 'The bread crock', 680, 586, 790, 800, function () { say('Bread from the baker on Charles Street. Day-old, because day-old is cheaper and nobody here is fussy.'); });
-    tap(L, 'left', 'The icebox. Tap to open it', 590, 230, 780, 800, function () { creak(); setTimeout(function () { drip(3); }, 300); icebox(); });
-    tap(L, 'left', 'Herbs drying, and a ham', 60, 70, 530, 310, function () { say('Sage, thyme, rosemary, and some things that are not for cooking. They hang the same way. Ask before you use any.'); });
-    tap(L, 'left', 'The scrubbed table: a loaf, a knife, a bowl', 60, 500, 520, 800, function () { tone(300, .06, 'triangle', .03); say('Scrubbed white with sand every morning. You can still see the knife marks. Some of them aren’t from bread.'); });
-    tap(L, 'back', 'The baize door, back to the hall', 60, 150, 260, 800, function () { creak(); go('hall', 'door'); });
+    tap(L, 'right', 'A glazed door to the glasshouse', ...B('right', 'glassdoor', [14, 120, 186, 800]), function () { creak(); go('glass', 'door'); });
+    tap(L, 'right', 'The dresser, with the good china', ...B('right', 'dresser', [200, 60, 640, 800]), function () { say(pick('chn', ['The willow pattern. The two birds on it were lovers once. Everybody in this house was something once.', 'Count the cups. There’s always one more than yesterday.'])); });
+    tap(L, 'right', 'The bread crock', ...B('right', 'crock', [680, 586, 790, 800]), function () { say('Bread from the baker on Charles Street. Day-old, because day-old is cheaper and nobody here is fussy.'); });
+    tap(L, 'left', 'The icebox. Tap to open it', ...B('left', 'icebox', [590, 230, 780, 800]), function () { creak(); setTimeout(function () { drip(3); }, 300); icebox(); });
+    tap(L, 'left', 'Herbs drying, and a ham', ...B('left', 'herbs', [60, 70, 530, 310]), function () { say('Sage, thyme, rosemary, and some things that are not for cooking. They hang the same way. Ask before you use any.'); });
+    tap(L, 'left', 'The scrubbed table: a loaf, a knife, a bowl', ...B('left', 'table', [60, 500, 520, 800]), function () { tone(300, .06, 'triangle', .03); say('Scrubbed white with sand every morning. You can still see the knife marks. Some of them aren’t from bread.'); });
+    tap(L, 'back', 'The baize door, back to the hall', ...B('back', 'baize', [60, 150, 260, 800]), function () { creak(); go('hall', 'door'); });
     // the dumbwaiter's box rides in its shaft (16 Dec): up when you send something, back down with the answer
-    dwBox = at(L, 'back', 'rm-dwshaft', 274, 264, 372, 474, '<i class="rm-dwrope"></i><i class="rm-dwrope r"></i><b class="rm-dwbox"></b>').querySelector('.rm-dwbox');
-    tap(L, 'back', 'The dumbwaiter', 266, 222, 380, 510, function () { dumbwaiter(); });
-    var gush = at(L, 'back', 'rm-stream rm-gush', 636, 524, 662, 576), sink = at(L, 'back', 'rm-sinkwater', 404, 540, 748, 588), handle = at(L, 'back', 'rm-handle', 640, 400, 750, 450);
+    dwBox = at(L, 'back', 'rm-dwshaft', ...B('back', 'a-dw', [274, 264, 372, 474]), '<i class="rm-dwrope"></i><i class="rm-dwrope r"></i><b class="rm-dwbox"></b>').querySelector('.rm-dwbox');
+    tap(L, 'back', 'The dumbwaiter', ...B('back', 'dumbwaiter', [266, 222, 380, 510]), function () { dumbwaiter(); });
+    var gush = at(L, 'back', 'rm-stream rm-gush', ...B('back', 'a-gush', [636, 524, 662, 576])), sink = at(L, 'back', 'rm-sinkwater', ...B('back', 'a-sink', [404, 540, 748, 588])), handle = at(L, 'back', 'rm-handle', ...B('back', 'a-handle', [640, 400, 750, 450]));
     function sinkShow() { sink.classList.toggle('on', !!ks.sink); }
     var pumping = false;
-    tap(L, 'back', 'The stone sink and the hand pump. Tap to pump, or to pull the plug', 380, 400, 770, 800, function () {
+    tap(L, 'back', 'The stone sink and the hand pump. Tap to pump, or to pull the plug', ...B('back', 'sink', [380, 400, 770, 800]), function () {
       if (pumping) return;
       if (ks.sink) { ks.sink = 0; ksave(); sink.classList.add('draining'); water(2.4, 800, .14, true); setTimeout(function () { sink.classList.remove('draining'); sinkShow(); }, 2400);
         say(pick('sinkd', ['Plug out. It goes to the drain, then the sewer, then the harbour. Everything in Boston ends up in the harbour.', 'Empty. Rinse the jar before you put it back.'])); return; }
@@ -593,12 +621,12 @@
        The state is kept in pec-bath so the house is as you left it. */
     var st = {}; try { st = JSON.parse(ls('pec-bath') || '{}'); } catch (e) {}
     function save() { ls('pec-bath', JSON.stringify(st)); }
-    skyAt(L, 'left', 380, 130, 520, 330, [10, 8, 10]);
+    skyAt(L, 'left', ...B('left', 'window', [380, 130, 520, 330]), [10, 8, 10]);
 
     // the geyser: lit or not; hot water only when it's lit
-    var gFlame = at(L, 'left', 'rm-gflame', 656, 306, 724, 374), gGlow = at(L, 'left', 'rm-halo rm-gglow', 600, 240, 780, 440);
+    var gFlame = at(L, 'left', 'rm-gflame', ...B('left', 'a-gflame', [656, 306, 724, 374])), gGlow = at(L, 'left', 'rm-halo rm-gglow', ...(function (f) { return [f[0] - 80, f[1] - 70, f[2] + 80, f[3] + 70]; })(B('left', 'a-gflame', [656, 306, 724, 374])));
     function geyser() { gFlame.classList.toggle('off', !st.gey); gGlow.classList.toggle('off', !st.gey); }
-    tap(L, 'left', 'A copper gas geyser: light with caution', 600, 150, 790, 540, function () {
+    tap(L, 'left', 'A copper gas geyser: light with caution', ...B('left', 'geyser', [600, 150, 790, 540]), function () {
       st.gey = !st.gey; save(); geyser();
       if (st.gey) { tone(70, .3, 'sawtooth', .05, 40); setTimeout(function () { noise(1.2, 500, .14); }, 200);
         say(pick('gey', ['Whoomp. Hot water in ten minutes, eyebrows in a fortnight.', 'Turn the gas, count to three, strike the match. Never count to four.', 'Light with caution, it says. The last lodger read it afterwards.'])); }
@@ -607,15 +635,15 @@
     geyser();
 
     // the tub: the tap runs, the water rises to the rim, steam if hot; tap again to pull the plug
-    var stream = at(L, 'front', 'rm-stream', 622, 408, 638, 506), surf = at(L, 'front', 'rm-surface', 126, 490, 706, 512);
-    var steam = at(L, 'front', 'rm-steam', 140, 300, 700, 500, '<i></i><i></i><i></i><i></i><i></i>');
-    var fog = at(L, 'right', 'rm-fog', 296, 136, 544, 364, '<span>' + esc(pick('fog', ['hello', 'behind you', 'not yet', 'P. P.'])) + '</span>');
+    var stream = at(L, 'front', 'rm-stream', ...B('front', 'a-stream', [622, 408, 638, 506])), surf = at(L, 'front', 'rm-surface', ...B('front', 'a-surface', [126, 490, 706, 512]));
+    var steam = at(L, 'front', 'rm-steam', ...B('front', 'a-steam', [140, 300, 700, 500]), '<i></i><i></i><i></i><i></i><i></i>');
+    var fog = at(L, 'right', 'rm-fog', ...B('right', 'mirror', [296, 136, 544, 364]), '<span>' + esc(pick('fog', ['hello', 'behind you', 'not yet', 'P. P.'])) + '</span>');
     function tub() {
       surf.classList.toggle('on', st.tub === 'full'); surf.classList.toggle('hot', st.tub === 'full' && !!st.hot);
       steam.classList.toggle('on', st.tub === 'full' && !!st.hot); fog.classList.toggle('on', st.tub === 'full' && !!st.hot);
     }
     var busy = false;
-    tap(L, 'front', 'A claw-foot tub. Tap to run a bath, or to pull the plug', 110, 500, 720, 810, function () {
+    tap(L, 'front', 'A claw-foot tub. Tap to run a bath, or to pull the plug', ...B('front', 'tub', [110, 500, 720, 810]), function () {
       if (busy) return; busy = true;
       if (st.tub === 'full') {
         water(3.2, 700, .16, true); surf.classList.add('draining');
@@ -629,7 +657,7 @@
     });
     tub();
     // the specimen jar (16 Dec, Marie): lift it out of the tub and onto the console table, so you can have a proper bath
-    var jarIn = { f: 'front', b: [320, 366, 480, 500] }, jarOut = { f: 'back', b: [196, 464, 276, 544] };
+    var jarIn = { f: 'front', b: B('front', 'a-jarin', [320, 366, 480, 500]) }, jarOut = { f: 'back', b: B('back', 'a-jarout', [196, 464, 276, 544]) };
     var jarEl = null, jarTap = null;
     function jar() {
       if (jarEl) jarEl.remove(); if (jarTap) jarTap.remove(); var w = st.jar === 'out' ? jarOut : jarIn;
@@ -641,17 +669,17 @@
       });
     }
     jar();
-    tap(L, 'front', 'Candles on the rim of the bath', 130, 420, 210, 500, function () { say('Lit for you. A bath by candlelight, a glass of something green, and a book you’re not supposed to get wet.'); });
-    tap(L, 'front', 'Botanical plates: foxglove and belladonna', 60, 80, 230, 320, function () { say('Digitalis. One leaf steadies the heart and two stop it. I hang it where I can see it from the bath.'); });
-    tap(L, 'front', 'A botanical plate: deadly nightshade', 594, 80, 764, 320, function () { say('Belladonna. Ladies dropped it in their eyes to make their pupils large and lovely. Some of them went blind. They were very lovely.'); });
-    tap(L, 'front', 'A shelf of bath oils in coloured glass, and a fern', 260, 230, 560, 304, function () { if (window.PeculiariumPotion) window.PeculiariumPotion('bathoil', 'Rose oil, lavender oil, bergamot, and one small brown bottle at the end that Petunia keeps an eye on.'); });
-    tap(L, 'back', 'A console table: flowers, bath oils, a powder box, a candle, and towels', 26, 500, 290, 800, function () { say(pick('cons', ['Fresh towels on the shelf. Warm ones, if the geyser’s been on.', 'Lavender, rose and bergamot. The flowers are from the glasshouse; they’re only slightly poisonous.', 'Help yourself to the powder. It’s rice powder. The other box is arsenic. The other box is not here.'])); });
-    tap(L, 'back', 'A little painting of the sea at dusk, signed P.P.', 60, 330, 230, 470, function () { say('Mine. I painted it from the window at Nahant. The ship on the horizon wasn’t there. I painted it anyway.'); });
+    tap(L, 'front', 'Candles on the rim of the bath', ...B('front', 'candles', [130, 420, 210, 500]), function () { say('Lit for you. A bath by candlelight, a glass of something green, and a book you’re not supposed to get wet.'); });
+    tap(L, 'front', 'Botanical plates: foxglove and belladonna', ...B('front', 'plate1', [60, 80, 230, 320]), function () { say('Digitalis. One leaf steadies the heart and two stop it. I hang it where I can see it from the bath.'); });
+    tap(L, 'front', 'A botanical plate: deadly nightshade', ...B('front', 'plate2', [594, 80, 764, 320]), function () { say('Belladonna. Ladies dropped it in their eyes to make their pupils large and lovely. Some of them went blind. They were very lovely.'); });
+    tap(L, 'front', 'A shelf of bath oils in coloured glass, and a fern', ...B('front', 'oils', [260, 230, 560, 304]), function () { if (window.PeculiariumPotion) window.PeculiariumPotion('bathoil', 'Rose oil, lavender oil, bergamot, and one small brown bottle at the end that Petunia keeps an eye on.'); });
+    tap(L, 'back', 'A console table: flowers, bath oils, a powder box, a candle, and towels', ...B('back', 'console', [26, 500, 290, 800]), function () { say(pick('cons', ['Fresh towels on the shelf. Warm ones, if the geyser’s been on.', 'Lavender, rose and bergamot. The flowers are from the glasshouse; they’re only slightly poisonous.', 'Help yourself to the powder. It’s rice powder. The other box is arsenic. The other box is not here.'])); });
+    tap(L, 'back', 'A little painting of the sea at dusk, signed P.P.', ...B('back', 'painting', [60, 330, 230, 470]), function () { say('Mine. I painted it from the window at Nahant. The ship on the horizon wasn’t there. I painted it anyway.'); });
 
     // the washstand: pour the jug into the basin; tap again to tip it out
-    var pour = at(L, 'right', 'rm-pour', 396, 392, 466, 470), basin = at(L, 'right', 'rm-basin', 318, 452, 434, 482);
+    var pour = at(L, 'right', 'rm-pour', ...B('right', 'a-pour', [396, 392, 466, 470])), basin = at(L, 'right', 'rm-basin', ...B('right', 'a-basin', [318, 452, 434, 482]));
     function bowl() { basin.classList.toggle('on', !!st.basin); }
-    tap(L, 'right', 'A washstand, basin and jug. Tap to pour, or to empty the basin', 250, 380, 590, 800, function () {
+    tap(L, 'right', 'A washstand, basin and jug. Tap to pour, or to empty the basin', ...B('right', 'washstand', [250, 380, 590, 800]), function () {
       if (st.basin) { st.basin = 0; save(); bowl(); water(1.2, 1100, .1, true); say('Into the slop pail. Somebody else carries it down.'); return; }
       pour.classList.add('on'); water(1.8, 2400, .1);
       setTimeout(function () { pour.classList.remove('on'); st.basin = 1; save(); bowl(); }, 1800);
@@ -659,90 +687,154 @@
     });
     bowl();
     // write in the mirror (16 Dec, Marie): your words in the steam, and after a moment, an answer underneath
-    tap(L, 'right', 'The mirror over the washstand. Tap to write in the steam.', 280, 120, 560, 380, function () { mirrorWrite(fog, function () { tub(); }); });
-    tap(L, 'right', 'Towels on a brass rail', 640, 290, 800, 520, function () { say('The red one’s Atticus’s. He doesn’t use it. He doesn’t need to dry off. Don’t ask.'); });
-    tap(L, 'right', 'A shelf: soap, a razor, a little brown bottle', 40, 390, 200, 470, function () { say('Carbolic soap, a cutthroat razor, and laudanum. A Victorian bathroom in three objects.'); });
+    tap(L, 'right', 'The mirror over the washstand. Tap to write in the steam.', ...B('right', 'mirror', [280, 120, 560, 380]), function () { mirrorWrite(fog, function () { tub(); }); });
+    tap(L, 'right', 'Towels on a brass rail', ...B('right', 'towels', [640, 290, 800, 520]), function () { say('The red one’s Atticus’s. He doesn’t use it. He doesn’t need to dry off. Don’t ask.'); });
+    tap(L, 'right', 'A shelf: soap, a razor, a little brown bottle', ...B('right', 'shelf', [40, 390, 200, 470]), function () { say('Carbolic soap, a cutthroat razor, and laudanum. A Victorian bathroom in three objects.'); });
 
     // the WC: pull the chain
-    var chain = at(L, 'left', 'rm-chain', 252, 196, 268, 486, '<i></i>');
-    tap(L, 'left', 'The water closet. Tap to pull the chain', 80, 110, 300, 800, function () {
+    var chain = at(L, 'left', 'rm-chain', ...B('left', 'a-chain', [252, 196, 268, 486]), '<i></i>');
+    tap(L, 'left', 'The water closet. Tap to pull the chain', ...B('left', 'wc', [80, 110, 300, 800]), function () {
       chain.classList.remove('pull'); void chain.offsetWidth; chain.classList.add('pull');
       tone(900, .05, 'square', .02); setTimeout(function () { water(2.6, 1600, .22, true); }, 250);
       var back = Math.random() < .17;
       if (back) setTimeout(function () { [0, 1, 2].forEach(function (k) { setTimeout(function () { tone(120 - k * 20, .3, 'sine', .04, 70); }, k * 320); }); say('…It flushed back. That’s just the pipes. Probably.'); }, 3200);
       else say(pick('wc', ['Pull the chain firmly. Then step back. It has opinions.', 'Mr. Crapper’s patent. Well, one of his. The man had a lot of patents.', 'The pipes have a lot to say.']));
     });
-    tap(L, 'left', 'A small window, frosted', 380, 130, 530, 340, function () { say('Frosted, so the neighbours can’t see in. They try anyway.'); });
-    tap(L, 'back', 'The door, back to the landing', 300, 160, 524, 800, function () { creak(); go('land', 'door'); });
-    tap(L, 'back', 'A dressing gown on a hook', 550, 240, 700, 700, function () { say('Mine. Silk, from a widow who no longer needed it. She insisted.'); });
-    tap(L, 'back', 'The linen basket', 712, 640, 810, 800, function () { say('Sheets. Clean ones. The clean ones go on the bottom.'); });
+    tap(L, 'left', 'A small window, frosted', ...B('left', 'window', [380, 130, 530, 340]), function () { say('Frosted, so the neighbours can’t see in. They try anyway.'); });
+    tap(L, 'back', 'The door, back to the landing', ...B('back', 'door', [300, 160, 524, 800]), function () { creak(); go('land', 'door'); });
+    tap(L, 'back', 'A dressing gown on a hook', ...B('back', 'gown', [550, 240, 700, 700]), function () { say('Mine. Silk, from a widow who no longer needed it. She insisted.'); });
+    tap(L, 'back', 'The linen basket', ...B('back', 'basket', [712, 640, 810, 800]), function () { say('Sheets. Clean ones. The clean ones go on the bottom.'); });
+
+    /* the plumbing has opinions (16 Dec, Marie): now and then a tentacle comes up out of the WC and gets in the way until you push it
+       back down and shut the lid; a snake coils up out of the tub drain; spiders run down the shower curtain (or moths, with the switch).
+       One of the three, about one visit in four. Each dealt with counts for Keeping House (pec-plumbing). Calm mode: no crawling. */
+    var plum = {}; try { plum = JSON.parse(ls('pec-plumbing') || '{}'); } catch (e) {}
+    function settled(what) { plum[what] = (plum[what] || 0) + 1; plum.n = (plum.n || 0) + 1; ls('pec-plumbing', JSON.stringify(plum)); if (window.PeculiariumGames && window.PeculiariumGames.note) try { window.PeculiariumGames.note('plumbing'); } catch (e) {} }
+    var r = Math.random(), moths = ls('pec-moths') === '1';
+    if (r < .1 || /[?&]tentacle=1/.test(location.search)) {
+      var bw = B('left', 'a-bowl', [120, 560, 260, 640]), up = true;
+      var t = img(L, 'left', 'glass-tentacle.png', bw[0] - 30, bw[1] - 260, bw[2] + 30, bw[1] + 30, 'rm-wctent' + (calm() ? '' : ' rm-sway'));
+      tone(80, 1, 'sawtooth', .03, 50); water(1.2, 300, .1);
+      var t1 = tap(L, 'left', 'A tentacle, up out of the water closet. Push it back down.', bw[0] - 30, bw[1] - 260, bw[2] + 30, bw[1] + 30, function () {
+        if (!up) return; up = false; t.classList.add('down'); water(1.4, 260, .14, true); tone(60, .6, 'sine', .05, 40);
+        say('Down it goes, with a noise like a boot leaving mud. Now shut the lid, quickly.');
+        var lid = tap(L, 'left', 'The lid of the water closet. Shut it.', bw[0] - 20, bw[1] - 40, bw[2] + 20, bw[3] + 30, function () {
+          lid.remove(); t.remove(); t1.remove(); tone(220, .08, 'square', .05); settled('tentacle');
+          say(pick('lidd', ['Lid down. Atticus calls it the Lodger Below. It pays its rent in lost things. Rule eight: keep the lid down.', 'Shut. It’ll sulk in the pipes for a day or two. Don’t flush the good spoons.']));
+        });
+      });
+      setTimeout(function () { if (up) say('Something has come up the pipes. It’s fond of the towels. Push it back down before it takes one.'); }, 900);
+    } else if (r < .18) {
+      var dr = B('front', 'a-drain', [210, 600, 260, 620]);
+      var sn = at(L, 'front', 'rm-snake' + (calm() ? ' calm' : ''), dr[0] - 40, dr[1] - 120, dr[2] + 80, dr[3] + 10, '<svg viewBox="0 0 120 130"><path d="M20 125 C 10 90, 80 100, 70 70 S 10 50, 40 25 S 95 10, 100 30" fill="none" stroke="#2f4a22" stroke-width="13" stroke-linecap="round"/><path d="M20 125 C 10 90, 80 100, 70 70 S 10 50, 40 25 S 95 10, 100 30" fill="none" stroke="#7a9a3a" stroke-width="5" stroke-dasharray="3 9" stroke-linecap="round"/><circle cx="104" cy="31" r="7" fill="#2f4a22"/><circle cx="106" cy="29" r="1.6" fill="#ffd060"/><path d="M110 33 l9 3 m-9 -3 l8 -3" stroke="#a02020" stroke-width="1.5"/></svg>');
+      var st1 = tap(L, 'front', 'A snake, coiled up out of the bath drain. Coax it back down, then put the plug in.', dr[0] - 40, dr[1] - 120, dr[2] + 80, dr[3] + 10, function () {
+        sn.classList.add('down'); st1.remove(); tone(300, .4, 'sine', .02, 120); setTimeout(function () { sn.remove(); water(.8, 900, .08, true); settled('snake'); say('Back down the drain, and the plug in after it. It wasn’t poisonous. Probably. Petunia says it’s a garter snake. Atticus says it’s Gerald.'); }, 900);
+      });
+      say('Hiss. There’s a snake in the bath. Not mine. It came up the drain.');
+    } else if (r < .26) {
+      var cu = B('front', 'a-curtain', [60, 160, 120, 560]);
+      var sp = at(L, 'front', 'rm-spiders' + (moths ? ' moths' : '') + (calm() ? ' calm' : ''), cu[0] - 30, cu[1], cu[2] + 60, cu[3], new Array(9).join('<i></i>'));
+      var st2 = tap(L, 'front', moths ? 'Moths, fluttering out of the shower head' : 'Spiders, running down the shower curtain from the shower head', cu[0] - 30, cu[1], cu[2] + 60, cu[3], function () {
+        st2.remove(); water(2.2, 2600, .12); sp.classList.add('gone'); setTimeout(function () { sp.remove(); }, 1200); settled('spiders');
+        var f = card('<h2>The shower</h2><p class="rm-hand">' + (moths ? 'Rinsed away. The moths go up the chimney, offended.' : 'Rinsed off and down the drain. They’ll be back; they like the damp.') + '</p>' +
+          '<div class="rm-btns"><button type="button" class="soc-btn" data-m="1">' + (moths ? 'Spiders again, please' : 'From now on, moths instead of spiders') + '</button></div>');
+        f.querySelector('[data-m]').addEventListener('click', function () { ls('pec-moths', moths ? null : '1'); closeFrame(); say(moths ? 'Spiders it is. Brave of you.' : 'Moths from now on. Petunia says they’re more decorative anyway.'); });
+      });
+      say(moths ? 'The shower head coughs, and out come moths. Dozens.' : 'The shower head coughs, and out come spiders. Lots. Turn it on to rinse them away.');
+    }
   }
 
 
   /* ================= THE LIBRARY (off the parlor) ================= */
+  /* ================= THE LIBRARY, built in 3D (16 Dec 2026: tools/room3d_library.py), with Petunia's bar cart ================= */
+  var BAR = [['port', 'Port, in the crystal decanter'], ['amontillado', 'Amontillado'], ['madeira', 'Madeira'], ['absinthe', 'Absinthe, with the slotted spoon'],
+    ['gin', 'Old Tom gin'], ['cherry', 'Cherry brandy'], ['chartreuse', 'Chartreuse'], ['resurrect', 'The Resurrectionist (hers)'], ['dust', 'Graveyard Dust (hers)'], ['ethanol', 'Spirits of wine, 190 proof']];
+  function barCart() {
+    var f = card('<h2>The bar cart</h2><p class="rm-hand">Brass and mahogany, and a little sticky. Help yourself. Some of these are hers, and she’ll know.</p><div class="rm-btns rm-bar">' +
+      BAR.map(function (d) { return '<button type="button" class="soc-btn" data-d="' + d[0] + '">' + esc(d[1]) + '</button>'; }).join('') + '</div>');
+    f.querySelectorAll('[data-d]').forEach(function (b) { b.addEventListener('click', function () { closeFrame(); pour(b.getAttribute('data-d')); }); });
+  }
+  function pour(id) { tone(900, .15, 'sine', .02, 600); setTimeout(function () { noise(.5, 1800, .03); }, 120); if (window.PeculiariumPotion) window.PeculiariumPotion(id, 'From the bar cart in the library.'); }
   function library(L) {
-    skyAt(L, 'left', 70, 90, 330, 640, [18, 14, 12]);
-    tap(L, 'front', 'A great book open on a lectern', 120, 480, 320, 590, function () {
-      card('<h2>The Footnotes</h2><p class="rm-hand">Everything that didn’t fit in an episode ends up written in here: the dates, the doubts, the bits I can’t prove.</p><p><a class="soc-btn" href="transcripts.html">Read the transcripts</a></p>');
+    var shelf = function () { if (window.PeculiariumShelves) { window.PeculiariumShelves.open('library'); return; } say('Anatomy, law, folklore, ghost stories, and three copies of Gray’s.'); };
+    var defs = {
+      shelves: ['Shelves of books, floor to ceiling. Tap to read them.', shelf], 'shelves-r': ['More shelves. Tap to read them.', shelf],
+      lectern: ['A great book open on a lectern', function () { card('<h2>The Footnotes</h2><p class="rm-hand">Everything that didn’t fit in an episode ends up written in here: the dates, the doubts, the bits I can’t prove.</p><p><a class="soc-btn" href="transcripts.html">Read the transcripts</a></p>'); }],
+      ladder: ['The rolling library ladder', function () { tone(300, .5, 'sawtooth', .015, 200); say(pick('lad', ['It rolls. Wheee. Don’t do that again.', 'The top shelf is where I keep the books I don’t want Atticus reading. He floats. It doesn’t help.'])); }],
+      catalogue: ['The card catalogue: every episode, transcribed', function () { openFrame('transcripts.html?embed=1', 'The card catalogue'); }],
+      drawers: ['The reference drawers: every source, for every episode', function () { openFrame('sources.html?embed=1', 'The reference shelf'); }],
+      chair: ['A wing chair by a lamp', function () { say(pick('wing', ['My chair. It’s still warm. I haven’t been in it.', 'Sit. Read. Pour yourself something from the cart; the lamp stays lit as long as you do.'])); }],
+      barcart: ['Petunia’s bar cart: decanters, bottles, the absinthe spoon', barCart],
+      doors: ['The doors, back to the hall', function () { creak(); go('hall', 'door'); }],
+      swing: ['A bookcase that swings: through to the séance parlor', function () { tone(70, 1.4, 'sawtooth', .02, 50); fade('The bookcase swings back on its hinge…', function () { build('parlor'); }); }],
+      case: ['A glass case, chained: not for lending', function (b) {
+        if (ls('pec-curator') === '1') { tone(70, 1.2, 'sawtooth', .02, 50); fade('The chain falls loose for you. The case swings back…', function () { build('occult'); }); return; }
+        b.classList.add('rattle'); setTimeout(function () { b.classList.remove('rattle'); }, 600);
+        say(pick('restr', ['Not for lending. Not for reading, mostly. One of them is bound in something it shouldn’t be.', 'The chain isn’t to keep you out. Think about that.', 'Locked. Ask again in February.']));
+      }],
+      window: ['A tall window, with a seat', function () { say('The street. The lamplighter, the late cab, and once, a man carrying a coffin on his own. I didn’t ask.'); }]
+    };
+    BAR.forEach(function (d) { defs[d[0]] = [d[1] + ', on the bar cart', function () { pour(d[0]); }]; });
+    hotTaps(L, 'library', defs, function (j) {
+      var w = (j.faces.left || {}).window; if (w) skyAt(L, 'left', w[0], w[1], w[2], w[3], [18, 14, 12]);    // the live sky behind the panes
     });
-    tap(L, 'front', 'The rolling library ladder', 420, 70, 580, 800, function () { tone(300, .5, 'sawtooth', .015, 200); say(pick('lad', ['It rolls. Wheee. Don’t do that again.', 'The top shelf is where I keep the books I don’t want Atticus reading. He floats. It doesn’t help.'])); });
-    tap(L, 'front', 'Shelves of books, floor to ceiling. Tap to read them.', 30, 60, 794, 470, function () { if (window.PeculiariumShelves) { window.PeculiariumShelves.open('library'); return; } say(pick('lbk', ['Anatomy, law, folklore, ghost stories, sea stories, and three copies of Gray’s, because people keep giving it to me.', 'Arranged by how much they frightened me. The top left is fine. The bottom right, less so.'])); });
-    tap(L, 'right', 'The card catalogue: every episode, transcribed', 440, 400, 740, 600, function () { openFrame('transcripts.html?embed=1', 'The card catalogue'); });
-    tap(L, 'right', 'The reference drawers: every source, for every episode', 440, 600, 740, 796, function () { openFrame('sources.html?embed=1', 'The reference shelf'); });
-    tap(L, 'right', 'A wing chair by a lamp', 60, 260, 430, 796, function () { say(pick('wing', ['My chair. It’s still warm. I haven’t been in it.', 'Sit. Read. The lamp stays lit as long as you do.'])); });
-    tap(L, 'back', 'The doors, back to the hall', 290, 120, 534, 800, function () { creak(); go('hall', 'door'); });
-    tap(L, 'back', 'A bookcase that swings: through to the séance parlor', 20, 0, 270, 800, function () { tone(70, 1.4, 'sawtooth', .02, 50); fade('The bookcase swings back on its hinge…', function () { build('parlor'); }); });
-    tap(L, 'left', 'A glass case, chained: not for lending', 430, 100, 750, 796, function (b) {
-      if (ls('pec-curator') === '1') { tone(70, 1.2, 'sawtooth', .02, 50); fade('The chain falls loose for you. The case swings back…', function () { build('occult'); }); return; }   // 16 Dec: Petunia's own way in
-      b.classList.add('rattle'); setTimeout(function () { b.classList.remove('rattle'); }, 600);
-      say(pick('restr', ['Not for lending. Not for reading, mostly. One of them is bound in something it shouldn’t be.', 'The chain isn’t to keep you out. Think about that.', 'Locked. Ask again in February.']));
-    });
-    tap(L, 'left', 'A tall window', 70, 90, 330, 640, function () { say('The street. The lamplighter, the late cab, and once, a man carrying a coffin on his own. I didn’t ask.'); });
   }
 
   /* ================= THE SOCIETY ROOM (behind the Lantern & Lancet cupboard) ================= */
+  /* ================= THE SOCIETY ROOM, built in 3D (16 Dec 2026: tools/room3d_society.py) =================
+     The taps come from assets/rooms/society-hot.json, which Blender writes: where each thing landed on each face. */
   function society(L) {
-    // shackles (16 Dec, Marie): the Society's lectures are not all lectures
-    img(L, 'back', 'shackle-wall.png', 80, 330, 220, 498, 'rm-shackle'); img(L, 'back', 'shackle-floor.png', 60, 724, 280, 808, 'rm-shackle');
-    tap(L, 'back', 'Cuffs bolted to the wall, and a ring in the floor beneath them', 60, 330, 280, 808, function () { noise(.3, 1000, .05); say(pick('shk3', ['For demonstrations. The Society believes in hands-on learning.', 'Some members volunteer for the demonstrations. We find they come back, too.', 'Resurrection men delivered, and sometimes the delivery wasn’t quite finished being alive. Hence the ring.'])); });
-    tap(L, 'front', 'The crest of the Lantern & Lancet', 300, 120, 524, 400, function () { say('A lantern to see by and a lancet to find out. That’s the whole of it. The motto is in Latin and means roughly “we looked.”'); });
-    tap(L, 'front', 'The long table, set for a meeting', 24, 420, 800, 796, function () { say(pick('soct', ['Places laid for everyone. Nobody sits at the head. That chair is for whoever finds the next story.', 'The candles are always lit before anyone arrives. Nobody admits to lighting them.'])); });
-    tap(L, 'right', 'Hooded cloaks on pegs', 40, 110, 460, 540, function () { say('One for each member. The hoods are for dramatic effect. The Society is very keen on dramatic effect.'); });
-    tap(L, 'right', 'The roll of members', 520, 110, 770, 500, function () {
-      var So = window.PeculiariumSociety, cups = (So && So.shelf && So.shelf()) || [];
-      say(cups.length ? 'The roll. ' + cups.length + (cups.length === 1 ? ' name' : ' names') + ' signed in ink, and a few in something darker.' : 'The roll. Your name is on it, near the top. The ink’s still wet.');
+    var RINGS = ['An iron ring let into the floor, with a chain and an open shackle', function () { noise(.35, 900, .06); tone(180, .3, 'triangle', .03, 150); say(pick('shk3', ['For demonstrations. The Society believes in hands-on learning.', 'Some members volunteer for the demonstrations. They come back, too. Some of them more than once.', 'Resurrection men delivered, and sometimes the delivery wasn’t quite finished being alive. Hence the rings.', 'They’re open. That’s the polite way to leave them.'])); }];
+    hotTaps(L, 'society', {
+      crest: ['The crest of the Lantern & Lancet', function () { say('A lantern to see by and a lancet to find out. That’s the whole of it. The motto is in Latin and means roughly “we looked.”'); }],
+      table: ['The long table, set for a meeting', function () { say(pick('soct', ['Places laid for everyone. Nobody sits at the head. That chair is for whoever finds the next story.', 'The candles are always lit before anyone arrives. Nobody admits to lighting them.', 'Mahogany. You can see your face in it, and on meeting nights, other faces.'])); }],
+      headchair: ['The chair at the head of the table', function () { say('Empty. It belongs to whoever brings the next story. Sit in it and you’d better have one.'); }],
+      reviver: ['A decanter, on the table: Corpse Reviver', function () { if (window.PeculiariumPotion) window.PeculiariumPotion('reviver', 'Corpse Reviver, for after meetings. Brandy, vermouth, and something Petunia adds from a dropper.'); }],
+      'portrait-warren': ['A portrait: Dr. John Collins Warren', function () { say('Warren. He held the knife at the first operation under ether, across the river in 1846, and said “Gentlemen, this is no humbug.” We drink to him.'); }],
+      'portrait-morton': ['A portrait: William Morton', function () { say('Morton, the dentist who held the ether. He spent the rest of his life trying to get paid for it. We drink to him too, a little less.'); }],
+      'ether-painting': ['A painting: the first operation under ether', function () { say('The Ether Dome, October 1846. Episode three, if you were listening. The man on the table felt nothing, and said so afterwards.'); }],
+      robes: ['The members’ robes, hooded, on their pegs', function () { say(pick('robe', ['One for each member. The hoods are for dramatic effect. The Society is very keen on dramatic effect.', 'Crimson for officers, black for the rest. Nobody remembers voting on that.', 'Put one on. Not that one. That one’s mine.'])); }],
+      instruments: ['A glass case of surgical instruments', function () { say(pick('inst', ['The amputation saw, the trephine for the skull, bone forceps, the long catlin knife, the mallet, a tourniquet. All clean. Mostly.', 'Before ether, a surgeon was judged by his speed. Robert Liston took a leg off in under three minutes.', 'Don’t tap the glass. They wake up.'])); }],
+      slab: ['The dissection table: zinc, with a drain', function () { tone(320, .6, 'sine', .02, 300); say(pick('dslab', ['For demonstrations. The Society believes in learning by looking.', 'Zinc. It cleans up beautifully. The drain runs into the bucket, and the bucket runs into the garden.', 'The sheet is folded. That means it’s free tonight.'])); }],
+      ring1: RINGS, ring2: RINGS, ring3: RINGS, ring4: RINGS,
+      roll: ['The roll of members', function () {
+        var So = window.PeculiariumSociety, p = So && So.shelf && So.shelf();
+        if (p && p.then) p.then(function (j) { var n = ((j && j.cups) || []).length; say(n ? 'The roll. ' + n + (n === 1 ? ' name' : ' names') + ' signed in ink, and a few in something darker.' : 'The roll. Your name will go on it, near the top. The ink’s still wet.'); }).catch(function () { say('The roll. The ink’s still wet.'); });
+        else say('The roll. Your name will go on it, near the top. The ink’s still wet.');
+      }],
+      ballot: ['A ballot box, a black ball and a white', function () { tone(200, .3, 'square', .03); say('Black ball, white ball. We vote on what to look into next. The black balls always win.'); }],
+      backdoor: ['The back of the cupboard: out to the hall', function () { tone(90, 1.4, 'sawtooth', .02, 60); fade('Back through the cupboard…', function () { build('hall'); }); }],
+      ppdoor: ['A door marked P. P., private', function (b) {
+        if (ls('pec-curator') === '1') { creak(); go('private', 'door'); return; }
+        b.classList.add('rattle'); setTimeout(function () { b.classList.remove('rattle'); }, 600); say('Only Petunia goes in there. Stay out.');
+      }],
+      minutes: ['The minute book, on its lectern', function () { say('The minutes of every meeting. Item one, every time: “Atticus moved that the meeting be held at midnight. Carried.”'); }],
+      radiator: ['A radiator, ticking', function () { tone(400, .1, 'square', .02); say('The furnace is in the cellar, and Atticus is in charge of it. The radiators knock when he’s pleased.'); }],
+      gasolier: ['The gasolier, wired for electric bulbs', function () { say('It was gas until 1911. Atticus wired it himself. It only shocks people he doesn’t like.'); }],
+      candelabrum1: ['A candelabrum', function () { say('Beeswax. Tallow smells of the butcher’s, and we have enough of that downstairs.'); }],
+      candelabrum2: ['A candelabrum', function () { say('Three candles each end. Six for a meeting, one for a vigil.'); }]
     });
-    tap(L, 'right', 'A ballot box', 530, 540, 750, 796, function () { tone(200, .3, 'square', .03); say('Black ball, white ball. We vote on what to look into next. The black balls always win.'); });
-    tap(L, 'back', 'The back of the cupboard: out to the hall', 290, 100, 534, 800, function () { tone(90, 1.4, 'sawtooth', .02, 60); fade('Back through the cupboard…', function () { build('hall'); }); });
-    tap(L, 'left', 'A door marked P. P., private', 280, 140, 500, 800, function (b) {
-      if (ls('pec-curator') === '1') { creak(); go('private', 'door'); return; }
-      b.classList.add('rattle'); setTimeout(function () { b.classList.remove('rattle'); }, 600);
-      say('Only Petunia goes in there. Stay out.');
-    });
-    tap(L, 'left', 'The minute book', 570, 430, 750, 580, function () { say('The minutes of every meeting. Item one, every time: “Atticus moved that the meeting be held at midnight. Carried.”'); });
   }
 
   /* ================= PETUNIA'S ROOMS (Marie's devices only) ================= */
+  /* ================= PETUNIA'S ROOMS, built in 3D (16 Dec 2026: tools/room3d_private.py) ================= */
   function privateRooms(L) {
-    // at the foot of the four-poster (16 Dec, Marie): a ring in the floor, a chain, a cuff lined in red velvet
-    img(L, 'front', 'shackle-velvet.png', 30, 726, 220, 806, 'rm-shackle');
-    tap(L, 'front', 'A ring bolted to the floor at the foot of the bed, with a velvet-lined cuff', 30, 726, 220, 806, function () { noise(.2, 1300, .03); say(pick('shk4', ['Velvet-lined. I’m not a monster. Well. Not in that respect.', 'That’s not for experiments. Or not that kind.', 'You weren’t meant to notice that. Now you’ve noticed, don’t mention it to Atticus. He blushes, and it’s very slow.'])); });
-    skyAt(L, 'left', 420, 110, 720, 520, [20, 12, 12]);
-    tap(L, 'front', 'A four-poster bed with black hangings', 120, 100, 704, 720, function () { say(pick('pbed', ['Black hangings. They hide the dust and the bloodstains, and they look marvellous.', 'The dent at the foot is Vesalius. He thinks this is his room. He is not entirely wrong.'])); });
-    tap(L, 'front', 'A skull, made into a reading lamp', 690, 480, 806, 600, function () { say('Yorick. Not that one. Another one. He doesn’t mind the candle.'); });
-    tap(L, 'right', 'The dressing table, with the hatpins', 90, 160, 430, 790, function () { say(pick('hat', ['Hatpins, nine inches, sharpened. A lady walking home alone in 1890 needed more than a smile.', 'Powder, rouge, and something in a green jar I don’t put on my face.'])); });
-    tap(L, 'right', 'The wardrobe, one door open', 500, 90, 780, 796, function () { say(pick('ward', ['The good black dress, the better black dress, and the one I was buried in. Joke. Mostly.', 'The costumes. Every one of them has a story; two of them have stains.'])); });
-    tap(L, 'back', 'The door, back to the Society room', 300, 160, 520, 800, function () { creak(); go('society', 'door'); });
-    tap(L, 'back', 'The writing desk: the scripts', 570, 340, 800, 796, function () { card('<h2>The writing desk</h2><p class="rm-hand">The scripts, the season plan, the parcels, the post. Everything that runs the place.</p><p><a class="soc-btn" href="backstage-7q2x.html">Open the drawer: backstage</a></p>'); });
-    // the experiment room (11 Dec): a brass plate by the door; Marie's devices only, like these rooms
-    at(L, 'back', 'rm-xplate', 70, 300, 250, 352, '<span style="display:grid;place-items:center;height:100%;background:#a87c34;border:3px solid #5a3a14;border-radius:3px;color:#2a1608;font:clamp(7px,1.6vw,15px)/1 \'IM Fell English\',Georgia,serif;letter-spacing:.08em;box-shadow:0 2px 4px #0008">EXPERIMENTS</span>').style.position = 'absolute';
-    tap(L, 'back', 'A brass plate: Experiments. Through there.', 60, 290, 260, 362, function () { creak(); expNotice('private'); });
-    tap(L, 'back', 'A strongbox marked Parcels', 44, 560, 236, 790, function () { say('The parcels. Mine to open.'); });
-    tap(L, 'left', 'A birdcage with a very small skeleton in it', 100, 40, 260, 440, function () { tone(1800, .15, 'sine', .03); setTimeout(function () { tone(2100, .15, 'sine', .03); }, 180); say('Pip. He still sings, on the anniversary. Don’t ask which anniversary.'); });
-    [['front', 680, 560, 806, 600], ['right', 310, 480, 370, 524], ['back', 560, 450, 780, 506], ['left', 420, 470, 720, 524]].forEach(function (p) {
-      tap(L, p[0], 'Her potions', p[1], p[2], p[3], p[4], function () { if (window.PeculiariumPotion) { window.PeculiariumPotion(['wake', 'sleep', 'forget', 'nightshade'][['front', 'right', 'back', 'left'].indexOf(p[0])], 'Her restoratives. One to wake, one to sleep, one to forget she needs the other two. This is the ' + ['first', 'second', 'third', 'one she won’t talk about'][['front', 'right', 'back', 'left'].indexOf(p[0])] + '.'); return; } say(pick('ppot', ['Her restoratives. One to wake, one to sleep, one to forget she needs the other two.', 'Don’t uncork the green one. It remembers being opened.', 'They’re everywhere because she is: a bottle in every room she’s ever stopped in.'])); });
-    });
-    tap(L, 'left', 'A chaise longue, and a book left face down: Poe', 330, 540, 780, 796, function () { say('Poe: Tales of Mystery and Imagination. I keep him face down so he can’t see what I get up to.'); });
+    var POTS = ['wake', 'sleep', 'forget', 'nightshade'], NTH = ['first', 'second', 'third', 'one she won’t talk about'], defs = {
+      bed: ['A four-poster bed with black velvet hangings', function () { say(pick('pbed', ['Black hangings. They hide the dust and the bloodstains, and they look marvellous.', 'The dent at the foot is Vesalius. He thinks this is his room. He is not entirely wrong.'])); }],
+      cuff: ['A ring in the floor at the foot of the bed, a chain, and a cuff lined in red velvet', function () { noise(.2, 1300, .03); say(pick('shk4', ['Velvet-lined. I’m not a monster. Well. Not in that respect.', 'That’s not for experiments. Or not that kind.', 'You weren’t meant to notice that. Now you’ve noticed, don’t mention it to Atticus. He blushes, and it’s very slow.'])); }],
+      skull: ['A skull, made into a candle lamp', function () { say('Yorick. Not that one. Another one. He doesn’t mind the candle.'); }],
+      dressing: ['The dressing table, with the hatpins', function () { say(pick('hat', ['Hatpins, nine inches, sharpened. A lady walking home alone in 1890 needed more than a smile.', 'Powder, rouge, and something in a green jar I don’t put on my face.'])); }],
+      wardrobe: ['The wardrobe, one door open on her gowns', function () { say(pick('ward', ['The good black dress, the better black dress, and the one I was buried in. Joke. Mostly.', 'The costumes. Every one of them has a story; two of them have stains.'])); }],
+      door: ['The door, back to the Society room', function () { creak(); go('society', 'door'); }],
+      experiments: ['A brass plate: Experiments. Through there.', function () { creak(); expNotice('private'); }],
+      strongbox: ['A strongbox marked Parcels', function () { say('The parcels. Mine to open.'); }],
+      desk: ['The writing desk: the scripts', function () { card('<h2>The writing desk</h2><p class="rm-hand">The scripts, the season plan, the parcels, the post. Everything that runs the place.</p><p><a class="soc-btn" href="backstage-7q2x.html">Open the drawer: backstage</a></p>'); }],
+      cage: ['A birdcage with a very small skeleton in it', function () { tone(1800, .15, 'sine', .03); setTimeout(function () { tone(2100, .15, 'sine', .03); }, 180); say('Pip. He still sings, on the anniversary. Don’t ask which anniversary.'); }],
+      chaise: ['A chaise longue, and a book left face down: Poe', function () { say('Poe: Tales of Mystery and Imagination. I keep him face down so he can’t see what I get up to.'); }],
+      window: ['A window, curtains half drawn', function () { say('Across the way, a window that’s always lit and never has anyone in it. I watch it as much as it watches me.'); }]
+    };
+    POTS.forEach(function (id, i) { defs['potion' + (i + 1)] = ['Her potions', function () { if (window.PeculiariumPotion) window.PeculiariumPotion(id, 'Her restoratives. One to wake, one to sleep, one to forget she needs the other two. This is the ' + NTH[i] + '.'); }]; });
+    hotTaps(L, 'private', defs, function (j) { var w = (j.faces.left || {}).window; if (w) skyAt(L, 'left', w[0], w[1], w[2], w[3], [20, 12, 12]); });
   }
 
   /* ================= THE GLASSHOUSE (off the kitchen) ================= */
@@ -914,13 +1006,15 @@
   /* ================= THE LODGER WING (11 Dec, Marie): a corridor of guest rooms off the landing ================= */
   function wing(L) {
     var So = window.PeculiariumSociety, me = So && So.member && So.member();
-    var doors = [['left', 80], ['left', 520], ['right', 80], ['right', 520]], cards = [];
-    doors.forEach(function (dd) { var c = at(L, dd[0], 'soc-namecard rm-namecard', dd[1] + 52, 158, dd[1] + 158, 188); cards.push(c); });
+    // 3D (16 Dec): the four doors and their card holders come from wing-hot.json
+    var doors = [['left', 'door-left-0', 'card-left-0'], ['left', 'door-left-1', 'card-left-1'], ['right', 'door-right-1', 'card-right-1'], ['right', 'door-right-0', 'card-right-0']].map(function (d, i) {
+      var b = B(d[0], d[1], [80 + (i % 2) * 440, 200, 290 + (i % 2) * 440, 800]), c = B(d[0], d[2], [b[0] + 52, 158, b[2] - 52, 188]); return [d[0], b, c]; }), cards = [];
+    doors.forEach(function (dd) { var c = at(L, dd[0], 'soc-namecard rm-namecard', dd[2][0] - 10, dd[2][1] - 4, dd[2][2] + 10, dd[2][3] + 4); cards.push(c); });
     function fill(names) {
       doors.forEach(function (dd, i) {
         var nm = names[i] || '';
         cards[i].textContent = nm || (i === 0 && me ? '' : 'Vacant');
-        tap(L, dd[0], i === 0 && me ? 'Your door' : nm ? 'A lodger’s door: ' + nm : 'An empty room, being aired', dd[1], 200, dd[1] + 210, 800, function (b) {
+        tap(L, dd[0], i === 0 && me ? 'Your door' : nm ? 'A lodger’s door: ' + nm : 'An empty room, being aired', dd[1][0], dd[1][1], dd[1][2], dd[1][3], function (b) {
           if (i === 0 && So && So.hasRoom && So.hasRoom()) { creak(); fade('Your room…', function () { out(true); So.enterRoom(); }); return; }
           if (nm) { tone(140, .12, 'square', .04); setTimeout(function () { tone(140, .12, 'square', .04); }, 220); say(pick('knock', [nm + '’s room. You knock. Somewhere inside, something stops moving.', 'Their cup is on the shelf, so they’re about. Not answering, though.', 'A note on the door: back after the next episode.'])); return; }
           say(pick('vac', ['Aired and waiting. Whoever’s next gets fresh sheets and the good candle.', 'Empty. The bed’s made. The house is patient.']));
@@ -932,33 +1026,84 @@
       var others = ((j && j.cups) || []).filter(function (c) { return !me || c.id !== me.id; }).map(function (c) { return c.label; });
       fill(mine.concat(others).slice(0, 4));
     }).catch(function () { fill(mine); }); else fill(mine);
-    tap(L, 'back', 'The arch, back to the landing', 290, 90, 534, 800, function () { go('land', 'door'); });
+    tap(L, 'back', 'The arch, back to the landing', ...B('back', 'arch', [290, 90, 534, 800]), function () { go('land', 'door'); });
+    // the family on the walls (16 Dec, Marie: ancestor portraits): cut-paper silhouettes, each with a word from Petunia
+    var FAM = { celandine: ['Great-Aunt Celandine', 'The medium. She signs everything “C.”, including, lately, the bathroom mirror.'], ambrose: ['Uncle Ambrose', 'He looked exactly like Lévi’s drawing of Baphomet. The family took it as a compliment.'],
+      delphine: ['Delphine, my mother', 'Mother. She cut that silhouette herself, from a mirror, with nail scissors. She was proud of the nose.'], obadiah: ['Captain Obadiah Pickman', 'He sailed out of Salem in 1798 and came back with a crate he never opened. It’s in the attic. Still shut.'],
+      hieronymus: ['Cousin Hieronymus', 'He went to one of Mr. Crowley’s parties in 1910 and came back with a tattoo and opinions.'], prudence: ['Great-Grandmother Prudence', 'She married at sixteen, buried three husbands, and kept the rings in a jar on the mantel. Labelled.'],
+      lucretia: ['Aunt Lucretia', 'Poisoner. Allegedly. Acquitted, definitely. She made wonderful jam.'], josiah: ['Josiah Pickman, 1692', 'He sat on a jury in Salem in 1692. We don’t talk about which way he voted. We don’t talk about him at all, so I’ve put him in the corridor.'] };
+    hotTaps(L, 'wing', {}, function (j) {
+      Object.keys(j.faces || {}).forEach(function (face) { Object.keys(j.faces[face]).forEach(function (k) {
+        var f = FAM[k.slice(4)]; if (k.indexOf('sil-') !== 0 || !f) return; var b = j.faces[face][k];
+        tap(L, face, 'A silhouette: ' + f[0], b[0], b[1], b[2], b[3], function () { say(f[1]); });
+      }); });
+    });
     // the corridor runs on to the experiment room (open to anyone who wanders, Marie 11 Dec)
-    tap(L, 'front', 'The corridor, running on', 250, 160, 574, 760, function () {
+    tap(L, 'front', 'The corridor, running on', ...B('front', 'corridor', [250, 160, 574, 760]), function () {
       say(pick('cor', ['It goes on further than the house is wide. There’s a door at the end that wasn’t there yesterday.', 'More rooms down there, for the lodgers to come. And one that isn’t for lodgers.']));
       setTimeout(function () { expNotice('wing'); }, 1400);
     });
   }
 
   /* ================= PENELOPE'S ROOM (Marie's devices; visitors later, by her invitation) ================= */
+  /* ================= PENELOPE'S ROOM, built in 3D (16 Dec 2026: tools/room3d_penelope.py) =================
+     The case wall rotates through her stories, a new one every few days, starting with the Pickwick Club; the radio flips through
+     her six reports (Marie will record them: assets/audio/penelope/report-N.mp3; until then the script shows). */
+  var PEN = [
+    ['The Pickwick Club', 'Beach Street, July 1925', 'This is Penelope Pickman, on Beach Street, and it is a quarter past five in the morning. Three hours ago, the Pickwick Club was full. A band, a crowd, the Fourth of July just starting. At half past three, the whole building went down into the hole they’d dug next door. The firemen are still lifting bricks by hand. Every so often, they call for quiet, and everyone listens. They’re already saying it was the Charleston. Ladies and gentlemen, a dance does not bring down a building. A fire-damaged wall and an open pit beside it will. Write that down.', 'FORTY-FOUR DEAD IN CLUB COLLAPSE', 'episodes/ep01-forty-feet-down.html'],
+    ['The verdicts', 'the courthouse', 'Penelope Pickman, at the courthouse. Forty-four people died at the Pickwick Club. Twelve men were indicted: the building inspector, the contractors, the people who ran the club. Today we learned how many of them will answer for it. None. I’m told that is how the law works. I’m told a great many things. The families were offered a settlement that, divided up, would not bury them all. I’ll be here tomorrow, and the day after. Somebody ought to be.', 'NO ONE TO BLAME?'],
+    ['Molasses, and the men who said it wasn’t their tank', 'North End', 'Penelope Pickman, North End. Six years ago this month, a tank of molasses on Commercial Street burst, and a brown wave two storeys high came down the street. Twenty-one people died. A horse was found in it days later. The company has spent six years saying anarchists did it. Today the court’s auditor said what every child on Commercial Street knew: the tank was badly built, and it leaked from the day they filled it. On hot afternoons, you can still smell it.', 'TANK WAS UNSAFE, AUDITOR FINDS'],
+    ['A séance on Lime Street', 'Beacon Hill', 'Penelope Pickman, Beacon Hill, and I’ve been somewhere I oughtn’t. Every Boston paper wants a seat at the Crandons’ table on Lime Street, where the medium they call Margery brings voices out of the dark. A prize is waiting from the Scientific American, and Mr. Houdini has come to town to see she doesn’t win it. I went. A bell rang that nobody touched. A cold hand touched mine that I am fairly sure belonged to the gentleman on my left. My aunt says the dead have better manners. She would know.', 'HOUDINI AT LIME STREET'],
+    ['Mr. Ponzi’s fifty per cent', 'School Street', 'Penelope Pickman, School Street. The line outside the Securities Exchange Company went round the corner this week, and then it went home crying. Mr. Charles Ponzi promised fifty per cent in forty-five days, on something to do with postage coupons. It turns out the only thing being stamped was the paperwork. The people in that line were clerks, washerwomen, a priest or two. Mr. Ponzi wore a very good hat. I’ll say it plainly: if a man promises to double your money, ask where he keeps his. Then ask the police.', 'PONZI’S FIFTY PER CENT'],
+    ['Sign-off: why I do this', 'at my desk', 'Penelope Pickman, at my desk, with the window open and the city still awake. People ask why a Beacon Hill girl climbs over rubble at four in the morning. My family has kept secrets in this city for a very long time. I would like to keep a few true things instead. Every story on that wall behind me is somebody who was told it was their own fault. It usually isn’t. That’s all from me tonight. Lock your doors, and keep your lamps lit. Goodnight, Boston.', 'GOODNIGHT, BOSTON']
+  ];
+  var penAudio = null;
+  function penCase() { return PEN[Math.floor(Date.now() / 864e5 / 4) % 5]; }       // a new story on the wall every four days
+  function penRadio(start) {
+    var i = start || 0;
+    function show() {
+      if (penAudio) { try { penAudio.pause(); } catch (e) {} penAudio = null; }
+      var r = PEN[i], f = card('<h2 style="color:#2a1a10">The wireless</h2><p class="rm-small">Station ' + (i + 1) + ' of ' + PEN.length + ' · ' + esc(r[0]) + ' · ' + esc(r[1]) + '</p>' +
+        '<p class="rm-hand rm-pen" aria-live="polite">' + esc(r[2]) + '</p><div class="rm-btns"><button type="button" class="soc-btn" data-a="prev">◂ Turn the dial back</button><button type="button" class="soc-btn" data-a="next">Turn the dial on ▸</button></div>');
+      tone(523, .2, 'triangle', .02); noise(.4, 2600, .03);
+      var au = new Audio('assets/audio/penelope/report-' + (i + 1) + '.mp3'); au.volume = .9;
+      au.addEventListener('canplay', function () { f.querySelector('.rm-pen').classList.add('playing'); }, { once: true });
+      au.play().then(function () { penAudio = au; }).catch(function () {});     // her recordings, once Marie has made them; the script shows meanwhile
+      f.querySelector('[data-a="prev"]').addEventListener('click', function () { i = (i + PEN.length - 1) % PEN.length; show(); });
+      f.querySelector('[data-a="next"]').addEventListener('click', function () { i = (i + 1) % PEN.length; show(); });
+    }
+    show();
+  }
   function penelope(L) {
-    skyAt(L, 'left', 300, 110, 560, 470, [24, 12, 12]);
-    tap(L, 'front', 'The case wall: clippings, photographs and red string', 150, 60, 680, 412, function () { card('<h2 style="color:#2a1a10">The case wall</h2><p class="rm-hand">Clippings, photographs, and red string from one to the next. In Penelope’s hand, on a card at the bottom: <b>Who? Why? Where next?</b></p><p class="rm-hand">This is where the clues to the next story will go, a new one each week. (Draft: Marie writes these.)</p>'); });
-    tap(L, 'front', 'A typewriter with a page in it', 320, 404, 512, 560, function () { card('<h2 style="color:#2a1a10">The page in the typewriter</h2><p class="rm-hand" style="font-family:\'Courier Prime\',monospace">BOSTON, Dec. -- Your correspondent has taken a room at a lodging house on the Hill, where the landlady keeps bones in the sitting room and claims the house keeps its own counsel. More to follow.</p><p class="soc-small">Draft: Penelope’s reports, a new page each week.</p>'); });
-    tap(L, 'front', 'A candlestick telephone', 190, 450, 266, 566, function () { say(pick('ptel', ['Penelope’s line goes straight to the city desk. The city desk does not always want it to.', 'Operator? Get me the Globe. No, the other Globe.'])); });
-    tap(L, 'front', 'A press camera with a flash', 656, 486, 720, 560, function () { say('A press camera. The flash takes your eyebrows and gives you a headline.'); });
-    tap(L, 'front', 'A stack of newspapers', 126, 520, 196, 566, function () { say('Every paper in Boston, every morning. She reads them to see who got it wrong.'); });
-    tap(L, 'front', 'A green banker’s lamp', 566, 450, 654, 560, function () { say('Green glass. She says it’s easier on the eyes at three in the morning. She would know.'); });
-    tap(L, 'right', 'Her first front page, framed', 250, 90, 560, 330, function () { say('PICKWICK CLUB COLLAPSES, by P. Pickman. Her first front page. Episode one, if you were listening.'); });
-    tap(L, 'right', 'A brass daybed with a striped quilt', 140, 418, 690, 800, function () { say(pick('pbed', ['A daybed. She sleeps when the story does, and not before.', 'The cloche hat on the bedpost goes everywhere with her. So does the hatpin.'])); });
-    tap(L, 'right', 'A cathedral radio', 700, 500, 800, 800, function () { tone(523, .3, 'triangle', .03); setTimeout(function () { tone(659, .3, 'triangle', .03); }, 180); setTimeout(function () { tone(784, .4, 'triangle', .03); }, 360); say('Dance music from the Copley Plaza, and between songs, the news she’ll be correcting tomorrow.'); });
-    tap(L, 'back', 'The door, back to the landing', 300, 160, 520, 800, function () { creak(); go('land', 'door'); });
-    tap(L, 'back', 'A trench coat and a fedora, a press card in the band', 600, 100, 716, 806, function () { say('PRESS, says the card in the hat. It gets her into most places, and her smile gets her into the rest.'); });
-    tap(L, 'back', 'A travel trunk with labels: Paris, New York, Cairo', 80, 680, 250, 790, function () { say('Paris, New York, Cairo. She went for the stories and came back with three more trunks.'); });
-    tap(L, 'left', 'A bookcase of detective stories', 50, 470, 250, 796, function () { say('Detective stories, train timetables and a dictionary with half the pages turned down.'); });
-    tap(L, 'left', 'A portable gramophone and a jazz record', 600, 480, 790, 796, function () { tone(392, .2, 'square', .02); setTimeout(function () { tone(466, .2, 'square', .02); }, 160); setTimeout(function () { tone(523, .3, 'square', .02); }, 320); say('Jazz, loud. Petunia bangs on the ceiling. Penelope turns it up.'); });
-    tap(L, 'left', 'Pearls on the windowsill', 340, 420, 420, 470, function () { say('Her pearls. A reporter at the opera, a socialite at the docks: she dresses for whoever will talk.'); });
-    tap(L, 'left', 'A fern', 400, 520, 560, 796, function () { say('A Boston fern. It’s survived three editors and a fire.'); });
+    hotTaps(L, 'penelope', {
+      casewall: ['The case wall: clippings, photographs and red string', function () {
+        var c = penCase();
+        card('<h2 style="color:#2a1a10">The case wall</h2><p class="rm-hand">Clippings, photographs, and red string from one to the next. Pinned in the middle this week: <b>' + esc(c[3]) + '</b>, ' + esc(c[0].toLowerCase()) + ', ' + esc(c[1]) + '.</p>' +
+          '<p class="rm-hand">In Penelope’s hand, on a card at the bottom: <b>Who? Why? Where next?</b></p>' + (c[4] ? '<p><a class="soc-btn" href="' + c[4] + '">The story, in full</a></p>' : '') +
+          '<p class="rm-small">The wall changes every few days, as she moves on to the next story.</p>');
+      }],
+      typewriter: ['A typewriter with a page in it', function () { var c = penCase(); card('<h2 style="color:#2a1a10">The page in the typewriter</h2><p class="rm-hand" style="font-family:\'Courier Prime\',monospace">' + esc(c[2].split('. ').slice(0, 3).join('. ')) + '. — more —</p>'); }],
+      phone: ['A candlestick telephone', function () { say(pick('ptel', ['Penelope’s line goes straight to the city desk. The city desk does not always want it to.', 'Operator? Get me the Globe. No, the other Globe.'])); }],
+      camera: ['A press camera with a flash', function () { say('A press camera. The flash takes your eyebrows and gives you a headline.'); }],
+      papers: ['A stack of newspapers', function () { say('Every paper in Boston, every morning. She reads them to see who got it wrong.'); }],
+      banker: ['A green banker’s lamp', function () { say('Green glass. She says it’s easier on the eyes at three in the morning. She would know.'); }],
+      desk: ['Her desk', function () { say('Three drawers of notes, one of stockings, one locked. The locked one is for sources.'); }],
+      frontpage: ['Her first front page, framed', function () { say('PICKWICK CLUB COLLAPSES, by P. Pickman. Her first front page. Episode one, if you were listening.'); }],
+      daybed: ['A brass daybed with a striped quilt, and a cloche hat on the bedpost', function () { say(pick('pbed', ['A daybed. She sleeps when the story does, and not before.', 'The cloche hat on the bedpost goes everywhere with her. So does the hatpin.'])); }],
+      walllamp: ['A wall lamp over the daybed', function () { say('Electric. She had it put in herself and didn’t ask. The house sulked for a week.'); }],
+      radio: ['A cathedral radio: her reports', function () { penRadio(0); }],
+      door: ['The door, back to the landing', function () { creak(); go('land', 'door'); }],
+      coat: ['A trench coat and a fedora on the stand, a press card in the band', function () { say('PRESS, says the card in the hat. It gets her into most places, and her smile gets her into the rest.'); }],
+      trunk: ['A steamer trunk with labels, and a suitcase on top', function () { say('Paris, New York, Cairo. She went for the stories and came back with three more trunks. The suitcase is always packed. Always.'); }],
+      bookcase: ['A bookcase of detective stories', function () { say('Detective stories, train timetables and a dictionary with half the pages turned down.'); }],
+      gramophone: ['A portable gramophone and a jazz record', function () { tone(392, .2, 'square', .02); setTimeout(function () { tone(466, .2, 'square', .02); }, 160); setTimeout(function () { tone(523, .3, 'square', .02); }, 320); say('Jazz, loud. Petunia bangs on the ceiling. Penelope turns it up.'); }],
+      pearls: ['Pearls on the windowsill', function () { say('Her pearls. A reporter at the opera, a socialite at the docks: she dresses for whoever will talk.'); }],
+      fern: ['A fern', function () { say('A Boston fern. It’s survived three editors and a fire.'); }],
+      window: ['The window', function () { say('Down there, the cab rank, and a boy selling the late edition. She’s usually in it.'); }]
+    }, function (j) {
+      var w = (j.faces.left || {}).window; if (w) skyAt(L, 'left', w[0], w[1], w[2], w[3], [24, 12, 12]);
+      var bd = (j.faces.front || {}).board; if (bd) { var c = penCase(); at(L, 'front', 'rm-penpin', bd[0] + (bd[2] - bd[0]) * .34, bd[1] + (bd[3] - bd[1]) * .36, bd[0] + (bd[2] - bd[0]) * .66, bd[1] + (bd[3] - bd[1]) * .62, '<span>' + esc(c[3]) + '</span>'); }
+    });
   }
 
   /* ================= THE MUSIC ROOM ================= */
@@ -1015,40 +1160,40 @@
     rollT.push(setTimeout(stopRoll, (t + 1.2) * 1000));
   }
   function music(L) {
-    rollEl = at(L, 'front', 'rm-roll', 258, 386, 566, 484);
-    tap(L, 'front', 'The player piano. Tap to choose a roll', 170, 330, 654, 800, function () {
+    rollEl = at(L, 'front', 'rm-roll', ...B('front', 'a-roll', [258, 386, 566, 484]));
+    tap(L, 'front', 'The player piano. Tap to choose a roll', ...B('front', 'piano', [170, 330, 654, 800]), function () {
       var f = card('<h2>The player piano</h2><p class="rm-hand">Pick a roll, pump the pedals, and the keys go down by themselves. Atticus finds this restful. Nobody else does.</p><div class="rm-dw">' +
         ROLLS.map(function (r, i) { return '<button type="button" class="soc-btn" data-r="' + i + '">' + esc(r[0]) + ' <small>(' + esc(r[1]) + ')</small></button>'; }).join('') +
         '<button type="button" class="soc-btn" data-r="stop">Stop the roll</button></div>');
       f.querySelectorAll('[data-r]').forEach(function (b) { b.addEventListener('click', function () { var k = b.getAttribute('data-r'); if (k === 'stop') { stopRoll(); return; } stopTheme(); closeFrame(); playRoll(ROLLS[+k]); say('“' + ROLLS[+k][0] + '.” The roll turns, and the keys go down on their own.'); }); });
     });
-    tap(L, 'front', 'Sheet music on the piano', 330, 280, 494, 330, function () { say('“Rocked in the Cradle of the Deep.” Atticus sings the low part, very low, very badly.'); });
-    tap(L, 'right', 'A gramophone on the record cabinet. Tap to play the theme.', 300, 110, 620, 480, function () {
+    tap(L, 'front', 'Sheet music on the piano', ...B('front', 'sheet', [330, 280, 494, 330]), function () { say('“Rocked in the Cradle of the Deep.” Atticus sings the low part, very low, very badly.'); });
+    tap(L, 'right', 'A gramophone on the record cabinet. Tap to play the theme.', ...B('right', 'gramophone', [300, 110, 620, 480]), function () {
       if (themeAudio && !themeAudio.paused) { themeAudio.pause(); say('There. Silence. It has its own tune.'); return; }
       stopRoll(); themeAudio = themeAudio || new Audio('assets/audio/theme-soft.mp3'); themeAudio.volume = .6; themeAudio.currentTime = 0; themeAudio.play().catch(function () {});
       say('The theme. Wind it up, put the needle down, and stand back.');
     });
-    tap(L, 'right', 'The record cabinet', 270, 480, 590, 800, function () { openFrame('music.html?embed=1', 'The record cabinet'); });
-    tap(L, 'back', 'The door, back to the hall', 300, 170, 524, 800, function () { stopTheme(); stopRoll(); creak(); go('hall', 'door'); });
-    tap(L, 'back', 'A pedal harp. Tap to run your hand across the strings', 606, 240, 800, 800, function () {
+    tap(L, 'right', 'The record cabinet', ...B('right', 'records', [270, 480, 590, 800]), function () { openFrame('music.html?embed=1', 'The record cabinet'); });
+    tap(L, 'back', 'The door, back to the hall', ...B('back', 'door', [300, 170, 524, 800]), function () { stopTheme(); stopRoll(); creak(); go('hall', 'door'); });
+    tap(L, 'back', 'A pedal harp. Tap to run your hand across the strings', ...B('back', 'harp', [606, 240, 800, 800]), function () {
       var c = ctx(); if (!c) return; [48, 52, 55, 60, 64, 67, 72, 76, 79, 84].forEach(function (m, i) { pluck(mtof(m), c.currentTime + i * .07, .22, .997); });
       say(pick('harp', ['Nobody plays it. It plays itself, on wet nights.', 'Forty-seven strings. The red ones are the Cs. The one that’s missing, I needed for something.']));
     });
     // the family portraits
-    tap(L, 'left', 'A portrait: P.P.', 70, 70, 190, 236, function () { say(pick('pp', ['Me, in my best hat. The painter asked me to smile. I declined.', 'P.P. The frame cost more than the painter.'])); });
-    tap(L, 'left', 'A portrait: A.N.', 230, 60, 360, 240, function () { say(pick('an', ['Atticus, tipping his hat to the painter. He was doing it to annoy me.', 'A.N. He sat for it for eleven hours and never once blinked. He doesn’t need to.'])); });
-    tap(L, 'left', 'A portrait: C.P.', 400, 70, 520, 236, function () { say(pick('cp', ['Great-Aunt Celandine. She played the glass harmonica until it drove her out of her mind, or she said it did.', 'C.P. Asleep, as usual. She taught me my scales, and my poisons.'])); });
+    tap(L, 'left', 'A portrait: P.P.', ...B('left', 'por-pp', [70, 70, 190, 236]), function () { say(pick('pp', ['Me, in my best hat. The painter asked me to smile. I declined.', 'P.P. The frame cost more than the painter.'])); });
+    tap(L, 'left', 'A portrait: A.N.', ...B('left', 'por-an', [230, 60, 360, 240]), function () { say(pick('an', ['Atticus, tipping his hat to the painter. He was doing it to annoy me.', 'A.N. He sat for it for eleven hours and never once blinked. He doesn’t need to.'])); });
+    tap(L, 'left', 'A portrait: C.P.', ...B('left', 'por-cp', [400, 70, 520, 236]), function () { say(pick('cp', ['Great-Aunt Celandine. She played the glass harmonica until it drove her out of her mind, or she said it did.', 'C.P. Asleep, as usual. She taught me my scales, and my poisons.'])); });
     // the instruments, each with its own sound
-    tap(L, 'left', 'A violin', 70, 250, 170, 340, function () { voice('sawtooth', mtof(76), 1.2, .05, { lp: 3200, vib: 6, depth: .01 }); say(pick('vln', ['A fiddle. Every family has one. Ours plays at night with no one holding it.', 'Gut strings. Sheep, not people. I checked.'])); });
-    tap(L, 'left', 'A wooden flute', 185, 310, 335, 345, function () { voice('sine', mtof(84), 1.3, .07, { breath: 1, vib: 5, depth: .006 }); say('Boxwood. It plays one tune, and I don’t know where it learned it.'); });
-    tap(L, 'left', 'A French horn', 345, 255, 470, 345, function () { voice('sawtooth', mtof(53), 1.6, .07, { lp: 900, att: .2, vib: 4 }); say('Atticus played it at a funeral once. Not his own. The guests thought he was the ghost of someone.'); });
-    tap(L, 'left', 'A concertina', 465, 280, 560, 345, function () { [57, 61, 64].forEach(function (m) { voice('square', mtof(m), 1.1, .025, { lp: 1600 }); }); say('A concertina off a whaling ship. It wheezes like the man who sold it to me.'); });
-    tap(L, 'left', 'A banjo', 60, 380, 190, 500, function () { var c = ctx(); if (!c) return; [62, 67, 71, 74, 79].forEach(function (m, i) { pluck(mtof(m), c.currentTime + i * .11, .2, .99); }); say('The banjo was a lodger’s. He left in a hurry. He left the banjo.'); });
-    tap(L, 'left', 'A tambourine', 240, 440, 300, 500, function () { for (var k = 0; k < 6; k++) (function (k) { setTimeout(function () { noise(.12, 6500, .08); }, k * 90); })(k); say('For séances. The spirits like a bit of rhythm.'); });
-    tap(L, 'left', 'A musical saw', 300, 456, 470, 500, function () { voice('sine', mtof(72), 2.4, .08, { glide: mtof(79), vib: 6.5, depth: .02, att: .3 }); say('A carpenter’s saw, played with a bow. It sounds exactly like the house at three in the morning.'); });
-    tap(L, 'left', 'An ocarina', 510, 456, 560, 500, function () { phrase([79, 76, 72], 280, function (f) { voice('sine', f, .4, .07, { vib: 4 }); }); say('A clay ocarina. Little sweet potato, the Italians call it. Hollow, like me.'); });
-    tap(L, 'left', 'A cello, leaning on the wall', 170, 560, 330, 800, function () { voice('sawtooth', mtof(43), 2.2, .07, { lp: 700, vib: 4.5, depth: .006, att: .3 }); say(pick('cel', ['The cello. Atticus’s, though he says he only holds it for a friend.', 'Low enough to rattle the jars in the cellar.'])); });
-    tap(L, 'left', 'A music stand', 630, 380, 770, 780, function () { say('A song Marie hums. I wrote it down. Don’t tell her.'); });
+    tap(L, 'left', 'A violin', ...B('left', 'violin', [70, 250, 170, 340]), function () { voice('sawtooth', mtof(76), 1.2, .05, { lp: 3200, vib: 6, depth: .01 }); say(pick('vln', ['A fiddle. Every family has one. Ours plays at night with no one holding it.', 'Gut strings. Sheep, not people. I checked.'])); });
+    tap(L, 'left', 'A wooden flute', ...B('left', 'flute', [185, 310, 335, 345]), function () { voice('sine', mtof(84), 1.3, .07, { breath: 1, vib: 5, depth: .006 }); say('Boxwood. It plays one tune, and I don’t know where it learned it.'); });
+    tap(L, 'left', 'A French horn', ...B('left', 'horn', [345, 255, 470, 345]), function () { voice('sawtooth', mtof(53), 1.6, .07, { lp: 900, att: .2, vib: 4 }); say('Atticus played it at a funeral once. Not his own. The guests thought he was the ghost of someone.'); });
+    tap(L, 'left', 'A concertina', ...B('left', 'concertina', [465, 280, 560, 345]), function () { [57, 61, 64].forEach(function (m) { voice('square', mtof(m), 1.1, .025, { lp: 1600 }); }); say('A concertina off a whaling ship. It wheezes like the man who sold it to me.'); });
+    tap(L, 'left', 'A banjo', ...B('left', 'banjo', [60, 380, 190, 500]), function () { var c = ctx(); if (!c) return; [62, 67, 71, 74, 79].forEach(function (m, i) { pluck(mtof(m), c.currentTime + i * .11, .2, .99); }); say('The banjo was a lodger’s. He left in a hurry. He left the banjo.'); });
+    tap(L, 'left', 'A tambourine', ...B('left', 'tambourine', [240, 440, 300, 500]), function () { for (var k = 0; k < 6; k++) (function (k) { setTimeout(function () { noise(.12, 6500, .08); }, k * 90); })(k); say('For séances. The spirits like a bit of rhythm.'); });
+    tap(L, 'left', 'A musical saw', ...B('left', 'saw', [300, 456, 470, 500]), function () { voice('sine', mtof(72), 2.4, .08, { glide: mtof(79), vib: 6.5, depth: .02, att: .3 }); say('A carpenter’s saw, played with a bow. It sounds exactly like the house at three in the morning.'); });
+    tap(L, 'left', 'An ocarina', ...B('left', 'ocarina', [510, 456, 560, 500]), function () { phrase([79, 76, 72], 280, function (f) { voice('sine', f, .4, .07, { vib: 4 }); }); say('A clay ocarina. Little sweet potato, the Italians call it. Hollow, like me.'); });
+    tap(L, 'left', 'A cello, leaning on the wall', ...B('left', 'cello', [170, 560, 330, 800]), function () { voice('sawtooth', mtof(43), 2.2, .07, { lp: 700, vib: 4.5, depth: .006, att: .3 }); say(pick('cel', ['The cello. Atticus’s, though he says he only holds it for a friend.', 'Low enough to rattle the jars in the cellar.'])); });
+    tap(L, 'left', 'A music stand', ...B('left', 'stand', [630, 380, 770, 780]), function () { say('A song Marie hums. I wrote it down. Don’t tell her.'); });
   }
   function stopTheme() { if (themeAudio) { themeAudio.pause(); } }
   window.addEventListener('pec-house-leave', function () { stopRoll(); });
@@ -1079,16 +1224,16 @@
       var pin = at(L, 'front', 'rm-pin', p[1] - 10, p[2] - 22, p[1] + 10, p[2] + 2);
       tap(L, 'front', 'A pin on the map: ' + p[3], p[1] - 22, p[2] - 30, p[1] + 22, p[2] + 10, function () { say(p[4]); });
     });
-    tap(L, 'front', 'A great chart of New England. Tap to open the map board.', 60, 60, 764, 512, function () { openFrame('map-board.html?embed=1', 'The map board'); });
+    tap(L, 'front', 'A great chart of New England. Tap to open the map board.', ...B('front', 'chart', [60, 60, 764, 512]), function () { openFrame('map-board.html?embed=1', 'The map board'); });
     var shelf = SOUV.filter(function (it) { return day >= it[0]; });
     shelf.forEach(function (it, i) {
       var row = i < 4 ? 0 : 1, col = i % 4, x = 372 + col * 102, y = row ? 336 : 176;
       at(L, 'right', 'rm-souvenir', x, y, x + 86, y + 62, it[2]);
       tap(L, 'right', it[1], x, y - 6, x + 86, y + 66, function () { say(it[3]); });
     });
-    tap(L, 'right', 'The souvenir shelves', 360, 80, 780, 140, function () { say('Something comes home from every story. The shelf fills as the season goes.'); });
-    tap(L, 'right', 'A globe', 76, 406, 284, 800, function (b) { b.classList.remove('tapped'); void b.offsetWidth; b.classList.add('tapped'); say(pick('globe', ['It spins. It always stops at Boston. I’ve stopped asking why.', 'Somebody has drawn a small skull on Massachusetts.'])); });
-    tap(L, 'back', 'The door, back to the hall', 300, 170, 524, 800, function () { creak(); go('hall', 'door'); });
+    tap(L, 'right', 'The souvenir shelves', ...B('right', 'shelves', [360, 80, 780, 140]), function () { say('Something comes home from every story. The shelf fills as the season goes.'); });
+    tap(L, 'right', 'A globe', ...B('right', 'globe', [76, 406, 284, 800]), function (b) { b.classList.remove('tapped'); void b.offsetWidth; b.classList.add('tapped'); say(pick('globe', ['It spins. It always stops at Boston. I’ve stopped asking why.', 'Somebody has drawn a small skull on Massachusetts.'])); });
+    tap(L, 'back', 'The door, back to the hall', ...B('back', 'door', [300, 170, 524, 800]), function () { creak(); go('hall', 'door'); });
     // the map cabinet (16 Dec, Marie): one drawer per story; open one and the map unrolls. Maps: tools/rooms_art10.py
     var MAPS = [['ep01', 'Beach Street', 'Episode 1: Forty Feet Down', 'episodes/ep01-forty-feet-down.html'], ['ep02', 'Boston Harbor', 'Episode 2: The Lady in Black', 'episodes/ep02-lady-in-black.html'],
       ['ep03', 'The Ether Dome', 'Episode 3', 'episodes/ep03-ether-dome.html'], ['ep04', 'The Medical College', 'Episode 4: A Turkey for Mr. Littlefield', 'episodes/ep04-turkey-for-mr-littlefield.html'],
@@ -1103,13 +1248,13 @@
         var bk = document.querySelector('.rm-back'); if (bk) bk.addEventListener('click', chest);
       }); });
     }
-    tap(L, 'back', 'A plan chest: maps of the stories, one drawer each', 20, 440, 280, 800, function () { tone(160, .5, 'sawtooth', .015, 110); chest(); });
-    tap(L, 'left', 'Framed sea charts', 60, 100, 790, 340, function () { say(pick('chrt', ['Soundings off Cape Ann. The numbers are fathoms. The little crosses are wrecks.', 'Charts of the harbour, 1790s. Two of the islands aren’t there any more.'])); });
-    tap(L, 'left', 'A barrel of rolled charts', 10, 560, 160, 800, function () { say('Charts nobody has unrolled since 1880. One of them is warm.'); });
-    tap(L, 'back', 'Tide tables, framed', 600, 160, 780, 420, function () { say('High water at the wrong times, mostly. They were printed for 1910.'); });
-    tap(L, 'left', 'A sea chest', 110, 600, 430, 790, function () { say('A sailor’s chest. The sailor is not included. Probably.'); });
-    tap(L, 'left', 'A ship in a bottle', 180, 540, 380, 600, function () { say('The Nottingham Galley, before the rock. I like her better in the bottle.'); });
-    tap(L, 'left', 'A brass telescope on a tripod', 520, 500, 780, 780, function () { say('It points out to sea. On a clear night you can see a light where there oughtn’t to be one.'); });
+    tap(L, 'back', 'A plan chest: maps of the stories, one drawer each', ...B('back', 'plan', [20, 440, 280, 800]), function () { tone(160, .5, 'sawtooth', .015, 110); chest(); });
+    tap(L, 'left', 'Framed sea charts', ...B('left', 'charts', [60, 100, 790, 340]), function () { say(pick('chrt', ['Soundings off Cape Ann. The numbers are fathoms. The little crosses are wrecks.', 'Charts of the harbour, 1790s. Two of the islands aren’t there any more.'])); });
+    tap(L, 'left', 'A barrel of rolled charts', ...B('left', 'barrel', [10, 560, 160, 800]), function () { say('Charts nobody has unrolled since 1880. One of them is warm.'); });
+    tap(L, 'back', 'Tide tables, framed', ...B('back', 'tides', [600, 160, 780, 420]), function () { say('High water at the wrong times, mostly. They were printed for 1910.'); });
+    tap(L, 'left', 'A sea chest', ...B('left', 'chest', [110, 600, 430, 790]), function () { say('A sailor’s chest. The sailor is not included. Probably.'); });
+    tap(L, 'left', 'A ship in a bottle', ...B('left', 'ship', [180, 540, 380, 600]), function () { say('The Nottingham Galley, before the rock. I like her better in the bottle.'); });
+    tap(L, 'left', 'A brass telescope on a tripod', ...B('left', 'telescope', [520, 500, 780, 780]), function () { say('It points out to sea. On a clear night you can see a light where there oughtn’t to be one.'); });
   }
 
   /* ================= THE ATTIC ================= */
@@ -1154,12 +1299,21 @@
     var lamp = ls('pec-lantern') === '1', step = 0, h = H();
     var STEPS = lamp ? ['Your lantern makes a small room of light, and the tunnel walks along inside it.', 'Old brick, then older stone. Chalk marks at shoulder height: arrows, and a name you nearly read.', 'The way splits. One side smells of the river. The other smells of lilies. Not tonight.', 'You turn back, and the workshop is right there, closer than it should be.']
                       : ['Ten steps in, the furnace light gives up. You put a hand on the wall. It’s wet, and colder than the air.', 'Your feet find the floor sloping down. Water somewhere, dripping in no rhythm at all.', 'The tunnel bends left. Then left again. Something breathes out, slowly, a long way ahead. Or behind.', 'Left again. A warm glow ahead: the furnace. You’re back where you started, and you never turned round.'];
+    /* 16 Dec (Marie): with a lantern, the walk ends at the culvert under the street, where the Lodger Below lives, and something
+       much bigger than you throws its shadow across the brick. It never comes closer. You always want to back off. */
+    if (lamp) STEPS = STEPS.slice(0, -1).concat(['The tunnel ends at a brick culvert: a black mouth running off under the street. The water in it moves, and there is no current.',
+      'Your lantern throws your shadow on the far wall. Then a second shadow rises beside it, much larger, and it moves when you don’t.', STEPS[STEPS.length - 1]]);
     var v = el('div', 'rm-dark', h.stage, '<p></p><div class="rm-dark-btns"><button type="button" class="rm-dark-go">Keep going</button><button type="button" class="rm-dark-back">Turn back</button></div>');
     v.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
     var p = v.querySelector('p');
     function show() {
       p.textContent = STEPS[step]; p.classList.remove('in'); void p.offsetWidth; p.classList.add('in'); v.style.setProperty('--d', Math.min(1, .86 + step * .05));
       drip(1 + step); if (step === 2) tone(55, 2.4, 'sine', .04, 48);
+      if (lamp && /second shadow/.test(STEPS[step])) {
+        var sh = el('i', 'rm-lurk' + (calm() ? ' calm' : ''), v); tone(38, 3.5, 'sawtooth', .05, 30); noise(2.5, 120, .08);
+        try { var lg = JSON.parse(ls('pec-lodger') || '[]'); lg.push(['culvert', Date.now()]); ls('pec-lodger', JSON.stringify(lg.slice(-30))); } catch (e) {}
+        v.querySelector('.rm-dark-go').textContent = 'Back away';
+      }
       if (step === STEPS.length - 1) { v.querySelector('.rm-dark-go').textContent = 'Step out'; v.querySelector('.rm-dark-back').hidden = true; }
     }
     function done() { v.classList.add('off'); setTimeout(function () { v.remove(); }, 900);
@@ -1219,30 +1373,30 @@
   }
   function tunnels(L) {
     var vaultDay = '2026-12-27', day = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
-    tap(L, 'front', 'The furnace, glowing', 30, 40, 270, 800, function () { tone(70, 1.2, 'sawtooth', .03, 50); say(pick('furn', ['His furnace. It hasn’t gone out in sixty years. He has, several times.', 'Warm your hands. Not too close; it remembers who it’s burned.', 'He keeps it fed day and night. Something down here needs the heat.'])); });
-    tap(L, 'front', 'The tunnel, going on into the dark. Tap to walk in.', 290, 200, 534, 800, function () { darkWalk(); });
-    tap(L, 'front', 'A bricked-up arch, the mortar still pale: VAULT, not till the thaw', 556, 150, 806, 800, function (b) {
+    tap(L, 'front', 'The furnace, glowing', ...B('front', 'furnace', [30, 40, 270, 800]), function () { tone(70, 1.2, 'sawtooth', .03, 50); say(pick('furn', ['His furnace. It hasn’t gone out in sixty years. He has, several times.', 'Warm your hands. Not too close; it remembers who it’s burned.', 'He keeps it fed day and night. Something down here needs the heat.'])); });
+    tap(L, 'front', 'The tunnel, going on into the dark. Tap to walk in.', ...B('front', 'tunnel', [290, 200, 534, 800]), function () { darkWalk(); });
+    tap(L, 'front', 'A bricked-up arch, the mortar still pale: VAULT, not till the thaw', ...B('front', 'vault', [556, 150, 806, 800]), function (b) {
       b.classList.add('rattle'); setTimeout(function () { b.classList.remove('rattle'); }, 600);
       if (day >= vaultDay) say('The receiving vault. In winter the ground was too hard to dig, so the dead waited here for spring. Some of them are still waiting.');
       else say(pick('vlt', ['Bricked up, recently. Behind it, the receiving vault, where the winter dead waited for the thaw. Not until the twenty-seventh.', 'Knock if you like. Don’t wait for an answer. Or do.']));
     });
-    tap(L, 'right', 'Retorts and an alembic over a spirit lamp', 100, 370, 370, 545, function () { tone(900, .3, 'sine', .02); setTimeout(function () { tone(700, .3, 'sine', .02); }, 400); say(pick('ret', ['Something distilling, a drop at a time. He says it’s the Animus. It smells of sulphur and the river.', 'Don’t touch the green one. Don’t touch the gold one either. He labels nothing, on purpose.'])); });
-    tap(L, 'right', 'The long bench, with leather straps', 60, 545, 764, 800, function () { say(pick('bnch', ['The long bench. The straps are for the work, he says. Some nights the work struggles.', 'Scrubbed, mostly. The stains are older than either of us.'])); });
-    tap(L, 'right', 'Bottles in a row', 374, 450, 504, 545, function () { say('Mercury, sulphur, salt, and one he only calls “the fourth”.'); });
-    tap(L, 'right', 'A letter on the bench, sealed, addressed to P.', 556, 486, 646, 540, function () { say(day >= vaultDay ? 'His letter to Petunia, about Mrs. Piper. It’s been opened. By her. She read it twice.' : 'His letter to Petunia, sealed, about a medium in Boston. Not to be opened until the twenty-seventh. He wrote that on the back, twice.'); });
-    tap(L, 'right', 'Letters, in his hand', 510, 490, 680, 540, function () { say('Letters he never sent. He writes them so the next Atticus will know what this one thought.'); });
-    tap(L, 'right', 'A candle', 680, 430, 720, 540, function () { say('Lit. He’s always just stepped out.'); });
-    tap(L, 'right', 'Tools on a rail', 140, 220, 680, 330, function () { say('Lock picks, mostly. And a spoon. Ask him about the spoon.'); });
-    tap(L, 'back', 'The steps, up to the laboratory', 300, 160, 524, 800, function () { creak(); go('lab', 'up'); });
-    tap(L, 'back', 'His father’s cane, leaning by the steps', 532, 440, 620, 800, function () { say('His father’s cane. The initials on the head are worn nearly smooth under his thumb.'); });
-    tap(L, 'back', 'THE ANIMUS, chalked on the brick', 40, 190, 290, 440, function () { say('THE ANIMUS. He’s crossed out the soul, memory, the will and the name. Under them, in fresher chalk: “Is this what remains once we’re gone?”'); });
-    tap(L, 'back', 'A tally scratched into the brick', 40, 460, 290, 600, function () { say(pick('tally', ['A tally. Every mark is a time he came back. He doesn’t remember most of them; the marks do.', 'Thirty-three. He says thirty-three. The wall says otherwise, but the wall has had a hard life.'])); });
+    tap(L, 'right', 'Retorts and an alembic over a spirit lamp', ...B('right', 'retorts', [100, 370, 370, 545]), function () { tone(900, .3, 'sine', .02); setTimeout(function () { tone(700, .3, 'sine', .02); }, 400); say(pick('ret', ['Something distilling, a drop at a time. He says it’s the Animus. It smells of sulphur and the river.', 'Don’t touch the green one. Don’t touch the gold one either. He labels nothing, on purpose.'])); });
+    tap(L, 'right', 'The long bench, with leather straps', ...B('right', 'bench', [60, 545, 764, 800]), function () { say(pick('bnch', ['The long bench. The straps are for the work, he says. Some nights the work struggles.', 'Scrubbed, mostly. The stains are older than either of us.'])); });
+    tap(L, 'right', 'Bottles in a row', ...B('right', 'bottles', [374, 450, 504, 545]), function () { say('Mercury, sulphur, salt, and one he only calls “the fourth”.'); });
+    tap(L, 'right', 'A letter on the bench, sealed, addressed to P.', ...B('right', 'letter', [556, 486, 646, 540]), function () { say(day >= vaultDay ? 'His letter to Petunia, about Mrs. Piper. It’s been opened. By her. She read it twice.' : 'His letter to Petunia, sealed, about a medium in Boston. Not to be opened until the twenty-seventh. He wrote that on the back, twice.'); });
+    tap(L, 'right', 'Letters, in his hand', ...B('right', 'letters', [510, 490, 680, 540]), function () { say('Letters he never sent. He writes them so the next Atticus will know what this one thought.'); });
+    tap(L, 'right', 'A candle', ...B('right', 'candle', [680, 430, 720, 540]), function () { say('Lit. He’s always just stepped out.'); });
+    tap(L, 'right', 'Tools on a rail', ...B('right', 'tools', [140, 220, 680, 330]), function () { say('Lock picks, mostly. And a spoon. Ask him about the spoon.'); });
+    tap(L, 'back', 'The steps, up to the laboratory', ...B('back', 'steps', [300, 160, 524, 800]), function () { creak(); go('lab', 'up'); });
+    tap(L, 'back', 'His father’s cane, leaning by the steps', ...B('back', 'cane', [532, 440, 620, 800]), function () { say('His father’s cane. The initials on the head are worn nearly smooth under his thumb.'); });
+    tap(L, 'back', 'THE ANIMUS, chalked on the brick', ...B('back', 'animus', [40, 190, 290, 440]), function () { say('THE ANIMUS. He’s crossed out the soul, memory, the will and the name. Under them, in fresher chalk: “Is this what remains once we’re gone?”'); });
+    tap(L, 'back', 'A tally scratched into the brick', ...B('back', 'animus', [40, 460, 290, 600]), function () { say(pick('tally', ['A tally. Every mark is a time he came back. He doesn’t remember most of them; the marks do.', 'Thirty-three. He says thirty-three. The wall says otherwise, but the wall has had a hard life.'])); });
     var nIdx = -1;
-    tap(L, 'back', 'Notes he’s pinned up for himself, in case he forgets', 600, 170, 800, 560, function () { nIdx = (nIdx + 1) % ANOTES.length; say('“' + ANOTES[nIdx] + '”'); });
-    tap(L, 'left', 'A narrow cot', 70, 600, 470, 790, function () { say('He doesn’t sleep. He lies down to be polite.'); });
-    tap(L, 'left', 'A trunk marked A. N.', 656, 670, 814, 800, function () { say('A. N. Atticus Nobody, last of the Nobodys. The trunk is the only thing he hasn’t sold.'); });
-    tap(L, 'left', 'His coat rack: the long black coat, the top hat, a red muffler', 496, 64, 676, 810, function () { say(pick('coat', ['His other coat. The hat’s the same hat. He only has the one.', 'Petunia bought him the coat rack. Before that, the coat lived on the floor and the hat lived on the skull.', 'The muffler is red so she can find him in the fog.'])); });
-    tap(L, 'left', 'Water dripping from the ceiling', 336, 0, 400, 590, function () { [0, 1, 2].forEach(function (i) { setTimeout(function () { tone(1200 - i * 150, .12, 'sine', .03, 600); }, i * 900); }); say('The Charles comes through the brick at high tide. You can see the line on the walls. Keep your books off the floor.'); });
+    tap(L, 'back', 'Notes he’s pinned up for himself, in case he forgets', ...B('back', 'notes', [600, 170, 800, 560]), function () { nIdx = (nIdx + 1) % ANOTES.length; say('“' + ANOTES[nIdx] + '”'); });
+    tap(L, 'left', 'A narrow cot', ...B('left', 'cot', [70, 600, 470, 790]), function () { say('He doesn’t sleep. He lies down to be polite.'); });
+    tap(L, 'left', 'A trunk marked A. N.', ...B('left', 'trunk', [656, 670, 814, 800]), function () { say('A. N. Atticus Nobody, last of the Nobodys. The trunk is the only thing he hasn’t sold.'); });
+    tap(L, 'left', 'His coat rack: the long black coat, the top hat, a red muffler', ...B('left', 'coat', [496, 64, 676, 810]), function () { say(pick('coat', ['His other coat. The hat’s the same hat. He only has the one.', 'Petunia bought him the coat rack. Before that, the coat lived on the floor and the hat lived on the skull.', 'The muffler is red so she can find him in the fog.'])); });
+    tap(L, 'left', 'Water dripping from the ceiling', ...B('left', 'drip', [336, 0, 400, 590]), function () { [0, 1, 2].forEach(function (i) { setTimeout(function () { tone(1200 - i * 150, .12, 'sine', .03, 600); }, i * 900); }); say('The Charles comes through the brick at high tide. You can see the line on the walls. Keep your books off the floor.'); });
   }
 
   /* ================= THE LABORATORY ================= */
@@ -1261,89 +1415,80 @@
     ['stomach', 'Stomach', 'stomach.png'], ['kidneys', 'Kidneys', 'kidneys.png'], ['guts', 'Guts', 'guts.png'], ['pineal', 'Pineal gland', null]];
   function found() { var f = {}; try { f = JSON.parse(localStorage.getItem('pec-specimens') || '{}') || {}; } catch (e) {} return f; }
   function organs() { var o = {}; try { o = JSON.parse(localStorage.getItem('pec-organs') || '{}') || {}; } catch (e) {} return o; }
+  /* ================= THE LABORATORY, built in 3D (16 Dec 2026: tools/room3d_lab.py). The game pieces (the bones on the slab,
+     the chalk tally, the lever, the twelve jars) are the site's own, laid over the render where Blender says things are. ================= */
   function lab(L) {
     var f = found(), have = FRAME.filter(function (b) { return f[b[0]]; }), og = organs(), haveW = WORKS.filter(function (w) { return og[w[0]]; });
-    // front: the Subject on the slab, the straps over him, the chalkboard tally, the lever
-    var body = at(L, 'front', 'rm-body', 262, 196, 562, 680);
-    FRAME.forEach(function (b) {
-      b[2].forEach(function (i) {
-        var p = BONES[i], im = el('img', 'rm-bone' + (f[b[0]] ? ' got' : ''), body); im.src = ST + p[0]; im.alt = '';
-        im.style.left = (p[1] / 360 * 100) + '%'; im.style.top = (p[2] / 580 * 100) + '%'; im.style.width = (p[3] / 360 * 100) + '%';
-        im.style.transform = 'rotate(' + p[4] + 'deg)' + (p[5] ? ' ' + p[5] : '');
-      });
-    });
-    img(L, 'front', 'lab-straps.png', 262, 140, 562, 770, 'rm-straps');
-    tap(L, 'front', 'The Subject, on the slab', 262, 140, 562, 770, function () {
-      var miss = FRAME.filter(function (b) { return !f[b[0]]; });
-      say(!have.length ? 'Nothing on the slab yet. The frame comes from the specimens: find the keyholes, and the bones come down here.'
-        : miss.length ? 'The frame so far: ' + have.length + ' of 10. Still wanted: ' + miss.map(function (b) { return b[1]; }).join(', ') + '.'
-        : pick('whole', ['The whole frame. Every bone accounted for. Now he needs the works.', 'A fine skeleton. You found every piece of him.']));
-    });
-    at(L, 'front', 'rm-chalk', 52, 158, 206, 414, '<b>SUBJECT</b><span>Frame&nbsp;' + have.length + '/10</span><span>Works&nbsp;' + haveW.length + '/12</span><span>Coat&nbsp;–</span><i>' + (have.length === 10 ? 'Frame done.' : 'Bones upstairs.') + '</i>');
-    tap(L, 'front', 'A chalkboard: the Subject’s tally', 36, 140, 222, 440, function () { say('My tally. The frame, the works, and a good coat. The coat comes last.'); });
-    var lever = img(L, 'front', 'lab-lever.png', 646, 300, 766, 500, 'rm-lever');
-    tap(L, 'front', 'A great lever on the electrical panel', 616, 214, 794, 600, function () {
-      lever.classList.add('pulled'); zap(); setTimeout(function () { lever.classList.remove('pulled'); }, 900);
-      var cur8 = ls('pec-curator') === '1';
-      if (have.length === 10 && haveW.length === 12) { reanimate(); return; }
-      if (cur8) {
-        say('Curator’s privilege: a rehearsal. Nobody else gets one.');
-        setTimeout(reanimate, 900); return;
+    var RING = function () { noise(.3, 900, .05); say(pick('shk1', ['For the subjects who wake up early. It happens more than the textbooks admit.', 'Bolted through the flagstones into the bedrock. Nobody has pulled one out yet. Several have tried.', 'Open, you’ll notice. I always leave them open. It’s a courtesy.'])); };
+    var defs = {
+      ring1: ['An iron ring let into the flagstones by the slab, with a chain and an open shackle', RING], ring2: ['An iron ring let into the flagstones by the slab, with a chain and an open shackle', RING], ring3: ['An iron ring in the floor, a chain, an open shackle', RING],
+      chalkboard: ['A chalkboard: the Subject’s tally', function () { say('My tally. The frame, the works, and a good coat. The coat comes last.'); }],
+      lamp: ['The operating lamp', function () { say('Electric, these days. Atticus wired it. It hums when someone’s on the slab.'); }],
+      coil: ['An induction coil', function () { zap(); var sp = L.right.querySelector('.rm-spark'); if (sp) { sp.classList.remove('on'); void sp.offsetWidth; sp.classList.add('on'); }
+        say(pick('coil', ['Don’t. Well. You did. Now your hair’s standing up.', 'Forty thousand volts, give or take. Mostly give.', 'It’s for the lever. And for keeping Atticus out of the cellar.'])); }],
+      workslabel: ['A label: the works, keep cool', function () { say('The works: everything that makes a body more than a coat rack. One jar for each, as the season brings them.'); }],
+      alembic: ['A copper alembic on a little furnace', function () { tone(140, 1, 'sine', .02, 120); drip(3); say(pick('alem', ['The alembic. Heat in the pot, vapour in the head, drops down the beak. The Pickmans have distilled everything in this house at least once.', 'Rosewater, spirits, and once, something from a chemist’s widow that she said was her husband. It wasn’t. Probably.'])); }],
+      stairs: ['The stairs, up to the hall', function () { creak(); go('hall', 'up'); }],
+      tunneldoor: ['An arched door, chained shut', function (b) {
+        if (tunnelsOpen()) { creak(); go('tunnels', 'down'); return; }
+        b.classList.add('rattle'); setTimeout(function () { b.classList.remove('rattle'); }, 600); noise(.3, 900, .08);
+        say(pick('chain', ['Chained. Atticus keeps his own hours. After the third of January, he says.', 'His door, his chain, his padlock. January, he says. He’s very firm about January.'])); }],
+      labkit: ['The lab kit on its pegs: a holland coat, a leather apron, face shields, goggles, gauntlets, and waders', function () { say(pick('kit', ['My apron. That stain was there when I bought it, I promise you.', 'Goggles for the coil, the shield for the alembic, gauntlets for the jars. The waders are for… reasons. We don’t discuss the waders.', 'The holland coat is the clean one. It has never once been clean.'])); }],
+      rack: ['A rack of surgical instruments on the wall', function () { tone(2400, .2, 'triangle', .02); say(pick('rack', ['The amputation saw, a trephine for opening skulls, bone forceps, a catlin knife, a mallet, and a tourniquet. In that order, usually.', 'The trephine. Twist it and it cuts a neat round door in the skull. People have been doing that for seven thousand years, and some of them lived.'])); }],
+      roll: ['A roll of surgical instruments', function () { tone(2200, .25, 'triangle', .03); say('Scalpels, lancets, a tenaculum. Clean, all of them. Cleaner than you’d think.'); }],
+      bowl: ['A pewter bleeding bowl on a hook', function () { say('A bleeding bowl, with the lines for measuring ounces. Bleeding never cured anything. I keep it to remind me.'); }],
+      retort: ['A glass retort over a spirit lamp', function () { tone(500, .6, 'sine', .015, 520); say(pick('ret', ['Something purple, reducing nicely. Don’t breathe in for a bit.', 'The retort: the oldest shape in chemistry. The alchemists drew it as a bird.'])); }],
+      scales: ['Brass apothecary scales', function () { say('Grains and scruples. Twenty grains to a scruple, and I have very few scruples.'); }],
+      mask: ['A wire-frame ether mask', function () { if (!calm()) { var v = el('div', 'rm-veil', H().stage); setTimeout(function () { v.remove(); }, 3200); }
+        say(pick('mask', ['The mask goes over the nose and mouth, the gauze takes the drops, and you count backwards from ten. Nobody gets past six.', 'Morton used a glass globe with a sponge in it. This is kinder. Lie down first.'])); }],
+      ether: ['A brown bottle labelled ETHER', function () { if (!calm()) { var v = el('div', 'rm-veil', H().stage); setTimeout(function () { v.remove(); }, 3200); }
+        say(pick('ether', ['Don’t sniff it! … Well. Sit down a moment.', 'Ether. They first used it for surgery across the river, at the Mass General, in 1846. Before that, they just held you down.'])); }],
+      mortar: ['A mortar and pestle', function () { say('Ground bone, for the garden. The roses love it.'); }],
+      demijohn: ['A stone demijohn: Aqua Vitae', function () { say('Water of life. Alcohol, for the specimens and occasionally for me.'); }],
+      books: ['A shelf of books', function () { say(pick('books', ['Gray’s, Vesalius, Bell on the nerves, and a cookbook. The cookbook is the most dangerous.', 'Somebody’s been at the Vesalius. Pawprints.'])); }],
+      crate: ['A crate stamped: the Subject, parts to follow', function () { say('Parts to follow. They come with the episodes. The first of the works is due with the next one.'); }]
+    };
+    hotTaps(L, 'lab', defs, function (j) {
+      var Fr = j.faces.front || {}, Ri = j.faces.right || {};
+      // the Subject on the slab: the bones you've found, laid over the zinc
+      var sb = Fr.slab;
+      if (sb) {
+        var body = at(L, 'front', 'rm-body', sb[0], sb[1] + (sb[3] - sb[1]) * .06, sb[2], sb[3] - (sb[3] - sb[1]) * .06);
+        FRAME.forEach(function (b) { b[2].forEach(function (i) {
+          var p = BONES[i], im = el('img', 'rm-bone' + (f[b[0]] ? ' got' : ''), body); im.src = ST + p[0]; im.alt = '';
+          im.style.left = (p[1] / 360 * 100) + '%'; im.style.top = (p[2] / 580 * 100) + '%'; im.style.width = (p[3] / 360 * 100) + '%';
+          im.style.transform = 'rotate(' + p[4] + 'deg)' + (p[5] ? ' ' + p[5] : '');
+        }); });
+        img(L, 'front', 'lab-straps.png', sb[0], sb[1], sb[2], sb[3], 'rm-straps');
+        tap(L, 'front', 'The Subject, on the slab', sb[0], sb[1], sb[2], sb[3], function () {
+          var miss = FRAME.filter(function (b) { return !f[b[0]]; });
+          say(!have.length ? 'Nothing on the slab yet. The frame comes from the specimens: find the keyholes, and the bones come down here.'
+            : miss.length ? 'The frame so far: ' + have.length + ' of 10. Still wanted: ' + miss.map(function (b) { return b[1]; }).join(', ') + '.'
+            : pick('whole', ['The whole frame. Every bone accounted for. Now he needs the works.', 'A fine skeleton. You found every piece of him.']));
+        });
       }
-      say(have.length < 10 ? pick('lev1', ['Not with half a frame. Find the rest of his bones first.', 'Sparks, and nothing for them to land in. Bones first.'])
-        : pick('lev2', ['A frame, but no works. The organs arrive with the season, a jar at a time.', 'Not yet. He needs a heart, at the very least.']));
-    });
-    // shackles (16 Dec, Marie): gothic horror, and an adult implication. Suggestive, never explicit.
-    img(L, 'front', 'shackle-floor.png', 570, 716, 790, 800, 'rm-shackle');
-    img(L, 'front', 'shackle-wall.png', 70, 470, 190, 614, 'rm-shackle');
-    tap(L, 'front', 'An iron ring bolted to the floor by the slab, with a chain and an open cuff', 570, 716, 790, 800, function () { noise(.3, 900, .05); say(pick('shk1', ['For the subjects who wake up early. It happens more than the textbooks admit.', 'Bolted through the flagstones into the bedrock. Nothing has ever pulled it out. Things have tried.', 'Science needs its subject to hold still. So, occasionally, does pleasure. The ring doesn’t ask which.'])); });
-    tap(L, 'front', 'Cuffs on chains, bolted to the wall', 70, 470, 190, 614, function () { noise(.25, 1100, .04); say(pick('shk2', ['Wrists, by the look of the wear. I keep the hinges oiled.', 'Don’t ask who they were put up for. Ask who asked.'])); });
-    tap(L, 'front', 'The operating lamp', 344, 30, 480, 136, function () { say('Gas, not electric. Electric is for the lever.'); });
-    // right: the coil, and twelve jars for the works
-    var spark = at(L, 'right', 'rm-spark', 60, 120, 310, 300, '<svg viewBox="0 0 250 180"><path d="M125 90 L90 30 L104 34 L70 0 M125 90 L170 40 L160 52 L210 10 M125 90 L40 100 L52 92 L0 110 M125 90 L210 120 L198 112 L250 140"/></svg>');
-    tap(L, 'right', 'An induction coil', 70, 180, 300, 800, function () {
-      zap(); spark.classList.remove('on'); void spark.offsetWidth; spark.classList.add('on');
-      say(pick('coil', ['Don’t. Well. You did. Now your hair’s standing up.', 'Forty thousand volts, give or take. Mostly give.', 'It’s for the lever. And for keeping Atticus out of the cellar.']));
-    });
-    WORKS.forEach(function (w, i) {
-      var shelfY = [260, 430, 600][Math.floor(i / 4)], x = 404 + (i % 4) * 100, got = og[w[0]];
-      var j = at(L, 'right', 'rm-jar' + (got ? ' got' : ''), x, shelfY - 96, x + 64, shelfY, '<img alt="" src="' + A + 'lab-jar.png">' + (got && w[2] ? '<img class="rm-organ" alt="" src="' + ST + w[2] + '">' : '') + '<span>' + esc(w[1]) + '</span>');
-      tap(L, 'right', 'A specimen jar labelled ' + w[1], x, shelfY - 96, x + 64, shelfY, function () {
-        say(got ? 'The ' + w[1].toLowerCase() + '. Yours, safe in spirits.' : w[0] === 'pineal' ? 'Misfiled. Somebody wrote “seat of the s…” on the label and I crossed it out. It arrives last.' : 'Empty. The ' + w[1].toLowerCase() + ' arrives with the season, with one of the episodes.');
+      var c = Fr.chalk; if (c) at(L, 'front', 'rm-chalk', c[0], c[1], c[2], c[3], '<b>SUBJECT</b><span>Frame&nbsp;' + have.length + '/10</span><span>Works&nbsp;' + haveW.length + '/12</span><span>Coat&nbsp;–</span><i>' + (have.length === 10 ? 'Frame done.' : 'Bones upstairs.') + '</i>');
+      var pn = Fr.panel;
+      if (pn) {
+        var pw = pn[2] - pn[0], ph = pn[3] - pn[1], lever = img(L, 'front', 'lab-lever.png', pn[0] + pw * .25, pn[1] + ph * .35, pn[0] + pw * .75, pn[1] + ph * .75, 'rm-lever');
+        tap(L, 'front', 'A great lever on the electrical panel', pn[0], pn[1], pn[2], pn[3], function () {
+          lever.classList.add('pulled'); zap(); setTimeout(function () { lever.classList.remove('pulled'); }, 900);
+          if (have.length === 10 && haveW.length === 12) { reanimate(); return; }
+          if (ls('pec-curator') === '1') { say('Curator’s privilege: a rehearsal. Nobody else gets one.'); setTimeout(reanimate, 900); return; }
+          say(have.length < 10 ? pick('lev1', ['Not with half a frame. Find the rest of his bones first.', 'Sparks, and nothing for them to land in. Bones first.'])
+            : pick('lev2', ['A frame, but no works. The organs arrive with the season, a jar at a time.', 'Not yet. He needs a heart, at the very least.']));
+        });
+      }
+      var co = Ri.coil; if (co) at(L, 'right', 'rm-spark', co[0] - 60, co[1] - 40, co[2] + 60, co[1] + (co[3] - co[1]) * .35, '<svg viewBox="0 0 250 180"><path d="M125 90 L90 30 L104 34 L70 0 M125 90 L170 40 L160 52 L210 10 M125 90 L40 100 L52 92 L0 110 M125 90 L210 120 L198 112 L250 140"/></svg>');
+      // twelve jars for the works, four to a shelf
+      WORKS.forEach(function (w, i) {
+        var r = Ri['shelf' + (Math.floor(i / 4) + 1)]; if (!r) return;
+        var cw = (r[2] - r[0]) / 4, x0 = r[0] + (i % 4) * cw + cw * .12, x1 = x0 + cw * .76, h = Math.min((r[3] - r[1]) * 1.1, (x1 - x0) * 1.5), got = og[w[0]];
+        at(L, 'right', 'rm-jar' + (got ? ' got' : ''), x0, r[3] - h, x1, r[3], '<img alt="" src="' + A + 'lab-jar.png">' + (got && w[2] ? '<img class="rm-organ" alt="" src="' + ST + w[2] + '">' : '') + '<span>' + esc(w[1]) + '</span>');
+        tap(L, 'right', 'A specimen jar labelled ' + w[1], x0, r[3] - h, x1, r[3], function () {
+          say(got ? 'The ' + w[1].toLowerCase() + '. Yours, safe in spirits.' : w[0] === 'pineal' ? 'Misfiled. Somebody wrote “seat of the s…” on the label and I crossed it out. It arrives last.' : 'Empty. The ' + w[1].toLowerCase() + ' arrives with the season, with one of the episodes.');
+        });
       });
-    });
-    tap(L, 'right', 'A label: the works, keep cool', 470, 110, 710, 148, function () { say('The works: everything that makes a body more than a coat rack. One jar for each, as the season brings them.'); });
-    // back: the stairs up, the barrels, the apron
-    tap(L, 'back', 'The stairs, up to the hall', 150, 40, 740, 806, function () { creak(); go('hall', 'up'); });
-    tap(L, 'back', 'An arched door, chained shut', 36, 420, 236, 800, function (b) {
-      if (tunnelsOpen()) { creak(); go('tunnels', 'down'); return; }
-      b.classList.add('rattle'); setTimeout(function () { b.classList.remove('rattle'); }, 600); noise(.3, 900, .08);
-      say(pick('chain', ['Chained. Atticus keeps his own hours. After the third of January, he says.', 'His door, his chain, his padlock. January, he says. He’s very firm about January.']));
-    });
-    tap(L, 'back', 'A leather apron on a hook', 744, 246, 824, 566, function () { say('My apron. That stain was there when I bought it, I promise you.'); });
-    // left: the workbench
-    tap(L, 'left', 'A roll of surgical instruments', 96, 460, 330, 504, function () { tone(2200, .25, 'triangle', .03); say('Scalpels, lancets, a tenaculum. Clean, all of them. Cleaner than you’d think.'); });
-    // 16 Dec (Marie): recognisable equipment, the tools on the wall, the ether mask. tools/rooms_art11.py
-    tap(L, 'left', 'A rack of surgical instruments on the wall', 90, 248, 720, 384, function () { tone(2400, .2, 'triangle', .02);
-      say(pick('rack', ['The amputation saw, a trephine for opening skulls, bone forceps, a catlin knife, a mallet, and a tourniquet. In that order, usually.', 'The trephine. Twist it and it cuts a neat round door in the skull. People have been doing that for seven thousand years, and some of them lived.', 'A good surgeon in 1840 could take a leg off in under a minute. Speed was the only anaesthetic.'])); });
-    tap(L, 'left', 'A pewter bleeding bowl on a hook', 724, 270, 830, 340, function () { say('A bleeding bowl, with the lines for measuring ounces. Bleeding never cured anything. I keep it to remind me.'); });
-    tap(L, 'left', 'A glass retort over a spirit lamp', 320, 400, 520, 504, function () { tone(500, .6, 'sine', .015, 520); say(pick('ret', ['Something purple, reducing nicely. Don’t breathe in for a bit.', 'The retort: the oldest shape in chemistry. The alchemists drew it as a bird.'])); });
-    tap(L, 'left', 'Brass apothecary scales', 460, 400, 580, 504, function () { say('Grains and scruples. Twenty grains to a scruple, and I have very few scruples.'); });
-    tap(L, 'left', 'A wire-frame ether mask', 630, 420, 720, 504, function () {
-      if (!calm()) { var v = el('div', 'rm-veil', H().stage); setTimeout(function () { v.remove(); }, 3200); }
-      say(pick('mask', ['The mask goes over the nose and mouth, the gauze takes the drops, and you count backwards from ten. Nobody gets past six.', 'Morton used a glass globe with a sponge in it. This is kinder. Lie down first.']));
-    });
-    tap(L, 'left', 'A stone demijohn: Aqua Vitae', 150, 600, 310, 800, function () { say('Water of life. Alcohol, for the specimens and occasionally for me.'); });
-    tap(L, 'right', 'A copper alembic on a little furnace', 270, 500, 600, 800, function () { tone(140, 1, 'sine', .02, 120); drip(3);
-      say(pick('alem', ['The alembic. Heat in the pot, vapour in the head, drops down the beak. The Pickmans have distilled everything in this house at least once.', 'Rosewater, spirits, and once, something from a chemist’s widow that she said was her husband. It wasn’t. Probably.'])); });
-    tap(L, 'left', 'A brown bottle labelled ETHER', 576, 356, 626, 504, function () {
-      if (!calm()) { var v = el('div', 'rm-veil', H().stage); setTimeout(function () { v.remove(); }, 3200); }
-      say(pick('ether', ['Don’t sniff it! … Well. Sit down a moment.', 'Ether. They first used it for surgery across the river, at the Mass General, in 1846. Before that, they just held you down.']));
-    });
-    tap(L, 'left', 'A mortar and pestle', 680, 400, 770, 504, function () { say('Ground bone, for the garden. The roses love it.'); });
-    tap(L, 'left', 'A shelf of books', 96, 100, 734, 236, function () { say(pick('books', ['Gray’s, Vesalius, Bell on the nerves, and a cookbook. The cookbook is the most dangerous.', 'Somebody’s been at the Vesalius. Pawprints.'])); });
-    tap(L, 'left', 'A crate stamped: the Subject, parts to follow', 470, 610, 720, 800, function () {
-      say('Parts to follow. They come with the episodes. The first of the works is due with the next one.');
     });
     if (have.length && !ls('pec-rm-bonesnote')) { ls('pec-rm-bonesnote', '1'); setTimeout(function () { say('Look at that. Every specimen you found upstairs is a bone down here. ' + have.length + ' of 10, on the slab.'); }, 4200); }
   }
@@ -1355,6 +1500,6 @@
   }
 
   // the style sheet for the rooms, alongside the house's
-  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=21'; document.head.appendChild(l); })();
+  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=22'; document.head.appendChild(l); })();
   window.PeculiariumRooms = { go: go, out: out, current: function () { return cur; }, keys: keyRing };
 })();
