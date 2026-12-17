@@ -876,6 +876,7 @@
       var So = window.PeculiariumSociety;
       if (!(So && So.hasRoom && So.hasRoom()) && ls('pec-housekey') !== '1' && ls('pec-curator') !== '1') { say('The house key hangs on the hook beside the study door. Take it, and the house is yours to look around.'); return; }
       if (want === 'private' && ls('pec-curator') !== '1') { say('Only Petunia goes in there. Stay out.'); return; }
+      if (want === 'occult' && ls('pec-curator') !== '1') { say('The chained case doesn’t open for you. Not yet.'); return; }
       if (want === 'mine') { if (So && So.hasRoom && So.hasRoom()) So.enterRoom(); else say('Your own room comes with a Society cup. Find yours first.'); return; }
       if (/^peek-/.test(want)) { if (ls('pec-curator') === '1' && So.peek) So.peek(want.slice(5)); return; }
       fade(NAMES[want], function () { build(want); });
