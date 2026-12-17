@@ -198,12 +198,12 @@
   }
   function build(name) {
     var h = H(); clear(); var L = layers();
-    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + name + '-' + n + '.webp?v=31">'; });
+    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + name + '-' + n + '.webp?v=32">'; });
     // floor and ceiling in 64 tiles, like the house's own: a browser drops a whole flat surface that crosses the eye
     ['floor', 'ceiling'].forEach(function (n) {
       for (var i = 0; i < 64; i++) { var t = el('span', 'h-tile', L[n]), cx = i % 8, cy = Math.floor(i / 8);
         t.style.left = (cx * 100 / 8) + '%'; t.style.top = (cy * 100 / 8) + '%';
-        t.style.backgroundImage = 'url(' + A + name + '-' + n + '.webp?v=31)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
+        t.style.backgroundImage = 'url(' + A + name + '-' + n + '.webp?v=32)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
     });
     h.stage.classList.add('rm-' + name); h.guest(true); cur = name;
     if (window.PeculiariumAtmos) window.PeculiariumAtmos.set(name, h.stage);
@@ -271,7 +271,7 @@
   var KEYS = [['out', 'The front door', '#c49a48'], ['hall', 'The hall', '#c49a48'], ['library', 'The library', '#b07a3a'], ['parlor', 'The séance parlor', '#b07a3a'],
     ['music', 'The music room', '#c49a48'], ['map', 'The map room', '#c49a48'], ['kitchen', 'The kitchen', '#8a8a90'], ['glass', 'The glasshouse', '#6a9a70'],
     ['land', 'The landing', '#c49a48'], ['bath', 'The bathroom', '#8a8a90'], ['attic', 'The attic', '#7a6a5a'], ['lab', 'The cellar: the laboratory', '#5a5a60'],
-    ['tunnels', 'Atticus’s tunnels', '#4a4a50'], ['society', 'The Society room', '#a03040'], ['private', 'My rooms', '#2a2a30'], ['experiment', 'The experiment room', '#6a8a7a'], ['wing', 'The Lodger Wing', '#c49a48'], ['penelope', 'Penelope’s room', '#9a2a2a']];
+    ['tunnels', 'Atticus’s tunnels', '#4a4a50'], ['society', 'The Society room', '#a03040'], ['private', 'Petunia’s rooms', '#2a2a30'], ['mine', 'Marie’s room', '#8a5aa0'], ['experiment', 'The experiment room', '#6a8a7a'], ['wing', 'The Lodger Wing', '#c49a48'], ['penelope', 'Penelope’s room', '#9a2a2a']];
   function keySVG(c) { return '<svg viewBox="0 0 64 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="' + c + '" stroke-width="4"/><circle cx="12" cy="12" r="3" fill="' + c + '"/><path d="M21 12h36v5h-5v-3h-4v4h-5v-4h-4" fill="none" stroke="' + c + '" stroke-width="4" stroke-linejoin="round"/></svg>'; }
   function keyRing() {
     var f = card('<h2 style="color:#2a1a10">My keys</h2><p class="rm-hand">Every door in the house, on one ring. Two of them are mine alone.</p><div class="rm-keyring">' +
@@ -282,6 +282,12 @@
         for (var j = 0; j < 7; j++) (function (j) { setTimeout(function () { tone(2600 + Math.random() * 2600, .2, 'triangle', .035); }, j * 45 + Math.random() * 30); })(j);
         if (r === cur) { closeFrame(); return; }
         if (r === 'experiment') { closeFrame(); expNotice('private'); return; }
+        if (r === 'mine') {                                   // 16 Dec (Marie): her own guest room, the one with her name card in the Lodger Wing
+          closeFrame(); var S2 = window.PeculiariumSociety;
+          if (S2 && S2.hasRoom && S2.hasRoom()) { creak(); fade('Marie’s room…', function () { out(true); S2.enterRoom(); }); }
+          else say('Marie’s room opens with her Society cup, and this device hasn’t got it. Sign in with the cup on this phone and the key will turn.');
+          return;
+        }
         closeFrame(); var So = window.PeculiariumSociety; fade(NAMES[r], function () { if (So && So.inRoom && So.inRoom()) So.closeRoom(); build(r); });
       });
     });
@@ -500,7 +506,7 @@
     tap(L, 'right', 'A gas lamp', 340, 60, 420, 180, function () { say('Turned low. The landing doesn’t need to be bright. It needs to be a landing.'); });
     tap(L, 'back', 'The stairs, down to the hall', 40, 300, 500, 820, function () { creak(); go('hall', 'stairs'); });
     tap(L, 'back', 'A ladder up through a hatch to the attic', 540, 0, 800, 820, function () { creak(); go('attic', 'stairs'); });
-    tap(L, 'left', 'A red door, with a press card tucked in the frame', 120, 200, 330, 800, function (b) {
+    tap(L, 'left', 'A red door marked PENELOPE, with a press card tucked in the frame', 120, 200, 330, 800, function (b) {
       if (ls('pec-curator') === '1') { creak(); go('penelope', 'door'); return; }       // Marie has every key
       b.classList.add('rattle'); setTimeout(function () { b.classList.remove('rattle'); }, 600);
       say(pick('penny', ['Penelope’s. Locked: she’s out on a story. Her press card stays in the frame so you know whose door it is.', 'She lets people in when she has something to show them. Not yet.']));
