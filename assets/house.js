@@ -525,6 +525,10 @@
       S = Math.round(Math.min(vw, vh * .98, 900)); HH = Math.round(S * SH / SW);
       LIFT = vh > vw * 1.3 ? Math.round((vh - HH) / 2 * .65) : 0;   // tall phones: pull the room up so there's no empty band above it
       stage.style.setProperty('--S', S + 'px'); stage.style.setProperty('--H', HH + 'px');
+      // 17 Dec (Marie: "why does the floor bend upwards?"): the lift used to move the box itself, so the eye was no longer in its
+      // middle and the floor and walls stopped meeting. Now the eye and the box move up together: a lens shift, no bending.
+      stage.style.perspectiveOrigin = '50% calc(50% - ' + LIFT + 'px)';
+      if (cube) cube.style.top = 'calc(50% - ' + LIFT + 'px)';
     }
     // zoom (pinch, or the mouse wheel) narrows the view instead of letting the browser magnify the page
     var zoom = 1, tZoom = 1, ZMAX = 2.8, unzoomBtn = null, lastTap = 0, lastCam = '', lastP = 0;
@@ -540,7 +544,7 @@
       var base = Math.max(S / 2, innerHeight * .42);
       var p = Math.round(base * zoom * 10) / 10;
       // only touch the page when the view has actually moved: every change restyles hundreds of tiles, which an iPad feels (11 Dec)
-      var cam = 'translateY(' + (-LIFT) + 'px) translateZ(' + (p - 2) + 'px) rotateX(' + (Math.round(pitch * 20) / 20) + 'deg) rotateY(' + (Math.round(yaw * 20) / 20) + 'deg)';
+      var cam = 'translateZ(' + (p - 2) + 'px) rotateX(' + (Math.round(pitch * 20) / 20) + 'deg) rotateY(' + (Math.round(yaw * 20) / 20) + 'deg)';
       if (p !== lastP) { lastP = p; stage.style.perspective = p + 'px'; stage.style.setProperty('--lens', Math.round(base * 1.19) + 'px'); }
       // the camera goes on every face, not on the box: a box turned edge-on can't be tapped through
       if (cam !== lastCam) { lastCam = cam; cube.style.setProperty('--cam', cam); }
