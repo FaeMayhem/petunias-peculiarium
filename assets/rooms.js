@@ -197,12 +197,12 @@
   }
   function build(name) {
     var h = H(); clear(); var L = layers();
-    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + name + '-' + n + '.webp?v=27">'; });
+    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + name + '-' + n + '.webp?v=28">'; });
     // floor and ceiling in 64 tiles, like the house's own: a browser drops a whole flat surface that crosses the eye
     ['floor', 'ceiling'].forEach(function (n) {
       for (var i = 0; i < 64; i++) { var t = el('span', 'h-tile', L[n]), cx = i % 8, cy = Math.floor(i / 8);
         t.style.left = (cx * 100 / 8) + '%'; t.style.top = (cy * 100 / 8) + '%';
-        t.style.backgroundImage = 'url(' + A + name + '-' + n + '.webp?v=27)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
+        t.style.backgroundImage = 'url(' + A + name + '-' + n + '.webp?v=28)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
     });
     h.stage.classList.add('rm-' + name); h.guest(true); cur = name;
     if (h.roomTone) h.roomTone(name === 'hall' || name === 'kitchen'); outdoors(name === 'glass' || name === 'out' || name === 'street' || name === 'gatel' || name === 'gater'); scape(name);
@@ -215,7 +215,7 @@
     var k = 'pec-rm-seen-' + name; if (!ls(k)) { ls(k, '1'); setTimeout(function () { say(FIRST[name]); }, 900); }
   }
   var FIRST = {
-    hall: 'The hall. Wipe your feet. The parlor’s on your left, the cellar’s beside the stairs, and the cups are behind you.',
+    hall: 'The hall. Wipe your feet. The library’s on your left, with the séance parlor beyond it; the cellar’s beside the stairs, and the cups are behind you.',
     parlor: 'The parlor. Sit, if you like. Atticus will want to use the board; let him.',
     lab: 'Mind the step. This is where the work gets done. The Subject is on the slab, as far as he’s got.',
     out: 'Fresh air. Don’t get used to it. That’s us behind you: Pickman House, rooms to let. The path goes out to the street, if you want to stretch your legs.',
@@ -232,7 +232,7 @@
     tunnels: 'His tunnels. He’ll pretend he doesn’t mind you being here.',
     kitchen: 'The kitchen. Warmest room in the house. Vesalius knows it; that’s him on the range.',
     bath: 'The bathroom. Hot water, if the geyser’s in a good mood. Read rule one again.',
-    library: 'The library. Everything we know, and a shelf of things we wish we didn’t.',
+    library: 'The library. Everything we know, and a shelf of things we wish we didn’t. The séance parlor is through the bookcase at the back, on the left.',
     society: 'You found it. The Lantern & Lancet meets here. Sit anywhere except the head of the table.',
     private: 'My rooms. You weren’t here. Nobody is ever here.',
     glass: 'The glasshouse. Half of these will heal you and half will kill you, and two of them are the same plant.'
@@ -265,7 +265,7 @@
   }
 
   /* ---------- Petunia's keys (Marie's devices only, 11 Dec): every door in the house, on one ring ---------- */
-  var KEYS = [['out', 'The front door', '#c49a48'], ['hall', 'The hall', '#c49a48'], ['parlor', 'The séance parlor', '#b07a3a'], ['library', 'The library', '#b07a3a'],
+  var KEYS = [['out', 'The front door', '#c49a48'], ['hall', 'The hall', '#c49a48'], ['library', 'The library', '#b07a3a'], ['parlor', 'The séance parlor', '#b07a3a'],
     ['music', 'The music room', '#c49a48'], ['map', 'The map room', '#c49a48'], ['kitchen', 'The kitchen', '#8a8a90'], ['glass', 'The glasshouse', '#6a9a70'],
     ['land', 'The landing', '#c49a48'], ['bath', 'The bathroom', '#8a8a90'], ['attic', 'The attic', '#7a6a5a'], ['lab', 'The cellar: the laboratory', '#5a5a60'],
     ['tunnels', 'Atticus’s tunnels', '#4a4a50'], ['society', 'The Society room', '#a03040'], ['private', 'My rooms', '#2a2a30'], ['experiment', 'The experiment room', '#6a8a7a'], ['wing', 'The Lodger Wing', '#c49a48'], ['penelope', 'Penelope’s room', '#9a2a2a']];
@@ -334,7 +334,7 @@
       say('Locked. I let people down there once I know they can be trusted with specimens: five of them found, or a hand in The Works. You have ' + found + '.');
     });
     // left: the parlor doors, the clock, the telephone
-    tap(L, 'left', 'The parlor doors', 266, 160, 558, 800, function () { creak(); go('parlor', 'door'); });
+    tap(L, 'left', 'The double doors to the library, and the séance parlor beyond it', 266, 160, 558, 800, function () { creak(); go('library', 'door'); });
     tap(L, 'left', 'A longcase clock', 630, 100, 730, 800, function () {
       chime();
       var t = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' }).format(new Date());
@@ -370,8 +370,8 @@
     tap(L, 'right', 'A portrait under a black veil', 70, 120, 310, 470, function () { say(pick('veil', ['Leave the veil where it is.', 'Family. We don’t talk about her in the parlor. She can hear the parlor.', 'Not yet.'])); });
     tap(L, 'right', 'The necrophone: a cabinet with a brass horn. Tap to listen.', 500, 360, 740, 780, function () { openFrame('seance.html?embed=1#messages', 'The séance table'); });
     // back: the door to the hall, the drapes, the crystal ball
-    tap(L, 'back', 'The door, back to the hall', 316, 166, 508, 780, function () { creak(); go('hall', 'door'); });
-    tap(L, 'back', 'Double doors to the library', 578, 120, 806, 780, function () { creak(); go('library', 'door'); });
+    tap(L, 'back', 'A door marked ASTROLOGY: not yet', 316, 166, 508, 780, function (b) { b.classList.add('rattle'); setTimeout(function () { b.classList.remove('rattle'); }, 600); say(pick('astro', ['The astrology room. Great-Aunt Celandine’s charts, and her telescope. It opens when the planets say so, and they haven’t.', 'Locked. The key is on a chain round Celandine’s neck, and Celandine has been dead since 1871. She still won’t give it up.'])); });
+    tap(L, 'back', 'Double doors, back to the library', 578, 120, 806, 780, function () { creak(); go('library', 'door'); });
     img(L, 'back', 'parlor-ball.png', 116, 470, 206, 570, 'rm-ball');
     // 16 Dec (Marie): more detail, shelves, artwork. tools/rooms_art13.py
     tap(L, 'front', 'A spirit photograph: a woman, and someone behind her', 40, 110, 230, 364, function () { say(pick('sp1', ['William Mumler, Boston, 1862. He photographed Mary Todd Lincoln with Abraham’s hands on her shoulders. He was tried for fraud and acquitted.', 'Double exposure, the sceptics said. She paid five dollars for it, and she looked at it every day.'])); });
@@ -668,7 +668,8 @@
     tap(L, 'right', 'The card catalogue: every episode, transcribed', 440, 400, 740, 600, function () { openFrame('transcripts.html?embed=1', 'The card catalogue'); });
     tap(L, 'right', 'The reference drawers: every source, for every episode', 440, 600, 740, 796, function () { openFrame('sources.html?embed=1', 'The reference shelf'); });
     tap(L, 'right', 'A wing chair by a lamp', 60, 260, 430, 796, function () { say(pick('wing', ['My chair. It’s still warm. I haven’t been in it.', 'Sit. Read. The lamp stays lit as long as you do.'])); });
-    tap(L, 'back', 'The doors, back to the parlor', 290, 120, 534, 800, function () { creak(); go('parlor', 'door'); });
+    tap(L, 'back', 'The doors, back to the hall', 290, 120, 534, 800, function () { creak(); go('hall', 'door'); });
+    tap(L, 'back', 'A bookcase that swings: through to the séance parlor', 20, 0, 270, 800, function () { tone(70, 1.4, 'sawtooth', .02, 50); fade('The bookcase swings back on its hinge…', function () { build('parlor'); }); });
     tap(L, 'left', 'A glass case, chained: not for lending', 430, 100, 750, 796, function (b) {
       if (ls('pec-curator') === '1') { tone(70, 1.2, 'sawtooth', .02, 50); fade('The chain falls loose for you. The case swings back…', function () { build('occult'); }); return; }   // 16 Dec: Petunia's own way in
       b.classList.add('rattle'); setTimeout(function () { b.classList.remove('rattle'); }, 600);
