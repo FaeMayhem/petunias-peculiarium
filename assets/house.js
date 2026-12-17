@@ -528,10 +528,11 @@
     }
     // zoom (pinch, or the mouse wheel) narrows the view instead of letting the browser magnify the page
     var zoom = 1, tZoom = 1, ZMAX = 2.8, unzoomBtn = null, lastTap = 0, lastCam = '', lastP = 0;
+    function straighten() { dragPitch = 0; if (gyro) gyroOff = gyro.pitch; }   // eye level again, however the phone is held (16 Dec)
     function pitchLimit() { return 44 + (tZoom - 1) * 14; }      // zoomed in, you can look further up and down
     function render() {
       yaw += (tYaw - yaw) * .18; pitch += (tPitch - pitch) * .18; zoom += (tZoom - zoom) * .2;
-      if (unzoomBtn) unzoomBtn.classList.toggle('on', tZoom > 1.05);
+      if (unzoomBtn) { var tilted = Math.abs(pitch) > 24; unzoomBtn.classList.toggle('on', tZoom > 1.05 || tilted); var lab = tZoom > 1.05 ? 'Zoom out' : 'Straighten up'; if (unzoomBtn.textContent !== lab) unzoomBtn.textContent = lab; }
       if (Math.abs(tYaw - yaw) < .02) yaw = tYaw; if (Math.abs(tPitch - pitch) < .02) pitch = tPitch; if (Math.abs(tZoom - zoom) < .001) zoom = tZoom;
       // the lens (16 Dec, Marie: "very Alice in Wonderland"). A flat-wall 3D view stretches badly past about 50 degrees off centre.
       // Up and down: never wider than ~100 degrees (tall phones). Across: the view is framed at ~100 degrees with soft dark sides (lens frame below),
@@ -580,10 +581,10 @@
       // a way back out of a zoom: the 'Zoom out' button, or double-tap anywhere in the room
       unzoomBtn = el('button', 'h-unzoom', stage); unzoomBtn.type = 'button'; unzoomBtn.textContent = 'Zoom out';
       unzoomBtn.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
-      unzoomBtn.addEventListener('click', function (e) { e.stopPropagation(); tZoom = 1; pinch = null; pts = {}; });
+      unzoomBtn.addEventListener('click', function (e) { e.stopPropagation(); tZoom = 1; pinch = null; pts = {}; straighten(); });
       function up(e) {
         if (!moved && !pinch && pts[e.pointerId] && Object.keys(pts).length === 1) {
-          var now = Date.now(); if (now - lastTap < 320 && tZoom > 1.05) { tZoom = 1; } lastTap = now;
+          var now = Date.now(); if (now - lastTap < 320) { tZoom = 1; straighten(); } lastTap = now;
         }
         delete pts[e.pointerId];
         if (pinch && !two()) { pinch = null; setTimeout(function () { moved = false; }, 0); }
