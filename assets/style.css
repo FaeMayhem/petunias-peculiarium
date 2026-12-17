@@ -1656,6 +1656,9 @@ html.calm .parade-ghost { display: none; }
 .study .st-eye > img:last-of-type, .study .st-heart > img:last-of-type, .study .st-jarm > img:last-of-type { position: absolute; left: 0; top: 0; z-index: 1; }
 .study .st-eye .st-organ { transition: transform .5s ease-out; }
 .study .st-eye.blink .st-organ { transform: translateX(-50%) scaleY(.1) !important; transition-duration: .12s; }
+.study .st-eye .st-eyeball { display: block; width: 74%; aspect-ratio: 1; top: 60.7% !important; left: 50%; transform: translate(-50%, -50%); transition: none;
+  background: url(scene/eye-sheet.webp?v=2) 50% 50% / 1100% 500% no-repeat; }
+.study .st-eye.blink .st-eyeball { transform: translate(-50%, -50%) scaleY(.1) !important; }
 .study .st-heart .st-organ { animation: st-beat 1.4s ease-in-out infinite; }
 .study .st-heart.racing .st-organ { animation-duration: .45s; }
 @keyframes st-beat { 0%, 60%, 100% { transform: translateX(-50%) scale(1); } 15% { transform: translateX(-50%) scale(1.08); } 30% { transform: translateX(-50%) scale(1.02); } 45% { transform: translateX(-50%) scale(1.06); } }

@@ -254,24 +254,43 @@
   var heart = jar('heart', 'l', 'heart', 252, DESK - 4, 98, 70, 40);
   heart.addEventListener('click', function (e) { heart.classList.add('racing'); setTimeout(function () { heart.classList.remove('racing'); }, 4000); note(cycle(['Still beating. Don’t ask whose.', 'It speeds up when you look at it. So do I.'], 'st-heart'), e.currentTarget); });
   var eye = jar('eye', 's', 'eyeball', 192, DESK + 3, 80, 62, 46);    // raised (16 Dec, Marie): it was hovering off the front of the desk
-  var eyeball = eye.querySelector('.st-organ');
-  function look(cx, cy) {
-    var r = eye.getBoundingClientRect(); var dx = cx - (r.left + r.width / 2), dy = cy - (r.top + r.height * .6);
-    var d = Math.max(1, Math.hypot(dx, dy)), k = Math.min(1, d / 300);
-    eyeball.style.transform = 'translate(calc(-50% + ' + (dx / d * 9 * k) + '%), ' + (dy / d * 7 * k) + '%) rotate(' + (dx / d * 14 * k) + 'deg)';
+  /* the eye (16 Dec, Marie: "it doesn't look like the eyeball is watching it at all, or me"): the old picture was a side view and
+     could only face left. Now it's modelled in Blender (tools/eye_blender.py) and rendered at 11 turns x 5 tilts in one sheet,
+     so it really turns: to the Televisor while it's on, to your pointer, and now and then straight out at you. */
+  var oldEye = eye.querySelector('.st-organ'), eyeball = document.createElement('i'); eyeball.className = 'st-organ st-eyeball';
+  oldEye.parentNode.replaceChild(eyeball, oldEye);
+  var eyeC = 5, eyeR = 2, eyeTC = 5, eyeTR = 2, eyeStep = 0;
+  function eyeDraw() { eyeball.style.backgroundPosition = (eyeC * 10) + '% ' + (eyeR * 25) + '%'; }
+  function eyeTurn() {                                 // one frame at a time, so it rolls round rather than jumping
+    if (eyeC === eyeTC && eyeR === eyeTR) { eyeStep = 0; return; }
+    eyeC += Math.sign(eyeTC - eyeC); eyeR += Math.sign(eyeTR - eyeR); eyeDraw(); eyeStep = setTimeout(eyeTurn, calm() ? 0 : 55);
   }
-  var lastPtr = 0;
-  document.addEventListener('pointermove', function (e) { if (!calm()) { lastPtr = Date.now(); look(e.clientX, e.clientY); } }, { passive: true });
+  function aim(yaw, pitch) {
+    eyeTC = Math.max(0, Math.min(10, Math.round((yaw + 100) / 20))); eyeTR = Math.max(0, Math.min(4, Math.round((40 - pitch) / 20)));
+    if (calm()) { eyeC = eyeTC; eyeR = eyeTR; eyeDraw(); return; }
+    if (!eyeStep) eyeTurn();
+  }
+  function look(cx, cy, depth) {                       // depth: how far in front of the screen the thing it looks at is (px)
+    var r = eye.getBoundingClientRect(), dx = cx - (r.left + r.width / 2), dy = cy - (r.top + r.height * .6), D = depth || 420;
+    aim(Math.atan2(dx, D) * 180 / Math.PI, -Math.atan2(dy, D) * 180 / Math.PI);
+  }
+  eyeDraw();
+  var lastPtr = 0, glanceUntil = 0;
+  document.addEventListener('pointermove', function (e) { lastPtr = Date.now(); look(e.clientX, e.clientY); }, { passive: true });
   document.addEventListener('pointerdown', function (e) { lastPtr = Date.now(); look(e.clientX, e.clientY); }, { passive: true });
-  // when the Televisor is on, the eye watches it (16 Dec, Marie); it glances at you when you move, then goes back to the programme
+  // when the Televisor is on, the eye watches it (16 Dec, Marie); it glances at you when you move, and every so often on its own
   function tvRunning() { var v = scr.querySelector('video'); return !tvOff && !!v; }
   setInterval(function () {
-    if (calm() || !tvRunning() || Date.now() - lastPtr < 2500) return;
-    var t = scr.getBoundingClientRect(), r = eye.getBoundingClientRect(), ex = r.left + r.width / 2, ey = r.top + r.height * .6;
-    var tx = t.left + t.width * (.4 + Math.random() * .2), ty = t.top + t.height * (.45 + Math.random() * .1);
-    look(ex + (tx - ex) * 5, ey + (ty - ey) * 5);              // the set is close by, so aim well past it for a full sideways look
-  }, 900);
-  setInterval(function () { if (calm() || tvRunning()) return; var r = eye.getBoundingClientRect(); look(r.left + Math.random() * 600 - 300, r.top + Math.random() * 400 - 200); }, 3500);
+    var now = Date.now();
+    if (now - lastPtr < 2500 || now < glanceUntil) return;
+    if (tvRunning()) {
+      if (Math.random() < .08) { glanceUntil = now + 1800; aim(0, 0); return; }          // a look straight out at you, then back to the programme
+      var t = scr.getBoundingClientRect(); look(t.left + t.width * (.4 + Math.random() * .2), t.top + t.height * (.45 + Math.random() * .1), 110);
+    } else if (Math.random() < .35) {
+      if (Math.random() < .4) { aim(0, 0); return; }                                     // it looks at you
+      aim(Math.random() * 160 - 80, Math.random() * 60 - 30);                              // it looks about the room
+    }
+  }, 1200);
   eye.addEventListener('click', function (e) { eye.classList.add('blink'); setTimeout(function () { eye.classList.remove('blink'); }, 500); note('It sees you. It always has.', e.currentTarget); });
 
   // the rotating middle of the desk: notebook most days, the frog some weekends
