@@ -179,14 +179,46 @@ def potted_flat(im, cx, foot, w, kind, rnd):
     # place the pot's foot at the requested y by shifting: draw on a temp layer, then paste
     tmp = Image.new('RGBA', im.size, (0, 0, 0, 0)); potted(tmp, X, Z, kind, rnd)
     by = P(X, EYE, Z)[1]; sh = Image.new('RGBA', im.size, (0, 0, 0, 0)); sh.paste(tmp, (0, int(foot - by))); im.alpha_composite(sh)
+def crow_yard(im):
+    """16 Dec (Marie: Petunia gets on with animals, crows especially): a crow playground instead of a birdbath the birds ignore.
+    A feeding post with a platform of peanuts, a perching branch nailed across it, a shallow water dish, and a saucer of
+    shiny things the crows have brought her: buttons, a key, a thimble, a bit of foil."""
+    from rooms_art9 import shaded
+    WOOD_ = (110, 80, 50)
+    floorshadow(im, 622, 796, 220, 16, 140)
+    shaded(im, [(612, 560), (632, 560), (632, 796), (612, 796)], WOOD_, spec=.1)                     # the post
+    shaded(im, [(540, 548), (704, 548), (704, 566), (540, 566)], (130, 96, 60), vert=True, spec=.2)  # the platform
+    d = ImageDraw.Draw(im); d.rectangle((540, 538, 704, 548), fill=(100, 72, 44, A))
+    rnd = random.Random(70)
+    for k in range(18): x = rnd.uniform(552, 690); y = rnd.uniform(536, 546); d.ellipse((x - 5, y - 3, x + 5, y + 3), fill=(196, 160, 110, A))   # peanuts in the shell
+    d.line((470, 470, 760, 452), fill=(90, 64, 40, A), width=9)                                      # a perching branch
+    for (x, y, l, a_) in ((520, 466, 40, -40), (700, 455, 34, -140), (600, 461, 30, -60)): d.line((x, y, x + l * math.cos(math.radians(a_)), y + l * math.sin(math.radians(a_))), fill=(90, 64, 40, A), width=4)
+    d.line((622, 456, 622, 560), fill=(90, 64, 40, A), width=6)
+    shaded(im, [(660, 770), (760, 770), (750, 792), (670, 792)], (150, 146, 140), spec=.4)          # a water dish
+    d = ImageDraw.Draw(im); d.ellipse((664, 764, 756, 780), fill=(80, 110, 130, A))
+    d.ellipse((520, 770, 600, 794), fill=(230, 226, 214, A), outline=(160, 150, 130, A), width=2)   # the saucer of gifts
+    for (x, y, c) in ((540, 778, (200, 170, 60)), (556, 782, (190, 196, 204)), (572, 776, (220, 220, 230)), (586, 782, (150, 40, 40))): d.ellipse((x - 5, y - 4, x + 5, y + 4), fill=c + (A,))
+    d.line((548, 788, 566, 776), fill=BRASS + (A,), width=3); d.ellipse((544, 784, 552, 792), outline=BRASS + (A,), width=2)   # a little key
+    d.rectangle((640, 580, 700, 600), fill=(226, 214, 186, A)); d.text((646, 584), 'CROWS ONLY', fill=(60, 30, 20, A))
+
+def crow_sprite():
+    """a crow, for the yard: glossy black, a sharp beak, a bright eye; drawn on its own so it can hop"""
+    from rooms_art9 import shaded
+    im = Image.new('RGBA', (120, 110), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    shaded(im, [(20, 40), (80, 30), (100, 60), (70, 86), (24, 80)], (24, 24, 30), spec=.7)             # body
+    shaded(im, [(4, 66), (30, 60), (32, 80), (0, 92)], (20, 20, 26), spec=.5)                           # tail
+    sphere(im, (66, 16, 104, 52), (28, 28, 34), spec=.8); d = ImageDraw.Draw(im)                          # head
+    d.polygon([(100, 30), (119, 36), (100, 42)], fill=(40, 40, 44, A)); d.ellipse((86, 26, 94, 34), fill=(30, 30, 30, A)); d.ellipse((88, 27, 92, 31), fill=(230, 230, 230, A))
+    for x in (50, 62): d.line((x, 84, x - 2, 104), fill=(30, 30, 30, A), width=3); d.line((x - 2, 104, x + 6, 106), fill=(30, 30, 30, A), width=2)
+    d.arc((28, 44, 74, 76), 180, 300, fill=(70, 80, 110, A), width=2)                                     # a blue-black sheen on the wing
+    return im
+
 def yard_right():
     im = out_side(67); d = ImageDraw.Draw(im); rnd = random.Random(68)
     for x in range(0, W, 32):                                       # a grapevine along the railings, bare for winter
         d.line((x, 520 + 6 * math.sin(x / 40), x + 32, 520 + 6 * math.sin((x + 32) / 40)), fill=(100, 72, 46, A), width=4)
         if x % 96 == 0: d.line((x, 520, x + 10, 600), fill=(100, 72, 46, A), width=3)
-    # a stone birdbath
-    d.rectangle((604, 620, 640, 790), fill=(150, 144, 134, A)); d.ellipse((540, 600, 704, 640), fill=(160, 154, 144, A)); d.ellipse((556, 606, 688, 630), fill=(70, 90, 110, A))
-    floorshadow(im, 622, 794, 160, 14, 120); d = ImageDraw.Draw(im); d.polygon([(590, 790), (654, 790), (640, 770), (604, 770)], fill=(140, 134, 124, A))
+    crow_yard(im)
     for x, k in ((70, 'tomato'), (170, 'tomato'), (300, 'geranium'), (400, 'geranium'), (770, 'basil')): potted_flat(im, x, 796, 74, k, rnd)
     watering_can(im, 480, 796, .9)
     return im
@@ -276,6 +308,7 @@ def out_floor8():
     return im
 
 if __name__ == '__main__':
+    crow_sprite().save(os.path.join(OUT, 'yard-crow.png'))
     save(yard_front(), 'out-front'); save(yard_left(), 'out-left'); save(yard_right(), 'out-right'); save(out_floor8(), 'out-floor')
     save(street_front(), 'street-front'); save(street_away('grave', 79), 'street-left'); save(street_away('college', 80), 'street-right'); save(street_back(), 'street-back')
     save(cobble_floor(), 'street-floor')
