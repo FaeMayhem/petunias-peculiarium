@@ -254,3 +254,5 @@ html.calm .house .h-glayer .rm-roll.on { animation: none; }
 .house .h-glayer .rm-tray i::before, .house .h-glayer .rm-tray i::after { content: ""; position: absolute; top: 0; width: 9px; height: 6px; background: #6aa84a; border-radius: 6px 0; }
 .house .h-glayer .rm-tray i::before { right: 2px; transform: rotate(-20deg); } .house .h-glayer .rm-tray i::after { left: 2px; border-radius: 0 6px; transform: rotate(20deg); }
 .house .h-glayer .rm-tray i.grown::before, .house .h-glayer .rm-tray i.grown::after { width: 14px; height: 9px; }
+/* Celandine, rising through the mirror's steam */
+.house .h-glayer .rm-fog .rm-wisp { position: absolute; left: 50%; top: 4%; width: 46%; height: 92%; transform: translateX(-50%); pointer-events: none; mix-blend-mode: screen; opacity: .85; filter: blur(.6px); }

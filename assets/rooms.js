@@ -1156,6 +1156,16 @@
     [/\?$/, ['yes', 'no', 'ask the ball', 'after the thaw', 'not in this house', 'Yes, dear. — C.', 'Certainly not. — C.']]];
   var MDEF = ['I see you', 'behind you', 'stay', 'not yet', 'we were here first', 'who let you in', 'Lovely handwriting. — C.', 'wipe it before she sees'];
   var MPET = ['There’s no one in the mirror. It’s condensation. I’m a woman of science.', 'If that was Aunt Celandine, she can stop it. She’s been dead since 1871 and she still interrupts.', 'Don’t encourage it.', 'The steam writes back sometimes. I don’t. Mostly.'];
+  // Celandine's face drifts up through the steam when she's the one answering (a small Lottie loop, assets/lottie/celandine.json)
+  function wisp(host) {
+    if (calm()) return;
+    function go() {
+      var d = el('div', 'rm-wisp', host); var an = window.lottie.loadAnimation({ container: d, renderer: 'svg', loop: false, autoplay: true, path: 'assets/lottie/celandine.json?v=1' });
+      an.addEventListener('complete', function () { an.destroy(); d.remove(); });
+    }
+    if (window.lottie) { go(); return; }
+    var sc = document.createElement('script'); sc.src = 'assets/vendor/lottie/lottie_light.min.js?v=5122'; sc.onload = go; document.head.appendChild(sc);
+  }
   function mirrorWrite(fog, after) {
     card('<h2>Write in the mirror</h2><p class="rm-hand">Breathe on the glass and write something with your finger. Keep it short; the steam doesn’t last.</p><form class="rm-mw"><input maxlength="28" autocomplete="off" aria-label="What you write in the mirror" placeholder="hello?"><button type="submit" class="soc-btn">Write it</button></form>');
     var f = document.querySelector('.rm-mw'), inp = f && f.querySelector('input'); if (!f) return; setTimeout(function () { inp.focus(); }, 300);
@@ -1164,7 +1174,7 @@
       var ans = MDEF; MIRROR.some(function (m) { if (m[0].test(t)) { ans = m[1]; return true; } return false; });
       var reply = ans[Math.floor(Math.random() * ans.length)], sp = fog.querySelector('span');
       sp.textContent = t; fog.classList.add('on'); tone(1800, .4, 'sine', .01, 1700);
-      setTimeout(function () { sp.textContent = t + ' … ' + reply; tone(220, 1.2, 'sine', .02, 200); }, 3200);
+      setTimeout(function () { sp.textContent = t + ' … ' + reply; tone(220, 1.2, 'sine', .02, 200); if (/— C\.$/.test(reply)) wisp(fog); }, 3200);
       setTimeout(function () { say(pick('mwr', MPET)); }, 4200);
       setTimeout(function () { fog.classList.remove('on'); after && after(); }, 9000);
     });
@@ -1314,6 +1324,6 @@
   }
 
   // the style sheet for the rooms, alongside the house's
-  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=17'; document.head.appendChild(l); })();
+  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=18'; document.head.appendChild(l); })();
   window.PeculiariumRooms = { go: go, out: out, current: function () { return cur; }, keys: keyRing };
 })();
