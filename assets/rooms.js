@@ -50,8 +50,9 @@
     outG = c.createGain(); outG.gain.value = 0; outG.gain.setTargetAtTime(.22, c.currentTime, 1.2);
     outN.connect(f); f.connect(outG); outG.connect(c.destination); outN.start();
     var next = function () {
-      if (!outG) return; var r = Math.random();
-      if (r < .72) { var base = 2400 + Math.random() * 1600, n = 2 + Math.floor(Math.random() * 4);          // a bird
+      if (!outG) return; var r = Math.random(), hr = bostonHour(), night = hr >= 17 || hr < 7;
+      if (night && r < .5) { if (Math.random() < .5) { tone(380, .5, 'sine', .03, 360); setTimeout(function () { tone(340, .9, 'sine', .03, 320); }, 650); } outT = setTimeout(next, 6000 + Math.random() * 9000); return; }   // after dark: no songbirds, now and then an owl
+      if (!night && r < .72) { var base = 2400 + Math.random() * 1600, n = 2 + Math.floor(Math.random() * 4);          // a bird
         for (var k = 0; k < n; k++) (function (k) { setTimeout(function () { tone(base, .09, 'sine', .018, base * (1.2 + Math.random() * .3)); }, k * (110 + Math.random() * 60)); })(k); }
       else { for (var k = 0; k < 14; k++) (function (k) { setTimeout(function () {                           // hooves on cobbles, and wheels
           var v = .012 + .02 * Math.sin(Math.PI * k / 13); tone(k % 2 ? 340 : 280, .07, 'triangle', v, 160); if (k % 3 === 0) noise(.25, 160, v * 2.5); }, k * 230 + (k % 2) * 60); })(k); }
