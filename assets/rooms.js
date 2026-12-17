@@ -95,7 +95,7 @@
     parlor:   [['front', 'candle', 240, 468, 1], ['front', 'candle', 588, 484, 1], ['left', 'candle', 534, 338, .8], ['left', 'candle', 553, 345, .8]],
     hall:     [['back', 'gas', 790, 209, 1.1]],
     out:      [['front', 'street', 506, 362, .7]],
-    land:     [['right', 'gas', 378, 102, 1]],
+    land:     [['right', 'gas', 378, 102, 1], ['left', 'lamp', 392, 518, .9]],
     music:    [['front', 'candle', 240, 266, 1], ['front', 'candle', 590, 266, 1]],
     library:  [['right', 'lamp', 383, 322, 1.3]],
     private:  [['front', 'candle', 744, 500, .9], ['back', 'lamp', 778, 385, 1.1]],
@@ -197,12 +197,12 @@
   }
   function build(name) {
     var h = H(); clear(); var L = layers();
-    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + name + '-' + n + '.webp?v=25">'; });
+    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + name + '-' + n + '.webp?v=26">'; });
     // floor and ceiling in 64 tiles, like the house's own: a browser drops a whole flat surface that crosses the eye
     ['floor', 'ceiling'].forEach(function (n) {
       for (var i = 0; i < 64; i++) { var t = el('span', 'h-tile', L[n]), cx = i % 8, cy = Math.floor(i / 8);
         t.style.left = (cx * 100 / 8) + '%'; t.style.top = (cy * 100 / 8) + '%';
-        t.style.backgroundImage = 'url(' + A + name + '-' + n + '.webp?v=25)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
+        t.style.backgroundImage = 'url(' + A + name + '-' + n + '.webp?v=26)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
     });
     h.stage.classList.add('rm-' + name); h.guest(true); cur = name;
     if (h.roomTone) h.roomTone(name === 'hall' || name === 'kitchen'); outdoors(name === 'glass' || name === 'out' || name === 'street' || name === 'gatel' || name === 'gater'); scape(name);
@@ -475,11 +475,12 @@
   /* ================= THE LANDING ================= */
   function landing(L) {
     var So = window.PeculiariumSociety, me = So && So.member && So.member();
-    skyAt(L, 'left', 470, 120, 760, 520, [16, 12, 16]);
+    skyAt(L, 'left', 476, 84, 776, 600, [16, 12, 16]);
     tap(L, 'front', 'The bathroom door', 610, 160, 790, 800, function () { creak(); go('bath', 'door'); });
     tap(L, 'front', 'The study door', 296, 178, 528, 800, function () { creak(); fade('Into the study…', function () { out(); }); });
     tap(L, 'right', 'An archway: the Lodger Wing', 70, 60, 300, 800, function () { go('wing', 'door'); });
-    tap(L, 'right', 'The linen cupboard', 520, 160, 730, 800, function () { creak(); say(pick('linen', ['Sheets, towels, and a dust sheet with a face-shaped hole in it. Don’t ask.', 'Lavender in the folds. It keeps the moths out, and most of the ghosts.'])); });
+    // the linen cupboard opens (16 Dec, Marie): odd things in the linen, and at the back, a way that isn't open yet
+    tap(L, 'right', 'The linen cupboard. Tap to open it.', 520, 160, 730, 800, function () { creak(); linen(); });
     tap(L, 'right', 'A gas lamp', 340, 60, 420, 180, function () { say('Turned low. The landing doesn’t need to be bright. It needs to be a landing.'); });
     tap(L, 'back', 'The stairs, down to the hall', 40, 300, 500, 820, function () { creak(); go('hall', 'stairs'); });
     tap(L, 'back', 'A ladder up through a hatch to the attic', 540, 0, 800, 820, function () { creak(); go('attic', 'stairs'); });
@@ -488,7 +489,10 @@
       b.classList.add('rattle'); setTimeout(function () { b.classList.remove('rattle'); }, 600);
       say(pick('penny', ['Penelope’s. Locked: she’s out on a story. Her press card stays in the frame so you know whose door it is.', 'She lets people in when she has something to show them. Not yet.']));
     });
-    tap(L, 'left', 'A window seat', 450, 120, 780, 600, function () { say(pick('seat', ['A good place to sit and watch the street. Vesalius thinks so too.', 'The cushion’s warm. Something was just sitting here.'])); });
+    tap(L, 'left', 'A window seat with cushions, and books in the base', 436, 560, 816, 800, function () { say(pick('seat', ['A good place to sit and watch the street. Vesalius thinks so too.', 'The cushion’s warm. Something was just sitting here.', 'The books under the seat are the ones I read twice. The ones I read three times are upstairs.'])); });
+    tap(L, 'left', 'The tall window, drapes tied back', 476, 84, 776, 560, function () { say(pick('lwin', ['Beacon Hill under the gas lamps. On a clear night you can see the State House dome.', 'Someone across the street is always at their window when I’m at mine.'])); });
+    tap(L, 'left', 'A little side table with a lamp', 346, 480, 440, 800, function () { say('A lamp for reading in the window. Turn it up; the landing is darker than it ought to be.'); });
+    tap(L, 'left', 'An oval portrait', 346, 250, 440, 380, function () { say('Great-Grandmother Pickman, on her wedding day. She looks happier than she was. That was the photographer’s skill.'); });
   }
 
   /* ================= THE KITCHEN (through the baize door) ================= */
@@ -1096,6 +1100,18 @@
       setTimeout(function () { sp.textContent = t + ' … ' + reply; tone(220, 1.2, 'sine', .02, 200); }, 3200);
       setTimeout(function () { say(pick('mwr', ['The steam writes back sometimes. I don’t. Mostly.', 'Don’t write your name. It remembers names.', 'Wipe it, if you like. It comes back.'])); }, 4200);
       setTimeout(function () { fog.classList.remove('on'); after && after(); }, 9000);
+    });
+  }
+  function linen() {
+    card('<h2>The linen cupboard</h2><img class="rm-map" alt="Inside the linen cupboard: folded sheets and towels, some odd things tucked among them, and a faint glow at the back" src="' + A + 'linen-open.webp?v=1">' +
+      '<p class="rm-hand">Sheets, towels, lavender. And a set of false teeth, a porcelain doll’s arm, a horseshoe, and a box that says do not move these.</p>' +
+      '<p><button type="button" class="soc-btn rm-dig">Reach in behind the linen</button></p>');
+    var b = document.querySelector('.rm-dig'); if (!b) return;
+    b.addEventListener('click', function () {
+      tone(110, 2.5, 'sine', .03, 90); setTimeout(function () { tone(165, 2, 'sine', .02, 140); }, 400);
+      card('<h2>Behind the linen</h2><p class="rm-hand">Your hand goes past the sheets, past the back of the cupboard, and keeps going. The air on the other side is cold and smells of snow and pine. Somewhere a bell is ringing, very far off.</p>' +
+        '<p class="rm-hand">Then the wood is there again, solid, and your fingers are dusty.</p>' +
+        '<p>Not yet. The family says the way opens when the planets stand in a row. Great-Aunt Celandine kept the dates in her ephemeris. Someone has circled one.</p>');
     });
   }
   function tunnels(L) {
