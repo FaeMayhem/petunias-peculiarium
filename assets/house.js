@@ -95,14 +95,14 @@
       [['right', FIRE_OPEN ? 'wall-fire-open' : 'wall-fire'], ['back', 'wall-door'], ['left', 'wall-books']].forEach(function (w) {
         faces[w[0]].classList.add('h-tiled');
         for (var i = 0; i < 8; i++) { var t = el('span', 'h-strip', faces[w[0]]); t.style.left = (i * 12.5) + '%';
-          t.style.backgroundImage = 'url(' + A + w[1] + '.webp?v=5)'; t.style.backgroundPosition = (i / 7 * 100) + '% 0'; }
+          t.style.backgroundImage = 'url(' + A + w[1] + '.webp?v=6)'; t.style.backgroundPosition = (i / 7 * 100) + '% 0'; }
       });
       // floor and ceiling pass under and over you, so they are cut into tiles: a browser drops a whole
       // flat surface that crosses the eye, but only the one tile right under your feet goes missing
       ['floor', 'ceiling'].forEach(function (n) {
         for (var i = 0; i < 64; i++) { var t = el('span', 'h-tile', faces[n]); var cx = i % 8, cy = Math.floor(i / 8);
           t.style.left = (cx * 100 / 8) + '%'; t.style.top = (cy * 100 / 8) + '%';
-          t.style.backgroundImage = 'url(' + A + n + '.webp)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
+          t.style.backgroundImage = 'url(' + A + n + '.webp?v=2)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
       });
 
       // things on the other walls
@@ -546,7 +546,9 @@
     }
     function loop() {
       tYaw = dragYaw + (gyroOn && gyro ? gyro.yaw : 0);
-      var lim = pitchLimit() + 5; tPitch = Math.max(-lim, Math.min(lim, dragPitch + (gyroOn && gyro ? gyro.pitch - gyroOff : 0)));
+      var lim = pitchLimit() + 5;
+      if (gyroOn && gyro) { var over = dragPitch + gyro.pitch - gyroOff; if (Math.abs(over) > lim) gyroOff += (over - (over > 0 ? lim : -lim)) * .04; }   // held well up or down for a while: quietly re-centre, so you're never stuck looking at the floor
+      tPitch = Math.max(-lim, Math.min(lim, dragPitch + (gyroOn && gyro ? gyro.pitch - gyroOff : 0)));
       render(); raf = inside ? requestAnimationFrame(loop) : 0;
       var f = facing(); if (f !== lastFacing) { lastFacing = f; try { window.dispatchEvent(new CustomEvent('pec-facing', { detail: f })); } catch (e) {} }
     }
@@ -604,7 +606,11 @@
       var y = -Math.sin(g) * Math.sin(a) + Math.cos(g) * Math.sin(b) * Math.cos(a);
       var z = -Math.cos(g) * Math.cos(b);
       var head = Math.atan2(x, y) / r, elev = Math.asin(Math.max(-1, Math.min(1, z))) / r;
-      if (!gyro) { gyro = { h0: head, yaw: 0, pitch: 0, raw: 0 }; gyroOff = elev; }   // however you're holding it when you come in counts as looking straight ahead
+      // 16 Dec (Marie, phone on the bed): lying flat, the phone points at the ceiling or the floor and its heading means nothing.
+      // So while it's flat the room holds still, and "straight ahead" is taken only once the phone is held up.
+      if (Math.abs(elev) > 60) { if (gyro) gyro.flat = true; return; }
+      if (gyro && gyro.flat) { gyro.flat = false; gyro.h0 = head - gyro.yaw; gyro.raw = gyro.yaw; }   // picked up again: carry on from where the view was, no jump
+      if (!gyro) { gyro = { h0: head, yaw: 0, pitch: 0, raw: 0 }; gyroOff = elev; }   // however you're holding it when you first raise it counts as looking straight ahead
       var dh = head - gyro.h0; dh = ((dh + 540) % 360) - 180;             // unwrap
       var cont = gyro.raw + (((dh - gyro.raw + 540) % 360) - 180);       // keep turning past 180 smoothly
       gyro.raw = cont; if (Math.abs(cont - gyro.yaw) > .25) gyro.yaw = cont; if (Math.abs(elev - gyro.pitch) > .25) gyro.pitch = elev;   // a steady hand shouldn't redraw the room

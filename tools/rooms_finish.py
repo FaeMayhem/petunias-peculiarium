@@ -57,6 +57,23 @@ def relief(img, P):
     sh -= edges * P.rim
     return np.clip(1 + sh, .75, 1.25)[..., None]
 
+def bevel(img, P):
+    """16 Dec 2026 (Marie: "the nicest possible", uniform across every room): every flat shape gets a rounded, pillowed edge.
+    Find the drawing's own outlines, measure each pixel's distance in from the nearest one, and turn that into a soft
+    height: low at the outline, rising to a plateau inside. Light it from the top left, and shade the hollows along the
+    outlines. Works on any face, so nothing has to be redrawn to match."""
+    if P.bev <= 0: return 1.0
+    g = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+    e = cv2.Canny(cv2.GaussianBlur(g, (0, 0), 1.0), 18, 54)
+    e = cv2.dilate(e, np.ones((2, 2), np.uint8))
+    d = cv2.distanceTransform(255 - e, cv2.DIST_L2, 5).astype(np.float32)
+    hgt = 1 - np.exp(-d / P.brad)                              # 0 at an outline, ~1 a few pixels in
+    hgt = cv2.GaussianBlur(hgt, (0, 0), 1.2)
+    gx = cv2.Sobel(hgt, cv2.CV_32F, 1, 0, ksize=3); gy = cv2.Sobel(hgt, cv2.CV_32F, 0, 1, ksize=3)
+    lit = -(gx * .7 + gy * .7) * P.bev                         # faces turned toward the top-left light brighten
+    ao = (1 - P.bao) + P.bao * hgt                             # hollows along the outlines darken a little
+    return np.clip((1 + lit) * ao, .7, 1.3)[..., None]
+
 def texture(h, w, seed, P):
     rng = np.random.default_rng(seed)
     t = np.zeros((h, w), np.float32)
@@ -87,7 +104,7 @@ def finish(img, face, seed, P):
     h, w = img.shape[:2]
     img = soften(img, P)
     f = img.astype(np.float32) / 255
-    f = f * relief(img, P)
+    f = f * relief(img, P) * bevel(img, P)
     lm = tint(face, h, w, P)
     f = f * lm
     f = f + bloom(np.clip(f * 255, 0, 255).astype(np.uint8), P) * np.clip(lm, 0, 1.2)
@@ -106,6 +123,7 @@ class P:  # "medium", Marie's pick on 16 Dec 2026 (light and rich were the other
     rsig, rel, rim = 3.0, 2.6, 2.6
     bth, bsig, bamt = .72, 6, .75
     tex, grain, soft = .05, 3.2 / 255, .7
+    bev, brad, bao = .55, 7.0, .16   # the rounded-edge pass (16 Dec)
 
 def finish_file(src, dst, face, seed, q=80):
     """One picture, keeping any transparency (the guest rooms' windows, the study's fireplace opening)."""
