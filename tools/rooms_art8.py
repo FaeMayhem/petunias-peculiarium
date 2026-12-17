@@ -19,28 +19,66 @@ def eb(a, b): return (min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1
 def quad(d, pts, col, outline=None): d.polygon([P(*p) for p in pts], fill=col + (A,), outline=(outline + (A,)) if outline else None)
 BRICKS = [(96, 46, 36), (84, 40, 34), (104, 56, 42), (78, 44, 38)]
 
-def facade_side(im, d, s, z0, z1, rnd, h=9.5):
-    """a run of brick rowhouse fronts along one side of the street, X = s*4, from z0 to z1"""
+ALLEY = [(118, 58, 44), (104, 52, 40), (132, 72, 54), (96, 50, 42), (124, 66, 50)]
+GRANITE, GRANITE_D, IRON_K = (176, 170, 160), (130, 124, 116), (22, 22, 24)
+def facade_side(im, d, s, z0, z1, rnd, h=13.0):
+    """a run of brick rowhouses along one side of the lane, from Marie's photo of a Beacon Hill alley (16 Dec): deep red brick
+    in fine courses, granite lintels and sills, barred ground-floor windows, iron fire escapes on some, ivy, pots by the doors"""
     X = s * 4.2; z = z0
     while z < z1:
-        w = rnd.uniform(4.5, 6.5); ze = min(z1, z + w); c = rnd.choice(BRICKS); hh = h + rnd.uniform(-1.2, 1.2)
-        quad(d, [(X, EYE, z), (X, EYE, ze), (X, EYE - hh, ze), (X, EYE - hh, z)], c, (40, 20, 16))
-        quad(d, [(X, EYE - hh, z), (X, EYE - hh, ze), (X, EYE - hh - .4, ze), (X, EYE - hh - .4, z)], (40, 30, 30))
-        for r in range(3):
-            y0 = EYE - 3.2 - r * 2.6
+        w = rnd.uniform(4.0, 6.0); ze = min(z1, z + w); c = rnd.choice(ALLEY); hh = h + rnd.uniform(-1.5, 1.5)
+        quad(d, [(X, EYE, z), (X, EYE, ze), (X, EYE - hh, ze), (X, EYE - hh, z)], c, dk(c, .5))
+        y = EYE - .14                                                               # brick coursing
+        while y > EYE - hh:
+            a_, b_ = P(X, y, z), P(X, y, ze)
+            if abs(a_[0] - b_[0]) > 3: d.line((a_, b_), fill=lt(c, 1.18) + (45,), width=1)
+            y -= .16 if z > 4 else .12
+        quad(d, [(X, EYE - hh, z), (X, EYE - hh, ze), (X, EYE - hh - .35, ze), (X, EYE - hh - .35, z)], (50, 34, 30))      # cornice
+        quad(d, [(X, EYE - .9, z), (X, EYE - .9, ze), (X, EYE - 1.05, ze), (X, EYE - 1.05, z)], GRANITE_D)                  # a granite water table
+        floors = int((hh - 1.5) // 2.6)
+        for r in range(floors):
+            y0 = EYE - 1.6 - r * 2.6
             for k in range(2):
-                wz = z + .8 + k * (w - 1.6) / 2; lit = rnd.random() < .3
-                quad(d, [(X, y0, wz), (X, y0, wz + .9), (X, y0 - 1.6, wz + .9), (X, y0 - 1.6, wz)], (240, 196, 110) if lit else (24, 26, 40), (200, 190, 170))
-        dz = z + w / 2 - .5
-        quad(d, [(X, EYE, dz), (X, EYE, dz + 1), (X, EYE - 2.3, dz + 1), (X, EYE - 2.3, dz)], (24, 18, 16))
+                wz = z + .8 + k * (w - 1.8) / 2; lit = rnd.random() < .28
+                quad(d, [(X, y0, wz), (X, y0, wz + .9), (X, y0 - 1.6, wz + .9), (X, y0 - 1.6, wz)], (238, 192, 112) if lit else (26, 28, 40), (60, 40, 34))
+                quad(d, [(X, y0 - 1.6, wz - .12), (X, y0 - 1.6, wz + 1.02), (X, y0 - 1.85, wz + 1.02), (X, y0 - 1.85, wz - .12)], GRANITE)   # lintel
+                quad(d, [(X, y0 + .02, wz - .08), (X, y0 + .02, wz + .98), (X, y0 + .14, wz + .98), (X, y0 + .14, wz - .08)], GRANITE)       # sill
+                a_, b_ = P(X, y0 - .8, wz), P(X, y0 - .8, wz + .9); d.line((a_, b_), fill=(210, 200, 180, 160), width=1)
+                if r == 0:                                                          # iron bars on the ground floor
+                    for q in range(5): t = (q + .5) / 5; a_, b_ = P(X, y0, wz + .9 * t), P(X, y0 - 1.6, wz + .9 * t); d.line((a_, b_), fill=IRON_K + (A,), width=max(1, int(30 / max(wz, 1))))
+        # a fire escape down the front of some houses: platforms at each floor, ladders between, railings
+        if rnd.random() < .45 and floors >= 3:
+            fz = z + w * .55; fx = X - s * .55
+            for r in range(1, floors):
+                y0 = EYE - 1.6 - r * 2.6 + .1
+                quad(d, [(X, y0, fz - .2), (fx, y0, fz - .2), (fx, y0, fz + 1.4), (X, y0, fz + 1.4)], IRON_K)
+                for t in (0, .5, 1): a_, b_ = P(fx, y0, fz - .2 + 1.6 * t), P(fx, y0 - .9, fz - .2 + 1.6 * t); d.line((a_, b_), fill=IRON_K + (A,), width=1)
+                a_, b_ = P(fx, y0 - .9, fz - .2), P(fx, y0 - .9, fz + 1.4); d.line((a_, b_), fill=IRON_K + (A,), width=2)
+                a_, b_ = P(fx - s * .1, y0, fz + 1.3), P(fx - s * .1, y0 + 2.5, fz - .1); d.line((a_, b_), fill=IRON_K + (A,), width=2)   # the ladder down
+        dz = z + .25
+        quad(d, [(X, EYE, dz), (X, EYE, dz + 1), (X, EYE - 2.4, dz + 1), (X, EYE - 2.4, dz)], (20, 16, 14))                       # door
+        quad(d, [(X, EYE - 2.4, dz - .1), (X, EYE - 2.4, dz + 1.1), (X, EYE - 2.65, dz + 1.1), (X, EYE - 2.65, dz - .1)], GRANITE)
+        for k in range(2): quad(d, [(X, EYE - k * .18, dz - .1), (X - s * (.5 - k * .2), EYE - k * .18, dz - .1), (X - s * (.5 - k * .2), EYE - k * .18, dz + 1.1), (X, EYE - k * .18, dz + 1.1)], GRANITE)   # granite steps
+        if rnd.random() < .6:                                                       # ivy climbing beside the door
+            iz = dz + (1.3 if rnd.random() < .5 else -.6); top = rnd.uniform(2.5, 6)
+            for _ in range(int(40 * top)):
+                yy = EYE - rnd.uniform(0, top); zz = iz + rnd.uniform(-.35, .35) * (1 + (EYE - yy) / top); px, py = P(X - s * .02, yy, zz)
+                r_ = max(1, 6 / zz * 2); d.ellipse((px - r_, py - r_, px + r_, py + r_), fill=rnd.choice([(52, 96, 48), (70, 120, 56), (40, 80, 44)]) + (A,))
+        for k in range(rnd.randint(0, 2)):                                          # pots by the door
+            pz = dz + 1.2 + k * .5; a_, b_ = P(X - s * .25, EYE, pz), P(X - s * .25, EYE - .45, pz); r_ = max(2, 10 / pz * 2.4)
+            d.polygon([(a_[0] - r_, b_[1]), (a_[0] + r_, b_[1]), (a_[0] + r_ * .7, a_[1]), (a_[0] - r_ * .7, a_[1])], fill=(150, 80, 52, A))
+            d.ellipse((a_[0] - r_ * 1.4, b_[1] - r_ * 1.8, a_[0] + r_ * 1.4, b_[1] + r_ * .3), fill=rnd.choice([(60, 110, 56), (80, 130, 60)]) + (A,))
         z = ze + .05
 
 def ground(im, d, z0, z1, rnd, cobble=True):
-    quad(d, [(-4.2, EYE, z0), (4.2, EYE, z0), (4.2, EYE, z1), (-4.2, EYE, z1)], (110, 106, 100))       # pavements
+    GRANITE = (176, 170, 160)
+    quad(d, [(-4.2, EYE, z0), (4.2, EYE, z0), (4.2, EYE, z1), (-4.2, EYE, z1)], (110, 70, 56))          # brick walks
     for s in (-1, 1):
         z = z0
-        while z < z1: quad(d, [(s * 2.9, EYE, z), (s * 4.2, EYE, z), (s * 4.2, EYE, z + .9), (s * 2.9, EYE, z + .9)], rnd.choice([(118, 112, 106), (104, 100, 96)]), (80, 78, 76)); z += 1
-        quad(d, [(s * 2.8, EYE, z0), (s * 2.95, EYE, z0), (s * 2.95, EYE, z1), (s * 2.8, EYE, z1)], (150, 146, 140))                 # kerb
+        while z < z1:
+            for k in range(3): x0 = s * (2.9 + k * .44); quad(d, [(x0, EYE, z + (k % 2) * .2), (x0 + s * .42, EYE, z + (k % 2) * .2), (x0 + s * .42, EYE, z + .4 + (k % 2) * .2), (x0, EYE, z + .4 + (k % 2) * .2)], rnd.choice([(126, 74, 58), (112, 66, 52), (134, 82, 64)]), (80, 50, 40))
+            z += .42
+        quad(d, [(s * 2.8, EYE, z0), (s * 2.95, EYE, z0), (s * 2.95, EYE, z1), (s * 2.8, EYE, z1)], GRANITE)                 # granite kerb
     quad(d, [(-2.8, EYE, z0), (2.8, EYE, z0), (2.8, EYE, z1), (-2.8, EYE, z1)], (52, 50, 52))
     z = z0; row = 0
     while z < z1:
@@ -100,7 +138,7 @@ def street_away(end, seed):
     im, d = new(); rnd = random.Random(seed); ZE = 26
     ground(im, d, 1.0, ZE, rnd)
     for s in (-1, 1): facade_side(im, d, s, .6, ZE, rnd)
-    for z in (5, 13, 21): lamp_at(im, -3.4, z); lamp_at(im, 3.4, z + 4)
+    for z in (5, 13, 21): lamp_at(im, -3.3, z); lamp_at(im, 3.3, z + 4)
     d = ImageDraw.Draw(im)
     if end in ('grave', 'college'): gates(im, ZE, end)
     else:   # back towards Pickman House: its lamp and its railings, small, at the far end
