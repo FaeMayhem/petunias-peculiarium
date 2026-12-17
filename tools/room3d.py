@@ -167,7 +167,7 @@ def face_cam(eye, face):
     return c
 
 def screen_boxes(s, cam, face):
-    out = {}; Wp = FACE; Hp = 820 if face in ('front', 'right', 'back', 'left') else 824
+    out = {}; Wp = 824; Hp = 820 if face in ('front', 'right', 'back', 'left') else 824
     bpy.context.view_layer.update()
     for key, objs in HOT.items():
         xs, ys = [], []
@@ -187,7 +187,7 @@ def lamp_screen(s, cam, face):
     Hp = 820 if face in ('front', 'right', 'back', 'left') else 824; out = []
     for kind, loc, st in LAMPS:
         p = world_to_camera_view(s, cam, Vector(loc))
-        if p.z > 0 and 0 <= p.x <= 1 and 0 <= p.y <= 1: out.append([face, kind, round(p.x * FACE), round((1 - p.y) * Hp), st])
+        if p.z > 0 and 0 <= p.x <= 1 and 0 <= p.y <= 1: out.append([face, kind, round(p.x * 824), round((1 - p.y) * Hp), st])
     return out
 
 def render_room(room, eye, faces=None, samples=64):
