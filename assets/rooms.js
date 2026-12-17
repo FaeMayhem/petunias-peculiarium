@@ -205,6 +205,7 @@
         t.style.backgroundImage = 'url(' + A + name + '-' + n + '.webp?v=29)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
     });
     h.stage.classList.add('rm-' + name); h.guest(true); cur = name;
+    if (window.PeculiariumAtmos) window.PeculiariumAtmos.set(name, h.stage);
     if (h.roomTone) h.roomTone(name === 'hall' || name === 'kitchen'); outdoors(name === 'glass' || name === 'out' || name === 'street' || name === 'gatel' || name === 'gater'); scape(name);
     bar = el('div', 'soc-gbar rm-bar', h.stage, '<span class="soc-r-plate">' + esc(NAMES[name]) + '</span><button type="button" class="soc-btn rm-study">Back to the study</button>');
     bar.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
@@ -240,6 +241,7 @@
   function out(quiet) {
     var h = H(); if (!h || !cur) return;
     clear(); cur = null; outdoors(false); if (h.roomTone) h.roomTone(true);
+    if (window.PeculiariumAtmos) window.PeculiariumAtmos.set('study', h.stage);
     if (!quiet) { h.guest(false); h.turn(180); }
   }
   window.addEventListener('pec-house-leave', function () { if (cur) out(true); });

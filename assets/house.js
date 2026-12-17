@@ -662,6 +662,7 @@
       faces.front.appendChild(study);
       document.body.classList.add('in-house'); stage.classList.add('open');
       inside = true; lastFacing = ''; loop(); latch(); ambience(true); fireLoop();
+      if (window.PeculiariumAtmos) window.PeculiariumAtmos.set('study', stage);   // dust in the lamplight (atmos.js)
       // first time in the study: the landlady's tenancy agreement (the games you'd like to be part of). Asked once; changed at the gaming table.
       setTimeout(function () { var G = window.PeculiariumGames; if (inside && G && !G.signed()) G.agreement(function (how) {
         say(how === 'later' ? 'As you like. The gaming table is by the bookcase, whenever you want it.' : 'Signed. Welcome to the house. The gaming table is by the bookcase, if you change your mind.');
@@ -687,6 +688,7 @@
       if (!inside || busy) return; busy = true; closeForm();
       unmagnify(false);
       try { window.dispatchEvent(new CustomEvent('pec-house-leave')); } catch (e) {}
+      if (window.PeculiariumAtmos) window.PeculiariumAtmos.set(null);
       stage.classList.remove('guest', 'gdark');
       gyroOn = false; window.removeEventListener('deviceorientation', orient);
       var quick = calm();
