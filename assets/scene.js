@@ -37,7 +37,7 @@
   function pct(v, of) { return (v / of * 100) + '%'; }
   // place by centre x, bottom y and width (all design pixels)
   function place(el, x, yb, w) { el.style.left = pct(x - w / 2, SW); el.style.bottom = pct(SH - yb, SH); el.style.width = pct(w, SW); return el; }
-  function img(src, cls) { var i = document.createElement('img'); i.src = A + src + '.png'; i.alt = ''; i.draggable = false; if (cls) i.className = cls; return i; }
+  function img(src, cls) { var i = document.createElement('img'); i.src = A + src + '.png?v=3d1'; i.alt = ''; i.draggable = false; if (cls) i.className = cls; return i; }
   function thing(name, label, x, yb, w, src) {
     var b = document.createElement('button'); b.type = 'button'; b.className = 'st st-' + name; b.setAttribute('aria-label', label);
     if (src) b.appendChild(img(src));

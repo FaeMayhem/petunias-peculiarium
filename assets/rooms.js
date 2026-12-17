@@ -111,7 +111,7 @@
     }
     list.forEach(function (d, i) {
       var face = d[0], kind = d[1], x = d[2], y = d[3], s = d[4], box = d[5];
-      if (box) img(L, face, kind === 'oil' ? 'lamp-oil.png' : 'lamp-gas.png', box[0], box[1], box[2], box[3], 'rm-lampimg');
+      if (box) img(L, face, kind === 'oil' ? 'lamp-oil.png?v=3d1' : 'lamp-gas.png?v=3d1', box[0], box[1], box[2], box[3], 'rm-lampimg');
       var R = { candle: 70, candelabra: 95, gas: 105, lamp: 130, oil: 105, street: 170, spirit: 45, lantern: 80, bulb: 160 }[kind] * s;
       var halo = at(L, face, 'rm-halo rm-k-' + kind, x - R, y - R * .9, x + R, y + R * 1.1);
       halo.style.animationDelay = (-(i * .73) % 3).toFixed(2) + 's';
@@ -380,7 +380,7 @@
   /* ================= THE SÉANCE PARLOR ================= */
   function parlor(L) {
     // front: the table, the spirit board, two candles
-    img(L, 'front', 'parlor-board.png', ...B('front', 'a-board', [292, 488, 532, 588]), 'rm-board');
+    img(L, 'front', 'parlor-board.png?v=3d1', ...B('front', 'a-board', [292, 488, 532, 588]), 'rm-board');
     tap(L, 'front', 'The spirit board on the table. Tap to sit down.', ...B('front', 'table', [200, 470, 624, 610]), function () { openFrame('seance.html?embed=1', 'The séance table'); });
     tap(L, 'front', 'A chair, pulled up to the table', ...B('front', 'chair1', [96, 370, 206, 780]), function () { say('Atticus’s chair. He sits on the edge of it.'); });
     tap(L, 'front', 'A chair, pulled up to the table', ...B('front', 'chair2', [618, 370, 728, 780]), function () { say('Mine. The cushion’s flat on one side; I lean toward the board.'); });
@@ -390,7 +390,7 @@
     // back: the door to the hall, the drapes, the crystal ball
     tap(L, 'back', 'A door marked ASTROLOGY: not yet', ...B('back', 'astro', [316, 166, 508, 780]), function (b) { b.classList.add('rattle'); setTimeout(function () { b.classList.remove('rattle'); }, 600); say(pick('astro', ['The astrology room. Great-Aunt Celandine’s charts, and her telescope. It opens when the planets say so, and they haven’t.', 'Locked. The key is on a chain round Celandine’s neck, and Celandine has been dead since 1871. She still won’t give it up.'])); });
     tap(L, 'back', 'Double doors, back to the library', ...B('back', 'libdoors', [578, 120, 806, 780]), function () { creak(); go('library', 'door'); });
-    img(L, 'back', 'parlor-ball.png', ...B('back', 'a-ball', [116, 470, 206, 570]), 'rm-ball');
+    img(L, 'back', 'parlor-ball.png?v=3d1', ...B('back', 'a-ball', [116, 470, 206, 570]), 'rm-ball');
     // 16 Dec (Marie): more detail, shelves, artwork. tools/rooms_art13.py
     tap(L, 'front', 'A spirit photograph: a woman, and someone behind her', ...B('front', 'sp1', [40, 110, 230, 364]), function () { say(pick('sp1', ['William Mumler, Boston, 1862. He photographed Mary Todd Lincoln with Abraham’s hands on her shoulders. He was tried for fraud and acquitted.', 'Double exposure, the sceptics said. She paid five dollars for it, and she looked at it every day.'])); });
     tap(L, 'front', 'Another spirit photograph', ...B('front', 'sp2', [594, 110, 784, 364]), function () { say(pick('sp2', ['The extra is always a little blurred. The dead don’t sit still for the exposure.', 'I know who that is behind her. So does she. Neither of us will say.'])); });
@@ -456,7 +456,7 @@
     T3(L, 'can', 'A watering can', function () { drip(5); say(pick('wcan', ['You water the pots. They look grateful. It’s hard to tell with geraniums.', 'Rainwater. The good stuff. Petunia says it remembers where it fell.'])); });
     // the crow playground (16 Dec, Marie: Petunia gets on with animals, crows especially). Put out peanuts and a crow comes down;
     // now and then it leaves something shiny in the saucer. Gifts are kept in pec-crow.
-    var crow = img(L, 'right', 'yard-crow.png', ...B('right', 'a-crow', [690, 380, 780, 462]), 'rm-crow');
+    var crow = img(L, 'right', 'yard-crow.png?v=3d1', ...B('right', 'a-crow', [690, 380, 780, 462]), 'rm-crow');
     var cs = {}; try { cs = JSON.parse(ls('pec-crow') || '{}'); } catch (e) {}
     var GIFTS = ['a brass button', 'a thimble', 'a bent spoon', 'a little key', 'a bit of red glass', 'a tooth (not a crow’s)', 'a ring with no stone', 'a marble', 'a cufflink marked A.N.'];
     function caw(n) { for (var k = 0; k < (n || 2); k++) setTimeout(function () { tone(520, .22, 'sawtooth', .03, 360); }, k * 320); }
@@ -637,7 +637,7 @@
     var fire = at(L, 'front', 'rm-kfire', ...B('front', 'a-fire', [382, 520, 458, 770]), '<i></i><i></i><i></i>'), fglow = at(L, 'front', 'rm-halo rm-kglow', ...(function (f) { return [f[0] - 150, f[1] - 60, f[2] + 150, f[3] + 60]; })(B('front', 'a-fire', [382, 520, 458, 770])));
     var kst = at(L, 'front', 'rm-ksteam', ...B('front', 'a-steam', [300, 250, 400, 400]), '<i></i><i></i><i></i>');
     // Vesalius sleeps on the warm end of a banked range; stoke it and he hops down to the floor (16 Dec, Marie)
-    var cat = img(L, 'front', 'kitchen-cat.png', ...B('front', 'a-cat', [530, 376, 700, 486]), 'rm-cat');
+    var cat = img(L, 'front', 'kitchen-cat.png?v=3d1', ...B('front', 'a-cat', [530, 376, 700, 486]), 'rm-cat');
     function range() {
       fire.classList.toggle('on', !!ks.stoked); fglow.classList.toggle('off', !ks.stoked); if (!ks.stoked) kst.classList.remove('on');
       cat.classList.toggle('down', !!ks.stoked);
@@ -684,7 +684,7 @@
       if (pumping) return;
       if (ks.sink && Math.random() < .25 && !calm()) {
         ks.sink = 0; ksave(); sink.classList.add('draining'); water(2.4, 800, .14, true);
-        var sw = B('back', 'a-sink', [404, 540, 748, 588]), tt = img(L, 'back', 'glass-tentacle.png', sw[0] + (sw[2] - sw[0]) * .35, sw[1] - 200, sw[0] + (sw[2] - sw[0]) * .65, sw[1] + 20, 'rm-wctent rm-sway');
+        var sw = B('back', 'a-sink', [404, 540, 748, 588]), tt = img(L, 'back', 'glass-tentacle.png?v=3d1', sw[0] + (sw[2] - sw[0]) * .35, sw[1] - 200, sw[0] + (sw[2] - sw[0]) * .65, sw[1] + 20, 'rm-wctent rm-sway');
         var thing = TAKE[spread] || 'a spoon'; lodgerTake(thing); tone(70, 1.4, 'sawtooth', .03, 45);
         setTimeout(function () { tt.classList.add('down'); }, 2200); setTimeout(function () { tt.remove(); sink.classList.remove('draining'); sinkShow(); }, 3200);
         say('Plug out, and the water goes, and something comes up the other way. It takes ' + thing + ' off the table and goes back down with it. The Lodger Below. It always gives things back, eventually. Check the drain in the yard.');
@@ -748,7 +748,7 @@
     var jarEl = null, jarTap = null;
     function jar() {
       if (jarEl) jarEl.remove(); if (jarTap) jarTap.remove(); var w = st.jar === 'out' ? jarOut : jarIn;
-      jarEl = img(L, w.f, 'bath-jar.png', w.b[0], w.b[1], w.b[2], w.b[3], 'rm-bjar');
+      jarEl = img(L, w.f, 'bath-jar.png?v=3d1', w.b[0], w.b[1], w.b[2], w.b[3], 'rm-bjar');
       jarTap = tap(L, w.f, st.jar === 'out' ? 'The specimen jar, on the console table. Tap to put it back in the tub.' : 'A specimen jar, standing in the bathtub. Tap to lift it out.', w.b[0], w.b[1], w.b[2], w.b[3], function () {
         if (st.tub === 'full' && st.jar !== 'out') { say(pick('jarw', ['It’s having a soak. Pull the plug first.', 'Not while it’s in the water. Drain the tub.'])); return; }
         st.jar = st.jar === 'out' ? '' : 'out'; save(); tone(300, .2, 'triangle', .02); jar();
@@ -800,7 +800,7 @@
     var r = Math.random(), moths = ls('pec-moths') === '1';
     if (r < .1 || /[?&]tentacle=1/.test(location.search)) {
       var bw = B('left', 'a-bowl', [120, 560, 260, 640]), up = true;
-      var t = img(L, 'left', 'glass-tentacle.png', bw[0] - 30, bw[1] - 260, bw[2] + 30, bw[1] + 30, 'rm-wctent' + (calm() ? '' : ' rm-sway'));
+      var t = img(L, 'left', 'glass-tentacle.png?v=3d1', bw[0] - 30, bw[1] - 260, bw[2] + 30, bw[1] + 30, 'rm-wctent' + (calm() ? '' : ' rm-sway'));
       tone(80, 1, 'sawtooth', .03, 50); water(1.2, 300, .1);
       var t1 = tap(L, 'left', 'A tentacle, up out of the water closet. Push it back down.', bw[0] - 30, bw[1] - 260, bw[2] + 30, bw[1] + 30, function () {
         if (!up) return; up = false; t.classList.add('down'); water(1.4, 260, .14, true); tone(60, .6, 'sine', .05, 40);
@@ -929,7 +929,7 @@
   function glasshouse(L) {
     // 16 Dec: rebuilt in 3D, tools/room3d_glass.py; the sky shows through every pane
     ['front', 'right', 'left', 'ceiling'].forEach(function (f, i) { skyAt(L, f, 0, 0, 824, f === 'ceiling' ? 824 : 820, i === 0 ? [24, 10, 9] : null); });
-    img(L, 'front', 'glass-tentacle.png', ...B('front', 'a-tent', [520, 140, 760, 520]), 'rm-sway');
+    img(L, 'front', 'glass-tentacle.png?v=3d1', ...B('front', 'a-tent', [520, 140, 760, 520]), 'rm-sway');
     T3(L, 'lantern', 'A lantern hanging from the roof', function () { say('Paraffin. It keeps the frost off the belladonna on the bad nights. The tentacled one leans toward it.'); });
     T3(L, 'tentacle', 'Something with tentacles, in a big pot: do not feed', function (b) {
       var t = L.front.querySelector('.rm-sway'); if (t) { t.classList.remove('grab'); void t.offsetWidth; t.classList.add('grab'); }
@@ -1572,7 +1572,7 @@
           im.style.left = (p[1] / 360 * 100) + '%'; im.style.top = (p[2] / 580 * 100) + '%'; im.style.width = (p[3] / 360 * 100) + '%';
           im.style.transform = 'rotate(' + p[4] + 'deg)' + (p[5] ? ' ' + p[5] : '');
         }); });
-        img(L, 'front', 'lab-straps.png', sb[0], sb[1], sb[2], sb[3], 'rm-straps');
+        img(L, 'front', 'lab-straps.png?v=3d1', sb[0], sb[1], sb[2], sb[3], 'rm-straps');
         tap(L, 'front', 'The Subject, on the slab', sb[0], sb[1], sb[2], sb[3], function () {
           var miss = FRAME.filter(function (b) { return !f[b[0]]; });
           say(!have.length ? 'Nothing on the slab yet. The frame comes from the specimens: find the keyholes, and the bones come down here.'
@@ -1583,7 +1583,7 @@
       var c = Fr.chalk; if (c) at(L, 'front', 'rm-chalk', c[0], c[1], c[2], c[3], '<b>SUBJECT</b><span>Frame&nbsp;' + have.length + '/10</span><span>Works&nbsp;' + haveW.length + '/12</span><span>Coat&nbsp;–</span><i>' + (have.length === 10 ? 'Frame done.' : 'Bones upstairs.') + '</i>');
       var pn = Fr.panel;
       if (pn) {
-        var pw = pn[2] - pn[0], ph = pn[3] - pn[1], lever = img(L, 'front', 'lab-lever.png', pn[0] + pw * .25, pn[1] + ph * .35, pn[0] + pw * .75, pn[1] + ph * .75, 'rm-lever');
+        var pw = pn[2] - pn[0], ph = pn[3] - pn[1], lever = img(L, 'front', 'lab-lever.png?v=3d1', pn[0] + pw * .25, pn[1] + ph * .35, pn[0] + pw * .75, pn[1] + ph * .75, 'rm-lever');
         tap(L, 'front', 'A great lever on the electrical panel', pn[0], pn[1], pn[2], pn[3], function () {
           lever.classList.add('pulled'); zap(); setTimeout(function () { lever.classList.remove('pulled'); }, 900);
           if (have.length === 10 && haveW.length === 12) { reanimate(); return; }
@@ -1597,7 +1597,7 @@
       WORKS.forEach(function (w, i) {
         var r = Ri['shelf' + (Math.floor(i / 4) + 1)]; if (!r) return;
         var cw = (r[2] - r[0]) / 4, x0 = r[0] + (i % 4) * cw + cw * .12, x1 = x0 + cw * .76, h = Math.min((r[3] - r[1]) * 1.1, (x1 - x0) * 1.5), got = og[w[0]];
-        at(L, 'right', 'rm-jar' + (got ? ' got' : ''), x0, r[3] - h, x1, r[3], '<img alt="" src="' + A + 'lab-jar.png">' + (got && w[2] ? '<img class="rm-organ" alt="" src="' + ST + w[2] + '">' : '') + '<span>' + esc(w[1]) + '</span>');
+        at(L, 'right', 'rm-jar' + (got ? ' got' : ''), x0, r[3] - h, x1, r[3], '<img alt="" src="' + A + 'lab-jar.png?v=3d1">' + (got && w[2] ? '<img class="rm-organ" alt="" src="' + ST + w[2] + '">' : '') + '<span>' + esc(w[1]) + '</span>');
         tap(L, 'right', 'A specimen jar labelled ' + w[1], x0, r[3] - h, x1, r[3], function () {
           say(got ? 'The ' + w[1].toLowerCase() + '. Yours, safe in spirits.' : w[0] === 'pineal' ? 'Misfiled. Somebody wrote “seat of the s…” on the label and I crossed it out. It arrives last.' : 'Empty. The ' + w[1].toLowerCase() + ' arrives with the season, with one of the episodes.');
         });

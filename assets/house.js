@@ -29,7 +29,7 @@
     /* ---------- the key on the wall (under the mourning wreath) ---------- */
     var key = document.createElement('button'); key.type = 'button'; key.className = 'st st-key';
     key.setAttribute('aria-label', 'A brass key on a hook. Tap to step into the study.');
-    var ki = document.createElement('img'); ki.src = A + 'key.png'; ki.alt = ''; ki.draggable = false; key.appendChild(ki);
+    var ki = document.createElement('img'); ki.src = A + 'key.png?v=3d1'; ki.alt = ''; ki.draggable = false; key.appendChild(ki);
     key.style.left = ((40 - 26) / SW * 100) + '%'; key.style.bottom = ((SH - 452) / SH * 100) + '%'; key.style.width = (52 / SW * 100) + '%';
     // a little paper tag on the key, in Petunia's hand
     var tag = document.createElement('span'); tag.className = 'st-key-tag'; tag.setAttribute('aria-hidden', 'true'); tag.textContent = 'Come in'; key.appendChild(tag);
@@ -192,7 +192,7 @@
         }
         say(pickLine('keys', ['Not yours. Not yet.', 'The cellar, the attic, the jar cabinet, and one nobody remembers.', 'Every key in the house but the one you want.', 'They’re warm. Someone was just holding them.']));
       });
-      ring.classList.add('h-keyring'); ring.innerHTML = '<img src="assets/house/keyring.png" alt="">';
+      ring.classList.add('h-keyring'); ring.innerHTML = '<img src="assets/house/keyring.png?v=3d1" alt="">';
       if (!hasKey()) ring.classList.add('h-glint');
       // PAINTINGS (9 Dec). Uncle Mortimer, right of the door: his eyes follow you.
       var mort = hot(faces.back, 'A portrait of Uncle Mortimer in an oval gilt frame. His eyes follow you.', 614, 72, 774, 304, function (b) {
@@ -200,7 +200,7 @@
         say(pickLine('mort', ['Uncle Mortimer. You’ve met his skull. It’s on the shelf.', 'He never liked visitors. He still doesn’t.', 'Painted the week before he died. He sat very still for it. Practice, perhaps.', 'Don’t stare back. He wins.']));
       });
       mort.classList.add('h-painting', 'h-mort');
-      mort.innerHTML = '<img src="assets/house/portrait-mortimer.png" alt=""><i class="h-pupil" style="left:41.5%;top:40.7%"></i><i class="h-pupil" style="left:58.5%;top:40.7%"></i>';
+      mort.innerHTML = '<img src="assets/house/portrait-mortimer.png?v=3d1" alt=""><i class="h-pupil" style="left:41.5%;top:40.7%"></i><i class="h-pupil" style="left:58.5%;top:40.7%"></i>';
       var pupils = mort.querySelectorAll('.h-pupil'), wander = 0;
       function lookAt(x, y) {
         if (calm()) return;
@@ -260,16 +260,16 @@
         return b;
       }
       // a braided hearth rug, lying flat on the floor in front of the fire
-      var rug = el('div', 'h-prop h-rug', cube); rug.innerHTML = '<img src="assets/house/hearthrug.png" alt="">';
+      var rug = el('div', 'h-prop h-rug', cube); rug.innerHTML = '<img src="assets/house/hearthrug.png?v=3d1" alt="">';
       rug.style.width = 'calc(var(--S) * .36)'; rug.style.height = 'calc(var(--S) * .24)'; rug.style.left = 'calc(var(--S) * -.18)'; rug.style.top = 'calc(var(--S) * -.12)';
       rug.style.transform = 'var(--cam) translate3d(calc(var(--S) * .33), calc(var(--H) / 2 - 1px), 0px) rotateX(90deg) rotateZ(90deg)';
       // the armchair, on the rug in front of the fireplace, turned toward the fire
-      var chairB = prop('h-armchair', 'assets/house/armchair.png?v=2', .3, -.2, .22, 300 / 180, -35, 'A red wingback armchair with a knitted throw, in front of the fire', function (b) {
+      var chairB = prop('h-armchair', 'assets/house/armchair.png?v=3d1', .3, -.2, .22, 300 / 180, -35, 'A red wingback armchair with a knitted throw, in front of the fire', function (b) {
         b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge');
         say(pickLine('armchair', ['Her reading chair. The dent in the cushion is exactly her shape.', 'Sit, if you like. Vesalius will want it back.', 'The throw is half-finished. So is the chair, honestly. The springs have opinions.']));
       });
       // the little table beside it, with her craft basket and the kerosene lamp
-      var tbl = prop('h-sidetable', 'assets/house/sidetable.png', .4, .34, .2, 220 / 150, 15, '', null);   // bigger (Marie, 11 Dec: it was minuscule next to the chair)
+      var tbl = prop('h-sidetable', 'assets/house/sidetable.png?v=3d1', .4, .34, .2, 220 / 150, 15, '', null);   // bigger (Marie, 11 Dec: it was minuscule next to the chair)
       tbl.insertAdjacentHTML('beforeend', '<span class="h-lampglow"></span><span class="h-lampflame"></span>');
       function pbtn(parent, cls, label, x0, y0, x1, y1, fn) { var b = el('button', 'h-pbtn ' + cls, parent); b.type = 'button'; b.setAttribute('aria-label', label); b.style.left = x0 + '%'; b.style.top = y0 + '%'; b.style.width = (x1 - x0) + '%'; b.style.height = (y1 - y0) + '%'; b.addEventListener('click', fn); return b; }
       pbtn(tbl, '', 'A craft basket full of yarn and knitting needles', 8, 24, 56, 58, function () {
@@ -356,12 +356,12 @@
         }[SEA[seaI]]));
       });
       sea.classList.add('h-painting', 'h-sea');
-      sea.innerHTML = '<img src="assets/house/seascape-calm.png" alt="">';
+      sea.innerHTML = '<img src="assets/house/seascape-calm.png?v=3d1" alt="">';
       var seaImg = sea.querySelector('img');
       window.addEventListener('pec-facing', function (e) {
         if (e.detail === 'back') return;                     // changes only while your back is turned
         seaI = (seaI + 1 + Math.floor(Math.random() * 3)) % SEA.length;
-        seaImg.src = 'assets/house/seascape-' + SEA[seaI] + '.png';
+        seaImg.src = 'assets/house/seascape-' + SEA[seaI] + '.png?v=3d1';
       });
       // the letter slot: leave a note for Miss Pickman (goes to the board worker's letters; Marie reads them on backstage)
       var slot = el('button', 'h-hot h-slot', faces.back); slot.type = 'button'; pos(slot, 352, 432, 472, 452);
