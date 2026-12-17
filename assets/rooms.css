@@ -248,3 +248,9 @@ html.calm .house .h-glayer .rm-roll.on { animation: none; }
 .rm-dark-btns { display: flex; gap: .8rem; }
 .rm-dark button { font: inherit; cursor: pointer; padding: .45rem 1rem; color: #cfc4ae; background: #1a1410; border: 1px solid #4a3a28; border-radius: 3px; }
 .rm-dark button:focus-visible { outline: 2px solid #c49a48; }
+/* the seed tray: what you've sown comes up over the days */
+.house .h-glayer .rm-tray { position: absolute; pointer-events: none; }
+.house .h-glayer .rm-tray i { position: absolute; bottom: 30%; width: 3px; height: var(--h); background: #4f8a3a; border-radius: 2px; }
+.house .h-glayer .rm-tray i::before, .house .h-glayer .rm-tray i::after { content: ""; position: absolute; top: 0; width: 9px; height: 6px; background: #6aa84a; border-radius: 6px 0; }
+.house .h-glayer .rm-tray i::before { right: 2px; transform: rotate(-20deg); } .house .h-glayer .rm-tray i::after { left: 2px; border-radius: 0 6px; transform: rotate(20deg); }
+.house .h-glayer .rm-tray i.grown::before, .house .h-glayer .rm-tray i.grown::after { width: 14px; height: 9px; }

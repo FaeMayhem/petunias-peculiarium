@@ -197,12 +197,12 @@
   }
   function build(name) {
     var h = H(); clear(); var L = layers();
-    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + name + '-' + n + '.webp?v=26">'; });
+    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + name + '-' + n + '.webp?v=27">'; });
     // floor and ceiling in 64 tiles, like the house's own: a browser drops a whole flat surface that crosses the eye
     ['floor', 'ceiling'].forEach(function (n) {
       for (var i = 0; i < 64; i++) { var t = el('span', 'h-tile', L[n]), cx = i % 8, cy = Math.floor(i / 8);
         t.style.left = (cx * 100 / 8) + '%'; t.style.top = (cy * 100 / 8) + '%';
-        t.style.backgroundImage = 'url(' + A + name + '-' + n + '.webp?v=26)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
+        t.style.backgroundImage = 'url(' + A + name + '-' + n + '.webp?v=27)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
     });
     h.stage.classList.add('rm-' + name); h.guest(true); cur = name;
     if (h.roomTone) h.roomTone(name === 'hall' || name === 'kitchen'); outdoors(name === 'glass' || name === 'out' || name === 'street' || name === 'gatel' || name === 'gater'); scape(name);
@@ -732,7 +732,62 @@
     tap(L, 'right', 'Red poppies', 60, 300, 240, 612, function () { say('Papaver somniferum. Laudanum, morphine, sweet dreams and no waking. Every Victorian medicine cabinet had a little of this.'); });
     tap(L, 'right', 'Wolfsbane', 310, 270, 410, 612, function () { say('Wolfsbane. Aconite. Poisonous enough that you should wear gloves to pick it. Werewolves are said to dislike it. I haven’t asked one.'); });
     tap(L, 'right', 'Pitcher plants', 460, 360, 690, 612, function () { say('Pitcher plants. Insects go in. Insects don’t come out. I find them restful.'); });
-    tap(L, 'right', 'A watering can', 650, 680, 800, 800, function () { say('Rainwater only. The tentacled one gets something else. Don’t ask what.'); });
+    /* tending (16 Dec, Marie): water, feed and mist; sow seeds from the cabinet and watch them come up over the next days.
+       Kept in pec-glass: { w: day watered, f: day fed, sown: [[seedIndex, day sown], ...] }. Nothing dies; plants only sulk. */
+    var gs = {}; try { gs = JSON.parse(ls('pec-glass') || '{}'); } catch (e) {}
+    function gsave() { ls('pec-glass', JSON.stringify(gs)); }
+    var today = Math.floor(Date.now() / 864e5);
+    function thirsty() { return !gs.w || today - gs.w >= 2; }
+    tap(L, 'right', 'A watering can. Tap to water the glasshouse.', 650, 680, 800, 800, function () {
+      water(2.4, 2600, .1); if (!thirsty()) { say('They’ve had plenty. Drown a belladonna and it sulks for a week.'); return; }
+      gs.w = today; gsave(); say(pick('wat', ['Rainwater, from the butt by the door. The foxgloves perk up; the mandrake pretends it didn’t need it.', 'Watered. The tentacled one gets something else. Don’t ask what.']));
+    });
+    tap(L, 'back', 'A sack of bone meal by the door. Tap to feed the plants.', 560, 700, 640, 800, function () {
+      if (gs.f && today - gs.f < 3) { say('Fed already. Too much bone meal and the roses start asking for more.'); return; }
+      gs.f = today; gsave(); noise(.6, 600, .05); say('Bone meal, from downstairs. Ground fine. I don’t tell the roses where it came from, and they don’t ask.');
+    });
+    tap(L, 'left', 'The fern case. Tap to mist the ferns.', 60, 290, 330, 560, function () { noise(.8, 4000, .03); say(pick('mist', ['Misted. Fern madness, they called it in the 1850s: every parlor in Boston had a case like this.', 'They like it damp and dim. So do I.'])); });
+    tap(L, 'left', 'A tool board: the shears, a trowel, a hand fork, gloves and a dibber', 286, 236, 430, 494, function () { say('The shears are back on their nail, where they belong. They were floating. I asked them not to.'); });
+    // the plants say if they're thirsty
+    if (thirsty()) setTimeout(function () { if (cur === 'glass') say('The foxgloves are drooping. The watering can is by the bench.'); }, 4000);
+    // the seed cabinet
+    var SEEDS = [['Mandragora officinarum', 'Mandrake', 'Plant it at night. When it’s pulled, it screams. Use cotton wool in your ears, or a dog. I prefer cotton wool.'],
+      ['Aconitum napellus', 'Wolfsbane', 'Monkshood. A purple helmet of a flower, and every part of it will stop your heart.'],
+      ['Atropa belladonna', 'Deadly nightshade', 'Beautiful lady. Three berries for a child, ten for a grown man.'],
+      ['Digitalis purpurea', 'Foxglove', 'Dr. Withering found the heart medicine in it in 1785, from a Shropshire herb woman’s recipe.'],
+      ['Papaver somniferum', 'Opium poppy', 'Sleep-bringing. Laudanum starts here, and so do a great many sad stories.'],
+      ['Hyoscyamus niger', 'Henbane', 'Hag’s herb. Witches’ flying ointment, if you believe the trials. I believe the trials believed it.'],
+      ['Datura stramonium', 'Thorn apple', 'Jimsonweed. Jamestown soldiers ate it in 1676 and spent eleven days being very silly.'],
+      ['Conium maculatum', 'Hemlock', 'Socrates. Purple spots on the stem. Smells of mice.'],
+      ['Artemisia absinthium', 'Wormwood', 'For the absinthe. The green fairy starts as a grey-green leaf.'],
+      ['Valeriana officinalis', 'Valerian', 'For sleep. Smells of old socks. Vesalius rolls in it.'],
+      ['Ricinus communis', 'Castor bean', 'Castor oil from the seed. Something much worse from the seed as well.'],
+      ['Tanacetum parthenium', 'Feverfew', 'For headaches. One of the few things in here that only helps.']];
+    var tray = at(L, 'right', 'rm-tray', 314, 592, 546, 648);
+    function trayDraw() {
+      var sown = gs.sown || [];
+      tray.innerHTML = sown.slice(-6).map(function (sv, i) {
+        var age = today - sv[1], h = age < 1 ? 0 : age < 3 ? 14 : 30;
+        return '<i style="left:' + (8 + i * 16) + '%;--h:' + h + 'px"' + (age >= 3 ? ' class="grown"' : '') + '></i>';
+      }).join('');
+    }
+    trayDraw();
+    function cabinet() {
+      var sown = gs.sown || [];
+      card('<h2>The seed cabinet</h2><p class="rm-hand">Rare, medicinal and poisonous, a drawer for each. Pick one and sow it in the tray; come back over the next few days to see what comes up.</p>' +
+        (sown.length ? '<p class="rm-hand">In the tray: ' + sown.slice(-6).map(function (sv) { var age = today - sv[1]; return SEEDS[sv[0]][1] + (age < 1 ? ' (just sown)' : age < 3 ? ' (a seedling)' : ' (up and growing)'); }).join(', ') + '.</p>' : '') +
+        '<div class="rm-drawers">' + SEEDS.map(function (sd, i) { return '<button type="button" class="rm-drawer" data-s="' + i + '"><b>' + sd[1] + '</b><small>' + sd[0] + '</small></button>'; }).join('') + '</div>');
+      Array.prototype.forEach.call(document.querySelectorAll('.rm-drawer[data-s]'), function (b) { b.addEventListener('click', function () {
+        var i = +b.getAttribute('data-s'), sd = SEEDS[i];
+        card('<h2>' + sd[1] + '</h2><p class="rm-hand"><i>' + sd[0] + '</i></p><p>' + sd[2] + '</p><p><button type="button" class="soc-btn rm-sow">Sow a few in the tray</button> <button type="button" class="soc-btn rm-back">Back to the cabinet</button></p>');
+        document.querySelector('.rm-back').addEventListener('click', cabinet);
+        document.querySelector('.rm-sow').addEventListener('click', function () {
+          gs.sown = (gs.sown || []).concat([[i, today]]).slice(-6); gsave(); trayDraw(); closeFrame(); tone(600, .2, 'triangle', .02);
+          say('Sown. Water them, and give them a day or two. ' + (i === 0 ? 'Don’t be here when the mandrake comes up.' : 'They’ll come up when they’re ready, not when you are.'));
+        });
+      }); });
+    }
+    tap(L, 'right', 'A seed cabinet: rare, medicinal and poisonous seeds. Tap to open it.', 296, 560, 564, 800, function () { tone(160, .4, 'sawtooth', .012, 120); cabinet(); });
     tap(L, 'back', 'The glazed door, back to the kitchen', 290, 96, 534, 800, function () { creak(); go('kitchen', 'door'); });
     tap(L, 'back', 'Aloe', 60, 380, 240, 612, function () { say('Aloe, for burns. In this house there are a lot of burns.'); });
     tap(L, 'back', 'Feverfew', 600, 380, 770, 612, function () { say('Feverfew, for the headaches. Also for the fevers, in theory. Mostly the headaches.'); });
@@ -1247,6 +1302,6 @@
   }
 
   // the style sheet for the rooms, alongside the house's
-  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=16'; document.head.appendChild(l); })();
+  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=17'; document.head.appendChild(l); })();
   window.PeculiariumRooms = { go: go, out: out, current: function () { return cur; }, keys: keyRing };
 })();
