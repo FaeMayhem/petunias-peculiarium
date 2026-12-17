@@ -278,10 +278,10 @@
   }
 
   /* ---------- Petunia's keys (Marie's devices only, 11 Dec): every door in the house, on one ring ---------- */
-  var KEYS = [['out', 'The front door', '#c49a48'], ['hall', 'The hall', '#c49a48'], ['library', 'The library', '#b07a3a'], ['parlor', 'The séance parlor', '#b07a3a'],
+  var KEYS = [['out', 'The front door', '#c49a48'], ['street', 'The front gate, to the street', '#3a3a40'], ['hall', 'The hall', '#c49a48'], ['library', 'The library', '#b07a3a'], ['occult', 'Behind the chained case', '#5a2a6a'], ['parlor', 'The séance parlor', '#b07a3a'],
     ['music', 'The music room', '#c49a48'], ['map', 'The map room', '#c49a48'], ['kitchen', 'The kitchen', '#8a8a90'], ['glass', 'The glasshouse', '#6a9a70'],
-    ['land', 'The landing', '#c49a48'], ['bath', 'The bathroom', '#8a8a90'], ['attic', 'The attic', '#7a6a5a'], ['lab', 'The cellar: the laboratory', '#5a5a60'],
-    ['tunnels', 'Atticus’s tunnels', '#4a4a50'], ['society', 'The Society room', '#a03040'], ['private', 'Petunia’s rooms', '#2a2a30'], ['mine', 'Marie’s room', '#8a5aa0'], ['experiment', 'The experiment room', '#6a8a7a'], ['wing', 'The Lodger Wing', '#c49a48'], ['roof', 'The roof', '#4a5a8a'], ['street', 'The front gate, to the street', '#3a3a40'], ['occult', 'Behind the chained case', '#5a2a6a'], ['penelope', 'Penelope’s room', '#9a2a2a']];
+    ['land', 'The landing', '#c49a48'], ['bath', 'The bathroom', '#8a8a90'], ['attic', 'The attic', '#7a6a5a'], ['roof', 'The roof', '#4a5a8a'], ['lab', 'The cellar: the laboratory', '#5a5a60'],
+    ['tunnels', 'Atticus’s tunnels', '#4a4a50'], ['society', 'The Society room', '#a03040'], ['private', 'Petunia’s rooms', '#2a2a30'], ['mine', 'Marie’s room', '#8a5aa0'], ['experiment', 'The experiment room', '#6a8a7a'], ['wing', 'The Lodger Wing', '#c49a48'],  ['penelope', 'Penelope’s room', '#9a2a2a']];
   function keySVG(c) { return '<svg viewBox="0 0 64 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="' + c + '" stroke-width="4"/><circle cx="12" cy="12" r="3" fill="' + c + '"/><path d="M21 12h36v5h-5v-3h-4v4h-5v-4h-4" fill="none" stroke="' + c + '" stroke-width="4" stroke-linejoin="round"/></svg>'; }
   function keyRing() {
     var f = card('<h2 style="color:#2a1a10">My keys</h2><p class="rm-hand">Every door in the house, on one ring. Two of them are mine alone.</p><div class="rm-keyring">' +
@@ -1613,6 +1613,6 @@
   }
 
   // the style sheet for the rooms, alongside the house's
-  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=23'; document.head.appendChild(l); })();
+  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=24'; document.head.appendChild(l); })();
   window.PeculiariumRooms = { go: go, out: out, current: function () { return cur; }, keys: keyRing };
 })();
