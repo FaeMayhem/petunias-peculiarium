@@ -696,6 +696,9 @@
 
   /* ================= THE SOCIETY ROOM (behind the Lantern & Lancet cupboard) ================= */
   function society(L) {
+    // shackles (16 Dec, Marie): the Society's lectures are not all lectures
+    img(L, 'back', 'shackle-wall.png', 80, 330, 220, 498, 'rm-shackle'); img(L, 'back', 'shackle-floor.png', 60, 724, 280, 808, 'rm-shackle');
+    tap(L, 'back', 'Cuffs bolted to the wall, and a ring in the floor beneath them', 60, 330, 280, 808, function () { noise(.3, 1000, .05); say(pick('shk3', ['For demonstrations. The Society believes in hands-on learning.', 'Some members volunteer for the demonstrations. We find they come back, too.', 'Resurrection men delivered, and sometimes the delivery wasn’t quite finished being alive. Hence the ring.'])); });
     tap(L, 'front', 'The crest of the Lantern & Lancet', 300, 120, 524, 400, function () { say('A lantern to see by and a lancet to find out. That’s the whole of it. The motto is in Latin and means roughly “we looked.”'); });
     tap(L, 'front', 'The long table, set for a meeting', 24, 420, 800, 796, function () { say(pick('soct', ['Places laid for everyone. Nobody sits at the head. That chair is for whoever finds the next story.', 'The candles are always lit before anyone arrives. Nobody admits to lighting them.'])); });
     tap(L, 'right', 'Hooded cloaks on pegs', 40, 110, 460, 540, function () { say('One for each member. The hoods are for dramatic effect. The Society is very keen on dramatic effect.'); });
@@ -715,6 +718,9 @@
 
   /* ================= PETUNIA'S ROOMS (Marie's devices only) ================= */
   function privateRooms(L) {
+    // at the foot of the four-poster (16 Dec, Marie): a ring in the floor, a chain, a cuff lined in red velvet
+    img(L, 'front', 'shackle-velvet.png', 30, 726, 220, 806, 'rm-shackle');
+    tap(L, 'front', 'A ring bolted to the floor at the foot of the bed, with a velvet-lined cuff', 30, 726, 220, 806, function () { noise(.2, 1300, .03); say(pick('shk4', ['Velvet-lined. I’m not a monster. Well. Not in that respect.', 'That’s not for experiments. Or not that kind.', 'You weren’t meant to notice that. Now you’ve noticed, don’t mention it to Atticus. He blushes, and it’s very slow.'])); });
     skyAt(L, 'left', 420, 110, 720, 520, [20, 12, 12]);
     tap(L, 'front', 'A four-poster bed with black hangings', 120, 100, 704, 720, function () { say(pick('pbed', ['Black hangings. They hide the dust and the bloodstains, and they look marvellous.', 'The dent at the foot is Vesalius. He thinks this is his room. He is not entirely wrong.'])); });
     tap(L, 'front', 'A skull, made into a reading lamp', 690, 480, 806, 600, function () { say('Yorick. Not that one. Another one. He doesn’t mind the candle.'); });
@@ -1281,6 +1287,11 @@
       say(have.length < 10 ? pick('lev1', ['Not with half a frame. Find the rest of his bones first.', 'Sparks, and nothing for them to land in. Bones first.'])
         : pick('lev2', ['A frame, but no works. The organs arrive with the season, a jar at a time.', 'Not yet. He needs a heart, at the very least.']));
     });
+    // shackles (16 Dec, Marie): gothic horror, and an adult implication. Suggestive, never explicit.
+    img(L, 'front', 'shackle-floor.png', 570, 716, 790, 800, 'rm-shackle');
+    img(L, 'front', 'shackle-wall.png', 70, 470, 190, 614, 'rm-shackle');
+    tap(L, 'front', 'An iron ring bolted to the floor by the slab, with a chain and an open cuff', 570, 716, 790, 800, function () { noise(.3, 900, .05); say(pick('shk1', ['For the subjects who wake up early. It happens more than the textbooks admit.', 'Bolted through the flagstones into the bedrock. Nothing has ever pulled it out. Things have tried.', 'Science needs its subject to hold still. So, occasionally, does pleasure. The ring doesn’t ask which.'])); });
+    tap(L, 'front', 'Cuffs on chains, bolted to the wall', 70, 470, 190, 614, function () { noise(.25, 1100, .04); say(pick('shk2', ['Wrists, by the look of the wear. I keep the hinges oiled.', 'Don’t ask who they were put up for. Ask who asked.'])); });
     tap(L, 'front', 'The operating lamp', 344, 30, 480, 136, function () { say('Gas, not electric. Electric is for the lever.'); });
     // right: the coil, and twelve jars for the works
     var spark = at(L, 'right', 'rm-spark', 60, 120, 310, 300, '<svg viewBox="0 0 250 180"><path d="M125 90 L90 30 L104 34 L70 0 M125 90 L170 40 L160 52 L210 10 M125 90 L40 100 L52 92 L0 110 M125 90 L210 120 L198 112 L250 140"/></svg>');
@@ -1338,6 +1349,6 @@
   }
 
   // the style sheet for the rooms, alongside the house's
-  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=20'; document.head.appendChild(l); })();
+  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=21'; document.head.appendChild(l); })();
   window.PeculiariumRooms = { go: go, out: out, current: function () { return cur; }, keys: keyRing };
 })();
