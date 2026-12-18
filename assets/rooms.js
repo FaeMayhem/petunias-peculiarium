@@ -205,7 +205,7 @@
      date: bare from mid-November to late April, bright green in spring, full in summer, turning in October. A room or face without a
      picture for the season keeps its usual one. ---------- */
   var ALLF = ['front', 'right', 'back', 'left', 'floor', 'ceiling'], LEAFY = ['front', 'right', 'left', 'ceiling', 'floor'], GTREES = ['front', 'left', 'right', 'ceiling'];
-  var SEASONS = {};   // filled in as each set is rendered: { room: { season: [faces] } }
+  var SEASONS = {"gatel": {"snow": ["back", "ceiling", "floor", "front", "left", "right"]}, "out": {"snow": ["back", "ceiling", "floor", "front", "left", "right"]}, "street": {"snow": ["back", "ceiling", "floor", "front", "left", "right"]}};   // written by tools/seasons_manifest.py
   function faceFile(name, n) {
     var S = window.PecSky, v = S && S.groundNow ? S.groundNow() : '', set = SEASONS[name];
     if (set && v && set[v] && set[v].indexOf(n) >= 0) return name + '_' + v + '-' + n;
