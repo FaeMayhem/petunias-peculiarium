@@ -285,3 +285,9 @@ html.calm .house .h-glayer .soc-gas-flame, html.calm .house .h-glayer .soc-gas-g
 
 .house .h-glayer .soc-moon.rm-orb { background: none; box-shadow: none; border-radius: 0; overflow: visible; }
 .house .h-glayer .soc-moon.rm-orb img { display: block; width: 125%; margin: -12.5%; }
+
+/* the drawer's things, modelled in 3D (17 Dec 2026) */
+.soc-item > img, .soc-item .soc-env3d img { display: block; width: 100%; height: auto; filter: drop-shadow(2px 4px 3px rgba(0,0,0,.5)); }
+.soc-env3d { position: relative; display: block; container-type: inline-size; }
+.soc-env-to { position: absolute; left: 15%; bottom: 7%; font-family: 'Brush Script MT', 'Segoe Script', cursive; font-size: 12cqw; line-height: 1; color: #2a2030; white-space: nowrap; }
+.soc-env-big .soc-env3d img { filter: drop-shadow(2px 6px 6px rgba(0,0,0,.45)); }

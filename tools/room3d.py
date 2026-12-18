@@ -21,6 +21,35 @@ sys.path.insert(0, HERE)
 import materials as M
 
 FACE = 824
+# the seasons outside (17 Dec 2026, Marie: leaves by the season, snow on the ground when Boston has snow). PEC_SEASON=bare|snow|spring|summer|autumn
+# renders a variant of an outdoor room to <room>_<season>-<face>.png; the site picks one by date and live snow depth (sky.js PecSky.ground).
+SEASON = os.environ.get('PEC_SEASON', '')
+SNOW_SKIP = ('glass', 'pane', 'holdout', 'lit', 'lamp', 'flame', 'glow', 'harbour', 'water', 'sea', 'river', 'curtainlit', 'steeplelight', 'moon', 'sky', 'mf_white', 'mf_star')
+
+def snowify():
+    """lay snow on every surface that faces up: a white, slightly blue, rough coat where the normal points to the sky, broken at its edges"""
+    done = 0
+    for m in bpy.data.materials:
+        if not m.use_nodes or any(k in m.name.lower() for k in SNOW_SKIP): continue
+        nt = m.node_tree; out = next((n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL'), None)
+        if not out or not out.inputs['Surface'].links: continue
+        bs = next((n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED'), None)
+        if bs and bs.inputs['Emission Strength'].default_value > .05 and not bs.inputs['Emission Strength'].links: continue
+        src = out.inputs['Surface'].links[0].from_socket
+        snow = nt.nodes.new('ShaderNodeBsdfPrincipled'); snow.inputs['Base Color'].default_value = (.82, .85, .9, 1); snow.inputs['Roughness'].default_value = .55
+        try: snow.inputs['Subsurface Weight'].default_value = .15; snow.inputs['Sheen Weight'].default_value = .3
+        except Exception: pass
+        geo = nt.nodes.new('ShaderNodeNewGeometry'); sep = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(geo.outputs['Normal'], sep.inputs[0])
+        mr = nt.nodes.new('ShaderNodeMapRange'); mr.inputs['From Min'].default_value = .5; mr.inputs['From Max'].default_value = .82; nt.links.new(sep.outputs['Z'], mr.inputs['Value'])
+        nz = nt.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 9; nz.inputs['Detail'].default_value = 4
+        tc = nt.nodes.new('ShaderNodeTexCoord'); nt.links.new(tc.outputs['Object'], nz.inputs['Vector'])
+        mul = nt.nodes.new('ShaderNodeMath'); mul.operation = 'MULTIPLY'; mul.use_clamp = True
+        nmr = nt.nodes.new('ShaderNodeMapRange'); nmr.inputs['From Min'].default_value = .3; nmr.inputs['From Max'].default_value = .5; nmr.inputs['To Min'].default_value = .55; nmr.inputs['To Max'].default_value = 1.15
+        nt.links.new(nz.outputs['Fac'], nmr.inputs['Value']); nt.links.new(mr.outputs['Result'], mul.inputs[0]); nt.links.new(nmr.outputs['Result'], mul.inputs[1])
+        mix = nt.nodes.new('ShaderNodeMixShader'); nt.links.new(mul.outputs[0], mix.inputs['Fac']); nt.links.new(src, mix.inputs[1]); nt.links.new(snow.outputs[0], mix.inputs[2])
+        nt.links.new(mix.outputs[0], out.inputs['Surface']); done += 1
+    print('snow on', done, 'materials', flush=True)
+
 def reset():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     s = bpy.context.scene
@@ -202,6 +231,10 @@ def hot_only(room, eye):
     json.dump(hotj, open(os.path.join(OUT, room + '-hot.json'), 'w'), indent=1); print('hot boxes written')
 def render_room(room, eye, faces=None, samples=64):
     s = bpy.context.scene; s.cycles.samples = samples
+    if SEASON:
+        s.cycles.samples = min(samples, int(os.environ.get('PEC_SAMPLES', 24)))   # the seasonal sets: fewer samples, denoised
+        if SEASON == 'snow': snowify()
+        room = room + '_' + SEASON
     hotj = {'eye': list(eye), 'faces': {}, 'lights': []}
     jp = os.path.join(OUT, room + '-hot.json')
     if faces and os.path.exists(jp): hotj = json.load(open(jp))

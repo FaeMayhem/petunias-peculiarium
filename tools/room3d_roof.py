@@ -64,7 +64,8 @@ def build():
     wv.append(sph(.07, (-1.5 - .08 * math.cos(.5), -1.5 - .08 * math.sin(.5), 2.15), copper, (1.6, .4, 1)))
     hot('vane', *wv)
     wl = [cyl(.02, 1.6, (x, 1.3, .8), iron) for x in (-1.3, 1.3)] + [cyl(.004, 2.6, (0, 1.3, 1.55), white, rot=(0, math.pi / 2, 0))]
-    for k, x in enumerate((-.8, -.1, .6)): wl.append(box((.5, .01, .7), (x, 1.3, 1.2), mat('sheet%d' % k, (.92, .9, .86), rough=.9, sheen=.3), .005, rot=(.1 * (k - 1), 0, 0)))
+    from plants3d import hung_sheet                                                          # 17 Dec: real hanging sheets, folded over the line (they were flat slabs)
+    for k, x in enumerate((-.8, -.1, .6)): wl += hung_sheet(x - .27, x + .27, 1.3, 1.55, .72, mat('sheet%d' % k, (.92, .9, .86), rough=.9, sheen=.4), seed=k + 2, billow=.05 + .02 * k)
     hot('washing', *wl)
     hot('bench', box((1.0, .35, .05), (-.8, -1.15, .45), deck, .01), box((1.0, .05, .4), (-.8, -1.33, .7), deck, .01), *[box((.05, .3, .45), (-.8 + sx, -1.15, .22), iron, .005) for sx in (-.45, .45)])
     from plants3d import moonflower                                                          # 17 Dec: a real moonflower vine on a trellis (Marie: the old one didn't read as a plant)

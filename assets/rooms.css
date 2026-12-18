@@ -58,7 +58,7 @@ html.calm .rm-fade { transition: none; }
 @keyframes rmSpark { 0%, 30%, 60% { opacity: 1; } 15%, 45%, 100% { opacity: 0; } }
 .house .h-glayer .rm-jar { position: absolute; pointer-events: none; }
 .house .h-glayer .rm-jar > img:first-child { position: absolute; inset: 0; width: 100%; height: 100%; }
-.house .h-glayer .rm-jar .rm-organ { position: absolute; left: 14%; top: 28%; width: 72%; height: auto; opacity: .92; filter: sepia(.3); }
+.house .h-glayer .rm-jar .rm-organ { position: absolute; left: 14%; top: 24%; width: 72%; height: 50%; object-fit: contain; opacity: .94; filter: sepia(.22) saturate(.85); }
 .house .h-glayer .rm-jar span { position: absolute; left: 6%; right: 6%; bottom: 14%; background: #e8dcb8; color: #3a2414; text-align: center;
   font: italic clamp(6px, 1.05vmin, 11px)/1.15 Georgia, serif; padding: 1px 0; border: 1px solid #8a6a3a; }
 .house .rm-veil { position: absolute; inset: 0; z-index: 40; pointer-events: none; animation: rmEther 3.2s ease forwards; }
@@ -81,7 +81,7 @@ html.embed .room-tone { display: none !important; }
 .house .h-glayer .rm-pin::before { content: ""; position: absolute; left: 30%; top: 0; width: 40%; aspect-ratio: 1; border-radius: 50%; background: #b8282c; box-shadow: 0 1px 2px rgba(0,0,0,.6); }
 .house .h-glayer .rm-pin::after { content: ""; position: absolute; left: 48%; top: 30%; width: 4%; height: 70%; background: #555; }
 .house .h-glayer .rm-souvenir { position: absolute; pointer-events: none; }
-.house .h-glayer .rm-souvenir svg { width: 100%; height: 100%; }
+.house .h-glayer .rm-souvenir svg, .house .h-glayer .rm-souvenir img { width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; display: block; }
 .house .h-glayer .rm-namecard { position: absolute; display: flex; align-items: center; justify-content: center; font: italic clamp(7px, 1.4vmin, 14px) Georgia, serif; color: #2a1a0a; overflow: hidden; white-space: nowrap; }
 /* the bathroom mirror fogs up and writes on itself */
 .house .h-glayer .rm-fog { position: absolute; background: rgba(232, 238, 236, .82); display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 1.4s ease; pointer-events: none; }
@@ -271,7 +271,7 @@ html.calm .house .h-glayer .rm-crow.hop { animation: none; }
 /* the plumbing (16 Dec 2026): the tentacle up the WC, the snake in the tub, spiders (or moths) down the curtain */
 .rm-wctent { transform-origin: 50% 100%; animation: rmRise 1.2s ease-out; } .rm-wctent.down { animation: rmSink .9s ease-in forwards; }
 @keyframes rmRise { from { transform: translateY(60%) scaleY(.3); opacity: 0; } } @keyframes rmSink { to { transform: translateY(70%) scaleY(.2); opacity: 0; } }
-.rm-snake svg { width: 100%; height: 100%; } .rm-snake:not(.calm) svg { animation: rmSway 2.6s ease-in-out infinite; transform-origin: 15% 100%; }
+.rm-snake svg, .rm-snake img { width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; display: block; } .rm-snake:not(.calm) svg, .rm-snake:not(.calm) img { animation: rmSway 2.6s ease-in-out infinite; transform-origin: 15% 100%; }
 @keyframes rmSway { 50% { transform: rotate(-6deg) translateY(-2%); } } .rm-snake.down { transition: transform .9s ease-in, opacity .9s; transform: translateY(60%) scaleY(.2); opacity: 0; }
 .rm-spiders { pointer-events: none; overflow: hidden; } .rm-spiders i { position: absolute; width: 9%; aspect-ratio: 1; border-radius: 50%; background: #111; box-shadow: 0 0 0 2px #1118, -6px 0 0 -2px #111, 6px 0 0 -2px #111;
   left: calc(var(--x, 50) * 1%); top: -10%; animation: rmCrawl 5s linear infinite; }

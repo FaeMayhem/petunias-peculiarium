@@ -231,7 +231,7 @@
   function jar(name, size, organ, x, yb, w, orgW, orgY) {
     var b = thing(name, 'A specimen jar', x, yb, w, null);
     b.appendChild(img('jar-' + size + '-back'));
-    var o = img('org-' + organ, 'st-organ'); o.style.maxWidth = orgW + '%'; o.style.maxHeight = (orgW * 0.62) + '%'; o.style.width = 'auto'; o.style.top = orgY + '%'; b.appendChild(o);
+    var o = img('org-' + organ, 'st-organ'); o.src = A + 'org-' + organ + '.png?v=3d2';   /* sculpted in 3D (17 Dec): tools/props_anatomy.py */ o.style.maxWidth = orgW + '%'; o.style.maxHeight = (orgW * 0.62) + '%'; o.style.width = 'auto'; o.style.top = orgY + '%'; b.appendChild(o);
     b.appendChild(img('jar-' + size + '-front'));
     var lab = document.createElement('span'); lab.className = 'st-jlabel'; lab.textContent = LABELS[organ] || organ; b.appendChild(lab);
     b.setAttribute('aria-label', 'A specimen jar: ' + (LABELS[organ] || organ).toLowerCase());

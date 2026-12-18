@@ -200,6 +200,17 @@
   var HOTV = 4;
   function T3(L, key, label, fn) { var d = {}; d[key] = [label, fn]; hotTaps(L, cur, d); }
   function B(face, key, def) { var j = HOTJ[cur]; var b = j && j.faces && j.faces[face] && j.faces[face][key]; return b || def; }
+  /* ---------- the seasons outside (17 Dec 2026, Marie): the outdoor rooms have pictures for each season, rendered in Blender
+     (PEC_SEASON in tools/room3d.py). Snow when Boston has snow on the ground (Open-Meteo snow depth, sky.js); otherwise leaves by the
+     date: bare from mid-November to late April, bright green in spring, full in summer, turning in October. A room or face without a
+     picture for the season keeps its usual one. ---------- */
+  var ALLF = ['front', 'right', 'back', 'left', 'floor', 'ceiling'], LEAFY = ['front', 'right', 'left', 'ceiling', 'floor'], GTREES = ['front', 'left', 'right', 'ceiling'];
+  var SEASONS = {};   // filled in as each set is rendered: { room: { season: [faces] } }
+  function faceFile(name, n) {
+    var S = window.PecSky, v = S && S.groundNow ? S.groundNow() : '', set = SEASONS[name];
+    if (set && v && set[v] && set[v].indexOf(n) >= 0) return name + '_' + v + '-' + n;
+    return name + '-' + n;
+  }
   function build(name) {
     if (R3D[name] && !HOTJ[name]) {
       fetch(A + name + '-hot.json?v=' + HOTV).then(function (x) { return x.json(); }).then(function (j) { HOTJ[name] = j; if (j.lights) LIGHTS[name] = j.lights.map(function (l) { return [l[0], l[1], l[2], l[3], l[4], null, true]; }); build(name); })
@@ -207,12 +218,12 @@
       return;
     }
     var h = H(); clear(); var L = layers();
-    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + name + '-' + n + '.webp?v=37">'; });
+    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + faceFile(name, n) + '.webp?v=37">'; });
     // floor and ceiling in 64 tiles, like the house's own: a browser drops a whole flat surface that crosses the eye
     ['floor', 'ceiling'].forEach(function (n) {
       for (var i = 0; i < 64; i++) { var t = el('span', 'h-tile', L[n]), cx = i % 8, cy = Math.floor(i / 8);
         t.style.left = (cx * 100 / 8) + '%'; t.style.top = (cy * 100 / 8) + '%';
-        t.style.backgroundImage = 'url(' + A + name + '-' + n + '.webp?v=37)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
+        t.style.backgroundImage = 'url(' + A + faceFile(name, n) + '.webp?v=37)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
     });
     h.stage.classList.add('rm-' + name); h.guest(true); cur = name;
     if (window.PeculiariumAtmos) window.PeculiariumAtmos.set(name, h.stage);
@@ -814,7 +825,7 @@
       setTimeout(function () { if (up) say('Something has come up the pipes. It’s fond of the towels. Push it back down before it takes one.'); }, 900);
     } else if (r < .18) {
       var dr = B('front', 'a-drain', [210, 600, 260, 620]);
-      var sn = at(L, 'front', 'rm-snake' + (calm() ? ' calm' : ''), dr[0] - 40, dr[1] - 120, dr[2] + 80, dr[3] + 10, '<svg viewBox="0 0 120 130"><path d="M20 125 C 10 90, 80 100, 70 70 S 10 50, 40 25 S 95 10, 100 30" fill="none" stroke="#2f4a22" stroke-width="13" stroke-linecap="round"/><path d="M20 125 C 10 90, 80 100, 70 70 S 10 50, 40 25 S 95 10, 100 30" fill="none" stroke="#7a9a3a" stroke-width="5" stroke-dasharray="3 9" stroke-linecap="round"/><circle cx="104" cy="31" r="7" fill="#2f4a22"/><circle cx="106" cy="29" r="1.6" fill="#ffd060"/><path d="M110 33 l9 3 m-9 -3 l8 -3" stroke="#a02020" stroke-width="1.5"/></svg>');
+      var sn = at(L, 'front', 'rm-snake' + (calm() ? ' calm' : ''), dr[0] - 40, dr[1] - 120, dr[2] + 80, dr[3] + 10, '<img alt="" src="' + A + 'bath-snake.png?v=3d1">');
       var st1 = tap(L, 'front', 'A snake, coiled up out of the bath drain. Coax it back down, then put the plug in.', dr[0] - 40, dr[1] - 120, dr[2] + 80, dr[3] + 10, function () {
         sn.classList.add('down'); st1.remove(); tone(300, .4, 'sine', .02, 120); setTimeout(function () { sn.remove(); water(.8, 900, .08, true); settled('snake'); say('Back down the drain, and the plug in after it. It wasn’t poisonous. Probably. Petunia says it’s a garter snake. Atticus says it’s Gerald.'); }, 900);
       });
@@ -1318,7 +1329,7 @@
     var shelf = SOUV.filter(function (it) { return day >= it[0]; });
     shelf.forEach(function (it, i) {
       var row = i < 4 ? 0 : 1, col = i % 4, x = 372 + col * 102, y = row ? 336 : 176;
-      at(L, 'right', 'rm-souvenir', x, y, x + 86, y + 62, it[2]);
+      at(L, 'right', 'rm-souvenir', x, y, x + 86, y + 62, '<img alt="" src="' + A + 'souv-' + SOUV.indexOf(it) + '.png?v=3d1">');   // modelled in Blender (17 Dec): tools/props_curios3d.py
       tap(L, 'right', it[1], x, y - 6, x + 86, y + 66, function () { say(it[3]); });
     });
     tap(L, 'right', 'The souvenir shelves', ...B('right', 'shelves', [360, 80, 780, 140]), function () { say('Something comes home from every story. The shelf fills as the season goes.'); });
@@ -1569,7 +1580,7 @@
       if (sb) {
         var body = at(L, 'front', 'rm-body', sb[0], sb[1] + (sb[3] - sb[1]) * .06, sb[2], sb[3] - (sb[3] - sb[1]) * .06);
         FRAME.forEach(function (b) { b[2].forEach(function (i) {
-          var p = BONES[i], im = el('img', 'rm-bone' + (f[b[0]] ? ' got' : ''), body); im.src = ST + p[0]; im.alt = '';
+          var p = BONES[i], im = el('img', 'rm-bone' + (f[b[0]] ? ' got' : ''), body); im.src = A + 'bone-' + p[0] + '?v=3d1'; im.alt = '';   // sculpted in 3D (17 Dec): tools/props_anatomy.py
           im.style.left = (p[1] / 360 * 100) + '%'; im.style.top = (p[2] / 580 * 100) + '%'; im.style.width = (p[3] / 360 * 100) + '%';
           im.style.transform = 'rotate(' + p[4] + 'deg)' + (p[5] ? ' ' + p[5] : '');
         }); });
@@ -1598,7 +1609,7 @@
       WORKS.forEach(function (w, i) {
         var r = Ri['shelf' + (Math.floor(i / 4) + 1)]; if (!r) return;
         var cw = (r[2] - r[0]) / 4, x0 = r[0] + (i % 4) * cw + cw * .12, x1 = x0 + cw * .76, h = Math.min((r[3] - r[1]) * 1.1, (x1 - x0) * 1.5), got = og[w[0]];
-        at(L, 'right', 'rm-jar' + (got ? ' got' : ''), x0, r[3] - h, x1, r[3], '<img alt="" src="' + A + 'lab-jar.png?v=3d1">' + (got && w[2] ? '<img class="rm-organ" alt="" src="' + ST + w[2] + '">' : '') + '<span>' + esc(w[1]) + '</span>');
+        at(L, 'right', 'rm-jar' + (got ? ' got' : ''), x0, r[3] - h, x1, r[3], '<img alt="" src="' + A + 'lab-jar.png?v=3d1">' + (got && w[2] ? '<img class="rm-organ" alt="" src="' + A + 'organ-' + w[2] + '?v=3d1">' : '') + '<span>' + esc(w[1]) + '</span>');
         tap(L, 'right', 'A specimen jar labelled ' + w[1], x0, r[3] - h, x1, r[3], function () {
           say(got ? 'The ' + w[1].toLowerCase() + '. Yours, safe in spirits.' : w[0] === 'pineal' ? 'Misfiled. Somebody wrote “seat of the s…” on the label and I crossed it out. It arrives last.' : 'Empty. The ' + w[1].toLowerCase() + ' arrives with the season, with one of the episodes.');
         });
@@ -1614,6 +1625,6 @@
   }
 
   // the style sheet for the rooms, alongside the house's
-  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=25'; document.head.appendChild(l); })();
+  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=28'; document.head.appendChild(l); })();
   window.PeculiariumRooms = { go: go, out: out, current: function () { return cur; }, keys: keyRing };
 })();

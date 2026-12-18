@@ -379,8 +379,12 @@
     var d = new Date(t || now()), md = (d.getMonth() + 1) * 100 + d.getDate();
     return md >= 1115 || md < 420 ? 'bare' : md < 601 ? 'spring' : md < 1001 ? 'summer' : 'autumn';
   }
+  function groundNow() {   // the same, at once, from the weather already fetched (or cached this visit); '' if none yet
+    var c = wxCur; if (!c) { var o = wxOverride(); if (o) c = o; else try { var k = JSON.parse(sessionStorage.getItem('pec-weather') || 'null'); c = k && k.cur; } catch (e) {} }
+    var s = season(); return c && (c.snow_depth || 0) > 0.005 ? 'snow' : s;
+  }
   function ground(cb) { wx(function (c) { var s = season(); cb(norm(c).snow ? 'snow' : s, s); }); }
 
-  window.PecSky = { paint: paint, wx: wx, now: now, sky: sky, compute: compute, season: season, ground: ground, kind: kindOf, phase: function () { return phaseName(sky()); }, WX_URL: WX_URL,
+  window.PecSky = { paint: paint, wx: wx, now: now, sky: sky, compute: compute, season: season, ground: ground, groundNow: groundNow, kind: kindOf, phase: function () { return phaseName(sky()); }, WX_URL: WX_URL,
                     heading: { gatel: 270, gater: 90 } };
 })();

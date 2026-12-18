@@ -165,3 +165,32 @@ if __name__ == '__main__':   # a close-up test render: python3 tools/plants3d.py
     c.location = (0, -3.1, 1.0); c.rotation_euler = (math.radians(87), 0, 0)
     s.render.resolution_x, s.render.resolution_y = 600, 800; s.cycles.samples = 24; s.render.filepath = sys.argv[-1]
     bpy.ops.render.render(write_still=True); print('wrote', sys.argv[-1])
+
+
+def hung_sheet(x0, x1, y, z_line, drop, m, seed=1, billow=.07, name='sheet'):
+    """a sheet hung over a washing line: folded over the line (a short back flap, a long front), soft vertical folds,
+    bellied a little by the wind, the hem uneven; with two wooden pegs"""
+    rnd = random.Random(seed); W_ = x1 - x0; nx, nz = 36, 30
+    ph = [rnd.uniform(0, 6.3) for _ in range(3)]
+    def surf(u, v, side):
+        x = x0 + u * W_
+        sag = .02 * math.sin(math.pi * u)                                                   # the line sags between pegs
+        folds = (.018 * math.sin(u * 2 * math.pi * 3 + ph[0]) + .01 * math.sin(u * 2 * math.pi * 7 + ph[1])) * (.3 + v)
+        belly = billow * (v ** 1.4) * (.7 + .3 * math.sin(u * math.pi))
+        z = z_line - sag - v * drop * (1 if side > 0 else .45) + .012 * math.sin(u * 9 + ph[2]) * v * v
+        return (x, y + side * (.004 + folds + belly * (1 if side > 0 else .3)), z)
+    verts, faces = [], []
+    for side in (1, -1):
+        base = len(verts)
+        for j in range(nz + 1):
+            for i in range(nx + 1): verts.append(surf(i / nx, j / nz, side))
+        for j in range(nz):
+            for i in range(nx):
+                a = base + j * (nx + 1) + i; faces.append((a, a + 1, a + nx + 2, a + nx + 1))
+    o = _mesh(name, verts, faces, m)
+    mod = o.modifiers.new('solid', 'SOLIDIFY'); mod.thickness = .003
+    peg = mat('peg', (.45, .32, .18), rough=.7)
+    out = [o]
+    for px in (x0 + .06, x1 - .06):
+        out.append(cyl(.008, .07, (px, y, z_line - .015), peg, verts=8))
+    return out

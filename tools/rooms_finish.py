@@ -159,7 +159,9 @@ if __name__ == '__main__':
     for room in rooms:
         tot = 0
         for face in FACES:
-            seed = (sum(map(ord, room + face)) * 2654435761) & 0xffff; dst = f'{a.src}/{room}-{face}.webp'
+            base = room.split('_')[0]   # a seasonal variant (out_snow, gatel_autumn) keeps its room's grain, and may have only some faces
+            seed = (sum(map(ord, base + face)) * 2654435761) & 0xffff; dst = f'{a.src}/{room}-{face}.webp'
+            if not os.path.exists(f'{a.src}/{room}-{face}.png'): continue
             src = cv2.imread(f'{a.src}/{room}-{face}.png', cv2.IMREAD_UNCHANGED)
             if src.ndim == 3 and src.shape[2] == 4 and src[..., 3].min() < 255:   # see-through sky (outdoors, the glasshouse): keep it, so the live sky shows
                 tot += finish_file(f'{a.src}/{room}-{face}.png', dst, face, seed, a.q); continue

@@ -1,0 +1,195 @@
+"""Small things that were still flat drawings in the house, modelled in 3D (17 Dec 2026, Marie: "Scan the entire build for flat items.
+I don't want flat items where they shouldn't be flat.")
+  vials:      the four hidden glowing vials in the study (house.js VIALS)  -> assets/house/vial-<name>.png
+  souvenirs:  the eight souvenirs on the map room shelf (rooms.js SOUV)    -> assets/rooms/souv-<n>.png
+   python3 tools/props_curios3d.py [vial-nightshade souv-0 ...] [--quick]"""
+import sys, os, math, random
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from props3d import *
+import props3d as P
+from PIL import Image, ImageDraw, ImageFont
+import bmesh
+
+SERIF = '/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf'; SERIF_B = '/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf'
+SERIF_I = '/usr/share/fonts/truetype/dejavu/DejaVuSerifCondensed-BoldItalic.ttf'
+def bgr(im): a = np.array(im.convert('RGB')); return a[:, :, ::-1].copy()
+def card_mat(name, im, rough=.8): return imgmatc(name, bgr(im), rough=rough)
+def cloth_mesh(name, w, h, nx, ny, fn, m):
+    """a grid sheet whose points are placed by fn(u, v) -> (x, y, z)"""
+    verts = [fn(i / nx, j / ny) for j in range(ny + 1) for i in range(nx + 1)]
+    faces = [(j * (nx + 1) + i, j * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i) for j in range(ny) for i in range(nx)]
+    me = bpy.data.meshes.new(name); me.from_pydata(verts, [], faces); me.update()
+    uv = me.uv_layers.new(); k = 0
+    for p_ in me.polygons:
+        for li in p_.loop_indices: vi = me.loops[li].vertex_index; uv.data[li].uv = ((vi % (nx + 1)) / nx, (vi // (nx + 1)) / ny)
+    o = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(o); o.data.materials.append(m)
+    for p_ in me.polygons: p_.use_smooth = True
+    return o
+
+# ------------------------------------------------------------------------------------------------ the hidden vials
+VIALS = {'nightshade': (.58, .28, 1.), 'donot': (.52, .88, .31), 'laudanum': (1., .37, .65), 'prussian': (.24, .53, 1.)}
+def vial(name):
+    def fn():
+        col = VIALS[name]; s = reset()
+        gl = glass((.92, .96, .97), rough=.04)
+        o = lathe([(0, 0), (.012, 0), (.016, .004), (.016, .045), (.012, .055), (.006, .062), (.006, .075), (.0075, .078), (0, .078)], (0, 0, 0), gl, segs=40)
+        o.modifiers.new('s', 'SOLIDIFY').thickness = .0012
+        lathe([(0, .002), (.0145, .002), (.0145, .036), (0, .036)], (0, 0, 0), mat('potion_' + name, tuple(c * .8 for c in col), rough=.1, emit=(col, 1.2)), segs=32)
+        lathe([(0, .07), (.0058, .07), (.0068, .088), (0, .09)], (0, 0, 0), mat('cork', (.5, .33, .18), rough=.85, tex=TX['nap'], scale=30, amt=.4), segs=20)
+        cyl(.0003, .03, (.0, -.017, .062), mat('string', (.7, .62, .45), rough=.9), rot=(.2, 0, 0), verts=6)
+        P.plane(.014, .01, (0, -.0165, .04), (math.pi / 2, 0, 0), mat('vlabel', (.9, .85, .7), rough=.9))
+        floor_shadow()
+        shoot(s, 'assets/house/vial-%s.png' % name, elev=8, target=((64, 128), (4, 4, 60, 124)))
+    return fn
+
+# ------------------------------------------------------------------------------------------------ the map room souvenirs
+def souv_dance():
+    s = reset()
+    im = Image.new('RGB', (300, 420), (239, 228, 200)); d = ImageDraw.Draw(im); d.rectangle((8, 8, 291, 411), outline=(138, 106, 58), width=4)
+    d.text((150, 46), 'PICKWICK CLUB', font=ImageFont.truetype(SERIF_B, 26), fill=(90, 50, 30), anchor='mm'); d.text((150, 80), '1925', font=ImageFont.truetype(SERIF, 22), fill=(90, 50, 30), anchor='mm')
+    f = ImageFont.truetype(SERIF_I, 22)
+    for k, (dn, who) in enumerate((('1. Fox Trot', 'J. M.'), ('2. Waltz', 'R. D.'), ('3. Tango', 'E. F.'), ('4. Charleston', ''))):
+        y = 140 + k * 62; d.text((24, y), dn, font=f, fill=(70, 40, 25)); d.line((170, y + 26, 276, y + 26), fill=(138, 106, 58), width=2)
+        if who: d.text((180, y), who, font=ImageFont.truetype(SERIF_I, 24), fill=(60, 60, 70))
+    tilt = math.radians(-14)
+    box((.06, .0015, .084), (0, .0009, .042), mat('dback', (.86, .8, .66), rough=.8), 0, rot=(tilt, 0, 0))
+    P.plane(.06, .084, (0, -.0008 - .042 * math.sin(-tilt) * 0, .042), (math.pi / 2 + tilt, 0, 0), card_mat('dcard', im))
+    box((.012, .012, .004), (0, .02, .002), mat('dstand', (.3, .18, .1), rough=.6), .001)
+    cyl(.0016, .055, (.042, -.015, .002), mat('pencil', (.15, .25, .45), rough=.4), rot=(0, math.pi / 2, math.radians(30)), verts=8)
+    cyl(.0004, .05, (.03, -.006, .03), mat('cord', (.55, .12, .14), rough=.8), rot=(math.radians(10), math.radians(35), 0), verts=5)
+    floor_shadow(); return s
+def souv_matchbox():
+    s = reset()
+    lab = Image.new('RGB', (400, 260), (200, 74, 48)); d = ImageDraw.Draw(lab); d.rectangle((14, 14, 385, 245), outline=(240, 220, 180), width=6)
+    d.text((200, 100), 'SAFETY', font=ImageFont.truetype(SERIF_B, 54), fill=(240, 225, 190), anchor='mm'); d.text((200, 170), 'MATCHES', font=ImageFont.truetype(SERIF_B, 40), fill=(240, 225, 190), anchor='mm')
+    shell = box((.055, .036, .016), (0, .0, .008), mat('mbox', (.85, .78, .62), rough=.8), .0008)
+    P.plane(.05, .032, (0, 0, .0162), (0, 0, 0), card_mat('mlab', lab))
+    drawer = box((.052, .033, .012), (.032, -.002, .007), mat('mdrawer', (.86, .8, .66), rough=.8), .0005)
+    box((.048, .029, .011), (.034, -.002, .0085), mat('minside', (.75, .66, .5), rough=.9), .0003)
+    blk = mat('spider', (.02, .015, .012), rough=.35, coat=.4)
+    sph(.0045, (.036, -.002, .016), blk, (1, 1.2, .7)); sph(.0032, (.036, .005, .0155), blk)
+    for k in range(4):
+        for sgn in (-1, 1):
+            a = math.radians(-60 + k * 35); L = .012
+            cyl(.0006, L, (.036 + sgn * L * .45 * math.cos(a), -.001 + L * .45 * math.sin(a), .0175), blk, rot=(0, math.radians(90 + sgn * 20), a if sgn > 0 else math.pi - a), verts=5)
+    floor_shadow(); return s
+def souv_veil():
+    s = reset()
+    net = np.zeros((256, 256, 4), np.uint8); net[..., :3] = 12
+    for k in range(0, 256, 8): net[k:k + 2, :, 3] = 255; net[:, k:k + 2, 3] = 255
+    for k in range(0, 256, 32): cv2.circle(net, (k + 16, (k * 3) % 256), 6, (12, 12, 12, 255), 2)
+    path = '/tmp/room3d-tex/veilnet.png'; cv2.imwrite(path, net)
+    m = bpy.data.materials.new('veil'); m.use_nodes = True; nt = m.node_tree; bs = nt.nodes['Principled BSDF']
+    ti = nt.nodes.new('ShaderNodeTexImage'); ti.image = bpy.data.images.load(path); mp = nt.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (6, 6, 6)
+    tc = nt.nodes.new('ShaderNodeTexCoord'); nt.links.new(tc.outputs['UV'], mp.inputs[0]); nt.links.new(mp.outputs[0], ti.inputs[0])
+    nt.links.new(ti.outputs['Alpha'], bs.inputs['Alpha']); bs.inputs['Base Color'].default_value = (.01, .01, .012, 1); bs.inputs['Roughness'].default_value = .6
+    rnd = random.Random(4)
+    def fn(u, v):
+        x = (u - .5) * .09; y = (v - .5) * .07
+        z = .006 + .012 * math.sin(u * 7 + 1) * math.sin(v * 5) + .01 * math.exp(-((u - .3) ** 2 + (v - .6) ** 2) * 12) + .004 * math.sin(u * 23 + v * 9)
+        return (x + .004 * math.sin(v * 11), y, max(.0005, z))
+    o = cloth_mesh('veil', .09, .07, 40, 32, fn, m); o.modifiers.new('s', 'SOLIDIFY').thickness = .0006
+    cyl(.0012, .06, (.0, .03, .002), mat('bramble', (.2, .14, .08), rough=.8), rot=(0, math.pi / 2, .3), verts=6)
+    floor_shadow(); return s
+def souv_ether():
+    s = reset(); w = woodm((.12, .06, .03), 'bellbase')
+    cyl(.034, .008, (0, 0, .004), w, verts=48)
+    bell = lathe([(0, .008), (.03, .008), (.03, .05), (.026, .062), (.016, .07), (.006, .074), (.007, .08), (.003, .084), (0, .084)], (0, 0, 0), glass(rough=.02), segs=48)
+    bell.modifiers.new('s', 'SOLIDIFY').thickness = .001
+    sp = sph(.014, (0, 0, .018), mat('sponge', (.75, .6, .3), rough=1, tex=TX['nap'], scale=40, amt=.6, bump=.8), (1.2, 1, .7))
+    d = sp.modifiers.new('d', 'DISPLACE'); t = bpy.data.textures.new('sp', 'CLOUDS'); t.noise_scale = .004; d.texture = t; d.strength = .003
+    cyl(.0025, .012, (0, 0, .004), mat('saucer', (.9, .9, .88), rough=.3), verts=24)
+    floor_shadow(); return s
+def souv_linen():
+    s = reset(); m = mat('linen', (.55, .45, .3), rough=.95, tex=TX['nap'], scale=25, amt=.5, bump=.5)
+    def fn(u, v):   # a roll of linen bandage, its last turn coming loose and trailing across the shelf
+        if u < .75:
+            a = u / .75 * 6 * math.pi; r = .004 + u / .75 * .011
+            return (r * math.cos(a), r * math.sin(a), .001 + v * .02)
+        t = (u - .75) / .25; x0, y0 = .015, 0
+        return (x0 + t * .04, y0 - t * .012 + .002 * math.sin(t * 9), .001 + v * .02 * (1 - t) + .0015 * t + (v * .02 * t * 0))
+    o = cloth_mesh('linen', 1, 1, 160, 6, fn, m); o.modifiers.new('s', 'SOLIDIFY').thickness = .0008
+    floor_shadow(); return s
+def souv_wishbone():
+    s = reset(); b = bone_mat('wish', (.86, .78, .6))
+    pp = [(-.022, .044, .003), (-.014, .026, .003), (-.006, .008, .003), (0, 0, .003), (.006, .008, .003), (.014, .026, .003), (.022, .044, .003)]
+    cu = bpy.data.curves.new('wb', 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = .0022; cu.bevel_resolution = 3; cu.use_fill_caps = True
+    spl = cu.splines.new('NURBS'); spl.points.add(len(pp) - 1)
+    for q, c in zip(spl.points, pp): q.co = (c[0], c[1], c[2], 1)
+    spl.order_u = 3; spl.use_endpoint_u = True
+    o = bpy.data.objects.new('wb', cu); bpy.context.collection.objects.link(o); o.data.materials.append(b)
+    for sgn in (-1, 1): sph(.0026, (sgn * .022, .044, .003), b)
+    sph(.0045, (0, -.002, .003), b, (1.3, .9, .7))
+    cyl(.0018, .012, (0, -.008, .003), b, rot=(math.pi / 2, 0, 0), verts=10)
+    floor_shadow(); return s
+def souv_ticket():
+    s = reset()
+    im = Image.new('RGB', (420, 220), (226, 196, 120)); d = ImageDraw.Draw(im); d.rectangle((10, 10, 409, 209), outline=(120, 60, 30), width=4)
+    d.text((210, 58), 'AUSTIN & STONE’S', font=ImageFont.truetype(SERIF_B, 30), fill=(110, 40, 30), anchor='mm')
+    d.text((210, 112), 'ADMIT ONE', font=ImageFont.truetype(SERIF_B, 44), fill=(40, 25, 15), anchor='mm')
+    d.text((210, 168), 'Ten Cents · Scollay Square', font=ImageFont.truetype(SERIF_I, 22), fill=(110, 40, 30), anchor='mm')
+    m = card_mat('ticket', im, rough=.7)
+    def fn(u, v): return ((u - .5) * .07, (v - .5) * .036 * math.cos(math.radians(60)), .002 + .006 * (u - .5) ** 2 + (v - .5) * .036 * math.sin(math.radians(60)) + .018)
+    o = cloth_mesh('ticket', 1, 1, 24, 6, fn, m); o.modifiers.new('s', 'SOLIDIFY').thickness = .0005
+    o.rotation_euler.z = math.radians(-6)
+    floor_shadow(); return s
+def souv_cheese():
+    s = reset()
+    bm = bmesh.new(); r, h, a = .04, .03, math.radians(40)
+    vs = [bm.verts.new((0, 0, 0)), bm.verts.new((r, 0, 0)), bm.verts.new((r * math.cos(a), r * math.sin(a), 0)),
+          bm.verts.new((0, 0, h)), bm.verts.new((r, 0, h)), bm.verts.new((r * math.cos(a), r * math.sin(a), h))]
+    for f in ((0, 2, 1), (3, 4, 5), (0, 1, 4, 3), (1, 2, 5, 4), (2, 0, 3, 5)): bm.faces.new([vs[i] for i in f])
+    me = bpy.data.meshes.new('cheese'); bm.to_mesh(me); o = bpy.data.objects.new('cheese', me); bpy.context.collection.objects.link(o)
+    o.data.materials.append(mat('cheese', (.9, .72, .3), rough=.6, sheen=.2)); o.location = (-.02, -.01, .006); o.rotation_euler.z = math.radians(-70)
+    for (x, y, z) in ((.0, .0, .02), (.012, -.006, .012)): sph(.004, (x, y, z), mat('hole', (.55, .4, .12), rough=.8))
+    chk = np.zeros((128, 128, 3), np.uint8); chk[:] = (240, 240, 240)
+    for i in range(8):
+        for j in range(8):
+            if (i + j) % 2 == 0: chk[i * 16:(i + 1) * 16, j * 16:(j + 1) * 16] = (40, 40, 170)
+    cm = imgmatc('gingham', chk, rough=.9)
+    def fn(u, v):   # a cloth thrown half over the wedge
+        x = (u - .5) * .08; y = (v - .5) * .07; z = .002 + .03 * math.exp(-((x + .005) ** 2 + (y + .005) ** 2) / .0004) * (1 if u < .7 else .6) + .002 * math.sin(u * 30)
+        return (x + .01, y, z)
+    c = cloth_mesh('cloth', 1, 1, 40, 36, fn, cm); c.modifiers.new('s', 'SOLIDIFY').thickness = .0008
+    cyl(.035, .004, (.0, .0, .001), mat('plate', (.9, .9, .88), rough=.2, coat=.6), verts=48)
+    floor_shadow(); return s
+SOUV = [souv_dance, souv_matchbox, souv_veil, souv_ether, souv_linen, souv_wishbone, souv_ticket, souv_cheese]
+def souv(k):
+    def fn():
+        s = SOUV[k](); shoot(s, 'assets/rooms/souv-%d.png' % k, elev=18, target=((172, 124), (8, 6, 164, 118)))
+    return fn
+
+# ------------------------------------------------------------------------------------------------ the bath snake
+def snake():
+    """a garter snake rising out of the bath drain in an S, its head up, tongue out: olive-black with three pale yellow stripes"""
+    s = reset()
+    path = [(-.06, 0, -.01), (-.05, -.01, .03), (.02, 0, .05), (.04, .0, .1), (-.01, -.004, .14), (-.03, -.004, .19), (.02, -.01, .23), (.06, -.02, .235)]
+    cu = bpy.data.curves.new('snake', 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = .011; cu.bevel_resolution = 6; cu.use_fill_caps = True
+    spl = cu.splines.new('NURBS'); spl.points.add(len(path) - 1)
+    for q, c in zip(spl.points, path): q.co = (c[0], c[1], c[2], 1)
+    for i, q in enumerate(spl.points): q.radius = 1.0 if i < len(path) - 2 else .75
+    spl.order_u = 4; spl.use_endpoint_u = True; spl.resolution_u = 24
+    body = bpy.data.objects.new('snake', cu); bpy.context.collection.objects.link(body)
+    bpy.context.view_layer.objects.active = body; body.select_set(True); bpy.ops.object.convert(target='MESH'); body = bpy.context.active_object
+    if not body.data.uv_layers:   # wrap the stripes round the body: u along the length, v round it
+        uv = body.data.uv_layers.new(); vs = body.data.vertices; zs = [v.co.z for v in vs]; z0, z1 = min(zs), max(zs)
+        for p_ in body.data.polygons:
+            for li in p_.loop_indices:
+                co = vs[body.data.loops[li].vertex_index].co; uv.data[li].uv = ((co.z - z0) / (z1 - z0 + 1e-6), .5 + math.atan2(co.y, co.x) / (2 * math.pi))
+    st = np.zeros((64, 512, 3), np.uint8); st[:] = (30, 52, 38)                      # olive-black (BGR)
+    for y0 in (6, 30, 54): st[y0 - 3:y0 + 3, :] = (90, 200, 225)                      # three pale yellow stripes along the body
+    for x in range(0, 512, 9): st[:, x:x + 1] = (st[:, x:x + 1] * .7).astype(np.uint8)  # scale rows
+    m = imgmatc('snakeskin', st, rough=.3); m.node_tree.nodes['Principled BSDF'].inputs['Coat Weight'].default_value = .6
+    body.data.materials.append(m)
+    hd = sph(.014, (.066, -.022, .236), mat('shead', (.1, .14, .08), rough=.3, coat=.6), (1.5, 1, .7))
+    for sy in (-1, 1): sph(.0028, (.074, -.022 + sy * .009, .24), mat('seye', (.9, .7, .1), rough=.1, coat=1))
+    tg = mat('stongue', (.6, .05, .06), rough=.4)
+    cyl(.0008, .02, (.093, -.022, .232), tg, rot=(0, math.pi / 2, 0), verts=6)
+    for sy in (-1, 1): cyl(.0006, .01, (.106, -.022 + sy * .003, .232), tg, rot=(0, math.pi / 2, sy * .4), verts=6)
+    cyl(.018, .004, (-.06, 0, -.016), mat('drain', (.6, .55, .45), metal=1, rough=.3), verts=32)   # the brass drain it comes out of
+    shoot(s, 'assets/rooms/bath-snake.png', elev=4, target=((240, 260), (6, 4, 234, 256)))
+
+T = {'snake': snake}
+for n in VIALS: T['vial-' + n] = vial(n)
+for k in range(len(SOUV)): T['souv-%d' % k] = souv(k)
+if __name__ == '__main__': run(T)

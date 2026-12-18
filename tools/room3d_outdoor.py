@@ -111,9 +111,13 @@ def railing(K, x0, x1, y, h=1.1, spacing=.14, gap=None):
     return parts
 
 def tree(K, x, y, h=6, r=2.2, bare=True, seed=1):
-    rnd = random.Random(seed); parts = [cyl(.16, h * .55, (x, y, h * .27), K.bark, r2=.11)]
+    """a street tree. Its leaves follow the season (room3d.SEASON): bare in winter and snow, small bright green in spring,
+    full dark green in summer, orange, red and yellow in autumn"""
+    import room3d as _R
+    season = _R.SEASON if _R.SEASON in ('spring', 'summer', 'autumn') else ''
+    rnd = random.Random(seed); parts = [cyl(.16, h * .55, (x, y, h * .27), K.bark, r2=.11)]; tips = []
     def branch(p, d, L, w, depth):
-        if depth == 0 or L < .25: return
+        if depth == 0 or L < .25: tips.append(Vector(p)); return
         q = Vector(p) + d * L; o = cyl(w, L, tuple((Vector(p) + q) / 2), K.bark, verts=8)
         o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(d); parts.append(o)
         for k in range(2 + (depth > 2)):
@@ -121,11 +125,54 @@ def tree(K, x, y, h=6, r=2.2, bare=True, seed=1):
             branch(tuple(q), nd, L * .7, w * .65, depth - 1)
     for k in range(4):
         a = k * 1.6 + rnd.random(); branch((x, y, h * .5), Vector((math.cos(a), math.sin(a), 1.2)).normalized(), h * .25, .09, 4)
-    if not bare:
-        for k in range(10): parts.append(sph(r * .45, (x + rnd.uniform(-r, r) * .6, y + rnd.uniform(-r, r) * .6, h * .75 + rnd.uniform(-.6, .8)), K.leaf))
+    if season:
+        cols = {'spring': [(.22, .42, .06), (.3, .5, .08), (.18, .36, .05)], 'summer': [(.04, .12, .03), (.05, .15, .04), (.07, .14, .04)],
+                'autumn': [(.6, .22, .03), (.55, .08, .03), (.7, .45, .05), (.35, .2, .04)]}[season]
+        ms = [mat('leaf_%s%d' % (season, i), c, rough=.75, sheen=.35, tex=K.T['nap'], scale=6, amt=.35, bump=.4) for i, c in enumerate(cols)]
+        # foliage as thousands of small leaves round the twig ends (one mesh), not balls
+        n_per, lsz, spread = {'spring': (50, .065, .34), 'summer': (170, .11, .55), 'autumn': (120, .1, .5)}[season]
+        parts.append(leaf_cloud(tips, n_per, lsz, spread, ms, rnd))
+        if season == 'autumn':   # fallen leaves round the foot of it
+            for j in range(60):
+                a = rnd.uniform(0, 2 * math.pi); d = rnd.uniform(.2, r * .9)
+                box((.06, .04, .004), (x + d * math.cos(a), y + d * math.sin(a), .01), rnd.choice(ms), 0, rot=(0, 0, rnd.uniform(0, 3)))
     return parts
 
+def leaf_cloud(centres, n_per, lsz, spread, mats, rnd, up=.05):
+    """many small leaf cards scattered round each centre, in one mesh, each with one of the given materials"""
+    import bmesh
+    bm = bmesh.new()
+    for t in centres:
+        t = Vector(t)
+        for j in range(n_per):
+            c = t + Vector((rnd.gauss(0, spread * .5), rnd.gauss(0, spread * .5), rnd.gauss(up, spread * .4)))
+            ax = Vector((rnd.uniform(-1, 1), rnd.uniform(-1, 1), rnd.uniform(-.3, 1))).normalized(); u = ax.orthogonal().normalized(); v = ax.cross(u)
+            L_ = lsz * rnd.uniform(.7, 1.3)
+            f = bm.faces.new([bm.verts.new(c + u * L_ * .5), bm.verts.new(c + v * L_ * .32), bm.verts.new(c - u * L_ * .5), bm.verts.new(c - v * L_ * .32)])
+            f.material_index = rnd.randrange(len(mats))
+    me = bpy.data.meshes.new('foliage'); bm.to_mesh(me); bm.free()
+    o = bpy.data.objects.new('foliage', me); bpy.context.collection.objects.link(o)
+    for m_ in mats: o.data.materials.append(m_)
+    return o
+
 def wrapped_fig(K, x, y, h=1.6):
+    """the North End fig tree: wrapped in burlap with a bucket on top for the winter, as the old families do; unwrapped and in
+    leaf from spring to autumn"""
+    import room3d as _R
+    if _R.SEASON in ('spring', 'summer', 'autumn'):
+        rnd = random.Random(int(x * 10)); p = []
+        for k in range(5):   # stems from the ground, leaning out
+            a = k * 1.3; top = (x + .35 * math.cos(a), y + .35 * math.sin(a), h * rnd.uniform(.8, 1.05))
+            d = Vector(top) - Vector((x, y, 0)); o = cyl(.035, d.length, tuple(Vector((x, y, 0)) + d / 2), K.bark, verts=8)
+            o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(d); p.append(o)
+        col = {'spring': (.25, .45, .08), 'summer': (.06, .17, .04), 'autumn': (.5, .45, .08)}[_R.SEASON]
+        lm = mat('figleaf_' + _R.SEASON, col, rough=.7, sheen=.3, tex=K.T['nap'], scale=6, amt=.3, bump=.3)
+        lm2 = mat('figleaf2_' + _R.SEASON, tuple(c * .8 for c in col), rough=.7, sheen=.3)
+        ctr = [(x + rnd.uniform(-.4, .4), y + rnd.uniform(-.4, .4), h * rnd.uniform(.5, 1.0)) for k in range(12)]
+        p.append(leaf_cloud(ctr, 26 if _R.SEASON != 'spring' else 12, .16, .3, [lm, lm2], rnd))
+        if _R.SEASON != 'spring':
+            for k in range(8): p.append(sph(.03, (x + rnd.uniform(-.4, .4), y + rnd.uniform(-.4, .4), h * rnd.uniform(.5, .95)), mat('fig', (.25, .12, .2), rough=.5)))
+        return p
     p = [lathe([(.0, 0), (.3, .1), (.42, .6), (.38, 1.1), (.2, h - .2), (.0, h - .1)], (x, y, 0), K.burlap, segs=24)]
     for k in range(5):
         bpy.ops.mesh.primitive_torus_add(major_radius=.4 - .03 * k if k < 3 else .3, minor_radius=.008, location=(x, y, .3 + k * .25)); t = bpy.context.active_object; t.data.materials.append(mat('twine', (.6, .5, .3), rough=1)); p.append(t)
@@ -138,6 +185,10 @@ def pot(K, x, y, r=.18, plant='geranium', seed=0):
     for k in range(9):
         a = k * 2.4; px, py = x + r * .6 * math.cos(a) * rnd.random(), y + r * .6 * math.sin(a) * rnd.random()
         if plant == 'geranium':
+            import room3d as _R
+            if _R.SEASON in ('bare', 'snow'):    # winter: cut back to a few dry stalks
+                p.append(cyl(.006, .14, (px, py, r * 1.7 + .07), mat('drystalk', (.25, .18, .1), rough=.9), rot=(rnd.uniform(-.3, .3), rnd.uniform(-.3, .3), 0), verts=6))
+                continue
             p.append(sph(.06, (px, py, r * 1.7 + .12 + .1 * rnd.random()), K.leaf, (1, 1, .5)))
             if k % 2: p.append(sph(.04, (px, py, r * 1.7 + .26 + .06 * rnd.random()), mat('geranium', (.8, .05, .05), rough=.6)))
         elif plant == 'herb':

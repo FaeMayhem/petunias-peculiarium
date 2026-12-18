@@ -21,7 +21,7 @@
   function lsRaw(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function el(tag, cls, parent, htmlStr) { var e = document.createElement(tag); if (cls) e.className = cls; if (htmlStr != null) e.innerHTML = htmlStr; if (parent) parent.appendChild(e); return e; }
-  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/society.css?v=13'; document.head.appendChild(link);
+  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/society.css?v=14'; document.head.appendChild(link);
 
   /* ---------- talking to the worker ---------- */
   var apiP = fetch('data/notes.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (c) { return String(c.api_url || '').replace(/\/$/, ''); }).catch(function () { return ''; });
@@ -123,12 +123,8 @@
       '<g transform="rotate(-35 50 50)" fill="#3a2508"><rect x="48.5" y="28" width="3" height="30" rx="1"/><path d="M50 22 l3 6 h-6z"/><rect x="47" y="58" width="6" height="16" rx="2"/></g>' +
       '<g transform="rotate(35 50 50)" fill="#3a2508"><path d="M44 36 h12 l-2 -4 h-8z"/><rect x="44" y="37" width="12" height="20" rx="2" fill="none" stroke="#3a2508" stroke-width="2.4"/><path d="M50 41 q3 5 0 10 q-3 -5 0 -10z" fill="#fff3c4"/><rect x="43" y="57" width="14" height="3"/><path d="M47 32 q3 -6 6 0" fill="none" stroke="#3a2508" stroke-width="2"/></g></svg>';
   }
-  function envelopeSVG(to, open) {
-    return '<svg class="soc-env-svg" viewBox="0 0 160 110" aria-hidden="true">' +
-      '<rect x="4" y="' + (open ? 30 : 10) + '" width="152" height="' + (open ? 76 : 96) + '" rx="3" fill="#e9dfc6" stroke="#a8946a" stroke-width="2"/>' +
-      (open ? '<path d="M4 30 l76 -26 l76 26" fill="#ddd0b0" stroke="#a8946a" stroke-width="2"/><path d="M4 30 l76 40 l76 -40" fill="none" stroke="#bfae86" stroke-width="2"/>'
-            : '<path d="M4 12 l76 52 l76 -52" fill="none" stroke="#bfae86" stroke-width="2"/><circle cx="80" cy="62" r="13" fill="#8e1d24"/><circle cx="80" cy="62" r="9" fill="none" stroke="#5e1016" stroke-width="2"/><path d="M74 68 l12 -12 M76 56 l9 11" stroke="#5e1016" stroke-width="2.4"/>') +
-      (open ? '' : '<text x="24" y="98" font-family="\'Brush Script MT\', \'Segoe Script\', cursive" font-size="20" fill="#2a2030">' + esc(to) + '</text>') + '</svg>';
+  function envelopeSVG(to, open) {   // modelled in Blender (17 Dec): tools/props_drawer.py; the address is written on it live
+    return '<span class="soc-env3d"><img alt="" src="assets/house/' + (open ? 'drawer-envelope-open' : 'drawer-envelope') + '.png?v=3d1">' + (open ? '' : '<span class="soc-env-to">' + esc(to) + '</span>') + '</span>';
   }
 
   /* ---------- overlays (paper cards inside the house) ---------- */
@@ -206,11 +202,9 @@
     // THE LOCKBOX (Marie, 11 Dec): three word dials. Set them to your calling card and your cup, room and jars come to this device,
     // without going round by the ledger. Works from the drawer in the picture at the top as well as inside the walk-in.
     put('soc-lockbox', 'A little brass lockbox with three word dials. Set them to your calling card to bring your cup to this device.', 652, 206, 128,
-      '<svg viewBox="0 0 150 96" aria-hidden="true"><rect x="6" y="18" width="138" height="72" rx="6" fill="#a8823a" stroke="#5a4012" stroke-width="3"/><rect x="6" y="10" width="138" height="16" rx="5" fill="#c49a48" stroke="#5a4012" stroke-width="3"/>' +
-      [30, 75, 120].map(function (cx) { return '<rect x="' + (cx - 18) + '" y="40" width="36" height="22" rx="3" fill="#efe4c8" stroke="#5a4012" stroke-width="2"/><path d="M' + (cx - 14) + ' 51h28" stroke="#8a6a3a" stroke-width="1.5"/><circle cx="' + cx + '" cy="75" r="5" fill="#5a4012"/>'; }).join('') +
-      '<text x="75" y="23" text-anchor="middle" font-family="Georgia,serif" font-size="9" fill="#3a2a10">BRING YOUR CUP</text></svg>', function () { lockbox(); });
+      '<img alt="" src="assets/house/drawer-lockbox.png?v=3d1">', function () { lockbox(); });
     // the sigil token
-    var sig = put('soc-sigil', 'A brass token stamped with a lantern and a lancet', 610, 70, 120, sigilSVG(), function () { sigil(sig); });
+    var sig = put('soc-sigil', 'A brass token stamped with a lantern and a lancet', 610, 70, 120, '<img alt="" src="assets/house/drawer-sigil.png?v=3d1">', function () { sigil(sig); });   // modelled in Blender (17 Dec): tools/props_drawer.py
     var held = 0, holdT = 0;
     sig.addEventListener('pointerdown', function () { held = 0; clearTimeout(holdT); holdT = setTimeout(function () { held = 1; whisper(sig); }, 900); });
     ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (t) { sig.addEventListener(t, function () { clearTimeout(holdT); }); });

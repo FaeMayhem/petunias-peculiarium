@@ -19,7 +19,7 @@
   var IS_CURATOR = false; try { IS_CURATOR = localStorage.getItem('pec-curator') === '1'; } catch (e) {}
   var FIRE_OPEN = DAY >= '2026-12-13';          // Ep 6, Boon Appétit: the fireplace sheet comes off
   try { if (IS_CURATOR && localStorage.getItem('pec-cur-fire') === '1') FIRE_OPEN = true; } catch (e) {}   // Marie may take it off early, for herself only (11 Dec)
-  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/house.css?v=30'; document.head.appendChild(link);
+  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/house.css?v=31'; document.head.appendChild(link);
 
   function start() {
     var study = document.querySelector('header.site .study');
@@ -326,7 +326,7 @@
           b.classList.remove('vpop'); void b.offsetWidth; b.classList.add('vpop'); if (window.PeculiariumPotion) window.PeculiariumPotion(v[7], v[6], b); else say(v[6]);
         });
         b.classList.add('h-vial'); b.style.setProperty('--v', v[5]);
-        b.innerHTML = '<svg viewBox="0 0 20 40" aria-hidden="true"><rect x="7" y="1" width="6" height="6" rx="1" fill="#8a5a32"/><path d="M7 7h6v6l4 7v14a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V20l4-7z" fill="rgba(210,230,236,.18)" stroke="rgba(235,244,248,.8)" stroke-width="1.2"/><path d="M4 24h12v10a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="var(--v)"/></svg>';
+        b.innerHTML = '<img alt="" src="assets/house/vial-' + v[7] + '.png?v=3d1">';   // modelled in Blender (17 Dec): tools/props_curios3d.py
       });
       // Boon Island light, left of the door, above the keys: the sea is different every time you look back at it.
       var SEA = ['calm', 'storm', 'ship', 'empty'], seaI = 0;

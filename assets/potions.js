@@ -18,14 +18,7 @@
   function line(list) { var t = list[said % list.length]; said++; return t; }
 
   /* ---------- the art ---------- */
-  var PIPE = '<svg viewBox="0 0 220 90" aria-hidden="true">' +
-    '<path d="M8 40 q60 -6 120 4 l10 2" stroke="#2a1a10" stroke-width="9" fill="none" stroke-linecap="round"/>' +
-    '<path d="M8 40 q60 -6 120 4" stroke="#6b4426" stroke-width="5" fill="none" stroke-linecap="round"/>' +
-    '<rect x="2" y="35" width="16" height="10" rx="3" fill="#1a1210"/>' +
-    '<path d="M128 22 h46 l-4 46 q-2 14 -19 14 q-17 0 -19 -14 Z" fill="#7a4a26" stroke="#2a1a10" stroke-width="3"/>' +
-    '<path d="M134 30 l-2 34" stroke="rgba(255,220,170,.35)" stroke-width="3" stroke-linecap="round"/>' +
-    '<ellipse cx="151" cy="22" rx="23" ry="6" fill="#2a1a10"/><ellipse cx="151" cy="22" rx="18" ry="4" fill="#5a3a20"/>' +
-    '<path d="M126 44 h50" stroke="#c9a24a" stroke-width="3"/></svg>';
+  var PIPE = '<img alt="" src="assets/house/drawer-pipe.png?v=3d1">';   // modelled in Blender (17 Dec): tools/props_drawer.py
   /* ---------- the blends: tin colours, label, and what the haze does ---------- */
   var BLENDS = {
     special:  { name: 'Special Herbal Blend', tin: '#3c5a44', lid: '#4a6e52', ember: '#ffb060',
@@ -90,14 +83,9 @@
     while (out.length < count) { out.push(ORDER[i % ORDER.length]); i += 1 + Math.floor(r(4 + out.length) * 2); }
     return out;
   }
-  function tinSVG(b) {
-    var words = b.name.split(' '), l1 = words.slice(0, Math.ceil(words.length / 2)).join(' '), l2 = words.slice(Math.ceil(words.length / 2)).join(' ');
-    return '<svg viewBox="0 0 120 90" aria-hidden="true">' +
-      '<rect x="6" y="20" width="108" height="62" rx="8" fill="' + b.tin + '" stroke="#18141a" stroke-width="3"/>' +
-      '<rect x="2" y="12" width="116" height="20" rx="6" fill="' + b.lid + '" stroke="#18141a" stroke-width="3"/>' +
-      '<rect x="16" y="40" width="88" height="34" rx="3" fill="#e8dcbc" stroke="#8a7650" stroke-width="1.5"/>' +
-      '<text x="60" y="54" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="11" fill="#3a2414">' + l1 + '</text>' +
-      '<text x="60" y="68" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="11" fill="#3a2414">' + l2 + '</text></svg>';
+  function tinSVG(b) {   // modelled in Blender (17 Dec): tools/props_drawer.py, one tin per blend
+    var key = Object.keys(BLENDS).filter(function (k) { return BLENDS[k] === b; })[0] || 'special';
+    return '<img alt="" src="assets/house/drawer-tin-' + key + '.png?v=3d1">';
   }
   var packed = null;      // the blend in the pipe
   /* ---------- the drawer: add the pipe and tin on pipe days ---------- */
