@@ -79,18 +79,11 @@
   /* ---------- the window: sky, moon, weather, branch, raven ---------- */
   var sky = document.createElement('div'); sky.className = 'st-sky';
   sky.style.left = pct(430, SW); sky.style.top = pct(80, SH); sky.style.width = pct(370, SW); sky.style.height = pct(468, SH);
-  var h = T.h + T.min / 60;
-  var tod = h < 5.5 || h >= 19 ? 'night' : h < 7.5 ? 'dawn' : h < 16 ? 'day' : 'dusk';
+  // the real Boston sky (sky.js, 17 Dec 2026): the study window looks south, where the moon and the planets cross; the sun's real height
+  // sets the colour, and the stars, planets, moon, cloud, rain and snow are the real ones
+  var tod = window.PecSky ? window.PecSky.phase() : 'night';
   sky.classList.add('sky-' + tod);
-  if (tod === 'night' || tod === 'dusk') {
-    // moon phase: days since a known new moon (6 Jan 2000), 29.53-day cycle
-    var age = ((Date.now() / 864e5 - 10962.75) % 29.530588 + 29.530588) % 29.530588, ph = age / 29.530588;
-    var moon = document.createElement('span'); moon.className = 'st-moon';
-    var lit = ph < 0.5 ? ph * 2 : (1 - ph) * 2;                          // 0 new .. 1 full
-    var shade = document.createElement('i'); shade.style.left = (ph < 0.5 ? -1 : 1) * Math.round(lit * 100) + '%'; moon.appendChild(shade);
-    if (lit > 0.06) sky.appendChild(moon);
-    if (tod === 'night') { var stars = document.createElement('span'); stars.className = 'st-stars'; sky.appendChild(stars); }
-  }
+  if (window.PecSky) window.PecSky.paint(sky, { flat: { az: 180, alt: 24, hfov: 58 }, rect: [0, 0, 370, 468], moon: 17 });
   study.appendChild(sky);
   if (/[?&]frost=1/.test(location.search)) study.classList.add('wx-freezing');
   var wx = document.createElement('div'); wx.className = 'st-wx'; sky.appendChild(wx);
@@ -110,16 +103,14 @@
     if (kind) study.classList.add('wx-' + kind);
     if (w >= 18) study.classList.add('wx-windy');
     if (t <= 32 || kind === 'snow') study.classList.add('wx-freezing');
-    if (kind === 'rain' || kind === 'storm') wx.innerHTML = new Array(18).join('<i class="drop"></i>');
-    if (kind === 'snow') wx.innerHTML = new Array(26).join('<i class="flake"></i>');
+    // (rain and snow in the window are drawn by sky.js)
     Array.prototype.forEach.call(wx.children, function (e, i) { e.style.left = (Math.random() * 100) + '%'; e.style.animationDelay = (Math.random() * 3) + 's'; e.style.animationDuration = (kind === 'snow' ? 4 + Math.random() * 3 : 0.7 + Math.random() * 0.5) + 's'; });
   }
   (function weather() {
+    if (window.PecSky) return window.PecSky.wx(applyWeather);
     var cached = null;
     try { cached = JSON.parse(sessionStorage.getItem('pec-weather') || 'null'); } catch (e) {}
     if (cached && Date.now() - cached.at < 30 * 60 * 1000) return applyWeather(cached.cur);
-    fetch('https://api.open-meteo.com/v1/forecast?latitude=42.3601&longitude=-71.0589&current=temperature_2m,weather_code,wind_speed_10m&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FNew_York')
-      .then(function (r) { return r.json(); }).then(function (j) { try { sessionStorage.setItem('pec-weather', JSON.stringify({ at: Date.now(), cur: j.current })); } catch (e) {} applyWeather(j.current); }).catch(function () {});
   })();
 
   /* ---------- the room itself ---------- */

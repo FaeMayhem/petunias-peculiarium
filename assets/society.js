@@ -494,17 +494,12 @@
     }
     rugFloor(p.rug);
     Object.keys(L).forEach(function (k) { L[k].innerHTML = '<img class="h-gwall" alt="" src="' + A + 'gwall-' + p.wall + '-' + k + '.webp?v=5">'; });
-    // the window's glass is clear in the art: behind it, the real sky over Boston (time of day, moon phase, stars), like the study's
+    // the window's glass is clear in the art: behind it, the real sky over Boston (sky.js: the sun's real height, the moon, planets and
+    // stars where they are, the live weather). The guest rooms are on the house's east side, so the window looks east, over the harbour.
     (function () {
-      var bh = +new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', hourCycle: 'h23' }).format(new Date());
-      var bm = +new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', minute: 'numeric' }).format(new Date());
-      var hr = bh + bm / 60, tod = hr < 5.5 || hr >= 19 ? 'night' : hr < 7.5 ? 'dawn' : hr < 16 ? 'day' : 'dusk';
-      var sky = document.createElement('div'); sky.className = 'soc-sky sky-' + tod; L.right.insertBefore(sky, L.right.firstChild); H.pos(sky, 66, 116, 304, 444);
-      if (tod === 'night' || tod === 'dusk') {
-        var age = ((Date.now() / 864e5 - 10962.75) % 29.530588 + 29.530588) % 29.530588, ph = age / 29.530588, lit = ph < 0.5 ? ph * 2 : (1 - ph) * 2;
-        if (lit > 0.06) { el('span', 'soc-moon rm-orb', sky, '<img alt="" src="assets/rooms/moon/moon-' + ('0' + (Math.round(ph * 24) % 24)).slice(-2) + '.png">'); }   // the moon as an orb (17 Dec)
-        if (tod === 'night') el('span', 'soc-stars', sky);
-      }
+      var S = window.PecSky, sky = document.createElement('div'); sky.className = 'soc-sky sky-' + (S ? S.phase() : 'night');
+      L.right.insertBefore(sky, L.right.firstChild); H.pos(sky, 66, 116, 304, 444);
+      if (S) S.paint(sky, { face: 'right', rect: [66, 116, 304, 444], W: 824, H: 820, heading: 0, moon: 18 });
     })();
     function at(face, cls, x0, y0, x1, y1, inner) { var n = el('div', cls, L[face], inner || ''); H.pos(n, x0, y0, x1, y1); return n; }
     function tap(face, label, x0, y0, x1, y1, fn) { return H.hot(L[face], label, x0, y0, x1, y1, fn); }

@@ -421,45 +421,17 @@
   }
 
 
-  /* ---------- the sky as a dome (17 Dec 2026, Marie: the roof's sky looked like a room). Each face's sky is worked out from the
-     direction you're looking, so its colour depends only on height above the horizon and the faces meet without a seam. ---------- */
-  var DOME = { night: ['#24315c', '#1a2548', '#121b38', '#0b1228', '#090e20'], dawn: ['#f2c890', '#e2a27e', '#a98aa0', '#5b5a8a', '#474878'],
-               day: ['#dbe7ee', '#bfd5e6', '#9fc2e1', '#7caad7', '#6d9ed1'], dusk: ['#e8905c', '#c96c6a', '#a0587a', '#4a3a6a', '#2b2a5a'] },
-      DOME_AT = [0, 8, 25, 60, 90], domeCache = {};
-  function domeSky(sky, face, x0, y0, x1, y1, tod) {
-    if (face === 'floor' || !DOME[tod]) return;
-    var key = [face === 'ceiling' ? 'c' : 'w', x0, y0, x1, y1, tod].join(','), url = domeCache[key];
-    if (!url) {
-      var N = 96, cv = document.createElement('canvas'); cv.width = cv.height = N; var g = cv.getContext('2d'), im = g.createImageData(N, N);
-      var st = DOME[tod].map(function (h) { return [parseInt(h.substr(1, 2), 16), parseInt(h.substr(3, 2), 16), parseInt(h.substr(5, 2), 16)]; });
-      var W = 824, Hh = face === 'ceiling' ? 824 : 820;
-      for (var j = 0; j < N; j++) for (var i = 0; i < N; i++) {
-        var u = (x0 + (x1 - x0) * (i + .5) / N) / W * 2 - 1, v = (y0 + (y1 - y0) * (j + .5) / N) / Hh * 2 - 1;
-        var el_ = face === 'ceiling' ? Math.atan2(1, Math.sqrt(u * u + v * v)) : Math.atan2(-v, Math.sqrt(1 + u * u));
-        var d = Math.max(0, el_ * 180 / Math.PI), k = 0; while (k < DOME_AT.length - 2 && d > DOME_AT[k + 1]) k++;
-        var t = Math.min(1, (d - DOME_AT[k]) / (DOME_AT[k + 1] - DOME_AT[k])), o = (j * N + i) * 4;
-        for (var c = 0; c < 3; c++) im.data[o + c] = st[k][c] + (st[k + 1][c] - st[k][c]) * t;
-        im.data[o + 3] = 255;
-      }
-      g.putImageData(im, 0, 0); url = domeCache[key] = cv.toDataURL();
-    }
-    sky.style.background = 'url(' + url + ') 0 0 / 100% 100% no-repeat';
-  }
-
-  /* ---------- the sky behind a window (same as the guest room's): Boston time of day, the real moon, stars ---------- */
+  /* ---------- the sky behind a window or over an outdoor room: the real Boston sky (sky.js, 17 Dec 2026). The sun's real height sets
+     the colour, the real moon, planets and stars sit where they are in the sky, and the live weather (cloud, rain, snow, fog, storm)
+     is drawn over it. Rooms face real directions (sky.js heading): the house fronts north; Copp's Hill is west, the wharf east. ---------- */
+  var skyMoon = {};
   function skyAt(L, face, x0, y0, x1, y1, moonPos) {
-    var bh = +new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', hourCycle: 'h23' }).format(new Date());
-    var bm = +new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', minute: 'numeric' }).format(new Date());
-    var hr = bh + bm / 60, tod = hr < 5.5 || hr >= 19 ? 'night' : hr < 7.5 ? 'dawn' : hr < 16 ? 'day' : 'dusk';
+    var S = window.PecSky, tod = S ? S.phase() : 'night';
     var sky = el('div', 'soc-sky rm-sky sky-' + tod); L[face].insertBefore(sky, L[face].firstChild); H().pos(sky, x0, y0, x1, y1);
-    domeSky(sky, face, x0, y0, x1, y1, tod);
-    if (tod === 'night' || tod === 'dusk') {
-      var age = ((Date.now() / 864e5 - 10962.75) % 29.530588 + 29.530588) % 29.530588, ph = age / 29.530588, lit = ph < 0.5 ? ph * 2 : (1 - ph) * 2;
-      if (moonPos && lit > 0.06) {   // the moon as an orb: a rendered sphere at tonight's phase (17 Dec 2026; tools/props_moon.py)
-        var mo = el('span', 'soc-moon rm-orb', sky, '<img alt="" src="' + A + 'moon/moon-' + ('0' + (Math.round(ph * 24) % 24)).slice(-2) + '.png">');
-        mo.style.right = moonPos[0] + '%'; mo.style.top = moonPos[1] + '%'; mo.style.width = moonPos[2] + '%'; }
-      if (tod === 'night') el('span', 'soc-stars', sky);
-    }
+    if (moonPos) skyMoon[cur] = moonPos[2] / 100 * (x1 - x0);               // the moon's size in face pixels, the same on every face of a room
+    var mpx = skyMoon[cur] || 74;
+    if (S) S.paint(sky, { face: face, rect: [x0, y0, x1, y1], W: 824, H: face === 'ceiling' || face === 'floor' ? 824 : 820,
+                          heading: (S.heading[cur] || 0), moon: mpx / (x1 - x0) * 100 });
     return tod;
   }
   function bostonDay() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date()); }

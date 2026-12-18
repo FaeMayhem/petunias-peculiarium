@@ -253,6 +253,7 @@
         (tag || w).insertAdjacentElement("afterend", lab);
       }
     };
+    if (window.PecSky) { window.PecSky.wx(apply); return; }   // one feed for the whole site (sky.js)
     if (cached && Date.now() - cached.at < 30 * 60 * 1000) { apply(cached.cur); return; }
     fetch("https://api.open-meteo.com/v1/forecast?latitude=42.3601&longitude=-71.0589&current=temperature_2m,weather_code,wind_speed_10m&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FNew_York")
       .then(function (r) { return r.json(); })
