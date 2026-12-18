@@ -24,13 +24,15 @@ FACE = 824
 # the seasons outside (17 Dec 2026, Marie: leaves by the season, snow on the ground when Boston has snow). PEC_SEASON=bare|snow|spring|summer|autumn
 # renders a variant of an outdoor room to <room>_<season>-<face>.png; the site picks one by date and live snow depth (sky.js PecSky.ground).
 SEASON = os.environ.get('PEC_SEASON', '')
-SNOW_SKIP = ('glass', 'pane', 'holdout', 'lit', 'lamp', 'flame', 'glow', 'harbour', 'water', 'sea', 'river', 'curtainlit', 'steeplelight', 'moon', 'sky', 'mf_white', 'mf_star')
+SNOW_ONLY = tuple(x for x in os.environ.get('PEC_SNOW_ONLY', '').split(',') if x)   # a room that is mostly indoors names what is outside
+SNOW_SKIP = ('mf_', 'sheet', 'glass', 'pane', 'holdout', 'lit', 'lamp', 'flame', 'glow', 'harbour', 'water', 'sea', 'river', 'curtainlit', 'steeplelight', 'moon', 'sky', 'mf_white', 'mf_star')
 
 def snowify():
     """lay snow on every surface that faces up: a white, slightly blue, rough coat where the normal points to the sky, broken at its edges"""
     done = 0
     for m in bpy.data.materials:
         if not m.use_nodes or any(k in m.name.lower() for k in SNOW_SKIP): continue
+        if SNOW_ONLY and not any(m.name.lower().startswith(k) for k in SNOW_ONLY): continue
         nt = m.node_tree; out = next((n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL'), None)
         if not out or not out.inputs['Surface'].links: continue
         bs = next((n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED'), None)
