@@ -67,7 +67,8 @@ def build():
     for k, x in enumerate((-.8, -.1, .6)): wl.append(box((.5, .01, .7), (x, 1.3, 1.2), mat('sheet%d' % k, (.92, .9, .86), rough=.9, sheen=.3), .005, rot=(.1 * (k - 1), 0, 0)))
     hot('washing', *wl)
     hot('bench', box((1.0, .35, .05), (-.8, -1.15, .45), deck, .01), box((1.0, .05, .4), (-.8, -1.33, .7), deck, .01), *[box((.05, .3, .45), (-.8 + sx, -1.15, .22), iron, .005) for sx in (-.45, .45)])
-    hot('moonplant', lathe([(.12, 0), (.15, .25), (.16, .27)], (1.15, -1.15, 0), mat('urn', (.5, .5, .48), rough=.6)), *[sph(.06, (1.15 + .08 * math.cos(k), -1.15 + .08 * math.sin(k), .35 + .05 * k), mat('pale%d' % k, (.85, .9, 1), rough=.6, emit=((.6, .7, 1), .6))) for k in range(6)])
+    from plants3d import moonflower                                                          # 17 Dec: a real moonflower vine on a trellis (Marie: the old one didn't read as a plant)
+    hot('moonplant', *moonflower((1.22, .35, 0), height=1.15, seed=4))
     ts = [cyl(.04, 1.0, (1.0, .9, 1.35), mat('brass', (.75, .52, .2), metal=1, rough=.25), rot=(-.7, 0, .6), r2=.055)]
     for k in range(3): a = k * 2.1; ts.append(cyl(.012, 1.2, (1.0 + .2 * math.cos(a), .9 + .2 * math.sin(a), .55), deck, rot=(.25 * math.sin(a), -.25 * math.cos(a), 0)))
     hot('telescope', *ts)

@@ -197,7 +197,7 @@
     if (HOTJ[room]) place(HOTJ[room]);
     else fetch(A + room + '-hot.json?v=1').then(function (x) { return x.json(); }).then(function (j) { HOTJ[room] = j; if (cur === room) place(j); }).catch(function () {});
   }
-  var HOTV = 3;
+  var HOTV = 4;
   function T3(L, key, label, fn) { var d = {}; d[key] = [label, fn]; hotTaps(L, cur, d); }
   function B(face, key, def) { var j = HOTJ[cur]; var b = j && j.faces && j.faces[face] && j.faces[face][key]; return b || def; }
   function build(name) {
@@ -207,12 +207,12 @@
       return;
     }
     var h = H(); clear(); var L = layers();
-    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + name + '-' + n + '.webp?v=36">'; });
+    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + name + '-' + n + '.webp?v=37">'; });
     // floor and ceiling in 64 tiles, like the house's own: a browser drops a whole flat surface that crosses the eye
     ['floor', 'ceiling'].forEach(function (n) {
       for (var i = 0; i < 64; i++) { var t = el('span', 'h-tile', L[n]), cx = i % 8, cy = Math.floor(i / 8);
         t.style.left = (cx * 100 / 8) + '%'; t.style.top = (cy * 100 / 8) + '%';
-        t.style.backgroundImage = 'url(' + A + name + '-' + n + '.webp?v=36)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
+        t.style.backgroundImage = 'url(' + A + name + '-' + n + '.webp?v=37)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
     });
     h.stage.classList.add('rm-' + name); h.guest(true); cur = name;
     if (window.PeculiariumAtmos) window.PeculiariumAtmos.set(name, h.stage);

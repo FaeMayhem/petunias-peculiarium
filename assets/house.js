@@ -292,15 +292,7 @@
       lodger.innerHTML = '<span>New lodgers: start at the gaming table, just below. The house key hangs on the hook by the door. P.&nbsp;P.</span>';
       lodger.setAttribute('aria-label', 'A note for new lodgers: start at the gaming table, just below. The house key hangs on the hook by the door.');
       lodger.addEventListener('click', function () { if (window.PeculiariumGames) window.PeculiariumGames.table(); });
-      gtable.innerHTML = '<svg viewBox="0 0 220 232" aria-hidden="true"><defs><linearGradient id="hgt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a4a26"/><stop offset="1" stop-color="#4a2a14"/></linearGradient>' +
-        '<radialGradient id="hgb" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#3f6a44"/><stop offset="1" stop-color="#22402a"/></radialGradient></defs>' +
-        '<path d="M40 70l-14 158M180 70l14 158M84 74l-6 154M136 74l6 154" stroke="#3a200e" stroke-width="7" stroke-linecap="round"/>' +
-        '<ellipse cx="110" cy="66" rx="104" ry="26" fill="url(#hgt)" stroke="#2a160a" stroke-width="3"/><ellipse cx="110" cy="62" rx="92" ry="19" fill="url(#hgb)"/>' +
-        '<g stroke="#1c0e06" stroke-width="1.5"><rect x="56" y="30" width="44" height="12" rx="2" fill="#3d5a6e"/><rect x="60" y="20" width="40" height="11" rx="2" fill="#6e2a24"/><rect x="58" y="11" width="38" height="10" rx="2" fill="#3e4a2a"/></g>' +
-        '<g fill="#d9b46a"><rect x="60" y="34" width="36" height="2"/><rect x="64" y="24" width="32" height="2"/><rect x="62" y="15" width="30" height="2"/></g>' +
-        '<g transform="rotate(-12 150 50)"><rect x="132" y="40" width="30" height="20" rx="2" fill="#f2ead6" stroke="#5a4128" stroke-width="1.5"/><rect x="138" y="36" width="30" height="20" rx="2" fill="#f7f0de" stroke="#5a4128" stroke-width="1.5"/>' +
-        '<text x="153" y="51" font-size="10" text-anchor="middle" fill="#6e2a24" font-family="Georgia,serif">♠</text></g>' +
-        '<path d="M120 44l10-6 6 9-10 6z" fill="#ece2c8" stroke="#5a4128" stroke-width="1.2"/><circle cx="124" cy="45" r="1.4" fill="#2a160a"/><circle cx="131" cy="44" r="1.4" fill="#2a160a"/></svg>';
+      gtable.innerHTML = '<img src="assets/house/gtable.png?v=3d1" alt="">';   // modelled in Blender (17 Dec): tools/props_gtable.py
       // THE CRATE (15 Dec, Marie): by the door, waiting to go down to the cellar. It carries the Subject's mark
       // (the pencil skull, as on the specimen cards and in the ledger) so the body game has a clue in plain sight.
       var crate = prop('h-crate', null, -.3, .36, .2, .72, 10, 'A wooden crate by the door, stamped THE SUBJECT, parts to follow, with a tag: to the basement', function (b) {
@@ -315,16 +307,7 @@
               : pickLine('crate0', ['Stamped THE SUBJECT, parts to follow. Every keyhole in this house hides a piece of him. Start looking.',
                                     'The tag says “To the basement.” It’s empty for now. The pieces are hidden all over the house, behind little brass keyholes.']));
       });
-      crate.innerHTML = '<svg viewBox="0 0 200 144" aria-hidden="true"><defs><linearGradient id="hcr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a6238"/><stop offset="1" stop-color="#5a3c20"/></linearGradient></defs>' +
-        '<rect x="4" y="14" width="192" height="126" rx="3" fill="url(#hcr)" stroke="#2e1c0e" stroke-width="3"/>' +
-        '<g stroke="#3e2814" stroke-width="2" opacity=".7"><path d="M4 46h192M4 78h192M4 110h192"/></g>' +
-        '<g fill="none" stroke="#2e1c0e" stroke-width="7"><path d="M10 20L190 134M190 20L10 134" opacity=".25"/></g>' +
-        '<rect x="4" y="8" width="192" height="12" rx="2" fill="#9a7044" stroke="#2e1c0e" stroke-width="2.5"/>' +
-        '<g fill="#1c120a" opacity=".82" font-family="Georgia,serif" font-weight="bold" text-anchor="middle"><text x="100" y="64" font-size="21" letter-spacing="3">THE SUBJECT</text>' +
-        '<text x="100" y="92" font-size="13" letter-spacing="2">PARTS TO FOLLOW</text></g>' +
-        '<g transform="translate(18 98) scale(1.3)" fill="none" stroke="#1c120a" stroke-width="1.5" opacity=".7"><path d="M12 2.5c-5.3 0-8.5 3.6-8.5 8.2 0 3 1.4 5 3.2 6.2v3.4h10.6v-3.4c1.8-1.2 3.2-3.2 3.2-6.2 0-4.6-3.2-8.2-8.5-8.2z"/><path d="M7.6 10.6c.8-.9 2.6-.9 3.1.4-.4 1.4-2.4 1.8-3.1-.4zM16.4 10.6c-.8-.9-2.6-.9-3.1.4.4 1.4 2.4 1.8 3.1-.4z" fill="#1c120a"/></g>' +
-        '<g transform="rotate(-8 150 112)"><path d="M126 100h44l8 10-8 10h-44z" fill="#e8dcc0" stroke="#6a5a40" stroke-width="1.5"/><circle cx="170" cy="110" r="2.5" fill="#6a5a40"/>' +
-        '<text x="148" y="114" font-family="Georgia,serif" font-style="italic" font-size="10" fill="#3a2a1a" text-anchor="middle">to the basement</text></g></svg>';
+      crate.innerHTML = '<img src="assets/house/crate.png?v=3d1" alt="">';   // modelled in Blender (17 Dec): tools/props_gtable.py
       var heart = el('img', 'h-heartjar', crate); heart.src = 'assets/stickers/heart-jar.png'; heart.alt = '';
       function worksShown() { var G = window.PeculiariumGames; heart.style.display = G && G.on('works') ? 'none' : ''; }
       worksShown(); document.addEventListener('pec-games', worksShown);
