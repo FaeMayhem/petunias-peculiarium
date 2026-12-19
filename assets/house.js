@@ -19,7 +19,7 @@
   var IS_CURATOR = false; try { IS_CURATOR = localStorage.getItem('pec-curator') === '1'; } catch (e) {}
   var FIRE_OPEN = DAY >= '2026-12-13';          // Ep 6, Boon Appétit: the fireplace sheet comes off
   try { if (IS_CURATOR && localStorage.getItem('pec-cur-fire') === '1') FIRE_OPEN = true; } catch (e) {}   // Marie may take it off early, for herself only (11 Dec)
-  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/house.css?v=31'; document.head.appendChild(link);
+  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/house.css?v=32'; document.head.appendChild(link);
 
   function start() {
     var study = document.querySelector('header.site .study');
@@ -95,14 +95,14 @@
       [['right', FIRE_OPEN ? 'wall-fire-open' : 'wall-fire'], ['back', 'wall-door'], ['left', 'wall-books']].forEach(function (w) {
         faces[w[0]].classList.add('h-tiled');
         for (var i = 0; i < 8; i++) { var t = el('span', 'h-strip', faces[w[0]]); t.style.left = (i * 12.5) + '%';
-          t.style.backgroundImage = 'url(' + A + w[1] + '.webp?v=7)'; t.style.backgroundPosition = (i / 7 * 100) + '% 0'; }
+          t.style.backgroundImage = 'url(' + A + w[1] + '.webp?v=8)'; t.style.backgroundPosition = (i / 7 * 100) + '% 0'; }
       });
       // floor and ceiling pass under and over you, so they are cut into tiles: a browser drops a whole
       // flat surface that crosses the eye, but only the one tile right under your feet goes missing
       ['floor', 'ceiling'].forEach(function (n) {
         for (var i = 0; i < 64; i++) { var t = el('span', 'h-tile', faces[n]); var cx = i % 8, cy = Math.floor(i / 8);
           t.style.left = (cx * 100 / 8) + '%'; t.style.top = (cy * 100 / 8) + '%';
-          t.style.backgroundImage = 'url(' + A + n + '.webp?v=3)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
+          t.style.backgroundImage = 'url(' + A + n + '.webp?v=4)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
       });
 
       // things on the other walls
@@ -122,7 +122,7 @@
         });
       } else {
         // unveiled for Ep 6 (Boon Appétit): the fire is lit; a ship in a bottle, framed rockweed, a deer skull
-        var fire = el('div', 'h-fire', faces.right); pos(fire, 270, 560, 554, 760);
+        var fire = el('div', 'h-fire', faces.right); pos(fire, 312, 610, 512, 772);   // kept inside the firebox (19 Dec, Marie: it stuck out)
         fire.innerHTML = '<i></i><i></i><i></i><i></i><i></i><b></b>';
         var glow = el('span', 'h-fireglow', faces.right); pos(glow, 120, 380, 704, 820);
         var ep6 = 'episodes/ep06-boon-appetit.html', ep6ok = false;
@@ -260,13 +260,18 @@
         return b;
       }
       // a braided hearth rug, lying flat on the floor in front of the fire
-      var rug = el('div', 'h-prop h-rug', cube); rug.innerHTML = '<img src="assets/house/hearthrug.png?v=3d1" alt="">';
+      var rug = el('div', 'h-prop h-rug', cube); rug.innerHTML = '<img src="assets/house/hearthrug.png?v=2" alt="">';
       rug.style.width = 'calc(var(--S) * .36)'; rug.style.height = 'calc(var(--S) * .24)'; rug.style.left = 'calc(var(--S) * -.18)'; rug.style.top = 'calc(var(--S) * -.12)';
       rug.style.transform = 'var(--cam) translate3d(calc(var(--S) * .33), calc(var(--H) / 2 - 1px), 0px) rotateX(90deg) rotateZ(90deg)';
       // the armchair, on the rug in front of the fireplace, turned toward the fire
-      var chairB = prop('h-armchair', 'assets/house/armchair.png?v=3d1', .3, -.2, .22, 300 / 180, -35, 'A red wingback armchair with a knitted throw, in front of the fire', function (b) {
+      var chairB = prop('h-armchair', 'assets/house/armchair.png?v=3d1', .3, -.2, .27, 300 / 180, -35, 'A red wingback armchair with a knitted throw, in front of the fire', function (b) {
         b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge');
         say(pickLine('armchair', ['Her reading chair. The dent in the cushion is exactly her shape.', 'Sit, if you like. Vesalius will want it back.', 'The throw is half-finished. So is the chair, honestly. The springs have opinions.']));
+      });
+      // a footstool in front of the chair, toward the fire (19 Dec, Marie)
+      prop('h-footstool', 'assets/house/footstool.png?v=1', .42, -.08, .13, 220 / 300, -35, 'A buttoned velvet footstool in front of the armchair', function (b) {
+        b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge');
+        say(pickLine('footstool', ['Feet up. Nobody in this house stands on ceremony, and nobody stands at all after ten.', 'Vesalius sleeps on it when the chair is taken. He considers it his chair’s chair.']));
       });
       // the little table beside it, with her craft basket and the kerosene lamp
       var tbl = prop('h-sidetable', 'assets/house/sidetable.png?v=3d1', .4, .34, .2, 220 / 150, 15, '', null);   // bigger (Marie, 11 Dec: it was minuscule next to the chair)

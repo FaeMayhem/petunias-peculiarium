@@ -180,6 +180,7 @@
 
   // the window: radio on the sill, air plants hanging in glass globes
   var radio = thing('radio', 'A radio. Tap to tune in.', 500, 574, 104, 'radio');
+  (function () { var ri = radio.querySelector('img'); if (ri) ri.src = A + 'radio.png?v=2'; })();   // re-rendered 19 Dec: the fretwork no longer pokes up above the case
   if (T.dayNum % 3 !== 1) {                                   // a hidden potion behind the radio (Marie: surprises)
     var vial = thing('vial', 'A tiny glowing vial behind the radio', 548, 560, 16, null);
     vial.innerHTML = '<svg viewBox="0 0 20 40" aria-hidden="true"><rect x="7" y="1" width="6" height="6" rx="1" fill="#8a5a32"/><path d="M7 7h6v6l4 7v14a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V20l4-7z" fill="rgba(210,230,236,.18)" stroke="rgba(235,244,248,.8)" stroke-width="1.2"/><path d="M4 24h12v10a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#d6e03a"/></svg>';

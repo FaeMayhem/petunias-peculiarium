@@ -103,6 +103,19 @@ def hearthrug():
     """an oval braided rag rug, seen from above: rows of three-strand braid coiled round"""
     s = reset(); cols = [(.35, .06, .05), (.5, .4, .22), (.08, .14, .1), (.35, .06, .05), (.24, .16, .08), (.45, .32, .15), (.08, .14, .1), (.3, .08, .05)]
     mats = [mat('rag%d' % i, c, rough=.95, sheen=.5, tex=TX['nap'], scale=20, amt=.35, bump=.3) for i, c in enumerate(cols)]
+    # the centre: a straight braid down the middle, as a coiled rug starts, then the first tight turns round it (19 Dec: it had a hole)
+    for k in range(-2, 0):
+        a, b = .3 + k * .052, .12 + k * .052
+        m = mats[(k + 8) % len(mats)]
+        for strand in range(3):
+            N = 120; pts = []
+            for i in range(N):
+                t = i / N * 2 * math.pi; ph = t * 30 + strand * 2.09; r_off = .012 * math.sin(ph)
+                pts.append(((a + r_off) * math.cos(t), (max(b, .012) + r_off) * math.sin(t), .006 + .004 * math.cos(ph)))
+            cu = bpy.data.curves.new('brc', 'CURVE'); cu.dimensions = '3D'; sp = cu.splines.new('POLY'); sp.points.add(N - 1)
+            for i, p in enumerate(pts): sp.points[i].co = (*p, 1)
+            sp.use_cyclic_u = True; cu.bevel_depth = .011; cu.bevel_resolution = 3
+            o = bpy.data.objects.new('brc', cu); bpy.context.collection.objects.link(o); o.data.materials.append(m if strand != 1 else mats[(k + 11) % len(mats)])
     for k in range(12):
         a, b = .3 + k * .052, .12 + k * .052
         m = mats[k % len(mats)]
@@ -118,6 +131,17 @@ def hearthrug():
             sp.use_cyclic_u = True; cu.bevel_depth = .011; cu.bevel_resolution = 3
             o = bpy.data.objects.new('br', cu); bpy.context.collection.objects.link(o); o.data.materials.append(m if strand != 1 else mats[(k + 3) % len(mats)])
     floor_shadow(); shoot(s, H + 'hearthrug.png', elev=70, anchor='center')
+
+def footstool():
+    """a little footstool to go with the armchair: buttoned oxblood velvet on four turned legs (19 Dec, Marie)"""
+    s = reset(); vel = cloth((.24, .02, .04), 'velvet', sheen=1., tex='nap', scale=4); w = woodm((.1, .05, .025), 'fw')
+    box((.4, .28, .05), (0, 0, .15), w, bevel=.012)                                    # the apron
+    c = box((.42, .3, .09), (0, 0, .215), vel, bevel=.04); smooth_mod(c, 2)            # the cushion, plump
+    for (x, y) in ((-.1, -.06), (.1, -.06), (0, 0), (-.1, .06), (.1, .06)):
+        sph(.009, (x, y, .262), mat('button', (.14, .01, .02), rough=.5, sheen=.6), scale=(1, 1, .5))
+    for x in (-.17, .17):
+        for y in (-.11, .11): turned_leg(x, y, 0., .13, w, r=.018)
+    floor_shadow(); shoot(s, H + 'footstool.png', elev=16, yaw=-25, target=((300, 220), (10, 10, 290, 210)))
 
 # ------------------------------------------------------------------------------------------------ shelf objects
 def clock():
@@ -155,9 +179,10 @@ def radio():
     bm = bmesh.new(); prof2 = [((x * .7), z * .78 + .09) for (x, z) in prof]
     vs = [bm.verts.new((x, 0, z)) for (x, z) in prof2]; bm.faces.new(vs)
     me = bpy.data.meshes.new('cl'); bm.to_mesh(me); g = bpy.data.objects.new('cloth', me); bpy.context.collection.objects.link(g); g.location.y = -.081; g.data.materials.append(cl)
-    for k in range(-4, 5):
-        h = .26 - abs(k) * .018
-        box((.012, .01, h), (k * .022, -.086, .14 + h / 2), w, bevel=.003)
+    for k in range(-4, 5):                                   # fretwork bars, each stopping inside the cloth's arch (19 Dec: they stuck up above the case)
+        x = k * .022; ca = max(-1., min(1., x / (.7 * W / 2)))
+        top = .78 * (.2 + W / 2 * 1.1 * math.sqrt(1 - ca * ca)) + .09 - .02; h = top - .14
+        box((.012, .01, h), (x, -.086, .14 + h / 2), w, bevel=.003)
     for x in (-.09, 0, .09): knob((x, -.085, .06), mat('bak', (.06, .03, .02), rough=.35), r=.02)
     cyl(.025, .004, (0, -.087, .1), mat('dial', (.9, .8, .5), rough=.3, emit=((1, .7, .3), .6)), rot=(math.pi / 2, 0, 0), verts=24)
     floor_shadow(); shoot(s, SC + 'radio.png', elev=6, yaw=-12)
@@ -536,7 +561,7 @@ def musicbox(open_):
         floor_shadow(); shoot(s, SC + ('musicbox-open.png' if open_ else 'musicbox.png'), elev=12, yaw=-8)
     return fn
 
-T = dict(armchair=armchair, sidetable=sidetable, hearthrug=hearthrug, clock=clock, radio=radio, tv=tv_small, candle=candle, globe=globe,
+T = dict(footstool=footstool, armchair=armchair, sidetable=sidetable, hearthrug=hearthrug, clock=clock, radio=radio, tv=tv_small, candle=candle, globe=globe,
          belljar=belljar, bottles=bottles, notebook=notebook, skull=skull_prop, phreno=phreno, planchette=planchette, plate=plate,
          pumpkin=pumpkin, shell=shell, stereoscope=stereoscope, stool=stool, wardian=wardian, letter=letter, branch=branch,
          snowledge=snowledge, garland=garland, wreath=wreath)

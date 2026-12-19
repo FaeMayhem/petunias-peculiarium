@@ -193,7 +193,7 @@ html.calm .house .h-keyring img { animation: none; }
 /* armchair and side table by the fireplace (9 Dec) */
 .house .h-furn img { display: block; width: 100%; height: auto; pointer-events: none; }
 .house .h-sidetable { position: absolute; pointer-events: none; }
-.house .h-lampflame { position: absolute; left: 71.5%; top: 18%; width: 5%; height: 7%; border-radius: 50% 50% 45% 45%; background: radial-gradient(#fff8d8, #ffc860 55%, rgba(255,140,40,0) 72%);
+.house .h-lampflame { position: absolute; left: 64.8%; top: 15.6%; width: 4.4%; height: 5.6%; border-radius: 50% 50% 45% 45%; background: radial-gradient(#fff8d8, #ffc860 55%, rgba(255,140,40,0) 72%);
   animation: hFlame 2.6s ease-in-out infinite; transition: opacity .4s, transform .4s; }
 .house .h-lampglow { position: absolute; left: 40%; top: -18%; width: 70%; height: 80%; border-radius: 50%; background: radial-gradient(rgba(255,206,120,.42), rgba(255,170,70,.12) 45%, transparent 70%);
   animation: hGlow 3.4s ease-in-out infinite; transition: opacity .4s; }
