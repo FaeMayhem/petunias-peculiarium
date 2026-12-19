@@ -4,6 +4,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from props3d import *
 import props3d as P, sdf3d as D
 import props_anatomy as A
+from mathutils import Vector
 from props_study import curve, wrap_label
 
 def place(fn, loc, s=1., rot=(0, 0, 0)):
@@ -41,15 +42,20 @@ box((.08, .05, .035), (.3, -.04, .945), mat('butter', (.96, .82, .36), rough=.45
 
 # second shelf: the heart on its plate, cheese, eggs, oysters
 china = mat('china', (.95, .94, .9), rough=.12, coat=.6)
-lathe([(0, 0), (.1, 0), (.12, .012), (.125, .018), (0, .006)], (-.24, -.02, .432), china, segs=64)
-bpy.ops.mesh.primitive_torus_add(major_radius=.112, minor_radius=.002, location=(-.24, -.02, .449)); bpy.context.active_object.data.materials.append(mat('rim', (.15, .25, .5), rough=.3))
-place(A.heart, (-.24, -.02, .51), s=1., rot=(math.radians(-70), 0, math.radians(20)))
+lathe([(0, 0), (.1, 0), (.12, .012), (.125, .018), (0, .006)], (-.24, -.06, .432), china, segs=64)
+bpy.ops.mesh.primitive_torus_add(major_radius=.112, minor_radius=.002, location=(-.24, -.06, .449)); bpy.context.active_object.data.materials.append(mat('rim', (.15, .25, .5), rough=.3))
+hg = place(A.heart, (-.24, -.06, .51), s=1., rot=(math.radians(-70), 0, math.radians(20)))
+def _bb(e):   # world bounds of everything under an empty
+    ps = [o.matrix_world @ Vector(c) for o in e.children_recursive if o.type == 'MESH' for c in o.bound_box]
+    return [min(p[i] for p in ps) for i in range(3)], [max(p[i] for p in ps) for i in range(3)]
+lo, hi = _bb(hg); hg.location.z -= lo[2] - .441; hg.location.x -= (lo[0] + hi[0]) / 2 + .24; hg.location.y -= (lo[1] + hi[1]) / 2 + .06   # sits in the well of the plate, centred
+bpy.context.view_layer.update()
 ch = A.flesh('cheddar', (.92, .68, .25), sss=.2, rough=.6); rind = mat('rind', (.55, .32, .12), rough=.7)
 bm = bmesh.new(); pts = [(0, 0), (.14, -.05), (.14, .05)]
 vs = [bm.verts.new((x, y, 0)) for x, y in pts] + [bm.verts.new((x, y, .07)) for x, y in pts]
 for f_ in ((0, 1, 2), (5, 4, 3), (0, 3, 4, 1), (1, 4, 5, 2), (2, 5, 3, 0)): bm.faces.new([vs[i] for i in f_])
 me = bpy.data.meshes.new('ch'); bm.to_mesh(me); o = bpy.data.objects.new('cheese', me); bpy.context.collection.objects.link(o); o.data.materials.append(ch)
-o.location = (-.08, .02, .432); o.rotation_euler = (0, 0, math.radians(-150)); o.modifiers.new('b', 'BEVEL').width = .004
+o.location = (.01, .14, .432); o.rotation_euler = (0, 0, math.radians(-150)); o.modifiers.new('b', 'BEVEL').width = .004
 bowl = mat('bowl', (.32, .4, .5), rough=.25, coat=.5)
 lathe([(0, 0), (.05, 0), (.08, .04), (.085, .055), (.075, .05), (0, .012)], (.07, 0, .432), bowl, segs=48)
 for k, (dx, dy, dz, col) in enumerate(((-.03, -.02, .06, (.93, .86, .72)), (.03, -.015, .06, (.9, .8, .64)), (0, .03, .062, (.95, .9, .8)), (0, -.005, .095, (.3, .55, .45)))):

@@ -1072,8 +1072,8 @@
     ['A block of ice from Fresh Pond', [180, 180, 515, 430], 'Cut on Fresh Pond in January. The iceman comes Tuesdays and Fridays, a block on his shoulder with tongs.'],
     ['A bottle of milk', [570, 185, 650, 425], 'From the dairy on Charles Street. Atticus can’t drink it. He likes to watch me drink it, which is worse.'],
     ['Butter in a crock', [650, 330, 765, 445], 'Butter. Salted, because I am not a monster.'],
-    ['A heart on a china plate', [135, 680, 262, 805], 'Home is where the heart is. Second shelf, exactly as the sampler says. It isn’t for supper.'],
-    ['A wedge of cheese', [255, 735, 380, 805], 'Cheddar. Hard as a boot. Shipwrecked men would have killed for it. One or two did.'],
+    ['A heart on a china plate', [135, 690, 330, 810], 'Home is where the heart is. Second shelf, exactly as the sampler says. It isn’t for supper.'],
+    ['A wedge of cheese', [332, 726, 458, 802], 'Cheddar. Hard as a boot. Shipwrecked men would have killed for it. One or two did.'],
     ['A bowl of eggs', [435, 690, 590, 805], 'Eggs. One of them is not a hen’s. I’m keeping it warm on the off chance. Well, cold. On the off chance.'],
     ['A jar of oysters in brine', [610, 628, 718, 805], 'Oysters, a penny apiece at the market. Boston eats them by the barrel. So, now and then, do the barrels.'],
     ['A brain in a pudding basin', [160, 1015, 348, 1165], 'Labelled NOT PUDDING, in my hand, underlined. There was an incident.'],
@@ -1082,7 +1082,7 @@
     ['A single lemon', [680, 1112, 768, 1185], 'A lemon. Perfectly ordinary. It is the most suspicious thing in here.']
   ];
   function icebox() {
-    var f = card('<h2>The icebox</h2><p class="rm-hand">Oak outside, zinc inside, and a drip tray that is always full. Tap anything.</p><div class="rm-ice3d"><img alt="The icebox standing open: ice, milk and butter on the top shelf; a heart, cheese, eggs and oysters on the second; a brain, a jar of eyes, a wrapped hand and a lemon at the bottom" src="' + A + 'icebox-open.webp?v=1">' +
+    var f = card('<h2>The icebox</h2><p class="rm-hand">Oak outside, zinc inside, and a drip tray that is always full. Tap anything.</p><div class="rm-ice3d"><img alt="The icebox standing open: ice, milk and butter on the top shelf; a heart, cheese, eggs and oysters on the second; a brain, a jar of eyes, a wrapped hand and a lemon at the bottom" src="' + A + 'icebox-open.webp?v=2">' +
       ICE.map(function (it, i) { var b = it[1]; return '<button type="button" class="rm-ice-item" data-i="' + i + '" aria-label="' + esc(it[0]) + '" style="left:' + (b[0] / 9) + '%;top:' + (b[1] / 13) + '%;width:' + ((b[2] - b[0]) / 9) + '%;height:' + ((b[3] - b[1]) / 13) + '%"></button>'; }).join('') +
       '</div><p class="rm-hand rm-ice-out" aria-live="polite"></p>');
     var out = f.querySelector('.rm-ice-out');
