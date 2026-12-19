@@ -106,6 +106,5 @@ T = {'seascape-calm': framed('assets/house/seascape-calm.png', 28), 'seascape-em
      'portrait-mortimer': framed('assets/house/portrait-mortimer.png', 36, oval=True, plate='MORTIMER'),
      'sil-p': framed('assets/scene/sil-p.png', 8, oval=True, depth=.004), 'sil-a': framed('assets/scene/sil-a.png', 8, oval=True, depth=.004),
      'c-cameo': framed('assets/society/c-cameo.png', 28, oval=True),
-     'hall-rules': framed('assets/rooms/hall-rules.png', 14, frame_col=(.3, .17, .07)),
      'fantasymap': pinned('assets/society/fantasymap.png'), 'fantasymap-big': pinned('assets/society/fantasymap-big.png', 10)}
 if __name__ == '__main__': run(T)

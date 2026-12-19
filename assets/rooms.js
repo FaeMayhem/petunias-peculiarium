@@ -685,6 +685,43 @@
     tap(L, 'left', 'Herbs drying, and a ham', ...B('left', 'herbs', [60, 70, 530, 310]), function () { say('Sage, thyme, rosemary, and some things that are not for cooking. They hang the same way. Ask before you use any.'); });
     tap(L, 'left', 'The scrubbed table: a loaf, a knife, a bowl', ...B('left', 'table', [60, 500, 520, 800]), function () { tone(300, .06, 'triangle', .03); say('Scrubbed white with sand every morning. You can still see the knife marks. Some of them aren’t from bread.'); });
     tap(L, 'back', 'The baize door, back to the hall', ...B('back', 'baize', [60, 150, 260, 800]), function () { creak(); go('hall', 'door'); });
+    /* the bell board over the baize door (19 Dec 2026, Marie): nine bells on coiled springs, a plaque under each. Tap one to ring it;
+       now and then one rings by itself. The ninth plaque was painted over before Petunia came. It rings anyway. */
+    (function () {
+      var bb = B('back', 'bellboard', [410, 184, 813, 280]), mpp = (bb[2] - bb[0]) / 1.66, top = bb[1] + (.2 - .115 - .016) * mpp;
+      img(L, 'back', 'kitchen-bellboard.png?v=1', bb[0], bb[1], bb[2], bb[3], 'rm-bellboard');
+      var BELLS = [
+        ['the front door', ['The front door. Whoever it is, they pulled the handle and then stepped back. People do, here.', 'The front door. If it’s carol singers, there’s a tin of humbugs on the hall table. If it isn’t, don’t open it.']],
+        ['the parlor', ['The parlor. Nobody’s in the parlor. The table’s been tapping again; the bell wire runs right under it.', 'The parlor. They’ll want tea. They always want tea, and they never drink it.']],
+        ['the study', ['The study. My study. I’m standing here in the kitchen. Do you see the difficulty.', 'The study. Probably Vesalius, on the desk, on the bell pull. Probably.']],
+        ['the library', ['The library. Someone wants a book fetched down from the top shelf. Nobody here is tall enough.', 'The library. It rings when a book falls. Two books, two rings. I count them.']],
+        ['the laboratory', ['The laboratory. If that bell rings twice, stay in the kitchen.', 'The laboratory. The wire runs past the galvanic battery. It rings in thunderstorms all by itself.']],
+        ['Madam’s room', ['Madam: that’s me. I’m down here. I don’t ring for myself.', 'My own bell. I keep a hatpin on the pull so nobody else touches it. Somebody has.']],
+        ['Miss Penelope', ['Penelope. She rings for cocoa and then goes back to her typewriter and forgets she rang.', 'Penelope’s bell. Three short rings means she has a story. One long ring means she has a story and it’s about you.']],
+        ['the Lodger Wing', ['The Lodger Wing. Mr. Nobody, probably, wanting his supper sent up in the dumbwaiter.', 'The Lodger Wing. Every lodger rings that bell once, their first night. Never again after.']],
+        ['the ninth bell', ['The ninth. Somebody painted over its plaque before I came, very thickly. I followed the wire once. It goes into the wall and down.', 'That one. It rang the night I signed for the house, and on the night the old cook left. I don’t answer it.', 'The ninth bell. I’ve had the wire cut. Twice.']]
+      ];
+      var bells = BELLS.map(function (b, k) {
+        var cx = bb[0] + (-.72 + k * .18 + .83) * mpp, hw = .06 * mpp;
+        return img(L, 'back', 'kitchen-bell.png?v=1', cx - hw, top, cx + hw, top + .146 * mpp, 'rm-bell');
+      });
+      function ring(k, quiet) {
+        var e = bells[k]; e.classList.remove('ring'); void e.offsetWidth; e.classList.add('ring');
+        var f = k === 8 ? 1180 : 1500 + k * 70;
+        for (var i = 0; i < (k === 8 ? 5 : 3); i++) (function (i) { setTimeout(function () { tone(f, .9, 'triangle', .022); tone(f * 2.7, .35, 'sine', .006); }, i * 170); })(i);
+        if (!quiet) say(pick('bell' + k, BELLS[k][1]));
+      }
+      BELLS.forEach(function (b, k) {
+        var cx = bb[0] + (-.72 + k * .18 + .83) * mpp;
+        tap(L, 'back', k === 8 ? 'The ninth bell on the bell board. Its plaque is painted over' : 'The bell board: the bell for ' + b[0], cx - .085 * mpp, bb[1], cx + .085 * mpp, bb[3], function () { ring(k); });
+      });
+      // now and then a bell rings by itself, a little while after you come in
+      if (!calm() && Math.random() < .45) setTimeout(function () {
+        if (cur !== 'kitchen' || !bells[0].isConnected) return;
+        var k = Math.random() < .12 ? 8 : Math.floor(Math.random() * 8); ring(k, true);
+        setTimeout(function () { if (cur === 'kitchen') say(k === 8 ? 'Did you hear that? Don’t look at the board. Look at me.' : 'There goes ' + BELLS[k][0] + '. Nobody here rang it. Nobody here ever does.'); }, 900);
+      }, 5000 + Math.random() * 7000);
+    })();
     // the dumbwaiter's box rides in its shaft (16 Dec): up when you send something, back down with the answer
     dwBox = at(L, 'back', 'rm-dwshaft', ...B('back', 'a-dw', [274, 264, 372, 474]), '<i class="rm-dwrope"></i><i class="rm-dwrope r"></i><b class="rm-dwbox"></b>').querySelector('.rm-dwbox');
     tap(L, 'back', 'The dumbwaiter', ...B('back', 'dumbwaiter', [266, 222, 380, 510]), function () { dumbwaiter(); });

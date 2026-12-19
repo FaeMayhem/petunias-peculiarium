@@ -300,3 +300,9 @@ html.calm .house .h-glayer .rm-crow.hop { animation: none; }
 /* the moon as an orb (17 Dec 2026): the rendered sphere replaces the drawn disc */
 .house .h-glayer .soc-moon.rm-orb { background: none; box-shadow: none; border-radius: 0; overflow: visible; }
 .house .h-glayer .soc-moon.rm-orb img { display: block; width: 125%; margin: -12.5%; }
+
+/* the kitchen bell board (19 Dec 2026): each bell swings from its spring mount when it rings */
+.house .h-glayer .rm-bell { transform-origin: 50% 11%; }
+.house .h-glayer .rm-bell.ring { animation: rmBell 1.7s ease-out; }
+@keyframes rmBell { 0% { transform: rotate(0); } 10% { transform: rotate(16deg); } 25% { transform: rotate(-13deg); } 40% { transform: rotate(9deg); } 55% { transform: rotate(-6deg); } 72% { transform: rotate(3deg); } 86% { transform: rotate(-1deg); } 100% { transform: rotate(0); } }
+html.calm .house .h-glayer .rm-bell.ring { animation-duration: .6s; }

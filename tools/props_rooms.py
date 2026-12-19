@@ -177,9 +177,9 @@ def glass_tentacle():
                 cyl(sz * .8, sz * .3, tuple(c + Vector((0, .0005, 0))), su, rot=(math.pi / 2, 0, 0), verts=12)
     shoot(s, RM + 'glass-tentacle.png', elev=4, anchor='bottom')
 
-T = {'lamp-gas': lamp_gas, 'lamp-oil': lamp_oil, 'hall-phone': hall_phone, 'lab-jar': lab_jar, 'bath-jar': bath_jar, 'lab-lever': lab_lever,
-     'lab-straps': lab_straps, 'parlor-ball': parlor_ball, 'parlor-board': parlor_board, 'shackle-velvet': shackle_velvet,
-     'shackle-wall': shackle_wall, 'glass-tentacle': glass_tentacle}
+T = {'lamp-gas': lamp_gas, 'lamp-oil': lamp_oil, 'lab-jar': lab_jar, 'bath-jar': bath_jar, 'lab-lever': lab_lever,
+     'lab-straps': lab_straps, 'parlor-ball': parlor_ball, 'parlor-board': parlor_board, 
+     'glass-tentacle': glass_tentacle}
 
 def kitchen_tentacle(out='kitchen-tentacle.png', water_on=True):
     """the Lodger's arm, one great tentacle up out of the kitchen sink's plughole (17 Dec, Marie: "a large and singular
