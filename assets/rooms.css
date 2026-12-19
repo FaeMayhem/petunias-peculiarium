@@ -194,13 +194,10 @@ html.calm .house .h-glayer .rm-kfire i, html.calm .house .h-glayer .rm-ksteam i 
 @keyframes rmCatUp { 0% { transform: translate(73%, 300%); } 60% { transform: translate(40%, -45%); } 100% { transform: none; } }
 html.calm .house .h-glayer .rm-cat { transition: none; animation: none !important; }
 /* the icebox */
-.rm-ice { display: grid; gap: .5rem; margin: .6rem 0; padding: .6rem; border-radius: 6px; background: linear-gradient(#c9d3d6, #aab6ba); border: 3px solid #6a5232; }
-.rm-ice-shelf { border-bottom: 4px solid #8d989c; padding-bottom: .3rem; }
-.rm-ice-label { display: block; font-size: .78rem; font-style: italic; color: #3a4448; }
-.rm-ice-row { display: flex; gap: .4rem; flex-wrap: wrap; }
-.rm-ice-item { width: 64px; height: 64px; padding: 2px; border: 0; background: rgba(255,255,255,.25); border-radius: 6px; cursor: pointer; }
-.rm-ice-item:hover, .rm-ice-item:focus-visible { background: rgba(255,255,255,.6); outline: 2px solid #6e2a24; }
-.rm-ice-item svg { width: 100%; height: 100%; }
+.rm-ice3d { position: relative; max-width: 340px; margin: .6rem auto; }
+.rm-ice3d img { display: block; width: 100%; height: auto; }
+.rm-ice-item { position: absolute; padding: 0; border: 0; background: transparent; border-radius: 8px; cursor: pointer; }
+.rm-ice-item:hover, .rm-ice-item:focus-visible { background: rgba(255,255,255,.18); outline: 2px solid #c9a24f; }
 .rm-ice-out { min-height: 3em; }
 /* the dumbwaiter's box in its shaft */
 .house .h-glayer .rm-dwshaft { position: absolute; z-index: 6; pointer-events: none; overflow: hidden; background: linear-gradient(#0a0706, #1a120c); }

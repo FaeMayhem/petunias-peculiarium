@@ -1066,25 +1066,24 @@
     ['Yourself', ['You do not fit. You knew you wouldn’t fit. You tried anyway, and so did everyone who ever lived here.', 'You fold yourself in. The rope creaks, the box lurches, and you get as far as the second floor before you think better of it.']]];
   var DW_DOWN = ['A single glove comes down. Left hand. Still warm.', 'A cup marked with somebody’s name comes down. It’s full of buttons.', 'A tray comes down with a boiled egg on it, still in its cup, and a spoon bent double.', 'A bone comes down. A small one. Not one of yours. Probably.', 'A letter comes down, sealed in black wax, addressed to “Whoever rang.”', 'Nothing comes down. Then the rope moves on its own, up, and up, and up.', 'Vesalius comes down. He wasn’t sent up. Nobody ever sends him up.'];
   /* ---------- the icebox (16 Dec, Marie): food, odd things, and cold storage on the bottom shelf ---------- */
-  function svgI(inner) { return '<svg viewBox="0 0 60 60" aria-hidden="true">' + inner + '</svg>'; }
+  /* the open icebox in 3D (19 Dec 2026, Marie: “that 3D image is delightful”): tools/props_icebox.py renders icebox-open.webp (900 × 1300);
+     each thing is [name, its box in that picture, Petunia’s line] */
   var ICE = [
-    ['A block of ice from Fresh Pond', svgI('<rect x="8" y="14" width="44" height="34" rx="3" fill="#d8eef4" stroke="#8ab" stroke-width="2"/><path d="M14 20l10 8M30 18l8 12M20 38l14-6" stroke="#fff" stroke-width="2"/>'), 'Cut on Fresh Pond in January. The iceman comes Tuesdays and Fridays, a block on his shoulder with tongs.', 0],
-    ['A bottle of milk', svgI('<path d="M24 10h12v8l4 6v26a4 4 0 0 1-4 4H24a4 4 0 0 1-4-4V24l4-6z" fill="#f8f6ee" stroke="#889" stroke-width="2"/><rect x="23" y="7" width="14" height="5" fill="#c33"/>'), 'From the dairy on Charles Street. Atticus can’t drink it. He likes to watch me drink it, which is worse.', 0],
-    ['Butter in a crock', svgI('<path d="M12 26h36l-3 22H15z" fill="#e8dcc2" stroke="#865" stroke-width="2"/><rect x="18" y="18" width="24" height="10" rx="2" fill="#f2d25a"/>'), 'Butter. Salted, because I am not a monster.', 0],
-    ['A heart on a china plate', svgI('<ellipse cx="30" cy="46" rx="24" ry="7" fill="#f4f0e6" stroke="#557" stroke-width="2"/><path d="M30 44c-10-6-16-12-14-20 2-6 9-7 14-1 5-6 12-5 14 1 2 8-4 14-14 20z" fill="#a8323c" stroke="#5a1418" stroke-width="2"/><path d="M28 18c0-4 2-6 5-7M33 20c2-3 5-4 8-3" stroke="#8a2a30" stroke-width="3" fill="none"/>'), 'Home is where the heart is. Second shelf, exactly as the sampler says. It isn’t for supper.', 1],
-    ['A wedge of cheese', svgI('<path d="M8 44L48 26v18z" fill="#f0c650" stroke="#a87" stroke-width="2"/><circle cx="34" cy="38" r="3" fill="#d8a838"/><circle cx="22" cy="41" r="2" fill="#d8a838"/>'), 'Cheddar. Hard as a boot. Shipwrecked men would have killed for it. One or two did.', 1],
-    ['A bowl of eggs', svgI('<ellipse cx="30" cy="42" rx="22" ry="9" fill="#7a8a9a"/><ellipse cx="22" cy="34" rx="7" ry="9" fill="#f4ead4"/><ellipse cx="34" cy="32" rx="7" ry="9" fill="#efe0c0"/><ellipse cx="28" cy="38" rx="7" ry="8" fill="#f8f0de"/>'), 'Eggs. One of them is not a hen’s. I’m keeping it warm on the off chance. Well, cold. On the off chance.', 1],
-    ['A jar of oysters in brine', svgI('<rect x="14" y="14" width="32" height="38" rx="4" fill="#c8dcd6" opacity=".8" stroke="#577" stroke-width="2"/><rect x="12" y="10" width="36" height="6" fill="#9a7a3a"/><ellipse cx="24" cy="38" rx="6" ry="4" fill="#d8d0c0"/><ellipse cx="34" cy="30" rx="6" ry="4" fill="#cfc6b4"/>'), 'Oysters, a penny apiece at the market. Boston eats them by the barrel. So, now and then, do the barrels.', 1],
-    ['A brain in a pudding basin', svgI('<path d="M10 30h40l-5 20H15z" fill="#e8e2d2" stroke="#887" stroke-width="2"/><path d="M14 30c0-10 8-16 16-16s16 6 16 16" fill="#e4a6a6" stroke="#a46" stroke-width="2"/><path d="M20 24c4 2 6-2 10 0s6-2 10 0" stroke="#a46" stroke-width="2" fill="none"/>'), 'Labelled NOT PUDDING, in my hand, underlined. There was an incident.', 2],
-    ['A jar of eyes', svgI('<rect x="14" y="12" width="32" height="40" rx="4" fill="#d8eae4" opacity=".75" stroke="#577" stroke-width="2"/><rect x="12" y="8" width="36" height="6" fill="#9a7a3a"/><circle cx="24" cy="36" r="6" fill="#fff"/><circle cx="25" cy="36" r="2.5" fill="#357"/><circle cx="36" cy="28" r="6" fill="#fff"/><circle cx="35" cy="28" r="2.5" fill="#583"/><circle cx="32" cy="44" r="5" fill="#fff"/><circle cx="33" cy="44" r="2" fill="#622"/>'), 'They do follow you. It’s the brine. Mostly.', 2],
-    ['A hand wrapped in muslin, labelled MONDAY', svgI('<path d="M12 40c2-10 8-16 18-16h14c4 0 6 4 4 8l-6 10c-2 4-6 6-10 6H18c-4 0-7-4-6-8z" fill="#efe6d4" stroke="#998" stroke-width="2"/><path d="M38 24l6-10M32 24l3-12M26 26l-1-12" stroke="#d8c8b8" stroke-width="5" stroke-linecap="round"/><rect x="18" y="44" width="18" height="6" fill="#c9a24f"/>'), 'Monday’s hand. There is no Tuesday’s hand. Don’t ask about Tuesday.', 2],
-    ['A single lemon', svgI('<ellipse cx="30" cy="34" rx="16" ry="12" fill="#f4dc3a" stroke="#b9a020" stroke-width="2"/><path d="M44 30l5-2" stroke="#6a8a3a" stroke-width="3"/>'), 'A lemon. Perfectly ordinary. It is the most suspicious thing in here.', 2]
+    ['A block of ice from Fresh Pond', [180, 180, 515, 430], 'Cut on Fresh Pond in January. The iceman comes Tuesdays and Fridays, a block on his shoulder with tongs.'],
+    ['A bottle of milk', [570, 185, 650, 425], 'From the dairy on Charles Street. Atticus can’t drink it. He likes to watch me drink it, which is worse.'],
+    ['Butter in a crock', [650, 330, 765, 445], 'Butter. Salted, because I am not a monster.'],
+    ['A heart on a china plate', [135, 680, 262, 805], 'Home is where the heart is. Second shelf, exactly as the sampler says. It isn’t for supper.'],
+    ['A wedge of cheese', [255, 735, 380, 805], 'Cheddar. Hard as a boot. Shipwrecked men would have killed for it. One or two did.'],
+    ['A bowl of eggs', [435, 690, 590, 805], 'Eggs. One of them is not a hen’s. I’m keeping it warm on the off chance. Well, cold. On the off chance.'],
+    ['A jar of oysters in brine', [610, 628, 718, 805], 'Oysters, a penny apiece at the market. Boston eats them by the barrel. So, now and then, do the barrels.'],
+    ['A brain in a pudding basin', [160, 1015, 348, 1165], 'Labelled NOT PUDDING, in my hand, underlined. There was an incident.'],
+    ['A jar of eyes', [392, 990, 508, 1162], 'They do follow you. It’s the brine. Mostly.'],
+    ['A hand wrapped in muslin, labelled MONDAY', [515, 1112, 680, 1168], 'Monday’s hand. There is no Tuesday’s hand. Don’t ask about Tuesday.'],
+    ['A single lemon', [680, 1112, 768, 1185], 'A lemon. Perfectly ordinary. It is the most suspicious thing in here.']
   ];
   function icebox() {
-    var shelves = ['Top: the ice', 'Second shelf', 'Bottom: cold storage'];
-    var f = card('<h2>The icebox</h2><p class="rm-hand">Oak outside, zinc inside, and a drip tray that is always full. Tap anything.</p><div class="rm-ice">' +
-      shelves.map(function (t, k) { return '<div class="rm-ice-shelf"><span class="rm-ice-label">' + t + '</span><div class="rm-ice-row">' +
-        ICE.map(function (it, i) { return it[3] === k ? '<button type="button" class="rm-ice-item" data-i="' + i + '" aria-label="' + esc(it[0]) + '">' + it[1] + '</button>' : ''; }).join('') + '</div></div>'; }).join('') +
+    var f = card('<h2>The icebox</h2><p class="rm-hand">Oak outside, zinc inside, and a drip tray that is always full. Tap anything.</p><div class="rm-ice3d"><img alt="The icebox standing open: ice, milk and butter on the top shelf; a heart, cheese, eggs and oysters on the second; a brain, a jar of eyes, a wrapped hand and a lemon at the bottom" src="' + A + 'icebox-open.webp?v=1">' +
+      ICE.map(function (it, i) { var b = it[1]; return '<button type="button" class="rm-ice-item" data-i="' + i + '" aria-label="' + esc(it[0]) + '" style="left:' + (b[0] / 9) + '%;top:' + (b[1] / 13) + '%;width:' + ((b[2] - b[0]) / 9) + '%;height:' + ((b[3] - b[1]) / 13) + '%"></button>'; }).join('') +
       '</div><p class="rm-hand rm-ice-out" aria-live="polite"></p>');
     var out = f.querySelector('.rm-ice-out');
     f.querySelectorAll('.rm-ice-item').forEach(function (b) { b.addEventListener('click', function () { var it = ICE[+b.getAttribute('data-i')]; out.innerHTML = '<b>' + esc(it[0]) + '.</b> ' + esc(it[2]); drip(1); }); });
@@ -1662,6 +1661,6 @@
   }
 
   // the style sheet for the rooms, alongside the house's
-  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=28'; document.head.appendChild(l); })();
+  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=29'; document.head.appendChild(l); })();
   window.PeculiariumRooms = { go: go, out: out, current: function () { return cur; }, keys: keyRing };
 })();
