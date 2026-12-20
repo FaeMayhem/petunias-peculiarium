@@ -528,13 +528,18 @@ def tiles_png(name='encaustic', n=8, px=1024):
             d.ellipse((x + t * .38, y + t * .38, x + t * .62, y + t * .62), fill=(214, 196, 160) if c else (178, 92, 56))
             d.rectangle((x, y, x + t, y + t), outline=(120, 110, 100), width=3)
     p = os.path.join(TEX, name + '.png'); im.save(p); return p
-def img_floor_mat(path, scale, rough=.3, coat=.5):
+def img_floor_mat(path, scale, rough=.3, coat=.5, bump=0., coat_rough=.1):
     """a floor (or any surface) carrying a picture texture, tiled in object space"""
     m = bpy.data.materials.new('imgfloor'); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']; L = nt.links.new
     tc = nt.nodes.new('ShaderNodeTexCoord'); mp = nt.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (scale, scale, scale)
     im = nt.nodes.new('ShaderNodeTexImage'); im.image = bpy.data.images.load(path)
     L(tc.outputs['Object'], mp.inputs['Vector']); L(mp.outputs['Vector'], im.inputs['Vector']); L(im.outputs['Color'], b.inputs['Base Color'])
-    b.inputs['Roughness'].default_value = rough; b.inputs['Coat Weight'].default_value = coat; b.inputs['Coat Roughness'].default_value = .1
+    b.inputs['Roughness'].default_value = rough; b.inputs['Coat Weight'].default_value = coat; b.inputs['Coat Roughness'].default_value = coat_rough
+    if bump:   # the picture's light and dark as height: stones stand proud of their joints (19 Dec, the street)
+        bw = nt.nodes.new('ShaderNodeRGBToBW'); L(im.outputs['Color'], bw.inputs[0])
+        bp = nt.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = bump; L(bw.outputs[0], bp.inputs['Height']); L(bp.outputs['Normal'], b.inputs['Normal'])
+        rr = nt.nodes.new('ShaderNodeMapRange'); rr.inputs['To Min'].default_value = min(1, rough + .1); rr.inputs['To Max'].default_value = max(0, rough - .12)
+        L(bw.outputs[0], rr.inputs['Value']); L(rr.outputs[0], b.inputs['Roughness'])   # the worn tops a little smoother than the grit in the joints
     return m
 def brick_png(name='brick', px=1024, wash=True, seed=3):
     """limewashed brick in courses, greyscale-ish colour, for cellar walls (tiled in object space)"""
