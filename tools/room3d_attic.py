@@ -115,9 +115,19 @@ def build():
     for k in range(14): jt.append(sph(.012, (RX - .5 + .022 * k, -.5 + .06 * math.sin(k), .935), mat('jet', (.01, .01, .01), metal=.2, rough=.05, coat=1)))
     jt.append(cyl(.035, .01, (RX - .25, -.45, .93), mat('brooch', (.3, .2, .1), metal=.7, rough=.3)))
     hot('jewel', *jt)
-    df = [lathe([(.0, 1.75), (.08, 1.74), (.09, 1.65), (.16, 1.55), (.14, 1.35), (.12, 1.2), (.2, 1.0), (.36, .6), (.46, .2), (.48, .05), (0, .04)], (RX - .55, -1.6, 0), black, segs=56),
+    # half-mourning (20 Dec, Marie: plum with black trim, so it shows in the dark of the attic): a plum silk dress, black bands
+    # at the hem and cuffs of the skirt, a black sash at the waist, a black collar, a column of jet buttons down the bodice
+    plum = mat('plum', (.26, .055, .17), rough=.45, sheen=.6, tex=T['nap'], scale=4, amt=.2)
+    DX, DY = RX - .55, -1.6
+    trim_ = [lathe([(.465, .06), (.485, .06), (.475, .2), (.455, .2)], (DX, DY, 0), black, segs=56),
+             lathe([(.375, .55), (.395, .55), (.38, .63), (.36, .63)], (DX, DY, 0), black, segs=56),
+             lathe([(.205, 1.0), (.225, 1.0), (.18, 1.1), (.13, 1.2), (.115, 1.2), (.16, 1.1)], (DX, DY, 0), black, segs=56),
+             lathe([(.085, 1.63), (.105, 1.62), (.1, 1.74), (.08, 1.75)], (DX, DY, 0), black, segs=40)]
+    for k in range(7): trim_.append(sph(.011, (DX - .02, DY - (.15 - .005 * k) + .0, 1.24 + .055 * k), mat('jetbtn', (.01, .01, .01), metal=.2, rough=.05, coat=1)))
+    df = [lathe([(.0, 1.75), (.08, 1.74), (.09, 1.65), (.16, 1.55), (.14, 1.35), (.12, 1.2), (.2, 1.0), (.36, .6), (.46, .2), (.48, .05), (0, .04)], (RX - .55, -1.6, 0), plum, segs=56),
           cyl(.012, .25, (RX - .55, -1.6, 1.85), beam), sph(.05, (RX - .55, -1.6, 1.98), beam),
           lathe([(.0, 1.58), (.15, 1.5), (.13, 1.36), (.0, 1.34)], (RX - .52, -1.62, 0), mat('veil', (.02, .02, .02), rough=1, alpha=.5), segs=40)]
+    df += trim_
     hot('dressform', *df)
     # ---------------------------------------------------------------- left: Mr. Bones, Celandine's dress, the rocking horse
     hot('bones', *skeleton(LX + .5, 1.55, -math.pi / 2, bone, brass))

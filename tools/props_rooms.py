@@ -50,15 +50,24 @@ def lab_jar():
     floor_shadow(); shoot(s, RM + 'lab-jar.png', elev=6)
 
 def bath_jar():
-    """a square specimen jar of green spirit, something round and pink on a stalk inside, a label that only asks ???"""
+    """a proper specimen jar (20 Dec, Marie: "a jar in the bath should look like a jar"): a round glass jar with shoulders and a
+    neck, a ground-glass stopper, waxed string tied round the neck with a paper tag that only asks ???, green spirit, and
+    something pale and round on a stalk floating inside"""
     s = reset(); g = glass((.9, .95, .92), rough=.02)
-    b = box((.2, .2, .22), (0, 0, .11), g, bevel=.02); b.modifiers.new('s', 'SOLIDIFY').thickness = .004
-    liq = box((.19, .19, .19), (0, 0, .1), glass((.55, .75, .45), rough=.05), bevel=.015)
-    flesh = mat('flesh', (.75, .5, .45), rough=.35); flesh.node_tree.nodes['Principled BSDF'].inputs['Subsurface Weight'].default_value = .5
-    sph(.05, (0, .02, .15), flesh); cyl(.008, .1, (0, .02, .06), mat('stalk', (.85, .75, .65), rough=.5), verts=12)
-    box((.21, .21, .03), (0, 0, .235), mat('lid', (.06, .06, .07), rough=.4, metal=.5), bevel=.006)
-    lp = R.label_png('???', bg=(236, 228, 206), fg=(60, 40, 30), w=300, h=110)
-    P.plane(.13, .05, (-.01, -.102, .12), (math.pi / 2, 0, 0), imgmat('bjl', lp, rough=.8))
+    j = lathe([(0, 0), (.085, 0), (.095, .01), (.098, .03), (.098, .2), (.09, .225), (.06, .245), (.045, .255), (.045, .28), (.052, .29), (0, .29)], (0, 0, 0), g, segs=64)
+    j.modifiers.new('s', 'SOLIDIFY').thickness = .004
+    lathe([(0, .006), (.09, .006), (.092, .02), (.092, .2), (.084, .22), (0, .22)], (0, 0, 0), glass((.55, .75, .45), rough=.05), segs=64)   # the spirit
+    flesh = mat('flesh', (.82, .62, .55), rough=.35); flesh.node_tree.nodes['Principled BSDF'].inputs['Subsurface Weight'].default_value = .5
+    sph(.045, (0, .01, .14), flesh, scale=(1, .9, 1.1)); sph(.016, (.025, -.02, .16), flesh); sph(.012, (-.028, -.015, .12), flesh)
+    cyl(.007, .1, (0, .01, .06), mat('stalk', (.85, .75, .65), rough=.5), verts=12)
+    stop = glass((.85, .9, .88), rough=.25)
+    lathe([(0, .27), (.04, .27), (.043, .3), (.03, .31), (.02, .33), (.028, .36), (0, .37)], (0, 0, 0), stop, segs=48)   # the stopper
+    wax = mat('wax', (.45, .06, .05), rough=.4, coat=.3)
+    cyl(.047, .012, (0, 0, .262), wax, verts=40)                                                            # wax seal at the neck
+    string = mat('string', (.82, .76, .6), rough=.9)
+    cyl(.0025, .2, (-.03, -.05, .2), string, rot=(.25, .55, 0), verts=6)                                    # the string down to the tag
+    lp = R.label_png('???', bg=(236, 228, 206), fg=(60, 40, 30), w=300, h=170)
+    P.plane(.075, .043, (-.07, -.1, .11), (math.pi / 2, .15, -.25), imgmat('bjl', lp, rough=.8))
     floor_shadow(); shoot(s, RM + 'bath-jar.png', elev=8, yaw=-6)
 
 def lab_lever():

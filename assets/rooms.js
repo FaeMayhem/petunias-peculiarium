@@ -218,12 +218,12 @@
       return;
     }
     var h = H(); clear(); var L = layers();
-    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + faceFile(name, n) + '.webp?v=40">'; });
+    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + faceFile(name, n) + '.webp?v=41">'; });
     // floor and ceiling in 64 tiles, like the house's own: a browser drops a whole flat surface that crosses the eye
     ['floor', 'ceiling'].forEach(function (n) {
       for (var i = 0; i < 64; i++) { var t = el('span', 'h-tile', L[n]), cx = i % 8, cy = Math.floor(i / 8);
         t.style.left = (cx * 100 / 8) + '%'; t.style.top = (cy * 100 / 8) + '%';
-        t.style.backgroundImage = 'url(' + A + faceFile(name, n) + '.webp?v=40)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
+        t.style.backgroundImage = 'url(' + A + faceFile(name, n) + '.webp?v=41)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
     });
     h.stage.classList.add('rm-' + name); h.guest(true); cur = name;
     if (window.PeculiariumAtmos) window.PeculiariumAtmos.set(name, h.stage);
@@ -796,7 +796,7 @@
     var jarEl = null, jarTap = null;
     function jar() {
       if (jarEl) jarEl.remove(); if (jarTap) jarTap.remove(); var w = st.jar === 'out' ? jarOut : jarIn;
-      jarEl = img(L, w.f, 'bath-jar.png?v=3d1', w.b[0], w.b[1], w.b[2], w.b[3], 'rm-bjar');
+      jarEl = img(L, w.f, 'bath-jar.png?v=3d2', w.b[0], w.b[1], w.b[2], w.b[3], 'rm-bjar');
       jarTap = tap(L, w.f, st.jar === 'out' ? 'The specimen jar, on the console table. Tap to put it back in the tub.' : 'A specimen jar, standing in the bathtub. Tap to lift it out.', w.b[0], w.b[1], w.b[2], w.b[3], function () {
         if (st.tub === 'full' && st.jar !== 'out') { say(pick('jarw', ['It’s having a soak. Pull the plug first.', 'Not while it’s in the water. Drain the tub.'])); return; }
         st.jar = st.jar === 'out' ? '' : 'out'; save(); tone(300, .2, 'triangle', .02); jar();
@@ -1406,7 +1406,7 @@
       lamb: ['A two-headed lamb under a glass dome', function () { say(pick('lamb', ['Born in Vermont in 1858, lived a day. The left head was the clever one.', 'Taxidermy oddities are a weakness of mine. So are lambs. Don’t tell the butcher.'])); }],
       trunks: ['Three old trunks, and a stack of hatboxes', function () { say(pick('trunk', ['Costumes, mostly. And one trunk nobody has the key to.', 'Labels from Liverpool, Calcutta and Lowell. Somebody in this family travelled, and came back with less than they took.', 'Hatboxes. One of them is heavy. Hats aren’t heavy.'])); }],
       jewel: ['A tray of mourning jewellery: jet beads, a hairwork brooch', function () { say('Jet from Whitby, and a brooch woven from someone’s hair. I collect them. Every one is somebody who was missed.'); }],
-      dressform: ['A dress form in a mourning dress', function () { say(pick('form', ['It came with the house, like most things up here. It moves when you’re not looking. It’s fine.', 'Full mourning: two years in black crape. I wore it for a week and then took up anatomy instead.'])); }],
+      dressform: ['A dress form in a half-mourning dress: plum silk, trimmed in black', function () { say(pick('form', ['It came with the house, like most things up here. It moves when you’re not looking. It’s fine.', 'Half-mourning: after the two years in black crape you were allowed plum, with black at the edges. I wore the black for a week and then took up anatomy instead.', 'Plum means the worst is over. Somebody wore that and felt better. Mostly.'])); }],
       bones: ['A classroom skeleton on a stand: Mr. Bones', function (b) {
         b.classList.remove('tapped'); void b.offsetWidth; b.classList.add('tapped'); for (var k = 0; k < 5; k++) setTimeout(function () { tone(900 + Math.random() * 600, .05, 'square', .02); }, k * 70);
         say(pick('bones', ['Mr. Bones, from the Medical College. Retired. He clatters when the trams go by. There are no trams.', 'Articulated with brass wire. I did his left hand myself; the college did it backwards.', 'Two hundred and six bones. Count them. He’s got two hundred and seven. I don’t know where the extra came from.']));
