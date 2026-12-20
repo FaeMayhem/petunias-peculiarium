@@ -23,7 +23,7 @@ def build():
     wall = mat('wall', (.12, .1, .2), rough=.8, tex=T['damask'], scale=.75, amt=.5, sheen=.35, bump=.12)
     wood = mat('wood', (.18, .1, .05), rough=.35, tex=T['woodv'], scale=.9, amt=.45, coat=.5)
     trim = mat('trim', (.13, .07, .035), rough=.35, tex=T['woodv'], scale=1.2, amt=.4, coat=.5)
-    floor = mat('floor', (.2, .11, .05), rough=.3, tex=T['planks'], scale=.32, amt=.55, coat=.6, bump=.15)
+    floor = mat('floor', (.2, .11, .05), rough=.5, tex=T['planks'], scale=.32, amt=.55, coat=.18, bump=.2)   # duller varnish: the wall lamps made white blobs on the boards (20 Dec)
     ceil = mat('ceil', (.45, .4, .36), rough=.9, tex=T['plaster'], scale=.5, amt=.25)
     runner = mat('runner', (.3, .05, .2), rough=.95, sheen=.6, tex=T['nap'], scale=1.4, amt=.35)
     brass = mat('brass', (.75, .52, .2), metal=1, rough=.28, tex=T['scratch'], scale=3, amt=.15)

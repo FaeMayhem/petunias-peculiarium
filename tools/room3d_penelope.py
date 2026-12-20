@@ -45,6 +45,54 @@ def frontpage_png():
         for y in range(204, 540, 10): d.line((24 + c * 128, y, 24 + c * 128 + 110 - (y * 7 % 30), y), fill=(110, 104, 96), width=2)
     p = os.path.join(TEX, 'frontpage.png'); im.save(p); return p
 
+
+def quilt_png(px=1024):
+    """a patchwork of squares in Penelope's colours, with stitching"""
+    from PIL import Image, ImageDraw
+    import random as R
+    rnd = R.Random(5); im = Image.new('RGB', (px, px), (240, 232, 210)); d = ImageDraw.Draw(im); n = 8; t = px // n
+    cols = [(214, 82, 92), (242, 230, 190), (80, 112, 176), (240, 214, 100), (170, 200, 220), (230, 170, 180)]
+    for i in range(n):
+        for j in range(n):
+            c = cols[(i * 3 + j * 2 + rnd.randint(0, 1)) % len(cols)]
+            d.rectangle((i * t + 3, j * t + 3, (i + 1) * t - 3, (j + 1) * t - 3), fill=c)
+            if (i + j) % 3 == 0: d.polygon([(i * t + 3, j * t + 3), ((i + 1) * t - 3, j * t + 3), (i * t + 3, (j + 1) * t - 3)], fill=cols[(i + j + 2) % len(cols)])
+            for k in range(0, t, 12): d.point((i * t + k, j * t + 6), (90, 70, 60)); d.point((i * t + 6, j * t + k), (90, 70, 60))
+    p = os.path.join(TEX, 'pen-quilt.png'); im.save(p); return p
+
+def drape_quilt(cx, cy, top, w, L, hang, tex):
+    """a quilt laid over a mattress (top at height `top`, width w, length L along y) that falls over both long edges by `hang`,
+    with soft folds where it bends and a turned-back band at the head"""
+    import bmesh
+    bm = bmesh.new(); nx, ny = 40, 80; W2 = w / 2; flat = w + 2 * hang
+    verts = []
+    for j in range(ny + 1):
+        row = []
+        for i in range(nx + 1):
+            u = i / nx; v = j / ny; s = (u - .5) * flat                     # distance across the unfolded quilt
+            y = cy - L / 2 + v * L
+            if abs(s) <= W2: x, z = s, top + .02 * math.cos(s / W2 * math.pi / 2)
+            else:
+                over = abs(s) - W2; ang = min(over / .06, 1) * math.pi / 2       # rounds the edge, then hangs
+                x = math.copysign(W2 + .06 * math.sin(ang) + max(0, over - .06 * math.pi / 2) * .12, s)
+                z = top - (.06 * (1 - math.cos(ang)) + max(0, over - .06 * math.pi / 2))
+                x += math.copysign(.012 * math.sin(v * 31 + i) * min(1, over / .1), s)   # folds in the hanging part
+            row.append(bm.verts.new((cx + x, y, z)))
+        verts.append(row)
+    uv = bm.loops.layers.uv.new()
+    for j in range(ny):
+        for i in range(nx):
+            f = bm.faces.new((verts[j][i], verts[j][i + 1], verts[j + 1][i + 1], verts[j + 1][i]))
+            for lp, (a, b) in zip(f.loops, ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))): lp[uv].uv = (a / nx, b / ny * 2)
+    me = bpy.data.meshes.new('quilt'); bm.to_mesh(me); o = bpy.data.objects.new('quilt', me); bpy.context.collection.objects.link(o)
+    for p in me.polygons: p.use_smooth = True
+    m = bpy.data.materials.new('quilt'); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']
+    im = nt.nodes.new('ShaderNodeTexImage'); im.image = bpy.data.images.load(tex); nt.links.new(im.outputs['Color'], b.inputs['Base Color'])
+    b.inputs['Roughness'].default_value = .9; b.inputs['Sheen Weight'].default_value = .5
+    me.materials.append(m)
+    sol = o.modifiers.new('thick', 'SOLIDIFY'); sol.thickness = .02
+    return o
+
 def build():
     s = reset(); T = gen_textures()
     wall = mat('wall', (.66, .58, .42), rough=.8, tex=T['damask'], scale=.8, amt=.3, sheen=.2, bump=.1)
@@ -91,10 +139,10 @@ def build():
             db.append(cyl(.025, h, (RX - .45 + sx, sy, h / 2), brass)); db.append(sph(.04, (RX - .45 + sx, sy, h + .02), brass))
         for z in (h * .45, h * .9): db.append(cyl(.015, .42, (RX - .65, sy, z), brass, rot=(0, math.pi / 2, 0)))
     db.append(box((.85, 2.45, .25), (RX - .5, -.65, .45), mat('mattress', (.85, .83, .78), rough=.85), .08))
-    stripes = []
-    for k in range(8): stripes.append(box((.86, .3, .06), (RX - .5, -1.7 + k * .3, .6), mat('st%d' % k, [(.85, .3, .35), (.95, .9, .75), (.3, .45, .7), (.95, .85, .4)][k % 4], rough=.85, sheen=.4), .02))
-    db += stripes
-    db.append(box((.7, .4, .2), (RX - .5, -1.55, .72), mat('pillow', (.95, .93, .9), rough=.85), .08))
+    # the quilt (20 Dec: it was eight flat coloured slabs): one patchwork quilt in her four colours, draped over the mattress
+    # and hanging down both long sides, a soft pillow at the head, folded back a little at the top
+    db.append(drape_quilt(RX - .5, -.65, .58, .86, 2.4, .34, quilt_png()))
+    db.append(sph(.2, (RX - .5, -1.6, .66), mat('pillow', (.95, .93, .9), rough=.85, sheen=.3), (1.6, .75, .45)))
     hat = lathe([(.0, 0), (.13, .02), (.15, .08), (.12, .16), (.0, .18)], (RX - .45, .6, .82), mat('cloche', (.3, .1, .35), rough=.8, sheen=.6))
     db.append(hat); hot('daybed', *db)
     wl = [box((.04, .12, .2), (RX - .02, -.65, 2.35), brass, .01), cyl(.012, .2, (RX - .12, -.65, 2.4), brass, rot=(0, math.pi / 2, 0)),

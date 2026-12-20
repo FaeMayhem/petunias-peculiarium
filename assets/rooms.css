@@ -303,3 +303,6 @@ html.calm .house .h-glayer .rm-crow.hop { animation: none; }
 .house .h-glayer .rm-bell.ring { animation: rmBell 1.7s ease-out; }
 @keyframes rmBell { 0% { transform: rotate(0); } 10% { transform: rotate(16deg); } 25% { transform: rotate(-13deg); } 40% { transform: rotate(9deg); } 55% { transform: rotate(-6deg); } 72% { transform: rotate(3deg); } 86% { transform: rotate(-1deg); } 100% { transform: rotate(0); } }
 html.calm .house .h-glayer .rm-bell.ring { animation-duration: .6s; }
+/* 20 Dec audit: these three overlays had no position rule, so they drifted to the top-left corner of their wall
+   (the bath snake, the shower spiders or moths, Penelope's pinned card) */
+.house .h-glayer .rm-snake, .house .h-glayer .rm-spiders, .house .h-glayer .rm-penpin { position: absolute; }

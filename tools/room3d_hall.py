@@ -53,7 +53,7 @@ def build():
     iron = mat('iron', (.05, .045, .045), metal=.8, rough=.5, tex=T['stone'], scale=4, amt=.4, bump=.3)
     china = mat('china', (.9, .88, .83), rough=.2, coat=.6)
     paper = mat('paper', (.86, .8, .66), rough=.9)
-    room_shell(W, D, Hh, wall, wood, floor, ceil, trim, dado=1.0, rail=2.5)
+    room_shell(W, D, Hh, wall, wood, floor, ceil, trim, dado=1.0, rail=2.5, gaps={'back': (-1.6, .1, 2.62)})   # the stair arch is open (20 Dec: the wall had sealed the stairs off)
     # the runner down the hall
     box((1.3, D - .6, .012), (0, 0, .006), runb, 0); box((1.15, D - .8, .016), (0, 0, .009), runner, 0)
     # ---------------------------------------------------------------- ahead (y = +4.5): the front door

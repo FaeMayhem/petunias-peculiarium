@@ -82,9 +82,24 @@ def build():
     rail.append(cyl(.012, 1.9, (0, FY - .02, 2.55), nickel, rot=(0, math.pi / 2, 0)))
     cur = []
     cm_ = mat('curtain', (.62, .8, .66), rough=.5, sheen=.3)
-    for k in range(10):                                         # the curtain bunched at the end: pleats, zigzag
-        a = math.pi * (.62 + .04 * k); x = -.98 * math.cos(a); y = FY - .45 - .44 * math.sin(a)
-        cur.append(box((.02, .14, 1.95), (x, y, 1.58), cm_, .01, rot=(0, 0, a + (.7 if k % 2 else -.7))))
+    # the curtain (20 Dec: the stiff panels read as cardboard): thin cloth hung from the ring rail, bunched in soft pleats at one end
+    import bmesh
+    bm = bmesh.new(); na, nz = 90, 30; rows = []
+    for j in range(nz + 1):
+        z = 2.53 - j / nz * 1.75; row = []
+        for i in range(na + 1):
+            t = i / na; a = math.pi * (.6 + .42 * t)
+            pleat = .045 * math.sin(t * 46) * (1 - .3 * j / nz)
+            x = -(.98 + pleat) * math.cos(a); y = FY - .45 - (.44 + pleat * .6) * math.sin(a)
+            row.append(bm.verts.new((x, y, z)))
+        rows.append(row)
+    for j in range(nz):
+        for i in range(na): bm.faces.new((rows[j][i], rows[j][i + 1], rows[j + 1][i + 1], rows[j + 1][i]))
+    me = bpy.data.meshes.new('curtain'); bm.to_mesh(me); co = bpy.data.objects.new('curtain', me); bpy.context.collection.objects.link(co)
+    for pg in me.polygons: pg.use_smooth = True
+    me.materials.append(mat('curtain', (.62, .8, .66), rough=.55, sheen=.5, transmission=.25))
+    co.modifiers.new('thick', 'SOLIDIFY').thickness = .004
+    cur.append(co)
     hot('shower', *(fx + sh + rail + cur)); anchor('a-curtain', (.02, .5, 1.6), (-.95, FY - .65, 1.5))
     cd = []
     for k, (x, h) in enumerate(((-.8, .18), (-.7, .12), (.9, .15))):

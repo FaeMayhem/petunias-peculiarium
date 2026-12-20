@@ -88,7 +88,7 @@ def build():
     for k in range(10): rc.append(box((.4, .012, .3), (RX - .35, -.55 + k * .075, .55), black, .001))
     hot('records', *rc)
     gr = [box((.45, .45, .2), (RX - .3, -.2, .97), wood, .02), cyl(.18, .01, (RX - .3, -.2, 1.08), black), cyl(.012, .3, (RX - .2, -.1, 1.18), brass, rot=(0, .6, 0))]
-    gr.append(cyl(.03, .5, (RX - .25, -.2, 1.35), brass, rot=(0, -.5, 0), r2=.08)); gr.append(lathe([(.08, 0), (.22, .25), (.45, .4), (.46, .41)], (RX - .55, -.2, 1.5), brass, rot=(0, -1.0, 0)))
+    gr.append(cyl(.03, .5, (RX - .25, -.2, 1.35), brass, rot=(0, -.5, 0), r2=.08)); gr.append(lathe([(.035, 0), (.06, .2), (.13, .42), (.28, .58), (.34, .62), (.35, .63)], (RX - .5, -.15, 1.42), brass, rot=(1.05, 0, 0)))   # the horn turned side-on and tipped up (20 Dec: seen mouth-on it read as a dish)
     hot('gramophone', *gr)
     # ---------------------------------------------------------------- behind: the door, the pedal harp
     BY = -D / 2

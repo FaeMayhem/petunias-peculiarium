@@ -29,6 +29,30 @@ def spirit_png(seed):
     im.paste((225, 220, 210), (0, 0), g.filter(ImageFilter.GaussianBlur(18)))
     p = os.path.join(TEX, 'spirit%d.png' % seed); im.save(p); return p
 
+
+def folded_cloth(cx, cy, top, r_top, r_floor, m):
+    """a round tablecloth: flat on the top, rounding over the edge, then falling to the floor in soft vertical folds that
+    open out as they reach the floor (20 Dec: the straight cylinder read as a drum)"""
+    import bmesh
+    bm = bmesh.new(); na, nz = 144, 40; rows = []
+    for j in range(nz + 1):
+        t = j / nz; z = top - t * (top - .02)
+        row = []
+        for i in range(na):
+            a = i / na * 2 * math.pi
+            fold = math.sin(a * 12) * .5 + math.sin(a * 7 + 1.3) * .3
+            r = r_top + .02 + (r_floor - r_top) * t ** 1.6 + fold * (.012 + .07 * t)
+            row.append(bm.verts.new((cx + r * math.cos(a), cy + r * math.sin(a), z)))
+        rows.append(row)
+    for j in range(nz):
+        for i in range(na): bm.faces.new((rows[j][i], rows[j][(i + 1) % na], rows[j + 1][(i + 1) % na], rows[j + 1][i]))
+    c = bm.verts.new((cx, cy, top + .015)); ring = [bm.verts.new((cx + (r_top + .01) * math.cos(i / na * 2 * math.pi), cy + (r_top + .01) * math.sin(i / na * 2 * math.pi), top + .012)) for i in range(na)]
+    for i in range(na): bm.faces.new((c, ring[i], ring[(i + 1) % na]))
+    for i in range(na): bm.faces.new((ring[i], rows[0][i], rows[0][(i + 1) % na], ring[(i + 1) % na]))
+    me = bpy.data.meshes.new('cloth'); bm.to_mesh(me); o = bpy.data.objects.new('cloth', me); bpy.context.collection.objects.link(o)
+    for p in me.polygons: p.use_smooth = True
+    me.materials.append(m); return o
+
 def build():
     s = reset(); T = gen_textures()
     wall = mat('wall', (.2, .07, .22), rough=.8, tex=T['damask'], scale=.75, amt=.5, sheen=.4, bump=.12)
@@ -48,9 +72,9 @@ def build():
     box((3.2, 3.0, .016), (0, .5, .008), rug, 0)
     # ---------------------------------------------------------------- ahead: the séance table
     FY = D / 2; ty = 1.55
-    tb = [lathe([(.62, 0), (.64, -.02), (.66, -.6)], (0, ty, .78), velvet, segs=64), cyl(.62, .04, (0, ty, .76), wood, verts=64), cyl(.4, .006, (0, ty, .782), mat('doily', (.78, .72, .6), rough=.9, sheen=.6, tex=T['damask'], scale=6, amt=.5), verts=64)]
+    tb = [folded_cloth(0, ty, .78, .62, .78, velvet), cyl(.62, .04, (0, ty, .76), wood, verts=64), cyl(.4, .006, (0, ty, .8), mat('doily', (.78, .72, .6), rough=.9, sheen=.6, tex=T['damask'], scale=6, amt=.5), verts=64)]
     point((0, ty - .2, 2.3), 60, (1, .7, .4), .2)
-    for k in range(48): a = k * 2 * math.pi / 48; tb.append(sph(.012, (.67 * math.cos(a), ty + .67 * math.sin(a), .14), mat('fringe', (.6, .45, .15), metal=.5, rough=.4)))
+    for k in range(64): a = k * 2 * math.pi / 64; rr = .79 + .025 * math.sin(a * 12); tb.append(sph(.012, (rr * math.cos(a), ty + rr * math.sin(a), .03), mat('fringe', (.6, .45, .15), metal=.5, rough=.4)))
     hot('table', *tb); anchor('a-board', (.6, .4, .01), (0, ty - .05, .8))
     for k, sx in enumerate((-1, 1)):
         hot('chair%d' % (k + 1), *chair((sx * .95, ty + .1, 0), math.pi / 2 * sx, wood, redv))

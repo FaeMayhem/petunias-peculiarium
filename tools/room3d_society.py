@@ -85,7 +85,7 @@ def build(quick=False):
     wallpaper = mat('wall', (.08, .13, .19), rough=.8, tex=T['damask'], scale=.75, amt=.55, sheen=.35, bump=.15)
     wains = mat('wains', (.2, .09, .045), rough=.4, tex=T['woodv'], scale=.9, amt=.45, coat=.4, bump=.1)
     trim = mat('trim', (.16, .07, .035), rough=.35, tex=T['woodv'], scale=1.2, amt=.4, coat=.5)
-    floor = mat('floor', (.22, .12, .06), rough=.3, tex=T['planks'], scale=.32, amt=.55, coat=.6, bump=.15)
+    floor = mat('floor', (.22, .12, .06), rough=.5, tex=T['planks'], scale=.32, amt=.55, coat=.18, bump=.2)   # duller varnish: the wall lamps made white blobs on the boards (20 Dec)
     ceil = mat('ceil', (.55, .5, .42), rough=.9, tex=T['plaster'], scale=.5, amt=.25)
     mahog = mat('mahog', (.19, .06, .03), rough=.25, tex=T['wood'], scale=.8, amt=.5, coat=.8, bump=.05)
     oak = mat('oak', (.3, .17, .08), rough=.4, tex=T['woodv'], scale=1.0, amt=.45, coat=.3)
