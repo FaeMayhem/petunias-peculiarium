@@ -120,6 +120,8 @@ html.calm .house .soc-hook img, html.calm .house .soc-door-glow { animation: non
   opacity: 0; transition: opacity .5s ease; touch-action: manipulation; }
 .soc-landing.on, .soc-room.on { opacity: 1; }
 .soc-land-scene { position: relative; width: min(94vw, 76vh, 620px); transition: transform 1s cubic-bezier(.5,0,.3,1), opacity .8s; }
+.soc-landing-pick .soc-land-scene { cursor: pointer; }
+.soc-landing-pick .soc-land-scene:focus-visible { outline: 2px solid #c9a45a; outline-offset: 4px; }
 .soc-land-scene img { display: block; width: 100%; height: auto; image-rendering: pixelated; filter: sepia(.25) brightness(.9); }
 .soc-landing.through .soc-land-scene { transform: scale(2.6) translateY(4%); opacity: 0; }
 .soc-namecard { position: absolute; left: 41%; top: 31%; width: 18%; text-align: center; background: linear-gradient(#f0dba6, #b88d4a); color: #2b1d10;

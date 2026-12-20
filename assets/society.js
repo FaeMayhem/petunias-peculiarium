@@ -21,7 +21,7 @@
   function lsRaw(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function el(tag, cls, parent, htmlStr) { var e = document.createElement(tag); if (cls) e.className = cls; if (htmlStr != null) e.innerHTML = htmlStr; if (parent) parent.appendChild(e); return e; }
-  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/society.css?v=14'; document.head.appendChild(link);
+  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/society.css?v=15'; document.head.appendChild(link);
 
   /* ---------- talking to the worker ---------- */
   var apiP = fetch('data/notes.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (c) { return String(c.api_url || '').replace(/\/$/, ''); }).catch(function () { return ''; });
@@ -451,6 +451,11 @@
     var land = el('div', 'soc-landing soc-landing-pick', document.body, '<div class="soc-land-scene"><img src="assets/house/wall-door.png?v=3d1" alt=""><span class="soc-namecard">' + esc(name) + '</span><span class="soc-land-lamp"></span></div>' +
       '<p class="soc-land-cap">The landing</p><div class="soc-land-btns"><button type="button" class="soc-btn" data-go="room">Your room</button><button type="button" class="soc-btn" data-go="down">Out on the landing</button><button type="button" class="soc-btn soc-land-back" data-go="back">Back into the study</button></div>');
     requestAnimationFrame(function () { land.classList.add('on'); });
+    // the door with your name on it is a door: tap it to go in (Marie, 19 Dec)
+    var doorEl = land.querySelector('.soc-land-scene');
+    doorEl.setAttribute('role', 'button'); doorEl.tabIndex = 0; doorEl.setAttribute('aria-label', 'Your door, with your name on it. Tap to go in.');
+    doorEl.addEventListener('click', function () { land.querySelector('[data-go="room"]').click(); });
+    doorEl.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); doorEl.click(); } });
     land.querySelectorAll('[data-go]').forEach(function (b) {
       b.addEventListener('click', function () {
         var go = b.dataset.go;
@@ -502,8 +507,9 @@
     var art = roomArt();
     var artEl = tap('front', 'The painting over the bed. Tap to look closer.', 312, 130, 512, 292, function () { var a = ARTS.filter(function (x) { return x[0] === roomArt(); })[0]; H.closer('assets/house/paintings/' + a[0] + '.png?v=3d1', a[1], pick('art', ['Your choice. Petunia has opinions, but she’s keeping them to herself.', 'Choose another with “Change the room”.'])); });
     artEl.classList.add('h-painting', 'soc-g-art'); artEl.innerHTML = '<img alt="" src="assets/house/paintings/' + art + '.png?v=3d1">';
-    var bed = tap('front', 'Your bed', 212, 512, 612, 812, function () { rsay(pick('bed', ['Clean sheets. I don’t ask what lodgers dream about.', 'The springs complain. Ignore them.', 'Nobody has died in this bed. That I know of.'])); });
-    bed.classList.add('soc-g-img'); bed.innerHTML = '<img alt="" src="' + A + 'bed-' + p.quilt + '.png?v=3d1">';
+    var bed = tap('front', 'Your bed', 196, 340, 640, 820,   // seen from its foot, head to the wall (Marie, 19 Dec: it looked miniature)
+      function () { rsay(pick('bed', ['Clean sheets. I don’t ask what lodgers dream about.', 'The springs complain. Ignore them.', 'Nobody has died in this bed. That I know of.'])); });
+    bed.classList.add('soc-g-img'); bed.innerHTML = '<img alt="" src="' + A + 'bed-' + p.quilt + '.png?v=3d2">';
     at('front', 'soc-g-img', 652, 642, 772, 812, '<img alt="" src="' + A + 'nightstand.png?v=3d1">');
     var glow = at('front', 'soc-r-glow soc-g-glow', 560, 380, 860, 700);
     var lamp = tap('front', 'Your lamp. Tap to put it out.', 676, 500, 796, 650, function () { lampHit(); });
@@ -583,9 +589,10 @@
       ['gunpowder', 'Gunpowder green', 'Rolled tight as shot. It opens up in the pot.'], ['chamomile', 'Chamomile', 'For lodgers who would like to sleep tonight.'],
       ['wormwood', 'Wormwood and peppermint', 'My own blend. Bitter, then cool. Don’t ask what else.']];
     var tea = ls('pec-room-tea'), brewing = null;
-    var sKettle = tap('back', 'The kettle, on the stove', 66, 510, 120, 556, function () { kettleHit(); });
-    sKettle.classList.add('soc-g-img', 'soc-kettle'); sKettle.innerHTML = '<img alt="" src="' + A + 'kettle.png?v=3d1">';
-    var sSteam = at('back', 'soc-steam soc-kettle-steam', 96, 430, 150, 512, '<i></i><i></i><i></i>');
+    var sKettle = tap('back', 'The kettle, on the stove', 44, 476, 138, 557,   // a full-size kettle (Marie, 19 Dec: it was thimble-sized)
+      function () { kettleHit(); });
+    sKettle.classList.add('soc-g-img', 'soc-kettle'); sKettle.innerHTML = '<img alt="" src="' + A + 'kettle.png?v=3d2">';
+    var sSteam = at('back', 'soc-steam soc-kettle-steam', 104, 404, 164, 492, '<i></i><i></i><i></i>');
     var pan = tap('right', 'A cupboard: tea and sundries', 548, 444, 788, 804, function () { pantryOpen(); });
     pan.classList.add('soc-g-img', 'soc-pantry'); pan.innerHTML = '<img alt="" src="' + A + 'pantry.png?v=3d1">';
     var cupSteam = at('front', 'soc-steam soc-cup-steam', 650, 540, 702, 606, '<i></i><i></i><i></i>');
@@ -661,9 +668,9 @@
     var sea = tap('left', 'A small painting of the sea', 322, 200, 502, 339, function () { H.closer('assets/house/seascape-calm.png?v=3d1', 'A calm sea, unsigned', 'It came with the room. The previous lodger said it was calm when he hung it, too.'); });
     sea.classList.add('h-painting'); sea.innerHTML = '<img alt="" src="assets/house/seascape-calm.png?v=3d1">';
     // THE DRESSER (every room, 11 Dec), left wall right of the desk; Marie's ivy on it if chosen, ivy round the window if chosen
-    var drs = tap('left', 'A chest of drawers', 572, 552, 804, 812, function () { rsay(pick('drs', ['Four drawers. Three of them open.', 'Your things, folded. Petunia doesn’t look. Much.', 'The bottom drawer sticks. Leave it.'])); });
-    drs.classList.add('soc-g-img'); drs.innerHTML = '<img alt="" src="' + A + 'dresser.png?v=3d1">';
-    var plantEl = tap('left', 'A little potted ivy', 600, 440, 710, 570, function () { rsay(pick('ivy', ['Ivy. It clings to whatever it loves and won’t be talked out of it.', 'It’s grown an inch since yesterday. Toward you.', 'Water it on Sundays. It knows when you forget.'])); });
+    var drs = tap('left', 'A chest of drawers', 572, 546, 804, 814, function () { rsay(pick('drs', ['Four drawers. Three of them open.', 'Your things, folded. Petunia doesn’t look. Much.', 'The bottom drawer sticks. Leave it.'])); });
+    drs.classList.add('soc-g-img'); drs.innerHTML = '<img alt="" src="' + A + 'dresser.png?v=3d2">';
+    var plantEl = tap('left', 'A little potted ivy', 632, 448, 742, 578, function () { rsay(pick('ivy', ['Ivy. It clings to whatever it loves and won’t be talked out of it.', 'It’s grown an inch since yesterday. Toward you.', 'Water it on Sundays. It knows when you forget.'])); });
     plantEl.classList.add('soc-g-img'); plantEl.innerHTML = '<img alt="" src="' + A + 'ivyplant.png?v=3d1">'; if (p.plant !== 'ivy') plantEl.style.display = 'none';
     var vineEl = at('right', 'soc-g-img soc-ivywin', 0, 0, 824, 820, '<img alt="" src="' + A + 'ivywin.png?v=3d1">'); vineEl.style.pointerEvents = 'none'; if (p.vine !== 'window') vineEl.style.display = 'none';
     // FURNITURE the lodger has chosen (Change the room > Furniture)
@@ -684,8 +691,8 @@
     var gifts = p.gifts || [];
     function has(g) { return gifts.indexOf(g) > -1; }
     if (has('bedshelf')) {         // Max: two long shelves over the bed, under the painting
-      at('front', 'soc-g-img', 212, 318, 612, 446, '<img alt="" src="' + A + 'g-shelf-bed.png?v=3d1">');
-      tap('front', 'Two long bookshelves over the bed', 212, 318, 612, 446, function () { rsay(pick('mxb', ['Dragons, wizards, a sea voyage or two, and a very old book of fairy tales with the scary bits left in.', 'The dragon at the end guards the shelf. It has opinions about who borrows what.', 'More books than a lodger needs. Exactly as many as Max needs.'])); });
+      L.front.insertBefore(at('front', 'soc-g-img', 212, 296, 612, 424, '<img alt="" src="' + A + 'g-shelf-bed.png?v=3d1">'), bed);   // behind the headboard
+      tap('front', 'Two long bookshelves over the bed', 212, 296, 612, 344, function () { rsay(pick('mxb', ['Dragons, wizards, a sea voyage or two, and a very old book of fairy tales with the scary bits left in.', 'The dragon at the end guards the shelf. It has opinions about who borrows what.', 'More books than a lodger needs. Exactly as many as Max needs.'])); });
     }
     if (has('dragons')) {
       at('right', 'soc-g-img', 46, 474, 336, 644, '<img alt="" src="' + A + 'dragons.png?v=3d1">');
@@ -723,10 +730,10 @@
       mp.classList.add('soc-g-img'); mp.innerHTML = '<img alt="" src="' + A + 'fantasymap.png?v=3d1">';
     }
     if (has('desk')) {
-      at('left', 'soc-g-img', 572, 448, 804, 568, '<img alt="" src="' + A + 'maxdesk.png?v=3d1">');
-      tap('left', 'A script tied with green ribbon: ATTICUS', 574, 520, 674, 570, function () { rsay('ATTICUS, it says on the front, and under it, in Petunia’s hand: “The part is yours, if you’ll take it.”'); });
-      tap('left', 'Two inkwells and a notebook between them', 676, 480, 744, 570, function () { rsay(pick('ink', ['Two inkwells, one black and one green. The notebook between them is half full, in two hands.', 'The last page stops mid-line. It’s waiting for the other hand.'])); });
-      tap('left', 'An old microphone', 750, 448, 804, 570, function () { rsay(pick('mic', ['A ribbon microphone. Waiting for a voice.', 'Say something. It’s been listening for a while.'])); });
+      at('left', 'soc-g-img', 572, 462, 804, 582, '<img alt="" src="' + A + 'maxdesk.png?v=3d1">');
+      tap('left', 'A script tied with green ribbon: ATTICUS', 574, 534, 674, 584, function () { rsay('ATTICUS, it says on the front, and under it, in Petunia’s hand: “The part is yours, if you’ll take it.”'); });
+      tap('left', 'Two inkwells and a notebook between them', 676, 494, 744, 584, function () { rsay(pick('ink', ['Two inkwells, one black and one green. The notebook between them is half full, in two hands.', 'The last page stops mid-line. It’s waiting for the other hand.'])); });
+      tap('left', 'An old microphone', 750, 462, 804, 584, function () { rsay(pick('mic', ['A ribbon microphone. Waiting for a voice.', 'Say something. It’s been listening for a while.'])); });
     }
     if (has('tunnel')) {
       var td = tap('left', 'A small arched door marked A.N.', 24, 592, 144, 812, function () { var R = window.PeculiariumRooms; if (R) { out(true); R.go('tunnels', 'door'); } else rsay('A little door, and cold air under it. It goes down a long way.'); });
@@ -749,15 +756,15 @@
       at('right', 'soc-r-glow soc-g-glow', 80, 200, 360, 470);
     }
     if (has('studio')) {
-      var sd = tap('left', 'Her broadcast corner: a laptop, a microphone, headphones', 572, 448, 712, 568, function () { rsay(pick('std', ['Her show goes out from here. Petunia pretends not to listen and knows every word.', 'A microphone, a laptop and headphones, in a house that was built for candles. The house is coping.', 'The little light says ON AIR. The house goes quiet for her.'])); });
+      var sd = tap('left', 'Her broadcast corner: a laptop, a microphone, headphones', 572, 462, 712, 582, function () { rsay(pick('std', ['Her show goes out from here. Petunia pretends not to listen and knows every word.', 'A microphone, a laptop and headphones, in a house that was built for candles. The house is coping.', 'The little light says ON AIR. The house goes quiet for her.'])); });
       sd.classList.add('soc-g-img'); sd.innerHTML = '<img alt="" src="' + A + 'c-studio.png?v=3d1">';
     }
     if (has('roses')) {
-      var rs = tap('left', 'Black roses and red ones, in a pewter vase', 700, 420, 800, 566, function () { rsay(pick('rose', ['Black roses. They were red when they arrived. They prefer it this way.', 'They never wilt. Don’t ask what they drink.'])); });
+      var rs = tap('left', 'Black roses and red ones, in a pewter vase', 700, 434, 800, 580, function () { rsay(pick('rose', ['Black roses. They were red when they arrived. They prefer it this way.', 'They never wilt. Don’t ask what they drink.'])); });
       rs.classList.add('soc-g-img'); rs.innerHTML = '<img alt="" src="' + A + 'c-roses.png?v=3d1">';
     }
     if (has('raven')) {
-      var rv = tap('front', 'A raven on the bedpost', 556, 436, 656, 528, function () { rsay(pick('rv', ['It says one word, and you know which. It says it to the music, mostly.', 'It keeps time with whatever’s playing. Badly, on purpose.'])); });
+      var rv = tap('front', 'A raven on the bedpost', 534, 262, 634, 354, function () { rsay(pick('rv', ['It says one word, and you know which. It says it to the music, mostly.', 'It keeps time with whatever’s playing. Badly, on purpose.'])); });
       rv.classList.add('soc-g-img'); rv.innerHTML = '<img alt="" src="' + A + 'c-raven.png?v=3d1">';
     }
     if (has('cameo')) {
@@ -765,7 +772,7 @@
       cm.classList.add('soc-g-img', 'h-painting'); cm.innerHTML = '<img alt="" src="' + A + 'c-cameo.png?v=3d1">';
     }
     if (has('note')) {
-      var nt = tap('front', 'A note on the pillow, sealed with red wax', 488, 626, 548, 670, function () {
+      var nt = tap('front', 'A note on the pillow, sealed with red wax', 462, 508, 522, 552, function () {
         var o = overlay('soc-paper', '<div class="soc-card"><p class="soc-hand">' + (p.note ? esc(p.note).replace(/\n/g, '<br>') : 'Welcome home.') + '</p><div class="soc-btns"><button type="button" class="soc-btn soc-go">Fold it away</button></div></div>');
         o.querySelector('.soc-go').addEventListener('click', function () { o._close(); });
       });
@@ -852,7 +859,7 @@
       if (G.rug && room.rug !== (me.room || {}).rug) G.rug(room.rug);
       if (G.plant) G.plant.style.display = room.plant === 'ivy' ? '' : 'none';
       Object.keys(G.L).forEach(function (k) { var w = G.L[k].querySelector('.h-gwall'); if (w) w.src = A + 'gwall-' + room.wall + '-' + k + '.webp?v=5'; });
-      G.bed.querySelector('img').src = A + 'bed-' + room.quilt + '.png?v=3d1';
+      G.bed.querySelector('img').src = A + 'bed-' + room.quilt + '.png?v=3d2';
       G.lamp.querySelector('img').src = A + 'lamp-' + room.lamp + '.png?v=3d1';
       var a = c.querySelector('input[name=art]:checked').value; ls('pec-room-art', a); G.art.querySelector('img').src = 'assets/house/paintings/' + a + '.png?v=3d1';
       me.room = room; ls('pec-member-info', JSON.stringify(me));

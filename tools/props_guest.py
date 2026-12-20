@@ -78,19 +78,20 @@ def quilt_mat(kind):
     b.inputs['Sheen Weight'].default_value = .5 if kind == 'velvet' else .12
     return m
 
-def drape(L, W, T, hang, loc, m, wrinkle=.012, seed=1):
+def drape(L, W, T, hang, loc, m, wrinkle=.012, seed=1, both=False):
     """a quilt over a mattress: flat top L x W, hanging `hang` down the front and the foot; cube-UV'd, with soft folds"""
     bm = bmesh.new(); nx, ny = 40, 22
-    xs = np.linspace(-L / 2 - hang, L / 2, nx + 1); ys = np.linspace(-W / 2 - hang, W / 2, ny + 1)
-    vs = {}
+    xs = np.linspace(-L / 2 - hang, L / 2, nx + 1); ys = np.linspace(-W / 2 - hang, W / 2 + (hang if both else 0), ny + 1 + (ny // 2 if both else 0))
+    vs = {}; flat = {}
     for i, x in enumerate(xs):
         for j, y in enumerate(ys):
             px, py, pz = x, y, 0.
             if x < -L / 2: pz = -(-L / 2 - x); px = -L / 2 - .02 * (pz / -hang)
             if y < -W / 2: pz = min(pz, -(-W / 2 - y)); py = -W / 2 - .02
-            vs[i, j] = bm.verts.new((px, py, pz))
+            if y > W / 2: pz = min(pz, -(y - W / 2)); py = W / 2 + .02
+            vs[i, j] = bm.verts.new((px, py, pz)); flat[vs[i, j]] = (x, y)
     for i in range(nx):
-        for j in range(ny):
+        for j in range(len(ys) - 1):
             bm.faces.new((vs[i, j], vs[i + 1, j], vs[i + 1, j + 1], vs[i, j + 1]))
     rng = random.Random(seed)
     ph = [rng.uniform(0, 6) for _ in range(4)]
@@ -101,7 +102,7 @@ def drape(L, W, T, hang, loc, m, wrinkle=.012, seed=1):
     uv = bm.loops.layers.uv.new()
     for f in bm.faces:
         for l in f.loops:
-            x, y, z = l.vert.co; l[uv].uv = ((x + L / 2 + hang) / (L + hang) , (y - z + W / 2 + hang) / (W + hang + .1))
+            x, y = flat[l.vert]; l[uv].uv = ((x + L / 2 + hang) / (L + hang), (y + W / 2 + hang) / (W + hang * (2 if both else 1)))   # the unfolded grid (19 Dec)
     me = bpy.data.meshes.new('quilt'); bm.to_mesh(me); o = bpy.data.objects.new('quilt', me); bpy.context.collection.objects.link(o)
     o.location = loc; o.data.materials.append(m)
     so = o.modifiers.new('sol', 'SOLIDIFY'); so.thickness = T; so.offset = 1
@@ -109,7 +110,7 @@ def drape(L, W, T, hang, loc, m, wrinkle=.012, seed=1):
 
 def bed(kind):
     def fn():
-        s = reset(); iron = ironm(); br = brass(); L, W = 1.95, 1.0; top = .62
+        s = reset(); iron = ironm(); br = brass(); L, W = 1.95, 1.3; top = .62
         # iron bedstead: head at +x (tall), foot at -x; posts, rails, spindles, brass finials and the arched top rail
         for (x, h) in ((L / 2 + .02, 1.32), (-L / 2 - .02, .98)):
             for y in (-W / 2, W / 2):
@@ -133,13 +134,15 @@ def bed(kind):
         tick = mat('ticking', (.86, .83, .76), rough=.8, sheen=.3, tex=TX['nap'], scale=4, amt=.15)
         box((L - .02, W - .04, .2), (0, 0, top - .1), tick, bevel=.045)
         pil = cloth((.9, .88, .82), 'pillow', sheen=.3)
-        p = sph(.3, (L / 2 - .3, 0, top + .08), pil, scale=(.75, 1.4, .3))
+        for yy in ((-.3, .3) if W > 1.1 else (0,)):
+            sph(.3, (L / 2 - .3, yy, top + .08), pil, scale=(.75, 1.0 if W > 1.1 else 1.4, .3))
         # the quilt
-        drape(L - .45, W + .02, .025, .3, (-.22, 0, top + .015), quilt_mat(kind), seed=len(kind))
+        drape(L - .45, W + .02, .025, .3, (-.22, 0, top + .015), quilt_mat(kind), seed=len(kind), both=True)
         # turned-down sheet at the top edge
         box((.12, W + .04, .03), (L / 2 - .62, 0, top + .035), mat('sheet', (.93, .91, .86), rough=.8), bevel=.012)
         floor_shadow()
-        shoot(s, S + 'bed-' + kind + '.png', elev=12, yaw=-30)
+        # seen from the foot, head against the wall: a new canvas (19 Dec); society.js places it at 196..640 on the front face
+        shoot(s, S + 'bed-' + kind + '.png', elev=16, yaw=-90, target=((888, 960), (0, 0, 888, 960)))
     return fn
 
 def nightstand():
@@ -182,7 +185,7 @@ def dresser():
         for x in (-.24, .24): knob((x, -.24, z), br, r=.016)
     for x in (-.42, .42):
         for y in (-.2, .2): lathe([(.03, 0), (.04, .02), (.035, .05), (.045, .06)], (x, y, 0), w, segs=20)
-    floor_shadow(); shoot(s, S + 'dresser.png', elev=6)
+    floor_shadow(); shoot(s, S + 'dresser.png', elev=14, yaw=-24, target=((520, 600), (0, 0, 520, 600)))   # turned, so its top and side show (19 Dec)
 
 def trunk():
     s = reset(); can = mat('canvas', (.26, .13, .06), rough=.65, tex=TX['nap'], scale=4, amt=.3, bump=.1)
@@ -319,7 +322,7 @@ def kettle():
     for k, (x, z) in enumerate(((-.09, .17), (0, .32), (.09, .17))):
         bp = spl.bezier_points[k]; bp.co = (x, 0, z); bp.handle_left_type = bp.handle_right_type = 'AUTO'
     cu2.bevel_depth = .009; o = bpy.data.objects.new('h', cu2); bpy.context.collection.objects.link(o); o.data.materials.append(mat('bk', (.02, .02, .02), rough=.4))
-    floor_shadow(); shoot(s, S + 'kettle.png', elev=12, yaw=-10)
+    floor_shadow(); shoot(s, S + 'kettle.png', elev=14, yaw=-10, target=((280, 240), (0, 0, 280, 240)))
 
 def lamp_candle():
     s = reset(); br = brass()
