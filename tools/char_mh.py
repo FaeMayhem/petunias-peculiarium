@@ -60,6 +60,10 @@ def skin_mat(body, pallor=.0):
     at_r = N.new('ShaderNodeAttribute'); at_r.attribute_name = 'rest'
     at_f = N.new('ShaderNodeAttribute'); at_f.attribute_name = 'flush'
     base = (.6 - pallor, .43 - pallor, .37 - pallor)
+    tp = os.path.join(os.path.dirname(os.environ.get('PEC_FACE', '/home/claude/scratch/face/face-albedo.png')), 'face-tone.json')
+    if os.path.exists(tp):   # the body tinted to the face's average tone (sRGB to linear), with her faint pallor
+        import json as _j; bgr = _j.load(open(tp))['tone_bgr']
+        base = tuple(max(0, ((c / 255) ** 2.2) * 1.08 - pallor * .5) for c in (bgr[2], bgr[1], bgr[0]))
     mot = N.new('ShaderNodeTexNoise'); mot.inputs['Scale'].default_value = 40; mot.inputs['Detail'].default_value = 4; L(at_r.outputs['Vector'], mot.inputs['Vector'])
     ramp = N.new('ShaderNodeValToRGB'); ramp.color_ramp.elements[0].color = (base[0] * .93, base[1] * .9, base[2] * .9, 1); ramp.color_ramp.elements[1].color = (base[0] * 1.03, base[1] * 1.02, base[2] * 1.04, 1)
     L(mot.outputs['Fac'], ramp.inputs['Fac'])
@@ -109,7 +113,18 @@ def skin_mat(body, pallor=.0):
     depth = N.new('ShaderNodeMath'); depth.operation = 'MULTIPLY_ADD'; L(sepc.outputs['Blue'], depth.inputs[0]); depth.inputs[1].default_value = .45; depth.inputs[2].default_value = .4
     fm2 = N.new('ShaderNodeMath'); fm2.operation = 'MULTIPLY'; L(fm.outputs[0], fm2.inputs[0]); L(depth.outputs[0], fm2.inputs[1])
     mix5 = N.new('ShaderNodeMix'); mix5.data_type = 'RGBA'; mix5.blend_type = 'MULTIPLY'; L(fm2.outputs[0], mix5.inputs['Factor']); L(mix4.outputs['Result'], mix5.inputs['A']); mix5.inputs['B'].default_value = (.66, .4, .28, 1)
-    L(mix5.outputs['Result'], b.inputs['Base Color'])
+    # Marie's face (18 Dec 2026): her photos projected onto the head and baked into the skin map (tools/face_project.py). It takes over
+    # wherever it has coverage; the rest of the body keeps the layered skin, tinted to the face's average tone. The map is kept OUT of
+    # the public repo (it is made from her photos): PEC_FACE points at it, default /home/claude/scratch/face/face-albedo.png.
+    fp = os.environ.get('PEC_FACE', '/home/claude/scratch/face/face-albedo.png')
+    if os.path.exists(fp):
+        ft = N.new('ShaderNodeTexImage'); ft.image = bpy.data.images.load(fp); ft.image.colorspace_settings.name = 'sRGB'; ft.interpolation = 'Cubic'; ft.extension = 'EXTEND'   # no wrap at the map's edge
+        import face_project as FP; uvn = N.new('ShaderNodeUVMap'); uvn.uv_map = FP.add_face_uv(body); L(uvn.outputs['UV'], ft.inputs['Vector'])
+        fm = N.new('ShaderNodeMix'); fm.data_type = 'RGBA'
+        L(ft.outputs['Alpha'], fm.inputs['Factor']); L(mix5.outputs['Result'], fm.inputs[6]); L(ft.outputs['Color'], fm.inputs[7])
+        L(fm.outputs[2], b.inputs['Base Color'])
+    else:
+        L(mix5.outputs['Result'], b.inputs['Base Color'])
     # pores and roughness
     vor = N.new('ShaderNodeTexVoronoi'); vor.inputs['Scale'].default_value = 900; L(at_r.outputs['Vector'], vor.inputs['Vector'])
     bump = N.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = .06; bump.inputs['Distance'].default_value = .0004; L(vor.outputs['Distance'], bump.inputs['Height'])
@@ -122,10 +137,15 @@ def skin_mat(body, pallor=.0):
     return m
 
 # ------------------------------------------------------------------------------------------------ eyes, brows, lashes
-def eyes(body, iris=(.22, .38, .18)):
+PUPIL = .15   # pupil edge, as a fraction of the eyeball's radius (face_build sets her own)
+IRIS_K = float(os.environ.get('PEC_IRIS_K', '.94'))   # the iris's size scales WITH this (it divides the ring positions); .94 makes Marie's iris span 50% of the eye opening's width, hers being 47% (19 Dec)
+
+def eyes(body, iris=(.22, .38, .18), profile=None, offsets=None, caruncle=None):
+    """profile: optional list of linear RGB colours from the iris centre to its rim (Marie's own, measured from her photo);
+    offsets: optional {'L': (dx, dy, dz), 'R': ...} in metres, moving each eyeball from the base head's eye position"""
     out = []
     for side, h in (('L', 'l-eye'), ('R', 'r-eye')):
-        pts = body.helper(h); c = sum(pts, Vector()) / len(pts); r = max((p - c).length for p in pts) * .97
+        pts = body.helper(h); c = sum(pts, Vector()) / len(pts); r = max((p - c).length for p in pts) * .945   # tucked a little under the lids, so no white shows at the waterline (18 Dec)
         m = bpy.data.materials.new('eye' + side); m.use_nodes = True; nt = m.node_tree; N = nt.nodes; L = nt.links.new; b = N['Principled BSDF']
         tc = N.new('ShaderNodeTexCoord'); sep = N.new('ShaderNodeSeparateXYZ'); L(tc.outputs['Object'], sep.inputs[0])
         # looking out along -y: radial distance from the front pole in x, z
@@ -133,12 +153,51 @@ def eyes(body, iris=(.22, .38, .18)):
         ln = N.new('ShaderNodeVectorMath'); ln.operation = 'LENGTH'; L(cx.outputs[0], ln.inputs[0])
         fr = N.new('ShaderNodeMath'); fr.operation = 'LESS_THAN'; L(sep.outputs['Y'], fr.inputs[0]); fr.inputs[1].default_value = 0
         rp = N.new('ShaderNodeValToRGB'); e = rp.color_ramp.elements
-        e[0].position = .0; e[0].color = (.005, .005, .005, 1); e[1].position = .2; e[1].color = (.9, .88, .84, 1)
-        e.new(.075).color = (.01, .01, .01, 1); e.new(.08).color = (iris[0] * 1.4, iris[1] * 1.4, iris[2] * 1.2, 1); e.new(.17).color = (iris[0] * .6, iris[1] * .6, iris[2] * .6, 1); e.new(.19).color = (.08, .07, .06, 1)
-        mr = N.new('ShaderNodeMath'); mr.operation = 'DIVIDE'; L(ln.outputs['Value'], mr.inputs[0]); mr.inputs[1].default_value = r * 1.0
-        L(mr.outputs[0], rp.inputs['Fac']); L(rp.outputs['Color'], b.inputs['Base Color'])
+        # sized like a real eye (Marie, 18 Dec: the tiny irises looked hostile): the iris is about half the eyeball's radius across
+        # (11.7 mm on a 12 mm ball), the pupil about a third of the iris, with a soft dark ring at the edge
+        e[0].position = .0; e[0].color = (.005, .005, .005, 1); e[1].position = .5; e[1].color = (.8, .76, .73, 1)   # a soft, slightly warm white, not paper white (18 Dec audit)
+        # the white goes a soft pinkish grey toward the corners, as a real eye's does, so no bright white shows at the lid line (Marie, 18 Dec)
+        e.new(.66).color = (.82, .79, .76, 1); e.new(.84).color = (.6, .48, .45, 1)
+        e.new(PUPIL).color = (.01, .01, .01, 1); e.new(PUPIL + .015).color = (iris[0] * .9, iris[1] * .9, iris[2] * .9, 1); e.new(.28).color = (iris[0] * 1.45, iris[1] * 1.45, iris[2] * 1.3, 1)
+        e.new(.40).color = (iris[0] * .75, iris[1] * .75, iris[2] * .75, 1); e.new(.46).color = (.05, .06, .07, 1)
+        if profile:   # her own iris: the measured colours laid out from the pupil to the rim, replacing the plain bands
+            while True:
+                rm = [el for el in e if PUPIL + .005 < el.position < .45]
+                if not rm: break
+                e.remove(rm[0])
+            for k, col in enumerate(profile): e.new(.46 * (k + .5) / len(profile)).color = tuple(col) + (1,)
+        mr = N.new('ShaderNodeMath'); mr.operation = 'DIVIDE'; L(ln.outputs['Value'], mr.inputs[0]); mr.inputs[1].default_value = r * IRIS_K   # IRIS_K < 1 makes the iris (and pupil) smaller
+        L(mr.outputs[0], rp.inputs['Fac'])
+        # fine radial fibres: a noise that changes only with the angle round the pupil (the direction, not the distance)
+        nd = N.new('ShaderNodeVectorMath'); nd.operation = 'NORMALIZE'; L(cx.outputs[0], nd.inputs[0])
+        fb = N.new('ShaderNodeTexNoise'); fb.inputs['Scale'].default_value = 28; fb.inputs['Detail'].default_value = 8; L(nd.outputs[0], fb.inputs['Vector'])
+        fm = N.new('ShaderNodeMapRange'); L(fb.outputs['Fac'], fm.inputs['Value']); fm.inputs['To Min'].default_value = .6; fm.inputs['To Max'].default_value = 1.35
+        irisband = N.new('ShaderNodeMath'); irisband.operation = 'LESS_THAN'; L(mr.outputs[0], irisband.inputs[0]); irisband.inputs[1].default_value = .45
+        fmix = N.new('ShaderNodeMix'); fmix.data_type = 'FLOAT'; L(irisband.outputs[0], fmix.inputs['Factor']); fmix.inputs['A'].default_value = 1; L(fm.outputs['Result'], fmix.inputs['B'])
+        mul = N.new('ShaderNodeMix'); mul.data_type = 'RGBA'; mul.blend_type = 'MULTIPLY'; mul.inputs['Factor'].default_value = 1
+        L(rp.outputs['Color'], mul.inputs['A']); L(fmix.outputs['Result'], mul.inputs['B']); L(mul.outputs['Result'], b.inputs['Base Color'])
         b.inputs['Roughness'].default_value = .05; b.inputs['Coat Weight'].default_value = 1
-        o = sph(r, tuple(c), m, name='eye' + side); out.append(o)
+        if offsets and side in offsets: c = c + Vector(offsets[side])
+        o = sph(r, tuple(c), m, name='eye' + side)
+        # the cornea: the eyeball's front swells into a clear dome over the iris, standing about 2.2 mm proud of the white as a real
+        # eye's does, so from the side the eye reads as a round orb (Marie, 19 Dec: side-on the eyes looked "deflated", flat).
+        # A finer sphere first, so the dome's edge is smooth; the shape is the larger of the white and the dome at each direction.
+        import bmesh
+        bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=96, v_segments=48, radius=r); bm.to_mesh(o.data); bm.free()
+        h, rc = r * .18, r * .62; cy = -(r + h - rc)                      # the dome's centre, on the line looking forward (-y)
+        for v in o.data.vertices:
+            d = v.co.normalized(); dc = d.y * cy
+            t = dc + math.sqrt(max(dc * dc - cy * cy + rc * rc, 0))      # where the ray from the centre meets the dome
+            k = .0009; rr = .5 * (r + t + math.sqrt((t - r) ** 2 + k * k))   # a soft maximum, so the dome meets the white without a ridge
+            v.co = d * rr
+        o.data.update(); [setattr(pl, 'use_smooth', True) for pl in o.data.polygons]
+        out.append(o)
+        if caruncle and side in caruncle:
+            # the caruncle: a small moist pink mound filling the inner corner of the eye
+            cm_ = bpy.data.materials.new('caruncle' + side); cm_.use_nodes = True; cb_ = cm_.node_tree.nodes['Principled BSDF']
+            cb_.inputs['Base Color'].default_value = (.52, .2, .19, 1); cb_.inputs['Roughness'].default_value = .22
+            cb_.inputs['Subsurface Weight'].default_value = .3; cb_.inputs['Coat Weight'].default_value = .6
+            out.append(sph(1, tuple(caruncle[side]), cm_, scale=(.0024, .0031, .0026), name='caruncle' + side))
     return out
 
 def strands(name, curves, radius, m, tip=.25, soft_root=False):
@@ -383,7 +442,7 @@ def look(body, pose_name='portrait'):
     if pose_name == 'portrait':
         MB.pose(body, {'upperarm01.L': (0, 0, 52), 'upperarm01.R': (0, 0, -52), 'head': (6, 0, -8), 'neck02': (0, 0, -4)}, {'head': 1.05})
 
-def render_portrait(out='/home/claude/scratch/p2-portrait.png', samples=64, res=(900, 1100)):
+def render_portrait(out='/home/claude/scratch/p2-portrait.png', samples=64, res=(900, 1100), close=False):
     s = reset()
     body = petunia2(); look(body)
     w = s.world.node_tree.nodes['Background']; w.inputs[0].default_value = (.05, .035, .04, 1); w.inputs[1].default_value = 1
@@ -391,9 +450,11 @@ def render_portrait(out='/home/claude/scratch/p2-portrait.png', samples=64, res=
     area((0, 1.2, 1.9), 40, 1, (1, .7, .5), rot=(-1.2, 0, 0))                                 # a rim from behind
     hz = body.joint('head').z
     cd = bpy.data.cameras.new('c'); cd.lens = 85; c = bpy.data.objects.new('c', cd); bpy.context.collection.objects.link(c)
-    c.location = (-.3, -1.15, hz + .03); c.rotation_euler = (Vector((0, 0, hz - .03)) - c.location).to_track_quat('-Z', 'Y').to_euler(); s.camera = c
+    c.location = (-.3, -1.15, hz + .03) if not close else (-.12, -.62, hz + .07)
+    c.rotation_euler = (Vector((0, -.02, hz + (.04 if close else -.03))) - c.location).to_track_quat('-Z', 'Y').to_euler(); s.camera = c
     s.render.resolution_x, s.render.resolution_y = res; s.cycles.samples = samples
     s.render.filepath = out; bpy.ops.render.render(write_still=True)
 
 if __name__ == '__main__':
+    if 'face' in sys.argv: render_portrait('/home/claude/scratch/p2-face.png', samples=24 if '--quick' in sys.argv else 64, res=(700, 800), close=True)
     if 'portrait' in sys.argv: render_portrait(samples=16 if '--quick' in sys.argv else 64, res=(450, 550) if '--quick' in sys.argv else (900, 1100))
