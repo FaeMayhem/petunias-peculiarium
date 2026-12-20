@@ -47,18 +47,21 @@ def gravel_png(name='gravel', px=1024, seed=10):
 class Kit:
     def __init__(s):
         T = gen_textures(); s.T = T
-        s.brick = img_wall_mat(brick_png('obrick', wash=False, seed=21), .9, rough=.85)
-        s.brick2 = img_wall_mat(brick_png('obrick2', wash=False, seed=33), .9, rough=.85)
+        # rough stone and brick outdoors (yard merge, 20 Dec; Marie: the street looked flooded, the bricks too): rock_mat in room3d.py, no clear coat
+        s.brick = rock_mat(brick_h_png('obrick', seed=21), .9, rough=(.8, .97), bump=.5, grain=.3, wall=True, name='obrick')
+        s.brick2 = rock_mat(brick_h_png('obrick2', seed=33), .9, rough=(.8, .97), bump=.5, grain=.3, wall=True, name='obrick2')
         s.stone = mat('brownstone', (.32, .22, .16), rough=.8, tex=T['stone'], scale=1.5, amt=.45, bump=.3)
         s.granite = mat('granite', (.5, .48, .45), rough=.75, tex=T['stone'], scale=2, amt=.4, bump=.3)
         s.iron = mat('iron', (.03, .03, .035), metal=.6, rough=.45)
+        s.peanut = mat('peanutshell', (.72, .55, .32), rough=.75)
         s.trim = mat('trim', (.75, .72, .65), rough=.6)
         s.door = mat('door', (.08, .03, .03), rough=.3, coat=.6, tex=T['woodv'], scale=1, amt=.3)
         s.glassdark = mat('glassdark', (.02, .025, .035), metal=.3, rough=.05, coat=1)
         s.lit = mat('glasslit', (1, .75, .45), emit=((1, .7, .4), 4))
         s.curtain = mat('curtainlit', (.8, .35, .2), emit=((.9, .4, .2), 2.5))
-        s.cob = img_floor_mat(cobble_png(), .25, rough=.82, coat=.04, bump=.6, coat_rough=.35)   # damp, not flooded (19 Dec)
-        s.flag = img_floor_mat(flag_png('oflags', seed=12), .5, rough=.82, coat=.03, bump=.25, coat_rough=.4)
+        s.cob = rock_mat(setts_png('osetts', seed=9, irregular=.12), .25, rough=(.68, .95), bump=.7, grain=.35, name='setts')
+        s.flag = rock_mat(setts_png('oflags', seed=12, n=4, ratio=(1., 1.25), palette=[(98, 96, 92), (88, 86, 84), (108, 104, 98), (80, 80, 82)],
+                                    grout=(44, 40, 36), dome=False, irregular=.04), .5, rough=(.75, .95), bump=.35, grain=.4, name='flags')
         s.gravel = img_floor_mat(gravel_png(), .6, rough=.9, coat=0)
         s.leaf = mat('leaf', (.06, .1, .05), rough=.8, sheen=.3)
         s.bark = mat('bark', (.12, .09, .07), rough=.9, tex=T['woodv'], scale=2, amt=.6, bump=.5)
@@ -211,6 +214,66 @@ def pot(K, x, y, r=.18, plant='geranium', seed=0):
             p.append(sph(.03, (px, py, r * 1.7 + .3), mat('herbtop%d' % (seed % 2), (.12, .25, .1), rough=.8), (1, 1, 1.6)))
     return p
 
+# ------------------------------------------------------------------------------------------------ the crow playground (19 Dec)
+def _tube(pts, r, m, name='tube'):
+    cu = bpy.data.curves.new(name, 'CURVE'); cu.dimensions = '3D'; sp = cu.splines.new('BEZIER'); sp.bezier_points.add(len(pts) - 1)
+    for k, pt in enumerate(pts):
+        bp = sp.bezier_points[k]; bp.co = pt; bp.handle_left_type = bp.handle_right_type = 'AUTO'
+    cu.bevel_depth = r; cu.bevel_resolution = 3
+    o = bpy.data.objects.new(name, cu); bpy.context.collection.objects.link(o); o.data.materials.append(m); return o
+
+def _limb(a, b, r, m, r2=None):
+    a, b = Vector(a), Vector(b); d = b - a; mid = (a + b) / 2
+    rot = d.to_track_quat('Z', 'Y').to_euler()
+    return cyl(r, d.length, tuple(mid), m, rot=tuple(rot), verts=10, r2=r2)
+
+def watering_can(K, x, y):
+    zinc = mat('galv', (.52, .54, .53), metal=.85, rough=.5, tex=K.T['stone'], scale=6, amt=.3, bump=.05)
+    p = [lathe([(.0, 0), (.14, 0), (.15, .02), (.15, .26), (.13, .3), (.0, .31)], (x, y, 0), zinc, segs=40)]
+    p.append(lathe([(.06, 0), (.07, .02), (.065, .035)], (x, y + .04, .3), zinc, segs=24))                   # the filler
+    p.append(_limb((x, y - .12, .05), (x, y - .52, .42), .022, zinc, r2=.012))                               # the long spout
+    p.append(sph(.045, (x, y - .54, .44), zinc, (1, .35, 1)))                                                 # the rose
+    p.append(cyl(.04, .006, (x, y - .565, .445), mat('rosebrass', (.62, .46, .22), metal=1, rough=.35), rot=(math.pi / 2, 0, 0)))
+    p.append(_tube([(x, y + .13, .3), (x, y + .02, .47), (x, y - .1, .3)], .012, zinc, 'canhandle'))        # top handle
+    p.append(_tube([(x, y + .15, .27), (x, y + .23, .17), (x, y + .15, .07)], .012, zinc, 'canhandle2'))    # back handle
+    return p
+
+def crow_table(K, x, y):
+    wood = mat('tablewood', (.3, .21, .13), rough=.8, tex=K.T['wood'], scale=2, amt=.4)
+    p = [cyl(.05, 1.4, (x, y, .7), wood, verts=12), box((.6, .6, .04), (x, y, 1.42), wood, .01)]
+    for sx in (-1, 1):
+        for sy in (-1, 1): p.append(cyl(.018, .42, (x + sx * .27, y + sy * .27, 1.65), wood, verts=8))
+        p.append(box((.04, .64, .05), (x + sx * .29, y, 1.45), wood, .005))                                 # a lip to keep nuts on
+    for sy in (-1, 1): p.append(box((.72, .42, .025), (x, y + sy * .18, 1.97), mat('shingle', (.18, .14, .1), rough=.85, tex=K.T['wood'], scale=4, amt=.5), .005, rot=(-sy * .55, 0, 0)))
+    for k in range(30):
+        rnd = random.Random(k); p.append(sph(.022, (x + rnd.uniform(-.22, .22), y + rnd.uniform(-.22, .22), 1.455), K.peanut, (1.6, 1, .8)))
+    p.append(cyl(.09, .04, (x + .12, y - .14, 1.46), mat('waterdish', (.7, .72, .7), rough=.25, coat=.6)))
+    return p
+
+def gift_saucer(K, x, y):
+    stump = mat('stump', (.28, .2, .13), rough=.9, tex=K.T['wood'], scale=3, amt=.5, bump=.4)
+    p = [cyl(.16, .4, (x, y, .2), stump, verts=16), cyl(.17, .025, (x, y, .41), mat('saucer', (.82, .8, .72), rough=.3, coat=.5))]
+    shin = [mat('shiny', (.9, .75, .3), metal=1, rough=.15), mat('redglass', (.8, .05, .05), rough=.05, transmission=.6),
+            mat('silver', (.85, .85, .85), metal=1, rough=.15), mat('blueglass', (.1, .3, .8), rough=.05, transmission=.6)]
+    for k in range(8):
+        rnd = random.Random(30 + k); a = rnd.uniform(0, 6.3); r = rnd.uniform(0, .1)
+        p.append(sph(.016 + .006 * (k % 3), (x + r * math.cos(a), y + r * math.sin(a), .435), shin[k % 4], (1, 1, .5 if k % 2 else 1)))
+    p.append(box((.07, .015, .004), (x - .03, y + .05, .43), shin[0], .001, rot=(0, 0, .6)))                 # a little key
+    return p
+
+def crow_bath(K, x, y):
+    stone = K.granite
+    p = [lathe([(.12, 0), (.1, .06), (.07, .1), (.06, .55), (.09, .62), (.3, .68), (.32, .74), (.29, .75), (.08, .7), (.0, .7)], (x, y, 0), stone, segs=40)]
+    p.append(cyl(.27, .01, (x, y, .73), mat('bathwater', (.2, .25, .28), rough=.02, coat=1., transmission=.3)))
+    return p
+
+def crow_slate(K, x, y):
+    sl = label_png('PEANUTS', 'paid in shinies', bg=(28, 30, 32), fg=(220, 218, 205), w=300, h=200)
+    stake = mat('stake2', (.35, .26, .16), rough=.85)
+    return [cyl(.015, .6, (x, y, .3), stake, verts=8), plane_img(sl, .3, .2, (x - .03, y, .62), (math.pi / 2, 0, -math.pi / 2), name='crowslate'),
+            box((.02, .33, .23), (x - .01, y, .62), mat('slateframe', (.3, .2, .12), rough=.7), .003)]
+
+
 # ------------------------------------------------------------------------------------------------ the yard
 
 
@@ -299,59 +362,69 @@ def build_out():
     tm.append(sph(.05, (3.95, -1.55, .9), mat('greentom', (.3, .5, .15), rough=.4, coat=.5)))
     box((2.0, .9, .15), (4.1, -1.6, .07), K.soil, .02)
     hot('tomatoes', *tm)
-    # the watering can (19 Dec, Marie: it read as a strange bottle): a galvanised garden can, oval drum, a long spout rising
-    # from low on the body to a brass rose, a handle arched over the top and a grip at the back
-    zinc = mat('zinc', (.58, .59, .57), metal=.7, rough=.55, tex=K.T['stone'], amt=.2)
-    cx, cy = 3.6, .25
-    cn = [cyl(.15, .32, (cx, cy, .16), zinc, verts=40, r2=.13), cyl(.155, .015, (cx, cy, .005), zinc, verts=40),
-          cyl(.14, .012, (cx, cy, .325), zinc, verts=40), cyl(.06, .03, (cx, cy - .05, .335), mat('canhole', (.02, .02, .02), rough=1), verts=24)]
-    sp0 = (cx, cy + .13, .07); sp1 = (cx, cy + .5, .42)                         # the spout, side-on to the eye
-    cn.append(tube([sp0, (cx, (sp0[1] + sp1[1]) / 2, (sp0[2] + sp1[2]) / 2), sp1], .022, zinc, r_end=.014))
-    cn.append(cyl(.045, .025, (cx, sp1[1] + .012, sp1[2] + .012), mat('rose', (.7, .52, .25), metal=.9, rough=.35), rot=(-.85, 0, 0), verts=28))
-    cn.append(tube([(cx, cy + .1, .33), (cx, cy + .02, .48), (cx, cy - .1, .33)], .012, zinc))      # the top handle
-    cn.append(tube([(cx, cy - .14, .3), (cx, cy - .2, .22), (cx, cy - .14, .1)], .012, zinc))        # the back grip
-    hot('can', *cn)
-    # the crow playground (19 Dec, Marie: it should read as one): Bartholomew's own corner. A feeding table with a rim on a stout post,
-    # a perch tree of crossbars at different heights with a swing, shiny things hung on strings to turn in the wind, a wire peanut
-    # feeder, a water bath, a little ladder, a puzzle box with drawers, and a painted board saying whose it is
+    # ---- THE CROW PLAYGROUND, merged (20 Dec): both chats' versions, agreed in the hand-off doc. Centrepiece: the roofed bird table,
+    # the stone bath, the gift saucer on its stump, Petunia's slate and the storm lantern (kettle chat). Around them: the perch tree
+    # with its swing and hanging shinies, the ladder, the puzzle box, the wire peanut feeder and BARTHOLOMEW'S board (audit chat).
+    # Moved about 0.9 m nearer the viewer than the first versions, so it reads. Three sculpted crows: table, perch, the bath's rim.
     wd = mat('post', (.3, .22, .14), rough=.8); wd2 = mat('post2', (.36, .27, .17), rough=.75)
     shiny = mat('shinyhang', (.85, .82, .75), metal=1, rough=.15); brassm = mat('brasshang', (.85, .62, .25), metal=1, rough=.2)
-    px, py = 3.95, 1.5
-    cp = [cyl(.07, 1.3, (px, py, .65), wd, verts=12), box((.7, .55, .04), (px, py, 1.32), wd2, .01)]
-    for (dx, dy, w_, d_) in ((0, .27, .7, .03), (0, -.27, .7, .03), (.35, 0, .03, .55), (-.35, 0, .03, .55)):
-        cp.append(box((w_, d_, .05), (px + dx, py + dy, 1.37), wd2, .005))            # the table's rim
-    cp.append(cyl(.11, .045, (px - .15, py - .1, 1.37), mat('dish', (.55, .62, .6), rough=.15, coat=.6), verts=32))   # the bath
-    cp.append(cyl(.1, .005, (px - .15, py - .1, 1.39), mat('bathwater', (.2, .3, .32), rough=.02, coat=1), verts=32))
-    for k in range(14): cp.append(sph(.02, (px + .12 + .05 * math.cos(k * 1.7) * (k % 3) / 2, py + .1 + .05 * math.sin(k * 1.7) * (k % 3) / 2, 1.36 + .012 * (k % 2)), mat('peanut', (.75, .55, .3), rough=.7), (1.6, 1, 1)))
-    cp.append(box((.16, .12, .1), (px + .15, py - .12, 1.4), mat('puzzlebox', (.5, .3, .15), rough=.6), .008))     # puzzle box with drawers
-    for k in range(2): cp.append(box((.06, .005, .03), (px + .11 + .08 * k, py - .182, 1.4), mat('drawerfront', (.42, .24, .12), rough=.6), .002))
-    for k in range(5):                                                                  # a little ladder up to the table
-        cp.append(box((.025, .22, .02), (px - .5 + .065 * k, py + .05, .2 + .24 * k), wd2, .004))
-    cp.append(tube([(px - .55, py - .07, 0), (px - .2, py - .07, 1.3)], .015, wd)); cp.append(tube([(px - .55, py + .17, 0), (px - .2, py + .17, 1.3)], .015, wd))
-    # the perch tree: a second post with crossbars, the shiny things and the swing
-    qx, qy = 4.05, .55
-    cp.append(cyl(.05, 2.1, (qx, qy, 1.05), wd, verts=10))
-    for (z, ln, ang) in ((1.0, .7, 0), (1.45, .9, .5), (1.9, .6, -.3)):
-        cp.append(cyl(.025, ln, (qx, qy, z), wd2, rot=(math.pi / 2, 0, ang), verts=8))
-    for k, (dy, drop, m_) in enumerate(((-.38, .25, shiny), (-.22, .34, brassm), (.22, .2, shiny), (.4, .3, brassm))):
-        top = (qx - dy * math.sin(.5), qy + dy * math.cos(.5), 1.45)
-        cp.append(cyl(.002, drop, (top[0], top[1], top[2] - drop / 2), mat('string', (.8, .78, .7), rough=1), verts=4))
-        if k == 1: cp.append(lathe([(0, .05), (.02, .045), (.035, .01), (.04, 0), (0, .002)], (top[0], top[1], top[2] - drop - .045), m_, segs=24))   # a bell
-        elif k == 2: cp.append(box((.05, .004, .07), (top[0], top[1], top[2] - drop - .035), m_, .002))                                             # a bit of mirror
-        else: cp.append(box((.012, .003, .1), (top[0], top[1], top[2] - drop - .05), m_, .002)); cp.append(sph(.022, (top[0], top[1], top[2] - drop - .1), m_, (1, .35, 1.4)))   # a spoon
-    sw = (qx, qy - .2, 1.0)                                                             # the swing under the low bar
-    for dy in (-.1, .1): cp.append(cyl(.003, .32, (sw[0], sw[1] + dy, sw[2] - .16), mat('chain', (.4, .4, .4), metal=1, rough=.4), verts=4))
-    cp.append(cyl(.012, .26, (sw[0], sw[1], sw[2] - .32), wd2, rot=(math.pi / 2, 0, 0), verts=8))
-    cp.append(cyl(.035, .3, (qx, qy + .3, 1.27), mat('feedermesh', (.45, .47, .45), metal=.8, rough=.5), verts=12))   # wire peanut feeder
-    cp.append(cyl(.03, .27, (qx, qy + .3, 1.27), mat('peanutfill', (.7, .5, .28), rough=.8), verts=12))
-    sign = box((.03, .62, .2), (px - .38, py - .02, .95), mat('signboard', (.18, .25, .2), rough=.6), .01)
-    cp.append(sign)
-    cp.append(text("BARTHOLOMEW'S", (px - .40, py - .02, .94), (math.pi / 2, 0, -math.pi / 2), .075, mat('signpaint', (.9, .84, .62), rough=.5)))
-    cp += crow3d((px + .1, py + .05, 1.34), turn=math.pi / 2 + .5, sc=1.1)            # one at the peanuts
-    cp += crow3d((qx, qy, 1.92), turn=-math.pi / 2 - .3, sc=1.0)                  # one up on the top bar
+    # the watering can: the audit chat's, chosen from the side-by-side test (it reads better side-on at this distance)
+    if True:
+        zinc = mat('zinc', (.58, .59, .57), metal=.7, rough=.55, tex=K.T['stone'], amt=.2)
+        cx, cy = 3.45, -.1
+        cn = [cyl(.15, .32, (cx, cy, .16), zinc, verts=40, r2=.13), cyl(.155, .015, (cx, cy, .005), zinc, verts=40),
+              cyl(.14, .012, (cx, cy, .325), zinc, verts=40), cyl(.06, .03, (cx, cy - .05, .335), mat('canhole', (.02, .02, .02), rough=1), verts=24)]
+        sp0 = (cx, cy + .13, .07); sp1 = (cx, cy + .5, .42)
+        cn.append(tube([sp0, (cx, (sp0[1] + sp1[1]) / 2, (sp0[2] + sp1[2]) / 2), sp1], .022, zinc, r_end=.014))
+        cn.append(cyl(.045, .025, (cx, sp1[1] + .012, sp1[2] + .012), mat('rose', (.7, .52, .25), metal=.9, rough=.35), rot=(-.85, 0, 0), verts=28))
+        cn.append(tube([(cx, cy + .1, .33), (cx, cy + .02, .48), (cx, cy - .1, .33)], .012, zinc))
+        cn.append(tube([(cx, cy - .14, .3), (cx, cy - .2, .22), (cx, cy - .14, .1)], .012, zinc))
+        hot('can', *cn)
+    # the bird table (centrepiece) with the puzzle box on it, the peanut feeder under its eave, the ladder up, Bartholomew's board on its post
+    px, py = 3.3, 1.45
+    cp = crow_table(K, px, py)
+    cp.append(box((.16, .12, .1), (px + .12, py + .14, 1.49), mat('puzzlebox', (.5, .3, .15), rough=.6), .008))
+    for k in range(2): cp.append(box((.06, .005, .03), (px + .08 + .08 * k, py + .078, 1.49), mat('drawerfront', (.42, .24, .12), rough=.6), .002))
+    cp.append(cyl(.003, .14, (px - .2, py - .32, 1.78), mat('string', (.8, .78, .7), rough=1), verts=4))
+    cp.append(cyl(.035, .26, (px - .2, py - .32, 1.58), mat('feedermesh', (.45, .47, .45), metal=.8, rough=.5), verts=12))
+    cp.append(cyl(.03, .23, (px - .2, py - .32, 1.58), mat('peanutfill', (.7, .5, .28), rough=.8), verts=12))
+    for k in range(5): cp.append(box((.025, .22, .02), (px - .5 + .065 * k, py + .05, .2 + .24 * k), wd2, .004))
+    cp.append(tube([(px - .55, py - .07, 0), (px - .2, py - .07, 1.4)], .015, wd)); cp.append(tube([(px - .55, py + .17, 0), (px - .2, py + .17, 1.4)], .015, wd))
+    cp.append(box((.03, .5, .16), (px - .07, py, .62), mat('signboard', (.18, .25, .2), rough=.6), .01))
+    cp.append(text("BARTHOLOMEW'S", (px - .09, py, .61), (math.pi / 2, 0, -math.pi / 2), .06, mat('signpaint', (.9, .84, .62), rough=.5)))
+    cp += crow3d((px + .05, py - .1, 1.44), turn=math.pi / 2 + .5, sc=1.15)          # at the peanuts
+    # the storm lantern on a hook on the post, with a soft warm light (radius .15, so no white spot on the setts or the roof)
+    cp += [lathe([(.05, 0), (.06, .02), (.06, .03), (.04, .05), (.045, .14), (.05, .16), (.0, .18)], (px - .09, py - .12, 1.02), mat('lanterntin', (.15, .17, .14), metal=.6, rough=.5), segs=20),
+           sph(.028, (px - .09, py - .12, 1.09), mat('lanternglow', (1, .7, .35), emit=((1, .62, .25), 3.), rough=1.))]
+    point((px - .25, py - .12, 1.12), 22, (1, .66, .35), .15)
     hot('post', *cp)
-    hot('saucer', cyl(.14, .03, (4.4, 2.3, .03), mat('saucer', (.8, .78, .7), rough=.3, coat=.5)),
-        sph(.02, (4.38, 2.28, .06), mat('shiny', (.9, .75, .3), metal=1, rough=.15)), sph(.018, (4.45, 2.33, .06), mat('redglass', (.8, .05, .05), rough=.05, transmission=.6)))
+    # the perch tree with its swing; on strings: spoons, the bell, a bit of mirror (audit chat) and the wooden ring and key (kettle chat)
+    qx, qy = 3.7, .7
+    toys = [cyl(.05, 2.1, (qx, qy, 1.05), wd, verts=10)]
+    for (z, ln, ang) in ((1.0, .7, 0), (1.45, .9, .5), (1.9, .6, -.3)):
+        toys.append(cyl(.025, ln, (qx, qy, z), wd2, rot=(math.pi / 2, 0, ang), verts=8))
+    hang = [(-.4, .25, 'spoon'), (-.24, .34, 'bell'), (-.08, .22, 'ring'), (.1, .28, 'key'), (.24, .2, 'mirror'), (.4, .3, 'spoon')]
+    for (dy, drop, kind) in hang:
+        top = (qx - dy * math.sin(.5), qy + dy * math.cos(.5), 1.45); zz = top[2] - drop
+        toys.append(cyl(.002, drop, (top[0], top[1], top[2] - drop / 2), mat('string', (.8, .78, .7), rough=1), verts=4))
+        if kind == 'bell': toys.append(lathe([(0, .05), (.02, .045), (.035, .01), (.04, 0), (0, .002)], (top[0], top[1], zz - .045), brassm, segs=24))
+        elif kind == 'mirror': toys.append(box((.05, .004, .07), (top[0], top[1], zz - .035), shiny, .002))
+        elif kind == 'ring':
+            bpy.ops.mesh.primitive_torus_add(major_radius=.045, minor_radius=.008, location=(top[0], top[1], zz - .045), rotation=(0, math.pi / 2, 0))
+            t = bpy.context.active_object; t.data.materials.append(mat('woodring', (.5, .35, .2), rough=.6)); toys.append(t)
+        elif kind == 'key': toys.append(box((.012, .015, .09), (top[0], top[1], zz - .045), mat('keybrass', (.75, .55, .22), metal=1, rough=.25), .002))
+        else: toys.append(box((.012, .003, .1), (top[0], top[1], zz - .05), shiny, .002)); toys.append(sph(.022, (top[0], top[1], zz - .1), shiny, (1, .35, 1.4)))
+    sw = (qx, qy - .2, 1.0)
+    for dy in (-.1, .1): toys.append(cyl(.003, .32, (sw[0], sw[1] + dy, sw[2] - .16), mat('chain', (.4, .4, .4), metal=1, rough=.4), verts=4))
+    toys.append(cyl(.012, .26, (sw[0], sw[1], sw[2] - .32), wd2, rot=(math.pi / 2, 0, 0), verts=8))
+    toys += crow3d((qx, qy, 1.92), turn=-math.pi / 2 - .3, sc=1.05)                    # up on the top bar
+    hot('toys', *toys)
+    # the stone bath with a crow drinking at the rim, the gift saucer on its stump, Petunia's slate, peanut shells
+    hot('bath', *crow_bath(K, 2.9, 2.4), *crow3d((2.9, 2.4 - .27, .75), turn=math.pi * .5, sc=1.1))
+    hot('saucer', *gift_saucer(K, 3.45, 2.2))
+    hot('slate', *crow_slate(K, 2.75, .95))
+    for k in range(18):
+        rnd = random.Random(70 + k); sph(.018, (rnd.uniform(2.6, 3.8), rnd.uniform(.5, 2.5), .012), K.peanut, (1.7, 1, .8))
     hot('tree', *tree(K, 4.3, 3.0, 5.5, seed=3))
     hot('a-crow', ghost(box((.4, .4, .4), (3.9, 3.0, 3.1), K.iron, 0)))
     # the storm drain, set in the flagstones near the gate, where something looks up
@@ -395,7 +468,7 @@ def build_street():
 # ------------------------------------------------------------------------------------------------ the two ends
 def build_gate(kind):
     s = reset(); world(s); K = Kit()
-    box((12, 60, .1), (0, 0, -.12), K.cob, 0)          # the street runs along y here (19 Dec: it was laid crossways, so half the street went black)
+    box((12, 72, .1), (0, -29, -.12), K.cob, 0)        # the street runs along y here, from the gate wall to 65 m back (both chats' fix, 20 Dec)
     cyl(2500, .05, (0, 0, -.2), mat('farstreets', (.035, .034, .036), rough=.85, tex=gen_textures()['stone'], scale=.03, amt=.35), verts=96, bevel=0)   # the ground runs on to the horizon (17 Dec)
     for sx in (-5.5, 5.5): box((2.0, 60, .22), (sx, 0, -.05), K.flag, .01)
     # left and right: row houses along the street; behind: the street running back toward number 13

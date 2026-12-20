@@ -610,3 +610,79 @@ def img_wall_mat(path, scale, rough=.8, coat=0.):
     im = nt.nodes.new('ShaderNodeTexImage'); im.image = bpy.data.images.load(path); L(mp.outputs['Vector'], im.inputs['Vector']); L(im.outputs['Color'], b.inputs['Base Color'])
     b.inputs['Roughness'].default_value = rough; b.inputs['Coat Weight'].default_value = coat
     return m
+
+# ------------------------------------------------------------------------------------------------ rough stone (20 Dec)
+# Marie, 19 Dec: the street looked flooded, "far too much glare on the cobbles and bricks". These replace the glossy picture
+# materials outdoors: no clear coat, roughness that varies stone by stone, a height map so each stone is domed and the joints
+# sink, and fine grain in the bump so the light breaks up instead of mirroring.
+def setts_png(name='setts', px=1024, seed=9, n=12, palette=None, grout=(38, 34, 28), dome=True, irregular=.18, ratio=(1.15, 1.4)):
+    """granite setts in running courses: colour picture + a height picture (white = stone top, black = joint)"""
+    import cv2
+    rnd = random.Random(seed); nr = np.random.default_rng(seed)
+    col = np.zeros((px, px, 3), np.uint8); col[:] = grout
+    mask = np.zeros((px, px), np.uint8); idmap = np.zeros((px, px), np.int32)
+    pal = palette or [(96, 94, 92), (84, 84, 88), (108, 102, 94), (74, 72, 72), (118, 112, 104), (90, 86, 80), (70, 74, 80)]
+    th = px / n; k = 1
+    for j in range(n):
+        m = max(1, round(px / (th * sum(ratio) / 2))); ws = [rnd.uniform(.85, 1.15) for _ in range(m)]; t = sum(ws); ws = [w * px / t for w in ws]
+        x = rnd.uniform(0, px / m)                                    # rows wrap exactly, so the picture tiles with no overlaps
+        for w in ws:
+            g = th * irregular
+            pts = np.array([[x + rnd.uniform(3, 3 + g), j * th + rnd.uniform(3, 3 + g)], [x + w - rnd.uniform(3, 3 + g), j * th + rnd.uniform(3, 3 + g)],
+                            [x + w - rnd.uniform(3, 3 + g), (j + 1) * th - rnd.uniform(3, 3 + g)], [x + rnd.uniform(3, 3 + g), (j + 1) * th - rnd.uniform(3, 3 + g)]], np.int32)
+            c = rnd.choice(pal); jit = rnd.randint(-10, 10)
+            for dx in (-px, 0):
+                p2 = pts + [dx, 0]
+                cv2.fillPoly(col, [p2], tuple(int(max(0, min(255, v + jit))) for v in c), cv2.LINE_AA)
+                cv2.fillPoly(mask, [p2], 255, cv2.LINE_AA); cv2.fillPoly(idmap, [p2], k)
+            k += 1; x += w
+    # speckle grain in the stone (feldspar and mica), mud and grit in the joints
+    grain = nr.normal(0, 14, (px, px)).astype(np.float32)
+    grain = cv2.GaussianBlur(grain, (0, 0), .8) + cv2.GaussianBlur(nr.normal(0, 30, (px, px)).astype(np.float32), (0, 0), 6)
+    out = col.astype(np.float32) + grain[..., None] * (mask[..., None] / 255.)
+    out = out * (1 - .25 * (1 - mask[..., None] / 255.)) + (1 - mask[..., None] / 255.) * nr.normal(0, 8, (px, px, 1))
+    # wear: tops a touch lighter and smoother, edges darker (dirt)
+    dist = cv2.distanceTransform((mask > 127).astype(np.uint8), cv2.DIST_L2, 5)
+    hmax = th * .35; h = np.clip(dist / hmax, 0, 1)
+    if dome: h = np.sqrt(h)
+    out = out * (.78 + .26 * h[..., None])
+    p = os.path.join(TEX, name + '.png'); cv2.imwrite(p, np.clip(out[..., ::-1], 0, 255).astype(np.uint8))
+    hp = os.path.join(TEX, name + '-h.png'); hh = h * 220 + cv2.GaussianBlur(nr.normal(0, 10, (px, px)).astype(np.float32), (0, 0), 1.2) * (h > .05)
+    cv2.imwrite(hp, np.clip(hh, 0, 255).astype(np.uint8))
+    return p, hp
+
+def rock_mat(paths, scale, rough=(.72, .95), bump=.55, grain=.25, wall=False, name='rock'):
+    """a rough stone surface from setts_png (or any picture + height picture): no clear coat, roughness high in the joints and
+    varied on the stones, a height bump plus a fine noise grain. wall=True lays it level on a wall (as img_wall_mat)."""
+    path, hpath = paths
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']; L = nt.links.new
+    tc = nt.nodes.new('ShaderNodeTexCoord')
+    if wall:
+        sp = nt.nodes.new('ShaderNodeSeparateXYZ'); L(tc.outputs['Object'], sp.inputs[0])
+        ad = nt.nodes.new('ShaderNodeMath'); ad.operation = 'ADD'; L(sp.outputs['X'], ad.inputs[0]); L(sp.outputs['Y'], ad.inputs[1])
+        cb = nt.nodes.new('ShaderNodeCombineXYZ'); L(ad.outputs[0], cb.inputs['X']); L(sp.outputs['Z'], cb.inputs['Y']); vec = cb.outputs[0]
+    else: vec = tc.outputs['Object']
+    mp = nt.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (scale, scale, scale); L(vec, mp.inputs['Vector'])
+    im = nt.nodes.new('ShaderNodeTexImage'); im.image = bpy.data.images.load(path); L(mp.outputs['Vector'], im.inputs['Vector'])
+    L(im.outputs['Color'], b.inputs['Base Color'])
+    hm = nt.nodes.new('ShaderNodeTexImage'); hm.image = bpy.data.images.load(hpath); hm.image.colorspace_settings.name = 'Non-Color'
+    L(mp.outputs['Vector'], hm.inputs['Vector'])
+    # roughness: joints (low height) roughest; stones vary with a noise
+    nz = nt.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 40.; L(tc.outputs['Object'], nz.inputs['Vector'])
+    mr = nt.nodes.new('ShaderNodeMapRange'); mr.inputs['To Min'].default_value = rough[1]; mr.inputs['To Max'].default_value = rough[0]
+    L(hm.outputs['Color'], mr.inputs['Value'])
+    mx = nt.nodes.new('ShaderNodeMath'); mx.operation = 'MULTIPLY_ADD'; L(nz.outputs['Fac'], mx.inputs[0]); mx.inputs[1].default_value = .14
+    L(mr.outputs['Result'], mx.inputs[2]); L(mx.outputs[0], b.inputs['Roughness'])
+    b.inputs['Coat Weight'].default_value = 0.
+    b.inputs['Specular IOR Level'].default_value = .35
+    # bump: the height picture, then fine grain on top
+    gn = nt.nodes.new('ShaderNodeTexNoise'); gn.inputs['Scale'].default_value = 260.; gn.inputs['Detail'].default_value = 6.; L(tc.outputs['Object'], gn.inputs['Vector'])
+    b1 = nt.nodes.new('ShaderNodeBump'); b1.inputs['Strength'].default_value = bump; b1.inputs['Distance'].default_value = .02; L(hm.outputs['Color'], b1.inputs['Height'])
+    b2 = nt.nodes.new('ShaderNodeBump'); b2.inputs['Strength'].default_value = grain; b2.inputs['Distance'].default_value = .004
+    L(gn.outputs['Fac'], b2.inputs['Height']); L(b1.outputs['Normal'], b2.inputs['Normal']); L(b2.outputs['Normal'], b.inputs['Normal'])
+    return m
+
+def brick_h_png(name='rbrick', px=1024, seed=21):
+    """red brick in Flemish-ish courses with recessed mortar, for the outdoor facades: colour + height"""
+    pal = [(150, 76, 56), (138, 70, 52), (162, 88, 64), (124, 64, 50), (170, 98, 72), (110, 58, 46), (146, 84, 66)]
+    return setts_png(name, px, seed, n=16, palette=pal, grout=(150, 140, 124), dome=False, irregular=.04, ratio=(2.0, 2.15))

@@ -197,7 +197,7 @@
     if (HOTJ[room]) place(HOTJ[room]);
     else fetch(A + room + '-hot.json?v=1').then(function (x) { return x.json(); }).then(function (j) { HOTJ[room] = j; if (cur === room) place(j); }).catch(function () {});
   }
-  var HOTV = 6;
+  var HOTV = 7;
   function T3(L, key, label, fn) { var d = {}; d[key] = [label, fn]; hotTaps(L, cur, d); }
   function B(face, key, def) { var j = HOTJ[cur]; var b = j && j.faces && j.faces[face] && j.faces[face][key]; return b || def; }
   /* ---------- the seasons outside (17 Dec 2026, Marie): the outdoor rooms have pictures for each season, rendered in Blender
@@ -218,12 +218,12 @@
       return;
     }
     var h = H(); clear(); var L = layers();
-    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + faceFile(name, n) + '.webp?v=41">'; });
+    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + faceFile(name, n) + '.webp?v=42">'; });
     // floor and ceiling in 64 tiles, like the house's own: a browser drops a whole flat surface that crosses the eye
     ['floor', 'ceiling'].forEach(function (n) {
       for (var i = 0; i < 64; i++) { var t = el('span', 'h-tile', L[n]), cx = i % 8, cy = Math.floor(i / 8);
         t.style.left = (cx * 100 / 8) + '%'; t.style.top = (cy * 100 / 8) + '%';
-        t.style.backgroundImage = 'url(' + A + faceFile(name, n) + '.webp?v=41)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
+        t.style.backgroundImage = 'url(' + A + faceFile(name, n) + '.webp?v=42)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
     });
     h.stage.classList.add('rm-' + name); h.guest(true); cur = name;
     if (window.PeculiariumAtmos) window.PeculiariumAtmos.set(name, h.stage);
@@ -478,6 +478,13 @@
       setTimeout(function () { say(gift ? 'Peanuts out. Down he comes, takes two, and leaves ' + gift + ' in the saucer. Fair trade.' : pick('crow', ['Peanuts out. They know my face; they know yours now too. Crows remember faces for years.', 'That’s Bartholomew. He brings me things. I bring him peanuts. It’s the most honest arrangement in this house.', 'Two of them today. They’ll tell the others about you.'])); }, 700);
     });
     T3(L, 'a-crow', 'A crow, watching from the branch', function () { caw(1); say(pick('crow2', ['Bartholomew. He’s judging you. Bring peanuts and he’ll stop.', 'He followed me home from Copp’s Hill one winter and never left.'])); });
+    // the rest of the merged crow playground (20 Dec)
+    T3(L, 'bath', 'A stone bird bath, with a crow drinking at the rim', function () { drip(3); say(pick('cbath', ['Fresh water every morning. Bartholomew washes his peanuts in it before he eats them. Fastidious.', 'In January I pour a kettle in to thaw it. They wait on the wall and supervise.'])); });
+    T3(L, 'toys', 'The perch tree, hung with spoons, a bell, a wooden ring, a key and a bit of mirror', function () {
+      tone(1320, .5, 'sine', .02, 1400); caw(1);
+      say(pick('ctoys', ['They pull the strings to ring the bell. Then they look at me, as if I rang it.', 'The key fits nothing in this house. The crows brought it. I hung it up so they could admire it.', 'The swing was Atticus\u2019s idea. Nobody has ever seen a crow use it. Everyone has seen it moving.']));
+    });
+    T3(L, 'slate', 'A slate on a stake: PEANUTS, paid in shinies', function () { say(pick('cslate', ['My terms, chalked up. They read better than most lodgers.', 'The rate has never changed. They keep paying it.'])); });
     T3(L, 'saucer', 'A saucer of shiny gifts', function () { var g = (cs.gifts || []); say(g.length ? 'Gifts from the crows: ' + g.slice(-5).join(', ') + '.' : 'Buttons, a key, a thimble. The crows bring them. Bring peanuts and they’ll bring you something too.'); });
     T3(L, 'across', 'The houses across the street', function () { say(pick('across', ['The neighbours. They keep their curtains open and their opinions shut, mostly.', 'Number 14 had a lodger who left in a hurry. We bought his furniture.'])); });
     // the storm drain, where the Lodger Below looks up through the grate, and gives back what it took
