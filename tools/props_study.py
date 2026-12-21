@@ -476,7 +476,8 @@ def branch():
         for k in range(n):
             nd = (d + Vector((rng.uniform(-.2, .3), 0, rng.uniform(-.25, .5)))).normalized()
             grow(q, nd, L * rng.uniform(.6, .8), r * .7, depth - 1)
-    grow(Vector((-.3, 0, 0)), Vector((1, 0, .15)).normalized(), .2, .012, 5)
+    # thick end on the right, where it comes in from behind the curtain and the window frame; twigs reach left (Marie, 21 Dec)
+    grow(Vector((.3, 0, 0)), Vector((-1, 0, .15)).normalized(), .2, .012, 5)
     shoot(s, SC + 'branch.png', elev=0, anchor='center', drop=(3, 5, 4, .35))
 
 def snowledge():

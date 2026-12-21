@@ -87,7 +87,8 @@
   study.appendChild(sky);
   if (/[?&]frost=1/.test(location.search)) study.classList.add('wx-freezing');
   var wx = document.createElement('div'); wx.className = 'st-wx'; sky.appendChild(wx);
-  var branch = img('branch', 'st-branch'); study.appendChild(place(branch, 650, 268, 300));
+  var branch = img('branch', 'st-branch'); branch.src = A + 'branch.png?v=3d2';   // re-rendered 21 Dec: thick end behind the right curtain
+  study.appendChild(place(branch, 690, 268, 300));
   var ledge = img('snowledge', 'st-ledge'); study.appendChild(place(ledge, 615, 552, 370));
   var raven = thing('raven', 'A raven on the window ledge', 735, 548, 104, 'raven');
   raven.classList.add('away');
