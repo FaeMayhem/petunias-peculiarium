@@ -566,10 +566,30 @@ T = dict(footstool=footstool, armchair=armchair, sidetable=sidetable, hearthrug=
          belljar=belljar, bottles=bottles, notebook=notebook, skull=skull_prop, phreno=phreno, planchette=planchette, plate=plate,
          pumpkin=pumpkin, shell=shell, stereoscope=stereoscope, stool=stool, wardian=wardian, letter=letter, branch=branch,
          snowledge=snowledge, garland=garland, wreath=wreath)
+
 T['present'] = present('present', (.5, .04, .06), (.85, .65, .2)); T['present-green'] = present('present-green', (.06, .3, .14), (.75, .1, .1))
 T['hangpot-a'] = hangpot('hangpot-a', 1); T['hangpot-b'] = hangpot('hangpot-b', 2)
 T['airplant'] = airplant('airplant'); T['airplant-s'] = airplant('airplant-s'); T['xmas-tree'] = xmas_tree
 T['musicbox'] = musicbox(False); T['musicbox-open'] = musicbox(True)
+
+def salts():
+    """the green smelling-salts bottle, Episode 9's find (21 Dec 2026): ribbed green glass, a silver collar, a round ground-glass
+    stopper, a small paper label. It stands on the study desk from 3 January (assets/weekly.js)"""
+    s = reset(); g = (.16, .62, .32)
+    gm = glass(g, rough=.04)
+    body = lathe([(.0, 0), (.030, 0), (.034, .004), (.034, .085), (.030, .096), (.016, .106), (.014, .112), (.014, .124), (.0, .124)], (0, 0, 0), gm, segs=96)
+    for v in body.data.vertices:                                      # flutes up the sides, plain where the label sits
+        r = math.hypot(v.co.x, v.co.y)
+        if r > .025 and .006 < v.co.z < .09:
+            a = math.atan2(v.co.y, v.co.x); k = 1 + .035 * math.cos(a * 18); v.co.x *= k; v.co.y *= k
+    lathe([(.0, .006), (.028, .006), (.028, .084), (.0, .088)], (0, 0, 0), mat('salt', (.62, .8, .62), rough=.9), segs=32)
+    lathe([(.0145, .108), (.0175, .109), (.0175, .123), (.0145, .124)], (0, 0, 0), mat('silver', (.8, .8, .78), rough=.25, metal=1.), segs=48)
+    lathe([(.0, .124), (.009, .124), (.008, .130), (.015, .136), (.019, .146), (.015, .157), (.0, .162)], (0, 0, 0), gm, segs=48)
+    lp = R.label_png('SALTS', bg=(234, 224, 196), fg=(50, 34, 22), w=300, h=170)
+    wrap_label((0, 0, .030), .0358, .034, imgmat('saltlb', lp, rough=.85), arc=1.7)
+    floor_shadow(); shoot(s, SC + 'salts.png', elev=6, target=((210, 300), (54, 14, 156, 286)))
+    pth = os.path.join(ROOT, SC + 'salts.png'); im = cv2.imread(pth, cv2.IMREAD_UNCHANGED)   # let the shadow fade out before the edge
+    im[..., 3] = (im[..., 3] * np.clip((206 - np.arange(210)) / 44., 0, 1)[None]).astype(np.uint8); cv2.imwrite(pth, im)
 
 def half(o, keep_back):
     """cut a turned object in two along y = 0: keep the half behind (+y) or the half in front (-y)"""
@@ -604,6 +624,7 @@ def specimen_jar(size):
     return fn
 
 for _k in 'sml': T['jar-' + _k] = specimen_jar(_k)
+T['salts'] = salts
 
 def backdrop(weekend):
     """the study wall behind the desk, in exact register with the old drawing (1 px = 1 mm, ortho, head on), so every object the

@@ -120,10 +120,12 @@ class P:  # "medium", Marie's pick on 16 Dec 2026 (light and rich were the other
     ceil, floor_edge = .88, 1.04  # light near the ceiling line / the floor line
     band, pool, cpool = .22, .20, .08
     warm, cool = (1.05, 1.0, .9), (.92, .93, .98)   # BGR multipliers (OpenCV order)
-    rsig, rel, rim = 3.0, 2.6, 2.6
+    # The rounding (relief, rim, bevel, softened lines) was made on 16 Dec for flat drawings. The rooms have been real 3D renders since
+    # 17 Dec, where it dented the wallpaper and brick, so Marie had it switched off (21 Dec 2026). The room light, glow and grain stay.
+    rsig, rel, rim = 3.0, 0, 0
     bth, bsig, bamt = .72, 6, .75
-    tex, grain, soft = .05, 3.2 / 255, .7
-    bev, brad, bao = .55, 7.0, .16   # the rounded-edge pass (16 Dec)
+    tex, grain, soft = .05, 3.2 / 255, 0
+    bev, brad, bao = 0, 7.0, .16   # the rounded-edge pass (16 Dec): off
 
 def finish_file(src, dst, face, seed, q=80):
     """One picture, keeping any transparency (the guest rooms' windows, the study's fireplace opening)."""
