@@ -95,14 +95,14 @@
       [['right', FIRE_OPEN ? 'wall-fire-open' : 'wall-fire'], ['back', 'wall-door'], ['left', 'wall-books']].forEach(function (w) {
         faces[w[0]].classList.add('h-tiled');
         for (var i = 0; i < 8; i++) { var t = el('span', 'h-strip', faces[w[0]]); t.style.left = (i * 12.5) + '%';
-          t.style.backgroundImage = 'url(' + A + w[1] + '.webp?v=8)'; t.style.backgroundPosition = (i / 7 * 100) + '% 0'; }
+          t.style.backgroundImage = 'url(' + A + w[1] + '.webp?v=9)'; t.style.backgroundPosition = (i / 7 * 100) + '% 0'; }
       });
       // floor and ceiling pass under and over you, so they are cut into tiles: a browser drops a whole
       // flat surface that crosses the eye, but only the one tile right under your feet goes missing
       ['floor', 'ceiling'].forEach(function (n) {
         for (var i = 0; i < 64; i++) { var t = el('span', 'h-tile', faces[n]); var cx = i % 8, cy = Math.floor(i / 8);
           t.style.left = (cx * 100 / 8) + '%'; t.style.top = (cy * 100 / 8) + '%';
-          t.style.backgroundImage = 'url(' + A + n + '.webp?v=4)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
+          t.style.backgroundImage = 'url(' + A + n + '.webp?v=5)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
       });
 
       // things on the other walls

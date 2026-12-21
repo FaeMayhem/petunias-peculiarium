@@ -489,7 +489,7 @@
       FL.innerHTML = ''; if (!rug || rug === 'none') return;     // 'none' keeps the study's own floor and its red rug
       for (var i = 0; i < 64; i++) { var t = el('span', 'h-tile', FL), cx = i % 8, cy = Math.floor(i / 8);
         t.style.left = (cx * 100 / 8) + '%'; t.style.top = (cy * 100 / 8) + '%';
-        t.style.backgroundImage = 'url(' + A + 'floor-' + rug + '.webp?v=3)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
+        t.style.backgroundImage = 'url(' + A + 'floor-' + rug + '.webp?v=4)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
     }
     rugFloor(p.rug);
     Object.keys(L).forEach(function (k) { L[k].innerHTML = '<img class="h-gwall" alt="" src="' + A + 'gwall-' + p.wall + '-' + k + '.webp?v=5">'; });
@@ -858,7 +858,7 @@
       if (G.vine) G.vine.style.display = room.vine === 'window' ? '' : 'none';
       if (G.rug && room.rug !== (me.room || {}).rug) G.rug(room.rug);
       if (G.plant) G.plant.style.display = room.plant === 'ivy' ? '' : 'none';
-      Object.keys(G.L).forEach(function (k) { var w = G.L[k].querySelector('.h-gwall'); if (w) w.src = A + 'gwall-' + room.wall + '-' + k + '.webp?v=5'; });
+      Object.keys(G.L).forEach(function (k) { var w = G.L[k].querySelector('.h-gwall'); if (w) w.src = A + 'gwall-' + room.wall + '-' + k + '.webp?v=6'; });
       G.bed.querySelector('img').src = A + 'bed-' + room.quilt + '.png?v=3d2';
       G.lamp.querySelector('img').src = A + 'lamp-' + room.lamp + '.png?v=3d1';
       var a = c.querySelector('input[name=art]:checked').value; ls('pec-room-art', a); G.art.querySelector('img').src = 'assets/house/paintings/' + a + '.png?v=3d1';

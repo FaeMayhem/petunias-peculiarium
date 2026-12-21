@@ -218,12 +218,12 @@
       return;
     }
     var h = H(); clear(); var L = layers();
-    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + faceFile(name, n) + '.webp?v=47">'; });
+    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + faceFile(name, n) + '.webp?v=48">'; });
     // floor and ceiling in 64 tiles, like the house's own: a browser drops a whole flat surface that crosses the eye
     ['floor', 'ceiling'].forEach(function (n) {
       for (var i = 0; i < 64; i++) { var t = el('span', 'h-tile', L[n]), cx = i % 8, cy = Math.floor(i / 8);
         t.style.left = (cx * 100 / 8) + '%'; t.style.top = (cy * 100 / 8) + '%';
-        t.style.backgroundImage = 'url(' + A + faceFile(name, n) + '.webp?v=47)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
+        t.style.backgroundImage = 'url(' + A + faceFile(name, n) + '.webp?v=48)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
     });
     h.stage.classList.add('rm-' + name); h.guest(true); cur = name;
     if (window.PeculiariumAtmos) window.PeculiariumAtmos.set(name, h.stage);
@@ -643,7 +643,7 @@
     var bh = bostonHour(), slot = bh >= 5 && bh < 11 ? 'morning' : bh < 14 && bh >= 11 ? 'midday' : bh >= 14 && bh < 18 ? 'afternoon' : bh >= 18 && bh < 23 ? 'evening' : 'night';
     var dn = Math.floor(Date.now() / 864e5), wd = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short' }).format(new Date());
     var spread = (wd === 'Sat' && slot === 'evening') ? 'saturday' : slot + (dn % 2);
-    var lw = L.left.querySelector('img.h-gwall'); if (lw && B('left', 'spread-' + spread, null)) lw.src = A + 'kitchen-left-' + spread + '.webp?v=2';
+    var lw = L.left.querySelector('img.h-gwall'); if (lw && B('left', 'spread-' + spread, null)) lw.src = A + 'kitchen-left-' + spread + '.webp?v=3';
     var SPREAD = {
       morning0: 'Bread dough rising under a cloth, the coffee pot, eggs in a bowl. Don’t poke the dough. It pokes back.',
       morning1: 'Pickled beets, a loaf and the butter. Beets for breakfast. I won’t hear a word against it.',
