@@ -1,0 +1,7 @@
+marble: marble_01 (veined marble: mantels and tabletops), Poly Haven, polyhaven.com/a/marble_01, CC0
+nap: velour_velvet (velvet: upholstery, curtains, quilts, rugs), Poly Haven, polyhaven.com/a/velour_velvet, CC0
+planks: old_wood_floor (old wide floorboards), Poly Haven, polyhaven.com/a/old_wood_floor, CC0
+plaster: painted_plaster_wall (painted lime plaster: walls and ceilings), Poly Haven, polyhaven.com/a/painted_plaster_wall, CC0
+stone: granite_wall (granite: sinks, hearths, steps, walls outdoors), Poly Haven, polyhaven.com/a/granite_wall, CC0
+wood: american_walnut_veneer (walnut veneer: small wooden things), Poly Haven, polyhaven.com/a/american_walnut_veneer, CC0
+woodv: dark_wood (dark wood with a long vertical grain: panelling, doors, furniture), Poly Haven, polyhaven.com/a/dark_wood, CC0

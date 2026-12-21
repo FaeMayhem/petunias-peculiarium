@@ -88,7 +88,16 @@ def gen_textures():
             x = int((off + k * w / 3 + rng.integers(-60, 60)) % w); img[y0:y0 + ph, max(0, x - 1):x + 1] = -1
         img[y0:y0 + 2] = -1
     out['planks'] = teximg('planks', g(np.clip(img, -1, 1)))
+    # real scanned materials where we have them (21 Dec 2026, tools/real_materials.py): the scan's grain as the detail map, plus its own
+    # normal and roughness maps; the material keeps its colour. PEC_GENERATED=1 renders with the old generated textures instead
+    if not os.environ.get('PEC_GENERATED'):
+        rd = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'materials-real')
+        for k in list(out):
+            dpath = os.path.join(rd, k + '_detail.jpg')
+            if os.path.exists(dpath):
+                out[k] = dpath; REAL[dpath] = (os.path.join(rd, k + '_nor.jpg'), os.path.join(rd, k + '_rough.jpg'))
     return out
+REAL = {}
 
 def mat(name, col, rough=.5, metal=0., tex=None, scale=1., amt=.35, sheen=0., coat=0., bump=.2, emit=None, alpha=None, transmission=0., rot=0.):
     """Principled material; tex is a detail image (greyscale) that darkens/lightens the colour and gives a little bump"""
@@ -110,7 +119,16 @@ def mat(name, col, rough=.5, metal=0., tex=None, scale=1., amt=.35, sheen=0., co
         L(im.outputs['Color'], cr.inputs['Value'])
         cc = nt.nodes.new('ShaderNodeCombineColor'); [L(cr.outputs['Result'], cc.inputs[i]) for i in range(3)]
         mx.inputs['A'].default_value = tuple(col) + (1,); L(cc.outputs['Color'], mx.inputs['B']); L(mx.outputs['Result'], b.inputs['Base Color'])
-        if bump:
+        if tex in REAL:     # a real scan: its own normal map for the surface, its roughness map for where it shines
+            npath, rpath = REAL[tex]
+            def side(path):
+                n = nt.nodes.new('ShaderNodeTexImage'); n.image = bpy.data.images.load(path, check_existing=True); n.image.colorspace_settings.name = 'Non-Color'
+                n.projection = 'BOX'; n.projection_blend = .25; L(mp.outputs['Vector'], n.inputs['Vector']); return n
+            nm = nt.nodes.new('ShaderNodeNormalMap'); nm.inputs['Strength'].default_value = min(1.5, .4 + bump * 3)
+            L(side(npath).outputs['Color'], nm.inputs['Color']); L(nm.outputs['Normal'], b.inputs['Normal'])
+            rr = nt.nodes.new('ShaderNodeMapRange'); rr.inputs['To Min'].default_value = rough * .65; rr.inputs['To Max'].default_value = min(1., rough * 1.35 + .05)
+            L(side(rpath).outputs['Color'], rr.inputs['Value']); L(rr.outputs['Result'], b.inputs['Roughness'])
+        elif bump:
             bp = nt.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = bump; bp.inputs['Distance'].default_value = .01
             L(im.outputs['Color'], bp.inputs['Height']); L(bp.outputs['Normal'], b.inputs['Normal'])
     return m
