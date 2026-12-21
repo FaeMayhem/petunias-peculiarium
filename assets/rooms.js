@@ -218,12 +218,12 @@
       return;
     }
     var h = H(); clear(); var L = layers();
-    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + faceFile(name, n) + '.webp?v=45">'; });
+    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + faceFile(name, n) + '.webp?v=46">'; });
     // floor and ceiling in 64 tiles, like the house's own: a browser drops a whole flat surface that crosses the eye
     ['floor', 'ceiling'].forEach(function (n) {
       for (var i = 0; i < 64; i++) { var t = el('span', 'h-tile', L[n]), cx = i % 8, cy = Math.floor(i / 8);
         t.style.left = (cx * 100 / 8) + '%'; t.style.top = (cy * 100 / 8) + '%';
-        t.style.backgroundImage = 'url(' + A + faceFile(name, n) + '.webp?v=45)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
+        t.style.backgroundImage = 'url(' + A + faceFile(name, n) + '.webp?v=46)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
     });
     h.stage.classList.add('rm-' + name); h.guest(true); cur = name;
     if (window.PeculiariumAtmos) window.PeculiariumAtmos.set(name, h.stage);
@@ -475,7 +475,10 @@
     var GIFTS = ['a brass button', 'a thimble', 'a bent spoon', 'a little key', 'a bit of red glass', 'a tooth (not a crow’s)', 'a ring with no stone', 'a marble', 'a cufflink marked A.N.'];
     function caw(n) { for (var k = 0; k < (n || 2); k++) setTimeout(function () { tone(520, .22, 'sawtooth', .03, 360); }, k * 320); }
     T3(L, 'post', 'A crow feeding post: peanuts, a perch, water, and a saucer of shiny things', function () {
+      // he flies down, wings spread, lands on the post to eat, and flies back up to his branch (21 Dec 2026, Marie: he slid down standing up)
+      var STAND = A + 'yard-crow.png?v=3d1', FLY = A + 'yard-crow-fly.png?v=1', fl = function (on) { var im = crow.querySelector('img'); if (im) im.src = on ? FLY : STAND; crow.classList.toggle('flying', on); };
       crow.classList.remove('hop'); void crow.offsetWidth; crow.classList.add('hop'); caw(2);
+      if (!calm()) { fl(true); setTimeout(function () { fl(false); }, 900); setTimeout(function () { fl(true); }, 1850); setTimeout(function () { fl(false); }, 2550); }
       var day = Math.floor(Date.now() / 864e5), gift = '';
       if (cs.day !== day && Math.random() < .5) { gift = GIFTS[Math.floor(Math.random() * GIFTS.length)]; cs.day = day; cs.gifts = (cs.gifts || []).concat([gift]).slice(-20); ls('pec-crow', JSON.stringify(cs)); }
       setTimeout(function () { say(gift ? 'Peanuts out. Down he comes, takes two, and leaves ' + gift + ' in the saucer. Fair trade.' : pick('crow', ['Peanuts out. They know my face; they know yours now too. Crows remember faces for years.', 'That’s Bartholomew. He brings me things. I bring him peanuts. It’s the most honest arrangement in this house.', 'Two of them today. They’ll tell the others about you.'])); }, 700);
@@ -1696,6 +1699,6 @@
   }
 
   // the style sheet for the rooms, alongside the house's
-  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=34'; document.head.appendChild(l); })();
+  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=35'; document.head.appendChild(l); })();
   window.PeculiariumRooms = { go: go, out: out, current: function () { return cur; }, keys: keyRing };
 })();

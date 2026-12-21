@@ -92,7 +92,13 @@ def build():
     hot('whatnot', *wn)
     nc = [box((.5, .7, 1.0), (RX - .3, 1.3, .5), wood, .02), box((.02, .5, .3), (RX - .56, 1.3, .7), mat('grille', (.5, .4, .25), rough=.6), .004)]
     for k in range(6): nc.append(cyl(.012, .04, (RX - .57, 1.12 + .07 * k, .35), brass, rot=(0, math.pi / 2, 0)))
-    nc.append(cyl(.03, .5, (RX - .35, 1.3, 1.2), brass)); nc.append(cyl(.06, .8, (RX - .45, 1.3, 1.75), brass, rot=(0, -.6, 0), r2=.3))
+    # on top, a gramophone in the music room's style (21 Dec 2026, Marie: the old horn didn't look good): a wooden case with its turntable and
+    # a record, the tone arm, and a great brass horn turned side-on and tipped up, so it reads as a horn and not a dish
+    gy, gz = 1.3, 1.0
+    nc += [box((.45, .45, .2), (RX - .3, gy, gz + .1), wood, .02), cyl(.18, .01, (RX - .3, gy, gz + .21), mat('record', (.02, .02, .02), rough=.25, coat=.6)),
+           cyl(.05, .012, (RX - .3, gy, gz + .217), mat('label', (.55, .08, .08), rough=.6)), cyl(.012, .3, (RX - .2, gy + .1, gz + .31), brass, rot=(0, .6, 0)),
+           cyl(.03, .5, (RX - .25, gy, gz + .48), brass, rot=(0, -.5, 0), r2=.08),
+           lathe([(.035, 0), (.06, .2), (.13, .42), (.28, .58), (.34, .62), (.35, .63)], (RX - .5, gy + .05, gz + .55), brass, rot=(1.05, 0, 0))]
     hot('necro', *nc)
     # ---------------------------------------------------------------- behind: the ASTROLOGY door, the way back, the crystal ball, the hair wreath
     BY = -D / 2

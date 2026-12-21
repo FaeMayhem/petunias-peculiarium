@@ -134,6 +134,28 @@ def crow(out, facing=1, eye=(.02, .02, .02), big=False, perch=False, elev=6):
         floor_shadow(.05); shoot(s, out, elev=elev)
     return fn
 
+def crow_flying(out, facing=1):
+    """the yard crow in flight (21 Dec 2026, Marie: he came down without flying, feet still gripping the perch): side on, wings raised
+    high on the upstroke with the long primaries fanned like fingers, tail spread, feet tucked up under the body"""
+    def fn():
+        s = reset(); f = facing
+        def body(P):
+            d = D.cap(P, (-f * .05, 0, .2), (f * .05, 0, .22), .07, .078)
+            d = D.U(d, D.ell(P, (f * .11, 0, .245), (.052, .048, .05)), .04)
+            d = D.U(d, D.cap(P, (f * .15, 0, .245), (f * .225, 0, .232), .022, .003), .01)
+            d = D.U(d, D.ell(P, (-f * .15, 0, .195), (.075, .045, .014)), .03)          # tail, spread flat
+            for sy in (-1, 1):                                                                  # wings spread wide, gliding, a little dihedral
+                d = D.U(d, D.ell(P, (-f * .005, sy * .15, .245), (.075, .13, .013)), .03)        # the arm of the wing
+                d = D.U(d, D.ell(P, (-f * .03, sy * .31, .265), (.058, .1, .011)), .025)         # the hand of the wing
+                for k in range(5):
+                    x0 = -f * (-.02 + k * .022)
+                    d = D.U(d, D.cap(P, (x0, sy * .37, .27), (x0 - f * .012, sy * (.45 - abs(k - 2) * .015), .285), .01, .004), .006)
+            return d
+        sculpt(body, (-.3, -.5, .1), (.3, .5, .45), feathers(), step=.003)
+        sph(.009, (f * .135, -.038, .257), mat('bead', (.01, .01, .01), rough=.05, coat=1.)); sph(.009, (f * .135, .038, .257), mat('bead', (.01, .01, .01), rough=.05, coat=1.))
+        shoot(s, out, elev=-22, yaw=-35, anchor='center', target=((200, 150), (4, 4, 196, 146)))   # from a little below and ahead: both wings show
+    return fn
+
 def spider():
     """a small black spider letting itself down on its thread"""
     s = reset(); bk = mat('spider', (.04, .02, .02), rough=.35, coat=.4)
@@ -190,6 +212,6 @@ def frog():
     floor_shadow(); shoot(s, SC + 'frog.png', elev=55)
 
 T = {'kitchen-cat': kitchen_cat, 'cat-sit': cat_sit, 'cat-tail': cat_tail, 'cat-curl': cat_curl,
-     'yard-crow': crow(RM + 'yard-crow.png', facing=1), 'raven': crow(SC + 'raven.png', facing=-1, elev=8),
+     'yard-crow': crow(RM + 'yard-crow.png', facing=1), 'yard-crow-fly': crow_flying(RM + 'yard-crow-fly.png', facing=1), 'raven': crow(SC + 'raven.png', facing=-1, elev=8),
      'c-raven': crow(S + 'c-raven.png', facing=1, eye=(.85, .75, .3), big=True), 'spider': spider, 'moth': moth, 'frog': frog}
 if __name__ == '__main__': run(T)
