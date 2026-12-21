@@ -18,7 +18,7 @@ stage.appendChild(renderer.domElement);
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x120c0a);
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .35;
-const cam = new THREE.PerspectiveCamera(62, 1, .02, 40); cam.position.set(0, EYE, .35); cam.rotation.order = 'YXZ';
+const cam = new THREE.PerspectiveCamera(72, 1, .02, 40); cam.position.set(0, EYE, 1.15);   // start back by the door, so the room is in view (Marie, 21 Dec) cam.rotation.order = 'YXZ';
 function size() { const r = stage.getBoundingClientRect(); renderer.setSize(r.width, r.height, false); cam.aspect = r.width / r.height; cam.updateProjectionMatrix(); }
 addEventListener('resize', size); size();
 
@@ -181,30 +181,35 @@ async function jars() {
     }
   }
   tappable(scene.children.find(o => o.userData.face === 'right'), () => say(pick('win', ['The harbour, and the masts. Some of those ships have been tied up since before I was born.', 'Rooftops all the way to the water.', 'Something on the roof opposite is watching the moon. Let it.'])));
-  tappable(scene.children.find(o => o.userData.face === 'back'), () => say('The door back to the study. The mirror beside it works, mostly.'));
+  // the back wall: the door really opens, back to the study (Marie, 21 Dec: it only talked); the mirror beside it talks
+  tappable(scene.children.find(o => o.userData.face === 'back'), (hit) => {
+    const px = hit && hit.uv ? hit.uv.x * 824 : 412;
+    if (px > 280 && px < 545) { say('Back to the study…'); setTimeout(() => { location.href = 'index.html'; }, 500); }
+    else say('The mirror works, mostly. Don’t wave at it.');
+  });
 }
 
 /* ---------- looking and walking ---------- */
-let yaw = 0, pitch = -.08, tYaw = 0, tPitch = -.08, fov = 62, walkTo = null;
+let yaw = 0, pitch = .12, tYaw = 0, tPitch = .12, fov = 72, walkTo = null;
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 const ptrs = new Map(); let down = null, pinch0 = 0, fov0 = fov;
 stage.addEventListener('pointerdown', e => { stage.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]);
   if (ptrs.size === 1) down = { x: e.clientX, y: e.clientY, yaw: tYaw, pitch: tPitch, moved: 0, t: performance.now() };
   if (ptrs.size === 2) { const [p, q] = [...ptrs.values()]; pinch0 = Math.hypot(p[0] - q[0], p[1] - q[1]); fov0 = fov; down = null; } });
 stage.addEventListener('pointermove', e => { if (!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, [e.clientX, e.clientY]);
-  if (ptrs.size === 2) { const [p, q] = [...ptrs.values()]; fov = THREE.MathUtils.clamp(fov0 * pinch0 / Math.max(20, Math.hypot(p[0] - q[0], p[1] - q[1])), 35, 80); return; }
+  if (ptrs.size === 2) { const [p, q] = [...ptrs.values()]; fov = THREE.MathUtils.clamp(fov0 * pinch0 / Math.max(20, Math.hypot(p[0] - q[0], p[1] - q[1])), 30, 105); return; }
   if (!down) return; const dx = e.clientX - down.x, dy = e.clientY - down.y; down.moved = Math.max(down.moved, Math.hypot(dx, dy));
   const k = cam.fov / stage.clientHeight * Math.PI / 180;
-  tYaw = down.yaw + dx * k; tPitch = THREE.MathUtils.clamp(down.pitch + dy * k, -1.2, 1.2); });
+  tYaw = down.yaw - dx * k; tPitch = THREE.MathUtils.clamp(down.pitch - dy * k, -1.2, 1.2); });   // the room follows your finger, like pulling a picture (Marie, 21 Dec)
 function up(e) { ptrs.delete(e.pointerId); if (down && down.moved < 8 && performance.now() - down.t < 600) tapAt(e.clientX, e.clientY); down = null; }
 stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', e => { ptrs.delete(e.pointerId); down = null; });
-stage.addEventListener('wheel', e => { e.preventDefault(); fov = THREE.MathUtils.clamp(fov + e.deltaY * .03, 35, 80); }, { passive: false });
+stage.addEventListener('wheel', e => { e.preventDefault(); fov = THREE.MathUtils.clamp(fov + e.deltaY * .03, 30, 105); }, { passive: false });
 function tapAt(cx, cy) {
   const r = stage.getBoundingClientRect(); ndc.set((cx - r.left) / r.width * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ndc, cam); const hit = ray.intersectObjects(scene.children, true)[0]; if (!hit) return;
   if (hit.object.userData.floor) {     // walk there, keeping clear of the walls
-    walkTo = new THREE.Vector3(THREE.MathUtils.clamp(hit.point.x, -HALF + .45, HALF - .45), EYE, THREE.MathUtils.clamp(hit.point.z, -HALF + .45, HALF - .45)); return; }
-  if (hit.object.userData.tap) hit.object.userData.tap();
+    walkTo = new THREE.Vector3(THREE.MathUtils.clamp(hit.point.x, -HALF + .3, HALF - .3), EYE, THREE.MathUtils.clamp(hit.point.z, -HALF + .3, HALF - .3)); return; }
+  if (hit.object.userData.tap) hit.object.userData.tap(hit);
 }
 
 /* the iPad's own turning: the camera follows the device (the standard device-orientation sum), started from where you were looking */
