@@ -180,6 +180,10 @@ html.calm .house .h-glayer .rm-steam i, html.calm .house .h-glayer .rm-gflame, h
 .house .h-glayer .rm-sinkwater { position: absolute; pointer-events: none; z-index: 6; opacity: 0; transform-origin: 50% 100%; transform: scaleY(.1);
   background: linear-gradient(rgba(190,220,230,.95), rgba(110,150,166,.85)); box-shadow: inset 0 3px 2px rgba(255,255,255,.7); border-radius: 3px; transition: opacity 1.2s, transform 1.4s ease; }
 .house .h-glayer .rm-sinkwater.on { opacity: 1; transform: scaleY(1); }
+/* the sink: a shallow pool lying on the stone, not a bar standing on it; the spout on the pump (21 Dec 2026) */
+.house .h-glayer .rm-sinkwater { background: radial-gradient(ellipse at 50% 55%, rgba(200,226,236,.7), rgba(120,160,176,.45) 60%, rgba(120,160,176,0) 72%); box-shadow: none; border-radius: 50%; }
+.house .h-glayer .rm-spout { position: absolute; pointer-events: none; z-index: 5; background: linear-gradient(#3a3532, #151312); border-radius: 2px 40% 40% 2px; box-shadow: 1px 2px 2px rgba(0,0,0,.5); }
+.house .h-glayer .rm-spout::after { content: ""; position: absolute; right: 8%; bottom: -45%; width: 30%; height: 60%; background: #151312; border-radius: 0 0 40% 40%; }
 .house .h-glayer .rm-sinkwater.draining { opacity: 0; transform: scaleY(.1); transition: opacity 2.4s, transform 2.4s ease-in; }
 .house .h-glayer .rm-handle { position: absolute; pointer-events: none; z-index: 6; }
 .house .h-glayer .rm-handle.pump { animation: rmPump .42s ease; transform-origin: 0% 50%; }
@@ -187,11 +191,11 @@ html.calm .house .h-glayer .rm-steam i, html.calm .house .h-glayer .rm-gflame, h
 html.calm .house .h-glayer .rm-kfire i, html.calm .house .h-glayer .rm-ksteam i { animation: none; }
 /* Vesalius on the range, and off it (16 Dec 2026) */
 .house .h-glayer .rm-cat { z-index: 6; transition: transform .7s cubic-bezier(.3,.0,.4,1); }
-.house .h-glayer .rm-cat.down { transform: translate(73%, 300%); }
+.house .h-glayer .rm-cat.down { transform: translate(50%, 164%); }   /* off the range to the floor (box resized 21 Dec) */
 .house .h-glayer .rm-cat.hop.down { animation: rmCatDown .7s ease-in-out; }
 .house .h-glayer .rm-cat.hop:not(.down) { animation: rmCatUp .7s ease-in-out; }
-@keyframes rmCatDown { 0% { transform: none; } 35% { transform: translate(40%, -45%); } 100% { transform: translate(73%, 300%); } }
-@keyframes rmCatUp { 0% { transform: translate(73%, 300%); } 60% { transform: translate(40%, -45%); } 100% { transform: none; } }
+@keyframes rmCatDown { 0% { transform: none; } 35% { transform: translate(28%, -30%); } 100% { transform: translate(50%, 164%); } }
+@keyframes rmCatUp { 0% { transform: translate(50%, 164%); } 60% { transform: translate(28%, -30%); } 100% { transform: none; } }
 html.calm .house .h-glayer .rm-cat { transition: none; animation: none !important; }
 /* the icebox */
 .rm-ice3d { position: relative; max-width: 340px; margin: .6rem auto; }

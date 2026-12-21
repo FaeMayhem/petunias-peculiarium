@@ -654,7 +654,13 @@
     var sb = B('left', 'spread-' + spread, null);
     if (sb) setTimeout(function () { tap(L, 'left', 'On the table: ' + SPREAD[spread].split('.')[0].toLowerCase(), sb[0], sb[1], sb[2], sb[3], function () { say(SPREAD[spread]); }); }, 0);
     skyAt(L, 'back', ...B('back', 'window', [410, 90, 740, 420]), [24, 14, 10]);
-    tap(L, 'front', 'A cross-stitch sampler: Home is where the heart is. Underneath, smaller: the icebox, second shelf', ...B('front', 'sampler', [250, 120, 430, 300]), function () { say(pick('smp', ['I stitched it the winter I took the house. The little note underneath is not a joke. Look.', 'Every stitch by hand. The hearts are anatomically correct. I insisted.'])); });
+    // the sampler and its note: tap and you can read the note (21 Dec 2026, Marie: it said 'look' but there was nothing to look at)
+    tap(L, 'front', 'A cross-stitch sampler: Home is where the heart is, with a note pinned underneath. Tap to look closer', ...B('front', 'sampler', [250, 120, 430, 300]), function () {
+      card('<h2>The sampler</h2><p class="rm-hand" style="font-size:1.25em;text-align:center;letter-spacing:.04em">✣ HOME IS WHERE THE HEART IS ✣</p>' +
+        '<p class="rm-small" style="text-align:center">red and black cross-stitch on linen, the hearts anatomically correct</p>' +
+        '<p class="rm-hand" style="background:#f3ead4;color:#2a1a10;padding:.6em .8em;transform:rotate(-1.5deg);box-shadow:2px 3px 6px #0006;max-width:20em;margin:1em auto">Pinned underneath, in Petunia’s small hand: <b>the icebox, second shelf.</b></p>' +
+        '<p class="rm-hand">' + pick('smp', ['I stitched it the winter I took the house. The note is not a joke.', 'Every stitch by hand. Go and look in the icebox. Second shelf.']) + '</p>');
+    });
     tap(L, 'front', 'The kitchen clock', ...B('front', 'clock', [510, 150, 610, 250]), function () { say('Kitchen time runs five minutes fast, so supper is never late. It has never once been on time.'); });
     /* Keeping House, phase 1 (16 Dec 2026): the kitchen works. Stoke the range or bank it down; the kettle boils and whistles
        only on a stoked range; the pump fills the stone sink and the plug empties it. Kept in pec-kitchen. */
@@ -663,11 +669,12 @@
     var fire = at(L, 'front', 'rm-kfire', ...B('front', 'a-fire', [382, 520, 458, 770]), '<i></i><i></i><i></i>'), fglow = at(L, 'front', 'rm-halo rm-kglow', ...(function (f) { return [f[0] - 150, f[1] - 60, f[2] + 150, f[3] + 60]; })(B('front', 'a-fire', [382, 520, 458, 770])));
     var kst = at(L, 'front', 'rm-ksteam', ...B('front', 'a-steam', [300, 250, 400, 400]), '<i></i><i></i><i></i>');
     // Vesalius sleeps on the warm end of a banked range; stoke it and he hops down to the floor (16 Dec, Marie)
-    var cat = img(L, 'front', 'kitchen-cat.png?v=3d1', ...B('front', 'a-cat', [530, 376, 700, 486]), 'rm-cat');
+    var CATBOX = [461, 411, 691, 560];   // cat-sized: about half a metre of cat along the range top (21 Dec 2026, Marie: he was thumb-sized)
+    var cat = img(L, 'front', 'kitchen-cat.png?v=3d1', ...CATBOX, 'rm-cat'), shooed = false, backT = 0;
     function range() {
       fire.classList.toggle('on', !!ks.stoked); fglow.classList.toggle('off', !ks.stoked); if (!ks.stoked) kst.classList.remove('on');
-      cat.classList.toggle('down', !!ks.stoked);
-      if (catBtn) { if (ks.stoked) H().pos(catBtn, ...B('front', 'a-catdown', [654, 706, 824, 816])); else H().pos(catBtn, ...B('front', 'a-cat', [556, 380, 694, 482])); }
+      var dn = !!ks.stoked || shooed; cat.classList.toggle('down', dn);
+      if (catBtn) H().pos(catBtn, ...(dn ? [576, 656, 806, 805] : CATBOX));
     }
     tap(L, 'front', 'The kitchen range. Tap to stoke it up or bank it down', ...B('front', 'range', [160, 470, 680, 800]), function () {
       ks.stoked = !ks.stoked; ksave(); cat.classList.add('hop'); setTimeout(function () { cat.classList.remove('hop'); }, 700); range();
@@ -685,7 +692,15 @@
         say(pick('ktl', ['There she blows. Tea’s in the pantry cabinet in your room.', 'Boiled. This kettle is for emergencies, and for the cat.', 'Whistling. Take it off before Atticus complains about the noise. He will.']));
         setTimeout(function () { kst.classList.remove('on'); boiling = false; }, 9000); }, 3500);
     });
-    var catBtn = tap(L, 'front', 'Vesalius, the cat', ...B('front', 'a-cat', [556, 380, 694, 482]), function () {
+    var catBtn = tap(L, 'front', 'Vesalius, the cat. Tap to shoo him off the range', ...CATBOX, function () {
+      // shoo him and he jumps down to the floor; he's back up on the warm range in half a minute (21 Dec 2026, Marie)
+      if (!ks.stoked && !shooed) {
+        shooed = true; tone(90, .5, 'sawtooth', .025, 50); cat.classList.add('hop'); setTimeout(function () { cat.classList.remove('hop'); }, 700); range();
+        say(pick('shoo', ['Off! He goes, but slowly, so you know it was his idea.', 'Down he jumps. He’ll sit by the door and stare at you until you feel it.', 'Shooed. He lands without a sound and washes a paw at you.']));
+        clearTimeout(backT); backT = setTimeout(function () { if (ks.stoked) return; shooed = false; cat.classList.add('hop'); setTimeout(function () { cat.classList.remove('hop'); }, 700); range(); }, 30000);
+        return;
+      }
+      if (shooed && !ks.stoked) { tone(70, .9, 'sawtooth', .02, 60); say(pick('catfl', ['He’s on the floor, sulking. Give him a minute and he’ll be back up.', 'Not speaking to you. He’ll be back on the range when you’re not looking.'])); return; }
       if (ks.stoked) { tone(70, .9, 'sawtooth', .02, 60); say(pick('catd', ['Down on the floor, sulking. He likes the range warm, not on fire.', 'He’ll be back up the moment it’s banked. He keeps an eye on it.'])); return; }
       tone(70, .9, 'sawtooth', .02, 60);
       var hr = bostonHour();
@@ -740,7 +755,8 @@
     // the dumbwaiter's box rides in its shaft (16 Dec): up when you send something, back down with the answer
     dwBox = at(L, 'back', 'rm-dwshaft', ...B('back', 'a-dw', [274, 264, 372, 474]), '<i class="rm-dwrope"></i><i class="rm-dwrope r"></i><b class="rm-dwbox"></b>').querySelector('.rm-dwbox');
     tap(L, 'back', 'The dumbwaiter', ...B('back', 'dumbwaiter', [266, 222, 380, 510]), function () { dumbwaiter(); });
-    var gush = at(L, 'back', 'rm-stream rm-gush', ...B('back', 'a-gush', [636, 524, 662, 576])), sink = at(L, 'back', 'rm-sinkwater', ...B('back', 'a-sink', [404, 540, 748, 588])), handle = at(L, 'back', 'rm-handle', ...B('back', 'a-handle', [640, 400, 750, 450]));
+    at(L, 'back', 'rm-spout', 220, 462, 250, 476);   // the pump's spout, and its water into the stone sink (21 Dec 2026: it gushed by the green door)
+    var gush = at(L, 'back', 'rm-stream rm-gush', 239, 472, 246, 524), sink = at(L, 'back', 'rm-sinkwater', 184, 514, 330, 530), handle = at(L, 'back', 'rm-handle', ...B('back', 'a-handle', [640, 400, 750, 450]));
     function sinkShow() { sink.classList.toggle('on', !!ks.sink); }
     var pumping = false;
     tap(L, 'back', 'The stone sink and the hand pump. Tap to pump, or to pull the plug', ...B('back', 'sink', [380, 400, 770, 800]), function () {
@@ -1680,6 +1696,6 @@
   }
 
   // the style sheet for the rooms, alongside the house's
-  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=33'; document.head.appendChild(l); })();
+  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=34'; document.head.appendChild(l); })();
   window.PeculiariumRooms = { go: go, out: out, current: function () { return cur; }, keys: keyRing };
 })();
