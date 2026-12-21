@@ -128,7 +128,24 @@ def build():
            [lathe([(.07, 0), (.09, .1), (.06, .22), (.03, .26)], (tx + .2, .2, T0), M('coffeepot', (.6, .6, .62), metal=1, rough=.2))] + bowl(tx - .2, .55, .12, china) +
            [sph(.035, (tx - .2 + .03 * math.cos(k * 2), .55 + .03 * math.sin(k * 2), T0 + .08), egg, (1, 1, 1.25)) for k in range(4)])
     spread('morning1', [cyl(.08, .2, (tx, -.6, T0 + .1), glassm), cyl(.07, .14, (tx, -.6, T0 + .07), beet)] + [box((.3, .18, .12), (tx + .15, .3, T0 + .06), pastry, .04), box((.12, .08, .05), (tx - .2, .5, T0 + .025), M('butter', (.95, .85, .4), rough=.5), .01)])
-    spread('midday0', [sph(.18, (tx, -.5, T0 + .14), M('goose', (.92, .86, .78), rough=.7), (1.4, 1, .8))] + [sph(.03, (tx + .25 * math.cos(k), -.5 + .3 * math.sin(k), T0 + .01), M('feather', (.95, .95, .95), rough=.9), (2, .6, .2)) for k in range(8)] +
+    # a goose, half plucked (21 Dec 2026, Marie: no goose could be seen): it lies on its side on a board, the near half bare pink-grey
+    # skin with goosebumps, the far half still in white feathers, its long neck and head trailing over the board's edge, orange feet,
+    # and drifts of plucked feathers on the table
+    def goose(x, y):
+        skin = M('gskin', (.86, .7, .64), rough=.55, coat=.2, tex=T['nap'], scale=30, amt=.15); fth = M('feather', (.95, .94, .9), rough=.9, sheen=.6)
+        g = [box((.62, .42, .03), (x, y, T0 + .015), M('gboard', (.55, .38, .2), rough=.7, tex=T['woodv'], scale=2, amt=.4), .01)]
+        g.append(sph(.15, (x, y, T0 + .12), skin, (1.45, .95, .72)))                                           # the body
+        g.append(sph(.15, (x + .01, y + .04, T0 + .15), fth, (1.35, .7, .62)))                                  # its feathered far side
+        for k in range(14): a = k * .45; g.append(sph(.03, (x - .14 + .02 * k, y + .1 + .02 * math.sin(a), T0 + .2 + .02 * math.cos(a)), fth, (1.6, .8, .5)))
+        for k in range(9):                                                                                      # the long neck, trailing across the table
+            t = k / 8; g.append(sph(.042 - .012 * t, (x + .02 * t, y + .2 + .32 * t, T0 + .1 - .07 * t), skin if k < 4 else fth))
+        g.append(sph(.045, (x + .03, y + .55, T0 + .04), fth, (1.1, 1.35, 1)))                                     # the head, lying on the table
+        g.append(cyl(.014, .08, (x + .03, y + .63, T0 + .035), M('gbill', (.95, .55, .12), rough=.4), rot=(-math.pi / 2, 0, 0), r2=.005))
+        g.append(sph(.007, (x - .01, y + .56, T0 + .06), M('geye', (.02, .02, .02), rough=.1, coat=1)))
+        for sy in (-.06, .06): g.append(box((.07, .05, .01), (x + .24, y + sy, T0 + .05), M('gfoot', (.95, .5, .1), rough=.5), .006, rot=(0, -.6, 0)))
+        g += [sph(.025, (x + .3 * math.cos(k * 1.3), y + .32 * math.sin(k * 1.3), T0 + .006), fth, (2.2, .7, .2)) for k in range(12)]
+        return g
+    spread('midday0', goose(tx, -.5) +
            [sph(.05, (tx - .2 + .07 * k, .45, T0 + .05), M('onion', (.75, .5, .25), rough=.5)) for k in range(4)] + [box((.25, .08, .01), (tx + .1, .2, T0 + .005), M('cleaver', (.6, .6, .62), metal=1, rough=.25), .002)])
     spread('midday1', bowl(tx, -.5, .2, china, tripe, .5) + [sph(.05, (tx - .2 + .07 * k, .45, T0 + .05), M('onion2', (.75, .5, .25), rough=.5)) for k in range(3)] + [lathe([(.06, 0), (.08, .12), (.05, .25)], (tx + .25, .2, T0), M('jug', (.85, .8, .7), rough=.3, coat=.5))])
     spread('afternoon0', [cyl(.18, .07, (tx, -.4, T0 + .035), pastry), sph(.17, (tx, -.4, T0 + .07), pastry, (1, 1, .25))] + [box((.4, .3, .02), (tx, .45, T0 + .01), M('tray', (.4, .4, .42), metal=.8, rough=.4), .005)] +
@@ -170,11 +187,13 @@ def render_spreads():
     """the left wall once for each spread on the table: kitchen-left-<spread>.png and .webp"""
     import rooms_finish as RF, cv2 as _cv
     s = bpy.context.scene; cam = face_cam(EYE, 'left'); s.camera = cam
-    for n in SPREADS:
+    import room3d as _R; only = os.environ.get('PEC_SPREAD')     # write where the room's faces go (a quick preview stays in scratch)
+    for n in ([only] if only else SPREADS):
         for m, objs in SP.items():
             for o in objs: o.hide_render = (m != n)
-        p = os.path.join(OUT, 'kitchen-left-%s.png' % n); s.render.filepath = p; bpy.ops.render.render(write_still=True)
+        p = os.path.join(_R.OUT, 'kitchen-left-%s.png' % n); s.render.filepath = p; bpy.ops.render.render(write_still=True)
         im = _cv.imread(p, _cv.IMREAD_UNCHANGED); _cv.imwrite(p, _cv.resize(im, (824, 820), interpolation=_cv.INTER_AREA))
+        if _R.OUT.startswith('/home/claude/scratch'): continue
         RF.finish_file(p, p[:-4] + '.webp', 'left', (sum(map(ord, 'kitchenleft')) * 2654435761) & 0xffff)
         print('spread', n, flush=True)
 
