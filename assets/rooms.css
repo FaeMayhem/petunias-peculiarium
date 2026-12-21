@@ -306,3 +306,8 @@ html.calm .house .h-glayer .rm-bell.ring { animation-duration: .6s; }
 /* 20 Dec audit: these three overlays had no position rule, so they drifted to the top-left corner of their wall
    (the bath snake, the shower spiders or moths, Penelope's pinned card) */
 .house .h-glayer .rm-snake, .house .h-glayer .rm-spiders, .house .h-glayer .rm-penpin { position: absolute; }
+
+/* a way out you can see (21 Dec 2026): a small brass tag on a door or bookcase that leads back */
+.rm-hot.rm-exit::after { content: "To the library"; position: absolute; left: 50%; top: 46%; transform: translateX(-50%); white-space: nowrap; pointer-events: none;
+  padding: .15em .55em; font: italic clamp(.5rem, 1.5cqw, .85rem) "IM Fell English", Georgia, serif; color: #2a1a0c;
+  background: linear-gradient(#e0c07a, #b08a44); border: 1px solid #6a4a1c; border-radius: 2px; box-shadow: 0 2px 4px rgba(0,0,0,.6); opacity: .92; }

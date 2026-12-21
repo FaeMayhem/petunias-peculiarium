@@ -399,9 +399,12 @@
     tap(L, 'right', 'A portrait under a black veil', ...B('right', 'veil', [70, 120, 310, 470]), function () { say(pick('veil', ['Leave the veil where it is.', 'Family. We don’t talk about her in the parlor. She can hear the parlor.', 'Not yet.'])); });
     tap(L, 'right', 'The necrophone: a cabinet with a brass horn. Tap to listen.', ...B('right', 'necro', [500, 360, 740, 780]), function () { openFrame('seance.html?embed=1#messages', 'The séance table'); });
     // back: the door to the hall, the drapes, the crystal ball
-    tap(L, 'back', 'A door marked ASTROLOGY: not yet', ...B('back', 'astro', [316, 166, 508, 780]), function (b) { b.classList.add('rattle'); setTimeout(function () { b.classList.remove('rattle'); }, 600); say(pick('astro', ['The astrology room. Great-Aunt Celandine’s charts, and her telescope. It opens when the planets say so, and they haven’t.', 'Locked. The key is on a chain round Celandine’s neck, and Celandine has been dead since 1871. She still won’t give it up.'])); });
-    tap(L, 'back', 'Double doors, back to the library', ...B('back', 'libdoors', [578, 120, 806, 780]), function () { creak(); go('library', 'door'); });
-    img(L, 'back', 'parlor-ball.png?v=3d1', ...B('back', 'a-ball', [116, 470, 206, 570]), 'rm-ball');
+    tap(L, 'back', 'A door marked ASTROLOGY: not yet', ...B('back', 'astro', [316, 166, 508, 780]), function (b) { b.classList.add('rattle'); setTimeout(function () { b.classList.remove('rattle'); }, 600); say(pick('astro', ['Locked. The astrology room isn’t ready. The way back to the library is the bookcase: it swings.', 'The astrology room. Great-Aunt Celandine’s charts, and her telescope. It opens when the planets say so, and they haven’t.', 'Locked. The key is on a chain round Celandine’s neck, and Celandine has been dead since 1871. She still won’t give it up.'])); });
+    // the way out (21 Dec 2026, Marie got stuck): the 3D wall drew the library doors as a bookcase on hinges, so it says so, and it swings
+    var lib = tap(L, 'back', 'The bookcase swings open: back to the library', ...B('back', 'libdoors', [578, 120, 806, 780]), function () { creak(); go('library', 'door'); });
+    lib.classList.add('rm-exit');
+    // the crystal ball sits on its little table in the corner (it was set on the wrong wall, in mid-air)
+    img(L, 'right', 'parlor-ball.png?v=3d1', ...B('right', 'a-ball', [758, 511, 824, 616]), 'rm-ball');
     // 16 Dec (Marie): more detail, shelves, artwork. tools/rooms_art13.py
     tap(L, 'front', 'A spirit photograph: a woman, and someone behind her', ...B('front', 'sp1', [40, 110, 230, 364]), function () { say(pick('sp1', ['William Mumler, Boston, 1862. He photographed Mary Todd Lincoln with Abraham’s hands on her shoulders. He was tried for fraud and acquitted.', 'Double exposure, the sceptics said. She paid five dollars for it, and she looked at it every day.'])); });
     tap(L, 'front', 'Another spirit photograph', ...B('front', 'sp2', [594, 110, 784, 364]), function () { say(pick('sp2', ['The extra is always a little blurred. The dead don’t sit still for the exposure.', 'I know who that is behind her. So does she. Neither of us will say.'])); });
@@ -1670,6 +1673,6 @@
   }
 
   // the style sheet for the rooms, alongside the house's
-  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=30'; document.head.appendChild(l); })();
+  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=31'; document.head.appendChild(l); })();
   window.PeculiariumRooms = { go: go, out: out, current: function () { return cur; }, keys: keyRing };
 })();
