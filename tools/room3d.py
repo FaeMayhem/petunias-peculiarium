@@ -119,6 +119,30 @@ def mat(name, col, rough=.5, metal=0., tex=None, scale=1., amt=.35, sheen=0., co
         L(im.outputs['Color'], cr.inputs['Value'])
         cc = nt.nodes.new('ShaderNodeCombineColor'); [L(cr.outputs['Result'], cc.inputs[i]) for i in range(3)]
         mx.inputs['A'].default_value = tuple(col) + (1,); L(cc.outputs['Color'], mx.inputs['B']); L(mx.outputs['Result'], b.inputs['Base Color'])
+        if metal >= .5 and not os.environ.get('PEC_GENERATED'):
+            # patina (21 Dec 2026, Marie: "I highly doubt they would be quite that polished, at least all of them"): age gathers in blotches
+            # and hollows, brown-black tarnish on iron and silver, dark tarnish going to verdigris on brass and copper; how much varies by
+            # the piece, so a well-handled knob stays bright and a forgotten urn is green
+            import zlib
+            age = .1 + .45 * ((zlib.crc32(name.encode()) % 100) / 100.)
+            if 'polish' in name or 'brass' == name[:5] and 'knob' in name: age *= .3
+            warm = col[0] > col[2] * 1.4
+            pat = (col[0] * .32 + .02, col[1] * .38 + .05, col[2] * .32 + .04) if warm else (col[0] * .3, col[1] * .28, col[2] * .26)
+            nz = nt.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 7.; nz.inputs['Detail'].default_value = 6.; nz.inputs['Roughness'].default_value = .65
+            L(mp.outputs['Vector'], nz.inputs['Vector'])
+            ramp = nt.nodes.new('ShaderNodeValToRGB'); ramp.color_ramp.elements[0].position = .66 - age * .3; ramp.color_ramp.elements[1].position = .8 - age * .2
+            L(nz.outputs['Fac'], ramp.inputs['Fac'])
+            pm = nt.nodes.new('ShaderNodeMix'); pm.data_type = 'RGBA'; pm.blend_type = 'MIX'
+            L(ramp.outputs['Color'], pm.inputs['Factor']); L(mx.outputs['Result'], pm.inputs['A']); pm.inputs['B'].default_value = pat + (1,)
+            L(pm.outputs['Result'], b.inputs['Base Color'])
+            if warm and age > .45:      # the oldest brass goes green at the edges of its tarnish
+                vg = nt.nodes.new('ShaderNodeMix'); vg.data_type = 'RGBA'; vg.blend_type = 'MIX'
+                r2 = nt.nodes.new('ShaderNodeValToRGB'); r2.color_ramp.elements[0].position = .74; r2.color_ramp.elements[1].position = .8
+                L(nz.outputs['Fac'], r2.inputs['Fac']); L(r2.outputs['Color'], vg.inputs['Factor']); L(pm.outputs['Result'], vg.inputs['A'])
+                vg.inputs['B'].default_value = (.16, .3, .24, 1); L(vg.outputs['Result'], b.inputs['Base Color'])
+            # tarnish is dull, and not metallic in the same way
+            mr = nt.nodes.new('ShaderNodeMapRange'); mr.inputs['To Min'].default_value = metal; mr.inputs['To Max'].default_value = metal * .7
+            L(ramp.outputs['Color'], mr.inputs['Value']); L(mr.outputs['Result'], b.inputs['Metallic'])
         if tex in REAL:     # a real scan: its own normal map for the surface, its roughness map for where it shines
             npath, rpath = REAL[tex]
             def side(path):
