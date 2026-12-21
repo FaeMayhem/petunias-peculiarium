@@ -6,7 +6,7 @@ import { GLTFLoader } from './vendor/three/GLTFLoader.js';
 import { MeshoptDecoder } from './vendor/three/meshopt_decoder.module.js';
 import { RoomEnvironment } from './vendor/three/RoomEnvironment.js';
 
-const M = 'assets/3d/', W = 3.4, WH = W * 820 / 824, HALF = W / 2, EYE = 1.55, V = '?v=1';
+const M = 'assets/3d/', W = 3.4, WH = W * 820 / 824, HALF = W / 2, EYE = 1.55, V = '?v=2';
 const stage = document.getElementById('r3-stage'), bubble = document.getElementById('r3-say');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -135,6 +135,10 @@ const topOf = o => bounds(o).max.y;
   tappable(dr, () => say('Your dresser. The bottom drawer is for things you don’t want to see again.'));
   const db = bounds(dr); const gr = await place('gramophone', (db.min.x + db.max.x) / 2 + .1, topOf(dr), (db.min.z + db.max.z) / 2, R - .5, { scale: .8 });
   tappable(gr, () => say('A gramophone. It plays one waltz, and not always the one you put on.'));
+  // a real door, modelled (21 Dec 2026, Marie: the painted door's grain was blurry): six panels in mahogany, its frame and transom, brass
+  // with patina; it stands over the painted one, and opens back to the study
+  const door = await place('door-six-panel', 0, 0, 1.5, R, { against: 'back' });
+  tappable(door, () => { say('Back to the study…'); setTimeout(() => { location.href = 'index.html'; }, 500); });
   const ivy = await place('ivyplant', 1.35, 0, 1.3, R);
   tappable(ivy, () => say('Ivy. It’s been trying to reach the window for a year.'));
   // right wall: the window, and two real shelves of specimens where the painted ones were
@@ -184,8 +188,7 @@ async function jars() {
   // the back wall: the door really opens, back to the study (Marie, 21 Dec: it only talked); the mirror beside it talks
   tappable(scene.children.find(o => o.userData.face === 'back'), (hit) => {
     const px = hit && hit.uv ? hit.uv.x * 824 : 412;
-    if (px > 280 && px < 545) { say('Back to the study…'); setTimeout(() => { location.href = 'index.html'; }, 500); }
-    else say('The mirror works, mostly. Don’t wave at it.');
+    if (px < 280 || px > 545) say('The mirror works, mostly. Don’t wave at it.');
   });
 }
 
