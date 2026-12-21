@@ -399,6 +399,7 @@ NEW_EPISODES = {
         tagline="Christmas Eve 1919, the American House, Chicopee Falls, Massachusetts",
         desc="Sources, images and transcript for Episode 7: the poisoned Christmas whiskey of 1919 and the Brooklyn undertaker who sold it.",
         spotify="6cUBqzifhmZUbzPgkpKoQg", transcript="ep07-a-long-winters-nap",
+        house="The little brown bottle, label and all, sits corked on a shelf in Petunia’s map room.",
         chapters=[("0:00", "The drawer opens"), ("1:27", "A dry Christmas"), ("3:09", "The American House"),
                   ("4:20", "The waiting"), ("4:54", "Christmas Day"), ("6:18", "What it does"),
                   ("7:52", "Back down the river"), ("8:50", "The undertaker"), ("9:24", "The fight on the canal"),

@@ -289,10 +289,12 @@
   }
 
   /* ---------- Petunia's keys (Marie's devices only, 11 Dec): every door in the house, on one ring ---------- */
-  var KEYS = [['out', 'The front door', '#c49a48'], ['street', 'The front gate, to the street', '#3a3a40'], ['hall', 'The hall', '#c49a48'], ['library', 'The library', '#b07a3a'], ['occult', 'Behind the chained case', '#5a2a6a'], ['parlor', 'The séance parlor', '#b07a3a'],
+  var KEYS = [['out', 'The front door', '#c49a48'], ['street', 'The front gate, to the street', '#3a3a40'], ['gatel', 'Up the hill, to the burying ground gates', '#3a3a40'], ['copps', 'Copp’s Hill burying ground', '#6a7a5a'], ['gater', 'Down the hill, to the wharf', '#4a6a80'], ['hall', 'The hall', '#c49a48'], ['library', 'The library', '#b07a3a'], ['occult', 'Behind the chained case', '#5a2a6a'], ['parlor', 'The séance parlor', '#b07a3a'],
     ['music', 'The music room', '#c49a48'], ['map', 'The map room', '#c49a48'], ['kitchen', 'The kitchen', '#8a8a90'], ['glass', 'The glasshouse', '#6a9a70'],
     ['land', 'The landing', '#c49a48'], ['bath', 'The bathroom', '#8a8a90'], ['attic', 'The attic', '#7a6a5a'], ['roof', 'The roof', '#4a5a8a'], ['lab', 'The cellar: the laboratory', '#5a5a60'],
     ['tunnels', 'Atticus’s tunnels', '#4a4a50'], ['society', 'The Society room', '#a03040'], ['private', 'Petunia’s rooms', '#2a2a30'], ['mine', 'Marie’s room', '#8a5aa0'], ['experiment', 'The experiment room', '#6a8a7a'], ['wing', 'The Lodger Wing', '#c49a48'],  ['penelope', 'Penelope’s room', '#9a2a2a']];
+  // Copp's Hill is its own real-3D page and still being built: only Petunia's own devices have the key for now (Marie, 21 Dec 2026)
+  function copps() { creak(); say('The sexton’s key. It turns. Mind the slates.'); setTimeout(function () { location.href = 'lab/copps-hill.html'; }, 1300); }
   function keySVG(c) { return '<svg viewBox="0 0 64 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="' + c + '" stroke-width="4"/><circle cx="12" cy="12" r="3" fill="' + c + '"/><path d="M21 12h36v5h-5v-3h-4v4h-5v-4h-4" fill="none" stroke="' + c + '" stroke-width="4" stroke-linejoin="round"/></svg>'; }
   function keyRing() {
     var f = card('<h2 style="color:#2a1a10">My keys</h2><p class="rm-hand">Every door in the house, on one ring. Two of them are mine alone.</p><div class="rm-keyring">' +
@@ -302,6 +304,7 @@
         var r = b.getAttribute('data-room');
         for (var j = 0; j < 7; j++) (function (j) { setTimeout(function () { tone(2600 + Math.random() * 2600, .2, 'triangle', .035); }, j * 45 + Math.random() * 30); })(j);
         if (r === cur) { closeFrame(); return; }
+        if (r === 'copps') { closeFrame(); copps(); return; }
         if (r === 'experiment') { closeFrame(); expNotice('private'); return; }
         if (r === 'mine') {                                   // 16 Dec (Marie): her own guest room, the one with her name card in the Lodger Wing
           closeFrame(); var S2 = window.PeculiariumSociety;
@@ -521,6 +524,7 @@
     ['front', 'right', 'left', 'back', 'ceiling'].forEach(function (f) { skyAt(L, f, 0, 0, 824, f === 'ceiling' ? 824 : 820, f === 'front' ? [30, 10, 9] : null); });
     T3(L, 'back', 'Walk back along the street', function () { tone(220, .15, 'triangle', .02); go('street', 'door'); });
     T3(L, 'gates', kind === 'grave' ? 'The gates of the burying ground, chained' : 'The gates of the Medical College, locked', function (b) {
+      if (kind === 'grave' && ls('pec-curator') === '1') { copps(); return; }
       b.classList.add('rattle'); setTimeout(function () { b.classList.remove('rattle'); }, 600); tone(120, .3, 'square', .03);
       say(kind === 'grave' ? pick('grv', ['Chained. The sexton has the key, and the sexton is asleep, or something like it.', 'Copp’s Hill. Cotton Mather is in there, and he doesn’t take visitors.', 'Not tonight. Bring a lantern another time, and maybe the gate will remember you.'])
                            : pick('mcg', ['Locked. The porter knows my face, which is exactly why it’s locked.', 'The anatomy theatre is up those stairs. They still talk about me in there.', 'Not tonight. The resurrection men use the back way anyway.']));
@@ -1394,7 +1398,8 @@
     ['2026-11-01', 190, 248, 'the Ether Dome', 'The Ether Dome, Mass General. October 1846: the first public operation under ether. Padihershef the mummy lives upstairs.'],
     ['2026-11-26', 206, 268, 'the Medical College', 'The Medical College, North Grove Street. Dr. Parkman went in. Most of him didn’t come out.'],
     ['2026-12-06', 222, 290, 'the Dime Museum', 'Scollay Square, and the dime museums. Ten cents to see a wonder, and the wonder got nothing.'],
-    ['2026-12-13', 500, 136, 'Boon Island', 'Boon Island, off York, Maine. December 1710. Fourteen men on a rock. You know the rest, or you will.']];
+    ['2026-12-13', 500, 136, 'Boon Island', 'Boon Island, off York, Maine. December 1710. Fourteen men on a rock. You know the rest, or you will.'],
+    ['2026-12-20', 396, 482, 'Chicopee Falls', 'Chicopee Falls, Christmas Eve, 1919. Good French whiskey had come upriver. It wasn’t French, and it wasn’t whiskey.']];
   function svgs(body) { return '<svg viewBox="0 0 60 50">' + body + '</svg>'; }
   var SOUV = [['2026-11-01', 'A dance card, Pickwick Club, 1925', svgs('<rect x="14" y="4" width="32" height="42" rx="2" fill="#efe4c8" stroke="#8a6a3a"/><line x1="20" y1="14" x2="40" y2="14" stroke="#8a6a3a"/><line x1="20" y1="22" x2="40" y2="22" stroke="#8a6a3a"/><line x1="20" y1="30" x2="34" y2="30" stroke="#8a6a3a"/><path d="M30 4 Q30 -2 36 0" stroke="#b02040" fill="none" stroke-width="2"/>'), 'A dance card from the Pickwick Club, the night of the collapse. Three dances pencilled in. The fourth never happened.'],
     ['2026-11-01', 'A spider in a matchbox', svgs('<rect x="10" y="18" width="40" height="22" fill="#c84a30" stroke="#6a2a10"/><rect x="10" y="12" width="26" height="10" fill="#e8d8b0" stroke="#6a2a10"/><circle cx="40" cy="14" r="4" fill="#111"/><path d="M36 12 L30 8 M36 16 L30 20 M44 12 L50 8 M44 16 L50 20" stroke="#111" stroke-width="1.5"/>'), 'From John Quincy Adams’s spider diary. He watched them for hours. This one watches back.'],
@@ -1403,7 +1408,8 @@
     ['2026-11-29', 'A strip of very old linen', svgs('<path d="M6 30 Q20 20 30 28 T54 22 L54 30 Q40 36 30 34 T6 38 Z" fill="#c8b48a" stroke="#8a7040"/><path d="M14 32 L22 28 M30 31 L38 28" stroke="#8a7040"/>'), 'Padihershef’s. Mummy linen. He gave it freely, by which I mean he didn’t object.'],
     ['2026-11-26', 'A turkey wishbone', svgs('<path d="M30 46 L30 34 M30 34 Q18 20 14 6 M30 34 Q42 20 46 6" stroke="#e8dcc0" stroke-width="5" fill="none" stroke-linecap="round"/>'), 'Professor Webster gave the janitor a Thanksgiving turkey. The janitor still went through the wall. Make a wish.'],
     ['2026-12-06', 'A ticket: admit one, ten cents', svgs('<rect x="4" y="14" width="52" height="24" fill="#d8b860" stroke="#7a5a20"/><circle cx="4" cy="26" r="5" fill="#2a1c12"/><circle cx="56" cy="26" r="5" fill="#2a1c12"/><text x="30" y="30" font-size="9" text-anchor="middle" fill="#3a2a10" font-family="Georgia">ADMIT 10¢</text>'), 'Austin & Stone’s, Scollay Square. Ten cents. The exhibits paid a good deal more.'],
-    ['2026-12-13', 'A wedge of cheese, under a cloth', '<svg viewBox="0 0 60 40"><path d="M4 34 L56 34 L56 20 Z" fill="#e8c860" stroke="#8a6a20" stroke-width="2"/><circle cx="40" cy="28" r="3" fill="#c8a040"/><circle cx="48" cy="24" r="2" fill="#c8a040"/></svg>', 'From Boon Island. Don’t eat it. Really, don’t.']];
+    ['2026-12-13', 'A wedge of cheese, under a cloth', '<svg viewBox="0 0 60 40"><path d="M4 34 L56 34 L56 20 Z" fill="#e8c860" stroke="#8a6a20" stroke-width="2"/><circle cx="40" cy="28" r="3" fill="#c8a040"/><circle cx="48" cy="24" r="2" fill="#c8a040"/></svg>', 'From Boon Island. Don’t eat it. Really, don’t.'],
+    ['2026-12-20', 'A little brown whiskey bottle, corked', '', 'From the American House in Chicopee Falls, Christmas Eve, 1919. There’s still a finger of it in the bottom. The cork went in hard, and it stays in.']];
   function maps(L) {
     var day = bostonDay();
     PINS.forEach(function (p) {
@@ -1416,10 +1422,11 @@
     tap(L, 'right', 'The souvenir shelves', ...B('right', 'shelves', [360, 80, 780, 140]), function () { say('Something comes home from every story. The shelf fills as the season goes.'); });
     var shelf = SOUV.filter(function (it) { return day >= it[0]; });
     shelf.forEach(function (it, i) {
+      // five or more to a board once the shelf fills up (21 Dec 2026)
       // standing on the two boards of the re-rendered wall (tops at y 262 and 325), four to a board (21 Dec 2026: they floated)
-      var row = i < 4 ? 0 : 1, col = i % 4, x = 380 + col * 82, yb = row ? 325 : 262;
-      at(L, 'right', 'rm-souvenir', x, yb - 55, x + 76, yb, '<img alt="" src="' + A + 'souv-' + SOUV.indexOf(it) + '.png?v=3d2">');   // modelled in Blender: tools/props_curios3d.py
-      tap(L, 'right', it[1], x - 2, yb - 60, x + 78, yb + 4, function () { say(it[3]); });
+      var per = Math.max(4, Math.ceil(shelf.length / 2)), gap = 328 / per, w = Math.min(76, gap + 8), row = i < per ? 0 : 1, col = i % per, x = 380 + col * gap, yb = row ? 325 : 262;
+      at(L, 'right', 'rm-souvenir', x, yb - 55, x + w, yb, '<img alt="" src="' + A + 'souv-' + SOUV.indexOf(it) + '.png?v=3d2">');   // modelled in Blender: tools/props_curios3d.py
+      tap(L, 'right', it[1], x - 2, yb - 60, x + gap - 2, yb + 4, function () { say(it[3]); });
     });
     tap(L, 'right', 'A globe', ...B('right', 'globe', [76, 406, 284, 800]), function (b) { b.classList.remove('tapped'); void b.offsetWidth; b.classList.add('tapped'); say(pick('globe', ['It spins. It always stops at Boston. I’ve stopped asking why.', 'Somebody has drawn a small skull on Massachusetts.'])); });
     tap(L, 'back', 'The door, back to the hall', ...B('back', 'door', [300, 170, 524, 800]), function () { creak(); go('hall', 'door'); });
@@ -1427,10 +1434,11 @@
     var MAPS = [['ep01', 'Beach Street', 'Episode 1: Forty Feet Down', 'episodes/ep01-forty-feet-down.html'], ['ep02', 'Boston Harbor', 'Episode 2: The Lady in Black', 'episodes/ep02-lady-in-black.html'],
       ['ep03', 'The Ether Dome', 'Episode 3', 'episodes/ep03-ether-dome.html'], ['ep04', 'The Medical College', 'Episode 4: A Turkey for Mr. Littlefield', 'episodes/ep04-turkey-for-mr-littlefield.html'],
       ['ep05', 'Scollay Square', 'Episode 5: Worth His Weight in Dimes', 'episodes/ep05-worth-his-weight-in-dimes.html'], ['ep06', 'Boon Island', 'Episode 6: Boon Appétit', 'episodes/ep06-boon-appetit.html'],
+      ['ep07', 'The Whiskey’s Road', 'Episode 7: A Long Winter’s Nap', 'episodes/ep07-a-long-winters-nap.html'],
       ['padihershef', 'Padihershef’s Journey', 'Bonus episode', 'episodes/bonus-padihershef.html']];
     function chest() {
       card('<h2>Maps of the Stories</h2><p class="rm-hand">One drawer for every story. I drew them myself, from memory, so don’t navigate by them.</p><div class="rm-drawers">' +
-        MAPS.map(function (m, i) { return '<button type="button" class="rm-drawer" data-m="' + i + '"><b>' + m[1] + '</b><small>' + m[2] + '</small></button>'; }).join('') + '<button type="button" class="rm-drawer" disabled><b>Episode 7</b><small>Not yet drawn. Sunday.</small></button></div>');
+        MAPS.map(function (m, i) { return '<button type="button" class="rm-drawer" data-m="' + i + '"><b>' + m[1] + '</b><small>' + m[2] + '</small></button>'; }).join('') + '<button type="button" class="rm-drawer" disabled><b>Empty</b><small>The next story’s. I haven’t drawn it yet.</small></button></div>');
       Array.prototype.forEach.call(document.querySelectorAll('.rm-drawer[data-m]'), function (b) { b.addEventListener('click', function () {
         var m = MAPS[+b.getAttribute('data-m')]; tone(180, .4, 'sawtooth', .015, 120);
         card('<h2>' + m[1] + '</h2><p class="rm-hand">' + m[2] + '</p><img class="rm-map" alt="Petunia’s hand-drawn map: ' + m[1] + '" src="images/maps/' + m[0] + '.webp"><p><a class="soc-btn" href="' + m[3] + '">The story</a> <button type="button" class="soc-btn rm-back">Back to the drawers</button></p>');

@@ -21,7 +21,7 @@
   function lsRaw(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function el(tag, cls, parent, htmlStr) { var e = document.createElement(tag); if (cls) e.className = cls; if (htmlStr != null) e.innerHTML = htmlStr; if (parent) parent.appendChild(e); return e; }
-  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/society.css?v=15'; document.head.appendChild(link);
+  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/society.css?v=16'; document.head.appendChild(link);
 
   /* ---------- talking to the worker ---------- */
   var apiP = fetch('data/notes.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (c) { return String(c.api_url || '').replace(/\/$/, ''); }).catch(function () { return ''; });
@@ -526,8 +526,8 @@
     var C = window.PeculiariumCurios, specs = C ? C.specimens : [], found = C ? C.found : {}, mj = me.jars || {};
     for (var i = 0; i < 10; i++) {
       var sp = specs[i], got = sp && (found[sp.id] || mj[sp.id]);
-      var j = el('button', 'soc-jar' + (got ? ' got' : ''), jars, '<i></i>'); j.type = 'button';
-      j.style.left = ((i % 5) * 20 + 3) + '%'; j.style.top = (i < 5 ? 2 : 62) + '%';
+      var j = el('button', 'soc-jar' + (got ? ' got' : ''), jars, '<img alt="" draggable="false" src="assets/rooms/roomjar-' + (got ? sp.id : 'empty') + '.png?v=1">'); j.type = 'button';   // the real things (tools/props_roomjars.py), 21 Dec 2026: they were dots
+      j.style.left = ((i % 5) * 20 + 1.5) + '%'; j.style.top = (i < 5 ? -6 : 54) + '%';
       j.setAttribute('aria-label', got ? sp.label : 'An empty jar');
       (function (sp, got) { j.addEventListener('click', function (e) { e.stopPropagation(); rsay(got ? sp.label + '. ' + pick('jar', ['Yours, fair and square.', 'Labelled in your hand. Mostly legible.', 'Dust it now and then.']) : 'Empty. Something belongs in it.'); }); })(sp, got);
     }

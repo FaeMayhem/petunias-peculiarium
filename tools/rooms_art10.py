@@ -147,8 +147,33 @@ def m_padihershef():
     label(d, 420, 400, 'by ship, 1823, a gift for the hospital', 20); X(d, 240, 250, 12)
     cartouche(d, 'Padihershef’s Journey', 'Bonus: the mummy at the General'); sign(d); return im
 
+def m_chicopee():
+    """Episode 7 (21 Dec 2026): the bad whiskey's road, from Brooklyn up the Sound and the Connecticut River to Chicopee Falls"""
+    im = paper(8); d = ImageDraw.Draw(im); rnd = random.Random(8); river = (110, 146, 150, 255)
+    sea = [(0, 760), (150, 760), (176, 700), (190, 690), (335, 566), (446, 512), (531, 466), (711, 474), (790, 450), (866, 454), (986, 440), (1100, 424), (1100, 760)]
+    c = coast(sea[2:12], rnd, 5); ov = Image.new('RGBA', im.size, (0, 0, 0, 0)); od = ImageDraw.Draw(ov)
+    od.polygon([(150, 760)] + c + [(1100, 760)], fill=SEA + (190,)); im.alpha_composite(ov); d = ImageDraw.Draw(im); d.line(c, fill=INK + (255,), width=3)
+    waves(d, (760, 480, 1080, 740), rnd, 30)
+    li = coast([(205, 712), (269, 640), (474, 596), (632, 588), (743, 520), (700, 588), (863, 552), (664, 652), (411, 732), (221, 752), (205, 712)], rnd, 4, 5)
+    d.polygon(li, fill=(214, 196, 156, 255)); d.line(li, fill=INK + (255,), width=3); label(d, 440, 640, 'LONG ISLAND', 20, False); label(d, 545, 528, 'the Sound', 17)
+    pts = [(652, 0), (640, 60), (628, 104), (640, 136), (634, 172), (630, 212), (608, 296), (626, 352), (668, 392), (700, 436), (711, 474)]
+    d.line(pts, fill=INK + (255,), width=13, joint='curve'); d.line(pts, fill=river, width=9, joint='curve')
+    d.line([(638, 138), (672, 128), (720, 136), (770, 120)], fill=INK + (255,), width=6); d.line([(638, 138), (672, 128), (720, 136), (770, 120)], fill=river, width=3)
+    label(d, 700, 384, 'the Connecticut River', 17)
+    for a in range(0, 1100, 22): d.line((a, 222, a + 11, 222), fill=INK_L + (255,), width=2)
+    label(d, 890, 194, 'MASSACHUSETTS', 19, False); label(d, 890, 232, 'CONNECTICUT', 19, False); label(d, 40, 480, 'NEW YORK', 22, False)
+    road = [(212, 706), (232, 660), (345, 548), (450, 494), (531, 458), (560, 380), (592, 296), (614, 212), (618, 172), (652, 130)]
+    for p, q in zip(road, road[1:]):
+        n = max(2, int(math.dist(p, q) / 18))
+        for k in range(n): t = k / n; u = (k + .6) / n; d.line((p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u), fill=RED + (255,), width=4)
+    for x, y, t, lx, ly in ((627, 104, 'Holyoke', 530, 84), (632, 172, 'Springfield', 492, 158), (630, 212, 'Thompsonville', 650, 192), (606, 296, 'Hartford', 640, 284), (531, 458, 'New Haven', 410, 424), (570, 376, 'Meriden', 474, 346), (212, 706, 'Brooklyn', 60, 704)):
+        d.ellipse((x - 6, y - 6, x + 6, y + 6), fill=INK + (255,)); label(d, lx, ly, t, 20)
+    X(d, 662, 130, 14); label(d, 690, 142, 'Chicopee Falls', 26); label(d, 690, 58, 'The American House, Christmas Eve 1919.', 18); label(d, 690, 84, 'He only stopped in for one.', 19)
+    label(d, 40, 640, 'Two barrels, out', 17); label(d, 40, 662, 'of a warehouse.', 17); label(d, 640, 318, 'thirteen dead here', 17)
+    cartouche(d, 'The Whiskey’s Road', 'Episode 7: A Long Winter’s Nap', 40, 40); compass(d, 980, 590, 46); sign(d); return im
+
 DRAWERS = [('ep01', 'Beach Street', m_pickwick), ('ep02', 'Boston Harbor', m_harbor), ('ep03', 'The Ether Dome', m_ether), ('ep04', 'The Medical College', m_college),
-           ('ep05', 'Scollay Square', m_scollay), ('ep06', 'Boon Island', m_boon), ('padihershef', 'Padihershef', m_padihershef)]
+           ('ep05', 'Scollay Square', m_scollay), ('ep06', 'Boon Island', m_boon), ('ep07', 'The Whiskey’s Road', m_chicopee), ('padihershef', 'Padihershef', m_padihershef)]
 
 def plan_chest(im, x0, y0, x1, y1):
     """a mahogany plan chest: eight shallow drawers with brass label-holders and pulls"""

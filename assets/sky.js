@@ -211,7 +211,7 @@
     var st = document.createElement('style');
     st.textContent = '.pec-sky{position:absolute;overflow:hidden}.pec-sky>canvas,.pec-sky>.pk-bg{position:absolute;left:0;top:0;width:100%;height:100%}' +
       '.pec-sky>.pk-bg{background-size:100% 100%}.pec-sky>.pk-cloud{transition:opacity 1.2s}' +
-      '.pec-sky .pk-moon{position:absolute;transform:translate(-50%,-50%);pointer-events:none}.pec-sky .pk-moon img{display:block;width:125%;margin:-12.5%}' +
+      '.pec-sky .pk-moon{position:absolute;pointer-events:none}.pec-sky .pk-moon canvas{position:static;display:block;width:100%;height:100%}' +
       '.pec-sky .pk-wx{position:absolute;inset:0;pointer-events:none}.pec-sky .pk-wx i{position:absolute;top:-12%;display:block}' +
       '.pec-sky .pk-wx .r{width:1px;height:9%;background:linear-gradient(rgba(200,215,230,0),rgba(200,215,230,.55));animation:pkrain .8s linear infinite}' +
       '.pec-sky .pk-wx .s{width:.9%;min-width:2px;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.85);animation:pksnow 6s linear infinite}' +
@@ -231,7 +231,7 @@
     var V = new View(o), rw = V.rect[2] - V.rect[0], rh = V.rect[3] - V.rect[1];
     var bg = document.createElement('div'); bg.className = 'pk-bg'; el.appendChild(bg);
     var stars = document.createElement('canvas'); el.appendChild(stars);
-    var moon = document.createElement('span'); moon.className = 'pk-moon'; moon.innerHTML = '<img alt="">'; el.appendChild(moon);
+    var moon = document.createElement('span'); moon.className = 'pk-moon'; moon.innerHTML = '<canvas aria-hidden="true"></canvas>'; el.appendChild(moon);
     var cl = document.createElement('canvas'); cl.className = 'pk-cloud'; el.appendChild(cl);
     var wxl = document.createElement('div'); wxl.className = 'pk-wx'; el.appendChild(wxl);
     var fl = document.createElement('div'); fl.className = 'pk-flash'; el.appendChild(fl);
@@ -307,23 +307,47 @@
     g.globalAlpha = 1;
   }
   var MOON_BASE = (function () { var s = document.currentScript; return s ? s.src.replace(/sky\.js.*$/, '') + 'rooms/moon/' : 'assets/rooms/moon/'; })();
+  var PICS = {};
+  function moonPic(src, then) {   // the picture's pixels, once it has loaded
+    var P = PICS[src]; if (P && P.data) return P; if (P) { P.wait.push(then); return null; }
+    P = PICS[src] = { wait: [then] }; var im = new Image();
+    im.onload = function () { var c = document.createElement('canvas'); c.width = c.height = im.naturalWidth; var g = c.getContext('2d'); g.drawImage(im, 0, 0);
+      try { P.data = g.getImageData(0, 0, c.width, c.width).data; P.width = c.width; } catch (e) { return; } P.wait.forEach(function (f) { f(); }); P.wait = []; };
+    im.src = src; return null;
+  }
   function drawMoon(it, S) {
     var m = S.moon, W = it.W, V = it.V, el = it.moon;
     var sizePct = it.o.moon || 9, p = m.alt > -2 && m.lit > 0.03 ? V.proj(vec(m.alt, m.az)) : null;
     var wpx = sizePct / 100 * it.rw;
-    if (!p || p[0] < -wpx || p[0] > it.rw + wpx || p[1] < -wpx || p[1] > it.rh + wpx) { el.style.display = 'none'; return; }
+    if (!p || p[0] < -wpx * 2.5 || p[0] > it.rw + wpx * 2.5 || p[1] < -wpx * 2.5 || p[1] > it.rh + wpx * 2.5) { el.style.display = 'none'; return; }
     var frame = Math.round(m.age * 24) % 24, img = el.firstChild, src = MOON_BASE + 'moon-' + ('0' + frame).slice(-2) + '.png';
-    if (img.getAttribute('src') !== src) img.setAttribute('src', src);
-    el.style.display = ''; el.style.left = (p[0] / it.rw * 100) + '%'; el.style.top = (p[1] / it.rh * 100) + '%'; el.style.width = sizePct + '%';
-    // turn the lit side toward the sun, as it really points (the pictures are lit from the right when waxing, the left when waning)
-    var mv = vec(m.alt, m.az), sv = vec(S.sun.alt, S.sun.az), k = dot(sv, mv), tdir = [sv[0] - k * mv[0], sv[1] - k * mv[1], sv[2] - k * mv[2]], tn = Math.sqrt(dot(tdir, tdir)) || 1;
-    var q2 = [mv[0] + tdir[0] / tn * 0.02, mv[1] + tdir[1] / tn * 0.02, mv[2] + tdir[2] / tn * 0.02], p2 = V.proj(q2), ang = 0;
-    if (p2) ang = Math.atan2(p2[1] - p[1], p2[0] - p[0]) * DEG - (m.age < 0.5 ? 0 : 180);
-    // seen from the middle of the room, a disc painted off-centre on a flat wall is squashed toward the centre: stretch it back out
-    // (on a flat picture plane a small circle becomes an ellipse 1/cos stretched across and 1/cos^2 along the line from the centre)
-    var cth = Math.max(0.35, dot(mv, V.flat ? V.f : V.f)), cx = V.flat ? it.rw / 2 : V.W / 2 - V.rect[0], cy = V.flat ? it.rh / 2 : V.H / 2 - V.rect[1];
-    var phi = Math.atan2(p[1] - cy, p[0] - cx) * DEG, sr = 1 / (cth * cth), st = 1 / cth, base = 1;   // the same apparent size wherever it is
-    el.style.transform = 'translate(-50%,-50%) rotate(' + phi.toFixed(1) + 'deg) scale(' + (sr * base).toFixed(3) + ',' + (st * base).toFixed(3) + ') rotate(' + (ang - phi).toFixed(1) + 'deg)';
+    // Drawn pixel by pixel from the direction each pixel looks in, so a moon lying across the join of two faces (wall and ceiling, 45
+    // degrees up) is one disc. It used to be a stretched picture on each face, and the halves didn't meet (Marie, 21 Dec 2026).
+    var pic = moonPic(src, function () { it.mkey = ''; drawMoon(it, S); }); if (!pic) { el.style.display = 'none'; return; }
+    var mv = vec(m.alt, m.az), sv = vec(S.sun.alt, S.sun.az), k = dot(sv, mv), t0 = [sv[0] - k * mv[0], sv[1] - k * mv[1], sv[2] - k * mv[2]], tn = Math.sqrt(dot(t0, t0)) || 1;
+    // the lit side turns toward the sun, as it really points (the pictures are lit from the right when waxing, the left when waning)
+    var sg = (m.age < 0.5 ? 1 : -1) / tn, e1 = [t0[0] * sg, t0[1] * sg, t0[2] * sg], e2 = cross(mv, e1);
+    var half = 1.25 * (V.flat ? wpx / it.rw / V.sx : wpx / V.W);            // the picture's half width as a tangent; 1.25 leaves room for its glow
+    var cos_ = Math.max(0.3, dot(mv, V.f)), rad = half * (V.flat ? V.sx * it.rw / 2 : V.W / 2) / (cos_ * cos_) * 1.35 + 4;
+    var x0 = Math.max(0, Math.floor(p[0] - rad)), y0 = Math.max(0, Math.floor(p[1] - rad)), x1 = Math.min(it.rw, Math.ceil(p[0] + rad)), y1 = Math.min(it.rh, Math.ceil(p[1] + rad));
+    if (x1 - x0 < 1 || y1 - y0 < 1) { el.style.display = 'none'; return; }
+    var mkey = [src, x0, y0, x1, y1, Math.round(p[0] * 2), Math.round(p[1] * 2)].join();
+    el.style.display = ''; el.style.left = (x0 / it.rw * 100) + '%'; el.style.top = (y0 / it.rh * 100) + '%'; el.style.width = ((x1 - x0) / it.rw * 100) + '%'; el.style.height = ((y1 - y0) / it.rh * 100) + '%';
+    if (mkey !== it.mkey) {
+      it.mkey = mkey; var Q = 2, cw = Math.round((x1 - x0) * Q), ch = Math.round((y1 - y0) * Q), g = img.getContext('2d'); img.width = cw; img.height = ch;
+      var out = g.createImageData(cw, ch), D = out.data, B = pic.data, N = pic.width, df, a, b, u, v, u0, v0, fu, fv, c, w, al, o4, q;
+      for (var y = 0; y < ch; y++) for (var x = 0; x < cw; x++) {
+        var d = V.dir(x0 + (x + 0.5) / cw * (x1 - x0), y0 + (y + 0.5) / ch * (y1 - y0)); df = dot(d, mv); if (df < 0.5) continue;
+        a = dot(d, e1) / df / half; b = dot(d, e2) / df / half; if (a < -1 || a > 1 || b < -1 || b > 1) continue;
+        u = (a + 1) / 2 * N - 0.5; v = (b + 1) / 2 * N - 0.5; u0 = Math.floor(u); v0 = Math.floor(v); fu = u - u0; fv = v - v0; al = 0; var cr = 0, cg = 0, cb = 0;
+        for (c = 0; c < 4; c++) {
+          var ux = u0 + (c & 1), vy = v0 + (c >> 1); if (ux < 0 || vy < 0 || ux >= N || vy >= N) continue;
+          w = ((c & 1) ? fu : 1 - fu) * ((c >> 1) ? fv : 1 - fv); q = (vy * N + ux) * 4; w *= B[q + 3]; al += w; cr += B[q] * w; cg += B[q + 1] * w; cb += B[q + 2] * w;
+        }
+        if (al < 0.5) continue; o4 = (y * cw + x) * 4; D[o4] = cr / al; D[o4 + 1] = cg / al; D[o4 + 2] = cb / al; D[o4 + 3] = al;
+      }
+      g.putImageData(out, 0, 0);
+    }
     // by day the moon is pale; cloud and fog hide it, thin cloud only dims it
     var o = S.sun.alt > 0 ? 0.55 : S.sun.alt > -6 ? 0.8 : 1;
     if (W.kind === 'fog') o *= 0.08; else if (W.kind) o *= 0.1; else o *= 1 - 0.85 * sm(0.7, 1, W.cloud_cover / 100) - 0.5 * cloudAt(V, mv, it.t || 0, W);

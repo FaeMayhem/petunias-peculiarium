@@ -1,7 +1,7 @@
 """Small things that were still flat drawings in the house, modelled in 3D (17 Dec 2026, Marie: "Scan the entire build for flat items.
 I don't want flat items where they shouldn't be flat.")
   vials:      the four hidden glowing vials in the study (house.js VIALS)  -> assets/house/vial-<name>.png
-  souvenirs:  the eight souvenirs on the map room shelf (rooms.js SOUV)    -> assets/rooms/souv-<n>.png
+  souvenirs:  the nine souvenirs on the map room shelf (rooms.js SOUV)    -> assets/rooms/souv-<n>.png
    python3 tools/props_curios3d.py [vial-nightshade souv-0 ...] [--quick]"""
 import sys, os, math, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -162,7 +162,20 @@ def souv_cheese():
     c = cloth_mesh('cloth', 1, 1, 40, 36, fn, cm); c.modifiers.new('s', 'SOLIDIFY').thickness = .0008
     cyl(.035, .004, (.0, .0, .001), mat('plate', (.9, .9, .88), rough=.2, coat=.6), verts=48)
     floor_shadow(); return s
-SOUV = [souv_dance, souv_matchbox, souv_veil, souv_ether, souv_linen, souv_wishbone, souv_ticket, souv_cheese]
+def souv_whiskey():
+    """Episode 7: the brown bottle, corked hard, a finger of it left, and a label in what someone in Brooklyn believed was French"""
+    from props_study import wrap_label
+    s = reset(); gm = glass((.42, .17, .05), rough=.05)
+    b = lathe([(.0, 0), (.0135, 0), (.015, .0015), (.015, .040), (.013, .046), (.0062, .052), (.0056, .068), (.0072, .069), (.0072, .073), (.0056, .073)], (0, 0, 0), gm, segs=72)
+    lathe([(.0, .002), (.0132, .002), (.0132, .010), (.0, .010)], (0, 0, 0), mat('spirit', (.30, .11, .02), rough=.15, coat=.5), segs=48)
+    lathe([(.0, .066), (.0050, .066), (.0056, .080), (.0052, .082), (.0, .082)], (0, 0, 0), mat('cork', (.62, .42, .24), rough=.95), segs=32)
+    im = Image.new('RGB', (420, 330), (226, 208, 164)); d = ImageDraw.Draw(im); d.rectangle((10, 10, 409, 319), outline=(120, 40, 30), width=6)
+    d.text((210, 80), 'TRÉ VIEUX', font=ImageFont.truetype(SERIF_I, 42), fill=(110, 40, 30), anchor='mm')
+    d.text((210, 165), 'WHISKEY', font=ImageFont.truetype(SERIF_B, 58), fill=(36, 22, 14), anchor='mm')
+    d.text((210, 252), 'du Paris, France', font=ImageFont.truetype(SERIF_I, 38), fill=(110, 40, 30), anchor='mm')
+    wrap_label((0, 0, .013), .0155, .024, imgmatc('wlabel', bgr(im), rough=.85), arc=2.3)
+    floor_shadow(); return s
+SOUV = [souv_dance, souv_matchbox, souv_veil, souv_ether, souv_linen, souv_wishbone, souv_ticket, souv_cheese, souv_whiskey]
 def souv(k):
     def fn():
         s = SOUV[k](); shoot(s, 'assets/rooms/souv-%d.png' % k, elev=18, target=((172, 124), (8, 6, 164, 118)))
