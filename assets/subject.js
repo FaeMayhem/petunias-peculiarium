@@ -128,7 +128,7 @@
       var got = !!f[b[0]];
       b[3].forEach(function (i) {
         var p = BONES[i];
-        plate += '<img class="' + (got ? "got" : "") + '" alt="" src="' + ST + p[0] + '" style="left:' + (p[1] / 3.6) + "%;top:" + (p[2] / 5.8) + "%;width:" + (p[3] / 3.6) +
+        plate += '<img class="' + (got ? "got" : "") + '" alt="" src="' + ST + p[0] + '?v=2" style="left:' + (p[1] / 3.6) + "%;top:" + (p[2] / 5.8) + "%;width:" + (p[3] / 3.6) +
           "%;transform:rotate(" + p[4] + "deg)" + (p[5] ? " " + p[5] : "") + '">';
       });
       var t = TAGS[b[1]];
@@ -144,7 +144,7 @@
     WORKS.forEach(function (w) {
       var got = w.organ && o[w.organ];
       list += '<li class="' + (got ? "got" : "") + '">' + mark(w.n) +
-        (got ? '<img alt="" src="' + ST + ORGAN_ART[w.organ] + '"><span>' + ORGAN_NAMES[w.organ].charAt(0).toUpperCase() + ORGAN_NAMES[w.organ].slice(1) + "</span>"
+        (got ? '<img alt="" src="' + ST + ORGAN_ART[w.organ] + '?v=2"><span>' + ORGAN_NAMES[w.organ].charAt(0).toUpperCase() + ORGAN_NAMES[w.organ].slice(1) + "</span>"
           : '<span class="crate" aria-hidden="true"></span><span>Arrives with ' + w.ep + (w.placed ? ". Out there somewhere." : ". Still being packed.") + "</span>") + "</li>";
     });
     var lastW = WORKS.length ? WORKS[WORKS.length - 1].n : 10;

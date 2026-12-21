@@ -49,7 +49,7 @@
 
   <footer class="site"><div class="wrap"><p><a href="./">All episodes</a></p></div></footer>
   <script src="assets/cabinet.js?v=11" defer></script>
-  <script src="assets/reanimate.js?v=6" defer></script>
+  <script src="assets/reanimate.js?v=7" defer></script>
   <script>
   document.addEventListener("DOMContentLoaded", function () {
     var R = window.PeculiariumReanimate, S = "assets/stickers/";
@@ -86,7 +86,7 @@
     var all = R.bones.concat(R.organs), imgs = {};
     all.forEach(function (p) {
       var im = document.createElement("img");
-      im.src = S + p[0]; im.alt = ""; im.className = "bc-part";
+      im.src = S + p[0] + "?v=2"; im.alt = ""; im.className = "bc-part";
       im.style.left = p[1] + "px"; im.style.top = p[2] + "px"; im.style.width = p[3] + "px";
       im.style.transform = "rotate(" + p[4] + "deg)" + (p[5] ? " " + p[5] : "");
       stage.appendChild(im);

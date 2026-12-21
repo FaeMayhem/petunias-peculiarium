@@ -146,7 +146,7 @@
   };
   function accessory(name) {
     if (name === "holly") return root + "assets/stickers/holly.svg";
-    if (name === "heart") return root + "assets/stickers/heart.png";
+    if (name === "heart") return root + "assets/stickers/heart.png?v=2";
     if (name === "pumpkin") return root + "assets/icons/pumpkin.svg";
     return root + "assets/icons/" + name + ".svg";
   }

@@ -15,7 +15,7 @@
   // the games of the house (which ones you've opted into) load first; the Subject asks them before showing anything
   (function () {
     var gj = document.createElement("script"); gj.src = root + "assets/games.js?v=6"; gj.async = false; document.head.appendChild(gj);
-    var sj = document.createElement("script"); sj.src = root + "assets/subject.js?v=3"; sj.async = false; document.head.appendChild(sj);
+    var sj = document.createElement("script"); sj.src = root + "assets/subject.js?v=4"; sj.async = false; document.head.appendChild(sj);
     var bj = document.createElement("script"); bj.src = root + "assets/shelves.js?v=6"; bj.async = false; document.head.appendChild(bj);
     var mj = document.createElement("script"); mj.src = root + "assets/motion.js?v=1"; mj.async = true; document.head.appendChild(mj);
   })();

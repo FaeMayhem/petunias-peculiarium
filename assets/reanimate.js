@@ -31,8 +31,8 @@
   ];
   var ORGANS = [
     ["brain.png", 154, 42, 46, 0],
-    ["eyeball.png", 164, 63, 11, 0],
-    ["eyeball.png", 185, 63, 11, 0],
+    ["eyeball.png", 186, 62, 13, 0, "scaleX(-1)"],   // the skull is in profile: both eyes sit at its socket
+    ["eyeball.png", 189, 65, 13, 0, "scaleX(-1)"],
     ["tongue.png", 174, 82, 12, 0],
     ["larynx.png", 172, 92, 16, 0],
     ["lungs.png", 137, 112, 86, 0],
@@ -121,7 +121,7 @@
 
     var add = function (p, cls, fromAbove) {
       var img = document.createElement("img");
-      img.src = S + p[0]; img.alt = ""; img.className = "ra-part " + cls;
+      img.src = S + p[0] + "?v=2"; img.alt = ""; img.className = "ra-part " + cls;
       place(img, p, fromAbove);
       parts.appendChild(img);
       return img;

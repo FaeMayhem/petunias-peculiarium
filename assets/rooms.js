@@ -1715,7 +1715,7 @@
   }
   function reanimate() {
     if (window.PeculiariumReanimate) { window.PeculiariumReanimate.play(); return; }
-    var s = document.createElement('script'); s.src = 'assets/reanimate.js?v=6';
+    var s = document.createElement('script'); s.src = 'assets/reanimate.js?v=7';
     s.onload = function () { if (window.PeculiariumReanimate) window.PeculiariumReanimate.play(); };
     document.head.appendChild(s);
   }
