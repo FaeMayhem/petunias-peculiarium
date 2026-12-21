@@ -402,7 +402,7 @@
     tap(L, 'back', 'A door marked ASTROLOGY: not yet', ...B('back', 'astro', [316, 166, 508, 780]), function (b) { b.classList.add('rattle'); setTimeout(function () { b.classList.remove('rattle'); }, 600); say(pick('astro', ['Locked. The astrology room isn’t ready. The way back to the library is the bookcase: it swings.', 'The astrology room. Great-Aunt Celandine’s charts, and her telescope. It opens when the planets say so, and they haven’t.', 'Locked. The key is on a chain round Celandine’s neck, and Celandine has been dead since 1871. She still won’t give it up.'])); });
     // the way out (21 Dec 2026, Marie got stuck): the 3D wall drew the library doors as a bookcase on hinges, so it says so, and it swings
     var lib = tap(L, 'back', 'The bookcase swings open: back to the library', ...B('back', 'libdoors', [578, 120, 806, 780]), function () { creak(); go('library', 'door'); });
-    lib.classList.add('rm-exit');
+    lib.classList.add('rm-exit'); lib.dataset.exit = 'To the library';
     // the crystal ball sits on its little table in the corner (it was set on the wrong wall, in mid-air)
     img(L, 'right', 'parlor-ball.png?v=3d1', ...B('right', 'a-ball', [758, 511, 824, 616]), 'rm-ball');
     // 16 Dec (Marie): more detail, shelves, artwork. tools/rooms_art13.py
@@ -597,6 +597,11 @@
       ships: ['Ships in the harbour', function () { say('Masthead lights. Some of them leave before dawn and come back with things that aren’t on the manifest.'); }],
       customhouse: ['The Custom House tower', function () { say('They put a tower on top of a perfectly good customs house in 1915. Tallest building in Boston. The clock’s been wrong every time I’ve checked.'); }],
       statehouse: ['The gold dome of the State House', function () { say('Gold leaf over Paul Revere’s copper. They painted it black in the war so it wouldn’t guide the bombers. It’s gold again now.'); }]
+    });
+    // the way down, where you can see it (21 Dec 2026, Marie: the hatch was only on the floor, so the roof seemed to have no exit)
+    ['front', 'right', 'back', 'left'].forEach(function (f) {
+      var b = tap(L, f, 'The hatch, back down to the attic', 322, 610, 502, 670, function () { creak(); go('attic', 'stairs'); });
+      b.classList.add('rm-exit'); b.dataset.exit = '↓ Down to the attic';
     });
   }
 
@@ -1673,6 +1678,6 @@
   }
 
   // the style sheet for the rooms, alongside the house's
-  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=31'; document.head.appendChild(l); })();
+  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=32'; document.head.appendChild(l); })();
   window.PeculiariumRooms = { go: go, out: out, current: function () { return cur; }, keys: keyRing };
 })();
