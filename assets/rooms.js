@@ -995,6 +995,8 @@
     ['front', 'right', 'left', 'ceiling'].forEach(function (f, i) { skyAt(L, f, 0, 0, 824, f === 'ceiling' ? 824 : 820, i === 0 ? [24, 10, 9] : null); });
     var gt = B('front', 'a-tent', [560, 251, 824, 648]), gx = (gt[0] + gt[2]) / 2; img(L, 'front', 'glass-tentacle.png?v=4', gx - 95, gt[3] - 395, gx + 95, gt[3] + 10, 'rm-sway');   // one great arm, planted (17 Dec)
     T3(L, 'lantern', 'A lantern hanging from the roof', function () { say('Paraffin. It keeps the frost off the belladonna on the bad nights. The tentacled one leans toward it.'); });
+    // the arm itself answers too, not just its pot (21 Dec 2026, Marie: tapping the tentacle did nothing)
+    tap(L, 'front', 'A great tentacle, standing up out of its pot: do not feed', gx - 95, gt[3] - 395, gx + 95, gt[3] - 60, function () { var u = document.querySelector('[aria-label="Something with tentacles, in a big pot: do not feed"]'); if (u) u.click(); });
     T3(L, 'tentacle', 'Something with tentacles, in a big pot: do not feed', function (b) {
       var t = L.front.querySelector('.rm-sway'); if (t) { t.classList.remove('grab'); void t.offsetWidth; t.classList.add('grab'); }
       tone(80, .8, 'sawtooth', .025, 50);
@@ -1254,7 +1256,7 @@
       window: ['The window', function () { say('Down there, the cab rank, and a boy selling the late edition. She’s usually in it.'); }]
     }, function (j) {
       var w = (j.faces.left || {}).window; if (w) skyAt(L, 'left', w[0], w[1], w[2], w[3], [24, 12, 12]);
-      var bd = (j.faces.front || {}).board; if (bd) { var c = penCase(); at(L, 'front', 'rm-penpin', bd[0] + (bd[2] - bd[0]) * .34, bd[1] + (bd[3] - bd[1]) * .36, bd[0] + (bd[2] - bd[0]) * .66, bd[1] + (bd[3] - bd[1]) * .62, '<span>' + esc(c[3]) + '</span>'); }
+      var bd = (j.faces.front || {}).board; if (bd) { var c = penCase(); at(L, 'front', 'rm-penpin', bd[0] + (bd[2] - bd[0]) * .28, bd[1] + (bd[3] - bd[1]) * .32, bd[0] + (bd[2] - bd[0]) * .72, bd[1] + (bd[3] - bd[1]) * .66, '<span>' + esc(c[3]) + '</span>'); }
     });
   }
 
@@ -1420,7 +1422,7 @@
       case: ['A glass case, locked: Season One', function () { say('The season museum. Season One goes in here when it’s over, in April. Locked till then; I have the only key, and I’ve put it somewhere clever.'); }],
       window: ['A round window', function () { say('The only window up here. The pigeons think it’s theirs.'); }],
       raven: ['A stuffed raven on the case', function () { tone(300, .2, 'sawtooth', .02, 200); say(pick('rav', ['Nevermore, says nobody. He was a gift from a Mr. Poe’s admirer. He came stuffed. I checked.', 'His eye follows you. It’s glass. It still follows you.'])); }],
-      lamb: ['A two-headed lamb under a glass dome', function () { say(pick('lamb', ['Born in Vermont in 1858, lived a day. The left head was the clever one.', 'Taxidermy oddities are a weakness of mine. So are lambs. Don’t tell the butcher.'])); }],
+      lamb: ['A two-headed lamb under a glass dome', function () { say(pick('lamb', ['A two-headed lamb, stuffed and mounted under glass. Born in Vermont in 1858, lived a day. The left head was the clever one.', 'Taxidermy oddities are a weakness of mine. So are lambs. Don’t tell the butcher.'])); }],
       trunks: ['Three old trunks, and a stack of hatboxes', function () { say(pick('trunk', ['Costumes, mostly. And one trunk nobody has the key to.', 'Labels from Liverpool, Calcutta and Lowell. Somebody in this family travelled, and came back with less than they took.', 'Hatboxes. One of them is heavy. Hats aren’t heavy.'])); }],
       jewel: ['A tray of mourning jewellery: jet beads, a hairwork brooch', function () { say('Jet from Whitby, and a brooch woven from someone’s hair. I collect them. Every one is somebody who was missed.'); }],
       dressform: ['A dress form in a half-mourning dress: plum silk, trimmed in black', function () { say(pick('form', ['It came with the house, like most things up here. It moves when you’re not looking. It’s fine.', 'Half-mourning: after the two years in black crape you were allowed plum, with black at the edges. I wore the black for a week and then took up anatomy instead.', 'Plum means the worst is over. Somebody wore that and felt better. Mostly.'])); }],
@@ -1678,6 +1680,6 @@
   }
 
   // the style sheet for the rooms, alongside the house's
-  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=32'; document.head.appendChild(l); })();
+  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=33'; document.head.appendChild(l); })();
   window.PeculiariumRooms = { go: go, out: out, current: function () { return cur; }, keys: keyRing };
 })();

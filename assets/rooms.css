@@ -261,8 +261,8 @@ html.calm .house .h-glayer .rm-crow.hop { animation: none; }
 .house .h-glayer .rm-shackle { pointer-events: none; z-index: 5; }
 
 /* Penelope's case wall: this week's story, pinned in the middle (16 Dec 2026) */
-.rm-penpin { display: grid; place-items: center; background: #efe6cf; border: 1px solid #8a7a5a; box-shadow: 2px 3px 6px #0007; transform: rotate(-2deg); pointer-events: none; }
-.rm-penpin span { font: 700 clamp(6px, 1.5vw, 15px)/1.1 Georgia, serif; color: #2a1a10; text-align: center; padding: 4%; letter-spacing: .02em; }
+.rm-penpin { display: grid; place-items: center; overflow: hidden; container-type: size; background: #efe6cf; border: 1px solid #8a7a5a; box-shadow: 2px 3px 6px #0007; transform: rotate(-2deg); pointer-events: none; }
+.rm-penpin span { font: 700 clamp(5px, 11cqw, 18px)/1.12 Georgia, serif; overflow-wrap: anywhere;   /* sized to the card, not the screen (21 Dec) */ color: #2a1a10; text-align: center; padding: 4%; letter-spacing: .02em; }
 .rm-pen.playing { opacity: .8; }
 
 /* the plumbing (16 Dec 2026): the tentacle up the WC, the snake in the tub, spiders (or moths) down the curtain */
