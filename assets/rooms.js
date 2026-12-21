@@ -1109,6 +1109,9 @@
   /* ---------- the icebox (16 Dec, Marie): food, odd things, and cold storage on the bottom shelf ---------- */
   /* the open icebox in 3D (19 Dec 2026, Marie: “that 3D image is delightful”): tools/props_icebox.py renders icebox-open.webp (900 × 1300);
      each thing is [name, its box in that picture, Petunia’s line] */
+  var ICE_KEYS = ['ice', 'milk', 'butter', 'heart', 'cheese', 'eggs', 'oysters', 'brain', 'eyes', 'hand', 'lemon'];
+  var TT_URL = (function () { try { return new URL('turntable.js?v=1', document.currentScript.src).href; } catch (e) { return 'assets/turntable.js?v=1'; } })();
+  var ICE3D_URL = (function () { try { return new URL('3d/', document.currentScript.src).href; } catch (e) { return 'assets/3d/'; } })();
   var ICE = [
     ['A block of ice from Fresh Pond', [180, 180, 515, 430], 'Cut on Fresh Pond in January. The iceman comes Tuesdays and Fridays, a block on his shoulder with tongs.'],
     ['A bottle of milk', [570, 185, 650, 425], 'From the dairy on Charles Street. Atticus can’t drink it. He likes to watch me drink it, which is worse.'],
@@ -1125,9 +1128,15 @@
   function icebox() {
     var f = card('<h2>The icebox</h2><p class="rm-hand">Oak outside, zinc inside, and a drip tray that is always full. Tap anything.</p><div class="rm-ice3d"><img alt="The icebox standing open: ice, milk and butter on the top shelf; a heart, cheese, eggs and oysters on the second; a brain, a jar of eyes, a wrapped hand and a lemon at the bottom" src="' + A + 'icebox-open.webp?v=2">' +
       ICE.map(function (it, i) { var b = it[1]; return '<button type="button" class="rm-ice-item" data-i="' + i + '" aria-label="' + esc(it[0]) + '" style="left:' + (b[0] / 9) + '%;top:' + (b[1] / 13) + '%;width:' + ((b[2] - b[0]) / 9) + '%;height:' + ((b[3] - b[1]) / 13) + '%"></button>'; }).join('') +
-      '</div><p class="rm-hand rm-ice-out" aria-live="polite"></p>');
-    var out = f.querySelector('.rm-ice-out');
-    f.querySelectorAll('.rm-ice-item').forEach(function (b) { b.addEventListener('click', function () { var it = ICE[+b.getAttribute('data-i')]; out.innerHTML = '<b>' + esc(it[0]) + '.</b> ' + esc(it[2]); drip(1); }); });
+      '</div><p class="rm-hand rm-ice-out" aria-live="polite"></p><div class="rm-ice-spin" aria-label="The thing you took out, turning in your hand. Drag to turn it."></div>');
+    var out = f.querySelector('.rm-ice-out'), sp = f.querySelector('.rm-ice-spin');
+    // take it out and turn it round: each thing is a real 3D model (21 Dec 2026, Marie: "can contents rotate?")
+    f.querySelectorAll('.rm-ice-item').forEach(function (b) { b.addEventListener('click', function () {
+      var i = +b.getAttribute('data-i'), it = ICE[i]; out.innerHTML = '<b>' + esc(it[0]) + '.</b> ' + esc(it[2]); drip(1);
+      import(TT_URL).then(function (T) { T.spin(sp, ICE3D_URL + 'ice-' + ICE_KEYS[i] + '.glb?v=1'); sp.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }).catch(function () {});
+    }); });
+    var stopSpin = function () { import(TT_URL).then(function (T) { T.stop(); }).catch(function () {}); };
+    new MutationObserver(function (m, o) { if (!document.body.contains(f)) { stopSpin(); o.disconnect(); } }).observe(document.body, { childList: true, subtree: true });
   }
 
   /* ---------- the notice on the experiment room door (16 Dec, Marie) ---------- */

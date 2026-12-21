@@ -89,6 +89,24 @@ P.plane(.06, .022, (.2, -.06, .072), (math.radians(30), 0, math.radians(-10)), i
 lem = mat('lemon', (.95, .78, .08), rough=.35, coat=.3, tex=TX['plaster'], scale=40, amt=.2, bump=.3)
 sph(.038, (.3, -.05, .045), lem, scale=(1.25, 1, 1)); sph(.008, (.35, -.05, .045), lem)
 
+# each thing on its own, as a real 3D model you can turn (21 Dec 2026, Marie: "can contents rotate?"): PEC_ICE_GLB=1 exports
+# assets/3d/ice-<key>.glb, one per thing, found by where it sits; the zinc, the oak, the racks and the drip tray stay behind
+ITEMS = {'ice': (-.12, .03, .99), 'milk': (.18, 0, .98), 'butter': (.3, -.04, .9), 'heart': (-.24, -.06, .48), 'cheese': (-.04, .1, .46),
+         'eggs': (.07, 0, .48), 'oysters': (.24, 0, .52), 'brain': (-.22, 0, .1), 'eyes': (0, 0, .1), 'hand': (.17, -.01, .05), 'lemon': (.31, -.05, .045)}
+if os.environ.get('PEC_ICE_GLB'):
+    SKIP = {'zinc', 'rack', 'oak', 'water'}
+    groups = {k: [] for k in ITEMS}
+    bpy.context.view_layer.update()
+    for o in bpy.context.scene.objects:
+        if o.type not in ('MESH', 'CURVE', 'FONT') or getattr(o, 'is_shadow_catcher', False): continue
+        if any(ms.material and ms.material.name.split('.')[0] in SKIP for ms in o.material_slots): continue
+        c = sum((o.matrix_world @ Vector(b) for b in o.bound_box), Vector()) / 8
+        if c.z > 1.2 or (abs(c.x) > W / 2 - .01): continue
+        k = min(ITEMS, key=lambda n: (Vector(ITEMS[n]) - c).length); groups[k].append(o)
+    for k, objs in groups.items():
+        for o in bpy.context.scene.objects: o.hide_render = o not in objs
+        P.export_glb('assets/3d/ice-%s.png' % k)
+    sys.exit()
 lamp_glow((0, -.45, .9), 3, (.9, .95, 1.), .3)
 shoot(s, '/home/claude/petunias-peculiarium/assets/rooms/icebox-open.png', elev=4, anchor='center', target=((900, 1300), (30, 30, 870, 1270)), key=1.2)
 from PIL import Image

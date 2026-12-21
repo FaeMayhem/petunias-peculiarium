@@ -320,3 +320,8 @@ html.calm .house .h-glayer .rm-bell.ring { animation-duration: .6s; }
 
 /* Lévi's Baphomet in the occult room: the engraving laid sharp in its frame, lit like the wall (21 Dec 2026) */
 .house .h-glayer .rm-print img { object-fit: fill; filter: brightness(.82) sepia(.15); box-shadow: inset 0 0 12px rgba(40,20,10,.5); }
+
+/* the icebox: the thing you took out, turning in your hand (21 Dec 2026) */
+.rm-ice-spin { width: 100%; height: 0; transition: height .3s; border-radius: 6px; overflow: hidden; }
+.rm-ice-spin.tt-on { height: min(260px, 50vw); background: radial-gradient(ellipse at 50% 40%, #39444c, #151a1e 75%); margin-top: .4rem; }
+.rm-ice-spin canvas { display: block; width: 100% !important; height: 100% !important; }
