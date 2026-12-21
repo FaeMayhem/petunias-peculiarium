@@ -58,8 +58,8 @@
     ".study .st-weekly{transform-origin:50% 100%}.study .st-weekly::before{content:'';position:absolute;inset:-10px -4px -12px}.specimen-card .sc-count a{color:#6b1f2a}.study .st-weekly.stirs{animation:wkRattle .9s ease-in-out}" +
     "@keyframes wkRattle{0%,100%{transform:none}12%,36%,60%{transform:rotate(-5deg)}24%,48%,72%{transform:rotate(4deg)}84%{transform:rotate(-2deg)}}" +
     "html.calm .study .st-weekly.stirs{animation:none}@media (prefers-reduced-motion:reduce){.study .st-weekly.stirs{animation:none}}" +
-    ".st-weekly .wk-tag{position:absolute;left:38%;top:30%;z-index:1;white-space:nowrap;pointer-events:none;padding:.25em .5em .05em 1.05em;transform:rotate(8deg);transform-origin:0 50%;" +
-      "background:#ece2c8;color:#3b2a1c;font:clamp(6px,1.2vw,10px)/1.5 'Homemade Apple','Segoe Script',cursive;clip-path:polygon(14% 0,100% 0,100% 100%,14% 100%,0 50%)}" +
+    ".st-weekly .wk-tag{position:absolute;left:38%;top:30%;z-index:1;white-space:nowrap;pointer-events:none;padding:.05em .4em .05em .95em;transform:rotate(8deg);transform-origin:0 50%;" +
+      "background:#ece2c8;color:#3b2a1c;font:italic 700 clamp(8px,1.5vw,12px)/1.35 Georgia,'Source Serif 4',serif;clip-path:polygon(14% 0,100% 0,100% 100%,14% 100%,0 50%)}" +
     ".wk-art{display:block;margin:0 auto .5rem;height:150px;width:auto}" +
     ".ledger .jar .wk-small{height:84px;width:auto;display:block;margin:0 auto}";
   document.head.appendChild(css);
