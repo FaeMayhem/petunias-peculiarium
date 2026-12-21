@@ -218,12 +218,12 @@
       return;
     }
     var h = H(); clear(); var L = layers();
-    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + faceFile(name, n) + '.webp?v=42">'; });
+    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + faceFile(name, n) + '.webp?v=43">'; });
     // floor and ceiling in 64 tiles, like the house's own: a browser drops a whole flat surface that crosses the eye
     ['floor', 'ceiling'].forEach(function (n) {
       for (var i = 0; i < 64; i++) { var t = el('span', 'h-tile', L[n]), cx = i % 8, cy = Math.floor(i / 8);
         t.style.left = (cx * 100 / 8) + '%'; t.style.top = (cy * 100 / 8) + '%';
-        t.style.backgroundImage = 'url(' + A + faceFile(name, n) + '.webp?v=42)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
+        t.style.backgroundImage = 'url(' + A + faceFile(name, n) + '.webp?v=43)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
     });
     h.stage.classList.add('rm-' + name); h.guest(true); cur = name;
     if (window.PeculiariumAtmos) window.PeculiariumAtmos.set(name, h.stage);
@@ -899,7 +899,7 @@
   }
   function pour(id) { tone(900, .15, 'sine', .02, 600); setTimeout(function () { noise(.5, 1800, .03); }, 120); if (window.PeculiariumPotion) window.PeculiariumPotion(id, 'From the bar cart in the library.'); }
   function library(L) {
-    figure(L, 'library', 'petunia');
+    // figure(L, 'library', 'petunia');   // taken out until she has a proper model (Marie, 21 Dec 2026)
     var shelf = function () { if (window.PeculiariumShelves) { window.PeculiariumShelves.open('library'); return; } say('Anatomy, law, folklore, ghost stories, and three copies of Gray’s.'); };
     var defs = {
       shelves: ['Shelves of books, floor to ceiling. Tap to read them.', shelf], 'shelves-r': ['More shelves. Tap to read them.', shelf],
@@ -1356,7 +1356,7 @@
   var SOUV = [['2026-11-01', 'A dance card, Pickwick Club, 1925', svgs('<rect x="14" y="4" width="32" height="42" rx="2" fill="#efe4c8" stroke="#8a6a3a"/><line x1="20" y1="14" x2="40" y2="14" stroke="#8a6a3a"/><line x1="20" y1="22" x2="40" y2="22" stroke="#8a6a3a"/><line x1="20" y1="30" x2="34" y2="30" stroke="#8a6a3a"/><path d="M30 4 Q30 -2 36 0" stroke="#b02040" fill="none" stroke-width="2"/>'), 'A dance card from the Pickwick Club, the night of the collapse. Three dances pencilled in. The fourth never happened.'],
     ['2026-11-01', 'A spider in a matchbox', svgs('<rect x="10" y="18" width="40" height="22" fill="#c84a30" stroke="#6a2a10"/><rect x="10" y="12" width="26" height="10" fill="#e8d8b0" stroke="#6a2a10"/><circle cx="40" cy="14" r="4" fill="#111"/><path d="M36 12 L30 8 M36 16 L30 20 M44 12 L50 8 M44 16 L50 20" stroke="#111" stroke-width="1.5"/>'), 'From John Quincy Adams’s spider diary. He watched them for hours. This one watches back.'],
     ['2026-11-01', 'A scrap of black veil', svgs('<path d="M8 8 Q30 2 52 8 L46 44 Q30 36 14 44 Z" fill="#111" opacity=".85"/><path d="M12 14 L48 14 M14 22 L46 22 M16 30 L44 30" stroke="#444" stroke-width=".8"/>'), 'Caught on a bramble on Georges Island. Nobody on the island owns a veil. Nobody living.'],
-    ['2026-11-01', 'An ether sponge in a glass bell', svgs('<path d="M16 44 L16 22 Q30 4 44 22 L44 44 Z" fill="#cfe4e4" opacity=".5" stroke="#9ab"/><ellipse cx="30" cy="38" rx="10" ry="6" fill="#e8d890"/><rect x="12" y="44" width="36" height="4" fill="#7a5a30"/>'), 'From the Ether Dome. Don’t lift the glass. Don’t sniff the glass. Don’t look at me like that.'],
+    ['2026-11-01', 'Morton’s ether inhaler', svgs('<path d="M16 44 L16 22 Q30 4 44 22 L44 44 Z" fill="#cfe4e4" opacity=".5" stroke="#9ab"/><ellipse cx="30" cy="38" rx="10" ry="6" fill="#e8d890"/><rect x="12" y="44" width="36" height="4" fill="#7a5a30"/>'), 'Morton’s inhaler, from the Ether Dome, October 1846. A glass globe, a sponge soaked in ether, a brass mouthpiece. Don’t sniff it. Don’t look at me like that.'],
     ['2026-11-29', 'A strip of very old linen', svgs('<path d="M6 30 Q20 20 30 28 T54 22 L54 30 Q40 36 30 34 T6 38 Z" fill="#c8b48a" stroke="#8a7040"/><path d="M14 32 L22 28 M30 31 L38 28" stroke="#8a7040"/>'), 'Padihershef’s. Mummy linen. He gave it freely, by which I mean he didn’t object.'],
     ['2026-11-26', 'A turkey wishbone', svgs('<path d="M30 46 L30 34 M30 34 Q18 20 14 6 M30 34 Q42 20 46 6" stroke="#e8dcc0" stroke-width="5" fill="none" stroke-linecap="round"/>'), 'Professor Webster gave the janitor a Thanksgiving turkey. The janitor still went through the wall. Make a wish.'],
     ['2026-12-06', 'A ticket: admit one, ten cents', svgs('<rect x="4" y="14" width="52" height="24" fill="#d8b860" stroke="#7a5a20"/><circle cx="4" cy="26" r="5" fill="#2a1c12"/><circle cx="56" cy="26" r="5" fill="#2a1c12"/><text x="30" y="30" font-size="9" text-anchor="middle" fill="#3a2a10" font-family="Georgia">ADMIT 10¢</text>'), 'Austin & Stone’s, Scollay Square. Ten cents. The exhibits paid a good deal more.'],
@@ -1369,13 +1369,15 @@
       tap(L, 'front', 'A pin on the map: ' + p[3], p[1] - 22, p[2] - 30, p[1] + 22, p[2] + 10, function () { say(p[4]); });
     });
     tap(L, 'front', 'A great chart of New England. Tap to open the map board.', ...B('front', 'chart', [60, 60, 764, 512]), function () { openFrame('map-board.html?embed=1', 'The map board'); });
+    // the shelves' own tap goes in first, so each souvenir's tap sits on top of it (21 Dec 2026, Marie: some souvenirs said nothing)
+    tap(L, 'right', 'The souvenir shelves', ...B('right', 'shelves', [360, 80, 780, 140]), function () { say('Something comes home from every story. The shelf fills as the season goes.'); });
     var shelf = SOUV.filter(function (it) { return day >= it[0]; });
     shelf.forEach(function (it, i) {
-      var row = i < 4 ? 0 : 1, col = i % 4, x = 372 + col * 102, y = row ? 336 : 176;
-      at(L, 'right', 'rm-souvenir', x, y, x + 86, y + 62, '<img alt="" src="' + A + 'souv-' + SOUV.indexOf(it) + '.png?v=3d1">');   // modelled in Blender (17 Dec): tools/props_curios3d.py
-      tap(L, 'right', it[1], x, y - 6, x + 86, y + 66, function () { say(it[3]); });
+      // standing on the two boards of the re-rendered wall (tops at y 262 and 325), four to a board (21 Dec 2026: they floated)
+      var row = i < 4 ? 0 : 1, col = i % 4, x = 380 + col * 82, yb = row ? 325 : 262;
+      at(L, 'right', 'rm-souvenir', x, yb - 55, x + 76, yb, '<img alt="" src="' + A + 'souv-' + SOUV.indexOf(it) + '.png?v=3d2">');   // modelled in Blender: tools/props_curios3d.py
+      tap(L, 'right', it[1], x - 2, yb - 60, x + 78, yb + 4, function () { say(it[3]); });
     });
-    tap(L, 'right', 'The souvenir shelves', ...B('right', 'shelves', [360, 80, 780, 140]), function () { say('Something comes home from every story. The shelf fills as the season goes.'); });
     tap(L, 'right', 'A globe', ...B('right', 'globe', [76, 406, 284, 800]), function (b) { b.classList.remove('tapped'); void b.offsetWidth; b.classList.add('tapped'); say(pick('globe', ['It spins. It always stops at Boston. I’ve stopped asking why.', 'Somebody has drawn a small skull on Massachusetts.'])); });
     tap(L, 'back', 'The door, back to the hall', ...B('back', 'door', [300, 170, 524, 800]), function () { creak(); go('hall', 'door'); });
     // the map cabinet (16 Dec, Marie): one drawer per story; open one and the map unrolls. Maps: tools/rooms_art10.py

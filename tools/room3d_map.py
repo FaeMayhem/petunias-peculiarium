@@ -53,11 +53,7 @@ def build():
     frame_pic(os.path.join(ART, 'map-chart.png'), 3.4, 2.2, (0, FY - .06, 1.85), (math.pi / 2, 0, 0), gilt, name='chart', border=.1)
     sh = []
     for z in (2.35, 2.0): sh.append(box((.25, 1.8, .03), (RX - .13, -.7, z), wood, .006))
-    rnd = random.Random(3)
-    for k in range(10):
-        z = 2.365 if k < 5 else 2.015; y = -1.45 + (k % 5) * .35
-        sh.append([sph(.05, (RX - .13, y, z + .05), mat('shell%d' % k, (.9, .8, .7), rough=.3, coat=.6), (1, 1.4, .8)), cyl(.04, .14, (RX - .13, y, z + .07), mat('bott%d' % k, (.3, .6, .4), rough=.05, transmission=.8)),
-                   box((.1, .1, .1), (RX - .13, y, z + .05), mat('box%d' % k, (.3, .1, .1), rough=.5), .02)][k % 3])
+    # (the shells, bottles and boxes that stood here read as jars waiting to be filled; the shelves are kept clear for the souvenirs: Marie, 21 Dec 2026)
     hot('shelves', *sh)
     gb = [lathe([(.25, 0), (.05, .06), (.04, .8), (.08, .85)], (RX - .7, 1.4, 0), wood), sph(.3, (RX - .7, 1.4, 1.15), mat('globe', (.55, .65, .55), rough=.4, tex=T['marble'], scale=1.5, amt=.5))]
     bpy.ops.mesh.primitive_torus_add(major_radius=.33, minor_radius=.012, location=(RX - .7, 1.4, 1.15), rotation=(math.pi / 2, .4, 0)); r = bpy.context.active_object; r.data.materials.append(brass); gb.append(r)

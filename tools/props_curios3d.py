@@ -92,13 +92,19 @@ def souv_veil():
     cyl(.0012, .06, (.0, .03, .002), mat('bramble', (.2, .14, .08), rough=.8), rot=(0, math.pi / 2, .3), verts=6)
     floor_shadow(); return s
 def souv_ether():
-    s = reset(); w = woodm((.12, .06, .03), 'bellbase')
-    cyl(.034, .008, (0, 0, .004), w, verts=48)
-    bell = lathe([(0, .008), (.03, .008), (.03, .05), (.026, .062), (.016, .07), (.006, .074), (.007, .08), (.003, .084), (0, .084)], (0, 0, 0), glass(rough=.02), segs=48)
-    bell.modifiers.new('s', 'SOLIDIFY').thickness = .001
-    sp = sph(.014, (0, 0, .018), mat('sponge', (.75, .6, .3), rough=1, tex=TX['nap'], scale=40, amt=.6, bump=.8), (1.2, 1, .7))
+    """Morton's ether inhaler, 1846 (21 Dec 2026, Marie: "an anesthetic pear-shaped glass", not a bell jar): a pear-shaped glass globe lying
+    on its side in a wooden cradle, a sponge inside, a brass mouthpiece with its valve at the narrow end and an open neck on top for the air"""
+    s = reset(); w = woodm((.12, .06, .03), 'cradle'); br = brass((.75, .52, .22), rough=.3)
+    prof = [(0, 0), (.012, .001), (.021, .008), (.025, .02), (.024, .032), (.019, .044), (.011, .054), (.006, .062), (.0055, .072)]
+    g = lathe(prof, (0, 0, 0), glass(rough=.02), segs=48); g.modifiers.new('s', 'SOLIDIFY').thickness = .0012
+    g.rotation_euler = (0, math.pi / 2, 0); g.location = (-.036, 0, .027)
+    sp = sph(.016, (-.016, 0, .025), mat('sponge', (.75, .6, .3), rough=1, tex=TX['nap'], scale=40, amt=.6, bump=.8), (1.2, 1, .8))
     d = sp.modifiers.new('d', 'DISPLACE'); t = bpy.data.textures.new('sp', 'CLOUDS'); t.noise_scale = .004; d.texture = t; d.strength = .003
-    cyl(.0025, .012, (0, 0, .004), mat('saucer', (.9, .9, .88), rough=.3), verts=24)
+    cyl(.0065, .012, (.04, 0, .027), br, rot=(0, math.pi / 2, 0), verts=24)                       # the valve housing
+    cyl(.0045, .016, (.054, 0, .027), br, rot=(0, math.pi / 2, 0), verts=24, r2=.007)             # the mouthpiece, flaring
+    neck = cyl(.0045, .012, (-.014, 0, .055), glass(rough=.02), verts=24); cyl(.0048, .003, (-.014, 0, .061), br, verts=24)   # the air inlet
+    for x in (-.03, .012): box((.008, .034, .016), (x, 0, .008), w, bevel=.002)                  # the cradle
+    box((.06, .03, .004), (-.009, 0, .002), w, bevel=.001)
     floor_shadow(); return s
 def souv_linen():
     s = reset(); m = mat('linen', (.55, .45, .3), rough=.95, tex=TX['nap'], scale=25, amt=.5, bump=.5)
@@ -111,16 +117,19 @@ def souv_linen():
     o = cloth_mesh('linen', 1, 1, 160, 6, fn, m); o.modifiers.new('s', 'SOLIDIFY').thickness = .0008
     floor_shadow(); return s
 def souv_wishbone():
+    """a turkey's furcula (21 Dec 2026, Marie: the old one read as a tuning fork): two flattened arms springing from a rounded joint, bowing
+    outward and closing a little toward their tips, thinning as they go, with the small flat keel-plate at the joint; no stem"""
     s = reset(); b = bone_mat('wish', (.86, .78, .6))
-    pp = [(-.022, .044, .003), (-.014, .026, .003), (-.006, .008, .003), (0, 0, .003), (.006, .008, .003), (.014, .026, .003), (.022, .044, .003)]
-    cu = bpy.data.curves.new('wb', 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = .0022; cu.bevel_resolution = 3; cu.use_fill_caps = True
-    spl = cu.splines.new('NURBS'); spl.points.add(len(pp) - 1)
-    for q, c in zip(spl.points, pp): q.co = (c[0], c[1], c[2], 1)
-    spl.order_u = 3; spl.use_endpoint_u = True
-    o = bpy.data.objects.new('wb', cu); bpy.context.collection.objects.link(o); o.data.materials.append(b)
-    for sgn in (-1, 1): sph(.0026, (sgn * .022, .044, .003), b)
-    sph(.0045, (0, -.002, .003), b, (1.3, .9, .7))
-    cyl(.0018, .012, (0, -.008, .003), b, rot=(math.pi / 2, 0, 0), verts=10)
+    for sgn in (-1, 1):
+        pp = [(0, 0, .003), (sgn * .008, .01, .003), (sgn * .017, .024, .003), (sgn * .023, .04, .003), (sgn * .024, .054, .003), (sgn * .021, .064, .003)]
+        cu = bpy.data.curves.new('wb', 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = .0024; cu.bevel_resolution = 4; cu.use_fill_caps = True
+        spl = cu.splines.new('NURBS'); spl.points.add(len(pp) - 1)
+        for q, c, rad in zip(spl.points, pp, (1.25, 1.1, .95, .8, .7, .6)): q.co = (c[0], c[1], c[2], 1); q.radius = rad
+        spl.order_u = 4; spl.use_endpoint_u = True
+        o = bpy.data.objects.new('wb', cu); bpy.context.collection.objects.link(o); o.data.materials.append(b); o.scale = (1, 1, .65)   # flattened, as bird bone is
+        sph(.0017, (sgn * .021, .064, .003), b, (1, 1.3, .7))
+    sph(.0042, (0, -.0012, .003), b, (1.25, 1.0, .6))          # the rounded joint
+    sph(.0032, (0, -.0045, .0025), b, (1.0, .7, .35))          # the little keel plate under it
     floor_shadow(); return s
 def souv_ticket():
     s = reset()
