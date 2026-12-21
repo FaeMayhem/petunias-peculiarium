@@ -14,7 +14,7 @@ import html
 import os
 import re
 
-CSS_VERSION = "110"
+CSS_VERSION = "115"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FONTS = ('<link href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=IM+Fell+English:ital@0;1'
          '&family=IM+Fell+English+SC&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400'
@@ -82,8 +82,8 @@ def footer(up):
       <p>Write to Petunia: <a href="mailto:{MAIL}">{MAIL}</a></p>
     </div>
   </footer>
-  <script src="{up}assets/cabinet.js?v=9" defer></script>
-  <script src="{up}assets/curios.js?v=44" defer></script>
+  <script src="{up}assets/cabinet.js?v=11" defer></script>
+  <script src="{up}assets/curios.js?v=54" defer></script>
   <script src="{up}assets/wonders.js?v=17" defer></script>
 </body>
 </html>
@@ -112,6 +112,8 @@ TRANSCRIPTS = [
      "episodes/ep05-worth-his-weight-in-dimes.html", "3oNqITQ03BxLQNaYP7NaDj"),
     ("ep06.txt", "ep06-boon-appetit", "Boon Appétit", "Episode 6",
      "episodes/ep06-boon-appetit.html", "1fet7oP2iwjuxGEWfpxsG2"),
+    ("ep07.txt", "ep07-a-long-winters-nap", "A Long Winter's Nap", "Episode 7",
+     "episodes/ep07-a-long-winters-nap.html", "6cUBqzifhmZUbzPgkpKoQg"),
 ]
 
 SPEAKER = re.compile(r"^([A-Z][A-Z .'\-]{1,40}):\s*(.*)$")
@@ -385,36 +387,13 @@ NEW_EPISODES = {
                "Storm waves: crosbychris, Freesound. Wood breaking: InspectorJ, Freesound (CC BY 4.0). Wood planks: LampEight, Freesound.",
                "Lamp and cabinet sounds: Pixabay."],
     ),
-}
-
-
-import json as _json
-MORE_LINKS = _json.load(open(os.path.join(ROOT, "tools", "more_links.json")))
-
-
-def chapters_html(chs):
-    rows = "\n".join(f'        <li><span class="t">{t}</span> {E(name)}</li>' for t, name in chs)
-    return f"""    <details class="chapters" open>
-      <summary>Chapters</summary>
-      <ol>
-{rows}
-      </ol>
-    </details>
-"""
-
-
-# ---------------------------------------------------------------------------
-# PENDING: episodes that are finished but not released yet. Not built.
-# On release day: add its Spotify episode id and transcript, then move the entry
-# into NEW_EPISODES, build, and do the rest of the new-episode checklist.
-PENDING_EPISODES = {
     "ep07-a-long-winters-nap": dict(
         release="2026-12-20",
         kicker='Season 1, Episode 7 · <span class="tag">Dark history</span>',
         title="A Long Winter's Nap",
         tagline="Christmas Eve 1919, the American House, Chicopee Falls, Massachusetts",
         desc="Sources, images and transcript for Episode 7: the poisoned Christmas whiskey of 1919 and the Brooklyn undertaker who sold it.",
-        spotify="TODO", transcript="ep07-a-long-winters-nap",
+        spotify="6cUBqzifhmZUbzPgkpKoQg", transcript="ep07-a-long-winters-nap",
         chapters=[("0:00", "The drawer opens"), ("1:27", "A dry Christmas"), ("3:09", "The American House"),
                   ("4:20", "The waiting"), ("4:54", "Christmas Day"), ("6:18", "What it does"),
                   ("7:52", "Back down the river"), ("8:50", "The undertaker"), ("9:24", "The fight on the canal"),
@@ -423,7 +402,7 @@ PENDING_EPISODES = {
         story=["On Christmas Eve, 1919, three weeks before national Prohibition, word went up the Connecticut River that good French whiskey had come in. At the American House in Chicopee Falls, men off their shifts at the Fisk tire plant stopped in for one. By Christmas Day they were going blind, and within the week dozens were dead in Chicopee, Holyoke, Springfield and Hartford. Petunia follows the bottle back down the river to New Haven, New York, and a Brooklyn undertaker named John Romanelli, who knew exactly what wood alcohol was for.",
                "In the footnotes, Marie looks at why every death toll is different, the dates, the American House, the trials nobody can find, Romanelli's later life, the government's own poisoned alcohol, Christmas Eve 1926 at Bellevue Hospital, Dr. Charles Norris, and the cure nobody knew about in 1919."],
         note="This episode describes a mass poisoning, deaths at Christmas, blindness, and a street fight with gunfire.",
-        images=[],  # TODO: Marie's downloads go in images/ep07/
+        images=[],  # Marie's downloads can go in images/ep07/
         visit="The American House stood at Main and Court Streets in Chicopee Falls, roughly where the district court building is today.",
         sources=[
             ("New England Historical Society, “The 1919 Christmas Eve Massacre and the Mobster Who Got Away With Murder”", "https://newenglandhistoricalsociety.com/1919-christmas-eve-massacre-and-mobster-got-away-murder/"),
@@ -452,6 +431,29 @@ PENDING_EPISODES = {
                "Drawer, cork, pour, wind, clock and church bell sounds: BigSoundBank (CC0).",
                "Bar chatter, footsteps in snow, lamp and cabinet sounds: Pixabay."],
     ),
+}
+
+
+import json as _json
+MORE_LINKS = _json.load(open(os.path.join(ROOT, "tools", "more_links.json")))
+
+
+def chapters_html(chs):
+    rows = "\n".join(f'        <li><span class="t">{t}</span> {E(name)}</li>' for t, name in chs)
+    return f"""    <details class="chapters" open>
+      <summary>Chapters</summary>
+      <ol>
+{rows}
+      </ol>
+    </details>
+"""
+
+
+# ---------------------------------------------------------------------------
+# PENDING: episodes that are finished but not released yet. Not built.
+# On release day: add its Spotify episode id and transcript, then move the entry
+# into NEW_EPISODES, build, and do the rest of the new-episode checklist.
+PENDING_EPISODES = {
 }
 
 

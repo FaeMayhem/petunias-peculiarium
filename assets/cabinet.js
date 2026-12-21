@@ -18,7 +18,8 @@
     "episodes/ep04-turkey-for-mr-littlefield.html",
     "episodes/bonus-padihershef.html",
     "episodes/ep05-worth-his-weight-in-dimes.html",
-    "episodes/ep06-boon-appetit.html"
+    "episodes/ep06-boon-appetit.html",
+    "episodes/ep07-a-long-winters-nap.html"
   ];
 
   /* ---------- the ghost blinks ---------- */
