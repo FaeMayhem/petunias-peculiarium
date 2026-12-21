@@ -66,19 +66,31 @@ def build():
     hot('zodiac', cyl(.4, .04, (-1.55, BY + .03, 1.9), gilt, rot=(math.pi / 2, 0, 0)), plane_img(os.path.join(ART, 'occult-zodiac.png'), .72, .64, (-1.55, BY + .06, 1.9), (math.pi / 2, 0, math.pi)))
     frame_pic(os.path.join(ART, 'occult-chart.png'), .6, .88, (1.5, BY + .06, 1.8), (math.pi / 2, 0, math.pi), gilt, name='chart', border=.05)
     # ---------------------------------------------------------------- left: the divination table and the orrery
-    dt = [cyl(.5, .04, (LX + .9, .2, .75), mat('baize', (.05, .2, .1), rough=.9, sheen=.6)), lathe([(.25, 0), (.05, .1), (.04, .73)], (LX + .9, .2, 0), wood)]
-    for k in range(7): dt.append(box((.07, .11, .003), (LX + .7 + .07 * (k % 4), -.05 + .14 * (k // 4), .772), mat('card%d' % k, (.9, .85, .7) if k % 2 else (.6, .1, .1), rough=.7), 0, rot=(0, 0, .1 * k)))
-    dt.append(cyl(.003, .3, (LX + 1.1, .4, 1.05), brass)); dt.append(sph(.025, (LX + 1.1, .4, .89), mat('crystal', (.9, .7, 1), rough=.02, transmission=1), (1, 1, 1.5)))
-    dt.append(lathe([(.03, 0), (.05, .05), (.045, .06)], (LX + 1.0, .5, .77), mat('cup', (.9, .9, .92), rough=.2, coat=.6)))
+    # a Victorian card table (21 Dec 2026, Marie: it read as a sideways disc with no feet): a square top with a green baize inset and a
+    # mahogany rim, a shaped apron, four turned legs on brass castors, set out into the room with the cards dealt on it
+    tx, ty, th = LX + .62, .3, .74;   # back near the wall, so its legs show from where you stand
+    mah = mat('mahog', (.2, .06, .03), rough=.35, coat=.5, tex=T['woodv'], scale=1.5, amt=.4)
+    dt = [box((.86, .86, .035), (tx, ty, th), mah, .01), box((.74, .74, .006), (tx, ty, th + .019), mat('baize', (.02, .12, .055), rough=.95, sheen=.7), 0)]
+    for sx, sy in ((-1, 0), (1, 0), (0, -1), (0, 1)): dt.append(box((.78 if sy else .04, .04 if sy else .78, .1), (tx + sx * .37, ty + sy * .37, th - .07), mah, .006))
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            dt.append(lathe([(.035, 0), (.03, .06), (.022, .25), (.034, .4), (.026, .5), (.03, .62), (.038, .66), (.038, .69)], (tx + sx * .37, ty + sy * .37, .02), mah, segs=20))
+            dt.append(sph(.022, (tx + sx * .37, ty + sy * .37, .022), mat('castor', (.75, .55, .22), metal=1, rough=.3)))
+    for k in range(7): dt.append(box((.07, .11, .003), (tx - .2 + .09 * (k % 4), ty - .12 + .16 * (k // 4), th + .024), mat('card%d' % k, (.9, .85, .7) if k % 2 else (.6, .1, .1), rough=.7), 0, rot=(0, 0, .1 * k)))
+    dt.append(cyl(.003, .3, (tx + .25, ty + .25, th + .35), brass)); dt.append(sph(.025, (tx + .25, ty + .25, th + .19), mat('crystal', (.9, .7, 1), rough=.02, transmission=1), (1, 1, 1.5)))
+    dt.append(lathe([(.03, 0), (.05, .05), (.045, .06)], (tx + .2, ty - .25, th + .02), mat('cup', (.9, .9, .92), rough=.2, coat=.6)))
     hot('divination', *dt)
-    orr = [lathe([(.2, 0), (.05, .06), (.03, .9), (.05, .95)], (LX + .6, -1.6, 0), brass), sph(.08, (LX + .6, -1.6, 1.05), mat('sun', (1, .8, .3), emit=((1, .7, .2), 3)))]
+    OX, OY = LX + .55, -1.3   # out of the corner, clear of the wall (21 Dec 2026, Marie: it merged with the wall)
+    orr = [lathe([(.24, 0), (.06, .07), (.035, .95), (.06, 1.0)], (OX, OY, 0), brass), sph(.09, (OX, OY, 1.1), mat('sun', (1, .8, .3), emit=((1, .7, .2), 1.2)))]
     for k, (r, c) in enumerate(((.15, (.6, .6, .6)), (.22, (.9, .7, .4)), (.3, (.2, .4, .8)), (.38, (.8, .3, .2)), (.48, (.8, .7, .5)), (.56, (.9, .8, .6)))):
         a = k * 1.7 + .5
-        orr.append(cyl(.009, r, (LX + .6 + r / 2 * math.cos(a), -1.6 + r / 2 * math.sin(a), 1.05), brass, rot=(0, math.pi / 2, a)))   # arms thick enough to read: the planets were floating (17 Dec)
-        orr.append(cyl(.006, .05, (LX + .6 + r * math.cos(a), -1.6 + r * math.sin(a), 1.05 - .025), brass))
-        orr.append(sph(.025 + .006 * k, (LX + .6 + r * math.cos(a), -1.6 + r * math.sin(a), 1.05 + .02 + .006 * k), mat('pl%d' % k, c, rough=.4)))
+        orr.append(cyl(.009, r, (OX + r / 2 * math.cos(a), OY + r / 2 * math.sin(a), 1.1), brass, rot=(0, math.pi / 2, a)))   # arms thick enough to read: the planets were floating (17 Dec)
+        orr.append(cyl(.006, .05, (OX + r * math.cos(a), OY + r * math.sin(a), 1.1 - .025), brass))
+        orr.append(sph(.03 + .007 * k, (OX + r * math.cos(a), OY + r * math.sin(a), 1.1 + .02 + .007 * k), mat('pl%d' % k, c, rough=.4)))
     hot('orrery', *orr)
-    area((0, 0, Hh - .1), 80, 3.6, (.9, .8, 1))
+    area((0, 0, Hh - .1), 150, 3.6, (.95, .86, 1))   # brighter (21 Dec 2026, Marie: hard to see what's in here)
+    area((0, -1.0, 1.4), 45, 2.0, (1, .82, .62), rot=(math.pi / 2, 0, 0))   # warm fill from the arch side
+    point((LX + .62, .3, 1.75), 45, (1, .75, .45), .05)   # a lamp low over the card table
     s.render.use_freestyle = False
     return s
 

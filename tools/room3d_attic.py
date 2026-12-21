@@ -98,9 +98,29 @@ def build():
         box((.12, .25, .02), (-.75, FY - .22, 1.66), rv, .01, rot=(.4, 0, 0)), sph(.012, (-.79, FY - .6, 1.85), mat('eye', (.9, .6, .1), rough=.05, emit=((.9, .5, .1), .5))),
         lathe([(.12, 0), (.1, .06)], (-.75, FY - .4, 1.58), beam))
     lb = mat('fleece', (.82, .78, .7), rough=1, sheen=1)
-    hot('lamb', lathe([(.16, 0), (.15, .03)], (.7, FY - .4, 1.58), beam), sph(.1, (.7, FY - .4, 1.72), lb, (1.4, .8, .8)),
-        sph(.055, (.62, FY - .5, 1.8), lb), sph(.055, (.78, FY - .5, 1.8), lb),
-        sph(.16, (.7, FY - .4, 1.66), glass, (1, 1, 1.4)))
+    # the two-headed lamb (21 Dec 2026, Marie: it didn't look like one): a newborn lamb on four thin legs on a turned base, turned three-
+    # quarters toward you so both heads show, one neck forking into two heads splayed left and right, each with a long face, ears out
+    # sideways, dark eyes and a pink muzzle, under a tall glass dome. P(fwd, side, up): fwd is toward the viewer, side is across the view
+    lx, ly, lz, S = .7, FY - .4, 1.61, 1.25; face = mat('lface', (.86, .82, .74), rough=.8, sheen=.6); dk = mat('lhoof', (.12, .1, .09), rough=.5)
+    ca, sa = math.cos(.5), math.sin(.5)
+    def P(f, sd, u): x, y = sd * S, -f * S; return (lx + x * ca - y * sa, ly + x * sa + y * ca, lz + u * S)
+    lm = [lathe([(.19, 0), (.18, .03)], (lx, ly, 1.58), beam)]
+    body = sph(.085 * S, P(0, 0, .17), lb, (.85, .8, 1.5)); body.rotation_euler = (math.pi / 2, 0, .5); lm.append(body)
+    for f in (-1, 1):
+        for sd in (-1, 1):
+            lm.append(cyl(.011 * S, .14 * S, P(f * .08, sd * .035, .07), face)); lm.append(cyl(.012 * S, .015 * S, P(f * .08, sd * .035, .006), dk))
+    lm.append(sph(.042 * S, P(.11, 0, .22), lb, (1.1, 1, 1.1)))
+    for sd in (-1, 1):
+        lm.append(sph(.034 * S, P(.15, sd * .045, .27), lb))
+        lm.append(sph(.024 * S, P(.19, sd * .062, .25), face, (1.2, 1.2, 1.25)))
+        lm.append(sph(.01 * S, P(.225, sd * .07, .236), mat('lnose', (.75, .5, .5), rough=.6)))
+        for e in (-1, 1):
+            lm.append(sph(.006 * S, P(.2, sd * .062 + e * .017, .262), mat('leye', (.02, .02, .02), rough=.1, coat=1)))
+            lm.append(sph(.014 * S, P(.15, sd * .045 + e * .038, .285), face, (1.5, .5, .3)))
+    lm.append(sph(.014 * S, P(-.13, 0, .19), lb))
+    lm.append(sph(.2, (lx, ly, lz + .17), glass, (1, 1, 1.45)))
+    point((lx - .1, ly - .6, lz + .5), 6, (1, .85, .65), .02)      # a little light on it, so it reads in the gloom
+    hot('lamb', *lm)
     # ---------------------------------------------------------------- right: trunks, hatboxes, jewellery, the dress form
     tr = []
     for k, (y, z, w, c) in enumerate(((1.4, .25, .9, (.3, .12, .06)), (1.4, .7, .8, (.12, .14, .2)), (.3, .25, .95, (.18, .1, .06)))):
