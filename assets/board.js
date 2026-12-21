@@ -40,7 +40,7 @@
   };
   var isCollector = function () { try { return localStorage.getItem("pec-collector") === "1"; } catch (e) { return false; } };
   var stickerSrc = function (name) {
-    for (var k = 0; k < STICKERS.length; k++) if (STICKERS[k][0] === name) return here + "assets/stickers/" + name + "." + (STICKERS[k][2] || "svg") + (STICKERS[k][2] === "png" ? "?v=2" : "");
+    for (var k = 0; k < STICKERS.length; k++) if (STICKERS[k][0] === name) return here + "assets/stickers/" + name + "." + (STICKERS[k][2] || "svg") + (STICKERS[k][2] === "png" ? "?v=3" : "");
     return "";
   };
   var layer = null;

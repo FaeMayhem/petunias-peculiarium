@@ -313,7 +313,7 @@
                                     'The tag says “To the basement.” It’s empty for now. The pieces are hidden all over the house, behind little brass keyholes.']));
       });
       crate.innerHTML = '<img src="assets/house/crate.png?v=3d1" alt="">';   // modelled in Blender (17 Dec): tools/props_gtable.py
-      var heart = el('img', 'h-heartjar', crate); heart.src = 'assets/stickers/heart-jar.png'; heart.alt = '';
+      var heart = el('img', 'h-heartjar', crate); heart.src = 'assets/stickers/heart-jar.png?v=3'; heart.alt = '';
       function worksShown() { var G = window.PeculiariumGames; heart.style.display = G && G.on('works') ? 'none' : ''; }
       worksShown(); document.addEventListener('pec-games', worksShown);
       // HIDDEN POTIONS (9 Dec, Marie: surprises, nothing to collect). Tiny glowing vials tucked into corners; which ones are out changes daily.
