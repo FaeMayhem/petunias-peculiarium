@@ -98,7 +98,7 @@ def build():
     nc += [box((.45, .45, .2), (RX - .3, gy, gz + .1), wood, .02), cyl(.18, .01, (RX - .3, gy, gz + .21), mat('record', (.02, .02, .02), rough=.25, coat=.6)),
            cyl(.05, .012, (RX - .3, gy, gz + .217), mat('label', (.55, .08, .08), rough=.6)), cyl(.012, .3, (RX - .2, gy + .1, gz + .31), brass, rot=(0, .6, 0)),
            cyl(.03, .5, (RX - .25, gy, gz + .48), brass, rot=(0, -.5, 0), r2=.08),
-           lathe([(.035, 0), (.06, .2), (.13, .42), (.28, .58), (.34, .62), (.35, .63)], (RX - .5, gy + .05, gz + .55), brass, rot=(1.05, 0, 0))]
+           lathe([(.035, 0), (.06, .2), (.13, .42), (.28, .58), (.34, .62), (.35, .63)], (RX - .38, gy, gz + .55), brass, rot=(1.05, 0, -.85))]
     hot('necro', *nc)
     # ---------------------------------------------------------------- behind: the ASTROLOGY door, the way back, the crystal ball, the hair wreath
     BY = -D / 2

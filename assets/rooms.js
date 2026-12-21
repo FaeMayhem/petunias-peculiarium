@@ -218,12 +218,12 @@
       return;
     }
     var h = H(); clear(); var L = layers();
-    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + faceFile(name, n) + '.webp?v=46">'; });
+    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + faceFile(name, n) + '.webp?v=47">'; });
     // floor and ceiling in 64 tiles, like the house's own: a browser drops a whole flat surface that crosses the eye
     ['floor', 'ceiling'].forEach(function (n) {
       for (var i = 0; i < 64; i++) { var t = el('span', 'h-tile', L[n]), cx = i % 8, cy = Math.floor(i / 8);
         t.style.left = (cx * 100 / 8) + '%'; t.style.top = (cy * 100 / 8) + '%';
-        t.style.backgroundImage = 'url(' + A + faceFile(name, n) + '.webp?v=46)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
+        t.style.backgroundImage = 'url(' + A + faceFile(name, n) + '.webp?v=47)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
     });
     h.stage.classList.add('rm-' + name); h.guest(true); cur = name;
     if (window.PeculiariumAtmos) window.PeculiariumAtmos.set(name, h.stage);
@@ -547,7 +547,12 @@
   function occult(L) {
     tap(L, 'back', 'The arch, back to the library', ...B('back', 'arch', [300, 80, 525, 800]), function () { tone(70, 1.2, 'sawtooth', .02, 50); fade('Back through the case…', function () { build('library'); }); });
     tap(L, 'front', 'An altar, with candles, a cup and a book', ...B('front', 'altar', [180, 440, 650, 720]), function () { say(pick('alt', ['My grandmother’s altar. She believed in it. I believe in her.', 'Don’t touch the cup. It isn’t wine and it isn’t empty.'])); });
-    tap(L, 'front', 'A print of a winged figure', ...B('front', 'print', [270, 50, 550, 340]), function () { say('Eliphas Lévi drew him in 1856. The family thought he looked like Uncle Ambrose.'); });
+    // Lévi's own engraving, sharp, laid in the frame; tap to look closer (21 Dec 2026, Marie: the Baphomet wanted more detail)
+    (function () { var pb = B('front', 'print', [329, 212, 495, 421]), iw = (pb[2] - pb[0]) * .085, ih = (pb[3] - pb[1]) * .07;
+      img(L, 'front', 'occult-print.webp?v=1', pb[0] + iw, pb[1] + ih, pb[2] - iw, pb[3] - ih * .45, 'rm-print'); })();
+    tap(L, 'front', 'A print: Éliphas Lévi’s Baphomet, 1856. Tap to look closer', ...B('front', 'print', [270, 50, 550, 340]), function () {
+      H().closer('assets/rooms/occult-print-big.webp?v=1', 'Éliphas Lévi, Baphomet, 1856', pick('baph', ['Lévi drew him for his book on high magic. The family thought he looked like Uncle Ambrose.', 'Solve on one arm, coagula on the other: take apart, put together. That’s anatomy, too.']));
+    });
     tap(L, 'right', 'Grimoires on the shelves', ...B('right', 'grimoires', [38, 60, 500, 560]), function () { if (window.PeculiariumShelves) { window.PeculiariumShelves.open('occult'); return; } say(pick('grim', ['The family library. Half of it is nonsense, and the other half works.', 'The Key of Solomon, three copies. They disagree with each other.'])); });
     tap(L, 'right', 'Aunt Celandine’s case: a spirit trumpet, notebooks, a black mirror', ...B('right', 'celandine', [540, 260, 780, 796]), function () { say('Aunt Celandine’s things. The trumpet still hums when someone dies on our street.'); });
     tap(L, 'back', 'A zodiac wheel', ...B('back', 'zodiac', [70, 190, 240, 340]), function () { say('When the planets line up just so, the linen cupboard upstairs goes somewhere else. Not yet.'); });
@@ -1699,6 +1704,6 @@
   }
 
   // the style sheet for the rooms, alongside the house's
-  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=35'; document.head.appendChild(l); })();
+  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=36'; document.head.appendChild(l); })();
   window.PeculiariumRooms = { go: go, out: out, current: function () { return cur; }, keys: keyRing };
 })();

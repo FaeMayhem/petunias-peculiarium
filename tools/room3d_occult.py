@@ -41,7 +41,8 @@ def build():
         L = math.hypot(x1 - x0, y1 - y0); box((L, .02, .004), ((x0 + x1) / 2, (y0 + y1) / 2, .004), chalk, 0, rot=(0, 0, math.atan2(y1 - y0, x1 - x0)))
     FY = D / 2; RX = W / 2; BY = -D / 2; LX = -W / 2
     # ---------------------------------------------------------------- ahead: the altar under the winged figure
-    frame_pic(os.path.join(ART, 'occult-print.png'), .9, .95, (0, FY - .06, 2.1), (math.pi / 2, 0, 0), gilt, name='print', border=.06)
+    # Éliphas Lévi's Baphomet (1856, public domain, via Wikimedia Commons), aged to a foxed print (21 Dec 2026, Marie: more intricate)
+    frame_pic(os.path.join(ART, 'occult-print.png'), .76, 1.0, (0, FY - .06, 2.05), (math.pi / 2, 0, 0), gilt, name='print', border=.06)
     al = [box((1.6, .6, .95), (0, FY - .35, .48), black, .02), box((1.7, .65, .04), (0, FY - .35, .97), wood, .01)]
     for sx in (-.6, .6):
         al += [lathe([(.06, 0), (.04, .03), (.015, .08), (.015, .3), (.035, .33)], (sx, FY - .35, .99), brass), cyl(.02, .3, (sx, FY - .35, 1.47), wax), sph(.012, (sx, FY - .35, 1.64), flame, (1, 1, 2.2))]
