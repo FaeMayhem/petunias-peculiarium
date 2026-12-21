@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Marie’s room in 3D (test run) · Petunia’s Peculiarium</title>
+  <base href="../">
+  <style>
+    html, body { margin: 0; height: 100%; background: #120c0a; color: #e9dcc4; font: 16px Georgia, serif; overflow: hidden; }
+    #r3-stage { position: fixed; inset: 0; touch-action: none; cursor: grab; }
+    #r3-stage canvas { display: block; width: 100%; height: 100%; }
+    .r3-bar { position: fixed; left: 0; right: 0; top: 0; display: flex; gap: .6rem; align-items: center; padding: max(.6rem, env(safe-area-inset-top)) 1rem .6rem;
+      background: linear-gradient(rgba(18,12,10,.85), transparent); pointer-events: none; }
+    .r3-bar a, .r3-bar button { pointer-events: auto; color: #e9dcc4; background: rgba(40,26,18,.85); border: 1px solid #8f6a3a; border-radius: 4px; padding: .4rem .7rem; font: inherit; font-size: .9rem; text-decoration: none; }
+    .r3-bar .t { font-style: italic; opacity: .85; margin-right: auto; }
+    #r3-say { position: fixed; left: 50%; bottom: max(1.2rem, env(safe-area-inset-bottom)); transform: translate(-50%, 1rem); max-width: min(34rem, 88vw); padding: .7rem 1rem;
+      background: #f1e6cc; color: #2a1a10; border-radius: 4px; box-shadow: 0 6px 20px rgba(0,0,0,.5); opacity: 0; transition: opacity .3s, transform .3s; pointer-events: none; font-style: italic; }
+    #r3-say.on { opacity: 1; transform: translate(-50%, 0); }
+    .r3-hint { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); font-style: italic; opacity: .8; pointer-events: none; transition: opacity .6s; }
+    html.r3-ready .r3-hint { opacity: 0; }
+  </style>
+</head>
+<body>
+  <div id="r3-stage" aria-label="Your room in the Lodger Wing, in 3D. Drag to look around, tap the floor to walk, tap things."></div>
+  <div class="r3-bar"><span class="t">Your room · 3D test run</span><button id="r3-gyro" type="button" hidden>Look with the iPad</button><a href="index.html">Back to the study</a></div>
+  <p class="r3-hint">Lighting the lamp…</p>
+  <div id="r3-say" role="status"></div>
+  <script type="module" src="assets/room3d-test.js?v=1"></script>
+</body>
+</html>

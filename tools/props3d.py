@@ -73,6 +73,7 @@ def wall_shadow(y, size=20.):
 
 def shoot(s, out, elev=10., yaw=0., anchor='bottom', pad=0, key=1., target=None, samples=None, keep_aspect=True, drop=None, fit=None):
     """fit an orthographic camera so the objects fill the old sprite's alpha box, light, render, write"""
+    if os.environ.get('PEC_GLB'): return export_glb(out)      # the real-3D rooms (21 Dec 2026): the model itself, not its picture
     path = os.path.join(ROOT, out)
     (W, H), (x0, y0, x1, y1) = target if target else target_box(path)
     x0 += pad; y0 += pad; x1 -= pad; y1 -= pad
@@ -102,6 +103,49 @@ def shoot(s, out, elev=10., yaw=0., anchor='bottom', pad=0, key=1., target=None,
     bpy.ops.render.render(write_still=True)
     if drop: drop_shadow(path, *drop)
     print('wrote', out, flush=True)
+
+def export_glb(out):
+    """write the scene's objects (no lights, camera or shadow catcher) as assets/3d/<name>.glb, metres, floor at z=0"""
+    name = os.path.splitext(os.path.basename(out))[0]; path = os.path.join(ROOT, 'assets/3d', name + '.glb')
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    for o in bpy.context.scene.objects: o.select_set(False)
+    keep = [o for o in bpy.context.scene.objects if o.type in ('MESH', 'CURVE', 'FONT') and not o.hide_render and not getattr(o, 'is_shadow_catcher', False)]
+    # Blender's textures here are laid on by each object's own box coordinates; a 3D model needs real UVs, or the wood smears into stripes
+    for o in [x for x in keep if x.type in ('CURVE', 'FONT')]:
+        bpy.context.view_layer.objects.active = o; o.select_set(True); bpy.ops.object.convert(target='MESH'); o.select_set(False)
+    keep = [o for o in bpy.context.scene.objects if o.type == 'MESH' and not o.hide_render and not getattr(o, 'is_shadow_catcher', False)]
+    for o in keep:
+        if o.data.uv_layers: continue
+        bpy.context.view_layer.objects.active = o; o.select_set(True)
+        bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.cube_project(cube_size=.35, scale_to_bounds=False)
+        bpy.ops.object.mode_set(mode='OBJECT'); o.select_set(False)
+    # Blender tints each detail picture by the material's colour (colour x detail, in a node chain the 3D format can't carry): bake that
+    # product into one picture per material, so the wood comes out brown, not grey
+    done = set()
+    for o in keep:
+        for ms in o.material_slots:
+            m = ms.material
+            if not m or m.name in done or not m.use_nodes: continue
+            done.add(m.name); nt = m.node_tree; b = nt.nodes.get('Principled BSDF')
+            if not b or not b.inputs['Base Color'].is_linked: continue
+            mx = b.inputs['Base Color'].links[0].from_node
+            if mx.bl_idname != 'ShaderNodeMix' or mx.blend_type != 'MULTIPLY': continue
+            imn = next((n for n in nt.nodes if n.bl_idname == 'ShaderNodeTexImage' and n.image), None)
+            cr = next((n for n in nt.nodes if n.bl_idname == 'ShaderNodeMapRange'), None)
+            if not imn or not cr: continue
+            col = np.array(mx.inputs['A'].default_value[:3]); lo, hi = cr.inputs['To Min'].default_value, cr.inputs['To Max'].default_value
+            src = imn.image; w_, h_ = src.size; px = np.array(src.pixels[:]).reshape(h_, w_, -1)[:, :, 0]
+            k = max(1, max(w_, h_) // 512); px = px[::k, ::k]
+            lin = np.clip(col[None, None, :] * (lo + (hi - lo) * px[:, :, None]), 0, 1)
+            srgb = np.where(lin <= .0031308, lin * 12.92, 1.055 * np.power(lin, 1 / 2.4) - .055)
+            fp = os.path.join('/tmp', 'bake-' + ''.join(ch for ch in m.name if ch.isalnum()) + '.png')
+            Image.fromarray((np.flipud(srgb) * 255).astype(np.uint8)).save(fp)
+            ni = nt.nodes.new('ShaderNodeTexImage'); ni.image = bpy.data.images.load(fp)
+            nt.links.new(ni.outputs['Color'], b.inputs['Base Color'])
+    for o in keep: o.select_set(True)
+    bpy.ops.export_scene.gltf(filepath=path, use_selection=True, export_format='GLB', export_apply=True, export_yup=True,
+                              export_image_format='AUTO')
+    print('wrote', os.path.relpath(path, ROOT), os.path.getsize(path) // 1024, 'KB', flush=True)
 
 def drop_shadow(path, dx=6, dy=8, blur=9, k=.45):
     """a soft shadow cast on the wall behind a hung piece (2D, under the render)"""
