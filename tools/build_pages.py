@@ -83,7 +83,7 @@ def footer(up):
     </div>
   </footer>
   <script src="{up}assets/cabinet.js?v=11" defer></script>
-  <script src="{up}assets/curios.js?v=54" defer></script>
+  <script src="{up}assets/curios.js?v=55" defer></script>
   <script src="{up}assets/wonders.js?v=17" defer></script>
 </body>
 </html>
@@ -194,6 +194,7 @@ NEW_EPISODES = {
         tagline="16 October 1846, Massachusetts General Hospital, Boston",
         desc="Sources, images and transcript for Episode 3: the first public ether surgery and the three men who claimed it.",
         spotify="1LIvuc7Ao5WZkWPs2lvqbA", transcript="ep03-ether-dome",
+        house="Mr. Morton’s glass inhaler sits on a shelf in Petunia’s map room.",
         chapters=[("0:00", "The inhaler"), ("2:48", "The Ether Dome"), ("3:46", "Morton's secret ingredient"),
                   ("4:23", "Jackson against Morton"), ("4:50", "Ether frolics"), ("5:35", "Jackson's end"),
                   ("6:09", "Morton's end"), ("6:59", "Horace Wells"), ("10:29", "What didn't fit in the story"),
@@ -244,6 +245,7 @@ NEW_EPISODES = {
         tagline="November 1849, the Medical College, North Grove Street, Boston",
         desc="Sources, images and transcript for Episode 4: the disappearance of Dr. George Parkman and the trial of Professor John White Webster.",
         spotify="4rNZ58xMLPW69aYAWz4ha2", transcript="ep04-turkey-for-mr-littlefield",
+        house="The turkey’s wishbone sits on a shelf in Petunia’s map room.",
         chapters=[("0:00", "The drawer opens"), ("1:55", "The man who walked"), ("4:01", "The professor's debts"),
                   ("6:45", "Friday the 23rd"), ("8:49", "The janitor"), ("12:11", "Thanksgiving Day"),
                   ("13:12", "Behind the wall"), ("14:10", "The arrest"), ("15:55", "The trial"),
@@ -287,6 +289,7 @@ NEW_EPISODES = {
         tagline="Boston Harbor, 1823, to Massachusetts General Hospital today",
         desc="Sources and transcript for the bonus episode on Padihershef, the Egyptian mummy at Massachusetts General Hospital.",
         spotify="0liGEsS58scAmuc09cfaEM", transcript="bonus-padihershef",
+        house="A strip of his linen sits on a shelf in Petunia’s map room.",
         chapters=[("0:00", "The ticket"), ("1:25", "A crate from Smyrna"), ("2:14", "An ornament for the operating room"),
                   ("3:23", "The mummy on tour"), ("4:28", "Back in the Ether Dome"), ("5:40", "The scan"),
                   ("6:50", "Footnotes"), ("9:05", "Goodnight"), ("9:25", "From the archive: “Old King Tut”")],
@@ -319,6 +322,7 @@ NEW_EPISODES = {
         tagline="Austin and Stone's, Scollay Square, Boston",
         desc="Sources, images and transcript for Episode 5: Scollay Square's dime museums and Isaac W. Sprague, the Living Skeleton.",
         spotify="3oNqITQ03BxLQNaYP7NaDj", transcript="ep05-worth-his-weight-in-dimes",
+        house="A ten-cent ticket to the museum sits on a shelf in Petunia’s map room.",
         chapters=[("0:00", "The drawer opens"), ("1:34", "A dime at the door"), ("6:19", "Up the narrow staircase"),
                   ("7:58", "Sword swallowers and the minstrel show"), ("10:52", "The curtain parts"),
                   ("15:14", "Back out into the cold"), ("16:01", "Marie steps out"), ("16:39", "Isaac Sprague, on the record"),
@@ -351,6 +355,7 @@ NEW_EPISODES = {
         tagline="December 1710, Boon Island, off York, Maine",
         desc="Sources and transcript for Episode 6: the wreck of the Nottingham Galley on Boon Island, and the two accounts of what the survivors did.",
         spotify="1fet7oP2iwjuxGEWfpxsG2", transcript="ep06-boon-appetit",
+        house="The Nottingham Galley stands in a bottle on Petunia’s mantel, with her mast snapped.",
         chapters=[("0:00", "The drawer opens"), ("1:41", "Late in the year"), ("3:46", "The rock"), ("5:47", "The boat"),
                   ("7:26", "The raft"), ("9:15", "The carpenter"), ("11:20", "Fire"), ("13:19", "Footnotes"),
                   ("21:31", "Goodnight"), ("22:33", "From the archive: “Rocked in the Cradle of the Deep”")],
@@ -492,6 +497,8 @@ def build_episode(slug, d):
         for n, u, w in more:
             parts.append(f'      <li><a href="{E(u)}">{E(n)}</a><br><span class="why">{E(w)}</span></li>\n')
         parts.append('    </ul>\n')
+    if d.get("house"):   # what from this story is in the house, so readers know to go and look (Marie, 21 Dec 2026)
+        parts.append(f'    <p class="in-house"><strong>In the house:</strong> {E(d["house"])} <a href="../">Take the brass key from its hook</a> on the front page and go in.</p>\n')
     parts.append('    <h2>Sources</h2>\n    <ol class="sources">\n')
     for name, url in d["sources"]:
         parts.append(f'      <li><a href="{E(url)}">{E(name)}</a></li>\n' if url else f"      <li>{E(name)}</li>\n")

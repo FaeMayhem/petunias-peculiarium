@@ -3,11 +3,15 @@
    then until somebody taps it, and stays findable afterwards. Finds have their own list in the ledger, apart from the ten
    keyholes, so nobody's whispers or locked drawer move. Kept in this browser: localStorage pec-weekly {id: time}.
    Preview a date on the front page: ?scene-day=2027-01-03
+   Hints about the hints (Marie, 21 Dec 2026), for people who find the show months later: every find wears a paper tag with its
+   episode's number; a visitor's very first find says that things in the house belong to stories; only one find rattles at a time
+   (the newest in its release week, otherwise the earliest one not yet found, so latecomers are led through in order); the card
+   links to that episode's own page as soon as the front page lists it. Clues never say "this week" or "new".
    To add one: a sprite in assets/scene/ and a line in FINDS. x, y, w are the study's own pixels (scene.js, 824 x 820). */
 (function () {
   "use strict";
   var FINDS = [
-    { id: "salts", from: "2027-01-03", art: "assets/scene/salts.png?v=1", x: 374, y: 648, w: 66,
+    { id: "salts", no: "9", from: "2027-01-03", art: "assets/scene/salts.png?v=1", x: 374, y: 648, w: 66,
       name: "The green bottle", see: "A small green bottle, knocking against the jars",
       ep: "Episode 9, My White Crow",
       hint: "Listen for the glass. It’s on my desk with the others, and it will not hold still.",
@@ -15,6 +19,8 @@
       fact: "In England the physicist Oliver Lodge pushed a needle into Leonora Piper’s hand during a trance, and recorded “not the slightest flinching.”",
       link: "https://open.spotify.com/show/64ww9guxLLeLLj0aD7bXne", linkText: "Hear the episode" }
   ];
+  // curios.js gives nearly the same line on a first keyhole
+  var FIRST = "That belongs to a story. Most things in here do. I tell them on Sundays.";
   var me = document.currentScript, root = me ? me.src.replace(/assets\/weekly\.js.*$/, "") : "/", KEY = "pec-weekly";
   function load() { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } }
   function keep(f) { try { localStorage.setItem(KEY, JSON.stringify(f)); } catch (e) {} }
@@ -25,44 +31,71 @@
   }
   var out = FINDS.filter(function (f) { return f.from <= today(); });
   if (!out.length) return;
+  out.sort(function (a, b) { return a.from < b.from ? -1 : 1; });
+  function days(a, b) { return Math.round((Date.parse(b) - Date.parse(a)) / 864e5); }
+  // the one find that may rattle now
+  function restless() {
+    var got = load(), last = out[out.length - 1];
+    if (!got[last.id] && days(last.from, today()) < 7) return last;
+    return out.filter(function (f) { return !got[f.id]; })[0] || null;
+  }
+  // the episode's own page, once the front page's list has it (until then, the show on Spotify)
+  function page(f) {
+    function look(doc) {
+      var hit = null;
+      Array.prototype.forEach.call(doc.querySelectorAll("ol.episodes > li"), function (li) {
+        var n = li.querySelector(".num"), a = li.querySelector(".title a");
+        if (n && a && n.textContent.replace(/No\.|\s/g, "") === f.no) hit = root + a.getAttribute("href");
+      });
+      return hit;
+    }
+    if (document.querySelector("ol.episodes")) return Promise.resolve(look(document));
+    return fetch(root + "index.html").then(function (r) { return r.text(); }).then(function (t) { return look(new DOMParser().parseFromString(t, "text/html")); }).catch(function () { return null; });
+  }
 
   var css = document.createElement("style");
   css.textContent =
     ".study .st-weekly{transform-origin:50% 100%}.study .st-weekly::before{content:'';position:absolute;inset:-10px -4px -12px}.specimen-card .sc-count a{color:#6b1f2a}.study .st-weekly.stirs{animation:wkRattle .9s ease-in-out}" +
     "@keyframes wkRattle{0%,100%{transform:none}12%,36%,60%{transform:rotate(-5deg)}24%,48%,72%{transform:rotate(4deg)}84%{transform:rotate(-2deg)}}" +
     "html.calm .study .st-weekly.stirs{animation:none}@media (prefers-reduced-motion:reduce){.study .st-weekly.stirs{animation:none}}" +
+    ".st-weekly .wk-tag{position:absolute;left:38%;top:30%;z-index:1;white-space:nowrap;pointer-events:none;padding:.25em .5em .05em 1.05em;transform:rotate(8deg);transform-origin:0 50%;" +
+      "background:#ece2c8;color:#3b2a1c;font:clamp(6px,1.2vw,10px)/1.5 'Homemade Apple','Segoe Script',cursive;clip-path:polygon(14% 0,100% 0,100% 100%,14% 100%,0 50%)}" +
     ".wk-art{display:block;margin:0 auto .5rem;height:150px;width:auto}" +
     ".ledger .jar .wk-small{height:84px;width:auto;display:block;margin:0 auto}";
   document.head.appendChild(css);
 
-  function card(f, fresh) {
+  function card(f, fresh, first) {
     var old = document.querySelector(".specimen-card-wrap"); if (old) old.remove();
     var back = document.activeElement, w = document.createElement("div");
     w.className = "specimen-card-wrap"; w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true"); w.setAttribute("aria-label", f.name);
     w.innerHTML = '<div class="specimen-card"><p class="sc-kicker">' + (fresh ? "It holds still at last" : "From your ledger") + "</p>" +
       '<img class="wk-art" alt="" src="' + root + f.art + '"><p class="sc-label">' + f.name + "</p>" +
       '<p class="sc-line">“' + f.line + '”<span class="sc-sig">P. P.</span></p><p class="sc-fact">' + f.fact + "</p>" +
-      '<p class="sc-count">' + f.ep + '. <a href="' + f.link + '" target="_blank" rel="noopener">' + f.linkText + "</a></p>" +
+      (first ? '<p class="sc-whisper"><span>Petunia leans close</span> ' + FIRST + "</p>" : "") +
+      '<p class="sc-count">' + f.ep + '. <a class="wk-ep" href="' + f.link + '" target="_blank" rel="noopener">' + f.linkText + "</a></p>" +
       '<p class="sc-actions"><a href="' + root + 'ledger.html#weekly">Open the ledger</a><button type="button" class="sc-close">Put it back</button></p></div>';
     function esc(e) { if (e.key === "Escape") shut(); }
     function shut() { w.remove(); document.removeEventListener("keydown", esc); if (back && back.focus) back.focus(); }
     w.addEventListener("click", function (e) { if (e.target === w) shut(); });
     w.querySelector(".sc-close").addEventListener("click", shut); document.addEventListener("keydown", esc);
     document.body.appendChild(w); w.querySelector(".sc-close").focus();
+    page(f).then(function (u) { var a = w.querySelector(".wk-ep"); if (u && a) { a.href = u; a.removeAttribute("target"); a.textContent = "Go to the episode"; } });
   }
 
   function onDesk() {
     var study = document.querySelector(".study"); if (!study) return;
     out.forEach(function (f) {
       var b = document.createElement("button"); b.type = "button"; b.className = "st st-weekly"; b.setAttribute("aria-label", f.see);
-      b.innerHTML = '<img alt="" draggable="false" src="' + root + f.art + '">';
+      b.innerHTML = '<img alt="" draggable="false" src="' + root + f.art + '"><span class="wk-tag" aria-hidden="true">No. ' + f.no + "</span>";
+      b.setAttribute("aria-label", f.see + ". Its paper tag says No. " + f.no);
       b.style.left = (f.x - f.w / 2) / 824 * 100 + "%"; b.style.bottom = (820 - f.y) / 820 * 100 + "%"; b.style.width = f.w / 824 * 100 + "%";
-      function stir() { if (load()[f.id]) return; b.classList.remove("stirs"); void b.offsetWidth; b.classList.add("stirs"); }
+      function stir() { if (restless() !== f) return; b.classList.remove("stirs"); void b.offsetWidth; b.classList.add("stirs"); }
       setTimeout(stir, 3500); setInterval(stir, 11000);
       b.addEventListener("click", function () {
-        var got = load(), fresh = !got[f.id];
+        var got = load(), fresh = !got[f.id], C = window.PeculiariumCurios;
+        var first = fresh && !Object.keys(got).length && !(C && C.count());
         if (fresh) { got[f.id] = Date.now(); keep(got); b.classList.remove("stirs"); try { var a = new Audio(root + "assets/audio/drawer.mp3"); a.volume = .5; a.play().catch(function () {}); } catch (e) {} }
-        card(f, fresh);
+        card(f, fresh, first);
       });
       study.appendChild(b);
     });
@@ -70,7 +103,7 @@
   function inLedger() {
     var ten = document.getElementById("ledger"); if (!ten) return;
     var got = load(), h = document.createElement("div"); h.id = "weekly";
-    h.innerHTML = '<h2>From the episodes</h2><p class="small">When you hear glass in an episode, listen to the very next line. It tells you where to look.</p><ol class="ledger"></ol>';
+    h.innerHTML = '<h2>From the episodes</h2><p class="small">Each one belongs to an episode; the number on its tag tells you which. When you hear glass in an episode, listen to the very next line. It tells you where to look.</p><ol class="ledger"></ol>';
     out.forEach(function (f) {
       var li = document.createElement("li"); li.className = "jar" + (got[f.id] ? " got" : "");
       if (got[f.id]) {

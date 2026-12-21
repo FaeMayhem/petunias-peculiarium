@@ -163,6 +163,9 @@
           var w = WHISPERS.filter(function (x) { return x.at === n; })[0];
           return w ? '<p class="sc-whisper"><span>Petunia leans close and whispers:</span> ' + w.text + "</p>" : "";
         })() : "") +
+        // a visitor's very first find: things in the house belong to stories (Marie, 21 Dec 2026; weekly.js has its own)
+        (fresh && n === 1 && !/\d/.test(function () { try { return localStorage.getItem("pec-weekly") || ""; } catch (e) { return ""; } }()) ?
+          '<p class="sc-whisper"><span>Petunia leans close</span> Most things in here belong to a story. I tell them on Sundays. <a style="color:#6b1f2a" href="' + root + 'episodes/ep01-forty-feet-down.html">Start with the first</a></p>' : "") +
         (fresh ? messageForCard(n) : "") +
         '<p class="sc-count">Specimen ' + n + " of " + SPECIMENS.length + " found." +
           (complete() ? " <strong>Your collection is complete.</strong>" : "") + "</p>" +
