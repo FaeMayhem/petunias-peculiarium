@@ -135,7 +135,17 @@ def build():
         cyl(.02, .4, (RX - .62, -1.85, .3), mat('zinc2', (.55, .56, .55), metal=.8, rough=.45), rot=(0, -.9, 0), r2=.035))
     # ---------------------------------------------------------------- behind
     al = potted(-1.5, BY + .45, r=.18, z=0, h=.4)
-    for k in range(12): a = k * .52; al.append(cyl(.035, .45, (-1.5 + .08 * math.cos(a), BY + .45 + .08 * math.sin(a), .6), mat('aloe', (.25, .38, .28), rough=.4, coat=.3), r2=.002, verts=6, rot=(.5 * math.sin(a), -.5 * math.cos(a), 0)))
+    # an aloe rosette (21 Dec 2026, Marie: it read as a little house, its leaves pointing the wrong way): thick tapering leaves spring from
+    # the crown at the soil and arch up and outward, the inner ones more upright, the outer ones lower; flat on top, toothed in look
+    am = mat('aloe', (.24, .4, .3), rough=.35, coat=.4); cx_, cy_, cz_ = -1.5, BY + .45, .43
+    for ring, (n_, tilt, Ln) in enumerate(((5, .35, .32), (8, .75, .42), (10, 1.05, .4))):
+        for k in range(n_):
+            a = k * 2 * math.pi / n_ + ring * .4
+            d = Vector((math.cos(a) * math.sin(tilt), math.sin(a) * math.sin(tilt), math.cos(tilt)))
+            lf = cyl(.04 - ring * .004, Ln, (cx_ + d.x * Ln / 2, cy_ + d.y * Ln / 2, cz_ + d.z * Ln / 2), am, r2=.003, verts=8)
+            lf.scale = (1, .42, 1); lf.rotation_mode = 'QUATERNION'
+            lf.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(d) @ __import__('mathutils').Quaternion((0, 0, 1), a + math.pi / 2)
+            al.append(lf)
     hot('aloe', *al)
     fv = potted(1.5, BY + .45, r=.18, z=0, h=.4) + leafy(1.5, BY + .45, .42, 12, .06, leaf, 5, spread=.15, up=.25)
     for k in range(14): fv += [sph(.025, (1.5 + .16 * math.cos(k * 2.4), BY + .45 + .16 * math.sin(k * 2.4), .6 + .02 * (k % 4)), mat('daisy', (.95, .95, .9), rough=.6), (1, 1, .3)),

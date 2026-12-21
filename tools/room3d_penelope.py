@@ -172,16 +172,33 @@ def build():
     # ---------------------------------------------------------------- left: the window, pearls, the bookcase, the gramophone, the fern
     LX = -W / 2
     window(LX, 'y', 0, 1.1, 1.7, .9, trim, mat('curt', (.85, .55, .6), rough=.85, sheen=.4), name='window')
-    pe = [sph(.015, (LX + .15, -.25 + k * .03, .93 + .012 * math.sin(k * .7)), mat('pearl', (.95, .93, .88), rough=.15, coat=1)) for k in range(16)]
+    # her pearls (21 Dec 2026, Marie couldn't tell what they were): a strand lying in a loose loop on the sill, its gold clasp open, beside the
+    # little red velvet box it came out of
+    pm = mat('pearl', (.95, .93, .88), rough=.12, coat=1); pe = []
+    for k in range(46):
+        t = k / 46 * 2 * math.pi * .93; r_ = 1 + .12 * math.sin(2 * t)
+        pe.append(sph(.0085, (LX + .16 + .05 * r_ * math.cos(t), -.2 + .1 * r_ * math.sin(t), .918), pm))
+    pe.append(cyl(.006, .012, (LX + .16 + .05 * math.cos(2 * math.pi * .95), -.2 + .1 * math.sin(2 * math.pi * .95), .918), mat('clasp', (.8, .6, .25), metal=1, rough=.25), rot=(0, math.pi / 2, 0)))
+    vel = mat('jvel', (.45, .03, .06), rough=.9, sheen=1.)
+    pe.append(box((.07, .09, .035), (LX + .16, -.02, .928), vel, .006)); pe.append(box((.07, .01, .06), (LX + .16, -.065, .97), vel, .004, rot=(-.35, 0, 0)))
     hot('pearls', *pe)
     hot('bookcase', *bookcase(-2.2, -1.2, LX + .02, 'y', .05, 1.4, 3, oak, 61, depth=.3))
     gr = [box((.35, .35, .2), (LX + .3, 1.6, .7), mat('gramcase', (.4, .1, .1), rough=.5, coat=.4), .02), cyl(.15, .01, (LX + .3, 1.6, .81), black)]
     gr.append(box((.35, .35, .6), (LX + .3, 1.6, .3), oak, .02)); gr.append(cyl(.012, .2, (LX + .35, 1.65, .87), brass, rot=(0, .9, 0)))
     hot('gramophone', *gr)
-    fe = [lathe([(.12, 0), (.15, .25), (.16, .27)], (LX + .35, .95, .0), mat('pot', (.6, .3, .2), rough=.6)), lathe([(.07, 0), (.05, .2), (.0, .7)], (LX + .35, .95, .2), oak)]
-    for k in range(14):
-        a = k * 2 * math.pi / 14; L_ = .5 + .15 * (k % 3)
-        fe.append(box((.08, L_, .01), (LX + .35 + .3 * math.cos(a), .95 + .3 * math.sin(a), .85 - .1 * (k % 2)), mat('frond', (.15, .4, .12), rough=.7, sheen=.3), 0, rot=(.6, 0, a + math.pi / 2)))
+    # a Boston fern (21 Dec 2026, Marie: it read as a palm tree): a low turned plant stand, a terracotta pot, and long fronds that rise from
+    # the soil, arch out and fall over the rim, each with little leaflets down both sides
+    fx, fy = LX + .35, .95; fe = [lathe([(.16, 0), (.05, .03), (.04, .5), (.17, .53), (.17, .56)], (fx, fy, 0), oak, segs=32),
+                                   lathe([(.1, 0), (.15, .22), (.16, .24)], (fx, fy, .56), mat('pot', (.6, .3, .2), rough=.6), segs=32)]
+    fr = mat('frond', (.14, .38, .1), rough=.65, sheen=.3); rng_ = random.Random(9)
+    for k in range(34):
+        a = k * 2 * math.pi / 34 + rng_.uniform(-.15, .15); L_ = .38 + rng_.uniform(-.1, .14); up = rng_.uniform(.45, 1.0)
+        base = Vector((fx, fy, .78)); prev = base
+        for j in range(10):
+            t = (j + 1) / 10; out = L_ * t; z = .78 + L_ * (up * t - (up + .55) * t * t)          # rises, then falls past the rim
+            pt = Vector((fx + math.cos(a) * out, fy + math.sin(a) * out, z)); seg = pt - prev; w = .035 * (1 - .8 * t)
+            leaf = box((w * 2, seg.length * 1.1, .004), (0, 0, 0), fr, 0); leaf.rotation_mode = 'QUATERNION'   # made at the origin, turned, then placed
+            leaf.rotation_quaternion = Vector((0, 1, 0)).rotation_difference(seg.normalized()); leaf.location = (prev + pt) / 2; fe.append(leaf); prev = pt
     hot('fern', *fe)
     area((0, 0, Hh - .1), 170, 3.8, (1, .86, .7)); area((0, -2.0, 2.0), 40, 2.5, (1, .85, .7), rot=(math.pi / 2, 0, 0))
     settle_cloth(70)

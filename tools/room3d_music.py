@@ -93,12 +93,36 @@ def build():
     # ---------------------------------------------------------------- behind: the door, the pedal harp
     BY = -D / 2
     door(BY, 'x', 0, .95, 2.2, wood, trim, brass, 'door')
-    hp = [box((.35, .45, .12), (-1.5, BY + .5, .06), wood, .02), cyl(.04, 1.7, (-1.7, BY + .5, .95), mat('gold', (.75, .55, .2), metal=1, rough=.2))]
-    hp.append(cyl(.05, 1.1, (-1.35, BY + .5, 1.0), wood, rot=(0, -.35, 0), r2=.02))
-    hp.append(cyl(.03, .7, (-1.45, BY + .5, 1.8), mat('gold2', (.75, .55, .2), metal=1, rough=.2), rot=(0, 1.2, 0)))
-    for k in range(16):
-        t = k / 15; x = -1.65 + .35 * t; h = 1.45 - .9 * t
-        hp.append(cyl(.003, h, (x, BY + .5, .35 + h / 2 + .45 * t * .2), mat('string%d' % (k % 3), [(.9, .9, .85), (.7, .1, .1), (.2, .2, .7)][k % 3], rough=.3)))
+    # a concert pedal harp (21 Dec 2026, Marie: the old one read as nothing like a harp, almost upside down). Seen side on: the column stands
+    # straight up at the front; the soundbox leans from the foot of the column up and back to meet the neck; the neck curves along the top
+    # from the column's crown to the soundbox; strings run straight down from the neck to the soundboard, longest by the column (the bass)
+    gold = mat('gold', (.78, .58, .24), metal=1, rough=.22); hy = BY + .55; x0 = -1.78
+    hp = [box((.5, .3, .14), (x0 + .25, hy, .07), wood, .02)]                                    # the pedestal, pedals along its front
+    for k in range(7): hp.append(box((.025, .06, .012), (x0 + .04 + k * .07, hy - .17, .03), gold, .003))
+    hp.append(cyl(.035, 1.6, (x0, hy, .14 + .8), gold, verts=24))                                 # the column
+    hp.append(lathe([(.06, 0), (.07, .04), (.05, .1), (.075, .16), (.0, .2)], (x0, hy, 1.72), gold, segs=24))   # its crown
+    # the soundbox: a tapered box from the column's foot up to the neck, leaning back
+    import math as _m
+    sb0, sb1 = Vector((x0 + .06, hy, .2)), Vector((x0 + .7, hy, 1.46)); L_ = (sb1 - sb0).length; ang = _m.atan2(sb1.x - sb0.x, sb1.z - sb0.z)
+    bpy.ops.mesh.primitive_cone_add(radius1=.17, radius2=.045, depth=L_, vertices=4, location=(sb0 + sb1) / 2, rotation=(0, ang, _m.pi / 4))
+    sbx = bpy.context.active_object; sbx.rotation_mode = 'ZYX'; sbx.rotation_euler = (0, ang, _m.pi / 4)   # spin the square section first, then lean it
+    sbx.scale = (1, .6, 1); sbx.data.materials.append(wood); hp.append(sbx)
+    # the neck: a swept S from the crown down, up over a crest, and down onto the top of the soundbox
+    pts = [(x0, 1.66), (x0 + .14, 1.56), (x0 + .32, 1.66), (x0 + .5, 1.62), (x0 + .66, 1.52), (x0 + .72, 1.45)]
+    cu = bpy.data.curves.new('neck', 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = .03; cu.bevel_resolution = 3
+    sp = cu.splines.new('NURBS'); sp.points.add(len(pts) - 1)
+    for q, (x, z) in zip(sp.points, pts): q.co = (x, hy, z, 1)
+    sp.order_u = 4; sp.use_endpoint_u = True
+    nk = bpy.data.objects.new('neck', cu); bpy.context.collection.objects.link(nk); nk.data.materials.append(gold); hp.append(nk)
+    def neck_z(x):
+        for (xa, za), (xb, zb) in zip(pts, pts[1:]):
+            if xa <= x <= xb: return za + (zb - za) * (x - xa) / (xb - xa)
+        return pts[-1][1]
+    gut, red, blue = mat('gut', (.86, .8, .66), rough=.35), mat('sred', (.6, .06, .06), rough=.3), mat('sblue', (.08, .12, .45), rough=.3)
+    for k in range(30):
+        x = x0 + .07 + k * .02; zb = sb0.z + (x - sb0.x) / (sb1.x - sb0.x) * (sb1.z - sb0.z) + .04; zt = neck_z(x) - .03
+        if zt - zb < .06: continue
+        hp.append(cyl(.0022, zt - zb, (x, hy, (zb + zt) / 2), red if k % 7 == 0 else blue if k % 7 == 3 else gut, verts=6, bevel=0))
     hot('harp', *hp)
     # ---------------------------------------------------------------- left: the portraits, the instrument shelves, the cello, the stand
     LX = -W / 2
