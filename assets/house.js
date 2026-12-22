@@ -373,7 +373,7 @@
         if (e.key === 'Escape') { e.preventDefault(); out.click(); }
         else if (e.key === 'ArrowLeft') { dragYaw -= 30; } else if (e.key === 'ArrowRight') { dragYaw += 30; }
         else if (e.key === 'ArrowUp') { dragPitch = Math.min(pitchLimit(), dragPitch + 10); } else if (e.key === 'ArrowDown') { dragPitch = Math.max(-pitchLimit(), dragPitch - 10); }
-        else if (e.key === '+' || e.key === '=') { tZoom = Math.min(ZMAX, tZoom * 1.25); } else if (e.key === '-') { tZoom = Math.max(1, tZoom / 1.25); }
+        else if (e.key === '+' || e.key === '=') { tZoom = Math.min(ZMAX, tZoom * 1.25); } else if (e.key === '-') { tZoom = Math.max(ZMIN, tZoom / 1.25); }
       });
       // what the Lantern & Lancet Society (assets/society.js) needs to put things in the room
       window.PeculiariumHouse.ui = { stage: stage, faces: faces, pos: pos, hot: hot, say: say, leave: function () { if (history.state && history.state.pecHouse) history.back(); else leave(); }, turn: function (deg) { dragYaw += deg; },
@@ -519,12 +519,12 @@
       if (cube) cube.style.top = 'calc(50% - ' + LIFT + 'px)';
     }
     // zoom (pinch, or the mouse wheel) narrows the view instead of letting the browser magnify the page
-    var zoom = 1, tZoom = 1, ZMAX = 2.8, unzoomBtn = null, lastTap = 0, lastCam = '', lastP = 0;
+    var zoom = 1, tZoom = 1, ZMAX = 2.8, ZMIN = .75,   /* ZMIN: pull back for a wider view (21 Dec, Marie: "a little ability to pull back") */ unzoomBtn = null, lastTap = 0, lastCam = '', lastP = 0;
     function straighten() { dragPitch = 0; if (gyro) gyroOff = gyro.pitch; }   // eye level again, however the phone is held (16 Dec)
-    function pitchLimit() { return 44 + (tZoom - 1) * 14; }      // zoomed in, you can look further up and down
+    function pitchLimit() { return 44 + Math.max(0, tZoom - 1) * 14; }      // zoomed in, you can look further up and down
     function render() {
       yaw += (tYaw - yaw) * .18; pitch += (tPitch - pitch) * .18; zoom += (tZoom - zoom) * .2;
-      if (unzoomBtn) { var tilted = Math.abs(pitch) > 24; unzoomBtn.classList.toggle('on', tZoom > 1.05 || tilted); var lab = tZoom > 1.05 ? 'Zoom out' : 'Straighten up'; if (unzoomBtn.textContent !== lab) unzoomBtn.textContent = lab; }
+      if (unzoomBtn) { var tilted = Math.abs(pitch) > 8;   /* 21 Dec, Marie: even a small tilt can feel like floating above the room, so offer it sooner */ unzoomBtn.classList.toggle('on', tZoom > 1.05 || tZoom < .95 || tilted); var lab = tZoom > 1.05 ? 'Zoom out' : tZoom < .95 ? 'Normal view' : 'Straighten up'; if (unzoomBtn.textContent !== lab) unzoomBtn.textContent = lab; }
       if (Math.abs(tYaw - yaw) < .02) yaw = tYaw; if (Math.abs(tPitch - pitch) < .02) pitch = tPitch; if (Math.abs(tZoom - zoom) < .001) zoom = tZoom;
       // the lens (16 Dec, Marie: "very Alice in Wonderland"). A flat-wall 3D view stretches badly past about 50 degrees off centre.
       // Up and down: never wider than ~100 degrees (tall phones). Across: the view is framed at ~100 degrees with soft dark sides (lens frame below),
@@ -564,7 +564,7 @@
       });
       stage.addEventListener('pointermove', function (e) {
         if (pts[e.pointerId]) { pts[e.pointerId].x = e.clientX; pts[e.pointerId].y = e.clientY; }
-        if (pinch) { var t = two(); if (t) { var d = Math.hypot(t[0].x - t[1].x, t[0].y - t[1].y); tZoom = Math.max(1, Math.min(ZMAX, pinch.z * d / Math.max(20, pinch.d))); } return; }
+        if (pinch) { var t = two(); if (t) { var d = Math.hypot(t[0].x - t[1].x, t[0].y - t[1].y); tZoom = Math.max(ZMIN, Math.min(ZMAX, pinch.z * d / Math.max(20, pinch.d))); } return; }
         if (!down || e.pointerId !== down.id) return;
         var dx = e.clientX - down.x, dy = e.clientY - down.y;
         if (!moved && Math.hypot(dx, dy) < 8) return;
@@ -589,11 +589,11 @@
       }
       window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);   // on the window, so a lift over a card still counts
       stage.addEventListener('click', function (e) { if (moved) { e.stopPropagation(); e.preventDefault(); } }, true);
-      stage.addEventListener('wheel', function (e) { if (!inside || formEl) return; e.preventDefault(); tZoom = Math.max(1, Math.min(ZMAX, tZoom * Math.exp(-e.deltaY * .0015))); }, { passive: false });
+      stage.addEventListener('wheel', function (e) { if (!inside || formEl) return; e.preventDefault(); tZoom = Math.max(ZMIN, Math.min(ZMAX, tZoom * Math.exp(-e.deltaY * .0015))); }, { passive: false });
       // keep the browser itself from magnifying the page while you're inside (two fingers zoom the view instead)
       document.addEventListener('touchmove', function (e) { if (inside && !formEl && e.touches.length > 1 && !magnified()) e.preventDefault(); }, { passive: false });
       document.addEventListener('gesturestart', function (e) { if (inside && !magnified()) e.preventDefault(); });
-      window.PeculiariumHouse && (window.PeculiariumHouse.zoom = function (z) { tZoom = Math.max(1, Math.min(ZMAX, z)); });
+      window.PeculiariumHouse && (window.PeculiariumHouse.zoom = function (z) { tZoom = Math.max(ZMIN, Math.min(ZMAX, z)); });
     }
     // turning the phone: where the back of the phone points, relative to where it pointed when you came in
     function orient(e) {

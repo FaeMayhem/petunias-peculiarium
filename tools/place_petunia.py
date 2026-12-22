@@ -13,6 +13,7 @@ import bpy
 from mathutils import Vector, Matrix
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import char_blender as CB
+import rig_figure as RF
 
 # where she stands in each room (the old figure's spot), which way she turns, and which wall picture she belongs to
 SPOTS = {'library': ((2.3, .45, 0), -1.05, 'right')}
@@ -41,20 +42,37 @@ def append_figure(path):
         if o.parent is None: o.parent = root
     return root, parts
 
-def idle_pose(arm, t):
-    """a resting idle at phase t (0..1): she breathes, and her head turns slowly a little toward the room and back"""
+def set_blink(body, v):
+    ks = body.data.shape_keys
+    if ks:
+        for k in ('blink_L', 'blink_R'):
+            if k in ks.key_blocks: ks.key_blocks[k].value = v
+
+def idle_pose(arm, t, body=None):
+    """a resting idle at phase t (0..1): she breathes (two slow breaths), her head turns a little toward the room and back,
+    and she blinks once, a little after the turn"""
     pb = arm.pose.bones
     def rot(name, x=0., y=0., z=0.):
         if name in pb: b = pb[name]; b.rotation_mode = 'XYZ'; b.rotation_euler = (math.radians(x), math.radians(y), math.radians(z))
-    w = math.sin(2 * math.pi * t)
-    rot('head', x=1.5 * math.sin(4 * math.pi * t) * .5, y=0, z=6 * w)
+    w = math.sin(2 * math.pi * t); br = math.sin(4 * math.pi * t)
+    rot('head', x=.75 * br, y=0, z=6 * w)
     rot('neck01', z=3 * w)
+    rot('spine03', x=-.9 * br); rot('spine02', x=-.5 * br)            # the chest rises and falls
+    rot('clavicle.L', z=.6 * br); rot('clavicle.R', z=-.6 * br)
+    if body is not None:
+        d = abs(t - .62) * 48                                          # one blink, about a tenth of a second shut
+        set_blink(body, max(0., 1 - d) if d < 1 else 0.)
 
 def main():
     path, room = sys.argv[1], sys.argv[2]; quick = '--quick' in sys.argv
     anim = int(next((a.split('=')[1] for a in sys.argv if a.startswith('--anim=')), '0'))
     RM = importlib.import_module('room3d_' + room); RM.build()
     root, parts = append_figure(path)
+    arm, body = RF.rig(parts)
+    if '--pose-test' in sys.argv:                       # check that the gown follows her: an arm raised, eyes shut
+        pb = arm.pose.bones; pb['upperarm01.L'].rotation_mode = 'XYZ'; pb['upperarm01.L'].rotation_euler = (math.radians(-40), 0, 0)
+        pb['lowerarm01.L'].rotation_mode = 'XYZ'; pb['lowerarm01.L'].rotation_euler = (0, 0, math.radians(30))
+        set_blink(body, 1.)
     loc, turn, face = SPOTS[room]
     root.location = loc; root.rotation_euler = (0, 0, turn)
     bpy.context.view_layer.update()
@@ -67,14 +85,13 @@ def main():
     bx = CB.render_in(RM, F, loc, turn, face, out, quick)
     if not quick:
         jp = os.path.join(CB.CH, 'chars.json'); J = json.load(open(jp)) if os.path.exists(jp) else {}
-        J.setdefault(room, {})['petunia'] = {'face': face, 'box': bx}; json.dump(J, open(jp, 'w'), indent=1)
+        J.setdefault(room, {})['petunia'] = dict({'face': face, 'box': bx}, **({'anim': True} if anim else {})); json.dump(J, open(jp, 'w'), indent=1)   # keep the idle-loop flag when the loop is made
     print('figure petunia', room, face, bx)
     if anim:
-        arm = next(o for o in parts if o.type == 'ARMATURE')
         s = bpy.context.scene; frames = []
         test = '--anim-test' in sys.argv
         for i in (range(anim) if not test else (0, anim // 4)):
-            idle_pose(arm, i / anim); bpy.context.view_layer.update()
+            idle_pose(arm, i / anim, body); bpy.context.view_layer.update()
             fp = os.path.join(out_dir, '_idle_%03d.png' % i); s.render.filepath = fp; bpy.ops.render.render(write_still=True)
             import numpy as np, cv2 as _cv
             im = _cv.imread(fp, _cv.IMREAD_UNCHANGED).astype(np.float32); a = im[..., 3] / 255

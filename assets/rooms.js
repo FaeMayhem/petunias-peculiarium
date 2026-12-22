@@ -162,6 +162,17 @@
     h.stage.classList.remove('rm-hall', 'rm-parlor', 'rm-lab', 'rm-lights'); h.stage.style.removeProperty('--lit');
   }
   function at(L, face, cls, x0, y0, x1, y1, html) { var e = el('div', cls, L[face], html); H().pos(e, x0, y0, x1, y1); return e; }
+  // shrink an overlay's lettering until it sits inside its frame (21 Dec, Marie: the lab chalkboard and Penelope's card spilled over).
+  // Works in px against the box's own size; retries while the room is still hidden (a hidden box measures 0).
+  function fitText(box, t, tries) {
+    var e = t || box; tries = tries || 0;
+    if (!box.isConnected) return;
+    if (!box.clientHeight) { if (tries < 40) setTimeout(function () { fitText(box, t, tries + 1); }, 250); return; }
+    var room = function () { var cs = getComputedStyle(box); return [box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)]; };
+    var fs = Math.max(6, Math.min(box.clientHeight / 4, 30)), n = 0, too = function () { var r = room(); return t ? (e.scrollHeight > r[1] + 1 || e.scrollWidth > r[0] + 1) : (box.scrollHeight > box.clientHeight + 1 || box.scrollWidth > box.clientWidth + 1); };
+    e.style.fontSize = fs + 'px';
+    while (too() && fs > 3 && n++ < 60) { fs *= .93; e.style.fontSize = fs + 'px'; }
+  }
   function img(L, face, src, x0, y0, x1, y1, cls) { return at(L, face, 'rm-img ' + (cls || ''), x0, y0, x1, y1, '<img alt="" src="' + A + src + '">'); }
   function tap(L, face, label, x0, y0, x1, y1, fn, html) {
     var b = el('button', 'h-hot rm-hot', L[face], html); b.type = 'button'; b.setAttribute('aria-label', label); H().pos(b, x0, y0, x1, y1);
@@ -227,7 +238,7 @@
     });
     h.stage.classList.add('rm-' + name); h.guest(true); cur = name;
     if (window.PeculiariumAtmos) window.PeculiariumAtmos.set(name, h.stage);
-    if (h.roomTone) h.roomTone(name === 'hall' || name === 'kitchen'); outdoors(name === 'glass' || name === 'roof' || name === 'out' || name === 'street' || name === 'gatel' || name === 'gater'); scape(name);
+    wireSet(); if (h.roomTone) h.roomTone(name === 'hall' || name === 'kitchen'); outdoors(name === 'glass' || name === 'roof' || name === 'out' || name === 'street' || name === 'gatel' || name === 'gater'); scape(name);
     bar = el('div', 'soc-gbar rm-bar', h.stage, '<span class="soc-r-plate">' + esc(NAMES[name]) + '</span><button type="button" class="soc-btn rm-study">Back to the study</button>');
     bar.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
     bar.querySelector('.rm-study').addEventListener('click', function () { out(); });
@@ -262,11 +273,11 @@
   };
   function out(quiet) {
     var h = H(); if (!h || !cur) return;
-    clear(); cur = null; outdoors(false); if (h.roomTone) h.roomTone(true);
+    clear(); cur = null; wireSet(); outdoors(false); if (h.roomTone) h.roomTone(true);
     if (window.PeculiariumAtmos) window.PeculiariumAtmos.set('study', h.stage);
     if (!quiet) { h.guest(false); h.turn(180); }
   }
-  window.addEventListener('pec-house-leave', function () { if (cur) out(true); });
+  window.addEventListener('pec-house-leave', function () { wireOff(); if (cur) out(true); });
 
   /* ---------- the séance table page, inside the house ---------- */
   function openFrame(src, title) {
@@ -789,8 +800,9 @@
     var pumping = false;
     tap(L, 'back', 'The stone sink and the hand pump. Tap to pump, or to pull the plug', ...B('back', 'sink', [380, 400, 770, 800]), function () {
       if (pumping) return;
-      if (ks.sink && Math.random() < .25 && !calm()) {
-        ks.sink = 0; ksave(); sink.classList.add('draining'); water(2.4, 800, .14, true);
+      // 21 Dec, Marie hadn't seen it once at one in four: now it always comes up the first time, then two times in five
+      if (ks.sink && (!ks.tent || Math.random() < .4) && !calm()) {
+        ks.tent = 1; ks.sink = 0; ksave(); sink.classList.add('draining'); water(2.4, 800, .14, true);
         var sw = B('back', 'a-sink', [404, 540, 748, 588]), tc = (sw[0] + sw[2]) / 2, tt = img(L, 'back', 'kitchen-tentacle.png?v=1', tc - 106, sw[1] - 440, tc + 106, sw[1] + 12, 'rm-wctent rm-sway');   // one great arm up out of the plughole, standing in the sink (17 Dec, Marie)
         var thing = TAKE[spread] || 'a spoon'; lodgerTake(thing); tone(70, 1.4, 'sawtooth', .03, 45);
         setTimeout(function () { tt.classList.add('down'); }, 2200); setTimeout(function () { tt.remove(); sink.classList.remove('draining'); sinkShow(); }, 3200);
@@ -1265,19 +1277,58 @@
     ['Sign-off: why I do this', 'at my desk', 'Penelope Pickman, at my desk, with the window open and the city still awake. People ask why a Beacon Hill girl climbs over rubble at four in the morning. My family has kept secrets in this city for a very long time. I would like to keep a few true things instead. Every story on that wall behind me is somebody who was told it was their own fault. It usually isn’t. That’s all from me tonight. Lock your doors, and keep your lamps lit. Goodnight, Boston.', 'GOODNIGHT, BOSTON']
   ];
   var penAudio = null;
+  /* The live station (21 Dec 2026, Marie: "Is it possible to have Arctic Outpost as a radio station that broadcasts through the radio
+     in Penelope's room? And if it works, can we do it all over the house?"). Arctic Outpost Radio, AM1270, Longyearbyen, Svalbard:
+     78s from 1902 to 1958. Once it's on it stays on as you walk round the house, full in Penelope's room and quieter elsewhere, as if
+     left playing upstairs; it stops when you step out of the house. Any wireless in the house can turn it on or off. */
+  var LIVE = { name: 'Arctic Outpost AM1270', where: 'live from Longyearbyen, Svalbard', urls: ['https://radio.streemlion.com:3715/stream', 'https://radio.streemlion.com:3710/stream'] };
+  var wire = { au: null, on: false, k: 0 };
+  function wireVol() { return !wire.on ? 0 : cur === 'penelope' ? .8 : (cur === 'land' || cur === 'wing' || cur === 'private') ? .32 : .16; }
+  function wireSet() { if (wire.au) { wire.au.volume = wireVol(); } }
+  function wireOn(then) {
+    if (penAudio) { try { penAudio.pause(); } catch (e) {} penAudio = null; }
+    if (wire.au) { wire.on = true; wireSet(); wire.au.play().catch(function () {}); if (then) then(true); return; }
+    var tryUrl = function () {
+      if (wire.k >= LIVE.urls.length) { wire.k = 0; wire.au = null; wire.on = false; if (then) then(false); return; }
+      var au = new Audio(); au.preload = 'none'; au.src = LIVE.urls[wire.k];
+      au.addEventListener('error', function () { if (wire.au === au) { wire.au = null; wire.k++; tryUrl(); } }, { once: true });
+      wire.au = au; wire.on = true; wireSet();
+      au.play().then(function () { if (then) then(true); then = null; }).catch(function () { if (wire.au === au) { wire.au = null; wire.k++; tryUrl(); } });
+    };
+    tryUrl();
+  }
+  function wireOff() { wire.on = false; if (wire.au) { try { wire.au.pause(); } catch (e) {} wire.au.src = ''; wire.au = null; } }
+  function wireCard(title) {
+    var f = card('<h2 style="color:#2a1a10">' + (title || 'The wireless') + '</h2><p class="rm-small">' + esc(LIVE.name) + ' · ' + esc(LIVE.where) + '</p>' +
+      '<p class="rm-hand rm-wire" aria-live="polite">' + (wire.on ? 'Playing. Old 78s, from the top of the world.' : 'The valves warm up with a hum. Turn the dial far enough north and you find Svalbard.') + '</p>' +
+      '<div class="rm-btns"><button type="button" class="soc-btn" data-a="live">' + (wire.on ? 'Switch it off' : 'Tune to Svalbard') + '</button></div>' +
+      '<p class="rm-small">A real station, broadcasting now. It plays on as you go round the house, softer the further you are from Penelope’s room, and stops when you step out.</p>');
+    var b = f.querySelector('[data-a="live"]'), msg = f.querySelector('.rm-wire');
+    b.addEventListener('click', function () {
+      if (wire.on) { wireOff(); tone(330, .15, 'triangle', .02); msg.textContent = 'Off. The valves tick as they cool.'; b.textContent = 'Tune to Svalbard'; return; }
+      noise(.6, 2400, .03); msg.textContent = 'Turning the dial… static… a fiddle, faint… there.';
+      wireOn(function (ok) {
+        if (ok) { msg.textContent = 'Playing. Old 78s, from the top of the world.'; b.textContent = 'Switch it off'; }
+        else { msg.textContent = 'Static. Svalbard isn’t answering tonight. Try again later.'; b.textContent = 'Tune to Svalbard'; }
+      });
+    });
+    return f;
+  }
   function penCase() { return PEN[Math.floor(Date.now() / 864e5 / 4) % 5]; }       // a new story on the wall every four days
   function penRadio(start) {
     var i = start || 0;
     function show() {
       if (penAudio) { try { penAudio.pause(); } catch (e) {} penAudio = null; }
       var r = PEN[i], f = card('<h2 style="color:#2a1a10">The wireless</h2><p class="rm-small">Station ' + (i + 1) + ' of ' + PEN.length + ' · ' + esc(r[0]) + ' · ' + esc(r[1]) + '</p>' +
-        '<p class="rm-hand rm-pen" aria-live="polite">' + esc(r[2]) + '</p><div class="rm-btns"><button type="button" class="soc-btn" data-a="prev">◂ Turn the dial back</button><button type="button" class="soc-btn" data-a="next">Turn the dial on ▸</button></div>');
+        '<p class="rm-hand rm-pen" aria-live="polite">' + esc(r[2]) + '</p><div class="rm-btns"><button type="button" class="soc-btn" data-a="prev">◂ Turn the dial back</button><button type="button" class="soc-btn" data-a="next">Turn the dial on ▸</button><button type="button" class="soc-btn" data-a="live">Tune to Svalbard (live)</button></div>');
       tone(523, .2, 'triangle', .02); noise(.4, 2600, .03);
+      if (wire.on) wireOff();
       var au = new Audio('assets/audio/penelope/report-' + (i + 1) + '.mp3'); au.volume = .9;
       au.addEventListener('canplay', function () { f.querySelector('.rm-pen').classList.add('playing'); }, { once: true });
       au.play().then(function () { penAudio = au; }).catch(function () {});     // her recordings, once Marie has made them; the script shows meanwhile
       f.querySelector('[data-a="prev"]').addEventListener('click', function () { i = (i + PEN.length - 1) % PEN.length; show(); });
       f.querySelector('[data-a="next"]').addEventListener('click', function () { i = (i + 1) % PEN.length; show(); });
+      f.querySelector('[data-a="live"]').addEventListener('click', function () { if (penAudio) { try { penAudio.pause(); } catch (e) {} penAudio = null; } wireCard('Penelope’s wireless'); });
     }
     show();
   }
@@ -1309,7 +1360,15 @@
       window: ['The window', function () { say('Down there, the cab rank, and a boy selling the late edition. She’s usually in it.'); }]
     }, function (j) {
       var w = (j.faces.left || {}).window; if (w) skyAt(L, 'left', w[0], w[1], w[2], w[3], [24, 12, 12]);
-      var bd = (j.faces.front || {}).board; if (bd) { var c = penCase(); at(L, 'front', 'rm-penpin', bd[0] + (bd[2] - bd[0]) * .28, bd[1] + (bd[3] - bd[1]) * .32, bd[0] + (bd[2] - bd[0]) * .72, bd[1] + (bd[3] - bd[1]) * .66, '<span>' + esc(c[3]) + '</span>'); }
+      // 21 Dec 2026 (Marie): her ashtray and cigarettes on the sill, one still burning, and a real-looking cathedral wireless by the bed
+      img(L, 'left', 'pen-sill.png?v=1', 470, 497, 564, 542, 'rm-pensill');
+      at(L, 'left', 'rm-smoke', 520, 456, 536, 522);
+      tap(L, 'left', 'An ashtray on the sill, a cigarette still burning, and a pack of Harbour Lights', 478, 500, 556, 545, function () {
+        say(pick('pash', ['Harbour Lights, Turkish blend. She says they keep her awake on a story. They keep her awake, full stop.', 'One still burning. She’ll be back for it; she always is.', 'Three ends in the tray. That’s a hard story, or a slow one.', 'She smokes at the open window so the room won’t smell of it. The room smells of it.']));
+      });
+      var rb = (j.faces.right || {}).radio || [26, 547, 160, 731];
+      img(L, 'right', 'pen-radio.png?v=1', rb[0], rb[1], rb[2], rb[3], 'rm-penradio');
+      var bd = (j.faces.front || {}).board; if (bd) { var c = penCase(), pp = at(L, 'front', 'rm-penpin', bd[0] + (bd[2] - bd[0]) * .28, bd[1] + (bd[3] - bd[1]) * .32, bd[0] + (bd[2] - bd[0]) * .72, bd[1] + (bd[3] - bd[1]) * .66, '<span>' + esc(c[3]) + '</span>'); fitText(pp, pp.firstChild); }
     });
   }
 
@@ -1515,8 +1574,11 @@
   /* the household as people (16 Dec, Marie): Petunia and Atticus, built in Blender (tools/char_blender.py), rendered into the
      room they stand in. assets/rooms/chars/chars.json says which face and where. */
   var CHARS = null, CHARV = 2;
+  // Petunia's hat lines, kept for when she has her hats again (Marie, 21 Dec 2026: out of use until then)
+  var HAT_LINES = { petunia: ['Mind the hat pins. Nine inches. I’ve never needed a second one, but I like to be prepared.',
+    'Noli me tangere. It’s on the ribbon so I don’t have to keep saying it.'] };
   var WHO = {
-    petunia: ['Petunia', ['Port? It’s the good one. The bad one is for guests I don’t like. You’re getting the good one, for now.', 'Don’t mind the stitches. Everyone has seams; mine are just honest about it.', 'Mind the hat pins. Nine inches. I’ve never needed a second one, but I like to be prepared.', 'Noli me tangere. It’s on the ribbon so I don’t have to keep saying it.', 'I am not a ghost. I am a triumph of science. Sit down.']]
+    petunia: ['Petunia', ['Port? It’s the good one. The bad one is for guests I don’t like. You’re getting the good one, for now.', 'Don’t mind the stitches. Everyone has seams; mine are just honest about it.', 'I am not a ghost. I am a triumph of science. Sit down.']]
   };
   function figure(L, room, who) {
     function put(J) {
@@ -1707,7 +1769,7 @@
             : pick('whole', ['The whole frame. Every bone accounted for. Now he needs the works.', 'A fine skeleton. You found every piece of him.']));
         });
       }
-      var c = Fr.chalk; if (c) at(L, 'front', 'rm-chalk', c[0], c[1], c[2], c[3], '<b>SUBJECT</b><span>Frame&nbsp;' + have.length + '/10</span><span>Works&nbsp;' + haveW.length + '/12</span><span>Coat&nbsp;–</span><i>' + (have.length === 10 ? 'Frame done.' : 'Bones upstairs.') + '</i>');
+      var c = Fr.chalk; if (c) fitText(at(L, 'front', 'rm-chalk', c[0], c[1], c[2], c[3], '<b>SUBJECT</b><span>Frame&nbsp;' + have.length + '/10</span><span>Works&nbsp;' + haveW.length + '/12</span><span>Coat&nbsp;–</span><i>' + (have.length === 10 ? 'Frame done.' : 'Bones upstairs.') + '</i>'));
       var pn = Fr.panel;
       if (pn) {
         var pw = pn[2] - pn[0], ph = pn[3] - pn[1], lever = img(L, 'front', 'lab-lever.png?v=3d1', pn[0] + pw * .25, pn[1] + ph * .35, pn[0] + pw * .75, pn[1] + ph * .75, 'rm-lever');
@@ -1740,6 +1802,6 @@
   }
 
   // the style sheet for the rooms, alongside the house's
-  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=38'; document.head.appendChild(l); })();
+  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=39'; document.head.appendChild(l); })();
   window.PeculiariumRooms = { go: go, out: out, current: function () { return cur; }, keys: keyRing };
 })();
