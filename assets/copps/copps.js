@@ -19,7 +19,7 @@ const force = new URLSearchParams(location.search).get('time');
 const night = force ? force === 'night' : (hour < 7 || hour >= 17), dusk = !force && (hour === 16 || hour === 7);
 const skyTop = night ? 0x0b1026 : dusk ? 0x3a3a6a : 0x86aacb, skyLow = night ? 0x1a2240 : dusk ? 0xd6936a : 0xcfdbe3;
 scene.background = new THREE.Color(skyLow); scene.fog = new THREE.Fog(skyLow, 40, night ? 160 : 900);
-scene.add(new THREE.HemisphereLight(skyTop, 0x3a3020, night ? .7 : 1.7));
+const hemi = new THREE.HemisphereLight(skyTop, 0x3a3020, night ? .7 : 1.7); scene.add(hemi);
 const sun = new THREE.DirectionalLight(night ? 0x9fb0d8 : 0xfff1dc, night ? .9 : 2.2); sun.position.set(60, 55, 80); scene.add(sun);
 const lantern = new THREE.PointLight(0xffb060, 0, 26, 1.3); scene.add(lantern);   // after dark you carry the lantern from the gate, once you've picked it up
 
@@ -466,9 +466,59 @@ function tap(cx, cy) {
   if (hit.object.userData.tomb) return read(hit.object.userData.tomb);
   if (hit.object.userData.ground) walkTo = new THREE.Vector3(Math.max(1.5, Math.min(W - 1.5, hit.point.x)), 0, Math.max(1.5, Math.min(D - 1.5, hit.point.z)));
 }
+/* ---------- Boston's weather, live (Marie, 22 Dec): the same Open-Meteo feed the house uses (PecSky.wx, shared through
+   sessionStorage). Cloud greys the sky and dims the sun; fog closes in; rain and snow fall, slanted by the real wind;
+   snow lying in Boston lies on the grass here; a storm flashes. Test with ?wx=code,cloud%,snowcm,wind,winddir
+   (for example ?wx=73,90,5,12,300 for snow). ---------- */
+const TICK = [];
+function applyWeather(c) {
+  const kind = PecSky.kind(c), cloud = Math.max(0, Math.min(100, c.cloud_cover != null ? c.cloud_cover : 0)) / 100;
+  const grey = new THREE.Color(night ? 0x14161c : 0x8f959c), k = Math.min(.85, cloud * .8);
+  scene.background.lerp(grey, k); scene.fog.color.lerp(grey, k);
+  sun.intensity *= 1 - .7 * cloud; hemi.intensity *= 1 - .25 * cloud;
+  if (kind === 'fog') { scene.fog.near = 4; scene.fog.far = night ? 35 : 60; }
+  else if (kind === 'rain' || kind === 'snow' || kind === 'storm') { scene.fog.far = Math.min(scene.fog.far, night ? 120 : 260); }
+  if ((c.snow_depth || 0) > .005) {                               // snow on the ground: white grass, and the setts dusted over
+    ground.material.map = null; ground.material.color.set(0xe6eaef); ground.material.roughness = .8; ground.material.needsUpdate = true;
+    sm.material.color.set(0xc8ccd2);
+  }
+  if (kind === 'rain' || kind === 'storm' || kind === 'snow') {
+    const snow = kind === 'snow', N = snow ? 2500 : 3500, B = 36, H = 24;
+    const wind = Math.min(20, c.wind_speed_10m || 5), to = dirAz(0, (c.wind_direction_10m || 270) + 180, 1);   // the wind blows from its bearing
+    const drift = new THREE.Vector3(to.x, 0, to.z).multiplyScalar(wind * (snow ? .12 : .05));
+    const fall = snow ? 1.1 : 9, pos = new Float32Array(N * (snow ? 3 : 6));
+    const seed = []; for (let i = 0; i < N; i++) seed.push([Math.random() * B - B / 2, Math.random() * H, Math.random() * B - B / 2]);
+    let obj;
+    if (snow) { obj = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ color: 0xffffff, size: .07, transparent: true, opacity: .9, depthWrite: false })); }
+    else { obj = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: night ? 0x8a94a8 : 0xc8d0da, transparent: true, opacity: .45 })); }
+    obj.geometry.setAttribute('position', new THREE.BufferAttribute(pos, 3)); obj.frustumCulled = false; scene.add(obj);
+    const streak = drift.clone().multiplyScalar(.06).add(new THREE.Vector3(0, .55, 0));
+    let t = 0;
+    TICK.push(dt => {
+      if (calm) dt = 0;
+      t += dt; const p = cam.position;
+      for (let i = 0; i < N; i++) {
+        const sd = seed[i]; sd[1] -= fall * dt; sd[0] += drift.x * dt + (snow ? Math.sin(t * 1.3 + i) * .2 * dt : 0); sd[2] += drift.z * dt;
+        if (sd[1] < -2) { sd[1] += H; sd[0] = Math.random() * B - B / 2; sd[2] = Math.random() * B - B / 2; }
+        const x = p.x + ((sd[0] % B) + B * 1.5) % B - B / 2, z = p.z + ((sd[2] % B) + B * 1.5) % B - B / 2, y = p.y - 2 + sd[1];
+        if (snow) pos.set([x, y, z], i * 3); else pos.set([x, y, z, x + streak.x, y + streak.y, z + streak.z], i * 6);
+      }
+      obj.geometry.attributes.position.needsUpdate = true;
+    });
+  }
+  if (kind === 'storm' && !calm) {                                // lightning, now and then
+    let next = 4 + Math.random() * 8, flash = 0; const base = hemi.intensity;
+    TICK.push(dt => { next -= dt; if (next < 0) { flash = .25; next = 6 + Math.random() * 14; } flash = Math.max(0, flash - dt); hemi.intensity = base + (flash > 0 ? 3 * (flash > .15 || flash < .06 ? 1 : 0) : 0); });
+  }
+  const words = { snow: 'Snow coming down on the stones.', rain: 'Rain, and the slates going dark with it.', storm: 'A storm over the harbour. Keep away from the trees.', fog: 'Fog off the water. You won’t see the far wall.' }[kind];
+  if (words) setTimeout(() => say_(words), 6500);
+}
+if (window.PecSky && PecSky.wx) PecSky.wx(applyWeather);
+
 const clock = new THREE.Clock();
 (function frame() {
   const dt = Math.min(clock.getDelta(), .05);
+  for (const f of TICK) f(dt);
   if (walkTo) { const p = cam.position, d = new THREE.Vector3(walkTo.x - p.x, 0, walkTo.z - p.z), L = d.length(), step = calm ? L : Math.min(L, dt * 3.2);
     if (L < .05) walkTo = null; else { p.x += d.x / L * step; p.z += d.z / L * step; if (!lookAt && L > .5) tYaw = -Math.atan2(-d.x, -d.z); } }
   if (lookAt) { tYaw = -Math.atan2(-(lookAt.x - cam.position.x), -(lookAt.z - cam.position.z)); tPitch = .25; }
