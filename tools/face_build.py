@@ -718,15 +718,35 @@ def eye_settings(body):
 
 def look():
     from room3d import area
-    import bpy, char_mh as CM
+    import bpy
     from mathutils import Vector
-    s, body = blender_body(fitted_targets()); o = body.obj; uvn = face_uv(body)
+    s, body = blender_body(fitted_targets())
+    dress_head(s, body)
+    finish_look(s, body)
+
+def dress_head(s, body, hair=None):
+    """her skin with the face map, her eyes, and (PEC_HAIR2 / PEC_HAIR, or hair='gibson') her hair, on a fitted body; shared by
+    look() and the costume builds (costume_tour.py)"""
+    import bpy, char_mh as CM
+    o = body.obj; uvn = face_uv(body)
+    if hair in ('gibson', 'chignon'): os.environ['PEC_HAIR2'] = '1'; os.environ['PEC_HAIRSTYLE'] = hair
     tone = json.load(open(os.path.join(WD, 'face-tone.json')))['tone_bgr']; tl = tuple((c / 255) ** 2.2 for c in (tone[2], tone[1], tone[0]))
     m = bpy.data.materials.new('skin'); m.use_nodes = True; nt = m.node_tree; N = nt.nodes; L = nt.links.new; b = N['Principled BSDF']
     ft = N.new('ShaderNodeTexImage'); ft.image = bpy.data.images.load(os.environ.get('PEC_FACEMAP', os.path.join(WD, 'face-albedo.png'))); ft.interpolation = 'Cubic'; ft.extension = 'EXTEND'
     uv = N.new('ShaderNodeUVMap'); uv.uv_map = uvn; L(uv.outputs['UV'], ft.inputs['Vector'])
     mx = N.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.inputs[6].default_value = tl + (1,)
     L(ft.outputs['Alpha'], mx.inputs['Factor']); L(ft.outputs['Color'], mx.inputs[7]); L(mx.outputs[2], b.inputs['Base Color'])
+    import makeup_map as MM                                          # Marie's hand-painted makeup (makeup_map.py), on the skin
+    tint = MM.makeup_tint(WD)
+    if tint:
+        pu = N.new('ShaderNodeUVMap'); pu.uv_map = MM.paint_uv(body)
+        mt = N.new('ShaderNodeTexImage'); mt.image = bpy.data.images.load(tint); mt.image.colorspace_settings.name = 'Non-Color'
+        mt.interpolation = 'Cubic'; mt.extension = 'EXTEND'; L(pu.outputs['UV'], mt.inputs['Vector'])
+        x4 = N.new('ShaderNodeVectorMath'); x4.operation = 'SCALE'; x4.inputs['Scale'].default_value = 4.
+        L(mt.outputs['Color'], x4.inputs[0])
+        mm = N.new('ShaderNodeMix'); mm.data_type = 'RGBA'; mm.blend_type = 'MULTIPLY'; mm.inputs['Factor'].default_value = 1.
+        L(mx.outputs[2], mm.inputs[6]); L(x4.outputs['Vector'], mm.inputs[7])
+        L(mm.outputs[2], b.inputs['Base Color'])
     b.inputs['Roughness'].default_value = .5; b.inputs['Subsurface Weight'].default_value = .15; b.inputs['Subsurface Radius'].default_value = (.01, .004, .003)
     if os.environ.get('PEC_UVPASS'):   # checking: each pixel shows which texel it sees (red, green = u, v), unlit, as EXR
         for l_ in list(b.inputs['Base Color'].links): nt.links.remove(l_)
@@ -740,7 +760,7 @@ def look():
     if os.environ.get('PEC_HAIR2'):
         # the new hair (19 Dec): a Gibson girl updo groomed with Blender's own procedural hair tools (hair_gibson.py), and lashes
         import hair_gibson as HG
-        HG.gibson(body)
+        HG.gibson(body, style=os.environ.get('PEC_HAIRSTYLE', 'gibson'))
     if os.environ.get('PEC_HAIR'):
         # Petunia's hair and lashes from the character code, for trying the face with them (19 Dec); her own brows are in the skin
         # from the photo, so the strand brows are left out unless PEC_BROWS is set
@@ -749,6 +769,11 @@ def look():
         if br_ and not os.environ.get('PEC_BROWS'): bpy.data.objects.remove(br_)
         hm_ = CM.hair_mat('copper', .36, 1.0, .26, tint=(1, .9, .85), rnd_col=.18)
         CM.curls(body, hm_, hm_)
+
+def finish_look(s, body):
+    import bpy
+    from room3d import area
+    from mathutils import Vector
     le = sum(body.helper('l-eye'), Vector()) / len(body.helper('l-eye')); re = sum(body.helper('r-eye'), Vector()) / len(body.helper('r-eye'))
     mid = (le + re) / 2; tgt = Vector((0, mid.y + .03, mid.z - .04))
     w = s.world.node_tree.nodes['Background']; w.inputs[0].default_value = (.32, .32, .34, 1); w.inputs[1].default_value = .9

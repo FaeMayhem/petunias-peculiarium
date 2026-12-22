@@ -296,8 +296,11 @@ def _scalp(body):
     return dict(ez=ez, ey=ey, top=top, cc=cc, on_scalp=on_scalp)
 
 
-def _guides(body, S, rnd, n=260):
-    """the groom: guide strands rooted on the scalp, swept up and back with lift into a loose bun on the crown"""
+def _guides(body, S, rnd, n=260, style='gibson'):
+    """the groom: guide strands rooted on the scalp, swept up and back with lift into a loose bun on the crown; or (style
+    'chignon', 20 Dec) drawn back close and smooth to a neat, tight knot high at the back of the head, as worn with the high
+    collars of the 1870s and 1880s"""
+    ch = style == 'chignon'
     o = body.obj
     bm = bmesh.new(); bm.from_mesh(o.data); bm.faces.ensure_lookup_table(); tree = BVHTree.FromBMesh(bm)
     cc, ez, ey, top = S['cc'], S['ez'], S['ey'], S['top']
@@ -316,9 +319,9 @@ def _guides(body, S, rnd, n=260):
         roots.append((p, hit[1]))
     # the bun: a loose knot sitting a little above and behind the crown; every swept strand arrives at its rim from its own side
     # (so the hair rounds over into it, not to a point) and wraps once or so round it, rising and tucking in
-    B = Vector((0, cc.y + .05, top - .012)); bun_axis = (B - cc).normalized()
+    B = Vector((0, cc.y + .065, top - .03)) if ch else Vector((0, cc.y + .05, top - .012)); bun_axis = (B - cc).normalized()
     e1 = bun_axis.orthogonal().normalized(); e2 = bun_axis.cross(e1)
-    Rb = .046
+    Rb = .036 if ch else .046
     out = []
     for p, nor in roots:
         hairline = (p.z < ez + .065 and p.y < ey + .06) or (p.y > ey + .03 and p.z < ez + .045) or (p.y > ey + .1 and p.z < ez + .0)
@@ -335,9 +338,10 @@ def _guides(body, S, rnd, n=260):
         T = rim(ang0, Rb * rnd.uniform(.9, 1.15)) - bun_axis * rnd.uniform(.004, .012)
         front = max(0., min(1., (ey + .1 - p.y) / .1)); side = min(1., abs(p.x) / .06)
         lift_max = (.01 + .016 * max(front * .8, side)) * rnd.uniform(.85, 1.15)
+        if ch: lift_max = (.002 + .003 * front) * rnd.uniform(.8, 1.2)          # smooth to the head, only a soft front
         a = (p - cc).normalized(); b = (T - cc).normalized(); rT = (T - cc).length
         ang = max(a.angle(b), 1e-4)
-        sw_a = rnd.uniform(.003, .008); sw_f = rnd.uniform(1, 2.2); sw_p = rnd.uniform(0, 6.3)
+        sw_a = rnd.uniform(.001, .003) if ch else rnd.uniform(.003, .008); sw_f = rnd.uniform(1, 2.2); sw_p = rnd.uniform(0, 6.3)
         pts = []
         steps = 16
         for i in range(steps + 1):
@@ -356,20 +360,20 @@ def _guides(body, S, rnd, n=260):
             side_dir = dirn.cross(b - a if (b - a).length > 1e-6 else Vector((1, 0, 0))).normalized()
             pts.append(cc + dirn * r_ + side_dir * sw_a * math.sin(t * math.pi * sw_f + sw_p) * math.sin(math.pi * t))
         # round the bun, rising and narrowing, the tip tucked toward its middle
-        turns = rnd.uniform(.8, 1.4); sgn = 1 if rnd.random() < .5 else -1
+        turns = rnd.uniform(1.2, 1.8) if ch else rnd.uniform(.8, 1.4); sgn = 1 if rnd.random() < .5 else -1
         for i in range(1, 11):
             t = i / 10; aa = ang0 + sgn * t * turns * 2 * math.pi
-            q = rim(aa, Rb * (1 - .45 * t) * rnd.uniform(.95, 1.05)) + bun_axis * (.014 * t)
+            q = rim(aa, Rb * (1 - .45 * t) * rnd.uniform(.95, 1.05)) + bun_axis * ((.022 if ch else .014) * t)
             pts.append(q)
         out.append(pts)
     bm.free()
     return out
 
 
-def gibson(body, seed=19, density=float(os.environ.get('PEC_HAIR_DENSITY', '560000')), mat=None):
+def gibson(body, seed=19, density=float(os.environ.get('PEC_HAIR_DENSITY', '560000')), mat=None, style='gibson'):
     rnd = random.Random(seed)
     S = _scalp(body)
-    guides = _guides(body, S, rnd)
+    guides = _guides(body, S, rnd, style=style)
     hc = bpy.data.hair_curves.new('gibson-guides'); hc.add_curves([len(g) for g in guides])
     k = 0
     for g in guides:
