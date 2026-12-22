@@ -178,7 +178,7 @@
     var b = el('button', 'h-hot rm-hot', L[face], html); b.type = 'button'; b.setAttribute('aria-label', label); H().pos(b, x0, y0, x1, y1);
     b.addEventListener('click', function (e) { e.stopPropagation(); fn(b, e); }); return b;
   }
-  var NAMES = { hall: 'The hall', parlor: 'The séance parlor', lab: 'The laboratory', out: 'The front yard', street: 'In the street', gatel: 'Up the hill: the burying ground', gater: 'Down the hill: the wharf', occult: 'Behind the chained case', land: 'The landing', music: 'The music room', map: 'The map room', attic: 'The attic', tunnels: 'Atticus’s tunnels', kitchen: 'The kitchen', bath: 'The bathroom', library: 'The library', society: 'The Society room', private: 'Petunia’s rooms', glass: 'The glasshouse', wing: 'The Lodger Wing', penelope: 'Penelope’s room', roof: 'The roof' };
+  var NAMES = { astro: 'Celandine’s astrology room', hall: 'The hall', parlor: 'The séance parlor', lab: 'The laboratory', out: 'The front yard', street: 'In the street', gatel: 'Up the hill: the burying ground', gater: 'Down the hill: the wharf', occult: 'Behind the chained case', land: 'The landing', music: 'The music room', map: 'The map room', attic: 'The attic', tunnels: 'Atticus’s tunnels', kitchen: 'The kitchen', bath: 'The bathroom', library: 'The library', society: 'The Society room', private: 'Petunia’s rooms', glass: 'The glasshouse', wing: 'The Lodger Wing', penelope: 'Penelope’s room', roof: 'The roof' };
   function fade(caption, then) {
     var f = el('div', 'rm-fade', document.body, '<p>' + esc(caption) + '</p>');
     requestAnimationFrame(function () { f.classList.add('on'); });
@@ -191,7 +191,7 @@
     fade(cap, function () { build(name); });
   }
   /* ---------- rooms built in 3D (16 Dec 2026, tools/room3d*.py): Blender writes where everything landed, per face ---------- */
-  var R3D = { society: 1, library: 1, hall: 1, private: 1, lab: 1, penelope: 1, kitchen: 1, wing: 1, bath: 1, parlor: 1, land: 1, music: 1, map: 1, occult: 1, tunnels: 1, roof: 1, attic: 1, glass: 1, out: 1, street: 1, gatel: 1, gater: 1 }, HOTJ = {};
+  var R3D = { astro: 1, society: 1, library: 1, hall: 1, private: 1, lab: 1, penelope: 1, kitchen: 1, wing: 1, bath: 1, parlor: 1, land: 1, music: 1, map: 1, occult: 1, tunnels: 1, roof: 1, attic: 1, glass: 1, out: 1, street: 1, gatel: 1, gater: 1 }, HOTJ = {};
   Object.keys(R3D).forEach(function (r) {
     fetch(A + r + '-hot.json?v=1').then(function (x) { return x.json(); }).then(function (j) {
       HOTJ[r] = j; if (j.lights) LIGHTS[r] = j.lights.map(function (l) { return [l[0], l[1], l[2], l[3], l[4], null, true]; });
@@ -243,11 +243,12 @@
     bar.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
     bar.querySelector('.rm-study').addEventListener('click', function () { out(); });
     if (ls('pec-curator') === '1') { var kb = el('button', 'soc-btn rm-keys', null, '<span aria-hidden="true">\u{1F5DD}\uFE0E</span> My keys'); kb.type = 'button'; bar.insertBefore(kb, bar.querySelector('.rm-study')); kb.addEventListener('click', keyRing); }
-    ({ hall: hall, parlor: parlor, lab: lab, out: outside, street: street, gatel: gateL, gater: gateR, occult: occult, roof: roof, land: landing, music: music, map: maps, attic: attic, tunnels: tunnels, kitchen: kitchen, bath: bath, library: library, society: society, private: privateRooms, glass: glasshouse, wing: wing, penelope: penelope })[name](L);
+    ({ hall: hall, parlor: parlor, lab: lab, out: outside, street: street, gatel: gateL, gater: gateR, occult: occult, roof: roof, land: landing, music: music, map: maps, attic: attic, tunnels: tunnels, kitchen: kitchen, bath: bath, library: library, society: society, private: privateRooms, glass: glasshouse, wing: wing, penelope: penelope, astro: astro })[name](L);
     lightsFor(name, L);
     var k = 'pec-rm-seen-' + name; if (!ls(k)) { ls(k, '1'); setTimeout(function () { say(FIRST[name]); }, 900); }
   }
   var FIRST = {
+    astro: 'Great-Aunt Celandine’s room. Don’t touch the charts. Don’t sit in the chair. And if the shawl moves, it was the draught. There is no draught.',
     roof: 'The widow’s walk. That’s the whole North End, and the harbour, and the hill. Mind the rail; the last lodger who leaned on it is in Copp’s Hill.',
     hall: 'The hall. Wipe your feet. The library’s on your left, with the séance parlor beyond it; the cellar’s beside the stairs, and the cups are behind you.',
     parlor: 'The parlor. Sit, if you like. Atticus will want to use the board; let him.',
@@ -300,7 +301,7 @@
   }
 
   /* ---------- Petunia's keys (Marie's devices only, 11 Dec): every door in the house, on one ring ---------- */
-  var KEYS = [['out', 'The front door', '#c49a48'], ['street', 'The front gate, to the street', '#3a3a40'], ['gatel', 'Up the hill, to the burying ground gates', '#3a3a40'], ['copps', 'Copp’s Hill burying ground', '#6a7a5a'], ['gater', 'Down the hill, to the wharf', '#4a6a80'], ['hall', 'The hall', '#c49a48'], ['library', 'The library', '#b07a3a'], ['occult', 'Behind the chained case', '#5a2a6a'], ['parlor', 'The séance parlor', '#b07a3a'],
+  var KEYS = [['out', 'The front door', '#c49a48'], ['street', 'The front gate, to the street', '#3a3a40'], ['gatel', 'Up the hill, to the burying ground gates', '#3a3a40'], ['copps', 'Copp’s Hill burying ground', '#6a7a5a'], ['gater', 'Down the hill, to the wharf', '#4a6a80'], ['hall', 'The hall', '#c49a48'], ['library', 'The library', '#b07a3a'], ['occult', 'Behind the chained case', '#5a2a6a'], ['astro', 'Celandine’s astrology room', '#2a3a6a'], ['parlor', 'The séance parlor', '#b07a3a'],
     ['music', 'The music room', '#c49a48'], ['map', 'The map room', '#c49a48'], ['kitchen', 'The kitchen', '#8a8a90'], ['glass', 'The glasshouse', '#6a9a70'],
     ['land', 'The landing', '#c49a48'], ['bath', 'The bathroom', '#8a8a90'], ['attic', 'The attic', '#7a6a5a'], ['roof', 'The roof', '#4a5a8a'], ['lab', 'The cellar: the laboratory', '#5a5a60'],
     ['tunnels', 'Atticus’s tunnels', '#4a4a50'], ['society', 'The Society room', '#a03040'], ['private', 'Petunia’s rooms', '#2a2a30'], ['mine', 'Marie’s room', '#8a5aa0'], ['experiment', 'The experiment room', '#6a8a7a'], ['room3d', 'Your room in 3D (test run)', '#8a5aa0'], ['sandbox', 'The sandbox (Claude’s experiments)', '#7a7a6a'], ['archive', 'The experiments archive', '#2c3d33'], ['wing', 'The Lodger Wing', '#c49a48'],  ['penelope', 'Penelope’s room', '#9a2a2a']];
@@ -405,6 +406,23 @@
   }
 
   /* ================= THE SÉANCE PARLOR ================= */
+  // Celandine's astrology room (22 Dec 2026, Marie): built and open on Marie's devices; for visitors it stays 'not yet' until she chooses a day
+  function astroOpen() { return ls('pec-curator') === '1'; }
+  function astro(L) {
+    var aw = B('front', 'window', null); if (aw) skyAt(L, 'front', aw[0], aw[1], aw[2], aw[3], [24, 12, 12]);   // the real sky through her window
+    T3(L, 'door', 'The door back to the séance parlor', function () { creak(); go('parlor', 'door'); });
+    T3(L, 'telescope', 'Celandine’s brass telescope, aimed out of the window', function () { var P = window.PecSky; say(pick('atel', ['Her telescope. Tonight it shows ' + (P && P.moonPhaseName ? P.moonPhaseName() : 'the moon') + ', and whatever else is up over Boston. She logged every clear night for forty years.', 'Look through it and the planets are where the sky says, not where the family wants them. That’s the whole quarrel, in one brass tube.', 'Aimed at the gap between the Old North steeple and the chimney pots. She said it was the only honest bit of sky in the North End.'])); });
+    T3(L, 'window', 'The window, onto tonight’s sky', function () { say('The real sky over Boston, tonight. Celandine sat up for it every clear night of her life, and a few since.'); });
+    T3(L, 'desk', 'Celandine’s desk: the ephemeris open, a date circled in red', function () { say(pick('adesk', ['Her ephemeris: where every planet will be, night by night, for fifty years. One date is circled in red. Count the days. — C.', 'An astrolabe, a quill, a candle she lights herself. Petunia says it’s a draught. It is not a draught.', 'The circled date. When the planets stand in a row, the back of the linen cupboard stops being the back of the linen cupboard.'])); });
+    T3(L, 'chart0', 'A star chart, pinned', function () { say('Her own chart of the winter sky, every star pricked through with a pin so she could hold it up to a candle.'); });
+    T3(L, 'chart1', 'A star chart, pinned', function () { say('The summer sky, with the planets drawn in where they stood on the day she was born. And on the day she died. She drew that one first.'); });
+    T3(L, 'chart2', 'A star chart, pinned', function () { say('A chart of a sky that isn’t ours. The constellations have no names, only initials. Some of them are family.'); });
+    T3(L, 'chair', 'Her chair, a lavender shawl over the back', function () { say('Her shawl. It is always a little warm. Nobody sits in that chair, and nobody needs to be told.'); });
+    T3(L, 'armillary', 'An armillary sphere', function () { tone(880, .4, 'sine', .02, 660); say('The heavens in brass rings, the earth in the middle where the Church wanted it. Celandine kept it for the look of the thing; her sums went round the sun.'); });
+    T3(L, 'chest', 'A plan chest of star charts', function () { say(pick('achest', ['Five drawers of charts: one for every member of the family, cast at birth. Mine is in the bottom drawer. I have read it. I disagree with it.', 'Atticus’s chart is in here twice. The second one has a later date. Nobody will explain that.'])); });
+    T3(L, 'wheel', 'A horoscope wheel, framed', function () { say('The twelve houses. Celandine set the house’s own chart the night it was built. It says “a house of many returns”. Atticus laughed for a week.'); });
+    T3(L, 'meteorites', 'A shelf of meteorites', function () { say(pick('amet', ['Stones that fell out of the sky. She bought them from sailors and believed every story they told. Hold one: they’re heavier than they should be.', 'Iron from somewhere that isn’t here. Petunia uses the small one as a paperweight, and is sorry she told you.'])); });
+  }
   function parlor(L) {
     // front: the table, the spirit board, two candles
     img(L, 'front', 'parlor-board.png?v=3d2', ...B('front', 'a-board', [292, 488, 532, 588]), 'rm-board');
@@ -415,7 +433,7 @@
     tap(L, 'right', 'A portrait under a black veil', ...B('right', 'veil', [70, 120, 310, 470]), function () { say(pick('veil', ['Leave the veil where it is.', 'Family. We don’t talk about her in the parlor. She can hear the parlor.', 'Not yet.'])); });
     tap(L, 'right', 'The necrophone: a cabinet with a brass horn. Tap to listen.', ...B('right', 'necro', [500, 360, 740, 780]), function () { openFrame('seance.html?embed=1#messages', 'The séance table'); });
     // back: the door to the hall, the drapes, the crystal ball
-    tap(L, 'back', 'A door marked ASTROLOGY: not yet', ...B('back', 'astro', [316, 166, 508, 780]), function (b) { b.classList.add('rattle'); setTimeout(function () { b.classList.remove('rattle'); }, 600); say(pick('astro', ['Locked. The astrology room isn’t ready. The way back to the library is the bookcase: it swings.', 'The astrology room. Great-Aunt Celandine’s charts, and her telescope. It opens when the planets say so, and they haven’t.', 'Locked. The key is on a chain round Celandine’s neck, and Celandine has been dead since 1871. She still won’t give it up.'])); });
+    tap(L, 'back', 'A door marked ASTROLOGY', ...B('back', 'astro', [316, 166, 508, 780]), function (b) { if (astroOpen()) { creak(); go('astro', 'door'); return; } b.classList.add('rattle'); setTimeout(function () { b.classList.remove('rattle'); }, 600); say(pick('astro', ['Locked. The astrology room isn’t ready. The way back to the library is the bookcase: it swings.', 'The astrology room. Great-Aunt Celandine’s charts, and her telescope. It opens when the planets say so, and they haven’t.', 'Locked. The key is on a chain round Celandine’s neck, and Celandine has been dead since 1871. She still won’t give it up.'])); });
     // the way out (21 Dec 2026, Marie got stuck): the 3D wall drew the library doors as a bookcase on hinges, so it says so, and it swings
     var lib = tap(L, 'back', 'The bookcase swings open: back to the library', ...B('back', 'libdoors', [578, 120, 806, 780]), function () { creak(); go('library', 'door'); });
     lib.classList.add('rm-exit'); lib.dataset.exit = 'To the library';
