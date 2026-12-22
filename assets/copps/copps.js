@@ -54,10 +54,13 @@ function walk(x0, z0, x1, z1, w = 1.6) {
   g.rotateY(-Math.atan2(z1 - z0, x1 - x0)); g.translate((x0 + x1) / 2, .06, (z0 + z1) / 2);
   const m = new THREE.Mesh(lay(g), brick.clone()); m.material.map = tex('brick_pavement_02-col.jpg', 1); m.material.map.repeat.set(L / 2, w / 2); m.userData.ground = true; scene.add(m);
 }
-walk(2, 50, 97, 50); walk(45, 50, 45, 110); walk(5, 52, 5, 150, 1.4); walk(83, 60, 83, 110, 1.4);   // the walk between the two parts, the walk through Part 2, Hull side, Charter side
-walk(2, 31, 99, -1.5, 1.4);                                                                       // along Snow Hill Street
-for (const [cx, cz] of [[21.6 * .84, 51.5 * .84], [65.1 * .84, 51.5 * .84]]) {     // the two round beds with their brick rings (E and B)
-  const g = new THREE.RingGeometry(5.7, 6.9, 64, 2); g.rotateX(-Math.PI / 2); g.translate(cx, .07, cz);
+// The brick walks, traced off the city's survey sheets (Part 1, Snow Hill side; Part 2, Hull and Charter side), in survey metres.
+const PATHS = [[[3.8, 33.9], [93.8, 1.2]], [[2.2, 34.4], [2.2, 55.5]], [[0.2, 50.0], [92.3, 50.0]], [[42.0, 19.3], [42.0, 47.5]], [[93.3, 3.7], [89.8, 49.5]],
+  [[4.0, 99.3], [3.5, 52.0]], [[5.0, 70.6], [33.0, 68.0]], [[6.0, 66.1], [31.7, 68.6]], [[45.3, 98.3], [44.8, 50.0]], [[5.0, 97.8], [45.3, 98.3]],
+  [[45.3, 98.3], [83.5, 98.3]], [[46.3, 80.2], [83.5, 90.2]], [[86.0, 93.2], [82.5, 50.0]], [[71.4, 57.0], [87.5, 52.5]]];
+for (const pl of PATHS) for (let i = 1; i < pl.length; i++) walk(pl[i - 1][0], pl[i - 1][1], pl[i][0], pl[i][1], 1.5);
+for (const [cx, cz, r] of [[21.6 * .84, 51.5 * .84, 6.3], [65.1 * .84, 51.5 * .84, 6.3], [36.2 * .84, 68.6 * .84, 3.8]]) {     // the round beds with their brick rings (E, B, and the small one in F)
+  const g = new THREE.RingGeometry(r - .65, r + .65, 64, 2); g.rotateX(-Math.PI / 2); g.translate(cx, .07, cz);
   const m = new THREE.Mesh(lay(g), brick); m.userData.ground = true; scene.add(m);
 }
 // the wall and iron railing round it all
@@ -127,8 +130,15 @@ const stonesMesh = { mesh: null };
 // The ground at its true size: the survey sheets came out about 1.2 times too big each way (the city gives 88,800 sq ft).
 const K = .84;
 let SPECIAL = [];
-fetch(here('stones.json?v=3')).then(r => r.json()).then(d => {
-  for (const s of d.stones) { s.x *= K; s.z *= K; }
+fetch(here('stones.json?v=4')).then(r => r.json()).then(d => {
+  for (const s of d.stones) {                                                    // nobody is buried under a brick walk: step stones off them
+    for (const pl of PATHS) for (let i = 1; i < pl.length; i++) {
+      const [ax, az] = pl[i - 1], [bx, bz] = pl[i], dx = bx - ax, dz = bz - az, L2 = dx * dx + dz * dz;
+      const t = Math.max(0, Math.min(1, ((s.x - ax) * dx + (s.z - az) * dz) / L2)), px = ax + t * dx, pz = az + t * dz, d = Math.hypot(s.x - px, s.z - pz);
+      if (d < 1.2) { const nx = d > .01 ? (s.x - px) / d : -dz / Math.sqrt(L2), nz = d > .01 ? (s.z - pz) / d : dx / Math.sqrt(L2); s.x = px + nx * 1.2; s.z = pz + nz * 1.2; }
+    }
+    s.x *= K; s.z *= K;
+  }
   const plain = s => !s.kind || s.kind === 'newman';
   STONES = d.stones.filter(plain); SPECIAL = d.stones.filter(s => !plain(s)); REG = d.register; SRC = d.source;
   const im = new THREE.InstancedMesh(sg, slate, STONES.length), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), c = new THREE.Color();
@@ -193,9 +203,10 @@ const clock = new THREE.Clock();
   if (walkTo) { const p = cam.position, d = new THREE.Vector3(walkTo.x - p.x, 0, walkTo.z - p.z), L = d.length(), step = calm ? L : Math.min(L, dt * 3.2);
     if (L < .05) walkTo = null; else { p.x += d.x / L * step; p.z += d.z / L * step; if (!lookAt && L > .5) tYaw = -Math.atan2(-d.x, -d.z); } }
   if (lookAt) { tYaw = -Math.atan2(-(lookAt.x - cam.position.x), -(lookAt.z - cam.position.z)); tPitch = .25; }
+  if (window.CH && CH.plan) { renderer.render(scene, cam); return requestAnimationFrame(frame); }
   cam.position.y = rise(cam.position.x, cam.position.z) + EYE;
   const ease = calm ? 1 : 1 - Math.pow(.001, dt); yaw += (tYaw - yaw) * ease; pitch += (tPitch - pitch) * ease;
   cam.rotation.set(-pitch, -yaw, 0); lantern.position.copy(cam.position).add(new THREE.Vector3(.3, -.4, 0));
   renderer.render(scene, cam); requestAnimationFrame(frame);
 })();
-window.CH = { rise, cam, STONES: () => STONES, SPECIAL: () => SPECIAL, tap, go(x, z) { cam.position.set(x, 0, z); walkTo = null; }, look(y, p) { tYaw = yaw = y; tPitch = pitch = p; } };
+window.CH = { scene, rise, cam, STONES: () => STONES, SPECIAL: () => SPECIAL, tap, go(x, z) { cam.position.set(x, 0, z); walkTo = null; }, look(y, p) { tYaw = yaw = y; tPitch = pitch = p; } };
