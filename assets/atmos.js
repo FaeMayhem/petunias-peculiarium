@@ -13,8 +13,16 @@
   var DUSTY = { study: 1, hall: .7, library: 1.2, attic: 1.6, lab: 1, tunnels: 1.1, music: .8, map: .9, parlor: .9, society: .8, wing: .7, private: .8, occult: 1.2, land: .7, kitchen: .6, penelope: .7, bath: .3 };
   var MISTY = { tunnels: 1, lab: .6, gatel: .8, gater: .5 };
   var OUT = { out: 1, street: 1, gatel: 1, gater: 1 };
+  // how much floats in the air, 0 to 1 (22 Dec 2026, Marie: on a small screen the dust gets in the way of looking round; nice on a big one).
+  // Set from the house's Settings panel and kept in pec-air; until someone chooses, small screens start with none, big screens with all.
+  function level() {
+    var v = null; try { v = localStorage.getItem('pec-air'); } catch (e) {}
+    if (v !== null && v !== '' && !isNaN(+v)) return Math.max(0, Math.min(1, +v));
+    return Math.min(innerWidth, innerHeight) < 700 ? 0 : 1;
+  }
   function preset(name) {
-    var p = [];
+    var p = [], k = level();
+    if (!k) return p;
     if (DUSTY[name]) p.push(['dust', Math.round(46 * DUSTY[name])]);
     if (MISTY[name]) p.push(['mist', Math.round(9 * MISTY[name])]);
     if (name === 'glass') { p.push(['pollen', 26]); if (night()) p.push(['firefly', 12]); }
@@ -44,7 +52,7 @@
     if (!app) return; parts.forEach(function (s) { s.destroy(); }); parts = []; layer.removeChildren();
     if (!want) return;
     var W = app.renderer.width / app.renderer.resolution, H = app.renderer.height / app.renderer.resolution;
-    preset(want).forEach(function (pr) { for (var i = 0; i < Math.round(pr[1] * budget); i++) { var s = make(pr[0], W, H); parts.push(s); layer.addChild(s); } });
+    var k = level(); preset(want).forEach(function (pr) { var n = (pr[0] === 'snow' || pr[0] === 'rain') ? pr[1] * Math.max(k, .35) : pr[1] * k; for (var i = 0; i < Math.round(n * budget); i++) { var s = make(pr[0], W, H); parts.push(s); layer.addChild(s); } });
   }
   function tick(dt) {
     if (!want || document.hidden) return;
@@ -85,5 +93,5 @@
   css.textContent = '.pa-air{position:absolute;inset:0;width:100%!important;height:100%!important;pointer-events:none;z-index:40;mix-blend-mode:screen}';
   document.head.appendChild(css);
   document.addEventListener('visibilitychange', function () { if (!app) return; if (document.hidden) app.ticker.stop(); else if (want) app.ticker.start(); });
-  window.PeculiariumAtmos = { set: set };
+  window.PeculiariumAtmos = { set: set, level: level, setLevel: function (v) { try { localStorage.setItem('pec-air', String(v)); } catch (e) {} if (want && !app && v > 0) { start(); return; } if (app) fill(); } };
 })();

@@ -276,3 +276,18 @@ html.calm .house .h-glint, html.calm .house .h-glint::before { animation: none; 
 
 /* outdoors the sky runs across the faces, so no darkened face edges there (17 Dec 2026, Marie: a seam in the sky) */
 .house.rm-roof .h-face::after, .house.rm-out .h-face::after, .house.rm-street .h-face::after, .house.rm-gatel .h-face::after, .house.rm-gater .h-face::after, .house.rm-glass .h-face::after { display: none; }
+
+/* Settings beside the clock (22 Dec 2026) */
+.house .h-gear { right: auto; left: auto; top: 10px; right: 112px; }
+.house .h-gearpanel { position: absolute; top: 48px; right: 12px; z-index: 35; width: min(19rem, 84vw); padding: 12px 14px 10px; background: #f1e6cc; color: #2a1a10;
+  border: 1px solid #8a6a3a; border-radius: 6px; box-shadow: 0 8px 24px rgba(0,0,0,.55); font: 15px/1.35 Georgia, serif; cursor: auto; }
+.house .h-gearpanel h2 { display: block; margin: 0 0 8px; padding: 0; border: 0; color: #2a1a10; background: none; font: italic 600 17px Georgia, serif; text-align: left; }
+.house .h-gearpanel h2::before, .house .h-gearpanel h2::after { content: none; display: none; }
+.house .h-gearpanel .hg-row { display: block; margin: 0 0 12px; }
+.house .h-gearpanel .hg-row > span { display: flex; justify-content: space-between; margin-bottom: 4px; }
+.house .h-gearpanel input[type=range] { width: 100%; accent-color: #8a3a1a; }
+.house .h-gearpanel .hg-check { display: flex; gap: 8px; align-items: flex-start; }
+.house .h-gearpanel .hg-check input { margin-top: 3px; accent-color: #8a3a1a; width: 18px; height: 18px; }
+.house .h-gearpanel .hg-note { margin: 0 0 8px; font-size: 13px; opacity: .7; }
+.house .h-gearpanel .hg-done { font: inherit; padding: 5px 14px; background: linear-gradient(#e6c784, #b08a44); border: 1px solid #6a4a1c; border-radius: 4px; cursor: pointer; color: #2a1a0c; }
+.house .h-unzoom { top: 50px; }   /* below the Settings and Clock buttons (22 Dec) */

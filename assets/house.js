@@ -19,7 +19,7 @@
   var IS_CURATOR = false; try { IS_CURATOR = localStorage.getItem('pec-curator') === '1'; } catch (e) {}
   var FIRE_OPEN = DAY >= '2026-12-13';          // Ep 6, Boon Appétit: the fireplace sheet comes off
   try { if (IS_CURATOR && localStorage.getItem('pec-cur-fire') === '1') FIRE_OPEN = true; } catch (e) {}   // Marie may take it off early, for herself only (11 Dec)
-  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/house.css?v=32'; document.head.appendChild(link);
+  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/house.css?v=33'; document.head.appendChild(link);
 
   function start() {
     var study = document.querySelector('header.site .study');
@@ -87,6 +87,34 @@
       hushLabel();
       hush.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
       hush.addEventListener('click', function (e) { e.stopPropagation(); var off = !hushed(); try { localStorage.setItem('pec-clock-off', off ? '1' : '0'); } catch (x) {} hushLabel(); ambience(!off && inside); });
+      // Settings, beside the clock (22 Dec 2026, Marie: the dust in the air gets in the way on a small screen; "there should probably be
+      // a setting for these things somewhere that's visible"). The dust slider (pec-air), the ticking clock, calm motion (shared with the Aa panel).
+      var gear = el('button', 'h-hush h-gear', stage); gear.type = 'button'; gear.innerHTML = '<span aria-hidden="true">&#9881;&#xFE0E;</span> Settings';
+      gear.setAttribute('aria-haspopup', 'dialog'); gear.setAttribute('aria-expanded', 'false');
+      var gp = el('div', 'h-gearpanel', stage); gp.hidden = true; gp.setAttribute('role', 'dialog'); gp.setAttribute('aria-label', 'Settings');
+      function accessPrefs() { try { return JSON.parse(localStorage.getItem('pec-access') || '{}') || {}; } catch (x) { return {}; } }
+      function drawGear() {
+        var A = window.PeculiariumAtmos, air = A && A.level ? Math.round(A.level() * 100) : 0, ap = accessPrefs();
+        gp.innerHTML = '<h2>Settings</h2>' +
+          '<label class="hg-row"><span>Dust in the air <output>' + (air ? air + '%' : 'off') + '</output></span><input type="range" min="0" max="100" step="10" value="' + air + '" data-k="air"></label>' +
+          '<label class="hg-row hg-check"><input type="checkbox" data-k="clock"' + (hushed() ? '' : ' checked') + '> The ticking clock</label>' +
+          '<label class="hg-row hg-check"><input type="checkbox" data-k="calm"' + (ap.calm ? ' checked' : '') + '> Calm motion (nothing drifts or sways)</label>' +
+          '<p class="hg-note">Kept on this device.</p><button type="button" class="hg-done">Done</button>';
+        var r = gp.querySelector('[data-k="air"]'), out = gp.querySelector('output');
+        r.addEventListener('input', function () { var v = +r.value; out.textContent = v ? v + '%' : 'off'; if (A && A.setLevel) A.setLevel(v / 100); else try { localStorage.setItem('pec-air', String(v / 100)); } catch (x) {} });
+        gp.querySelector('[data-k="clock"]').addEventListener('change', function (e) { var off = !e.target.checked; try { localStorage.setItem('pec-clock-off', off ? '1' : '0'); } catch (x) {} hushLabel(); ambience(!off && inside); });
+        gp.querySelector('[data-k="calm"]').addEventListener('change', function (e) {
+          var p2 = accessPrefs(); p2.calm = e.target.checked; try { localStorage.setItem('pec-access', JSON.stringify(p2)); } catch (x) {}
+          document.documentElement.classList.toggle('calm', p2.calm);
+          if (window.PeculiariumAtmos && window.PeculiariumRooms) window.PeculiariumAtmos.set(window.PeculiariumRooms.current() || 'study', stage);
+        });
+        gp.querySelector('.hg-done').addEventListener('click', function () { openGear(false); });
+      }
+      function openGear(on) { gp.hidden = !on; gear.setAttribute('aria-expanded', on ? 'true' : 'false'); if (on) { drawGear(); var f = gp.querySelector('input'); if (f) f.focus(); } else gear.focus(); }
+      ['pointerdown', 'wheel', 'touchstart'].forEach(function (ev) { gp.addEventListener(ev, function (e) { e.stopPropagation(); }, { passive: true }); });
+      gear.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+      gear.addEventListener('click', function (e) { e.stopPropagation(); openGear(gp.hidden); });
+      gp.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.stopPropagation(); openGear(false); } });
       world = el('div', 'h-world', stage);
       cube = el('div', 'h-cube', world);
       ['front', 'right', 'back', 'left', 'floor', 'ceiling'].forEach(function (n) { faces[n] = el('div', 'h-face h-' + n, cube); });
