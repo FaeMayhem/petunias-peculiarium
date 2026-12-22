@@ -1287,7 +1287,7 @@
      in Penelope's room? And if it works, can we do it all over the house?"). Arctic Outpost Radio, AM1270, Longyearbyen, Svalbard:
      78s from 1902 to 1958. Once it's on it stays on as you walk round the house, full in Penelope's room and quieter elsewhere, as if
      left playing upstairs; it stops when you step out of the house. Any wireless in the house can turn it on or off. */
-  var LIVE = { name: 'Arctic Outpost AM1270', where: 'live from Longyearbyen, Svalbard', urls: ['https://radio.streemlion.com:3715/stream', 'https://radio.streemlion.com:3710/stream'] };
+  var LIVE = { name: 'Arctic Outpost AM1270', where: 'live from Longyearbyen, Svalbard', urls: ['https://radio.streemlion.com:3475/stream', 'https://radio.streemlion.com:3715/stream'] };   // 22 Dec: 3475 is the station's main secure stream (3470 is the same without https, which a secure page can't play); 3715 the direct air feed
   var wire = { au: null, on: false, k: 0 };
   function wireVol() { return !wire.on ? 0 : cur === 'penelope' ? .8 : (cur === 'land' || cur === 'wing' || cur === 'private') ? .32 : .16; }
   function wireSet() { if (wire.au) { wire.au.volume = wireVol(); } }
@@ -1297,9 +1297,12 @@
     var tryUrl = function () {
       if (wire.k >= LIVE.urls.length) { wire.k = 0; wire.au = null; wire.on = false; if (then) then(false); return; }
       var au = new Audio(); au.preload = 'none'; au.src = LIVE.urls[wire.k];
-      au.addEventListener('error', function () { if (wire.au === au) { wire.au = null; wire.k++; tryUrl(); } }, { once: true });
+      var next = function () { if (wire.au === au) { clearTimeout(tmo); try { au.pause(); } catch (e) {} au.src = ''; wire.au = null; wire.k++; tryUrl(); } };
+      var tmo = setTimeout(next, 9000);                                    // a stream that never starts counts as a miss
+      au.addEventListener('error', next, { once: true });
+      au.addEventListener('playing', function () { clearTimeout(tmo); if (then) then(true); then = null; }, { once: true });
       wire.au = au; wire.on = true; wireSet();
-      au.play().then(function () { if (then) then(true); then = null; }).catch(function () { if (wire.au === au) { wire.au = null; wire.k++; tryUrl(); } });
+      au.play().catch(function (e) { if (e && e.name === 'NotAllowedError') { clearTimeout(tmo); wire.au = null; wire.on = false; if (then) then(false); then = null; return; } next(); });
     };
     tryUrl();
   }
