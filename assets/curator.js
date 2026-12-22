@@ -24,7 +24,7 @@
     { d: "2027-02-28", ep: 17, title: "Smallpox", story: "Scripted as a bonus; grown into a full episode." },
     { d: "2027-03-07", ep: 18, title: "Dr. Tumblety", story: "A fake 'Indian Herb Doctor' flees a manslaughter case in Saint John and parades through Boston on a white horse. (If his Boston years hold up.)" },
     { d: "2027-03-14", ep: 19, title: "The Sleepwalker of Cedar Lane", story: "Boston, 1845: Albert Tirrell kills Maria Bickford, and the jury lets him go because he was sleepwalking." },
-    { d: "2027-03-21", ep: 20, title: "The Cocoanut Grove Fire", story: "Boston, 1942: a nightclub fire kills 492 behind blocked and revolving doors." },
+    { d: "2027-03-21", ep: 20, title: "Open", story: "Pick from the backlog." },
     { d: "2027-03-28", ep: 21, title: "Open", story: "Pick from the backlog." },
     { d: "2027-04-04", ep: 22, title: "Tewksbury, 1883", story: "The state poorhouse: bodies of the poor sold to medical schools, and their skin tanned. Leads into the finale." },
     { d: "2027-04-11", ep: 23, title: "James Allen (finale)", story: "The highwayman whose confession was bound in his own skin. The body game ends." }
@@ -38,7 +38,7 @@
   var BACKLOG = [
     ["Tewksbury, 1883", "Hearings into the state poorhouse: bodies of the poor sold to medical schools, and their skin tanned into leather. Leads into the Allen finale.", "ne"],
     ["The sleepwalker of Cedar Lane, 1845", "Albert Tirrell cut Maria Bickford's throat and set the house alight. His lawyer argued he was sleepwalking, and the jury let him go.", "ne"],
-    ["The Cocoanut Grove fire, 1942", "A nightclub fire kills 492 behind blocked and revolving doors, and changes how burns are treated. Listed as a bonus.", "ne"],
+    ["The Cocoanut Grove fire, 1942", "A nightclub fire kills 492 behind blocked and revolving doors, and changes how burns are treated. Not this season.", "out"],
     ["Dr. Tumblety's jars", "A quack 'doctor' and Ripper suspect who showed guests his collection of wombs in jars (in Washington, D.C.). Irish-born, raised in Rochester, NY; lived flamboyantly in Boston after fleeing a manslaughter case in Saint John, 1860.", "out"],
     ["'Old Shakespeare', 1891", "Carrie Brown, an ageing woman from Salem who recited Shakespeare, murdered in a New York hotel. Called America's Jack the Ripper.", "out"],
     ["Edward Rulloff's brain", "A murderer who called himself a philologist, hanged in 1871. His enormous brain is still in a jar at Cornell.", "out"],
@@ -217,7 +217,7 @@
       var rows = BACKLOG.map(function (b, i) { return b[2] === region ? item(b, i) : ""; }).join("");
       return rows ? '<li class="backlog-head" style="list-style:none;margin:1rem 0 .3rem"><strong>' + title + '</strong></li>' + rows : "";
     };
-    box.innerHTML = group("ne", "New England (for this season)") + group("out", "Outside New England (for later seasons)");
+    box.innerHTML = group("ne", "New England (for this season)") + group("out", "For later seasons");
     $("desk-backlog-note").textContent = BACKLOG_NOTE;
     box.querySelectorAll(".star").forEach(function (b) {
       b.addEventListener("click", function () { set("backlog:" + b.dataset.i, get("backlog:" + b.dataset.i) === "1" ? "0" : "1"); drawBacklog(); });
