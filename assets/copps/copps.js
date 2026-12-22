@@ -30,7 +30,16 @@ function tex(u, rep, srgb = true) { const t = tl.load(here(u)); t.wrapS = t.wrap
 // Hull Street west, and area J running on south along Hull Street.
 const W = 104 * .84, D = 154 * .84;
 const EDGE = [[0, 30], [100, -3], [102, 62], [102, 112], [51, 112], [51, 152], [3, 152], [3, 52], [0, 52]].map(([x, z]) => [x * .84, z * .84]);
-const rise = (x, z) => 4 * (1 - (z + x * .3) / (D + 30)) + .25 * Math.sin(x * .09) * Math.cos(z * .07);   // the hill falls away from Snow Hill toward Hull and Charter
+const hill = (x, z) => 4 * (1 - (z + x * .3) / (D + 30)) + .25 * Math.sin(x * .09) * Math.cos(z * .07);   // the hill falls away from Snow Hill toward Hull and Charter
+// Area J, the lower ground along Hull Street toward Old North, lies a storey's drop below the rest, behind a retaining wall,
+// with a short flight of steps down (Marie, 22 Dec).
+const JZ = 112 * .84, JX = 51 * .84, DROP = 1.7, STEP_X = 20, STEP_W = 1.6, STEP_N = 9, STEP_D = .36;
+const rise = (x, z) => hill(x, z) - (x < JX + .3 ? DROP * Math.max(0, Math.min(1, (z - JZ - .25) / .3)) : 0);
+function walkY(x, z) {                                      // on the steps, you go down them a tread at a time
+  if (Math.abs(x - STEP_X) < STEP_W / 2 + .2 && z > JZ - .1 && z < JZ + STEP_N * STEP_D) {
+    const k = Math.max(0, Math.min(STEP_N, Math.floor((z - JZ) / STEP_D) + 1)); return hill(x, JZ) - DROP * k / STEP_N; }
+  return rise(x, z);
+}
 function lay(geo) { const p = geo.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, rise(p.getX(i), p.getZ(i)) + (p.getY(i) || 0)); geo.computeVertexNormals(); return geo; }
 // the street all round, granite setts
 const street = new THREE.PlaneGeometry(W + 60, D + 60, 40, 40); street.rotateX(-Math.PI / 2); street.translate(W / 2, -.12, D / 2);
@@ -63,6 +72,27 @@ for (const [cx, cz, r] of [[21.6 * .84, 51.5 * .84, 6.3], [65.1 * .84, 51.5 * .8
   const g = new THREE.RingGeometry(r - .65, r + .65, 64, 2); g.rotateX(-Math.PI / 2); g.translate(cx, .07, cz);
   const m = new THREE.Mesh(lay(g), brick); m.userData.ground = true; scene.add(m);
 }
+{ // the retaining wall along the top of area J, with the steps cut through it
+  const brickWall = new THREE.MeshStandardMaterial({ color: 0x6e3e30, roughness: .92 }), granite2 = new THREE.MeshStandardMaterial({ color: 0x8c8984, roughness: .88 });
+  const iron = new THREE.MeshStandardMaterial({ color: 0x15161a, roughness: .5, metalness: .6 });
+  const runs = [[2.5, STEP_X - STEP_W / 2 - .3], [STEP_X + STEP_W / 2 + .3, JX]];
+  for (const [x0, x1] of runs) {
+    const L = x1 - x0, cx = (x0 + x1) / 2, top = hill(cx, JZ) + .25, h = DROP + .45;
+    const wl = new THREE.Mesh(new THREE.BoxGeometry(L, h, .45), brickWall); wl.position.set(cx, top - h / 2, JZ + .2); scene.add(wl);
+    const cope = new THREE.Mesh(new THREE.BoxGeometry(L, .1, .55), granite2); cope.position.set(cx, top + .05, JZ + .2); scene.add(cope);
+    const n = Math.floor(L / .3), bars = new THREE.InstancedMesh(new THREE.CylinderGeometry(.012, .012, .85, 6), iron, n), mm = new THREE.Matrix4();
+    for (let k = 0; k < n; k++) { const x = x0 + L * (k + .5) / n; mm.makeTranslation(x, hill(x, JZ) + .25 + .5, JZ + .2); bars.setMatrixAt(k, mm); } scene.add(bars);
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(L, .04, .04), iron); rail.position.set(cx, top + .93, JZ + .2); scene.add(rail);
+  }
+  for (let k = 0; k < STEP_N; k++) {                              // granite steps, each one down a tread
+    const y = hill(STEP_X, JZ) - DROP * (k + 1) / STEP_N, z = JZ + (k + .5) * STEP_D, h = y - (hill(STEP_X, JZ) - DROP) + .25;
+    const st = new THREE.Mesh(new THREE.BoxGeometry(STEP_W, h, STEP_D + .02), granite2); st.position.set(STEP_X, y - h / 2 + .02, z); st.userData.ground = true; scene.add(st);
+  }
+  for (const sd of [-1, 1]) {                                     // cheek walls either side of the flight
+    const g = new THREE.Mesh(new THREE.BoxGeometry(.3, DROP + .5, STEP_N * STEP_D), brickWall); g.position.set(STEP_X + sd * (STEP_W / 2 + .15), hill(STEP_X, JZ) - DROP / 2, JZ + STEP_N * STEP_D / 2); scene.add(g);
+  }
+}
+
 /* ---------- beyond the fence: the North End round the hill ----------
    Brick row houses across Hull, Charter and Snow Hill streets (the Skinny House among them on Hull Street), the Old North
    steeple down Hull Street, and past Snow Hill the drop to the water with Charlestown and the Bunker Hill Monument beyond.
@@ -147,8 +177,11 @@ EDGE.forEach(([x0, z0], i) => {
   for (const [g0, g1] of gaps) { runs.push([from, g0]); from = g1; } runs.push([from, L]);
   for (const [u0, u1] of runs) {
     const len = u1 - u0; if (len < .05) continue;
-    const um = (u0 + u1) / 2, cx = x0 + (x1 - x0) * um / L, cz = z0 + (z1 - z0) * um / L;
-    const wl = new THREE.Mesh(new THREE.BoxGeometry(len + (gaps.length ? 0 : .5), 1.4, .5), stoneWall); wl.position.set(cx, rise(cx, cz), cz); wl.rotation.y = a; scene.add(wl);
+    const pieces = Math.max(1, Math.ceil(len / 2.5));                    // short lengths, so the wall follows the ground down into J
+    for (let q = 0; q < pieces; q++) {
+      const v0 = u0 + len * q / pieces, v1 = u0 + len * (q + 1) / pieces, um = (v0 + v1) / 2, cx = x0 + (x1 - x0) * um / L, cz = z0 + (z1 - z0) * um / L;
+      const wl = new THREE.Mesh(new THREE.BoxGeometry(v1 - v0 + .02, 1.4, .5), stoneWall); wl.position.set(cx, rise(cx, cz), cz); wl.rotation.y = a; scene.add(wl);
+    }
     const n = Math.max(1, Math.floor(len / .25)), bars = new THREE.InstancedMesh(new THREE.CylinderGeometry(.012, .012, 1.1, 6), iron, n), mm = new THREE.Matrix4();
     for (let k = 0; k < n; k++) { const t = (u0 + len * (k + .5) / n) / L, x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t; mm.makeTranslation(x, rise(x, z) + 1.25, z); bars.setMatrixAt(k, mm); }
     scene.add(bars);
@@ -400,7 +433,7 @@ const clock = new THREE.Clock();
     if (L < .05) walkTo = null; else { p.x += d.x / L * step; p.z += d.z / L * step; if (!lookAt && L > .5) tYaw = -Math.atan2(-d.x, -d.z); } }
   if (lookAt) { tYaw = -Math.atan2(-(lookAt.x - cam.position.x), -(lookAt.z - cam.position.z)); tPitch = .25; }
   if (window.CH && CH.plan) { renderer.render(scene, cam); return requestAnimationFrame(frame); }
-  cam.position.y = rise(cam.position.x, cam.position.z) + EYE;
+  cam.position.y = walkY(cam.position.x, cam.position.z) + EYE;
   const ease = calm ? 1 : 1 - Math.pow(.001, dt); yaw += (tYaw - yaw) * ease; pitch += (tPitch - pitch) * ease;
   cam.rotation.set(-pitch, -yaw, 0); lantern.position.copy(cam.position).add(new THREE.Vector3(.3, -.4, 0)); lantern.intensity = carrying ? 30 : 0;
   renderer.render(scene, cam); requestAnimationFrame(frame);
