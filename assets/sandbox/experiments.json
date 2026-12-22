@@ -1,4 +1,14 @@
 {
  "about": "Claude's sandbox (Marie, 21 Dec 2026): every three days, one new experiment that spins off from the house: a new style, a new tool, a new way of making 3D. Newest first. Each entry's module is a JS file in assets/sandbox/ that exports build(ctx).",
- "experiments": []
+ "experiments": [
+  {
+   "id": "001",
+   "date": "2026-12-22",
+   "title": "The engraved heart",
+   "note": "A heart sculpted from a distance field and meshed in the browser (surface nets), then drawn live by a hatching shader, so the lines wrap the form like an engraving and the bell jar is ruled like glass on a plate. New: no model file or image at all, the whole plate is cut fresh each time; tap the heart to wake it, tap the stand or label to change the ink.",
+   "tools": "three.js ShaderMaterial, SDF + surface nets (hand-written)",
+   "module": "exp-001-engraved-heart.js",
+   "v": 1
+  }
+ ]
 }
