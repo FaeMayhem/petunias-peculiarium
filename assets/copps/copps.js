@@ -9,7 +9,7 @@ const stage = document.getElementById('ch-stage'), card = document.getElementByI
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, EYE = 1.6;
 const renderer = new THREE.WebGLRenderer({ antialias: true }); renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; stage.appendChild(renderer.domElement);
-const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(66, 1, .05, 400); cam.rotation.order = 'YXZ';
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(66, 1, .05, 3000); cam.rotation.order = 'YXZ';
 function size() { const r = stage.getBoundingClientRect(); renderer.setSize(r.width, r.height, false); cam.aspect = r.width / r.height; cam.updateProjectionMatrix(); }
 addEventListener('resize', size); size();
 
@@ -18,7 +18,7 @@ const hour = +new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', h
 const force = new URLSearchParams(location.search).get('time');
 const night = force ? force === 'night' : (hour < 7 || hour >= 17), dusk = !force && (hour === 16 || hour === 7);
 const skyTop = night ? 0x0b1026 : dusk ? 0x3a3a6a : 0x86aacb, skyLow = night ? 0x1a2240 : dusk ? 0xd6936a : 0xcfdbe3;
-scene.background = new THREE.Color(skyLow); scene.fog = new THREE.Fog(skyLow, 25, night ? 70 : 130);
+scene.background = new THREE.Color(skyLow); scene.fog = new THREE.Fog(skyLow, 40, night ? 160 : 900);
 scene.add(new THREE.HemisphereLight(skyTop, 0x3a3020, night ? .7 : 1.7));
 const sun = new THREE.DirectionalLight(night ? 0x9fb0d8 : 0xfff1dc, night ? .9 : 2.2); sun.position.set(60, 55, 80); scene.add(sun);
 const lantern = new THREE.PointLight(0xffb060, night ? 6 : 0, 14, 1.6); scene.add(lantern);   // you carry a lantern after dark
@@ -63,6 +63,77 @@ for (const [cx, cz, r] of [[21.6 * .84, 51.5 * .84, 6.3], [65.1 * .84, 51.5 * .8
   const g = new THREE.RingGeometry(r - .65, r + .65, 64, 2); g.rotateX(-Math.PI / 2); g.translate(cx, .07, cz);
   const m = new THREE.Mesh(lay(g), brick); m.userData.ground = true; scene.add(m);
 }
+/* ---------- beyond the fence: the North End round the hill ----------
+   Brick row houses across Hull, Charter and Snow Hill streets (the Skinny House among them on Hull Street), the Old North
+   steeple down Hull Street, and past Snow Hill the drop to the water with Charlestown and the Bunker Hill Monument beyond.
+   Placed from the street plan by eye; heights are typical North End four- and five-storey brick. */
+function facade(seed) {
+  const cv = document.createElement('canvas'); cv.width = 128; cv.height = 256; const x = cv.getContext('2d'); let r = seed;
+  const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+  const brick = ['#8a4632', '#7a3c2c', '#9a5a40', '#6e3a2e', '#a0684c'][seed % 5]; x.fillStyle = brick; x.fillRect(0, 0, 128, 256);
+  for (let y = 0; y < 256; y += 3) { x.fillStyle = 'rgba(0,0,0,' + (.04 + rnd() * .05) + ')'; x.fillRect(0, y, 128, 1); }
+  const lit = night ? .45 : 0;
+  for (let fl = 0; fl < 5; fl++) for (let c = 0; c < 3; c++) {
+    const wx = 14 + c * 40, wy = 16 + fl * 48; x.fillStyle = '#d8d0c0'; x.fillRect(wx - 3, wy + 32, 30, 4);   // sills
+    x.fillStyle = rnd() < lit ? '#f3c77a' : '#2a3038'; x.fillRect(wx, wy, 24, 32); x.fillStyle = '#e8e2d6'; x.fillRect(wx + 11, wy, 2, 32); x.fillRect(wx, wy + 15, 24, 2);
+  }
+  x.fillStyle = '#3a2a22'; x.fillRect(0, 0, 128, 8);                                                                 // cornice
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const FACADES = [1, 2, 3, 4, 5, 6].map(k => new THREE.MeshStandardMaterial({ map: facade(k * 7919), roughness: .9 }));
+const roofM = new THREE.MeshStandardMaterial({ color: 0x2e2a28, roughness: .9 });
+function row(x0, z0, x1, z1, out, seed = 1) {                // a row of houses along a street edge, set back by `out` metres
+  const L = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / L, uz = (z1 - z0) / L, nx = uz * out / Math.abs(out), nz = -ux * out / Math.abs(out);
+  let r = seed, u = 0;
+  while (u < L) {
+    r = (r * 16807) % 2147483647; const w = 5 + (r % 5), h = 12 + (r % 7) * 1.3, d = 12, cx = x0 + ux * (u + w / 2) + nx * (Math.abs(out) + d / 2), cz = z0 + uz * (u + w / 2) + nz * (Math.abs(out) + d / 2);
+    const mats = FACADES[r % 6], b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), [mats, mats, roofM, roofM, mats, mats]);
+    b.position.set(cx, rise(Math.max(0, Math.min(W, cx)), Math.max(0, Math.min(D, cz))) - 3 + h / 2, cz); b.rotation.y = -Math.atan2(uz, ux); scene.add(b);
+    u += w + .05;
+  }
+}
+const E = EDGE;
+row(E[0][0], E[0][1], E[1][0], E[1][1], 12, 11);           // across Snow Hill Street
+row(E[1][0], E[1][1], E[2][0] + 1, E[3][1] + 30, 11, 23);   // across Charter Street
+row(E[7][0], E[7][1] + 25, E[0][0], E[0][1], 11, 37);       // across Hull Street
+row(E[5][0] + 30, E[5][1], E[6][0] - 12, E[6][1], 10, 41);       // beyond area J
+{ // the Skinny House, 44 Hull Street: about ten feet wide at its narrowest, four storeys
+  const sk = new THREE.Mesh(new THREE.BoxGeometry(3.1, 13, 9), FACADES[2]); sk.position.set(E[7][0] - 15.5, rise(0, 60) - 3 + 6.5, 62); scene.add(sk); }
+{ // Old North's steeple, down Hull Street toward Salem Street: brick tower, white belfry stages and spire, about 58 m to the vane
+  const g = new THREE.Group(), white = new THREE.MeshStandardMaterial({ color: 0xeeeae2, roughness: .7 });
+  const M = (geo, mat, x, y, z = 0) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); return o; };
+  g.add(M(new THREE.BoxGeometry(8, 26, 8), FACADES[0], 0, 13)); g.add(M(new THREE.BoxGeometry(6.5, 7, 6.5), white, 0, 29.5));
+  g.add(M(new THREE.CylinderGeometry(2.6, 3.2, 7, 8), white, 0, 36.5)); g.add(M(new THREE.ConeGeometry(2.2, 18, 8), white, 0, 49));
+  g.position.set(-14, -6, 205); scene.add(g); }
+{ // past Snow Hill: the drop to the water, Charlestown low on the far side, the Bunker Hill Monument
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(4000, 1800), new THREE.MeshStandardMaterial({ color: night ? 0x0d1726 : 0x50677a, roughness: .25, metalness: .2 }));
+  water.rotation.x = -Math.PI / 2; water.position.set(0, -14, -1100); scene.add(water);
+  for (let i = 0; i < 70; i++) { const w = 10 + (i * 37 % 25), h = 6 + (i * 53 % 14), b = new THREE.Mesh(new THREE.BoxGeometry(w, h, 12), FACADES[i % 6]);
+    b.position.set(-600 + i * 18 + (i * 29 % 7), -14 + h / 2, -720 - (i * 41 % 60)); scene.add(b); }
+  const ob = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 4.6, 67, 4, 1), new THREE.MeshStandardMaterial({ color: 0xb8b2a6, roughness: .8 }));
+  ob.rotation.y = Math.PI / 4; ob.position.set(-260, 20, -980); scene.add(ob);
+  const cap = new THREE.Mesh(new THREE.ConeGeometry(1.4 * 1.42, 3, 4), ob.material); cap.rotation.y = Math.PI / 4; cap.position.set(-260, 55, -980); scene.add(cap);
+}
+
+/* ---------- trees: a handful of old shade trees, bare in winter by the Boston calendar ---------- */
+const month = +new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', month: 'numeric' }).format(new Date());
+const leafy = month >= 5 && month <= 10;
+const bark = new THREE.MeshStandardMaterial({ color: 0x4a4038, roughness: .95 });
+const leafM = new THREE.MeshStandardMaterial({ color: month === 10 ? 0xb8742c : month === 5 ? 0x7aa84a : 0x4f7a34, roughness: .9, flatShading: true });
+function tree(x, z, h, seed) {
+  const g = new THREE.Group(); let r = seed; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+  function limb(p, dir, len, rad, depth) {
+    const end = p.clone().addScaledVector(dir, len), seg = new THREE.Mesh(new THREE.CylinderGeometry(rad * .7, rad, len, 6), bark);
+    seg.position.copy(p).lerp(end, .5); seg.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir); g.add(seg);
+    if (depth === 0) { if (leafy) { const l = new THREE.Mesh(new THREE.IcosahedronGeometry(1.6 + rnd(), 0), leafM); l.position.copy(end); g.add(l); } return; }
+    const n = depth > 2 ? 2 : 3;
+    for (let i = 0; i < n; i++) { const d = dir.clone().add(new THREE.Vector3(rnd() - .5, rnd() * .5, rnd() - .5).multiplyScalar(1.3)).normalize(); limb(end, d, len * (.62 + rnd() * .15), rad * .62, depth - 1); }
+  }
+  limb(new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 1, 0), h * .38, .35, 4);
+  g.position.set(x, rise(x, z) - .1, z); scene.add(g);
+}
+[[12, 20], [30, 8], [55, 30], [76, 12], [80, 34], [14, 46], [58, 52], [30, 62], [70, 72], [22, 86], [60, 86], [12, 106], [32, 118]].forEach(([x, z], i) => tree(x, z, 13 + (i * 7 % 6), 17 + i * 131));
+
 // the wall and iron railing round it all
 const stoneWall = new THREE.MeshStandardMaterial({ color: 0x5a564e, roughness: .95 }), iron = new THREE.MeshStandardMaterial({ color: 0x15161a, roughness: .5, metalness: .6 });
 EDGE.forEach(([x0, z0], i) => {
