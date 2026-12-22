@@ -2044,4 +2044,6 @@ def render(s, body, views):
 if __name__ == '__main__':
     only = opt('only'); only = only.split(',') if only else None
     s, body, got = dressed(only)
+    if opt('save'):                                     # the dressed figure, for placing in the house; it carries her face, so
+        bpy.ops.wm.save_as_mainfile(filepath=opt('save'))   # save it to the private work folder, never into this repo
     print(render(s, body, opt('views', 'front,back,tq').split(',')))

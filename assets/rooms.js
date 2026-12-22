@@ -951,7 +951,7 @@
   }
   function pour(id) { tone(900, .15, 'sine', .02, 600); setTimeout(function () { noise(.5, 1800, .03); }, 120); if (window.PeculiariumPotion) window.PeculiariumPotion(id, 'From the bar cart in the library.'); }
   function library(L) {
-    // figure(L, 'library', 'petunia');   // taken out until she has a proper model (Marie, 21 Dec 2026)
+    figure(L, 'library', 'petunia');      // the 3D Petunia in her tour gown, from tools/place_petunia.py (Marie, 21 Dec 2026)
     var shelf = function () { if (window.PeculiariumShelves) { window.PeculiariumShelves.open('library'); return; } say('Anatomy, law, folklore, ghost stories, and three copies of Gray’s.'); };
     var defs = {
       shelves: ['Shelves of books, floor to ceiling. Tap to read them.', shelf], 'shelves-r': ['More shelves. Tap to read them.', shelf],
@@ -1514,14 +1514,17 @@
      went in. No light to see by; that comes later, with a lantern (pec-lantern). */
   /* the household as people (16 Dec, Marie): Petunia and Atticus, built in Blender (tools/char_blender.py), rendered into the
      room they stand in. assets/rooms/chars/chars.json says which face and where. */
-  var CHARS = null, CHARV = 1;
+  var CHARS = null, CHARV = 2;
   var WHO = {
     petunia: ['Petunia', ['Port? It’s the good one. The bad one is for guests I don’t like. You’re getting the good one, for now.', 'Don’t mind the stitches. Everyone has seams; mine are just honest about it.', 'Mind the hat pins. Nine inches. I’ve never needed a second one, but I like to be prepared.', 'Noli me tangere. It’s on the ribbon so I don’t have to keep saying it.', 'I am not a ghost. I am a triumph of science. Sit down.']]
   };
   function figure(L, room, who) {
     function put(J) {
       var f = J && J[room] && J[room][who]; if (!f || cur !== room) return;
-      var b = f.box, im = img(L, f.face, 'chars/' + who + '-' + room + '.png?v=' + CHARV, b[0], b[1], b[2], b[3], 'rm-fig');
+      // an idle loop (breathing, a slow turn of the head) when there is one; the still picture otherwise and in calm mode
+      var still = 'chars/' + who + '-' + room + '.png?v=' + CHARV, loop = 'chars/' + who + '-' + room + '-idle.webp?v=' + CHARV;
+      var calm = false; try { calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+      var b = f.box, im = img(L, f.face, (f.anim && !calm) ? loop : still, b[0], b[1], b[2], b[3], 'rm-fig');
       var w = b[2] - b[0]; tap(L, f.face, WHO[who][0], b[0] + w * .18, b[1], b[2] - w * .25, b[3], function () { say(pick('fig-' + who, WHO[who][1])); });
     }
     if (CHARS) { put(CHARS); return; }
