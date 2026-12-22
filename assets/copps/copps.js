@@ -83,6 +83,64 @@ function stoneShape() {
 }
 const sg = new THREE.ExtrudeGeometry(stoneShape(), { depth: .07, bevelEnabled: true, bevelSize: .012, bevelThickness: .012, bevelSegments: 2 }); sg.translate(0, 0, -.035);
 const slate = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .82, metalness: 0 });
+// Split the extruded stone so only its front face carries the carving: front cap, then back cap and edges.
+(function frontFirst(g) {
+  const pos = g.attributes.position, nor = g.attributes.normal, uv = g.attributes.uv, n = pos.count, cap = g.groups[0].count;
+  const order = [[], [], []];
+  for (let t = 0; t < n; t += 3) order[t < cap ? (nor.getZ(t) > 0 ? 0 : 1) : 2].push(t);
+  const P = new Float32Array(n * 3), N = new Float32Array(n * 3), U = new Float32Array(n * 2); let k = 0;
+  for (const list of order) for (const t of list) for (let j = 0; j < 3; j++, k++) {
+    P.set([pos.getX(t + j), pos.getY(t + j), pos.getZ(t + j)], k * 3); N.set([nor.getX(t + j), nor.getY(t + j), nor.getZ(t + j)], k * 3); U.set([uv.getX(t + j), uv.getY(t + j)], k * 2); }
+  g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.BufferAttribute(U, 2));
+  g.clearGroups(); g.addGroup(0, order[0].length * 3, 0); g.addGroup(order[0].length * 3, (order[1].length + order[2].length) * 3, 1);
+})(sg);
+
+/* The carving on the face of each stone, drawn here in code, by period, as Boston's carvers cut them:
+   the winged death's head (to about 1730), the winged soul's face (to about 1785), then the urn under a willow.
+   The words themselves are on the card when you tap; on the stone, lines of lettering are suggested, not written. */
+function carving(kind) {
+  const W = 256, H = 386, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
+  const Y = v => H - (v + .25) / 1.51 * H, X = u => (u + .5) * W;                          // stone units to canvas
+  x.fillStyle = '#c4c4c4'; x.fillRect(0, 0, W, H);
+  x.strokeStyle = '#ffffff'; x.fillStyle = '#ffffff'; x.lineCap = 'round'; x.lineJoin = 'round';
+  // the border, following the stone's tympanum and shoulders
+  x.lineWidth = 2.5; x.beginPath(); x.moveTo(X(-.42), Y(-.05)); x.lineTo(X(-.42), Y(.9)); x.lineTo(X(-.24), Y(.9));
+  x.arc(X(0), Y(1.0), .2 * W, Math.PI * .87, Math.PI * .13, false); x.lineTo(X(.42), Y(.9)); x.lineTo(X(.42), Y(-.05)); x.closePath(); x.stroke();
+  const cx = X(0), cy = Y(1.0);
+  if (kind === 'skull') {                                                                    // winged death's head in the tympanum
+    x.lineWidth = 2.2; x.beginPath(); x.ellipse(cx, cy - 6, 20, 17, 0, 0, Math.PI * 2); x.stroke();
+    x.beginPath(); x.arc(cx - 8, cy - 6, 5, 0, 7); x.arc(cx + 8, cy - 6, 5, 0, 7); x.fill();
+    x.beginPath(); x.moveTo(cx, cy - 1); x.lineTo(cx - 3, cy + 5); x.lineTo(cx + 3, cy + 5); x.closePath(); x.fill();
+    for (let i = -3; i <= 3; i++) { x.beginPath(); x.moveTo(cx + i * 4, cy + 8); x.lineTo(cx + i * 4, cy + 14); x.stroke(); }
+    x.beginPath(); x.moveTo(cx - 14, cy + 11); x.lineTo(cx + 14, cy + 11); x.stroke();
+    for (const sd of [-1, 1]) for (let f = 0; f < 5; f++) { x.beginPath(); x.moveTo(cx + sd * 20, cy - 4 + f * 3);
+      x.quadraticCurveTo(cx + sd * (36 + f * 4), cy - 18 + f * 7, cx + sd * (52 + f * 2), cy - 14 + f * 9); x.stroke(); }
+  } else if (kind === 'effigy') {                                                            // winged soul's face
+    x.lineWidth = 2; x.beginPath(); x.ellipse(cx, cy - 4, 15, 18, 0, 0, Math.PI * 2); x.stroke();
+    x.beginPath(); x.moveTo(cx - 10, cy - 8); x.quadraticCurveTo(cx - 6, cy - 12, cx - 2, cy - 8); x.moveTo(cx + 2, cy - 8); x.quadraticCurveTo(cx + 6, cy - 12, cx + 10, cy - 8); x.stroke();
+    x.beginPath(); x.moveTo(cx, cy - 6); x.lineTo(cx, cy + 2); x.moveTo(cx - 5, cy + 7); x.quadraticCurveTo(cx, cy + 10, cx + 5, cy + 7); x.stroke();
+    for (let i = -2; i <= 2; i++) { x.beginPath(); x.arc(cx + i * 6, cy - 22, 3, 0, 7); x.stroke(); }   // curls of hair
+    for (const sd of [-1, 1]) { x.beginPath(); x.moveTo(cx + sd * 15, cy + 2);
+      for (let f = 0; f < 4; f++) x.quadraticCurveTo(cx + sd * (28 + f * 8), cy - 20 + f * 4, cx + sd * (30 + f * 8), cy + 6 + f * 2); x.stroke(); }
+  } else {                                                                                   // urn under a weeping willow
+    x.lineWidth = 2; const ux = cx + 12, uy = cy + 18;
+    x.beginPath(); x.moveTo(ux - 12, uy); x.quadraticCurveTo(ux - 16, uy - 18, ux - 6, uy - 24); x.lineTo(ux + 6, uy - 24); x.quadraticCurveTo(ux + 16, uy - 18, ux + 12, uy); x.closePath(); x.stroke();
+    x.beginPath(); x.moveTo(ux - 8, uy - 28); x.lineTo(ux + 8, uy - 28); x.moveTo(ux - 9, uy + 4); x.lineTo(ux + 9, uy + 4); x.stroke();
+    x.beginPath(); x.moveTo(cx - 24, uy + 6); x.quadraticCurveTo(cx - 22, cy - 10, cx - 12, cy - 28); x.stroke();              // the trunk
+    for (let b = 0; b < 9; b++) { const bx = cx - 14 + b * 4, by = cy - 26 + Math.abs(b - 3) * 2; x.beginPath(); x.moveTo(bx, by);
+      x.quadraticCurveTo(bx + 8, by - 4, bx + 10 + b, by + 30 + (b % 3) * 6); x.stroke(); }
+  }
+  // lines of lettering
+  x.lineWidth = 2.4; let r = 11;
+  for (let row = 0; row < 7; row++) { const y = Y(.72 - row * .1), w0 = row === 0 ? .26 : .3 - (row % 3) * .04; let u = -w0;
+    while (u < w0) { r = (r * 16807) % 2147483647; const len = .015 + (r % 100) / 100 * .05; x.beginPath(); x.moveTo(X(u), y); x.lineTo(X(Math.min(w0, u + len)), y); x.stroke(); u += len + .02; } }
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  t.repeat.set(1, 1 / 1.51); t.offset.set(.5, .25 / 1.51); return t;
+}
+const CARVED = {};
+for (const k of ['skull', 'effigy', 'urn']) { const map = carving(k), bump = carving(k); bump.colorSpace = THREE.NoColorSpace;
+  CARVED[k] = [new THREE.MeshStandardMaterial({ map, bumpMap: bump, bumpScale: -1.5, roughness: .82 }), slate]; }
+const eraOf = (s, R) => s.year ? (s.year <= 1730 ? 'skull' : s.year <= 1785 ? 'effigy' : 'urn') : (R() < .6 ? 'skull' : 'effigy');
 
 /* ---------- the monuments that have their own shape ----------
    Rough shapes and sizes from written descriptions (Atlas Obscura, NPS, the city, Whitmore), to be corrected from
@@ -126,11 +184,11 @@ const MONUMENT = {
   worthylake: () => { const g = new THREE.Group(); for (const dx of [-.55, 0, .55]) { const h = headstone(.5, dx ? .7 : .82, slateM); h.position.x = dx; g.add(h); } return g; },
 };
 let STONES = [], REG = [], SRC = '';
-const stonesMesh = { mesh: null };
+
 // The ground at its true size: the survey sheets came out about 1.2 times too big each way (the city gives 88,800 sq ft).
 const K = .84;
 let SPECIAL = [];
-fetch(here('stones.json?v=4')).then(r => r.json()).then(d => {
+fetch(here('stones.json?v=5')).then(r => r.json()).then(d => {
   for (const s of d.stones) {                                                    // nobody is buried under a brick walk: step stones off them
     for (const pl of PATHS) for (let i = 1; i < pl.length; i++) {
       const [ax, az] = pl[i - 1], [bx, bz] = pl[i], dx = bx - ax, dz = bz - az, L2 = dx * dx + dz * dz;
@@ -141,16 +199,20 @@ fetch(here('stones.json?v=4')).then(r => r.json()).then(d => {
   }
   const plain = s => !s.kind || s.kind === 'newman';
   STONES = d.stones.filter(plain); SPECIAL = d.stones.filter(s => !plain(s)); REG = d.register; SRC = d.source;
-  const im = new THREE.InstancedMesh(sg, slate, STONES.length), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), c = new THREE.Color();
   let rnd = 7; const R = () => (rnd = (rnd * 16807) % 2147483647) / 2147483647;
-  STONES.forEach((s, i) => {
-    const w = Math.min(.95, Math.max(.42, s.w)), h = w * (.95 + R() * .45);    // slates run about half a metre to a metre wide
-    e.set((R() - .5) * .14, -s.rot, (R() - .5) * .12);                           // old stones lean, a little, every way
-    q.setFromEuler(e); m.compose(new THREE.Vector3(s.x, rise(s.x, s.z) - .05, s.z), q, new THREE.Vector3(w, h, 1)); im.setMatrixAt(i, m);
-    const marble = s.year && s.year >= 1790 && R() < .55;                       // the later stones are often marble, the early ones slate
-    c.set(marble ? 0xc9c6bd : 0x58606b).offsetHSL(0, 0, (R() - .5) * .08); im.setColorAt(i, c);
-  });
-  im.userData.stones = true; scene.add(im); stonesMesh.mesh = im;
+  const groups = { skull: [], effigy: [], urn: [] }; for (const st of STONES) groups[eraOf(st, R)].push(st);
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), c = new THREE.Color();
+  for (const k in groups) {
+    const list = groups[k], im = new THREE.InstancedMesh(sg, CARVED[k], list.length);
+    list.forEach((s, i) => {
+      const w = Math.min(.95, Math.max(.42, s.w)), h = w * (.95 + R() * .45);  // slates run about half a metre to a metre wide
+      e.set((R() - .5) * .14, -s.rot, (R() - .5) * .12);                         // old stones lean, a little, every way
+      q.setFromEuler(e); m.compose(new THREE.Vector3(s.x, rise(s.x, s.z) - .05, s.z), q, new THREE.Vector3(w, h, 1)); im.setMatrixAt(i, m);
+      const marble = k === 'urn' && R() < .55;                                   // the later stones are often marble, the early ones slate
+      c.set(marble ? 0xd6d2c8 : 0x5e6670).offsetHSL(0, 0, (R() - .5) * .08); im.setColorAt(i, c);
+    });
+    im.userData.stones = list; scene.add(im);
+  }
   for (const t of SPECIAL) { const g = MONUMENT[t.kind](t); g.position.set(t.x, rise(t.x, t.z) - .03, t.z); g.rotation.y = -t.rot; g.traverse(o => { o.userData.tomb = t; }); scene.add(g); }
   document.documentElement.classList.add('ch-ready');
   say_(night ? 'The gate is chained after dark. You came in anyway. Keep the lantern low.' : 'Copp’s Hill. Mind where you step; most of them don’t mind, but some do.');
@@ -193,7 +255,7 @@ stage.addEventListener('wheel', e => { e.preventDefault(); cam.fov = Math.max(30
 function tap(cx, cy) {
   const r = stage.getBoundingClientRect(); ndc.set((cx - r.left) / r.width * 2 - 1, -((cy - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, cam);
   const hit = ray.intersectObjects(scene.children, true)[0]; if (!hit) return;
-  if (hit.object.userData.stones && hit.instanceId != null && !hit.object.userData.tomb) return read(STONES[hit.instanceId]);
+  if (hit.object.userData.stones && hit.instanceId != null && !hit.object.userData.tomb) return read(hit.object.userData.stones[hit.instanceId]);
   if (hit.object.userData.tomb) return read(hit.object.userData.tomb);
   if (hit.object.userData.ground) walkTo = new THREE.Vector3(Math.max(1.5, Math.min(W - 1.5, hit.point.x)), 0, Math.max(1.5, Math.min(D - 1.5, hit.point.z)));
 }
