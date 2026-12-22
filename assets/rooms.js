@@ -536,8 +536,8 @@
   function gateEnd(L, kind) {
     ['front', 'right', 'left', 'back', 'ceiling'].forEach(function (f) { skyAt(L, f, 0, 0, 824, f === 'ceiling' ? 824 : 820, f === 'front' ? [30, 10, 9] : null); });
     T3(L, 'back', 'Walk back along the street', function () { tone(220, .15, 'triangle', .02); go('street', 'door'); });
-    T3(L, 'gates', kind === 'grave' ? 'The gates of the burying ground, chained' : 'The gates of the Medical College, locked', function (b) {
-      if (kind === 'grave' && (ls('pec-curator') === '1' || ls('pec-sexton-open') === '1' || coppsOpenHours())) { copps(); return; }
+    T3(L, 'gates', kind === 'grave' ? (COPPS_ALWAYS_OPEN ? 'The gates of the burying ground, open' : 'The gates of the burying ground, chained') : 'The gates of the Medical College, locked', function (b) {
+      if (kind === 'grave' && (COPPS_ALWAYS_OPEN || ls('pec-curator') === '1' || ls('pec-sexton-open') === '1' || coppsOpenHours())) { copps(); return; }
       if (kind === 'grave') { padlock(); return; }
       b.classList.add('rattle'); setTimeout(function () { b.classList.remove('rattle'); }, 600); tone(120, .3, 'square', .03);
       say(kind === 'grave' ? pick('grv', ['Chained. The sexton has the key, and the sexton is asleep, or something like it.', 'Copp’s Hill. Cotton Mather is in there, and he doesn’t take visitors.', 'Not tonight. Bring a lantern another time, and maybe the gate will remember you.'])
@@ -548,6 +548,7 @@
   /* Copp's Hill keeps the real ground's hours, about 9 to 4 Boston time; after dark the gates are chained with a padlock.
      The padlock's code is invented (never a real combination). Petunia's sexton gives it in trade; until that favour is
      built, the dials can be tried by anyone and the code is held in pec-sexton-code once learned. */
+  var COPPS_ALWAYS_OPEN = true;   // Marie, 22 Dec: open day and night for now, while coworkers visit; false brings back the night padlock
   function coppsOpenHours() { var h = +new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', hourCycle: 'h23' }).format(new Date()); return h >= 9 && h < 16; }
   var COPPS_CODE = '1659'.split('').reverse().join('');   // stored backwards, so it isn't read off at a glance
   function padlock() {
