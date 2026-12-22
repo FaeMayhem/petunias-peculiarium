@@ -529,11 +529,15 @@
       // the lens (16 Dec, Marie: "very Alice in Wonderland"). A flat-wall 3D view stretches badly past about 50 degrees off centre.
       // Up and down: never wider than ~100 degrees (tall phones). Across: the view is framed at ~100 degrees with soft dark sides (lens frame below),
       // instead of the old 120-degree fisheye on wide screens.
-      var base = Math.max(S / 2, innerHeight * .42);
+      var base = Math.max(S / 2, innerHeight * .42), lens = Math.round(base * 1.19);
+      // 21 Dec (Marie, on a PC: "black on either side of the screen"): on a landscape screen, fill the full width at about 100 degrees
+      // across, and trim the height instead (about 65 degrees on 16:9), as first-person games do. Never narrower than ~55 degrees
+      // top to bottom on very wide monitors. Only a soft shadow at the very edges. Phones held upright are unchanged.
+      if (innerWidth > innerHeight * 1.05) { base = Math.min(innerWidth * .42, innerHeight * .96); lens = Math.round(innerWidth / 2 + 10); }
       var p = Math.round(base * zoom * 10) / 10;
       // only touch the page when the view has actually moved: every change restyles hundreds of tiles, which an iPad feels (11 Dec)
       var cam = 'translateZ(' + (p - 2) + 'px) rotateX(' + (Math.round(pitch * 20) / 20) + 'deg) rotateY(' + (Math.round(yaw * 20) / 20) + 'deg)';
-      if (p !== lastP) { lastP = p; stage.style.perspective = p + 'px'; stage.style.setProperty('--lens', Math.round(base * 1.19) + 'px'); }
+      if (p !== lastP) { lastP = p; stage.style.perspective = p + 'px'; stage.style.setProperty('--lens', lens + 'px'); }
       // the camera goes on every face, not on the box: a box turned edge-on can't be tapped through
       if (cam !== lastCam) { lastCam = cam; cube.style.setProperty('--cam', cam); }
     }
