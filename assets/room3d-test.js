@@ -117,8 +117,14 @@ const topOf = o => bounds(o).max.y;
 (async function furnish() {
   const R = Math.PI;
   // front wall: the bed, head to the wall, seen from its foot; the nightstand and lamp to its right
-  const bed = await place('bed-crazy', -0.1, 0, -.6, R / 2, { against: 'front' });   // pillows to the wall
-  tappable(bed, () => say(pick('bed', ['Clean sheets. I don’t ask what lodgers dream about.', 'The springs complain. Ignore them.', 'Nobody has died in this bed. That I know of.'])));
+  // 21 Dec 2026 (Marie): the bed becomes low Middle Eastern sectional seating, a majlis: a long section on the front wall, a shorter one
+  // turning the corner along the right-hand side, and a brass tray table on its stand in front (tools/props_majlis.py)
+  const ml = await place('majlis-long', 0, 0, -1.2, 0, { against: 'front' });
+  const ms = await place('majlis-short', -1.2, 0, -.3, R / 2, { against: 'left' });
+  const sit = () => say(pick('majlis', ['Sink in. The cushions are stuffed with wool, and they win.', 'Kilim, woven in madder and indigo. Lean back; the wall holds you.', 'Low seats, so the talk goes on longer. That’s the idea.']));
+  tappable(ml, sit); tappable(ms, sit);
+  const tray = await place('sini', -.3, 0, -.35, 0);
+  tappable(tray, () => say(pick('sini', ['Coffee with cardamom, in cups the size of thimbles. Shake the cup when you’ve had enough.', 'An engraved brass tray on a folding stand. It hums if you tap the rim.'])));
   const ns = await place('nightstand', 1.25, 0, -1.4, 0, { against: 'front' });
   tappable(ns, () => say('The nightstand. The drawer sticks. It always has.'));
   const nb = bounds(ns), lamp = await place('lamp-oil', (nb.min.x + nb.max.x) / 2, topOf(ns), (nb.min.z + nb.max.z) / 2);
@@ -126,12 +132,12 @@ const topOf = o => bounds(o).max.y;
   let lit = true;
   tappable(lamp, () => { lit = !lit; lampLight.intensity = lit ? 9 : 0; say(lit ? 'There. Light.' : 'Dark. Your eyes will catch up. So will whatever else is in here.'); });
   // left wall: the writing desk; the stove in the front-left corner
-  const desk = await place('desk', -1.2, 0, 0, R / 2, { against: 'left' });
+  const desk = await place('desk', -1.0, 0, 1.2, R, { against: 'back' });
   tappable(desk, () => say(pick('desk', ['Write home. Or don’t. Nobody here will tell.', 'The ink is real. The blotter remembers everything written on it.'])));
   const stove = await place('stove', -1.25, 0, -1.25, R / 4);
   tappable(stove, () => say('The little stove. Feed it and it purrs.'));
   // back wall: the dresser under the mirror, the gramophone on it; the plant by the door
-  const dr = await place('dresser', -.95, 0, 1.2, R, { against: 'back' });
+  const dr = await place('dresser', 1.0, 0, 1.2, R, { against: 'back' });
   tappable(dr, () => say('Your dresser. The bottom drawer is for things you don’t want to see again.'));
   const db = bounds(dr); const gr = await place('gramophone', (db.min.x + db.max.x) / 2 + .1, topOf(dr), (db.min.z + db.max.z) / 2, R - .5, { scale: .8 });
   tappable(gr, () => say('A gramophone. It plays one waltz, and not always the one you put on.'));
@@ -139,8 +145,11 @@ const topOf = o => bounds(o).max.y;
   // with patina; it stands over the painted one, and opens back to the study
   const door = await place('door-six-panel', 0, 0, 1.5, R, { against: 'back' });
   tappable(door, () => { say('Back to the study…'); setTimeout(() => { location.href = 'index.html'; }, 500); });
-  const ivy = await place('ivyplant', 1.35, 0, 1.3, R);
+  const ivy = await place('ivyplant', 1.4, 0, .1, -R / 2);
   tappable(ivy, () => say('Ivy. It’s been trying to reach the window for a year.'));
+  // a second door, on the left wall: into the sandbox (21 Dec 2026, Marie: "a series of experiment rooms")
+  const sbd = await place('door-six-panel', -HALF, 0, .7, R / 2, { against: 'left', scale: .86 });
+  tappable(sbd, () => { say('Into the sandbox…'); setTimeout(() => { location.href = 'lab/sandbox.html'; }, 500); });
   // right wall: the window, and two real shelves of specimens where the painted ones were
   await jars();
   document.documentElement.classList.add('r3-ready');

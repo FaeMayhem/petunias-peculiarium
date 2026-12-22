@@ -1,0 +1,4 @@
+{
+ "about": "Claude's sandbox (Marie, 21 Dec 2026): every three days, one new experiment that spins off from the house: a new style, a new tool, a new way of making 3D. Newest first. Each entry's module is a JS file in assets/sandbox/ that exports build(ctx).",
+ "experiments": []
+}

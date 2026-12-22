@@ -1122,6 +1122,12 @@
     T3(L, 'cabinet', 'A seed cabinet: rare, medicinal and poisonous seeds. Tap to open it.', function () { tone(160, .4, 'sawtooth', .012, 120); cabinet(); });
     T3(L, 'door', 'The glazed door, back to the kitchen', function () { creak(); go('kitchen', 'door'); });
     T3(L, 'aloe', 'Aloe', function () { say('Aloe, for burns. In this house there are a lot of burns.'); });
+    // 21 Dec 2026 (Marie: "a big lush cannabis plant... because Petunia absolutely would"), by the door, in front of the aloe
+    img(L, 'back', 'glass-cannabis.png?v=1', 505, 362, 786, 799, 'rm-cannabis');
+    tap(L, 'back', 'A big, lush cannabis plant in a terracotta pot', 530, 380, 760, 792, function () {
+      tone(330, .25, 'sine', .015);
+      say(pick('cann', ['Cannabis indica. Every chemist in Boston sells the tincture for pain and sleeplessness; I prefer to know where mine has been.', 'Hemp, Atticus calls it, as if that makes it rope. It does not make it rope.', 'For the patients. Mostly. The leaves go in the tincture, the flowers go in the tin, and the tin goes missing.', 'Water her on Sundays. Talk to her on Thursdays. She’s the only thing in this glasshouse that has never tried to poison anyone.']));
+    });
     T3(L, 'feverfew', 'Feverfew', function () { say('Feverfew, for the headaches. Also for the fevers, in theory. Mostly the headaches.'); });
     T3(L, 'potions', 'Three potions on the bench, by the shears', function () { if (window.PeculiariumPotion) window.PeculiariumPotion('tonic', 'Fresh from the bench. Brewed from something in this room. She won’t say which.'); });
     T3(L, 'none', 'A glass fern case', function () { say('A Wardian case. Every parlor in Boston had ferns in glass in the 1850s. Fern madness, they called it.'); });
@@ -1662,7 +1668,7 @@
     });
   }
   function linen() {
-    card('<h2>The linen cupboard</h2><img class="rm-map" alt="Inside the linen cupboard: folded sheets and towels, some odd things tucked among them, and a faint glow at the back" src="' + A + 'linen-open.webp?v=1">' +
+    card('<h2>The linen cupboard</h2><img class="rm-map" alt="Inside the linen cupboard: folded sheets and towels, some odd things tucked among them, and a faint glow at the back" src="' + A + 'linen-open.webp?v=2">' +
       '<p class="rm-hand">Sheets, towels, lavender. And a set of false teeth, a porcelain doll’s arm, a horseshoe, and a box that says do not move these.</p>' +
       '<p><button type="button" class="soc-btn rm-dig">Reach in behind the linen</button></p>');
     var b = document.querySelector('.rm-dig'); if (!b) return;
