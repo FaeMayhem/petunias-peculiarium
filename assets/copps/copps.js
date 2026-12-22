@@ -19,7 +19,7 @@ const force = new URLSearchParams(location.search).get('time');
 const night = force ? force === 'night' : (hour < 7 || hour >= 17), dusk = !force && (hour === 16 || hour === 7);
 const skyTop = night ? 0x0b1026 : dusk ? 0x3a3a6a : 0x86aacb, skyLow = night ? 0x1a2240 : dusk ? 0xd6936a : 0xcfdbe3;
 scene.background = new THREE.Color(skyLow); scene.fog = new THREE.Fog(skyLow, 25, night ? 70 : 130);
-scene.add(new THREE.HemisphereLight(skyTop, 0x3a3020, night ? .7 : 1.1));
+scene.add(new THREE.HemisphereLight(skyTop, 0x3a3020, night ? .7 : 1.7));
 const sun = new THREE.DirectionalLight(night ? 0x9fb0d8 : 0xfff1dc, night ? .9 : 2.2); sun.position.set(60, 55, 80); scene.add(sun);
 const lantern = new THREE.PointLight(0xffb060, night ? 6 : 0, 14, 1.6); scene.add(lantern);   // you carry a lantern after dark
 
@@ -28,9 +28,9 @@ const tl = new THREE.TextureLoader(), here = f => new URL(f, import.meta.url).hr
 function tex(u, rep, srgb = true) { const t = tl.load(here(u)); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
 // The boundary, from the survey map: Snow Hill Street on the slant to the north, Charter Street east,
 // Hull Street west, and area J running on south along Hull Street.
-const W = 104, D = 154;
-const EDGE = [[0, 30], [100, -3], [102, 62], [102, 112], [51, 112], [51, 152], [3, 152], [3, 52], [0, 52]];
-const rise = (x, z) => 2.2 * (1 - (z + x * .3) / (D + 30)) + .25 * Math.sin(x * .09) * Math.cos(z * .07);   // the hill falls away from Snow Hill toward Hull and Charter
+const W = 104 * .84, D = 154 * .84;
+const EDGE = [[0, 30], [100, -3], [102, 62], [102, 112], [51, 112], [51, 152], [3, 152], [3, 52], [0, 52]].map(([x, z]) => [x * .84, z * .84]);
+const rise = (x, z) => 4 * (1 - (z + x * .3) / (D + 30)) + .25 * Math.sin(x * .09) * Math.cos(z * .07);   // the hill falls away from Snow Hill toward Hull and Charter
 function lay(geo) { const p = geo.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, rise(p.getX(i), p.getZ(i)) + (p.getY(i) || 0)); geo.computeVertexNormals(); return geo; }
 // the street all round, granite setts
 const street = new THREE.PlaneGeometry(W + 60, D + 60, 40, 40); street.rotateX(-Math.PI / 2); street.translate(W / 2, -.12, D / 2);
@@ -49,14 +49,15 @@ const ground = new THREE.Mesh(lay(fine), new THREE.MeshStandardMaterial({ map: t
 ground.position.y = .02; ground.userData.ground = true; scene.add(ground);
 const brick = new THREE.MeshStandardMaterial({ map: tex('brick_pavement_02-col.jpg', 1), normalMap: tex('brick_pavement_02-nor.jpg', 1, false), roughness: .9 });
 function walk(x0, z0, x1, z1, w = 1.6) {
+  x0 *= .84; z0 *= .84; x1 *= .84; z1 *= .84;
   const L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(2, Math.ceil(L / 2)), g = new THREE.PlaneGeometry(L, w, n, 1); g.rotateX(-Math.PI / 2);
   g.rotateY(-Math.atan2(z1 - z0, x1 - x0)); g.translate((x0 + x1) / 2, .06, (z0 + z1) / 2);
   const m = new THREE.Mesh(lay(g), brick.clone()); m.material.map = tex('brick_pavement_02-col.jpg', 1); m.material.map.repeat.set(L / 2, w / 2); m.userData.ground = true; scene.add(m);
 }
 walk(2, 50, 97, 50); walk(45, 50, 45, 110); walk(5, 52, 5, 150, 1.4); walk(83, 60, 83, 110, 1.4);   // the walk between the two parts, the walk through Part 2, Hull side, Charter side
 walk(2, 31, 99, -1.5, 1.4);                                                                       // along Snow Hill Street
-for (const [cx, cz] of [[21.6, 51.5], [65.1, 51.5]]) {     // the two round beds with their brick rings (E and B)
-  const g = new THREE.RingGeometry(6.8, 8.2, 64, 2); g.rotateX(-Math.PI / 2); g.translate(cx, .07, cz);
+for (const [cx, cz] of [[21.6 * .84, 51.5 * .84], [65.1 * .84, 51.5 * .84]]) {     // the two round beds with their brick rings (E and B)
+  const g = new THREE.RingGeometry(5.7, 6.9, 64, 2); g.rotateX(-Math.PI / 2); g.translate(cx, .07, cz);
   const m = new THREE.Mesh(lay(g), brick); m.userData.ground = true; scene.add(m);
 }
 // the wall and iron railing round it all
@@ -79,26 +80,68 @@ function stoneShape() {
 }
 const sg = new THREE.ExtrudeGeometry(stoneShape(), { depth: .07, bevelEnabled: true, bevelSize: .012, bevelThickness: .012, bevelSegments: 2 }); sg.translate(0, 0, -.035);
 const slate = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .82, metalness: 0 });
+
+/* ---------- the monuments that have their own shape ----------
+   Rough shapes and sizes from written descriptions (Atlas Obscura, NPS, the city, Whitmore), to be corrected from
+   Marie's photographs in January. Each is a group facing +z before it is turned to its stone's angle. */
+const M = (geo, mat, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); return o; };
+const brickM = new THREE.MeshStandardMaterial({ color: 0x8a4a36, roughness: .92 }), mortarTop = new THREE.MeshStandardMaterial({ color: 0x46505a, roughness: .78 });
+const granite = new THREE.MeshStandardMaterial({ color: 0x8e8b86, roughness: .9 }), marbleM = new THREE.MeshStandardMaterial({ color: 0xd2cec4, roughness: .7 });
+const slateM = new THREE.MeshStandardMaterial({ color: 0x58606b, roughness: .82 });
+function headstone(w, h, mat) { const o = new THREE.Mesh(sg, mat); o.scale.set(w, h, 1); return o; }
+function tableTomb(L, Wd, H, top) {             // a low brick box with a slab laid over it, a little proud all round
+  const g = new THREE.Group(); g.add(M(new THREE.BoxGeometry(L, H, Wd), brickM, 0, H / 2));
+  g.add(M(new THREE.BoxGeometry(L + .12, .09, Wd + .12), top, 0, H + .045)); return g;
+}
+function pitted() {                              // Malcom's slate: chipped where the musket balls struck it
+  const cv = document.createElement('canvas'); cv.width = cv.height = 256; const x = cv.getContext('2d');
+  x.fillStyle = '#58606b'; x.fillRect(0, 0, 256, 256); let r = 3;
+  for (let i = 0; i < 26; i++) { r = (r * 16807) % 2147483647; const px = 40 + r % 176; r = (r * 16807) % 2147483647; const py = 30 + r % 180;
+    const g = x.createRadialGradient(px, py, 1, px, py, 9); g.addColorStop(0, '#9aa0a6'); g.addColorStop(.6, '#6e757d'); g.addColorStop(1, 'rgba(88,96,107,0)');
+    x.fillStyle = g; x.beginPath(); x.arc(px, py, 9, 0, 7); x.fill(); }
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshStandardMaterial({ map: t, roughness: .85 });
+}
+const MONUMENT = {
+  // the Mathers: a low brick table tomb near the Charter Street entrance, slate slab on top
+  mather: () => { const g = tableTomb(2.3, 1.3, .7, mortarTop);
+    g.add(M(new THREE.BoxGeometry(.9, .45, .04), slateM, 0, .38, .67)); return g; },
+  // the other family tombs: brick tables with a slate or marble lid
+  tomb: t => tableTomb(2.0, 1.1, .55, (t.year || 0) > 1800 ? marbleM : mortarTop),
+  // the Mariners' (Seamen's) Tomb, 1851: a receiving tomb with a marble tablet on a granite base
+  mariners: () => { const g = new THREE.Group();
+    g.add(M(new THREE.BoxGeometry(1.5, .45, 1.0), granite, 0, .225));
+    g.add(M(new THREE.BoxGeometry(1.1, 1.1, .3), marbleM, 0, 1.0, 0));
+    g.add(M(new THREE.BoxGeometry(1.25, .14, .42), marbleM, 0, 1.62, 0)); return g; },
+  // Capt. Daniel Malcom: a broad slate, splintered and pocked
+  malcom: () => { const g = new THREE.Group(); g.add(headstone(.82, .95, pitted())); return g; },
+  // Prince Hall: his small slate, with the Prince Hall Masons' 1895 granite monument beside it
+  hall: () => { const g = new THREE.Group(); g.add(headstone(.5, .6, slateM));
+    const mon = new THREE.Group(); mon.add(M(new THREE.BoxGeometry(1.2, .3, .55), granite, 0, .15));
+    mon.add(M(new THREE.BoxGeometry(.95, 1.05, .32), granite, 0, .82)); mon.add(M(new THREE.CylinderGeometry(.475, .475, .32, 32), granite, 0, 1.345, 0));
+    mon.children[2].rotation.x = Math.PI / 2; mon.position.set(1.3, 0, -.15); g.add(mon); return g; },
+  // the Worthylakes, drowned 1718: one wide slate with three arched tops
+  worthylake: () => { const g = new THREE.Group(); for (const dx of [-.55, 0, .55]) { const h = headstone(.5, dx ? .7 : .82, slateM); h.position.x = dx; g.add(h); } return g; },
+};
 let STONES = [], REG = [], SRC = '';
 const stonesMesh = { mesh: null };
-fetch(here('stones.json?v=2')).then(r => r.json()).then(d => {
-  STONES = d.stones.filter(s => !s.tomb); REG = d.register.concat(d.stones.filter(s => s.tomb)); SRC = d.source;
+// The ground at its true size: the survey sheets came out about 1.2 times too big each way (the city gives 88,800 sq ft).
+const K = .84;
+let SPECIAL = [];
+fetch(here('stones.json?v=3')).then(r => r.json()).then(d => {
+  for (const s of d.stones) { s.x *= K; s.z *= K; }
+  const plain = s => !s.kind || s.kind === 'newman';
+  STONES = d.stones.filter(plain); SPECIAL = d.stones.filter(s => !plain(s)); REG = d.register; SRC = d.source;
   const im = new THREE.InstancedMesh(sg, slate, STONES.length), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), c = new THREE.Color();
   let rnd = 7; const R = () => (rnd = (rnd * 16807) % 2147483647) / 2147483647;
   STONES.forEach((s, i) => {
-    const w = Math.min(1.3, Math.max(.42, s.w * 1.15)), h = w * (.9 + R() * .5);
+    const w = Math.min(.95, Math.max(.42, s.w)), h = w * (.95 + R() * .45);    // slates run about half a metre to a metre wide
     e.set((R() - .5) * .14, -s.rot, (R() - .5) * .12);                           // old stones lean, a little, every way
     q.setFromEuler(e); m.compose(new THREE.Vector3(s.x, rise(s.x, s.z) - .05, s.z), q, new THREE.Vector3(w, h, 1)); im.setMatrixAt(i, m);
     const marble = s.year && s.year >= 1790 && R() < .55;                       // the later stones are often marble, the early ones slate
     c.set(marble ? 0xc9c6bd : 0x58606b).offsetHSL(0, 0, (R() - .5) * .08); im.setColorAt(i, c);
   });
   im.userData.stones = true; scene.add(im); stonesMesh.mesh = im;
-  for (const t of d.stones.filter(s => s.tomb)) {                                 // the Mather tomb: a brick vault under a slab
-    const g = new THREE.Group(), y = rise(t.x, t.z);
-    const b = new THREE.Mesh(new THREE.BoxGeometry(2.6, .9, 1.6), new THREE.MeshStandardMaterial({ color: 0x7a3a2a, roughness: .9 })); b.position.y = .45; g.add(b);
-    const sl = new THREE.Mesh(new THREE.BoxGeometry(2.8, .12, 1.8), new THREE.MeshStandardMaterial({ color: 0x3a3f47, roughness: .8 })); sl.position.y = .96; g.add(sl);
-    g.position.set(t.x, y, t.z); g.traverse(o => { o.userData.tomb = t; }); scene.add(g);
-  }
+  for (const t of SPECIAL) { const g = MONUMENT[t.kind](t); g.position.set(t.x, rise(t.x, t.z) - .03, t.z); g.rotation.y = -t.rot; g.traverse(o => { o.userData.tomb = t; }); scene.add(g); }
   document.documentElement.classList.add('ch-ready');
   say_(night ? 'The gate is chained after dark. You came in anyway. Keep the lantern low.' : 'Copp’s Hill. Mind where you step; most of them don’t mind, but some do.');
 });
@@ -119,18 +162,18 @@ const find = document.getElementById('ch-find'), q = document.getElementById('ch
 document.getElementById('ch-search').onclick = () => { find.hidden = !find.hidden; if (!find.hidden) q.focus(); };
 q.addEventListener('input', () => {
   const v = q.value.trim().toLowerCase(); if (v.length < 2) { res.innerHTML = ''; return; }
-  const hits = STONES.map((s, i) => [s, i]).filter(([s]) => (s.name + ' ' + s.text + ' ' + s.code).toLowerCase().includes(v)).slice(0, 40)
+  const ALL = STONES.concat(SPECIAL), hits = ALL.map((s, i) => [s, i]).filter(([s]) => (s.name + ' ' + s.text + ' ' + s.code).toLowerCase().includes(v)).slice(0, 40)
     .concat(REG.filter(s => s.text.toLowerCase().includes(v)).slice(0, 20).map(s => [s, -1]));
   res.innerHTML = hits.map(([s, i]) => '<li><button data-i="' + i + '" data-n="' + s.n + '">' + esc(s.name || s.code || 'No. ' + s.n) + (s.year ? ' <span>' + s.year + '</span>' : '') + (i < 0 && !s.tomb ? ' <em>not found on the ground</em>' : '') + '</button></li>').join('') || '<li class="none">No stone with that in it.</li>';
   res.querySelectorAll('button').forEach(b => b.onclick = () => {
-    const i = +b.dataset.i, s = i >= 0 ? STONES[i] : REG.find(r => r.n === +b.dataset.n); find.hidden = true; read(s);
+    const i = +b.dataset.i, s = i >= 0 ? STONES.concat(SPECIAL)[i] : REG.find(r => r.n === +b.dataset.n); find.hidden = true; read(s);
     if (i >= 0) { walkTo = new THREE.Vector3(s.x - Math.sin(-s.rot) * 1.6, 0, s.z + Math.cos(-s.rot) * 1.6); lookAt = s; }
   });
 });
 
 /* ---------- looking and walking (the room follows your finger, as in the house) ---------- */
 let yaw = 0, pitch = .1, tYaw = 0, tPitch = .1, walkTo = null, lookAt = null;
-cam.position.set(80, 0, 104); yaw = tYaw = -.64;                              // in at the Charter Street gate, looking up the hill
+cam.position.set(67, 0, 87); yaw = tYaw = -.64;                              // in at the Charter Street gate, looking up the hill
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); let down = null;
 stage.addEventListener('pointerdown', e => { stage.setPointerCapture(e.pointerId); down = { x: e.clientX, y: e.clientY, yaw: tYaw, pitch: tPitch, moved: 0, t: performance.now() }; });
 stage.addEventListener('pointermove', e => { if (!down) return; const dx = e.clientX - down.x, dy = e.clientY - down.y; down.moved = Math.max(down.moved, Math.hypot(dx, dy));
@@ -140,7 +183,7 @@ stage.addEventListener('wheel', e => { e.preventDefault(); cam.fov = Math.max(30
 function tap(cx, cy) {
   const r = stage.getBoundingClientRect(); ndc.set((cx - r.left) / r.width * 2 - 1, -((cy - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, cam);
   const hit = ray.intersectObjects(scene.children, true)[0]; if (!hit) return;
-  if (hit.object.userData.stones && hit.instanceId != null) return read(STONES[hit.instanceId]);
+  if (hit.object.userData.stones && hit.instanceId != null && !hit.object.userData.tomb) return read(STONES[hit.instanceId]);
   if (hit.object.userData.tomb) return read(hit.object.userData.tomb);
   if (hit.object.userData.ground) walkTo = new THREE.Vector3(Math.max(1.5, Math.min(W - 1.5, hit.point.x)), 0, Math.max(1.5, Math.min(D - 1.5, hit.point.z)));
 }
@@ -155,4 +198,4 @@ const clock = new THREE.Clock();
   cam.rotation.set(-pitch, -yaw, 0); lantern.position.copy(cam.position).add(new THREE.Vector3(.3, -.4, 0));
   renderer.render(scene, cam); requestAnimationFrame(frame);
 })();
-window.CH = { rise, cam, STONES: () => STONES, tap, go(x, z) { cam.position.set(x, 0, z); walkTo = null; }, look(y, p) { tYaw = yaw = y; tPitch = pitch = p; } };
+window.CH = { rise, cam, STONES: () => STONES, SPECIAL: () => SPECIAL, tap, go(x, z) { cam.position.set(x, 0, z); walkTo = null; }, look(y, p) { tYaw = yaw = y; tPitch = pitch = p; } };

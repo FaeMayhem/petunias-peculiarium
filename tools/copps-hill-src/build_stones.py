@@ -50,6 +50,13 @@ def area_of(sheet, cx, cy):
     if x < 150: return 'I'
     return 'C' if inside((x, y), [(330, 500), (230, 880), (600, 880), (600, 500)]) else 'H'
 
+# the monuments that get their own shape (rough, from written descriptions, until Marie's photos in January)
+KINDS = {'CH-D-1': ('mariners', 1227),    # the Mariners' (Seamen's) Tomb, 1851, Phineas Stow; city lists it as a monument
+         'CH-D-86': ('malcom', None),      # Capt. Daniel Malcom's slate, chipped by musket balls
+         'CH-D-16': ('hall', None),        # Prince Hall's headstone; his Masons' 1895 monument stands beside it
+         'CH-D-4': ('newman', None),
+         'CH-F-257': ('worthylake', None)} # George, Ann and Ruth Worthylake, 1718: one wide stone for three
+
 def key(loc):
     m = re.match(r'CH-([A-Z])-(\d+)([A-Z]?)', loc); return (m.group(1), int(m.group(2)), m.group(3)) if m else ('Z', 0, loc)
 
@@ -110,7 +117,11 @@ def main():
             st = {**s, 'code': c, 'name': ', '.join(names[:3]) + (' …' if len(names) > 3 else ''), 'year': years[-1] if years else None}
             if n: st['n'] = n; st['text'] = W[n]
             else: st['text'] = ''
-            if c == 'CH-I-23': st.update(tomb=True, n=1, text=W[1])
+            if c == 'CH-I-23': st.update(kind='mather', n=1, text=W[1])
+            elif c in KINDS:
+                st['kind'] = KINDS[c][0]
+                if KINDS[c][1]: st.update(n=KINDS[c][1], text=W[KINDS[c][1]])
+            elif re.match(r"[^.]{0,40}\bTomb\b", W.get(n, '') if n else ''): st['kind'] = 'tomb'
             stones.append(st)
     reg = [{'n': n, 'text': t, 'year': (lambda y: int(y[-1]) if y else None)(re.findall(r'\b1[6-8]\d\d\b', t)),
             'name': ' '.join(re.findall(r"\b[A-Z][a-z']+", t)[1:3])} for n, t in sorted(W.items()) if n not in used]
