@@ -136,12 +136,38 @@ function tree(x, z, h, seed) {
 
 // the wall and iron railing round it all
 const stoneWall = new THREE.MeshStandardMaterial({ color: 0x5a564e, roughness: .95 }), iron = new THREE.MeshStandardMaterial({ color: 0x15161a, roughness: .5, metalness: .6 });
+// Two gates (Marie, 21 Dec): the way in, on the Charter Street side by the Mathers' tomb; and the Hull Street gate toward
+// the Skinny House, whose lock jams, as the real one does all the time. Each is [wall stretch, where along it (0-1), width].
+const GATES = [{ seg: 3, t: .845, w: 2.6, kind: 'in' }, { seg: 6, t: .78, w: 2.2, kind: 'hull' }];
+const gateM = new THREE.MeshStandardMaterial({ color: 0x18191c, roughness: .45, metalness: .7 });
 EDGE.forEach(([x0, z0], i) => {
-  const [x1, z1] = EDGE[(i + 1) % EDGE.length], L = Math.hypot(x1 - x0, z1 - z0), a = -Math.atan2(z1 - z0, x1 - x0), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
-  const wl = new THREE.Mesh(new THREE.BoxGeometry(L + .5, 1.4, .5), stoneWall); wl.position.set(cx, rise(cx, cz), cz); wl.rotation.y = a; scene.add(wl);
-  const n = Math.floor(L / .25), bars = new THREE.InstancedMesh(new THREE.CylinderGeometry(.012, .012, 1.1, 6), iron, n), mm = new THREE.Matrix4();
-  for (let k = 0; k < n; k++) { const t = k / n, x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t; mm.makeTranslation(x, rise(x, z) + 1.25, z); bars.setMatrixAt(k, mm); }
-  scene.add(bars);
+  const [x1, z1] = EDGE[(i + 1) % EDGE.length], L = Math.hypot(x1 - x0, z1 - z0), a = -Math.atan2(z1 - z0, x1 - x0);
+  const gaps = GATES.filter(g => g.seg === i).map(g => [g.t * L - g.w / 2, g.t * L + g.w / 2]).sort((p, q) => p[0] - q[0]);
+  let from = 0; const runs = [];
+  for (const [g0, g1] of gaps) { runs.push([from, g0]); from = g1; } runs.push([from, L]);
+  for (const [u0, u1] of runs) {
+    const len = u1 - u0; if (len < .05) continue;
+    const um = (u0 + u1) / 2, cx = x0 + (x1 - x0) * um / L, cz = z0 + (z1 - z0) * um / L;
+    const wl = new THREE.Mesh(new THREE.BoxGeometry(len + (gaps.length ? 0 : .5), 1.4, .5), stoneWall); wl.position.set(cx, rise(cx, cz), cz); wl.rotation.y = a; scene.add(wl);
+    const n = Math.max(1, Math.floor(len / .25)), bars = new THREE.InstancedMesh(new THREE.CylinderGeometry(.012, .012, 1.1, 6), iron, n), mm = new THREE.Matrix4();
+    for (let k = 0; k < n; k++) { const t = (u0 + len * (k + .5) / n) / L, x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t; mm.makeTranslation(x, rise(x, z) + 1.25, z); bars.setMatrixAt(k, mm); }
+    scene.add(bars);
+  }
+  for (const g of GATES.filter(g => g.seg === i)) {                      // granite piers with caps, and two iron leaves
+    const gx = x0 + (x1 - x0) * g.t, gz = z0 + (z1 - z0) * g.t, y = rise(gx, gz), grp = new THREE.Group();
+    for (const sd of [-1, 1]) {
+      const pier = new THREE.Mesh(new THREE.BoxGeometry(.55, 2.3, .55), stoneWall); pier.position.set(sd * (g.w / 2 + .27), 1.15, 0); grp.add(pier);
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(.7, .14, .7), stoneWall); cap.position.set(sd * (g.w / 2 + .27), 2.37, 0); grp.add(cap);
+      const leaf = new THREE.Group(), lw = g.w / 2 - .04;
+      for (let k = 0; k <= 9; k++) { const bar = new THREE.Mesh(new THREE.CylinderGeometry(.014, .014, 1.9, 6), gateM); bar.position.set((k / 9) * lw, 1.05, 0); leaf.add(bar);
+        const tip = new THREE.Mesh(new THREE.ConeGeometry(.03, .1, 6), gateM); tip.position.set((k / 9) * lw, 2.04, 0); leaf.add(tip); }
+      for (const h of [.25, 1.0, 1.85]) { const rail = new THREE.Mesh(new THREE.BoxGeometry(lw, .04, .04), gateM); rail.position.set(lw / 2, h, 0); leaf.add(rail); }
+      leaf.position.x = sd * g.w / 2; leaf.scale.x = -sd; grp.add(leaf);
+    }
+    if (g.kind === 'hull') { const lock = new THREE.Mesh(new THREE.BoxGeometry(.12, .16, .08), new THREE.MeshStandardMaterial({ color: 0x8a6a2a, metalness: .8, roughness: .35 })); lock.position.set(0, 1.05, .05); grp.add(lock); }
+    grp.position.set(gx, y - .05, gz); grp.rotation.y = a; grp.traverse(o => { o.userData.gate = g.kind; }); scene.add(grp);
+    g.x = gx; g.z = gz;
+  }
 });
 
 /* ---------- the stones ---------- */
@@ -294,7 +320,7 @@ fetch(here('stones.json?v=6')).then(r => r.json()).then(d => {
   }
   for (const t of SPECIAL) { const g = MONUMENT[t.kind](t); g.position.set(t.x, rise(t.x, t.z) - .03, t.z); g.rotation.y = -t.rot; g.traverse(o => { o.userData.tomb = t; }); scene.add(g); }
   document.documentElement.classList.add('ch-ready');
-  say_(night ? (carrying ? 'You have the lantern. Keep it low.' : 'Dark as a pocket. There’s a lantern hanging just inside the gate.') : 'Copp’s Hill. Mind where you step; most of them don’t mind, but some do.');
+  say_(night ? (carrying ? 'You have the lantern. Keep it low.' : 'Dark as a pocket. There’s a lantern hanging just inside the gate. The Mathers are the brick tomb on your left.') : 'Copp’s Hill. The brick tomb on your left is the Mathers. Mind where you step; most of them don’t mind, but some do.');
 });
 
 /* ---------- the lantern on its hook, just inside the gate (Marie, 21 Dec: "I can't see anything in Copp's Hill now that
@@ -313,7 +339,7 @@ const hook = new THREE.Group();
   if (night) { const glow = new THREE.PointLight(0xffa040, 4, 7, 1.6); glow.position.y = .13; lamp.add(glow); }
   hook.add(lamp); hook.userData.lamp = lamp;
   hook.traverse(o => { o.userData.lantern = true; });
-  const gx = 66, gz = 84.5; hook.position.set(gx, rise(gx, gz) - .05, gz); scene.add(hook);
+  const gx = GATES[0].x + 1.6, gz = GATES[0].z - 3.4; hook.position.set(gx, rise(gx, gz) - .05, gz); scene.add(hook);
   if (carrying) lamp.visible = false;
 }
 function takeLantern() {
@@ -350,7 +376,7 @@ q.addEventListener('input', () => {
 
 /* ---------- looking and walking (the room follows your finger, as in the house) ---------- */
 let yaw = 0, pitch = .1, tYaw = 0, tPitch = .1, walkTo = null, lookAt = null;
-cam.position.set(67, 0, 87); yaw = tYaw = -.64;                              // in at the Charter Street gate, looking up the hill
+cam.position.set(GATES[0].x, 0, GATES[0].z - 2.2); yaw = tYaw = .35;       // just in at the gate by the Mathers' tomb, looking up the hill
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); let down = null;
 stage.addEventListener('pointerdown', e => { stage.setPointerCapture(e.pointerId); down = { x: e.clientX, y: e.clientY, yaw: tYaw, pitch: tPitch, moved: 0, t: performance.now() }; });
 stage.addEventListener('pointermove', e => { if (!down) return; const dx = e.clientX - down.x, dy = e.clientY - down.y; down.moved = Math.max(down.moved, Math.hypot(dx, dy));
@@ -361,6 +387,8 @@ function tap(cx, cy) {
   const r = stage.getBoundingClientRect(); ndc.set((cx - r.left) / r.width * 2 - 1, -((cy - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, cam);
   const hit = ray.intersectObjects(scene.children, true)[0]; if (!hit) return;
   if (hit.object.userData.stones && hit.instanceId != null && !hit.object.userData.tomb) return read(hit.object.userData.stones[hit.instanceId]);
+  if (hit.object.userData.gate === 'in') { location.href = '../index.html?room=gatel'; return; }
+  if (hit.object.userData.gate === 'hull') return say_(['The latch jams. It always jams.', 'You rattle the Hull Street gate. The lock has opinions, and they are all no.', 'Stuck fast. Out the way you came, by the Mathers.'][Math.floor(Math.random() * 3)]);
   if (hit.object.userData.lantern) return takeLantern();
   if (hit.object.userData.tomb) return read(hit.object.userData.tomb);
   if (hit.object.userData.ground) walkTo = new THREE.Vector3(Math.max(1.5, Math.min(W - 1.5, hit.point.x)), 0, Math.max(1.5, Math.min(D - 1.5, hit.point.z)));
