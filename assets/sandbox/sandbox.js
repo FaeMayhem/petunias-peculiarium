@@ -3,7 +3,10 @@
    A bare workroom through a door in Marie's 3D room. On the plinth in the middle stands the newest experiment; the board on the wall
    lists them all, and any one can be brought back onto the plinth. Each experiment is a module in assets/sandbox/ listed in
    experiments.json, exporting build(ctx) where ctx = { THREE, scene, group, place, load, say, tappable, cam, renderer, onFrame }.
-   It builds into ctx.group (cleared between experiments) and may register a per-frame callback with ctx.onFrame(fn). */
+   It builds into ctx.group (cleared between experiments) and may register a per-frame callback with ctx.onFrame(fn).
+   RULE for experiments: build only into ctx.group, relative to ctx.plinth, and add nothing to ctx.scene or the camera, so the same
+   module can also run in miniature in its glass case in the archive (lab/archive.html, assets/sandbox/archive.js).
+   ?exp=001 opens the sandbox with that experiment on the plinth (the archive's cases send you here). */
 import * as THREE from '../vendor/three/three.module.min.js';
 import { GLTFLoader } from '../vendor/three/GLTFLoader.js';
 import { MeshoptDecoder } from '../vendor/three/meshopt_decoder.module.js';
@@ -83,6 +86,14 @@ for (const y of [.35, 1.7]) { const b = new THREE.Mesh(new THREE.BoxGeometry(.92
 const knob = new THREE.Mesh(new THREE.SphereGeometry(.035, 16, 12), new THREE.MeshStandardMaterial({ color: 0xb8893a, metalness: 1, roughness: .35 })); knob.position.set(.34, 1.0, .07); door.add(knob);
 door.position.set(0, 0, HALF - .03); door.rotation.y = Math.PI; scene.add(door);
 tappable(door, () => { say('Back to your room…'); setTimeout(() => { location.href = 'lab/marie-room-3d.html'; }, 500); });
+// a second door, on the right wall: the archive, where every experiment stays in its own glass case (22 Dec 2026, Marie)
+const door2 = door.clone(true); door2.position.set(HALF - .03, 0, .9); door2.rotation.y = -Math.PI / 2; scene.add(door2);
+const plate = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d');
+  g.fillStyle = '#b8893a'; g.fillRect(0, 0, 256, 64); g.fillStyle = '#2a1a0c'; g.font = 'bold 34px Georgia'; g.textAlign = 'center'; g.fillText('ARCHIVE', 128, 44);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(.36, .09), new THREE.MeshStandardMaterial({ map: t, metalness: .6, roughness: .4 })); return m; })();
+plate.position.set(HALF - .05, 2.2, .9); plate.rotation.y = -Math.PI / 2; scene.add(plate);
+tappable(door2, () => { say('Into the archive…'); setTimeout(() => { location.href = 'lab/archive.html'; }, 500); });
 
 /* ---------- the experiments ---------- */
 const group = new THREE.Group(); scene.add(group);
@@ -108,7 +119,8 @@ function drawBoard() {
 }
 fetch('assets/sandbox/experiments.json?v=' + Date.now()).then(r => r.json()).then(j => {
   list = j.experiments || []; drawBoard();
-  if (list.length) show(list[0]); else say('An empty workroom, a plinth, two work lights. Things will start turning up here.');
+  const want = new URLSearchParams(location.search).get('exp'), pick0 = want && list.find(e => e.id === want);
+  if (list.length) show(pick0 || list[0]); else say('An empty workroom, a plinth, two work lights. Things will start turning up here.');
   document.documentElement.classList.add('r3-ready');
 }).catch(() => { drawBoard(); document.documentElement.classList.add('r3-ready'); });
 tappable(plinth, () => say(list.length ? list[0].title + '. Tap the board on the right to bring back an older one.' : 'Empty, for now.'));
