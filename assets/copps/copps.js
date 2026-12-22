@@ -393,7 +393,7 @@ fetch(here('stones.json?v=6')).then(r => r.json()).then(d => {
   }
   for (const t of SPECIAL) { const g = MONUMENT[t.kind](t); g.position.set(t.x, rise(t.x, t.z) - .03, t.z); g.rotation.y = -t.rot; g.traverse(o => { o.userData.tomb = t; }); scene.add(g); }
   document.documentElement.classList.add('ch-ready');
-  say_(night ? (carrying ? 'You have the lantern. Keep it low.' : 'Dark as a pocket. There’s a lantern hanging just inside the gate. The Mathers are the brick tomb on your left.') : 'Copp’s Hill. The brick tomb on your left is the Mathers. Mind where you step; most of them don’t mind, but some do.');
+  say_(night ? (carrying ? 'You have the lantern. Keep it low.' : 'You’re in after hours, and nobody saw. Dark as a pocket, though: there’s a lantern hanging just inside the gate. The Mathers are the brick tomb on your left.') : 'Copp’s Hill. The brick tomb on your left is the Mathers. Mind where you step; most of them don’t mind, but some do.');
 });
 
 /* ---------- the lantern on its hook, just inside the gate (Marie, 21 Dec: "I can't see anything in Copp's Hill now that
