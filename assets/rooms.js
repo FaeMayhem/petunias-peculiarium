@@ -178,7 +178,7 @@
     var b = el('button', 'h-hot rm-hot', L[face], html); b.type = 'button'; b.setAttribute('aria-label', label); H().pos(b, x0, y0, x1, y1);
     b.addEventListener('click', function (e) { e.stopPropagation(); fn(b, e); }); return b;
   }
-  var NAMES = { astro: 'Celandine’s astrology room', hall: 'The hall', parlor: 'The séance parlor', lab: 'The laboratory', out: 'The front yard', street: 'In the street', gatel: 'Up the hill: the burying ground', gater: 'Down the hill: the wharf', occult: 'Behind the chained case', land: 'The landing', music: 'The music room', map: 'The map room', attic: 'The attic', tunnels: 'Atticus’s tunnels', kitchen: 'The kitchen', bath: 'The bathroom', library: 'The library', society: 'The Society room', private: 'Petunia’s rooms', glass: 'The glasshouse', wing: 'The Lodger Wing', penelope: 'Penelope’s room', roof: 'The roof' };
+  var NAMES = { beyond: 'Behind the linen cupboard', astro: 'Celandine’s astrology room', hall: 'The hall', parlor: 'The séance parlor', lab: 'The laboratory', out: 'The front yard', street: 'In the street', gatel: 'Up the hill: the burying ground', gater: 'Down the hill: the wharf', occult: 'Behind the chained case', land: 'The landing', music: 'The music room', map: 'The map room', attic: 'The attic', tunnels: 'Atticus’s tunnels', kitchen: 'The kitchen', bath: 'The bathroom', library: 'The library', society: 'The Society room', private: 'Petunia’s rooms', glass: 'The glasshouse', wing: 'The Lodger Wing', penelope: 'Penelope’s room', roof: 'The roof' };
   function fade(caption, then) {
     var f = el('div', 'rm-fade', document.body, '<p>' + esc(caption) + '</p>');
     requestAnimationFrame(function () { f.classList.add('on'); });
@@ -191,7 +191,7 @@
     fade(cap, function () { build(name); });
   }
   /* ---------- rooms built in 3D (16 Dec 2026, tools/room3d*.py): Blender writes where everything landed, per face ---------- */
-  var R3D = { astro: 1, society: 1, library: 1, hall: 1, private: 1, lab: 1, penelope: 1, kitchen: 1, wing: 1, bath: 1, parlor: 1, land: 1, music: 1, map: 1, occult: 1, tunnels: 1, roof: 1, attic: 1, glass: 1, out: 1, street: 1, gatel: 1, gater: 1 }, HOTJ = {};
+  var R3D = { beyond: 1, astro: 1, society: 1, library: 1, hall: 1, private: 1, lab: 1, penelope: 1, kitchen: 1, wing: 1, bath: 1, parlor: 1, land: 1, music: 1, map: 1, occult: 1, tunnels: 1, roof: 1, attic: 1, glass: 1, out: 1, street: 1, gatel: 1, gater: 1 }, HOTJ = {};
   Object.keys(R3D).forEach(function (r) {
     fetch(A + r + '-hot.json?v=1').then(function (x) { return x.json(); }).then(function (j) {
       HOTJ[r] = j; if (j.lights) LIGHTS[r] = j.lights.map(function (l) { return [l[0], l[1], l[2], l[3], l[4], null, true]; });
@@ -238,16 +238,17 @@
     });
     h.stage.classList.add('rm-' + name); h.guest(true); cur = name;
     if (window.PeculiariumAtmos) window.PeculiariumAtmos.set(name, h.stage);
-    wireSet(); if (h.roomTone) h.roomTone(name === 'hall' || name === 'kitchen'); outdoors(name === 'glass' || name === 'roof' || name === 'out' || name === 'street' || name === 'gatel' || name === 'gater'); scape(name);
+    wireSet(); if (h.roomTone) h.roomTone(name === 'hall' || name === 'kitchen'); outdoors(name === 'glass' || name === 'roof' || name === 'out' || name === 'street' || name === 'gatel' || name === 'gater' || name === 'beyond'); scape(name);
     bar = el('div', 'soc-gbar rm-bar', h.stage, '<span class="soc-r-plate">' + esc(NAMES[name]) + '</span><button type="button" class="soc-btn rm-study">Back to the study</button>');
     bar.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
     bar.querySelector('.rm-study').addEventListener('click', function () { out(); });
     if (ls('pec-curator') === '1') { var kb = el('button', 'soc-btn rm-keys', null, '<span aria-hidden="true">\u{1F5DD}\uFE0E</span> My keys'); kb.type = 'button'; bar.insertBefore(kb, bar.querySelector('.rm-study')); kb.addEventListener('click', keyRing); }
-    ({ hall: hall, parlor: parlor, lab: lab, out: outside, street: street, gatel: gateL, gater: gateR, occult: occult, roof: roof, land: landing, music: music, map: maps, attic: attic, tunnels: tunnels, kitchen: kitchen, bath: bath, library: library, society: society, private: privateRooms, glass: glasshouse, wing: wing, penelope: penelope, astro: astro })[name](L);
+    ({ hall: hall, parlor: parlor, lab: lab, out: outside, street: street, gatel: gateL, gater: gateR, occult: occult, roof: roof, land: landing, music: music, map: maps, attic: attic, tunnels: tunnels, kitchen: kitchen, bath: bath, library: library, society: society, private: privateRooms, glass: glasshouse, wing: wing, penelope: penelope, astro: astro, beyond: beyond })[name](L);
     lightsFor(name, L);
     var k = 'pec-rm-seen-' + name; if (!ls(k)) { ls(k, '1'); setTimeout(function () { say(FIRST[name]); }, 900); }
   }
   var FIRST = {
+    beyond: 'Snow. Pine. The stars are right, which is the strange part. Mind the open grave, and don’t ring the bell.',
     astro: 'Great-Aunt Celandine’s room. Don’t touch the charts. Don’t sit in the chair. And if the shawl moves, it was the draught. There is no draught.',
     roof: 'The widow’s walk. That’s the whole North End, and the harbour, and the hill. Mind the rail; the last lodger who leaned on it is in Copp’s Hill.',
     hall: 'The hall. Wipe your feet. The library’s on your left, with the séance parlor beyond it; the cellar’s beside the stairs, and the cups are behind you.',
@@ -301,7 +302,7 @@
   }
 
   /* ---------- Petunia's keys (Marie's devices only, 11 Dec): every door in the house, on one ring ---------- */
-  var KEYS = [['out', 'The front door', '#c49a48'], ['street', 'The front gate, to the street', '#3a3a40'], ['gatel', 'Up the hill, to the burying ground gates', '#3a3a40'], ['copps', 'Copp’s Hill burying ground', '#6a7a5a'], ['gater', 'Down the hill, to the wharf', '#4a6a80'], ['hall', 'The hall', '#c49a48'], ['library', 'The library', '#b07a3a'], ['occult', 'Behind the chained case', '#5a2a6a'], ['astro', 'Celandine’s astrology room', '#2a3a6a'], ['parlor', 'The séance parlor', '#b07a3a'],
+  var KEYS = [['out', 'The front door', '#c49a48'], ['street', 'The front gate, to the street', '#3a3a40'], ['gatel', 'Up the hill, to the burying ground gates', '#3a3a40'], ['copps', 'Copp’s Hill burying ground', '#6a7a5a'], ['gater', 'Down the hill, to the wharf', '#4a6a80'], ['hall', 'The hall', '#c49a48'], ['library', 'The library', '#b07a3a'], ['occult', 'Behind the chained case', '#5a2a6a'], ['astro', 'Celandine’s astrology room', '#2a3a6a'], ['beyond', 'Behind the linen cupboard', '#c8d4e8'], ['parlor', 'The séance parlor', '#b07a3a'],
     ['music', 'The music room', '#c49a48'], ['map', 'The map room', '#c49a48'], ['kitchen', 'The kitchen', '#8a8a90'], ['glass', 'The glasshouse', '#6a9a70'],
     ['land', 'The landing', '#c49a48'], ['bath', 'The bathroom', '#8a8a90'], ['attic', 'The attic', '#7a6a5a'], ['roof', 'The roof', '#4a5a8a'], ['lab', 'The cellar: the laboratory', '#5a5a60'],
     ['tunnels', 'Atticus’s tunnels', '#4a4a50'], ['society', 'The Society room', '#a03040'], ['private', 'Petunia’s rooms', '#2a2a30'], ['mine', 'Marie’s room', '#8a5aa0'], ['experiment', 'The experiment room', '#6a8a7a'], ['room3d', 'Your room in 3D (test run)', '#8a5aa0'], ['sandbox', 'The sandbox (Claude’s experiments)', '#7a7a6a'], ['archive', 'The experiments archive', '#2c3d33'], ['wing', 'The Lodger Wing', '#c49a48'],  ['penelope', 'Penelope’s room', '#9a2a2a']];
@@ -410,6 +411,20 @@
   /* ================= THE SÉANCE PARLOR ================= */
   // Celandine's astrology room (22 Dec 2026, Marie): built and open on Marie's devices; for visitors it stays 'not yet' until she chooses a day
   function astroOpen() { return ls('pec-curator') === '1'; }
+  /* Behind the linen cupboard (22 Dec 2026, Marie: the snowy clearing with the family stones, 1871, "liminal space, back rooms",
+     Westworld's many built worlds). tools/room3d_beyond.py. Open on Marie's devices; for visitors the cupboard still says not yet. */
+  function bellRing(k) { [0, 380, 760].slice(0, k || 3).forEach(function (t, i) { setTimeout(function () { tone(1320 - i * 6, 1.6, 'sine', .03, 1300); tone(2640, .6, 'sine', .008); }, t); }); }
+  function beyond(L) {
+    ['front', 'right', 'left', 'back', 'ceiling'].forEach(function (f) { skyAt(L, f, 0, 0, 824, f === 'ceiling' ? 824 : 820, null); });
+    T3(L, 'cupboard', 'The back of the linen cupboard, open, the landing’s light beyond it', function () { creak(); fade('Back through the sheets…', function () { go('land', 'door'); }); });
+    T3(L, 'stones', 'The Pickman family stones', function () { say(pick('bst', ['Abel and Hannah, my great-grandparents. Thomas, lost at sea, whose stone stands over nobody. The infant has no name; that was usual, and it still isn’t right.', 'Family stones, in a field that isn’t on any map of Boston. I asked my mother once where this was. She said “behind the linen”, and went on folding.', 'Slate for the men, marble for Hannah. She paid for her own.'])); });
+    T3(L, 'celandine', 'Celandine’s stone, and her grave, dug and empty', function () { say(pick('bcel', ['CELANDINE PICKMAN, 1806 to 1871. NOT HERE. She had that cut herself, the summer before. The grave’s been open since the thaw of 1872.', 'The coffin is empty and the lid is lying in the snow. I am a woman of science, and I would like it noted that I did not do this.', 'Not here. Then where? She leaves notes on the bathroom mirror, signed C. Make of that what you will. I make condensation of it.'])); });
+    T3(L, 'bell', 'A safety bell on a post, its cord running down into the empty grave', function () { bellRing(3); say(pick('bbell', ['A safety bell. In case the buried wake up. Hers rings now and then, and nothing is pulling the cord.', 'That’s the bell you hear from the landing, very far off. Don’t ring it again. Something might answer.', 'Celandine insisted on one. “In case,” she said. In case of what, Aunt? She only smiled.'])); });
+    T3(L, 'lost', 'Things lost from the house, half sunk in the snow', function () { say(pick('blost', ['A willow-pattern cup from the kitchen. A spoon. A key nobody could find. Somebody’s pearl earring. Everything the house loses ends up out here, eventually.', 'A specimen jar, empty, its label gone. I know which one. I’m not telling.', 'A goose feather, from the kitchen spread. The Lodger Below gets the food; this field gets everything else.'])); });
+    T3(L, 'door1871', 'A door standing on its own in the snow, numbered 1871, light under it', function () { creak(); say(pick('b1871', ['The door opens on the landing, but the gas is lit and the paper is the old paper. It’s the winter of 1871. Celandine is alive in there. Not yet; when it opens, you’ll know.', 'Listen at it. A clock, a kettle, and her voice, reading dates aloud. It is not locked. It simply doesn’t open for me.', 'Same house, built another way. As if somebody tried it once before and kept the drawings.'])); });
+    T3(L, 'prints', 'Footprints in the snow, going in between the pines', function () { say(pick('bprint', ['Footprints. Not mine, not Atticus’s. They go in between the pines and stop where the trees close. I have never followed them.', 'Somebody walks in from somewhere else and walks back. The snow says they come often.', 'Another way out of this field. It isn’t ours. When it’s time, I expect it will say whose it is.'])); });
+    if (Math.random() < .5) setTimeout(function () { if (cur === 'beyond') { bellRing(2); say('The bell. Nothing pulled it.'); } }, 6000 + Math.random() * 9000);
+  }
   function astro(L) {
     var aw = B('front', 'window', null); if (aw) skyAt(L, 'front', aw[0], aw[1], aw[2], aw[3], [24, 12, 12]);   // the real sky through her window
     T3(L, 'door', 'The door back to the séance parlor', function () { creak(); go('parlor', 'door'); });
@@ -1702,7 +1717,10 @@
       tone(110, 2.5, 'sine', .03, 90); setTimeout(function () { tone(165, 2, 'sine', .02, 140); }, 400);
       card('<h2>Behind the linen</h2><p class="rm-hand">Your hand goes past the sheets, past the back of the cupboard, and keeps going. The air on the other side is cold and smells of snow and pine. Somewhere a bell is ringing, very far off.</p>' +
         '<p class="rm-hand">Then the wood is there again, solid, and your fingers are dusty.</p>' +
-        '<p>Not yet. The family says the way opens when the planets stand in a row. Great-Aunt Celandine kept the dates in her ephemeris. Someone has circled one.</p>');
+        (astroOpen() ? '<p class="rm-hand">The cold keeps coming through. This time the wood doesn’t come back.</p><p><button type="button" class="soc-btn rm-through">Step through</button></p>'
+         : '<p>Not yet. The family says the way opens when the planets stand in a row. Great-Aunt Celandine kept the dates in her ephemeris. Someone has circled one.</p>'));
+      var t = document.querySelector('.rm-through');
+      if (t) t.addEventListener('click', function () { closeFrame(); tone(80, 2, 'sine', .03, 60); fade('Through the sheets, into the cold…', function () { go('beyond', 'door'); }); });
     });
   }
   function tunnels(L) {
