@@ -124,20 +124,22 @@ def main():
             elif re.match(r"[^.]{0,40}\bTomb\b", W.get(n, '') if n else ''): st['kind'] = 'tomb'
             stones.append(st)
     # stones set beside one another must not stand inside one another: push apart any pair closer than 0.8 m
-    for it in range(30):
+    RAD = lambda st: 1.25 if st.get('kind') in ('tomb', 'mather', 'mariners') else .4
+    for it in range(60):
         grid = collections.defaultdict(list)
-        for i, st in enumerate(stones): grid[(int(st['x'] // 1), int(st['z'] // 1))].append(i)
+        for i, st in enumerate(stones): grid[(int(st['x'] // 3), int(st['z'] // 3))].append(i)
         moved = 0
         for i, a in enumerate(stones):
-            gx, gz = int(a['x'] // 1), int(a['z'] // 1)
+            gx, gz = int(a['x'] // 3), int(a['z'] // 3)
             for dx in (-1, 0, 1):
                 for dz in (-1, 0, 1):
                     for j in grid[(gx + dx, gz + dz)]:
                         if j <= i: continue
                         b = stones[j]; vx, vz = b['x'] - a['x'], b['z'] - a['z']; d = math.hypot(vx, vz)
-                        if d < .8:
+                        need = RAD(a) + RAD(b)                     # a table tomb needs about 2.4 m to itself, a headstone 0.8 m
+                        if d < need:
                             if d < 1e-3: vx, vz, d = math.cos(a['rot']), -math.sin(a['rot']), 1
-                            k = (.8 - d) / 2 / d
+                            k = (need - d) / 2 / d
                             a['x'] -= vx * k; a['z'] -= vz * k; b['x'] += vx * k; b['z'] += vz * k; moved += 1
         if not moved: break
     for st in stones: st['x'], st['z'] = round(st['x'], 2), round(st['z'], 2)

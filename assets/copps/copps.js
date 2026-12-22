@@ -21,7 +21,7 @@ const skyTop = night ? 0x0b1026 : dusk ? 0x3a3a6a : 0x86aacb, skyLow = night ? 0
 scene.background = new THREE.Color(skyLow); scene.fog = new THREE.Fog(skyLow, 40, night ? 160 : 900);
 scene.add(new THREE.HemisphereLight(skyTop, 0x3a3020, night ? .7 : 1.7));
 const sun = new THREE.DirectionalLight(night ? 0x9fb0d8 : 0xfff1dc, night ? .9 : 2.2); sun.position.set(60, 55, 80); scene.add(sun);
-const lantern = new THREE.PointLight(0xffb060, night ? 6 : 0, 14, 1.6); scene.add(lantern);   // you carry a lantern after dark
+const lantern = new THREE.PointLight(0xffb060, 0, 26, 1.3); scene.add(lantern);   // after dark you carry the lantern from the gate, once you've picked it up
 
 /* ---------- the ground: grass, a gentle rise toward Snow Hill Street, brick walks ---------- */
 const tl = new THREE.TextureLoader(), here = f => new URL(f, import.meta.url).href;
@@ -259,7 +259,7 @@ let STONES = [], REG = [], SRC = '';
 // The ground at its true size: the survey sheets came out about 1.2 times too big each way (the city gives 88,800 sq ft).
 const K = .84;
 let SPECIAL = [];
-fetch(here('stones.json?v=5')).then(r => r.json()).then(d => {
+fetch(here('stones.json?v=6')).then(r => r.json()).then(d => {
   for (const s of d.stones) {                                                    // nobody is buried under a brick walk: step stones off them
     for (const pl of PATHS) for (let i = 1; i < pl.length; i++) {
       const [ax, az] = pl[i - 1], [bx, bz] = pl[i], dx = bx - ax, dz = bz - az, L2 = dx * dx + dz * dz;
@@ -267,6 +267,14 @@ fetch(here('stones.json?v=5')).then(r => r.json()).then(d => {
       if (d < 1.2) { const nx = d > .01 ? (s.x - px) / d : -dz / Math.sqrt(L2), nz = d > .01 ? (s.z - pz) / d : dx / Math.sqrt(L2); s.x = px + nx * 1.2; s.z = pz + nz * 1.2; }
     }
     s.x *= K; s.z *= K;
+    // keep every stone clear of the boundary wall (0.9 m), pushed straight in from the nearest stretch of wall
+    for (let i = 0; i < EDGE.length; i++) {
+      const [ax, az] = EDGE[i], [bx, bz] = EDGE[(i + 1) % EDGE.length], dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz);
+      const t = Math.max(0, Math.min(1, ((s.x - ax) * dx + (s.z - az) * dz) / (L * L))), px = ax + t * dx, pz = az + t * dz;
+      let nx = -dz / L, nz = dx / L; if (!window._inEdge(px + nx * .5, pz + nz * .5)) { nx = -nx; nz = -nz; }
+      const d = (s.x - px) * nx + (s.z - pz) * nz;                          // signed: positive is inside
+      if (d < .9 && Math.hypot(s.x - px, s.z - pz) < 3) { s.x += nx * (.9 - d); s.z += nz * (.9 - d); }
+    }
   }
   const plain = s => !s.kind || s.kind === 'newman';
   STONES = d.stones.filter(plain); SPECIAL = d.stones.filter(s => !plain(s)); REG = d.register; SRC = d.source;
@@ -286,8 +294,34 @@ fetch(here('stones.json?v=5')).then(r => r.json()).then(d => {
   }
   for (const t of SPECIAL) { const g = MONUMENT[t.kind](t); g.position.set(t.x, rise(t.x, t.z) - .03, t.z); g.rotation.y = -t.rot; g.traverse(o => { o.userData.tomb = t; }); scene.add(g); }
   document.documentElement.classList.add('ch-ready');
-  say_(night ? 'The gate is chained after dark. You came in anyway. Keep the lantern low.' : 'Copp’s Hill. Mind where you step; most of them don’t mind, but some do.');
+  say_(night ? (carrying ? 'You have the lantern. Keep it low.' : 'Dark as a pocket. There’s a lantern hanging just inside the gate.') : 'Copp’s Hill. Mind where you step; most of them don’t mind, but some do.');
 });
+
+/* ---------- the lantern on its hook, just inside the gate (Marie, 21 Dec: "I can't see anything in Copp's Hill now that
+   the sun's gone down"). After dark you take it and carry it; by day it hangs there unlit. ---------- */
+let carrying = false; try { carrying = night && sessionStorage.getItem('pec-copps-lantern') === '1'; } catch (e) {}
+const hook = new THREE.Group();
+{ const tin = new THREE.MeshStandardMaterial({ color: 0x2a2622, roughness: .5, metalness: .7 }),
+    glass = new THREE.MeshStandardMaterial({ color: 0xffd9a0, emissive: night ? 0xffa040 : 0x000000, emissiveIntensity: 1.4, roughness: .2, transparent: true, opacity: .85 });
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(.04, .05, 1.9, 8), tin); post.position.y = .95; hook.add(post);
+  const arm = new THREE.Mesh(new THREE.BoxGeometry(.4, .04, .04), tin); arm.position.set(.18, 1.85, 0); hook.add(arm);
+  const lamp = new THREE.Group(); lamp.position.set(.34, 1.5, 0);
+  lamp.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(.2, .04, .2), tin), {}));
+  const g = new THREE.Mesh(new THREE.CylinderGeometry(.08, .08, .22, 12), glass); g.position.y = .13; lamp.add(g);
+  const cap = new THREE.Mesh(new THREE.ConeGeometry(.13, .12, 4), tin); cap.position.y = .3; cap.rotation.y = Math.PI / 4; lamp.add(cap);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(.06, .012, 6, 16), tin); ring.position.y = .4; lamp.add(ring);
+  if (night) { const glow = new THREE.PointLight(0xffa040, 4, 7, 1.6); glow.position.y = .13; lamp.add(glow); }
+  hook.add(lamp); hook.userData.lamp = lamp;
+  hook.traverse(o => { o.userData.lantern = true; });
+  const gx = 66, gz = 84.5; hook.position.set(gx, rise(gx, gz) - .05, gz); scene.add(hook);
+  if (carrying) lamp.visible = false;
+}
+function takeLantern() {
+  if (!night) return say_('An old storm lantern on a hook, cold. You won’t need it till dark.');
+  if (carrying) return;
+  carrying = true; hook.userData.lamp.visible = false; try { sessionStorage.setItem('pec-copps-lantern', '1'); } catch (e) {}
+  say_('You lift the lantern off its hook. The stones come up out of the dark to meet you.');
+}
 
 /* ---------- reading a stone ---------- */
 function esc(t) { return String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
@@ -327,6 +361,7 @@ function tap(cx, cy) {
   const r = stage.getBoundingClientRect(); ndc.set((cx - r.left) / r.width * 2 - 1, -((cy - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, cam);
   const hit = ray.intersectObjects(scene.children, true)[0]; if (!hit) return;
   if (hit.object.userData.stones && hit.instanceId != null && !hit.object.userData.tomb) return read(hit.object.userData.stones[hit.instanceId]);
+  if (hit.object.userData.lantern) return takeLantern();
   if (hit.object.userData.tomb) return read(hit.object.userData.tomb);
   if (hit.object.userData.ground) walkTo = new THREE.Vector3(Math.max(1.5, Math.min(W - 1.5, hit.point.x)), 0, Math.max(1.5, Math.min(D - 1.5, hit.point.z)));
 }
@@ -339,7 +374,7 @@ const clock = new THREE.Clock();
   if (window.CH && CH.plan) { renderer.render(scene, cam); return requestAnimationFrame(frame); }
   cam.position.y = rise(cam.position.x, cam.position.z) + EYE;
   const ease = calm ? 1 : 1 - Math.pow(.001, dt); yaw += (tYaw - yaw) * ease; pitch += (tPitch - pitch) * ease;
-  cam.rotation.set(-pitch, -yaw, 0); lantern.position.copy(cam.position).add(new THREE.Vector3(.3, -.4, 0));
+  cam.rotation.set(-pitch, -yaw, 0); lantern.position.copy(cam.position).add(new THREE.Vector3(.3, -.4, 0)); lantern.intensity = carrying ? 30 : 0;
   renderer.render(scene, cam); requestAnimationFrame(frame);
 })();
 window.CH = { scene, rise, cam, STONES: () => STONES, SPECIAL: () => SPECIAL, tap, go(x, z) { cam.position.set(x, 0, z); walkTo = null; }, look(y, p) { tYaw = yaw = y; tPitch = pitch = p; } };
