@@ -17,16 +17,18 @@
       font: 1.05rem Georgia, serif; color: #2a1a0c; text-decoration: none; background: linear-gradient(#e6c784, #b08a44); border: 1px solid #6a4a1c; border-radius: 4px; box-shadow: 0 3px 10px rgba(0,0,0,.6); }
     .r3-bar, #r3-say { z-index: 4; }
     .r3-bar .t { font-style: italic; opacity: .85; margin-right: auto; }
-    #r3-say { position: fixed; left: 50%; bottom: max(1.2rem, env(safe-area-inset-bottom)); transform: translate(-50%, 1rem); max-width: min(34rem, 88vw); padding: .7rem 1rem;
+    #r3-say { position: fixed; left: 50%; bottom: max(4.6rem, calc(env(safe-area-inset-bottom) + 3.6rem)); transform: translate(-50%, 1rem); max-width: min(34rem, 88vw); padding: .7rem 1rem;
       background: #f1e6cc; color: #2a1a10; border-radius: 4px; box-shadow: 0 6px 20px rgba(0,0,0,.5); opacity: 0; transition: opacity .3s, transform .3s; pointer-events: none; font-style: italic; }
     #r3-say.on { opacity: 1; transform: translate(-50%, 0); }
     .r3-hint { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); font-style: italic; opacity: .8; pointer-events: none; transition: opacity .6s; }
     html.r3-ready .r3-hint { opacity: 0; }
     .sb-board { position: fixed; right: max(1rem, env(safe-area-inset-right)); top: 3.4rem; z-index: 5; width: min(22rem, 86vw); max-height: 70vh; overflow: auto;
       background: #efe6cf; color: #2a1a10; border: 1px solid #8a7a5a; border-radius: 3px; box-shadow: 0 6px 20px rgba(0,0,0,.5); padding: .8rem 1rem; font-size: .95rem; }
-    .sb-board h2 { margin: 0 0 .4rem; font-size: 1.1rem; } .sb-board ol { margin: 0; padding-left: 1.2rem; } .sb-board li { margin: .35rem 0; }
+    .sb-board h2 { margin: 0 0 .4rem; font-size: 1.1rem; } .sb-board .sb-fold { font: 600 1.05rem Georgia, serif; text-decoration: none; color: #2a1a10; } .sb-board ol { margin: 0; padding-left: 1.2rem; } .sb-board li { margin: .35rem 0; }
     .sb-board button { font: inherit; background: none; border: 0; color: #6a2a10; text-decoration: underline; cursor: pointer; padding: 0; text-align: left; }
     .sb-board small { display: block; opacity: .75; }
+    .sb-closer { position: fixed; right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); z-index: 5; padding: .7rem 1.1rem;
+      font: 1.05rem Georgia, serif; color: #2a1a0c; background: linear-gradient(#e6c784, #b08a44); border: 1px solid #6a4a1c; border-radius: 4px; box-shadow: 0 3px 10px rgba(0,0,0,.5); cursor: pointer; }
   </style>
 </head>
 <body>
@@ -36,6 +38,6 @@
   <p class="r3-hint">Switching on the work lights…</p>
   <div id="r3-say" role="status"></div>
   <div id="sb-board" class="sb-board" hidden></div>
-  <script type="module" src="assets/sandbox/sandbox.js?v=1"></script>
+  <script type="module" src="assets/sandbox/sandbox.js?v=3"></script>
 </body>
 </html>

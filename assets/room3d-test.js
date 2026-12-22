@@ -18,7 +18,8 @@ stage.appendChild(renderer.domElement);
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x120c0a);
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .35;
-const cam = new THREE.PerspectiveCamera(72, 1, .02, 40); cam.position.set(0, EYE, 1.15);   // start back by the door, so the room is in view (Marie, 21 Dec) cam.rotation.order = 'YXZ';
+const cam = new THREE.PerspectiveCamera(72, 1, .02, 40); cam.position.set(0, EYE, 1.15);   // start back by the door, so the room is in view (Marie, 21 Dec)
+cam.rotation.order = 'YXZ';   // turn, then tilt: never roll (22 Dec, Marie: the view went diagonal; this line had slipped into the comment above)
 function size() { const r = stage.getBoundingClientRect(); renderer.setSize(r.width, r.height, false); cam.aspect = r.width / r.height; cam.updateProjectionMatrix(); }
 addEventListener('resize', size); size();
 
@@ -113,6 +114,13 @@ async function place(name, x, y, z, ry = 0, opt = {}) {
   o.updateMatrixWorld(true); return o;
 }
 const topOf = o => bounds(o).max.y;
+// keep a model wholly inside the walls (22 Dec, Marie: the gramophone's horn poked through the wall)
+function keepInside(o, pad = .03) {
+  o.updateMatrixWorld(true); const b = bounds(o);
+  if (b.max.x > HALF - pad) o.position.x -= b.max.x - (HALF - pad); if (b.min.x < -HALF + pad) o.position.x += (-HALF + pad) - b.min.x;
+  if (b.max.z > HALF - pad) o.position.z -= b.max.z - (HALF - pad); if (b.min.z < -HALF + pad) o.position.z += (-HALF + pad) - b.min.z;
+  o.updateMatrixWorld(true); return o;
+}
 
 (async function furnish() {
   const R = Math.PI;
@@ -135,11 +143,24 @@ const topOf = o => bounds(o).max.y;
   const desk = await place('desk', -1.0, 0, 1.2, R, { against: 'back' });
   tappable(desk, () => say(pick('desk', ['Write home. Or don’t. Nobody here will tell.', 'The ink is real. The blotter remembers everything written on it.'])));
   const stove = await place('stove', -1.25, 0, -1.25, R / 4);
-  tappable(stove, () => say('The little stove. Feed it and it purrs.'));
+  // feed it (22 Dec 2026, Marie: "Little stove tells me to feed it, but it's not doing anything"): each tap puts a scoop of coal in;
+  // the fire behind its door glows up, lights the corner, crackles, and settles back over a minute or so
+  const sb = bounds(stove), sc = sb.getCenter(new THREE.Vector3());
+  const toRoom = new THREE.Vector3(-sc.x, 0, -sc.z).normalize();          // the stove's door faces into the room
+  const glowAt = new THREE.Vector3(sc.x, sb.min.y + (sb.max.y - sb.min.y) * .32, sc.z).addScaledVector(toRoom, Math.min(sb.max.x - sb.min.x, sb.max.z - sb.min.z) * .52);
+  const ember = new THREE.Mesh(new THREE.CircleGeometry(.07, 24), new THREE.MeshBasicMaterial({ color: 0xff7a26, transparent: true, opacity: 0, depthWrite: false }));
+  ember.position.copy(glowAt); ember.lookAt(glowAt.clone().add(toRoom)); scene.add(ember);
+  const fireLight = new THREE.PointLight(0xff8a3a, 0, 4.5, 1.8); fireLight.position.copy(glowAt).addScaledVector(toRoom, .12); scene.add(fireLight);
+  stoveFire.ember = ember; stoveFire.light = fireLight;
+  tappable(stove, () => {
+    stoveFire.heat = Math.min(1, stoveFire.heat + .45); crackle(1.2 + stoveFire.heat);
+    say(stoveFire.heat > .95 ? pick('stoveh', ['Roaring. That’s enough; it gets ideas.', 'Any more and it’ll want the curtains.']) :
+        pick('stovef', ['A scoop of coal. It takes it with a little rumble, like a cat.', 'There. Hear it? That’s the purr.', 'Fed. It’ll settle down in a minute and want more.']));
+  });
   // back wall: the dresser under the mirror, the gramophone on it; the plant by the door
   const dr = await place('dresser', 1.0, 0, 1.2, R, { against: 'back' });
   tappable(dr, () => say('Your dresser. The bottom drawer is for things you don’t want to see again.'));
-  const db = bounds(dr); const gr = await place('gramophone', (db.min.x + db.max.x) / 2 + .1, topOf(dr), (db.min.z + db.max.z) / 2, R - .5, { scale: .8 });
+  const db = bounds(dr); const gr = await place('gramophone', (db.min.x + db.max.x) / 2 + .1, topOf(dr), (db.min.z + db.max.z) / 2, R - .5, { scale: .8 }); keepInside(gr, .05);
   tappable(gr, () => say('A gramophone. It plays one waltz, and not always the one you put on.'));
   // a real door, modelled (21 Dec 2026, Marie: the painted door's grain was blurry): six panels in mahogany, its frame and transom, brass
   // with patina; it stands over the painted one, and opens back to the study
@@ -244,7 +265,22 @@ function deviceQuat(e) {
 }
 
 const clock = new THREE.Clock();
+const stoveFire = { heat: 0, ember: null, light: null };
+let actx = null;
+function crackle(k) {     // a few dry pops over a low rumble, made here, no file
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+  const t0 = actx.currentTime, len = 1.4, buf = actx.createBuffer(1, actx.sampleRate * len, actx.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) { const t = i / actx.sampleRate; d[i] = (Math.random() * 2 - 1) * .05 * Math.exp(-t * 1.5) * k * .5; }
+  for (let p = 0; p < 9 * k; p++) { const at = Math.floor(Math.random() * d.length * .8); for (let j = 0; j < 220; j++) d[at + j] += (Math.random() * 2 - 1) * .5 * Math.exp(-j / 40); }
+  const src = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain();
+  src.buffer = buf; f.type = 'lowpass'; f.frequency.value = 2600; g.gain.value = .5; src.connect(f).connect(g).connect(actx.destination); src.start(t0);
+}
 function frame() {
+  if (stoveFire.light) {     // the fire settles back over about a minute, with a flicker while it's going
+    stoveFire.heat = Math.max(0, stoveFire.heat - .00028);
+    const fl = stoveFire.heat * (calm ? 1 : .85 + .15 * Math.sin(performance.now() / 90) * Math.sin(performance.now() / 233));
+    stoveFire.light.intensity = 6 * fl; stoveFire.ember.material.opacity = Math.min(.9, fl * 1.1);
+  }
   const dt = Math.min(clock.getDelta(), .05), ease = calm ? 1 : 1 - Math.pow(.0005, dt);
   if (walkTo) { cam.position.lerp(walkTo, calm ? 1 : 1 - Math.pow(.02, dt)); if (cam.position.distanceTo(walkTo) < .01) walkTo = null; }
   cam.fov += (fov - cam.fov) * ease; cam.updateProjectionMatrix();

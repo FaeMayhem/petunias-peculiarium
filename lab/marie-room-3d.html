@@ -17,7 +17,7 @@
       font: 1.05rem Georgia, serif; color: #2a1a0c; text-decoration: none; background: linear-gradient(#e6c784, #b08a44); border: 1px solid #6a4a1c; border-radius: 4px; box-shadow: 0 3px 10px rgba(0,0,0,.6); }
     .r3-bar, #r3-say { z-index: 4; }
     .r3-bar .t { font-style: italic; opacity: .85; margin-right: auto; }
-    #r3-say { position: fixed; left: 50%; bottom: max(1.2rem, env(safe-area-inset-bottom)); transform: translate(-50%, 1rem); max-width: min(34rem, 88vw); padding: .7rem 1rem;
+    #r3-say { position: fixed; left: 50%; bottom: max(4.6rem, calc(env(safe-area-inset-bottom) + 3.6rem));   /* above the Back button (22 Dec, Marie: it hid the text on her phone) */ transform: translate(-50%, 1rem); max-width: min(34rem, 88vw); padding: .7rem 1rem;
       background: #f1e6cc; color: #2a1a10; border-radius: 4px; box-shadow: 0 6px 20px rgba(0,0,0,.5); opacity: 0; transition: opacity .3s, transform .3s; pointer-events: none; font-style: italic; }
     #r3-say.on { opacity: 1; transform: translate(-50%, 0); }
     .r3-hint { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); font-style: italic; opacity: .8; pointer-events: none; transition: opacity .6s; }
@@ -30,6 +30,6 @@
   <a class="r3-out" href="index.html">← Back to the study</a>
   <p class="r3-hint">Lighting the lamp…</p>
   <div id="r3-say" role="status"></div>
-  <script type="module" src="assets/room3d-test.js?v=5"></script>
+  <script type="module" src="assets/room3d-test.js?v=7"></script>
 </body>
 </html>

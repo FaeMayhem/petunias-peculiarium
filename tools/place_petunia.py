@@ -89,6 +89,7 @@ def main():
     print('figure petunia', room, face, bx)
     if anim:
         s = bpy.context.scene; frames = []
+        if os.environ.get('PEC_LOOP_SAMPLES'): s.cycles.samples = int(os.environ['PEC_LOOP_SAMPLES']); s.cycles.use_denoising = True
         test = '--anim-test' in sys.argv
         for i in (range(anim) if not test else (0, anim // 4)):
             idle_pose(arm, i / anim, body); bpy.context.view_layer.update()

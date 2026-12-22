@@ -98,9 +98,12 @@ async function show(e) {
 }
 function drawBoard() {
   board.hidden = false;
-  board.innerHTML = '<h2>Experiments</h2>' + (list.length ? '<ol reversed>' + list.map((e, i) =>
+  const small = Math.min(innerWidth, innerHeight) < 700;
+  board.innerHTML = '<h2><button type="button" class="sb-fold" aria-expanded="' + (!small) + '">Experiments (' + list.length + ') ' + (small ? '▾' : '▴') + '</button></h2><div class="sb-list"' + (small ? ' hidden' : '') + '>' + (list.length ? '<ol reversed>' + list.map((e, i) =>
     '<li><button type="button" data-i="' + i + '">' + e.title.replace(/</g, '&lt;') + '</button><small>' + e.date + (e.tools ? ' · ' + e.tools.replace(/</g, '&lt;') : '') + '</small></li>').join('') + '</ol>'
-    : '<p>Nothing on the plinth yet. The first experiment arrives within three days.</p>');
+    : '<p>Nothing on the plinth yet. The first experiment arrives within three days.</p>') + '</div>';
+  const fb = board.querySelector('.sb-fold'), lst = board.querySelector('.sb-list');
+  fb.addEventListener('click', () => { lst.hidden = !lst.hidden; fb.setAttribute('aria-expanded', String(!lst.hidden)); fb.textContent = 'Experiments (' + list.length + ') ' + (lst.hidden ? '▾' : '▴'); });
   board.querySelectorAll('button[data-i]').forEach(b => b.addEventListener('click', () => show(list[+b.dataset.i])));
 }
 fetch('assets/sandbox/experiments.json?v=' + Date.now()).then(r => r.json()).then(j => {
@@ -113,10 +116,27 @@ tappable(plinth, () => say(list.length ? list[0].title + '. Tap the board on the
 /* ---------- looking and walking (as in Marie's room) ---------- */
 let yaw = 0, pitch = -.05, tYaw = 0, tPitch = -.05, walkTo = null, down = null;
 const ray = new THREE.Raycaster(), v2 = new THREE.Vector2();
-stage.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, yaw: tYaw, pitch: tPitch, moved: 0, t: performance.now() }; stage.setPointerCapture(e.pointerId); });
-stage.addEventListener('pointermove', e => { if (!down) return; const dx = e.clientX - down.x, dy = e.clientY - down.y; down.moved = Math.max(down.moved, Math.hypot(dx, dy));
-  tYaw = down.yaw + dx * .005; tPitch = THREE.MathUtils.clamp(down.pitch + dy * .004, -1.1, 1.1); });
-stage.addEventListener('pointerup', e => { if (down && down.moved < 8 && performance.now() - down.t < 600) tapAt(e.clientX, e.clientY); down = null; });
+// look by dragging; zoom with two fingers or the mouse wheel (22 Dec 2026, Marie: "I'd love the ability to zoom in on the heart")
+let fov = 70, tFov = 70; const pts = new Map(); let pinch0 = null;
+stage.addEventListener('pointerdown', e => { pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); stage.setPointerCapture(e.pointerId);
+  if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch0 = { d: Math.hypot(a.x - b.x, a.y - b.y), fov: tFov }; down = null; return; }
+  down = { x: e.clientX, y: e.clientY, yaw: tYaw, pitch: tPitch, moved: 0, t: performance.now() }; });
+stage.addEventListener('pointermove', e => { if (pts.has(e.pointerId)) pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pinch0 && pts.size >= 2) { const [a, b] = [...pts.values()]; tFov = THREE.MathUtils.clamp(pinch0.fov * pinch0.d / Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)), 14, 80); return; }
+  if (!down) return; const dx = e.clientX - down.x, dy = e.clientY - down.y; down.moved = Math.max(down.moved, Math.hypot(dx, dy));
+  const k = tFov / 70; tYaw = down.yaw + dx * .005 * k; tPitch = THREE.MathUtils.clamp(down.pitch + dy * .004 * k, -1.1, 1.1); });
+function lift(e) { pts.delete(e.pointerId); if (pts.size < 2) pinch0 = null; }
+stage.addEventListener('pointerup', e => { lift(e); if (down && down.moved < 8 && performance.now() - down.t < 600) tapAt(e.clientX, e.clientY); down = null; });
+stage.addEventListener('pointercancel', e => { lift(e); down = null; });
+stage.addEventListener('wheel', e => { e.preventDefault(); tFov = THREE.MathUtils.clamp(tFov * Math.exp(e.deltaY * .0012), 14, 80); }, { passive: false });
+// a "Look closer" button walks you up to the plinth and narrows the view onto the experiment; again to step back
+const closer = document.createElement('button'); closer.type = 'button'; closer.className = 'sb-closer'; closer.textContent = 'Look closer';
+document.body.appendChild(closer); let near = false;
+closer.addEventListener('click', () => {
+  near = !near; closer.textContent = near ? 'Step back' : 'Look closer';
+  if (near) { const eye = new THREE.Vector3(0, 1.18, .62); walkTo = eye; tFov = 46; const d = new THREE.Vector3(0, PLINTH_TOP.y + .3, -.4).sub(eye); tYaw = 0; tPitch = Math.atan2(d.y, -d.z); }
+  else { walkTo = new THREE.Vector3(0, EYE, 1.75); tFov = 70; tPitch = -.05; }
+});
 function tapAt(cx, cy) {
   const r = stage.getBoundingClientRect(); v2.set((cx - r.left) / r.width * 2 - 1, -(cy - r.top) / r.height * 2 + 1); ray.setFromCamera(v2, cam);
   const hit = ray.intersectObjects(scene.children, true).find(h => h.object.visible); if (!hit) return;
@@ -129,6 +149,7 @@ function frame(now) {
   const dt = Math.min(.1, (now - last) / 1000); last = now;
   yaw += (tYaw - yaw) * .2; pitch += (tPitch - pitch) * .2; cam.rotation.set(pitch, yaw, 0);
   if (walkTo) { cam.position.lerp(walkTo, calm ? 1 : 1 - Math.pow(.02, dt)); if (cam.position.distanceTo(walkTo) < .01) walkTo = null; }
+  fov += (tFov - fov) * (calm ? 1 : .15); if (Math.abs(cam.fov - fov) > .01) { cam.fov = fov; cam.updateProjectionMatrix(); }
   for (const f of frameFns) try { f(dt, now / 1000); } catch (e) {}
   renderer.render(scene, cam); requestAnimationFrame(frame);
 }

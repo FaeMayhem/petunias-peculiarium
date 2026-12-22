@@ -305,6 +305,9 @@ def render_in(room_mod, F, loc, turn, face, out, quick=False):
     s.render.use_border = True; s.render.use_crop_to_border = True
     s.render.border_min_x, s.render.border_max_x, s.render.border_min_y, s.render.border_max_y = x0, x1, y0, y1
     s.cycles.samples = 16 if quick else 96
+    # PEC_CHAR_SCALE=2.5 renders the figure at 2.5x the room's pixels, so her face stays sharp on phones and when zoomed (22 Dec 2026,
+    # Marie: "My face is not very crisp"); the site still places her in the same box
+    s.render.resolution_percentage = int(100 * float(os.environ.get('PEC_CHAR_SCALE', '1')))
     s.render.filepath = out; bpy.ops.render.render(write_still=True)
     # the shadow catcher leaves a faint veil over the whole crop: keep the real shadow, drop the veil
     import numpy as np, cv2 as _cv
