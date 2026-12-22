@@ -524,12 +524,28 @@
     ['front', 'right', 'left', 'back', 'ceiling'].forEach(function (f) { skyAt(L, f, 0, 0, 824, f === 'ceiling' ? 824 : 820, f === 'front' ? [30, 10, 9] : null); });
     T3(L, 'back', 'Walk back along the street', function () { tone(220, .15, 'triangle', .02); go('street', 'door'); });
     T3(L, 'gates', kind === 'grave' ? 'The gates of the burying ground, chained' : 'The gates of the Medical College, locked', function (b) {
-      if (kind === 'grave' && ls('pec-curator') === '1') { copps(); return; }
+      if (kind === 'grave' && (ls('pec-curator') === '1' || ls('pec-sexton-open') === '1' || coppsOpenHours())) { copps(); return; }
+      if (kind === 'grave') { padlock(); return; }
       b.classList.add('rattle'); setTimeout(function () { b.classList.remove('rattle'); }, 600); tone(120, .3, 'square', .03);
       say(kind === 'grave' ? pick('grv', ['Chained. The sexton has the key, and the sexton is asleep, or something like it.', 'Copp’s Hill. Cotton Mather is in there, and he doesn’t take visitors.', 'Not tonight. Bring a lantern another time, and maybe the gate will remember you.'])
                            : pick('mcg', ['Locked. The porter knows my face, which is exactly why it’s locked.', 'The anatomy theatre is up those stairs. They still talk about me in there.', 'Not tonight. The resurrection men use the back way anyway.']));
     });
     if (kind !== 'grave') T3(L, 'college', 'One lit window in the college', function () { say(pick('clw', ['The anatomy theatre. Somebody’s working late. Somebody is always working late in there.', 'That was my window, once. Third from the left. They’ve never had the nerve to give it to anyone else.'])); });
+  }
+  /* Copp's Hill keeps the real ground's hours, about 9 to 4 Boston time; after dark the gates are chained with a padlock.
+     The padlock's code is invented (never a real combination). Petunia's sexton gives it in trade; until that favour is
+     built, the dials can be tried by anyone and the code is held in pec-sexton-code once learned. */
+  function coppsOpenHours() { var h = +new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', hourCycle: 'h23' }).format(new Date()); return h >= 9 && h < 16; }
+  var COPPS_CODE = '1659'.split('').reverse().join('');   // stored backwards, so it isn't read off at a glance
+  function padlock() {
+    var f = card('<h3>A padlock on the chain</h3><p class="rm-lock-say">Brass, four dials, cold enough to stick to your fingers.</p><div class="rm-dials"></div><button type="button" class="rm-lock-try">Pull</button>');
+    var dials = f.querySelector('.rm-dials'), v = [0, 0, 0, 0];
+    v.forEach(function (_, i) { var d = el('button', 'rm-dial', dials, '0'); d.type = 'button'; d.setAttribute('aria-label', 'Dial ' + (i + 1) + ', showing 0');
+      d.addEventListener('click', function () { v[i] = (v[i] + 1) % 10; d.textContent = v[i]; d.setAttribute('aria-label', 'Dial ' + (i + 1) + ', showing ' + v[i]); tone(900 + v[i] * 20, .04, 'square', .01); }); });
+    f.querySelector('.rm-lock-try').addEventListener('click', function () {
+      if (v.join('') === COPPS_CODE.split('').reverse().join('')) { ls('pec-sexton-open', '1'); closeFrame(); tone(420, .2, 'triangle', .03); copps(); return; }
+      tone(120, .3, 'square', .03); f.querySelector('.rm-lock-say').textContent = pick('lk', ['It holds. The sexton chose his numbers better than that.', 'Nothing. Come back in daylight, when the gate is open like a decent gate.', 'The chain rattles. Somewhere on the hill, something rattles back.']);
+    });
   }
   function gateL(L) { gateEnd(L, 'grave'); }
   /* the waterfront (17 Dec, Marie: "wharfs, masts and the harbor. Gets a bit seedy down there"). tools/room3d_outdoor.py */
@@ -1721,6 +1737,6 @@
   }
 
   // the style sheet for the rooms, alongside the house's
-  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=37'; document.head.appendChild(l); })();
+  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=38'; document.head.appendChild(l); })();
   window.PeculiariumRooms = { go: go, out: out, current: function () { return cur; }, keys: keyRing };
 })();
