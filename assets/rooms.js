@@ -1573,7 +1573,7 @@
      went in. No light to see by; that comes later, with a lantern (pec-lantern). */
   /* the household as people (16 Dec, Marie): Petunia and Atticus, built in Blender (tools/char_blender.py), rendered into the
      room they stand in. assets/rooms/chars/chars.json says which face and where. */
-  var CHARS = null, CHARV = 2;
+  var CHARS = null, CHARV = 3;
   // Petunia's hat lines, kept for when she has her hats again (Marie, 21 Dec 2026: out of use until then)
   var HAT_LINES = { petunia: ['Mind the hat pins. Nine inches. I’ve never needed a second one, but I like to be prepared.',
     'Noli me tangere. It’s on the ribbon so I don’t have to keep saying it.'] };
