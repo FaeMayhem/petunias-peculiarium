@@ -93,6 +93,46 @@ for (const [cx, cz, r] of [[21.6 * .84, 51.5 * .84, 6.3], [65.1 * .84, 51.5 * .8
   }
 }
 
+/* ---------- the real Boston sky overhead (Marie: does the moon show here, as from the roof?) ----------
+   PecSky (assets/sky.js) gives the moon's true height, bearing and phase for this minute; the stars are the same
+   d3-celestial catalogue the house uses, turned by the local sidereal time. The ground's own axes: -z points NW
+   (Snow Hill Street), +x points NE (Charter Street). */
+const SKY = { group: new THREE.Group() }; scene.add(SKY.group);
+function dirAz(alt, az, r) {                   // altitude, azimuth (degrees from north through east) to a world vector
+  const a = alt * Math.PI / 180, z = az * Math.PI / 180, E = Math.sin(z) * Math.cos(a), N = Math.cos(z) * Math.cos(a), U = Math.sin(a);
+  return new THREE.Vector3((E + N) * Math.SQRT1_2 * r, U * r, (E - N) * Math.SQRT1_2 * r);
+}
+function buildSky() {
+  if (!window.PecSky) return;
+  const S = PecSky.sky(), lat = 42.366 * Math.PI / 180, R = 1400;
+  if (S.sun.alt > -6) return;                                   // stars and moon only once it's properly dark
+  if (window.PEC_STARS) {
+    const A = window.PEC_STARS, pos = [], col = [], c = new THREE.Color();
+    for (let k = 0; k + 3 < A.length; k += 4) {
+      const ra = A[k] / 100, dec = A[k + 1] / 100 * Math.PI / 180, mag = A[k + 2] / 100, H = (S.lst - ra) * Math.PI / 180;
+      const sa = Math.sin(dec) * Math.sin(lat) + Math.cos(dec) * Math.cos(lat) * Math.cos(H), alt = Math.asin(sa);
+      if (alt < .02) continue;
+      const az = Math.atan2(-Math.sin(H) * Math.cos(dec), Math.sin(dec) * Math.cos(lat) - Math.cos(dec) * Math.sin(lat) * Math.cos(H));
+      pos.push(...dirAz(alt * 180 / Math.PI, az * 180 / Math.PI, R).toArray());
+      const b = Math.max(.25, Math.min(1, (4.6 - mag) / 4)); c.setRGB(b, b, b * (1.05 - (A[k + 3] / 100) * .15)); col.push(c.r, c.g, c.b);
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    SKY.group.add(new THREE.Points(g, new THREE.PointsMaterial({ size: 2.2, sizeAttenuation: false, vertexColors: true, fog: false, depthWrite: false })));
+  }
+  if (S.moon.alt > -1) {                                        // the moon at tonight's phase, lit from the sun's side
+    const cv = document.createElement('canvas'); cv.width = cv.height = 128; const x = cv.getContext('2d');
+    x.fillStyle = '#2a2c34'; x.beginPath(); x.arc(64, 64, 60, 0, 7); x.fill();
+    const lit = S.moon.lit, waxing = S.moon.age < .5, k = 1 - 2 * lit;          // terminator: an ellipse of half-width k*r
+    x.fillStyle = '#efe9d8'; x.beginPath(); x.arc(64, 64, 60, -Math.PI / 2, Math.PI / 2, !waxing);
+    x.ellipse(64, 64, Math.abs(k) * 60, 60, 0, Math.PI / 2, -Math.PI / 2, (k > 0) === waxing); x.fill();
+    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
+    const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, fog: false, depthWrite: false, transparent: true }));
+    m.position.copy(dirAz(S.moon.alt, S.moon.az, R)); m.scale.setScalar(R * .045); SKY.group.add(m);       // drawn about 2.5 degrees across, as the house draws it
+    const glow = new THREE.PointLight(0xb8c4e0, .25 + lit * .5, 0, 0); glow.position.copy(m.position); scene.add(glow);
+  }
+}
+if (night) { if (window.PecSky) buildSky(); else addEventListener('load', buildSky); }
+
 /* ---------- beyond the fence: the North End round the hill ----------
    Brick row houses across Hull, Charter and Snow Hill streets (the Skinny House among them on Hull Street), the Old North
    steeple down Hull Street, and past Snow Hill the drop to the water with Charlestown and the Bunker Hill Monument beyond.
@@ -435,7 +475,7 @@ const clock = new THREE.Clock();
   if (window.CH && CH.plan) { renderer.render(scene, cam); return requestAnimationFrame(frame); }
   cam.position.y = walkY(cam.position.x, cam.position.z) + EYE;
   const ease = calm ? 1 : 1 - Math.pow(.001, dt); yaw += (tYaw - yaw) * ease; pitch += (tPitch - pitch) * ease;
-  cam.rotation.set(-pitch, -yaw, 0); lantern.position.copy(cam.position).add(new THREE.Vector3(.3, -.4, 0)); lantern.intensity = carrying ? 30 : 0;
+  SKY.group.position.copy(cam.position); cam.rotation.set(-pitch, -yaw, 0); lantern.position.copy(cam.position).add(new THREE.Vector3(.3, -.4, 0)); lantern.intensity = carrying ? 30 : 0;
   renderer.render(scene, cam); requestAnimationFrame(frame);
 })();
 window.CH = { scene, rise, cam, STONES: () => STONES, SPECIAL: () => SPECIAL, tap, go(x, z) { cam.position.set(x, 0, z); walkTo = null; }, look(y, p) { tYaw = yaw = y; tPitch = pitch = p; } };
