@@ -11,6 +11,7 @@ import * as THREE from '../vendor/three/three.module.min.js';
 import { GLTFLoader } from '../vendor/three/GLTFLoader.js';
 import { MeshoptDecoder } from '../vendor/three/meshopt_decoder.module.js';
 import { RoomEnvironment } from '../vendor/three/RoomEnvironment.js';
+import { decorate } from './room-decor.js?v=1';
 
 const W = 4.2, H = 3.1, HALF = W / 2, EYE = 1.55;
 const stage = document.getElementById('r3-stage'), bubble = document.getElementById('r3-say'), board = document.getElementById('sb-board');
@@ -95,6 +96,9 @@ const plate = (() => { const c = document.createElement('canvas'); c.width = 256
 plate.position.set(HALF - .05, 2.2, .9); plate.rotation.y = -Math.PI / 2; scene.add(plate);
 tappable(door2, () => { say('Into the archive…'); setTimeout(() => { location.href = 'lab/archive.html'; }, 500); });
 
+// the room as Claude decorated it (22 Dec 2026, Marie: "decorate the space as you would like as an AI"): see room-decor.js
+const decor = decorate({ THREE, scene, renderer, cam, say, tappable, W, H });
+
 /* ---------- the experiments ---------- */
 const group = new THREE.Group(); scene.add(group);
 let frameFns = [], list = [];
@@ -103,6 +107,7 @@ async function show(e) {
   clearGroup();
   try {
     const mod = await import('./' + e.module + '?v=' + (e.v || 1));
+    decor.showing(e);
     await mod.build({ THREE, scene, group, place, load, say, tappable, cam, renderer, plinth: PLINTH_TOP, calm, onFrame: fn => frameFns.push(fn) });
     say(e.title + ' · ' + e.date + (e.note ? '. ' + e.note : ''), 7000);
   } catch (err) { console.error(err); say('This one didn’t come together. The notes are on the board.'); }
@@ -118,7 +123,7 @@ function drawBoard() {
   board.querySelectorAll('button[data-i]').forEach(b => b.addEventListener('click', () => show(list[+b.dataset.i])));
 }
 fetch('assets/sandbox/experiments.json?v=' + Date.now()).then(r => r.json()).then(j => {
-  list = j.experiments || []; drawBoard();
+  list = j.experiments || []; drawBoard(); decor.setStars(list, show);
   const want = new URLSearchParams(location.search).get('exp'), pick0 = want && list.find(e => e.id === want);
   if (list.length) show(pick0 || list[0]); else say('An empty workroom, a plinth, two work lights. Things will start turning up here.');
   document.documentElement.classList.add('r3-ready');
@@ -163,6 +168,7 @@ function frame(now) {
   if (walkTo) { cam.position.lerp(walkTo, calm ? 1 : 1 - Math.pow(.02, dt)); if (cam.position.distanceTo(walkTo) < .01) walkTo = null; }
   fov += (tFov - fov) * (calm ? 1 : .15); if (Math.abs(cam.fov - fov) > .01) { cam.fov = fov; cam.updateProjectionMatrix(); }
   for (const f of frameFns) try { f(dt, now / 1000); } catch (e) {}
+  decor.tick(dt, now / 1000);
   renderer.render(scene, cam); requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
