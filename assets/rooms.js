@@ -208,7 +208,7 @@
     if (HOTJ[room]) place(HOTJ[room]);
     else fetch(A + room + '-hot.json?v=1').then(function (x) { return x.json(); }).then(function (j) { HOTJ[room] = j; if (cur === room) place(j); }).catch(function () {});
   }
-  var HOTV = 7;
+  var HOTV = 8;
   function T3(L, key, label, fn) { var d = {}; d[key] = [label, fn]; hotTaps(L, cur, d); }
   function B(face, key, def) { var j = HOTJ[cur]; var b = j && j.faces && j.faces[face] && j.faces[face][key]; return b || def; }
   /* ---------- the seasons outside (17 Dec 2026, Marie): the outdoor rooms have pictures for each season, rendered in Blender
@@ -229,12 +229,12 @@
       return;
     }
     var h = H(); clear(); var L = layers();
-    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + faceFile(name, n) + '.webp?v=49">'; });
+    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + faceFile(name, n) + '.webp?v=50">'; });
     // floor and ceiling in 64 tiles, like the house's own: a browser drops a whole flat surface that crosses the eye
     ['floor', 'ceiling'].forEach(function (n) {
       for (var i = 0; i < 64; i++) { var t = el('span', 'h-tile', L[n]), cx = i % 8, cy = Math.floor(i / 8);
         t.style.left = (cx * 100 / 8) + '%'; t.style.top = (cy * 100 / 8) + '%';
-        t.style.backgroundImage = 'url(' + A + faceFile(name, n) + '.webp?v=49)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
+        t.style.backgroundImage = 'url(' + A + faceFile(name, n) + '.webp?v=50)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
     });
     h.stage.classList.add('rm-' + name); h.guest(true); cur = name;
     if (window.PeculiariumAtmos) window.PeculiariumAtmos.set(name, h.stage);
@@ -306,7 +306,7 @@
   var KEYS = [['out', 'The front door', '#c49a48'], ['street', 'The front gate, to the street', '#3a3a40'], ['gatel', 'Up the hill, to the burying ground gates', '#3a3a40'], ['copps', 'Copp’s Hill burying ground', '#6a7a5a'], ['gater', 'Down the hill, to the wharf', '#4a6a80'], ['hall', 'The hall', '#c49a48'], ['library', 'The library', '#b07a3a'], ['occult', 'Behind the chained case', '#5a2a6a'], ['astro', 'Celandine’s astrology room', '#2a3a6a'], ['beyond', 'Behind the linen cupboard', '#c8d4e8'], ['parlor', 'The séance parlor', '#b07a3a'],
     ['music', 'The music room', '#c49a48'], ['map', 'The map room', '#c49a48'], ['kitchen', 'The kitchen', '#8a8a90'], ['glass', 'The glasshouse', '#6a9a70'],
     ['land', 'The landing', '#c49a48'], ['bath', 'The bathroom', '#8a8a90'], ['attic', 'The attic', '#7a6a5a'], ['roof', 'The roof', '#4a5a8a'], ['lab', 'The cellar: the laboratory', '#5a5a60'],
-    ['tunnels', 'Atticus’s tunnels', '#4a4a50'], ['society', 'The Society room', '#a03040'], ['private', 'Petunia’s rooms', '#2a2a30'], ['mine', 'Marie’s room', '#8a5aa0'], ['experiment', 'The experiment room', '#6a8a7a'], ['room3d', 'Your room in 3D (test run)', '#8a5aa0'], ['sandbox', 'The sandbox (Claude’s experiments)', '#7a7a6a'], ['archive', 'The experiments archive', '#2c3d33'], ['wing', 'The Lodger Wing', '#c49a48'],  ['penelope', 'Penelope’s room', '#9a2a2a']];
+    ['tunnels', 'Atticus’s tunnels', '#4a4a50'], ['society', 'The Society room', '#a03040'], ['private', 'Petunia’s rooms', '#2a2a30'], ['mine', 'Marie’s room', '#8a5aa0'], ['experiment', 'The experiment room', '#6a8a7a'], ['room3d', 'Your room in 3D (test run)', '#8a5aa0'], ['sandbox', 'The sandbox (Claude’s experiments)', '#7a7a6a'], ['archive', 'The experiments archive', '#2c3d33'], ['board', 'The board (behind the wardrobe)', '#a02020'], ['wing', 'The Lodger Wing', '#c49a48'],  ['penelope', 'Penelope’s room', '#9a2a2a']];
   // Copp's Hill is its own real-3D page and still being built: only Petunia's own devices have the key for now (Marie, 21 Dec 2026)
   function copps() { creak();
     // after hours the chain is still on, but somebody didn't snap the padlock shut (Marie, 22 Dec: let them feel they're getting away with it)
@@ -322,7 +322,7 @@
         if (r === cur) { closeFrame(); return; }
         if (r === 'copps') { closeFrame(); copps(); return; }
         if (r === 'experiment') { closeFrame(); expNotice('private'); return; }
-        var LAB = { room3d: 'lab/marie-room-3d.html', sandbox: 'lab/sandbox.html', archive: 'lab/archive.html' };   // 22 Dec 2026 (Marie: add the second experiment room to the keys)
+        var LAB = { room3d: 'lab/marie-room-3d.html', sandbox: 'lab/sandbox.html', archive: 'lab/archive.html', board: 'lab/board.html' };   // the board on the ring too (Marie, 23 Dec)   // 22 Dec 2026 (Marie: add the second experiment room to the keys)
         if (LAB[r]) { closeFrame(); creak(); fade('…', function () { location.href = LAB[r]; }); return; }
         if (r === 'mine') {                                   // 16 Dec (Marie): her own guest room, the one with her name card in the Lodger Wing
           closeFrame(); var S2 = window.PeculiariumSociety;

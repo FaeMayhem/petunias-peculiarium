@@ -19,10 +19,13 @@ from mathutils import Vector
 ROOM = 'beyond'
 EYE = (0, 0, 1.55)
 
+_rb = random.Random(3)
+BUMPS = [(_rb.uniform(-14, 14), _rb.uniform(-14, 14), _rb.uniform(.08, .3), _rb.uniform(1.5, 4)) for _ in range(40)]
+GRAVE = (.05, 4.3, 1.0, 2.1)     # x, y, width, length: Celandine's open grave, cut right through the snow (23 Dec: it was buried under the drifts)
+
 def snow_ground(K):
     """a wide field of snow, softly drifted, rising a little toward the trees"""
-    bm = bmesh.new(); N = 120; R = 60.; rnd = random.Random(3)
-    bumps = [(rnd.uniform(-14, 14), rnd.uniform(-14, 14), rnd.uniform(.08, .3), rnd.uniform(1.5, 4)) for _ in range(40)]
+    bm = bmesh.new(); N = 120; R = 60.; bumps = BUMPS
     vs = []
     for j in range(N + 1):
         row = []
@@ -39,9 +42,28 @@ def snow_ground(K):
     except Exception: pass
     o.data.materials.append(sn)
     for p in me.polygons: p.use_smooth = True
+    # the grave, cut through: a boolean hole the size of the pit
+    gx, gy, gw, gl = GRAVE
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(gx, gy, ground_z(gx, gy))); cut = bpy.context.active_object; cut.scale = (gw, gl, 3.)
+    bo = o.modifiers.new('grave', 'BOOLEAN'); bo.operation = 'DIFFERENCE'; bo.object = cut; bo.solver = 'EXACT'
+    bpy.context.view_layer.objects.active = o; bpy.ops.object.modifier_apply(modifier='grave'); bpy.data.objects.remove(cut, do_unlink=True)
     return o
 
-def ground_z(x, y): return .02 * math.hypot(x, y)
+def ground_z(x, y):   # the real height of the snow, drifts and all, so nothing sinks out of sight
+    return .02 * math.hypot(x, y) + sum(h * math.exp(-((x - bx) ** 2 + (y - by) ** 2) / (2 * w * w)) for bx, by, h, w in BUMPS)
+
+def coffin_shape(length, width, depth, open_top=True):
+    """the six-sided coffin of the time: widest at the shoulders, narrow at head and foot; an open shell, or a flat lid"""
+    L, W = length, width
+    pts = [(-L / 2, -W * .32), (-L / 2 + L * .28, -W / 2), (L / 2, -W * .3), (L / 2, W * .3), (-L / 2 + L * .28, W / 2), (-L / 2, W * .32)]
+    bm = bmesh.new()
+    bot = [bm.verts.new((x, y, 0)) for x, y in pts]; top = [bm.verts.new((x, y, depth)) for x, y in pts]
+    bm.faces.new(list(reversed(bot)))
+    for i in range(6): bm.faces.new((bot[i], bot[(i + 1) % 6], top[(i + 1) % 6], top[i]))
+    if not open_top: bm.faces.new(top)
+    me = bpy.data.meshes.new('coffin'); bm.to_mesh(me); o = bpy.data.objects.new('coffin', me); bpy.context.collection.objects.link(o)
+    if open_top: sol = o.modifiers.new('wall', 'SOLIDIFY'); sol.thickness = .03; sol.offset = -1
+    return o
 
 def pine(K, x, y, h, seed, needle):
     """a black pine: a straight trunk and tiers of drooping needle fans, snow lying on each tier"""
@@ -105,10 +127,26 @@ def build():
     hot('stones', *st)
     # Celandine's: the tallest stone, and in front of it the grave opened, the coffin lid aside, empty
     cel = stone(K, 0.05, 5.6, .85, 1.45, marble, [('CELANDINE', .09), ('PICKMAN', .07), ('1806 - 1871', .055), ('NOT HERE', .05)], 0)
-    pit = box((1.0, 2.1, .02), (.05, 4.3, ground_z(.05, 4.3) + .005), mat('pit', (.01, .008, .008), rough=1), 0)
-    for sx in (-1, 1): box((.25, 2.2, .35), (.05 + sx * .7, 4.3, ground_z(.05, 4.3) + .1), mat('spoil', (.16, .1, .07), rough=1, tex=K.T['stone'], scale=4, amt=.5, bump=.6), .08)
-    lid = box((.6, 1.9, .05), (1.0, 3.6, ground_z(1, 3.6) + .2), mat('coffinwood', (.18, .1, .06), rough=.6), .01, rot=(0, .25, .3))
-    hot('celandine', cel, pit, lid)
+    # the grave itself: a real hole through the snow, earth walls going down into the dark
+    gx, gy, gw, gl = GRAVE; gz = ground_z(gx, gy)
+    earth = mat('pitearth', (.07, .045, .03), rough=1, tex=K.T['stone'], scale=5, amt=.6, bump=.8)
+    pit = [box((gw, gl, .05), (gx, gy, gz - 1.6), mat('pitdark', (.004, .003, .003), rough=1), 0)]
+    for sx in (-1, 1): pit.append(box((.04, gl, 1.7), (gx + sx * gw / 2, gy, gz - .8), earth, 0))
+    for sy in (-1, 1): pit.append(box((gw, .04, 1.7), (gx, gy + sy * gl / 2, gz - .8), earth, 0))
+    spoil = mat('spoil', (.16, .1, .07), rough=1, tex=K.T['stone'], scale=4, amt=.5, bump=.6)
+    pit.append(sph(1, (gx - .95, gy + .2, ground_z(gx - .95, gy)), spoil, scale=(.42, 1.1, .32)))        # the dug earth, heaped, snow on it
+    pit.append(sph(1, (gx - 1.05, gy - .7, ground_z(gx - 1.05, gy - .7)), spoil, scale=(.3, .5, .22)))
+    # the coffin, hauled up and left on the snow beside the grave, open and empty, tipped a little where it was dropped
+    wood = mat('coffinwood', (.2, .11, .06), rough=.55, tex=K.T['woodv'], scale=3, amt=.4)
+    lining = mat('coffinlining', (.55, .5, .46), rough=.9, sheen=.5)
+    cx, cy = gx + 1.05, gy - .35
+    cf = coffin_shape(1.9, .62, .42); cf.location = (cx, cy, ground_z(cx, cy) - .05); cf.rotation_euler = (.06, -.04, math.radians(84)); cf.data.materials.append(wood)
+    ln = coffin_shape(1.84, .56, .02, open_top=False); ln.location = (cx, cy, ground_z(cx, cy) - .01); ln.rotation_euler = cf.rotation_euler; ln.data.materials.append(lining)
+    # its lid, flung down in the snow on the far side, face up, with its brass plate
+    lx, ly = gx - .2, gy - 1.75
+    lid = coffin_shape(1.92, .64, .05, open_top=False); lid.location = (lx, ly, ground_z(lx, ly) - .01); lid.rotation_euler = (.04, .07, math.radians(-28)); lid.data.materials.append(wood)
+    plate = box((.22, .14, .008), (lx, ly, ground_z(lx, ly) + .045), mat('lidbrass', (.6, .45, .2), metal=1, rough=.35), .002, rot=(.04, .07, math.radians(-28)))
+    hot('celandine', cel, *pit, cf, ln, lid, plate)
     # the safety bell: a post with an iron bracket and a brass bell; its cord runs down into the empty grave
     post = [cyl(.06, 1.9, (-.9, 4.6, ground_z(-.9, 4.6) + .95), mat('post', (.12, .09, .07), rough=.85, tex=K.T['woodv'], scale=2, amt=.5)),
             box((.4, .04, .04), (-.75, 4.6, ground_z(-.9, 4.6) + 1.85), K.iron, .01)]
@@ -155,6 +193,7 @@ def build():
     for k in range(5): c.append(box((.3, .3, .05), (-.3 + .3 * (k % 3), -3.15, ground_z(0, -3.2) + .74 + .6 * (k // 3)), mat('sheetb%d' % k, (.92, .9, .85), rough=.85, sheen=.4), .015))
     point((0, -2.6, 1.3), 14, (1, .75, .45), .3)
     hot('cupboard', *c)
+    import room3d; room3d.SNOW_SKIP = tuple(room3d.SNOW_SKIP) + ('pitdark', 'pitearth', 'coffin', 'lidbrass')   # the dug grave and the coffin stay bare: it was opened after the snow
     snowify()                                         # snow on everything that faces up
     return s
 

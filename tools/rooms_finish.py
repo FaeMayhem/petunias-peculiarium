@@ -127,14 +127,22 @@ class P:  # "medium", Marie's pick on 16 Dec 2026 (light and rich were the other
     tex, grain, soft = .05, 3.2 / 255, 0
     bev, brad, bao = 0, 7.0, .16   # the rounded-edge pass (16 Dec): off
 
-def finish_file(src, dst, face, seed, q=80):
+class POpen(P):
+    """open-air rooms with nothing round them but distance (23 Dec 2026, Marie: the clearing behind the linen cupboard showed "the room
+    shape"): no corner shade, no floor or ceiling lines, no pool of lamplight, so the cube's edges vanish and it reads as outdoors.
+    Grain and glow stay, so it still matches the house."""
+    cdark, ceil, floor_edge, band, pool, cpool = 0., 1., 1., 0., 0., 0.
+    warm = cool = (1., 1., 1.)
+OPEN = {'beyond'}
+
+def finish_file(src, dst, face, seed, q=80, PP=P):
     """One picture, keeping any transparency (the guest rooms' windows, the study's fireplace opening)."""
     im = cv2.imread(src, cv2.IMREAD_UNCHANGED)
     alpha = im[..., 3] if im.ndim == 3 and im.shape[2] == 4 else None
     rgb = im[..., :3].copy() if alpha is not None else im
     if alpha is not None:   # keep see-through pixels from bleeding dark edges into the finish
         rgb[alpha == 0] = cv2.blur(rgb, (9, 9))[alpha == 0]
-    out = finish(rgb, face, seed, P)
+    out = finish(rgb, face, seed, PP)
     if alpha is not None: out = np.dstack([out, alpha])
     cv2.imwrite(dst, out, [cv2.IMWRITE_WEBP_QUALITY, q] if alpha is None else [cv2.IMWRITE_WEBP_QUALITY, 90])
     return os.path.getsize(dst)
@@ -162,11 +170,12 @@ if __name__ == '__main__':
         tot = 0
         for face in FACES:
             base = room.split('_')[0]   # a seasonal variant (out_snow, gatel_autumn) keeps its room's grain, and may have only some faces
+            PP = POpen if base in OPEN else P
             seed = (sum(map(ord, base + face)) * 2654435761) & 0xffff; dst = f'{a.src}/{room}-{face}.webp'
             if not os.path.exists(f'{a.src}/{room}-{face}.png'): continue
             src = cv2.imread(f'{a.src}/{room}-{face}.png', cv2.IMREAD_UNCHANGED)
             if src.ndim == 3 and src.shape[2] == 4 and src[..., 3].min() < 255:   # see-through sky (outdoors, the glasshouse): keep it, so the live sky shows
-                tot += finish_file(f'{a.src}/{room}-{face}.png', dst, face, seed, a.q); continue
-            out = finish(src[..., :3] if src.ndim == 3 and src.shape[2] == 4 else src, face, seed, P)
+                tot += finish_file(f'{a.src}/{room}-{face}.png', dst, face, seed, a.q, PP); continue
+            out = finish(src[..., :3] if src.ndim == 3 and src.shape[2] == 4 else src, face, seed, PP)
             cv2.imwrite(dst, out, [cv2.IMWRITE_WEBP_QUALITY, a.q]); tot += os.path.getsize(dst)
         print(f'{room}: {tot // 1024} KB')
