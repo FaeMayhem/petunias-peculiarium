@@ -1580,6 +1580,15 @@
   function attic(L) {
     // 16 Dec: rebuilt in 3D, tools/room3d_attic.py
     skyAt(L, 'front', 0, 0, 824, 820, [22, 20, 34]);
+    // the attic was Celandine's sickroom in the 1860s (22 Dec 2026, Marie; a nod to Gilman's The Yellow Wallpaper, never quoted):
+    // a strip of the old paper left behind the boxes, and four bolt holes in the boards where a bed was fixed to the floor
+    img(L, 'back', 'attic-yellowpaper.png?v=2', 138, 318, 206, 548, 'rm-yellowpaper');
+    tap(L, 'back', 'A strip of old yellow wallpaper, left behind the boxes', 132, 312, 212, 552, function () {
+      say(pick('ayp', ['The paper came down the year I moved in. I missed a strip. I didn’t like the way it watched, and I’d rather not discuss it.', 'Yellow paper, at the top of the house, where the family kept people they didn’t care to explain. Somebody lay up here a long time, looking at that pattern.', 'Leave it. If you look at it long enough the pattern starts to look back, and then you have to decide whether you believe in that sort of thing.']));
+    });
+    tap(L, 'floor', 'Four old bolt holes in the floorboards', 330, 300, 470, 420, function () {
+      say(pick('abolt', ['Four bolt holes, a bed’s width apart. A bed was fixed to the floor up here once, so it couldn’t be moved. Or so nobody in it could move it.', 'The boards are worn in a path round where the bed stood. Someone walked round and round it for years. I know who.']));
+    });
     hotTaps(L, 'attic', {
       roofhatch: ['A hatch in the roof, with a short ladder: up to the widow’s walk', function () { creak(); fade('Up through the hatch…', function () { build('roof'); }); }],
       case: ['A glass case, locked: Season One', function () { say('The season museum. Season One goes in here when it’s over, in April. Locked till then; I have the only key, and I’ve put it somewhere clever.'); }],
