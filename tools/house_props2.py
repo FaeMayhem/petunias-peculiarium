@@ -131,7 +131,14 @@ def sack(x, y, word, quick=False, h=.6, face=0.):
     # the stencilled word, painted on the front
     from room3d import text
     c, s_ = math.cos(face), math.sin(face)
-    tx = text(word, (x + .3 * s_, y - .3 * c, h * .42), (math.pi / 2, 0, face), .065, mat('stencil', (.12, .08, .06), rough=1), extrude=.0005)
+    # stencilled on, following the cloth (23 Dec: as a flat plate the first letter sank into the bulge and it read ONE MEAL)
+    tx = text(word, (x + .4 * s_, y - .4 * c, h * .42), (math.pi / 2, 0, face), .065, mat('stencil', (.12, .08, .06), rough=1), extrude=0)
+    bpy.ops.object.select_all(action='DESELECT'); tx.select_set(True); bpy.context.view_layer.objects.active = tx
+    bpy.ops.object.convert(target='MESH')
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.mesh.subdivide(number_cuts=3); bpy.ops.object.mode_set(mode='OBJECT')
+    sw = tx.modifiers.new('onto', 'SHRINKWRAP'); sw.target = o; sw.wrap_method = 'PROJECT'; sw.use_project_x = sw.use_project_y = sw.use_project_z = False
+    sw.use_negative_direction = True; sw.use_positive_direction = True; sw.offset = .003
+    sw.use_project_z = True                                     # project along the text's own normal (its local z), onto the sack
     parts.append(tx)
     return parts
 

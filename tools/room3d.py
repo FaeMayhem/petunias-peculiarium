@@ -593,9 +593,25 @@ def brick_png(name='brick', px=1024, wash=True, seed=3):
             x = c * bw + off; col = rnd.choice([(150, 92, 70), (138, 84, 64), (160, 104, 78), (128, 80, 62), (170, 118, 90)])
             d.rectangle((x + 3, r * bh + 3, x + bw - 3, r * bh + bh - 3), fill=col)
     if wash:
-        w = Image.new('RGBA', im.size, (0, 0, 0, 0)); wd = ImageDraw.Draw(w)
-        for _ in range(40): x, y = rnd.randrange(-100, px), rnd.randrange(-100, px); wd.ellipse((x, y, x + rnd.randint(120, 380), y + rnd.randint(80, 260)), fill=(205, 200, 186, rnd.randint(60, 150)))
-        im = Image.alpha_composite(im.convert('RGBA'), w.filter(ImageFilter.GaussianBlur(10))).convert('RGB')
+        # limewash, as it really wears (23 Dec 2026, Marie: the old wash was big cream blotches that read as camouflage): a thin,
+        # fairly even film over every brick, thicker in the mortar joints and the hollows, worn thin on the brick faces in a fine
+        # mottle, with the red showing through most at the edges of courses. Tiles seamlessly (the noise wraps).
+        import numpy as _np
+        g = _np.random.default_rng(seed)
+        def wrapnoise(cells):
+            n = g.random((cells, cells)).astype(_np.float32); big = _np.tile(n, (3, 3))
+            up = _np.array(Image.fromarray((big * 255).astype(_np.uint8)).resize((px * 3, px * 3), Image.BICUBIC), _np.float32) / 255
+            return up[px:2 * px, px:2 * px]
+        cover = .45 * wrapnoise(6) + .35 * wrapnoise(24) + .2 * wrapnoise(90)            # 0..1, broad to fine
+        base = _np.array(im, _np.float32)
+        mortar = (base.sum(-1) < 200).astype(_np.float32)                                 # the joints
+        mortar = _np.array(Image.fromarray((mortar * 255).astype(_np.uint8)).filter(ImageFilter.GaussianBlur(2)), _np.float32) / 255
+        a = _np.clip(.38 + .55 * (cover - .5) * 2.2, .12, .9)                              # how much lime covers each spot
+        a = _np.maximum(a, .75 * mortar)
+        lime = _np.array([214, 208, 192], _np.float32)
+        out = base * (1 - a[..., None]) + lime * a[..., None]
+        out *= (.93 + .07 * wrapnoise(160))[..., None]                                     # grime in the grain
+        im = Image.fromarray(out.clip(0, 255).astype(_np.uint8))
     p = os.path.join(TEX, name + '.png'); im.save(p); return p
 def flag_png(name='flags', px=1024, seed=5):
     from PIL import Image, ImageDraw

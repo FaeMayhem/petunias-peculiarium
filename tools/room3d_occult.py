@@ -13,6 +13,7 @@ Run:  python3 tools/room3d_occult.py [face ...] [--quick] [--hot-only]   then   
 import sys, os, math, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from room3d import *                       # noqa
+from mathutils import Vector
 
 ROOM = 'occult'
 W, D, Hh = 4.6, 4.6, 3.2
@@ -82,12 +83,50 @@ def build():
     dt.append(lathe([(.03, 0), (.05, .05), (.045, .06)], (tx + .2, ty - .25, th + .02), mat('cup', (.9, .9, .92), rough=.2, coat=.6)))
     hot('divination', *dt)
     OX, OY = LX + .55, -1.3   # out of the corner, clear of the wall (21 Dec 2026, Marie: it merged with the wall)
-    orr = [lathe([(.24, 0), (.06, .07), (.035, .95), (.06, 1.0)], (OX, OY, 0), brass), sph(.09, (OX, OY, 1.1), mat('sun', (1, .8, .3), emit=((1, .7, .2), 1.2)))]
-    for k, (r, c) in enumerate(((.15, (.6, .6, .6)), (.22, (.9, .7, .4)), (.3, (.2, .4, .8)), (.38, (.8, .3, .2)), (.48, (.8, .7, .5)), (.56, (.9, .8, .6)))):
-        a = k * 1.7 + .5
-        orr.append(cyl(.009, r, (OX + r / 2 * math.cos(a), OY + r / 2 * math.sin(a), 1.1), brass, rot=(0, math.pi / 2, a)))   # arms thick enough to read: the planets were floating (17 Dec)
-        orr.append(cyl(.006, .05, (OX + r * math.cos(a), OY + r * math.sin(a), 1.1 - .025), brass))
-        orr.append(sph(.03 + .007 * k, (OX + r * math.cos(a), OY + r * math.sin(a), 1.1 + .02 + .007 * k), mat('pl%d' % k, c, rough=.4)))
+    # a real orrery (23 Dec 2026, Marie: scan for anything that escaped the upgrade; it was balls on sticks): a turned mahogany stand on
+    # three legs; a brass drum with the zodiac ring round its rim and the gear train showing through a glazed top; a gilt sun on the
+    # central column; each planet on its own collar round the column, its arm running out flat and turning up, the higher collars
+    # carrying the outer planets; Saturn with its ring, Jupiter banded, the Earth with its moon on a little arm of its own
+    oz = .95
+    orr = [lathe([(.05, 0), (.04, .1), (.06, .2), (.035, .55), (.05, .62), (.06, oz - .12)], (OX, OY, 0), mah, segs=32)]
+    for k in range(3):
+        a = k * 2 * math.pi / 3 + .4; k0 = (OX + .04 * math.cos(a), OY + .04 * math.sin(a), .16); k1 = (OX + .26 * math.cos(a), OY + .26 * math.sin(a), .02)
+        lg = cyl(.022, math.dist(k0, k1), (0, 0, 0), mah, verts=12); lg.location = [(p + q) / 2 for p, q in zip(k0, k1)]
+        lg.rotation_mode = 'QUATERNION'; lg.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(Vector(k1) - Vector(k0)); orr.append(lg)
+        orr.append(sph(.026, k1, brass, (1.2, 1.2, .7)))
+    orr.append(lathe([(.0, 0), (.3, 0), (.31, .01), (.31, .07), (.3, .08), (.0, .08)], (OX, OY, oz - .12), brass, segs=72))            # the drum
+    zod = mat('zodiacring', (.82, .74, .56), rough=.6)
+    orr.append(lathe([(.305, .0), (.315, .0), (.315, .05), (.305, .05)], (OX, OY, oz - .105), zod, segs=72))
+    for k in range(12):                                                                                                            # the twelve signs' dividers
+        a = k * math.pi / 6; orr.append(box((.012, .004, .052), (OX + .316 * math.cos(a), OY + .316 * math.sin(a), oz - .08), brass, .001, rot=(0, 0, a + math.pi / 2)))
+    orr.append(cyl(.296, .006, (OX, OY, oz - .036), mat('dialenamel', (.02, .03, .08), rough=.35, coat=.6), verts=72))   # a dark enamel dial under the wheels (the bare brass top glared white)
+    gear = mat('gearbrass', (.62, .45, .18), metal=1, rough=.3)
+    for k, (gx, gy, gr) in enumerate(((0, 0, .1), (.15, .05, .06), (-.12, .1, .07), (.05, -.16, .05), (-.08, -.12, .045))):            # wheels under the glass
+        orr.append(cyl(gr, .008, (OX + gx, OY + gy, oz - .028), gear, verts=40))
+        for t in range(int(gr * 260)):
+            a = t / int(gr * 260) * 2 * math.pi; orr.append(box((.006, .004, .008), (OX + gx + (gr + .002) * math.cos(a), OY + gy + (gr + .002) * math.sin(a), oz - .028), gear, 0, rot=(0, 0, a)))
+    orr.append(cyl(.3, .004, (OX, OY, oz - .016), mat('drumglass', (.9, .95, 1), rough=.05, alpha=.12), verts=72))
+    orr.append(cyl(.012, .5, (OX, OY, oz + .2), brass, verts=16))                                                                 # the column
+    orr.append(sph(.075, (OX, OY, oz + .46), mat('sun', (1, .8, .3), metal=.6, rough=.25, emit=((1, .7, .2), .8))))               # the gilt sun
+    for k in range(8): orr.append(cyl(.004, .05, (OX + .085 * math.cos(k * math.pi / 4), OY + .085 * math.sin(k * math.pi / 4), oz + .46), brass, rot=(0, math.pi / 2, k * math.pi / 4), verts=6))   # its rays
+    planets = [(.13, .016, (.6, .6, .6), 'plain'), (.19, .02, (.9, .75, .45), 'plain'), (.26, .022, (.2, .4, .75), 'earth'), (.33, .018, (.75, .3, .18), 'plain'),
+               (.42, .045, (.8, .62, .42), 'bands'), (.52, .038, (.85, .75, .5), 'ring')]
+    for k, (r, pr, c, kind) in enumerate(planets):
+        a = k * 1.9 + .5; zc = oz + .03 + .045 * k; zt = oz + .3 + .02 * k
+        orr.append(cyl(.022, .02, (OX, OY, zc), brass, verts=24))                                                                   # its collar
+        orr.append(cyl(.005, r, (OX + r / 2 * math.cos(a), OY + r / 2 * math.sin(a), zc), brass, rot=(0, math.pi / 2, a), verts=8))   # the arm out
+        orr.append(cyl(.005, zt - zc, (OX + r * math.cos(a), OY + r * math.sin(a), (zc + zt) / 2), brass, verts=8))                   # and up
+        px_, py_ = OX + r * math.cos(a), OY + r * math.sin(a)
+        pm = mat('pl%d' % k, c, rough=.35, coat=.4)
+        orr.append(sph(pr, (px_, py_, zt + pr), pm))
+        if kind == 'bands':
+            for b_ in (-.4, 0, .4): orr.append(cyl(pr * math.sqrt(1 - b_ * b_) + .001, pr * .18, (px_, py_, zt + pr + b_ * pr), mat('jband', (.55, .35, .22), rough=.4), verts=32))
+        if kind == 'ring':
+            bpy.ops.mesh.primitive_torus_add(major_radius=pr * 1.75, minor_radius=pr * .28, major_segments=48, location=(px_, py_, zt + pr), rotation=(.45, 0, a)); rg = bpy.context.active_object
+            rg.scale = (1, 1, .12); rg.data.materials.append(mat('sring', (.8, .72, .5), rough=.4)); orr.append(rg)
+        if kind == 'earth':
+            orr.append(cyl(.003, .05, (px_ + .025 * math.cos(a + 1.2), py_ + .025 * math.sin(a + 1.2), zt + pr), brass, rot=(0, math.pi / 2, a + 1.2), verts=6))
+            orr.append(sph(.008, (px_ + .05 * math.cos(a + 1.2), py_ + .05 * math.sin(a + 1.2), zt + pr), mat('moonb', (.85, .85, .82), rough=.5)))
     hot('orrery', *orr)
     area((0, 0, Hh - .1), 150, 3.6, (.95, .86, 1))   # brighter (21 Dec 2026, Marie: hard to see what's in here)
     area((0, -1.0, 1.4), 45, 2.0, (1, .82, .62), rot=(math.pi / 2, 0, 0))   # warm fill from the arch side

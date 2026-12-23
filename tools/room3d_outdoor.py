@@ -133,16 +133,41 @@ def tree(K, x, y, h=6, r=2.2, bare=True, seed=1):
     full dark green in summer, orange, red and yellow in autumn"""
     import room3d as _R
     season = _R.SEASON if _R.SEASON in ('spring', 'summer', 'autumn') else ''
-    rnd = random.Random(seed); parts = [cyl(.16, h * .55, (x, y, h * .27), K.bark, r2=.11)]; tips = []
+    # 23 Dec 2026 (Marie: the bare branches were straight pipes stepping down in width at every joint): every limb now tapers
+    # into its children, bends a little along its length, and has a rounded knuckle where it forks; the trunk flares at the root;
+    # and with no leaves on, each tip carries a spray of fine twigs, so a winter tree reads as a tree against the sky
+    rnd = random.Random(seed); tips = []
+    parts = [cyl(.16, h * .55, (x, y, h * .27), K.bark, r2=.105, verts=16), cyl(.26, .35, (x, y, .17), K.bark, r2=.16, verts=16)]
+    def limb(a, b, w0, w1):
+        o = cyl(w0, (b - a).length, tuple((a + b) / 2), K.bark, verts=10, r2=w1)
+        o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = Vector((0, 0, 1)).rotation_difference((b - a).normalized()); parts.append(o)
     def branch(p, d, L, w, depth):
-        if depth == 0 or L < .25: tips.append(Vector(p)); return
-        q = Vector(p) + d * L; o = cyl(w, L, tuple((Vector(p) + q) / 2), K.bark, verts=8)
-        o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(d); parts.append(o)
+        p = Vector(p)
+        if depth == 0 or L < .25: tips.append(p); return
+        bend = Vector((rnd.uniform(-.25, .25), rnd.uniform(-.25, .25), rnd.uniform(-.05, .15)))
+        m_ = p + d * (L * .5) + bend * L * .2; q = m_ + (d + bend * .5).normalized() * (L * .5)
+        wm = w * .83; wq = w * .66
+        limb(p, m_, w, wm); limb(m_, q, wm, wq); parts.append(sph(wm * 1.02, tuple(m_), K.bark)); parts.append(sph(wq * 1.08, tuple(q), K.bark))
+        d2 = (q - m_).normalized()
         for k in range(2 + (depth > 2)):
-            nd = (d + Vector((rnd.uniform(-.8, .8), rnd.uniform(-.8, .8), rnd.uniform(.1, .6)))).normalized()
-            branch(tuple(q), nd, L * .7, w * .65, depth - 1)
+            nd = (d2 + Vector((rnd.uniform(-.8, .8), rnd.uniform(-.8, .8), rnd.uniform(.1, .6)))).normalized()
+            branch(tuple(q), nd, L * .7, wq, depth - 1)
     for k in range(4):
-        a = k * 1.6 + rnd.random(); branch((x, y, h * .5), Vector((math.cos(a), math.sin(a), 1.2)).normalized(), h * .25, .09, 4)
+        a = k * 1.6 + rnd.random(); branch((x, y, h * .5), Vector((math.cos(a), math.sin(a), 1.2)).normalized(), h * .25, .095, 4)
+    if not season:                                                   # winter: fine twigs off every tip, in one mesh
+        import bmesh
+        bm = bmesh.new()
+        for t in tips:
+            for k in range(5):
+                d = Vector((rnd.uniform(-1, 1), rnd.uniform(-1, 1), rnd.uniform(.2, 1.2))).normalized(); L = rnd.uniform(.25, .55)
+                a0 = t; a1 = t + d * L * .55; a2 = a1 + (d + Vector((rnd.uniform(-.5, .5), rnd.uniform(-.5, .5), .3))).normalized() * L * .45
+                for (u, v, r0) in ((a0, a1, .012), (a1, a2, .007)):
+                    ax = (v - u).normalized(); sd = ax.orthogonal().normalized() * r0; sd2 = ax.cross(sd).normalized() * r0
+                    ring0 = [bm.verts.new(u + sd * math.cos(i * 2.094) + sd2 * math.sin(i * 2.094)) for i in range(3)]
+                    tip = bm.verts.new(v)
+                    for i in range(3): bm.faces.new((ring0[i], ring0[(i + 1) % 3], tip))
+        me = bpy.data.meshes.new('twigs'); bm.to_mesh(me); tw = bpy.data.objects.new('twigs', me); bpy.context.collection.objects.link(tw)
+        tw.data.materials.append(K.bark); parts.append(tw)
     if season:
         cols = {'spring': [(.22, .42, .06), (.3, .5, .08), (.18, .36, .05)], 'summer': [(.04, .12, .03), (.05, .15, .04), (.07, .14, .04)],
                 'autumn': [(.6, .22, .03), (.55, .08, .03), (.7, .45, .05), (.35, .2, .04)]}[season]
