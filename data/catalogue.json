@@ -1,0 +1,4819 @@
+{
+"made": "tools/build_catalogue.py, from assets/rooms.js",
+"cards": [
+{
+"id": "room-tunnels",
+"kind": "place",
+"title": "Atticus’s tunnels",
+"room": "tunnels",
+"things": [
+"thing-the-furnace-glowing",
+"thing-the-tunnel-going-on-into-the-dark-tap-to-walk-in",
+"thing-a-bricked-up-arch-the-mortar-still-pale-vault-no",
+"thing-retorts-and-an-alembic-over-a-spirit-lamp",
+"thing-the-long-bench-with-leather-straps",
+"thing-bottles-in-a-row",
+"thing-a-letter-on-the-bench-sealed-addressed-to-p",
+"thing-letters-in-his-hand",
+"thing-a-candle",
+"thing-tools-on-a-rail",
+"thing-his-father-s-cane-leaning-by-the-steps",
+"thing-the-animus-chalked-on-the-brick",
+"thing-a-tally-scratched-into-the-brick",
+"thing-notes-he-s-pinned-up-for-himself-in-case-he-forg",
+"thing-a-narrow-cot",
+"thing-a-trunk-marked-a-n",
+"thing-his-coat-rack-the-long-black-coat-the-top-hat-a-",
+"thing-water-dripping-from-the-ceiling"
+],
+"ways": [
+"lab"
+],
+"text": "His tunnels. He’ll pretend he doesn’t mind you being here. Opens 3 January 2027, with Episode 9.",
+"curator": false
+},
+{
+"id": "room-occult",
+"kind": "place",
+"title": "Behind the chained case",
+"room": "occult",
+"things": [
+"thing-an-altar-with-candles-a-cup-and-a-book",
+"thing-a-print-liphas-l-vi-s-baphomet-1856-tap-to-look-",
+"thing-grimoires-on-the-shelves",
+"thing-aunt-celandine-s-case-a-spirit-trumpet-notebooks",
+"thing-a-zodiac-wheel",
+"thing-a-chart-salt-sulphur-mercury",
+"thing-a-divination-table-cards-runes-a-pendulum-a-teac",
+"thing-a-brass-orrery-the-planets-where-the-family-want"
+],
+"ways": [
+"library"
+],
+"text": "You found the way in. Mind the chalk. Don’t step over the line unless you mean it.",
+"curator": true
+},
+{
+"id": "room-beyond",
+"kind": "place",
+"title": "Behind the linen cupboard",
+"room": "beyond",
+"things": [
+"thing-the-back-of-the-linen-cupboard-open-the-landing-",
+"thing-the-pickman-family-stones",
+"thing-celandine-s-stone-and-her-grave-dug-and-empty",
+"thing-a-safety-bell-on-a-post-its-cord-running-down-in",
+"thing-things-lost-from-the-house-half-sunk-in-the-snow",
+"thing-footprints-in-the-snow-going-in-between-the-pine"
+],
+"ways": [
+"celkitchen",
+"land"
+],
+"text": "Snow. Pine. The stars are right, which is the strange part. Mind the open grave, and don’t ring the bell.",
+"curator": true
+},
+{
+"id": "room-astro",
+"kind": "place",
+"title": "Celandine’s astrology room",
+"room": "astro",
+"things": [
+"thing-celandine-s-brass-telescope-aimed-out-of-the-win",
+"thing-the-window-onto-tonight-s-sky",
+"thing-celandine-s-desk-the-ephemeris-open-a-date-circl",
+"thing-a-star-chart-pinned",
+"thing-a-star-chart-pinned-2",
+"thing-a-star-chart-pinned-3",
+"thing-her-chair-a-lavender-shawl-over-the-back",
+"thing-an-armillary-sphere",
+"thing-a-plan-chest-of-star-charts",
+"thing-a-horoscope-wheel-framed",
+"thing-a-shelf-of-meteorites"
+],
+"ways": [
+"parlor"
+],
+"text": "Great-Aunt Celandine’s room. Don’t touch the charts. Don’t sit in the chair. And if the shawl moves, it was the draught. There is no draught.",
+"curator": true
+},
+{
+"id": "room-celkitchen",
+"kind": "place",
+"title": "Celandine’s kitchen, 1871",
+"room": "celkitchen",
+"things": [
+"thing-the-great-brick-hearth",
+"thing-the-fire",
+"thing-the-stew-pot-on-the-crane",
+"thing-a-copper-kettle-on-the-hob",
+"thing-the-mantel-shelf-bunches-drying-under-it",
+"thing-a-high-backed-settle-by-the-fire-a-shawl-a-baske",
+"thing-the-dresser-crocks-stoneware-and-pewter",
+"thing-the-jar-wall-tinctures-in-brown-and-green-glass-",
+"thing-the-long-scrubbed-table",
+"thing-a-marble-mortar-and-pestle",
+"thing-roots-on-the-board-earth-still-on-them-a-knife",
+"thing-a-bowl-of-rosehips",
+"thing-her-receipt-book-open",
+"thing-an-oil-lamp-on-the-table",
+"thing-the-window-herbs-on-the-sill",
+"thing-a-bench-along-the-table",
+"thing-the-soapstone-sink-and-the-pump",
+"thing-by-the-drain-under-the-sink-a-dish-of-scraps-and",
+"thing-copper-pans-on-the-rail",
+"thing-a-corner-cupboard",
+"thing-a-besom-by-the-door",
+"thing-a-rag-rug-before-the-hearth"
+],
+"ways": [
+"beyond"
+],
+"text": "Somebody’s been cooking. Somebody’s always cooking in here. Sit by the fire; she won’t mind. She’ll have known you were coming.",
+"curator": true
+},
+{
+"id": "room-copps",
+"kind": "place",
+"title": "Copp’s Hill burying ground",
+"link": "lab/copps-hill.html",
+"things": [],
+"ways": [],
+"text": "Up the hill from the front gate. The chain is on after hours, and somebody keeps forgetting the padlock.",
+"curator": false
+},
+{
+"id": "room-gater",
+"kind": "place",
+"title": "Down the hill: the wharf",
+"room": "gater",
+"things": [
+"thing-a-schooner-tied-up-at-the-wharf-lamps-lit-below",
+"thing-the-black-dog-a-tavern-lit-with-rooms-upstairs",
+"thing-crates-barrels-and-a-coil-of-rope",
+"thing-granite-bollards-at-the-wharf-s-edge",
+"thing-under-the-wharf-the-culvert-s-outfall-and-someth"
+],
+"ways": [
+"street"
+],
+"text": "Commercial Wharf. Keep your hand on your purse and your eyes off the water.",
+"curator": false
+},
+{
+"id": "room-street",
+"kind": "place",
+"title": "In the street",
+"room": "street",
+"things": [
+"thing-the-gate-of-pickman-house-back-into-the-yard",
+"thing-pickman-house",
+"thing-the-houses-across-the-street-2",
+"thing-walk-back-along-the-street",
+"thing-one-lit-window-in-the-college"
+],
+"ways": [
+"gatel",
+"gater",
+"out"
+],
+"text": "The street. Left, up the hill; right, down it. Neither goes far tonight.",
+"curator": false
+},
+{
+"id": "room-penelope",
+"kind": "place",
+"title": "Penelope’s room",
+"room": "penelope",
+"things": [
+"thing-the-case-wall-clippings-photographs-and-red-stri",
+"thing-a-typewriter-with-a-page-in-it",
+"thing-a-candlestick-telephone-2",
+"thing-a-press-camera-with-a-flash",
+"thing-a-stack-of-newspapers",
+"thing-a-green-banker-s-lamp",
+"thing-her-desk",
+"thing-her-first-front-page-framed",
+"thing-a-brass-daybed-with-a-striped-quilt-and-a-cloche",
+"thing-a-wall-lamp-over-the-daybed",
+"thing-a-cathedral-radio-her-reports",
+"thing-a-trench-coat-and-a-fedora-on-the-stand-a-press-",
+"thing-a-steamer-trunk-with-labels-and-a-suitcase-on-to",
+"thing-a-bookcase-of-detective-stories",
+"thing-a-portable-gramophone-and-a-jazz-record",
+"thing-pearls-on-the-windowsill",
+"thing-a-fern",
+"thing-the-window",
+"thing-an-ashtray-on-the-sill-a-cigarette-still-burning"
+],
+"ways": [
+"land"
+],
+"text": "Penelope’s room. Mind the papers. Everything on that wall is evidence, she says, of something.",
+"curator": false
+},
+{
+"id": "room-private",
+"kind": "place",
+"title": "Petunia’s rooms",
+"room": "private",
+"things": [
+"thing-a-four-poster-bed-with-black-velvet-hangings",
+"thing-a-ring-in-the-floor-at-the-foot-of-the-bed-a-cha",
+"thing-a-skull-made-into-a-candle-lamp",
+"thing-the-dressing-table-with-the-hatpins",
+"thing-the-wardrobe-one-door-open-on-her-gowns",
+"thing-a-brass-plate-experiments-through-there",
+"thing-a-strongbox-marked-parcels",
+"thing-the-writing-desk-the-scripts",
+"thing-a-birdcage-with-a-very-small-skeleton-in-it",
+"thing-a-chaise-longue-and-a-book-left-face-down-poe",
+"thing-a-window-curtains-half-drawn"
+],
+"ways": [
+"society"
+],
+"text": "My rooms. You weren’t here. Nobody is ever here.",
+"curator": true
+},
+{
+"id": "room-attic",
+"kind": "place",
+"title": "The attic",
+"room": "attic",
+"things": [
+"thing-a-strip-of-old-yellow-wallpaper-left-behind-the-",
+"thing-four-old-bolt-holes-in-the-floorboards",
+"thing-a-glass-case-locked-season-one",
+"thing-a-round-window",
+"thing-a-stuffed-raven-on-the-case",
+"thing-a-two-headed-lamb-under-a-glass-dome",
+"thing-three-old-trunks-and-a-stack-of-hatboxes",
+"thing-a-tray-of-mourning-jewellery-jet-beads-a-hairwor",
+"thing-a-dress-form-in-a-half-mourning-dress-plum-silk-",
+"thing-a-classroom-skeleton-on-a-stand-mr-bones",
+"thing-a-mannequin-in-an-enormous-dress-and-an-enormous",
+"thing-a-rocking-horse",
+"thing-a-phonograph-with-a-great-brass-horn-and-a-crate",
+"thing-boxes-for-when-the-neighbours-move-in",
+"thing-a-bare-bulb-on-a-cord"
+],
+"ways": [
+"land",
+"roof"
+],
+"text": "The attic. Where seasons go when they’re over. Mind your head on the beams.",
+"curator": false
+},
+{
+"id": "room-bath",
+"kind": "place",
+"title": "The bathroom",
+"room": "bath",
+"things": [
+"thing-a-copper-gas-geyser-light-with-caution",
+"thing-a-claw-foot-tub-tap-to-run-a-bath-or-to-pull-the",
+"thing-candles-on-the-rim-of-the-bath",
+"thing-botanical-plates-foxglove-and-belladonna",
+"thing-a-botanical-plate-deadly-nightshade",
+"thing-a-shelf-of-bath-oils-in-coloured-glass-and-a-fer",
+"thing-a-console-table-flowers-bath-oils-a-powder-box-a",
+"thing-a-little-painting-of-the-sea-at-dusk-signed-p-p",
+"thing-a-washstand-basin-and-jug-tap-to-pour-or-to-empt",
+"thing-the-mirror-over-the-washstand-tap-to-write-in-th",
+"thing-towels-on-a-brass-rail",
+"thing-a-shelf-soap-a-razor-a-little-brown-bottle",
+"thing-the-water-closet-tap-to-pull-the-chain",
+"thing-a-small-window-frosted",
+"thing-a-dressing-gown-on-a-hook",
+"thing-the-linen-basket",
+"thing-a-tentacle-up-out-of-the-water-closet-push-it-ba",
+"thing-the-lid-of-the-water-closet-shut-it",
+"thing-a-snake-coiled-up-out-of-the-bath-drain-coax-it-"
+],
+"ways": [
+"land"
+],
+"text": "The bathroom. Hot water, if the geyser’s in a good mood. Read rule one again.",
+"curator": false
+},
+{
+"id": "room-board",
+"kind": "place",
+"title": "The board",
+"link": "lab/board.html",
+"things": [],
+"ways": [],
+"text": "In the house but not part of it: behind Petunia’s wardrobe, a whiteboard of every thread, with red string.",
+"curator": true
+},
+{
+"id": "room-experiment",
+"kind": "place",
+"title": "The experiment room",
+"link": "experiment.html?from=wing",
+"things": [],
+"ways": [],
+"text": "At the end of the Lodger Wing corridor, a door that wasn’t there yesterday.",
+"curator": false
+},
+{
+"id": "room-out",
+"kind": "place",
+"title": "The front yard",
+"room": "out",
+"things": [
+"thing-the-knocker",
+"thing-a-sign-pickman-house-rooms-to-let",
+"thing-a-lit-window",
+"thing-the-path-out-through-the-gate-to-the-street",
+"thing-a-gas-lamp-across-the-street",
+"thing-pots-of-geraniums-along-the-path",
+"thing-a-fig-tree-wrapped-up-for-the-winter",
+"thing-an-iron-table-and-chairs-under-a-striped-umbrell",
+"thing-a-fig-tree-in-a-pot-wrapped-in-burlap",
+"thing-pots-of-rosemary-and-basil",
+"thing-tomatoes-on-their-stakes-finished-for-the-year",
+"thing-a-watering-can",
+"thing-a-crow-feeding-post-peanuts-a-perch-water-and-a-",
+"thing-a-crow-watching-from-the-branch",
+"thing-a-stone-bird-bath-with-a-crow-drinking-at-the-ri",
+"thing-the-perch-tree-hung-with-spoons-a-bell-a-wooden-",
+"thing-a-slate-on-a-stake-peanuts-paid-in-shinies",
+"thing-a-saucer-of-shiny-gifts",
+"thing-the-houses-across-the-street",
+"thing-a-storm-drain-in-the-path-with-an-iron-grate"
+],
+"ways": [
+"hall",
+"street"
+],
+"text": "Fresh air. Don’t get used to it. That’s us behind you: Pickman House, rooms to let. The path goes out to the street, if you want to stretch your legs.",
+"curator": false
+},
+{
+"id": "room-glass",
+"kind": "place",
+"title": "The glasshouse",
+"room": "glass",
+"things": [
+"thing-a-lantern-hanging-from-the-roof",
+"thing-a-great-tentacle-standing-up-out-of-its-pot-do-n",
+"thing-something-with-tentacles-in-a-big-pot-do-not-fee",
+"thing-foxglove",
+"thing-belladonna-with-black-berries",
+"thing-a-mandrake-with-a-face",
+"thing-red-poppies",
+"thing-wolfsbane",
+"thing-pitcher-plants",
+"thing-a-watering-can-tap-to-water-the-glasshouse",
+"thing-a-sack-of-bone-meal-by-the-door-tap-to-feed-the-",
+"thing-the-fern-case-tap-to-mist-the-ferns",
+"thing-a-tool-board-the-shears-a-trowel-a-hand-fork-glo",
+"thing-a-seed-cabinet-rare-medicinal-and-poisonous-seed",
+"thing-aloe",
+"thing-a-big-lush-cannabis-plant-in-a-terracotta-pot",
+"thing-feverfew",
+"thing-three-potions-on-the-bench-by-the-shears",
+"thing-a-glass-fern-case",
+"thing-a-skull-with-something-growing-out-of-it",
+"thing-seed-packets-and-a-trowel"
+],
+"ways": [
+"kitchen"
+],
+"text": "The glasshouse. Half of these will heal you and half will kill you, and two of them are the same plant.",
+"curator": false
+},
+{
+"id": "room-hall",
+"kind": "place",
+"title": "The hall",
+"room": "hall",
+"things": [
+"thing-the-hall-stand-a-black-coat-an-opera-cape-and-a-",
+"thing-the-house-rules-framed",
+"thing-the-visitors-book-open-on-its-stand",
+"thing-an-umbrella-stand-with-a-sword-stick-in-it",
+"thing-the-china-cupboard",
+"thing-a-brass-plate-lantern-lancet",
+"thing-a-longcase-clock",
+"thing-a-candlestick-telephone",
+"thing-a-speaking-tube-marked-tunnels",
+"thing-the-hall-lantern",
+"thing-a-teacup-marked"
+],
+"ways": [
+"kitchen",
+"lab",
+"land",
+"library",
+"map",
+"music",
+"out",
+"society"
+],
+"text": "The hall. Wipe your feet. The library’s on your left, with the séance parlor beyond it; the cellar’s beside the stairs, and the cups are behind you.",
+"curator": false
+},
+{
+"id": "room-kitchen",
+"kind": "place",
+"title": "The kitchen",
+"room": "kitchen",
+"things": [
+"thing-on-the-table",
+"thing-a-cross-stitch-sampler-home-is-where-the-heart-i",
+"thing-the-kitchen-clock",
+"thing-the-kitchen-range-tap-to-stoke-it-up-or-bank-it-",
+"thing-copper-pans",
+"thing-the-kettle-on-the-range-tap-to-put-it-on-to-boil",
+"thing-vesalius-the-cat-tap-to-shoo-him-off-the-range",
+"thing-the-dresser-with-the-good-china",
+"thing-the-bread-crock",
+"thing-the-icebox-tap-to-open-it",
+"thing-herbs-drying-and-a-ham",
+"thing-the-scrubbed-table-a-loaf-a-knife-a-bowl",
+"thing-the-dumbwaiter",
+"thing-the-stone-sink-and-the-hand-pump-tap-to-pump-or-"
+],
+"ways": [
+"glass",
+"hall"
+],
+"text": "The kitchen. Warmest room in the house. Vesalius knows it; that’s him on the range.",
+"curator": false
+},
+{
+"id": "room-lab",
+"kind": "place",
+"title": "The laboratory",
+"room": "lab",
+"things": [
+"thing-an-iron-ring-let-into-the-flagstones-by-the-slab",
+"thing-an-iron-ring-let-into-the-flagstones-by-the-slab-2",
+"thing-an-iron-ring-in-the-floor-a-chain-an-open-shackl",
+"thing-a-chalkboard-the-subject-s-tally",
+"thing-the-operating-lamp",
+"thing-an-induction-coil",
+"thing-a-label-the-works-keep-cool",
+"thing-a-copper-alembic-on-a-little-furnace",
+"thing-the-lab-kit-on-its-pegs-a-holland-coat-a-leather",
+"thing-a-rack-of-surgical-instruments-on-the-wall",
+"thing-a-roll-of-surgical-instruments",
+"thing-a-pewter-bleeding-bowl-on-a-hook",
+"thing-a-glass-retort-over-a-spirit-lamp",
+"thing-brass-apothecary-scales",
+"thing-a-wire-frame-ether-mask",
+"thing-a-brown-bottle-labelled-ether",
+"thing-a-mortar-and-pestle",
+"thing-a-stone-demijohn-aqua-vitae",
+"thing-a-shelf-of-books",
+"thing-a-crate-stamped-the-subject-parts-to-follow",
+"thing-the-subject-on-the-slab",
+"thing-a-great-lever-on-the-electrical-panel",
+"thing-a-specimen-jar-labelled"
+],
+"ways": [
+"hall",
+"tunnels"
+],
+"text": "Mind the step. This is where the work gets done. The Subject is on the slab, as far as he’s got.",
+"curator": false
+},
+{
+"id": "room-land",
+"kind": "place",
+"title": "The landing",
+"room": "land",
+"things": [
+"thing-the-study-door",
+"thing-the-linen-cupboard-tap-to-open-it",
+"thing-a-gas-lamp",
+"thing-a-window-seat-with-cushions-and-books-in-the-bas",
+"thing-the-tall-window-drapes-tied-back",
+"thing-a-little-side-table-with-a-lamp",
+"thing-an-oval-portrait"
+],
+"ways": [
+"attic",
+"bath",
+"hall",
+"penelope",
+"wing"
+],
+"text": "The landing. The study, the Lodger Wing, the stairs, and the ladder to the attic. The red door is Penelope’s.",
+"curator": false
+},
+{
+"id": "room-library",
+"kind": "place",
+"title": "The library",
+"room": "library",
+"things": [
+"thing-shelves-of-books-floor-to-ceiling-tap-to-read-th",
+"thing-more-shelves-tap-to-read-them",
+"thing-a-great-book-open-on-a-lectern",
+"thing-the-rolling-library-ladder",
+"thing-the-card-catalogue-every-room-person-episode-and",
+"thing-the-reference-drawers-every-source-for-every-epi",
+"thing-a-wing-chair-by-a-lamp",
+"thing-petunia-s-bar-cart-decanters-bottles-the-absinth",
+"thing-a-bookcase-that-swings-through-to-the-s-ance-par",
+"thing-a-glass-case-chained-not-for-lending",
+"thing-a-tall-window-with-a-seat"
+],
+"ways": [
+"hall",
+"occult",
+"parlor"
+],
+"text": "The library. Everything we know, and a shelf of things we wish we didn’t. The séance parlor is through the bookcase at the back, on the left.",
+"curator": false
+},
+{
+"id": "room-wing",
+"kind": "place",
+"title": "The Lodger Wing",
+"room": "wing",
+"things": [
+"thing-great-aunt-celandine",
+"thing-uncle-ambrose",
+"thing-delphine-my-mother",
+"thing-captain-obadiah-pickman",
+"thing-cousin-hieronymus",
+"thing-great-grandmother-prudence",
+"thing-aunt-lucretia",
+"thing-josiah-pickman-1692",
+"thing-the-corridor-running-on"
+],
+"ways": [
+"land"
+],
+"text": "The Lodger Wing. A room for every lodger, and a few still being aired for whoever comes next.",
+"curator": false
+},
+{
+"id": "room-map",
+"kind": "place",
+"title": "The map room",
+"room": "map",
+"things": [
+"thing-a-pin-on-the-map",
+"thing-a-great-chart-of-new-england-tap-to-open-the-map",
+"thing-the-souvenir-shelves",
+"thing-a-globe",
+"thing-a-plan-chest-maps-of-the-stories-one-drawer-each",
+"thing-framed-sea-charts",
+"thing-a-barrel-of-rolled-charts",
+"thing-tide-tables-framed",
+"thing-a-sea-chest",
+"thing-a-ship-in-a-bottle",
+"thing-a-brass-telescope-on-a-tripod"
+],
+"ways": [
+"hall"
+],
+"text": "The map room. The season’s route, pinned as we go.",
+"curator": false
+},
+{
+"id": "room-music",
+"kind": "place",
+"title": "The music room",
+"room": "music",
+"things": [
+"thing-the-player-piano-tap-to-choose-a-roll",
+"thing-sheet-music-on-the-piano",
+"thing-a-gramophone-on-the-record-cabinet-tap-to-play-t",
+"thing-the-record-cabinet",
+"thing-a-pedal-harp-tap-to-run-your-hand-across-the-str",
+"thing-a-portrait-p-p",
+"thing-a-portrait-a-n",
+"thing-a-portrait-c-p",
+"thing-a-violin",
+"thing-a-wooden-flute",
+"thing-a-french-horn",
+"thing-a-concertina",
+"thing-a-banjo",
+"thing-a-tambourine",
+"thing-a-musical-saw",
+"thing-an-ocarina",
+"thing-a-cello-leaning-on-the-wall",
+"thing-a-music-stand"
+],
+"ways": [
+"hall"
+],
+"text": "The music room. Atticus plays the piano. Nobody asked him to.",
+"curator": false
+},
+{
+"id": "room-roof",
+"kind": "place",
+"title": "The roof",
+"room": "roof",
+"things": [
+"thing-aunt-celandine-s-brass-telescope",
+"thing-the-old-north-church-steeple",
+"thing-the-chimney-pots-shout-down-one",
+"thing-the-washing-line-take-the-sheets-in",
+"thing-a-weathervane-a-crow-of-course",
+"thing-a-lightning-rod",
+"thing-a-bench-for-sitting-up-here",
+"thing-a-pot-of-something-pale-that-grows-better-in-moo",
+"thing-a-crow-on-the-ridge",
+"thing-the-bunker-hill-monument-across-the-river",
+"thing-copp-s-hill-burying-ground-below",
+"thing-ships-in-the-harbour",
+"thing-the-custom-house-tower",
+"thing-the-gold-dome-of-the-state-house"
+],
+"ways": [
+"attic"
+],
+"text": "The widow’s walk. That’s the whole North End, and the harbour, and the hill. Mind the rail; the last lodger who leaned on it is in Copp’s Hill.",
+"curator": false
+},
+{
+"id": "room-sandbox",
+"kind": "place",
+"title": "The sandbox",
+"link": "lab/sandbox.html",
+"things": [],
+"ways": [],
+"text": "Claude’s workroom of experiments, through the door on the left of Marie’s room in 3D. Every piece is instructions, carried out as you arrive.",
+"curator": true
+},
+{
+"id": "room-society",
+"kind": "place",
+"title": "The Society room",
+"room": "society",
+"things": [
+"thing-the-crest-of-the-lantern-lancet",
+"thing-the-long-table-set-for-a-meeting",
+"thing-the-chair-at-the-head-of-the-table",
+"thing-a-decanter-on-the-table-corpse-reviver",
+"thing-a-portrait-dr-john-collins-warren",
+"thing-a-portrait-william-morton",
+"thing-a-painting-the-first-operation-under-ether",
+"thing-the-members-robes-hooded-on-their-pegs",
+"thing-a-glass-case-of-surgical-instruments",
+"thing-the-dissection-table-zinc-with-a-drain",
+"thing-the-roll-of-members",
+"thing-a-ballot-box-a-black-ball-and-a-white",
+"thing-the-back-of-the-cupboard-out-to-the-hall",
+"thing-the-minute-book-on-its-lectern",
+"thing-a-radiator-ticking",
+"thing-the-gasolier-wired-for-electric-bulbs",
+"thing-a-candelabrum",
+"thing-a-candelabrum-2"
+],
+"ways": [
+"hall",
+"private"
+],
+"text": "You found it. The Lantern & Lancet meets here. Sit anywhere except the head of the table.",
+"curator": false
+},
+{
+"id": "room-study",
+"kind": "place",
+"title": "The study",
+"link": "./",
+"things": [],
+"ways": [],
+"text": "Where every visit starts: the desk at the window, the jar portrait, the carriage clock, the radio, the drawer. The walk-in behind it holds the house.",
+"curator": false
+},
+{
+"id": "room-parlor",
+"kind": "place",
+"title": "The séance parlor",
+"room": "parlor",
+"things": [
+"thing-the-spirit-board-on-the-table-tap-to-sit-down",
+"thing-a-chair-pulled-up-to-the-table",
+"thing-a-chair-pulled-up-to-the-table-2",
+"thing-a-portrait-under-a-black-veil",
+"thing-the-necrophone-a-cabinet-with-a-brass-horn-tap-t",
+"thing-a-spirit-photograph-a-woman-and-someone-behind-h",
+"thing-another-spirit-photograph",
+"thing-a-whatnot-of-s-ance-things-a-trumpet-a-slate-a-p",
+"thing-a-hair-wreath-in-a-shadow-box-in-memory",
+"thing-cabinet-photographs-of-the-departed",
+"thing-shelves-books-black-ribboned-candles-witch-balls",
+"thing-a-stuffed-owl-and-a-jet-casket",
+"thing-more-cabinet-photographs",
+"thing-a-crystal-ball-on-a-small-table",
+"thing-a-clock-on-the-mantel-stopped",
+"thing-a-dark-mirror-over-the-mantel",
+"thing-a-black-marble-fireplace-nearly-out"
+],
+"ways": [
+"astro",
+"library"
+],
+"text": "The parlor. Sit, if you like. Atticus will want to use the board; let him.",
+"curator": false
+},
+{
+"id": "room-gatel",
+"kind": "place",
+"title": "Up the hill: the burying ground",
+"room": "gatel",
+"things": [],
+"ways": [],
+"text": "Copp’s Hill. They lock it at dusk. The dead don’t mind.",
+"curator": false
+},
+{
+"id": "who-atticus",
+"kind": "person",
+"title": "Atticus Nobody",
+"text": "Lives in the tunnels under the house and says he is “coming over”, never “coming home”. Charming, curious, forgetful in ways that aren’t his fault. Carries a cane with a crow-skull head called Saturn.",
+"found": [
+"thing-a-speaking-tube-marked-tunnels",
+"thing-footprints-in-the-snow-going-in-between-the-pine",
+"thing-a-horoscope-wheel-framed",
+"thing-an-iron-table-and-chairs-under-a-striped-umbrell",
+"thing-the-chimney-pots-shout-down-one",
+"thing-a-lightning-rod",
+"thing-the-lid-of-the-water-closet-shut-it",
+"thing-a-snake-coiled-up-out-of-the-bath-drain-coax-it-",
+"thing-the-rolling-library-ladder",
+"thing-the-minute-book-on-its-lectern",
+"thing-a-radiator-ticking",
+"thing-the-gasolier-wired-for-electric-bulbs",
+"thing-something-with-tentacles-in-a-big-pot-do-not-fee",
+"thing-a-big-lush-cannabis-plant-in-a-terracotta-pot",
+"thing-a-portrait-a-n",
+"thing-a-cello-leaning-on-the-wall",
+"thing-a-phonograph-with-a-great-brass-horn-and-a-crate",
+"thing-boxes-for-when-the-neighbours-move-in",
+"thing-a-bare-bulb-on-a-cord",
+"thing-a-trunk-marked-a-n",
+"thing-the-operating-lamp"
+]
+},
+{
+"id": "who-celandine",
+"kind": "person",
+"title": "Aunt Celandine",
+"text": "Petunia’s great-aunt, who watched the sky from the roof and the attic, and whose stone says NOT HERE.",
+"found": [
+"thing-celandine-s-stone-and-her-grave-dug-and-empty",
+"thing-the-fire",
+"thing-by-the-drain-under-the-sink-a-dish-of-scraps-and",
+"thing-celandine-s-brass-telescope-aimed-out-of-the-win",
+"thing-the-window-onto-tonight-s-sky",
+"thing-celandine-s-desk-the-ephemeris-open-a-date-circl",
+"thing-a-horoscope-wheel-framed",
+"thing-aunt-celandine-s-case-a-spirit-trumpet-notebooks",
+"thing-aunt-celandine-s-brass-telescope",
+"thing-great-aunt-celandine",
+"thing-a-portrait-c-p",
+"thing-a-mannequin-in-an-enormous-dress-and-an-enormous"
+]
+},
+{
+"id": "who-bartholomew",
+"kind": "person",
+"title": "Bartholomew",
+"text": "The crow. He follows everyone up to the roof, mobs whatever comes out of the drains, and has a weathervane in his likeness.",
+"found": [
+"thing-a-crow-feeding-post-peanuts-a-perch-water-and-a-",
+"thing-a-crow-watching-from-the-branch",
+"thing-a-stone-bird-bath-with-a-crow-drinking-at-the-ri",
+"thing-a-saucer-of-shiny-gifts",
+"thing-a-storm-drain-in-the-path-with-an-iron-grate",
+"thing-a-weathervane-a-crow-of-course",
+"thing-a-crow-on-the-ridge",
+"thing-cousin-hieronymus",
+"thing-a-stuffed-raven-on-the-case"
+]
+},
+{
+"id": "who-bones",
+"kind": "person",
+"title": "Mr. Bones",
+"text": "The teaching skeleton in the attic, on his iron stand.",
+"found": [
+"thing-a-birdcage-with-a-very-small-skeleton-in-it",
+"thing-a-classroom-skeleton-on-a-stand-mr-bones"
+]
+},
+{
+"id": "who-penelope",
+"kind": "person",
+"title": "Penelope",
+"text": "A reporter from the 1920s with a room upstairs, a case wall of clippings and red string, and opinions about fraudulent mediums.",
+"found": [
+"thing-a-candlestick-telephone-2",
+"thing-a-portable-gramophone-and-a-jazz-record"
+]
+},
+{
+"id": "who-petunia",
+"kind": "person",
+"title": "Petunia Pickman",
+"text": "The curator. An anatomist of the old school, Victorian manners, gloves, notebooks, bones in the sitting room. She tells the stories, and the house is hers.",
+"found": [
+"thing-a-marble-mortar-and-pestle",
+"thing-her-receipt-book-open",
+"thing-a-shelf-of-bath-oils-in-coloured-glass-and-a-fer",
+"thing-a-snake-coiled-up-out-of-the-bath-drain-coax-it-",
+"thing-petunia-s-bar-cart-decanters-bottles-the-absinth",
+"thing-a-decanter-on-the-table-corpse-reviver",
+"thing-a-portable-gramophone-and-a-jazz-record",
+"thing-boxes-for-when-the-neighbours-move-in",
+"thing-a-letter-on-the-bench-sealed-addressed-to-p"
+]
+},
+{
+"id": "who-lodger",
+"kind": "person",
+"title": "The Lodger Below",
+"text": "Something very large that lives in the drains and the sewers under the house, never seen whole. Atticus says it pays its rent in lost things.",
+"found": [
+"thing-by-the-drain-under-the-sink-a-dish-of-scraps-and",
+"thing-under-the-wharf-the-culvert-s-outfall-and-someth",
+"thing-a-tentacle-up-out-of-the-water-closet-push-it-ba",
+"thing-the-lid-of-the-water-closet-shut-it",
+"thing-a-snake-coiled-up-out-of-the-bath-drain-coax-it-",
+"thing-a-lantern-hanging-from-the-roof",
+"thing-a-great-tentacle-standing-up-out-of-its-pot-do-n",
+"thing-something-with-tentacles-in-a-big-pot-do-not-fee"
+]
+},
+{
+"id": "who-lodgers",
+"kind": "person",
+"title": "The lodgers",
+"text": "The people renting rooms in the Lodger Wing upstairs. Knock before you peek.",
+"found": [
+"thing-a-sign-pickman-house-rooms-to-let",
+"thing-a-slate-on-a-stake-peanuts-paid-in-shinies",
+"thing-the-kitchen-range-tap-to-stoke-it-up-or-bank-it-"
+]
+},
+{
+"id": "who-vesalius",
+"kind": "person",
+"title": "Vesalius",
+"text": "Petunia’s black cat. Do not feed him after midnight. He will say he hasn’t eaten. He has.",
+"found": [
+"thing-a-window-seat-with-cushions-and-books-in-the-bas",
+"thing-vesalius-the-cat-tap-to-shoo-him-off-the-range",
+"thing-a-shelf-of-books"
+]
+},
+{
+"id": "ep-pad",
+"kind": "episode",
+"title": "Bonus: Padihershef, the Mummy of the Ether Dome",
+"text": "The Egyptian mummy at Massachusetts General Hospital.",
+"where": [
+"map",
+"library",
+"attic"
+],
+"page": "episodes/bonus-padihershef.html",
+"transcript": "transcripts/bonus-padihershef.html",
+"found": [
+"thing-a-fig-tree-wrapped-up-for-the-winter"
+]
+},
+{
+"id": "ep-spider",
+"kind": "episode",
+"title": "Bonus: The Spider Diary",
+"text": "John Quincy Adams’s diary entry of 22 August 1818.",
+"where": [
+"map",
+"library",
+"attic"
+],
+"page": "episodes/bonus-spider-diary.html",
+"transcript": "transcripts/bonus-spider-diary.html"
+},
+{
+"id": "ep-ep01",
+"kind": "episode",
+"title": "Episode 1: Forty Feet Down From Forever",
+"text": "The Pickwick Club collapse, Boston, 4 July 1925.",
+"where": [
+"map",
+"library",
+"attic"
+],
+"page": "episodes/ep01-forty-feet-down.html",
+"transcript": "transcripts/ep01-forty-feet-down.html"
+},
+{
+"id": "ep-ep02",
+"kind": "episode",
+"title": "Episode 2: The Lady in Black",
+"text": "The Lady in Black of Fort Warren, Boston Harbor.",
+"where": [
+"map",
+"library",
+"attic"
+],
+"page": "episodes/ep02-lady-in-black.html",
+"transcript": "transcripts/ep02-lady-in-black.html"
+},
+{
+"id": "ep-ep03",
+"kind": "episode",
+"title": "Episode 3: Welcome to the Ether Dome",
+"text": "The first public ether surgery, and the three men who claimed it.",
+"where": [
+"map",
+"library",
+"attic"
+],
+"page": "episodes/ep03-ether-dome.html",
+"transcript": "transcripts/ep03-ether-dome.html",
+"found": [
+"thing-a-portrait-dr-john-collins-warren",
+"thing-a-portrait-william-morton",
+"thing-a-painting-the-first-operation-under-ether",
+"thing-a-wire-frame-ether-mask"
+]
+},
+{
+"id": "ep-ep04",
+"kind": "episode",
+"title": "Episode 4: A Turkey for Mr. Littlefield",
+"text": "The disappearance of Dr. George Parkman and the trial of Professor John White Webster.",
+"where": [
+"map",
+"library",
+"attic"
+],
+"page": "episodes/ep04-turkey-for-mr-littlefield.html",
+"transcript": "transcripts/ep04-turkey-for-mr-littlefield.html",
+"found": [
+"thing-a-classroom-skeleton-on-a-stand-mr-bones"
+]
+},
+{
+"id": "ep-ep05",
+"kind": "episode",
+"title": "Episode 5: Worth His Weight in Dimes",
+"text": "Scollay Square’s dime museums and Isaac W. Sprague, the Living Skeleton.",
+"where": [
+"map",
+"library",
+"attic"
+],
+"page": "episodes/ep05-worth-his-weight-in-dimes.html",
+"transcript": "transcripts/ep05-worth-his-weight-in-dimes.html"
+},
+{
+"id": "ep-ep06",
+"kind": "episode",
+"title": "Episode 6: Boon Appétit",
+"text": "The wreck of the Nottingham Galley on Boon Island, and the two accounts of what the survivors did.",
+"where": [
+"map",
+"library",
+"attic"
+],
+"page": "episodes/ep06-boon-appetit.html",
+"transcript": "transcripts/ep06-boon-appetit.html"
+},
+{
+"id": "ep-ep07",
+"kind": "episode",
+"title": "Episode 7: A Long Winter’s Nap",
+"text": "The poisoned Christmas whiskey of 1919 and the Brooklyn undertaker who sold it.",
+"where": [
+"map",
+"library",
+"attic"
+],
+"page": "episodes/ep07-a-long-winters-nap.html",
+"transcript": "transcripts/ep07-a-long-winters-nap.html"
+},
+{
+"id": "ep-ep01f",
+"kind": "episode",
+"title": "Footnotes: The Pickwick Club",
+"text": "What didn’t fit in Episode 1, including Lieutenant Benjamin Alexander and the trial.",
+"where": [
+"map",
+"library",
+"attic"
+],
+"page": "episodes/ep01-footnotes-pickwick.html",
+"transcript": "transcripts/ep01-footnotes-pickwick.html"
+},
+{
+"id": "thing-a-ballot-box-a-black-ball-and-a-white",
+"kind": "thing",
+"title": "A ballot box, a black ball and a white",
+"text": "Black ball, white ball. We vote on what to look into next. The black balls always win.",
+"where": [
+"society"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-banjo",
+"kind": "thing",
+"title": "A banjo",
+"text": "",
+"where": [
+"music"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-bare-bulb-on-a-cord",
+"kind": "thing",
+"title": "A bare bulb on a cord",
+"text": "Atticus wired it in 1911. It hums a note he says is a B flat. It flickers when someone says his name downstairs.",
+"where": [
+"attic"
+],
+"see": [
+"who-atticus"
+],
+"curator": false
+},
+{
+"id": "thing-a-barrel-of-rolled-charts",
+"kind": "thing",
+"title": "A barrel of rolled charts",
+"text": "",
+"where": [
+"map"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-bench-along-the-table",
+"kind": "thing",
+"title": "A bench along the table",
+"text": "Sit. Nobody leaves this kitchen without eating something. Nobody.",
+"where": [
+"celkitchen"
+],
+"see": [],
+"curator": true
+},
+{
+"id": "thing-a-bench-for-sitting-up-here",
+"kind": "thing",
+"title": "A bench, for sitting up here",
+"text": "Sit. You can see the harbour, the hill, and half the city’s chimneys. Most nights I come up here with tea and pretend I’m not counting lit windows.",
+"where": [
+"roof"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-besom-by-the-door",
+"kind": "thing",
+"title": "A besom by the door",
+"text": "For the floor. Only for the floor. Whatever you’ve heard.",
+"where": [
+"celkitchen"
+],
+"see": [],
+"curator": true
+},
+{
+"id": "thing-a-big-lush-cannabis-plant-in-a-terracotta-pot",
+"kind": "thing",
+"title": "A big, lush cannabis plant in a terracotta pot",
+"text": "Hemp, Atticus calls it, as if that makes it rope. It does not make it rope.",
+"where": [
+"glass"
+],
+"see": [
+"who-atticus"
+],
+"curator": false
+},
+{
+"id": "thing-a-birdcage-with-a-very-small-skeleton-in-it",
+"kind": "thing",
+"title": "A birdcage with a very small skeleton in it",
+"text": "Pip. He still sings, on the anniversary. Don’t ask which anniversary.",
+"where": [
+"private"
+],
+"see": [
+"who-bones"
+],
+"curator": true
+},
+{
+"id": "thing-a-black-marble-fireplace-nearly-out",
+"kind": "thing",
+"title": "A black marble fireplace, nearly out",
+"text": "",
+"where": [
+"parlor"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-bookcase-of-detective-stories",
+"kind": "thing",
+"title": "A bookcase of detective stories",
+"text": "Detective stories, train timetables and a dictionary with half the pages turned down.",
+"where": [
+"penelope"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-bookcase-that-swings-through-to-the-s-ance-par",
+"kind": "thing",
+"title": "A bookcase that swings: through to the séance parlor",
+"text": "",
+"where": [
+"library"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-botanical-plate-deadly-nightshade",
+"kind": "thing",
+"title": "A botanical plate: deadly nightshade",
+"text": "",
+"where": [
+"bath"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-bowl-of-rosehips",
+"kind": "thing",
+"title": "A bowl of rosehips",
+"text": "For the winter. A spoonful of the syrup and you won’t catch what’s going round. She makes enough for half the North End and charges none of them.",
+"where": [
+"celkitchen"
+],
+"see": [],
+"curator": true
+},
+{
+"id": "thing-a-brass-daybed-with-a-striped-quilt-and-a-cloche",
+"kind": "thing",
+"title": "A brass daybed with a striped quilt, and a cloche hat on the bedpost",
+"text": "A daybed. She sleeps when the story does, and not before.",
+"where": [
+"penelope"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-brass-orrery-the-planets-where-the-family-want",
+"kind": "thing",
+"title": "A brass orrery: the planets, where the family wants them",
+"text": "The planets as the family wants them, not as they are. When the sky catches up with the orrery, the linen cupboard opens. Not yet.",
+"where": [
+"occult"
+],
+"see": [],
+"curator": true
+},
+{
+"id": "thing-a-brass-plate-experiments-through-there",
+"kind": "thing",
+"title": "A brass plate: Experiments. Through there.",
+"text": "",
+"where": [
+"private"
+],
+"see": [],
+"curator": true
+},
+{
+"id": "thing-a-brass-plate-lantern-lancet",
+"kind": "thing",
+"title": "A brass plate: Lantern & Lancet",
+"text": "The plate is loose, and warm. Behind it, something clicks, and stops. Members only.",
+"where": [
+"hall"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-brass-telescope-on-a-tripod",
+"kind": "thing",
+"title": "A brass telescope on a tripod",
+"text": "",
+"where": [
+"map"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-bricked-up-arch-the-mortar-still-pale-vault-no",
+"kind": "thing",
+"title": "A bricked-up arch, the mortar still pale: VAULT, not till the thaw",
+"text": "Bricked up, recently. Behind it, the receiving vault, where the winter dead waited for the thaw. Not until the twenty-seventh.",
+"where": [
+"tunnels"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-brown-bottle-labelled-ether",
+"kind": "thing",
+"title": "A brown bottle labelled ETHER",
+"text": "Don’t sniff it! … Well. Sit down a moment.",
+"where": [
+"lab"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-candelabrum",
+"kind": "thing",
+"title": "A candelabrum",
+"text": "Beeswax. Tallow smells of the butcher’s, and we have enough of that downstairs.",
+"where": [
+"society"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-candelabrum-2",
+"kind": "thing",
+"title": "A candelabrum",
+"text": "Three candles each end. Six for a meeting, one for a vigil.",
+"where": [
+"society"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-candle",
+"kind": "thing",
+"title": "A candle",
+"text": "",
+"where": [
+"tunnels"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-candlestick-telephone",
+"kind": "thing",
+"title": "A candlestick telephone",
+"text": "Hello? … Nobody. There’s never anybody. There’s breathing, sometimes.",
+"where": [
+"hall"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-candlestick-telephone-2",
+"kind": "thing",
+"title": "A candlestick telephone",
+"text": "Penelope’s line goes straight to the city desk. The city desk does not always want it to.",
+"where": [
+"penelope"
+],
+"see": [
+"who-penelope"
+],
+"curator": false
+},
+{
+"id": "thing-a-cathedral-radio-her-reports",
+"kind": "thing",
+"title": "A cathedral radio: her reports",
+"text": "",
+"where": [
+"penelope"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-cello-leaning-on-the-wall",
+"kind": "thing",
+"title": "A cello, leaning on the wall",
+"text": "The cello. Atticus’s, though he says he only holds it for a friend.",
+"where": [
+"music"
+],
+"see": [
+"who-atticus"
+],
+"curator": false
+},
+{
+"id": "thing-a-chair-pulled-up-to-the-table",
+"kind": "thing",
+"title": "A chair, pulled up to the table",
+"text": "",
+"where": [
+"parlor"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-chair-pulled-up-to-the-table-2",
+"kind": "thing",
+"title": "A chair, pulled up to the table",
+"text": "",
+"where": [
+"parlor"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-chaise-longue-and-a-book-left-face-down-poe",
+"kind": "thing",
+"title": "A chaise longue, and a book left face down: Poe",
+"text": "Poe: Tales of Mystery and Imagination. I keep him face down so he can’t see what I get up to.",
+"where": [
+"private"
+],
+"see": [],
+"curator": true
+},
+{
+"id": "thing-a-chalkboard-the-subject-s-tally",
+"kind": "thing",
+"title": "A chalkboard: the Subject’s tally",
+"text": "My tally. The frame, the works, and a good coat. The coat comes last.",
+"where": [
+"lab"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-chart-salt-sulphur-mercury",
+"kind": "thing",
+"title": "A chart: salt, sulphur, mercury",
+"text": "",
+"where": [
+"occult"
+],
+"see": [],
+"curator": true
+},
+{
+"id": "thing-a-classroom-skeleton-on-a-stand-mr-bones",
+"kind": "thing",
+"title": "A classroom skeleton on a stand: Mr. Bones",
+"text": "Mr. Bones, from the Medical College. Retired. He clatters when the trams go by. There are no trams.",
+"where": [
+"attic"
+],
+"see": [
+"who-bones",
+"ep-ep04"
+],
+"curator": false
+},
+{
+"id": "thing-a-claw-foot-tub-tap-to-run-a-bath-or-to-pull-the",
+"kind": "thing",
+"title": "A claw-foot tub. Tap to run a bath, or to pull the plug",
+"text": "Out it goes. All the way down to the harbour, eventually.",
+"where": [
+"bath"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-clock-on-the-mantel-stopped",
+"kind": "thing",
+"title": "A clock on the mantel, stopped",
+"text": "",
+"where": [
+"parlor"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-concertina",
+"kind": "thing",
+"title": "A concertina",
+"text": "",
+"where": [
+"music"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-console-table-flowers-bath-oils-a-powder-box-a",
+"kind": "thing",
+"title": "A console table: flowers, bath oils, a powder box, a candle, and towels",
+"text": "Fresh towels on the shelf. Warm ones, if the geyser’s been on.",
+"where": [
+"bath"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-copper-alembic-on-a-little-furnace",
+"kind": "thing",
+"title": "A copper alembic on a little furnace",
+"text": "The alembic. Heat in the pot, vapour in the head, drops down the beak. The Pickmans have distilled everything in this house at least once.",
+"where": [
+"lab"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-copper-gas-geyser-light-with-caution",
+"kind": "thing",
+"title": "A copper gas geyser: light with caution",
+"text": "Whoomp. Hot water in ten minutes, eyebrows in a fortnight.",
+"where": [
+"bath"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-copper-kettle-on-the-hob",
+"kind": "thing",
+"title": "A copper kettle on the hob",
+"text": "Always just short of the boil. Tea’s the first thing she offers, and the last thing she’d let you leave without.",
+"where": [
+"celkitchen"
+],
+"see": [],
+"curator": true
+},
+{
+"id": "thing-a-corner-cupboard",
+"kind": "thing",
+"title": "A corner cupboard",
+"text": "Linen, candles, a mourning brooch, and a child’s drawing of a woman with a red hat. It is signed P.",
+"where": [
+"celkitchen"
+],
+"see": [],
+"curator": true
+},
+{
+"id": "thing-a-crate-stamped-the-subject-parts-to-follow",
+"kind": "thing",
+"title": "A crate stamped: the Subject, parts to follow",
+"text": "Parts to follow. They come with the episodes. The first of the works is due with the next one.",
+"where": [
+"lab"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-cross-stitch-sampler-home-is-where-the-heart-i",
+"kind": "thing",
+"title": "A cross-stitch sampler: Home is where the heart is, with a note pinned underneath. Tap to look closer",
+"text": "red and black cross-stitch on linen, the hearts anatomically correct",
+"where": [
+"kitchen"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-crow-feeding-post-peanuts-a-perch-water-and-a-",
+"kind": "thing",
+"title": "A crow feeding post: peanuts, a perch, water, and a saucer of shiny things",
+"text": "That’s Bartholomew. He brings me things. I bring him peanuts. It’s the most honest arrangement in this house.",
+"where": [
+"out"
+],
+"see": [
+"who-bartholomew"
+],
+"curator": false
+},
+{
+"id": "thing-a-crow-on-the-ridge",
+"kind": "thing",
+"title": "A crow on the ridge",
+"text": "Bartholomew. He followed you up. He follows everyone up.",
+"where": [
+"roof"
+],
+"see": [
+"who-bartholomew"
+],
+"curator": false
+},
+{
+"id": "thing-a-crow-watching-from-the-branch",
+"kind": "thing",
+"title": "A crow, watching from the branch",
+"text": "Bartholomew. He’s judging you. Bring peanuts and he’ll stop.",
+"where": [
+"out"
+],
+"see": [
+"who-bartholomew"
+],
+"curator": false
+},
+{
+"id": "thing-a-crystal-ball-on-a-small-table",
+"kind": "thing",
+"title": "A crystal ball on a small table",
+"text": "The spirits say no, and they’re laughing.",
+"where": [
+"parlor"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-dark-mirror-over-the-mantel",
+"kind": "thing",
+"title": "A dark mirror over the mantel",
+"text": "You, and the room behind you. Count the chairs.",
+"where": [
+"parlor"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-decanter-on-the-table-corpse-reviver",
+"kind": "thing",
+"title": "A decanter, on the table: Corpse Reviver",
+"text": "Corpse Reviver, for after meetings. Brandy, vermouth, and something Petunia adds from a dropper.",
+"where": [
+"society"
+],
+"see": [
+"who-petunia"
+],
+"curator": false
+},
+{
+"id": "thing-a-divination-table-cards-runes-a-pendulum-a-teac",
+"kind": "thing",
+"title": "A divination table: cards, runes, a pendulum, a teacup",
+"text": "The cards say a journey. They always say a journey.",
+"where": [
+"occult"
+],
+"see": [],
+"curator": true
+},
+{
+"id": "thing-a-dress-form-in-a-half-mourning-dress-plum-silk-",
+"kind": "thing",
+"title": "A dress form in a half-mourning dress: plum silk, trimmed in black",
+"text": "It came with the house, like most things up here. It moves when you’re not looking. It’s fine.",
+"where": [
+"attic"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-dressing-gown-on-a-hook",
+"kind": "thing",
+"title": "A dressing gown on a hook",
+"text": "",
+"where": [
+"bath"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-fern",
+"kind": "thing",
+"title": "A fern",
+"text": "A Boston fern. It’s survived three editors and a fire.",
+"where": [
+"penelope"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-fig-tree-in-a-pot-wrapped-in-burlap",
+"kind": "thing",
+"title": "A fig tree in a pot, wrapped in burlap",
+"text": "Don’t unwrap it. It’s sleeping. It bites.",
+"where": [
+"out"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-fig-tree-wrapped-up-for-the-winter",
+"kind": "thing",
+"title": "A fig tree, wrapped up for the winter",
+"text": "Every fig in the North End gets wrapped like a mummy for the winter: burlap, twine, a bucket for a hat. Mine is the only one with a toe tag.",
+"where": [
+"out"
+],
+"see": [
+"ep-pad"
+],
+"curator": false
+},
+{
+"id": "thing-a-four-poster-bed-with-black-velvet-hangings",
+"kind": "thing",
+"title": "A four-poster bed with black velvet hangings",
+"text": "Black hangings. They hide the dust and the bloodstains, and they look marvellous.",
+"where": [
+"private"
+],
+"see": [],
+"curator": true
+},
+{
+"id": "thing-a-french-horn",
+"kind": "thing",
+"title": "A French horn",
+"text": "",
+"where": [
+"music"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-gas-lamp",
+"kind": "thing",
+"title": "A gas lamp",
+"text": "",
+"where": [
+"land"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-gas-lamp-across-the-street",
+"kind": "thing",
+"title": "A gas lamp across the street",
+"text": "The lamplighter comes at dusk. He doesn’t look at our house.",
+"where": [
+"out"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-glass-case-of-surgical-instruments",
+"kind": "thing",
+"title": "A glass case of surgical instruments",
+"text": "The amputation saw, the trephine for the skull, bone forceps, the long catlin knife, the mallet, a tourniquet. All clean. Mostly.",
+"where": [
+"society"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-glass-case-chained-not-for-lending",
+"kind": "thing",
+"title": "A glass case, chained: not for lending",
+"text": "The chain falls loose for you. The case swings back…",
+"where": [
+"library"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-glass-case-locked-season-one",
+"kind": "thing",
+"title": "A glass case, locked: Season One",
+"text": "",
+"where": [
+"attic"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-glass-fern-case",
+"kind": "thing",
+"title": "A glass fern case",
+"text": "A Wardian case. Every parlor in Boston had ferns in glass in the 1850s. Fern madness, they called it.",
+"where": [
+"glass"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-glass-retort-over-a-spirit-lamp",
+"kind": "thing",
+"title": "A glass retort over a spirit lamp",
+"text": "Something purple, reducing nicely. Don’t breathe in for a bit.",
+"where": [
+"lab"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-globe",
+"kind": "thing",
+"title": "A globe",
+"text": "It spins. It always stops at Boston. I’ve stopped asking why.",
+"where": [
+"map"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-gramophone-on-the-record-cabinet-tap-to-play-t",
+"kind": "thing",
+"title": "A gramophone on the record cabinet. Tap to play the theme.",
+"text": "",
+"where": [
+"music"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-great-book-open-on-a-lectern",
+"kind": "thing",
+"title": "A great book open on a lectern",
+"text": "The Footnotes Everything that didn’t fit in an episode ends up written in here: the dates, the doubts, the bits I can’t prove. Read the transcripts",
+"where": [
+"library"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-great-chart-of-new-england-tap-to-open-the-map",
+"kind": "thing",
+"title": "A great chart of New England. Tap to open the map board.",
+"text": "own tap goes in first, so each souvenir",
+"where": [
+"map"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-great-lever-on-the-electrical-panel",
+"kind": "thing",
+"title": "A great lever on the electrical panel",
+"text": "Curator’s privilege: a rehearsal. Nobody else gets one.",
+"where": [
+"lab"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-great-tentacle-standing-up-out-of-its-pot-do-n",
+"kind": "thing",
+"title": "A great tentacle, standing up out of its pot: do not feed",
+"text": "",
+"where": [
+"glass"
+],
+"see": [
+"who-lodger"
+],
+"curator": false
+},
+{
+"id": "thing-a-green-banker-s-lamp",
+"kind": "thing",
+"title": "A green banker’s lamp",
+"text": "Green glass. She says it’s easier on the eyes at three in the morning. She would know.",
+"where": [
+"penelope"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-hair-wreath-in-a-shadow-box-in-memory",
+"kind": "thing",
+"title": "A hair wreath in a shadow box: In Memory",
+"text": "",
+"where": [
+"parlor"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-high-backed-settle-by-the-fire-a-shawl-a-baske",
+"kind": "thing",
+"title": "A high-backed settle by the fire, a shawl, a basket of herbs",
+"text": "Her seat. The shawl is still warm. The basket’s from the morning: she walks to the Common before light, while the dew’s on.",
+"where": [
+"celkitchen"
+],
+"see": [],
+"curator": true
+},
+{
+"id": "thing-a-horoscope-wheel-framed",
+"kind": "thing",
+"title": "A horoscope wheel, framed",
+"text": "The twelve houses. Celandine set the house’s own chart the night it was built. It says “a house of many returns”. Atticus laughed for a week.",
+"where": [
+"astro"
+],
+"see": [
+"who-atticus",
+"who-celandine"
+],
+"curator": true
+},
+{
+"id": "thing-a-label-the-works-keep-cool",
+"kind": "thing",
+"title": "A label: the works, keep cool",
+"text": "The works: everything that makes a body more than a coat rack. One jar for each, as the season brings them.",
+"where": [
+"lab"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-lantern-hanging-from-the-roof",
+"kind": "thing",
+"title": "A lantern hanging from the roof",
+"text": "Paraffin. It keeps the frost off the belladonna on the bad nights. The tentacled one leans toward it.",
+"where": [
+"glass"
+],
+"see": [
+"who-lodger"
+],
+"curator": false
+},
+{
+"id": "thing-a-letter-on-the-bench-sealed-addressed-to-p",
+"kind": "thing",
+"title": "A letter on the bench, sealed, addressed to P.",
+"text": "His letter to Petunia, sealed, about a medium in Boston. Not to be opened until the twenty-seventh. He wrote that on the back, twice.",
+"where": [
+"tunnels"
+],
+"see": [
+"who-petunia"
+],
+"curator": false
+},
+{
+"id": "thing-a-lightning-rod",
+"kind": "thing",
+"title": "A lightning rod",
+"text": "Atticus put it up. He says it’s for safety. He stands under it in storms.",
+"where": [
+"roof"
+],
+"see": [
+"who-atticus"
+],
+"curator": false
+},
+{
+"id": "thing-a-lit-window",
+"kind": "thing",
+"title": "A lit window",
+"text": "The parlor. Somebody’s left a candle going. Somebody always has.",
+"where": [
+"out"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-little-painting-of-the-sea-at-dusk-signed-p-p",
+"kind": "thing",
+"title": "A little painting of the sea at dusk, signed P.P.",
+"text": "",
+"where": [
+"bath"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-little-side-table-with-a-lamp",
+"kind": "thing",
+"title": "A little side table with a lamp",
+"text": "",
+"where": [
+"land"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-longcase-clock",
+"kind": "thing",
+"title": "A longcase clock",
+"text": "",
+"where": [
+"hall"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-mandrake-with-a-face",
+"kind": "thing",
+"title": "A mandrake, with a face",
+"text": "Don’t pull it up. The old herbals say its scream kills whoever hears it. I’ve never tested it. I’ve been tempted.",
+"where": [
+"glass"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-mannequin-in-an-enormous-dress-and-an-enormous",
+"kind": "thing",
+"title": "A mannequin in an enormous dress and an enormous hat",
+"text": "Aunt Celandine’s afternoon dress, 1885, with the bustle. The hat has a whole ostrich on it, more or less.",
+"where": [
+"attic"
+],
+"see": [
+"who-celandine"
+],
+"curator": false
+},
+{
+"id": "thing-a-marble-mortar-and-pestle",
+"kind": "thing",
+"title": "A marble mortar and pestle",
+"text": "She grinds with the left hand and stirs with the right, and she won’t say why. Petunia does the same. She doesn’t know she does.",
+"where": [
+"celkitchen"
+],
+"see": [
+"who-petunia"
+],
+"curator": true
+},
+{
+"id": "thing-a-mortar-and-pestle",
+"kind": "thing",
+"title": "A mortar and pestle",
+"text": "Ground bone, for the garden. The roses love it.",
+"where": [
+"lab"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-music-stand",
+"kind": "thing",
+"title": "A music stand",
+"text": "",
+"where": [
+"music"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-musical-saw",
+"kind": "thing",
+"title": "A musical saw",
+"text": "",
+"where": [
+"music"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-narrow-cot",
+"kind": "thing",
+"title": "A narrow cot",
+"text": "",
+"where": [
+"tunnels"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-painting-the-first-operation-under-ether",
+"kind": "thing",
+"title": "A painting: the first operation under ether",
+"text": "The Ether Dome, October 1846. Episode three, if you were listening. The man on the table felt nothing, and said so afterwards.",
+"where": [
+"society"
+],
+"see": [
+"ep-ep03"
+],
+"curator": false
+},
+{
+"id": "thing-a-pedal-harp-tap-to-run-your-hand-across-the-str",
+"kind": "thing",
+"title": "A pedal harp. Tap to run your hand across the strings",
+"text": "Nobody plays it. It plays itself, on wet nights.",
+"where": [
+"music"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-pewter-bleeding-bowl-on-a-hook",
+"kind": "thing",
+"title": "A pewter bleeding bowl on a hook",
+"text": "A bleeding bowl, with the lines for measuring ounces. Bleeding never cured anything. I keep it to remind me.",
+"where": [
+"lab"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-phonograph-with-a-great-brass-horn-and-a-crate",
+"kind": "thing",
+"title": "A phonograph with a great brass horn, and a crate of 78s",
+"text": "A tango, on a record from Buenos Aires, 1913. Atticus won’t dance it. The coat stand will.",
+"where": [
+"attic"
+],
+"see": [
+"who-atticus"
+],
+"curator": false
+},
+{
+"id": "thing-a-pin-on-the-map",
+"kind": "thing",
+"title": "A pin on the map:",
+"text": "",
+"where": [
+"map"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-plan-chest-of-star-charts",
+"kind": "thing",
+"title": "A plan chest of star charts",
+"text": "Five drawers of charts: one for every member of the family, cast at birth. Mine is in the bottom drawer. I have read it. I disagree with it.",
+"where": [
+"astro"
+],
+"see": [],
+"curator": true
+},
+{
+"id": "thing-a-plan-chest-maps-of-the-stories-one-drawer-each",
+"kind": "thing",
+"title": "A plan chest: maps of the stories, one drawer each",
+"text": "",
+"where": [
+"map"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-portable-gramophone-and-a-jazz-record",
+"kind": "thing",
+"title": "A portable gramophone and a jazz record",
+"text": "Jazz, loud. Petunia bangs on the ceiling. Penelope turns it up.",
+"where": [
+"penelope"
+],
+"see": [
+"who-petunia",
+"who-penelope"
+],
+"curator": false
+},
+{
+"id": "thing-a-portrait-under-a-black-veil",
+"kind": "thing",
+"title": "A portrait under a black veil",
+"text": "Family. We don’t talk about her in the parlor. She can hear the parlor.",
+"where": [
+"parlor"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-portrait-a-n",
+"kind": "thing",
+"title": "A portrait: A.N.",
+"text": "Atticus, tipping his hat to the painter. He was doing it to annoy me.",
+"where": [
+"music"
+],
+"see": [
+"who-atticus"
+],
+"curator": false
+},
+{
+"id": "thing-a-portrait-c-p",
+"kind": "thing",
+"title": "A portrait: C.P.",
+"text": "Great-Aunt Celandine. She played the glass harmonica until it drove her out of her mind, or she said it did.",
+"where": [
+"music"
+],
+"see": [
+"who-celandine"
+],
+"curator": false
+},
+{
+"id": "thing-a-portrait-dr-john-collins-warren",
+"kind": "thing",
+"title": "A portrait: Dr. John Collins Warren",
+"text": "Warren. He held the knife at the first operation under ether, across the river in 1846, and said “Gentlemen, this is no humbug.” We drink to him.",
+"where": [
+"society"
+],
+"see": [
+"ep-ep03"
+],
+"curator": false
+},
+{
+"id": "thing-a-portrait-p-p",
+"kind": "thing",
+"title": "A portrait: P.P.",
+"text": "Me, in my best hat. The painter asked me to smile. I declined.",
+"where": [
+"music"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-portrait-william-morton",
+"kind": "thing",
+"title": "A portrait: William Morton",
+"text": "Morton, the dentist who held the ether. He spent the rest of his life trying to get paid for it. We drink to him too, a little less.",
+"where": [
+"society"
+],
+"see": [
+"ep-ep03"
+],
+"curator": false
+},
+{
+"id": "thing-a-pot-of-something-pale-that-grows-better-in-moo",
+"kind": "thing",
+"title": "A pot of something pale, that grows better in moonlight",
+"text": "Moonflowers. They open at dusk and close when anyone looks at them directly. So: don’t.",
+"where": [
+"roof"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-press-camera-with-a-flash",
+"kind": "thing",
+"title": "A press camera with a flash",
+"text": "A press camera. The flash takes your eyebrows and gives you a headline.",
+"where": [
+"penelope"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-print-liphas-l-vi-s-baphomet-1856-tap-to-look-",
+"kind": "thing",
+"title": "A print: Éliphas Lévi’s Baphomet, 1856. Tap to look closer",
+"text": "Lévi drew him for his book on high magic. The family thought he looked like Uncle Ambrose.",
+"where": [
+"occult"
+],
+"see": [],
+"curator": true
+},
+{
+"id": "thing-a-rack-of-surgical-instruments-on-the-wall",
+"kind": "thing",
+"title": "A rack of surgical instruments on the wall",
+"text": "The amputation saw, a trephine for opening skulls, bone forceps, a catlin knife, a mallet, and a tourniquet. In that order, usually.",
+"where": [
+"lab"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-radiator-ticking",
+"kind": "thing",
+"title": "A radiator, ticking",
+"text": "The furnace is in the cellar, and Atticus is in charge of it. The radiators knock when he’s pleased.",
+"where": [
+"society"
+],
+"see": [
+"who-atticus"
+],
+"curator": false
+},
+{
+"id": "thing-a-rag-rug-before-the-hearth",
+"kind": "thing",
+"title": "A rag rug before the hearth",
+"text": "Braided from old dresses. There’s a stripe of Delphine’s wedding silk in it, down near the edge, where you step.",
+"where": [
+"celkitchen"
+],
+"see": [],
+"curator": true
+},
+{
+"id": "thing-a-ring-in-the-floor-at-the-foot-of-the-bed-a-cha",
+"kind": "thing",
+"title": "A ring in the floor at the foot of the bed, a chain, and a cuff lined in red velvet",
+"text": "Velvet-lined. I’m not a monster. Well. Not in that respect.",
+"where": [
+"private"
+],
+"see": [],
+"curator": true
+},
+{
+"id": "thing-a-rocking-horse",
+"kind": "thing",
+"title": "A rocking horse",
+"text": "It rocks by itself sometimes. Draughts. Let’s say draughts.",
+"where": [
+"attic"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-roll-of-surgical-instruments",
+"kind": "thing",
+"title": "A roll of surgical instruments",
+"text": "Scalpels, lancets, a tenaculum. Clean, all of them. Cleaner than you’d think.",
+"where": [
+"lab"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-round-window",
+"kind": "thing",
+"title": "A round window",
+"text": "The only window up here. The pigeons think it’s theirs.",
+"where": [
+"attic"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-sack-of-bone-meal-by-the-door-tap-to-feed-the-",
+"kind": "thing",
+"title": "A sack of bone meal by the door. Tap to feed the plants.",
+"text": "Fed already. Too much bone meal and the roses start asking for more.",
+"where": [
+"glass"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-safety-bell-on-a-post-its-cord-running-down-in",
+"kind": "thing",
+"title": "A safety bell on a post, its cord running down into the empty grave",
+"text": "A safety bell. In case the buried wake up. Hers rings now and then, and nothing is pulling the cord.",
+"where": [
+"beyond"
+],
+"see": [],
+"curator": true
+},
+{
+"id": "thing-a-saucer-of-shiny-gifts",
+"kind": "thing",
+"title": "A saucer of shiny gifts",
+"text": "Buttons, a key, a thimble. The crows bring them. Bring peanuts and they’ll bring you something too.",
+"where": [
+"out"
+],
+"see": [
+"who-bartholomew"
+],
+"curator": false
+},
+{
+"id": "thing-a-schooner-tied-up-at-the-wharf-lamps-lit-below",
+"kind": "thing",
+"title": "A schooner tied up at the wharf, lamps lit below",
+"text": "The Margaret Ann, out of Halifax, they say. Her papers say salt cod. Her hold says otherwise, and it says it in a whisper.",
+"where": [
+"gater"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-sea-chest",
+"kind": "thing",
+"title": "A sea chest",
+"text": "",
+"where": [
+"map"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-seed-cabinet-rare-medicinal-and-poisonous-seed",
+"kind": "thing",
+"title": "A seed cabinet: rare, medicinal and poisonous seeds. Tap to open it.",
+"text": "",
+"where": [
+"glass"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-shelf-of-bath-oils-in-coloured-glass-and-a-fer",
+"kind": "thing",
+"title": "A shelf of bath oils in coloured glass, and a fern",
+"text": "Rose oil, lavender oil, bergamot, and one small brown bottle at the end that Petunia keeps an eye on.",
+"where": [
+"bath"
+],
+"see": [
+"who-petunia"
+],
+"curator": false
+},
+{
+"id": "thing-a-shelf-of-books",
+"kind": "thing",
+"title": "A shelf of books",
+"text": "Gray’s, Vesalius, Bell on the nerves, and a cookbook. The cookbook is the most dangerous.",
+"where": [
+"lab"
+],
+"see": [
+"who-vesalius"
+],
+"curator": false
+},
+{
+"id": "thing-a-shelf-of-meteorites",
+"kind": "thing",
+"title": "A shelf of meteorites",
+"text": "Stones that fell out of the sky. She bought them from sailors and believed every story they told. Hold one: they’re heavier than they should be.",
+"where": [
+"astro"
+],
+"see": [],
+"curator": true
+},
+{
+"id": "thing-a-shelf-soap-a-razor-a-little-brown-bottle",
+"kind": "thing",
+"title": "A shelf: soap, a razor, a little brown bottle",
+"text": "",
+"where": [
+"bath"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-ship-in-a-bottle",
+"kind": "thing",
+"title": "A ship in a bottle",
+"text": "",
+"where": [
+"map"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-sign-pickman-house-rooms-to-let",
+"kind": "thing",
+"title": "A sign: Pickman House, Rooms to Let",
+"text": "Rooms to let. Respectable lodgers only. We decide what respectable means.",
+"where": [
+"out"
+],
+"see": [
+"who-lodgers"
+],
+"curator": false
+},
+{
+"id": "thing-a-skull-with-something-growing-out-of-it",
+"kind": "thing",
+"title": "A skull with something growing out of it",
+"text": "Moss, and a little yellow flower. Nature finds a way to make even me look sentimental.",
+"where": [
+"glass"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-skull-made-into-a-candle-lamp",
+"kind": "thing",
+"title": "A skull, made into a candle lamp",
+"text": "Yorick. Not that one. Another one. He doesn’t mind the candle.",
+"where": [
+"private"
+],
+"see": [],
+"curator": true
+},
+{
+"id": "thing-a-slate-on-a-stake-peanuts-paid-in-shinies",
+"kind": "thing",
+"title": "A slate on a stake: PEANUTS, paid in shinies",
+"text": "My terms, chalked up. They read better than most lodgers.",
+"where": [
+"out"
+],
+"see": [
+"who-lodgers"
+],
+"curator": false
+},
+{
+"id": "thing-a-small-window-frosted",
+"kind": "thing",
+"title": "A small window, frosted",
+"text": "",
+"where": [
+"bath"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-snake-coiled-up-out-of-the-bath-drain-coax-it-",
+"kind": "thing",
+"title": "A snake, coiled up out of the bath drain. Coax it back down, then put the plug in.",
+"text": "Back down the drain, and the plug in after it. It wasn’t poisonous. Probably. Petunia says it’s a garter snake. Atticus says it’s Gerald.",
+"where": [
+"bath"
+],
+"see": [
+"who-petunia",
+"who-atticus",
+"who-lodger"
+],
+"curator": false
+},
+{
+"id": "thing-a-speaking-tube-marked-tunnels",
+"kind": "thing",
+"title": "A speaking tube, marked TUNNELS",
+"text": "You blow the whistle. A long way down, Atticus: “Is it supper?” It is not supper.",
+"where": [
+"hall"
+],
+"see": [
+"who-atticus"
+],
+"curator": false
+},
+{
+"id": "thing-a-specimen-jar-labelled",
+"kind": "thing",
+"title": "A specimen jar labelled",
+"text": "Misfiled. Somebody wrote “seat of the s…” on the label and I crossed it out. It arrives last.",
+"where": [
+"lab"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-spirit-photograph-a-woman-and-someone-behind-h",
+"kind": "thing",
+"title": "A spirit photograph: a woman, and someone behind her",
+"text": "William Mumler, Boston, 1862. He photographed Mary Todd Lincoln with Abraham’s hands on her shoulders. He was tried for fraud and acquitted.",
+"where": [
+"parlor"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-stack-of-newspapers",
+"kind": "thing",
+"title": "A stack of newspapers",
+"text": "Every paper in Boston, every morning. She reads them to see who got it wrong.",
+"where": [
+"penelope"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-star-chart-pinned",
+"kind": "thing",
+"title": "A star chart, pinned",
+"text": "Her own chart of the winter sky, every star pricked through with a pin so she could hold it up to a candle.",
+"where": [
+"astro"
+],
+"see": [],
+"curator": true
+},
+{
+"id": "thing-a-star-chart-pinned-2",
+"kind": "thing",
+"title": "A star chart, pinned",
+"text": "The summer sky, with the planets drawn in where they stood on the day she was born. And on the day she died. She drew that one first.",
+"where": [
+"astro"
+],
+"see": [],
+"curator": true
+},
+{
+"id": "thing-a-star-chart-pinned-3",
+"kind": "thing",
+"title": "A star chart, pinned",
+"text": "A chart of a sky that isn’t ours. The constellations have no names, only initials. Some of them are family.",
+"where": [
+"astro"
+],
+"see": [],
+"curator": true
+},
+{
+"id": "thing-a-steamer-trunk-with-labels-and-a-suitcase-on-to",
+"kind": "thing",
+"title": "A steamer trunk with labels, and a suitcase on top",
+"text": "Paris, New York, Cairo. She went for the stories and came back with three more trunks. The suitcase is always packed. Always.",
+"where": [
+"penelope"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-stone-bird-bath-with-a-crow-drinking-at-the-ri",
+"kind": "thing",
+"title": "A stone bird bath, with a crow drinking at the rim",
+"text": "Fresh water every morning. Bartholomew washes his peanuts in it before he eats them. Fastidious.",
+"where": [
+"out"
+],
+"see": [
+"who-bartholomew"
+],
+"curator": false
+},
+{
+"id": "thing-a-stone-demijohn-aqua-vitae",
+"kind": "thing",
+"title": "A stone demijohn: Aqua Vitae",
+"text": "Water of life. Alcohol, for the specimens and occasionally for me.",
+"where": [
+"lab"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-storm-drain-in-the-path-with-an-iron-grate",
+"kind": "thing",
+"title": "A storm drain in the path, with an iron grate",
+"text": "up between the bars, and the crows come down all at once, shouting, and it’s gone. Rent paid. Bartholomew takes the payment.",
+"where": [
+"out"
+],
+"see": [
+"who-bartholomew"
+],
+"curator": false
+},
+{
+"id": "thing-a-strip-of-old-yellow-wallpaper-left-behind-the-",
+"kind": "thing",
+"title": "A strip of old yellow wallpaper, left behind the boxes",
+"text": "The paper came down the year I moved in. I missed a strip. I didn’t like the way it watched, and I’d rather not discuss it.",
+"where": [
+"attic"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-strongbox-marked-parcels",
+"kind": "thing",
+"title": "A strongbox marked Parcels",
+"text": "",
+"where": [
+"private"
+],
+"see": [],
+"curator": true
+},
+{
+"id": "thing-a-stuffed-owl-and-a-jet-casket",
+"kind": "thing",
+"title": "A stuffed owl and a jet casket",
+"text": "The owl came from a medium in Lynn. She said it carried the messages. It does look like it knows something.",
+"where": [
+"parlor"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-stuffed-raven-on-the-case",
+"kind": "thing",
+"title": "A stuffed raven on the case",
+"text": "Nevermore, says nobody. He was a gift from a Mr. Poe’s admirer. He came stuffed. I checked.",
+"where": [
+"attic"
+],
+"see": [
+"who-bartholomew"
+],
+"curator": false
+},
+{
+"id": "thing-a-tall-window-with-a-seat",
+"kind": "thing",
+"title": "A tall window, with a seat",
+"text": "The street. The lamplighter, the late cab, and once, a man carrying a coffin on his own. I didn’t ask.",
+"where": [
+"library"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-tally-scratched-into-the-brick",
+"kind": "thing",
+"title": "A tally scratched into the brick",
+"text": "Thirty-three. He says thirty-three. The wall says otherwise, but the wall has had a hard life.",
+"where": [
+"tunnels"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-tambourine",
+"kind": "thing",
+"title": "A tambourine",
+"text": "",
+"where": [
+"music"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-teacup-marked",
+"kind": "thing",
+"title": "A teacup marked",
+"text": "They come down for tea when the house is quiet.",
+"where": [
+"hall"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-tentacle-up-out-of-the-water-closet-push-it-ba",
+"kind": "thing",
+"title": "A tentacle, up out of the water closet. Push it back down.",
+"text": "Down it goes, with a noise like a boot leaving mud. Now shut the lid, quickly.",
+"where": [
+"bath"
+],
+"see": [
+"who-lodger"
+],
+"curator": false
+},
+{
+"id": "thing-a-tool-board-the-shears-a-trowel-a-hand-fork-glo",
+"kind": "thing",
+"title": "A tool board: the shears, a trowel, a hand fork, gloves and a dibber",
+"text": "The shears are back on their nail, where they belong. They were floating. I asked them not to.",
+"where": [
+"glass"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-tray-of-mourning-jewellery-jet-beads-a-hairwor",
+"kind": "thing",
+"title": "A tray of mourning jewellery: jet beads, a hairwork brooch",
+"text": "Jet from Whitby, and a brooch woven from someone’s hair. I collect them. Every one is somebody who was missed.",
+"where": [
+"attic"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-trench-coat-and-a-fedora-on-the-stand-a-press-",
+"kind": "thing",
+"title": "A trench coat and a fedora on the stand, a press card in the band",
+"text": "PRESS, says the card in the hat. It gets her into most places, and her smile gets her into the rest.",
+"where": [
+"penelope"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-trunk-marked-a-n",
+"kind": "thing",
+"title": "A trunk marked A. N.",
+"text": "",
+"where": [
+"tunnels"
+],
+"see": [
+"who-atticus"
+],
+"curator": false
+},
+{
+"id": "thing-a-two-headed-lamb-under-a-glass-dome",
+"kind": "thing",
+"title": "A two-headed lamb under a glass dome",
+"text": "A two-headed lamb, stuffed and mounted under glass. Born in Vermont in 1858, lived a day. The left head was the clever one.",
+"where": [
+"attic"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-typewriter-with-a-page-in-it",
+"kind": "thing",
+"title": "A typewriter with a page in it",
+"text": "",
+"where": [
+"penelope"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-violin",
+"kind": "thing",
+"title": "A violin",
+"text": "A fiddle. Every family has one. Ours plays at night with no one holding it.",
+"where": [
+"music"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-wall-lamp-over-the-daybed",
+"kind": "thing",
+"title": "A wall lamp over the daybed",
+"text": "Electric. She had it put in herself and didn’t ask. The house sulked for a week.",
+"where": [
+"penelope"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-washstand-basin-and-jug-tap-to-pour-or-to-empt",
+"kind": "thing",
+"title": "A washstand, basin and jug. Tap to pour, or to empty the basin",
+"text": "Cold water in the jug. Hot water from the geyser, if you’re brave.",
+"where": [
+"bath"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-watering-can",
+"kind": "thing",
+"title": "A watering can",
+"text": "You water the pots. They look grateful. It’s hard to tell with geraniums.",
+"where": [
+"out"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-watering-can-tap-to-water-the-glasshouse",
+"kind": "thing",
+"title": "A watering can. Tap to water the glasshouse.",
+"text": "They’ve had plenty. Drown a belladonna and it sulks for a week.",
+"where": [
+"glass"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-weathervane-a-crow-of-course",
+"kind": "thing",
+"title": "A weathervane: a crow, of course",
+"text": "It turns to face whoever’s on the roof. Not the wind. Whoever’s on the roof.",
+"where": [
+"roof"
+],
+"see": [
+"who-bartholomew"
+],
+"curator": false
+},
+{
+"id": "thing-a-whatnot-of-s-ance-things-a-trumpet-a-slate-a-p",
+"kind": "thing",
+"title": "A whatnot of séance things: a trumpet, a slate, a planchette, a bell jar of wax flowers, a skull",
+"text": "The trumpet floats round the table in the dark, and the voices come out of it. Luminous paint on the rim, so you can see it fly.",
+"where": [
+"parlor"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-window-seat-with-cushions-and-books-in-the-bas",
+"kind": "thing",
+"title": "A window seat with cushions, and books in the base",
+"text": "A good place to sit and watch the street. Vesalius thinks so too.",
+"where": [
+"land"
+],
+"see": [
+"who-vesalius"
+],
+"curator": false
+},
+{
+"id": "thing-a-window-curtains-half-drawn",
+"kind": "thing",
+"title": "A window, curtains half drawn",
+"text": "Across the way, a window that’s always lit and never has anyone in it. I watch it as much as it watches me.",
+"where": [
+"private"
+],
+"see": [],
+"curator": true
+},
+{
+"id": "thing-a-wing-chair-by-a-lamp",
+"kind": "thing",
+"title": "A wing chair by a lamp",
+"text": "My chair. It’s still warm. I haven’t been in it.",
+"where": [
+"library"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-wire-frame-ether-mask",
+"kind": "thing",
+"title": "A wire-frame ether mask",
+"text": "The mask goes over the nose and mouth, the gauze takes the drops, and you count backwards from ten. Nobody gets past six.",
+"where": [
+"lab"
+],
+"see": [
+"ep-ep03"
+],
+"curator": false
+},
+{
+"id": "thing-a-wooden-flute",
+"kind": "thing",
+"title": "A wooden flute",
+"text": "",
+"where": [
+"music"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-zodiac-wheel",
+"kind": "thing",
+"title": "A zodiac wheel",
+"text": "",
+"where": [
+"occult"
+],
+"see": [],
+"curator": true
+},
+{
+"id": "thing-aloe",
+"kind": "thing",
+"title": "Aloe",
+"text": "Aloe, for burns. In this house there are a lot of burns.",
+"where": [
+"glass"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-an-altar-with-candles-a-cup-and-a-book",
+"kind": "thing",
+"title": "An altar, with candles, a cup and a book",
+"text": "My grandmother’s altar. She believed in it. I believe in her.",
+"where": [
+"occult"
+],
+"see": [],
+"curator": true
+},
+{
+"id": "thing-an-armillary-sphere",
+"kind": "thing",
+"title": "An armillary sphere",
+"text": "",
+"where": [
+"astro"
+],
+"see": [],
+"curator": true
+},
+{
+"id": "thing-an-ashtray-on-the-sill-a-cigarette-still-burning",
+"kind": "thing",
+"title": "An ashtray on the sill, a cigarette still burning, and a pack of Harbour Lights",
+"text": "Harbour Lights, Turkish blend. She says they keep her awake on a story. They keep her awake, full stop.",
+"where": [
+"penelope"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-an-induction-coil",
+"kind": "thing",
+"title": "An induction coil",
+"text": "Don’t. Well. You did. Now your hair’s standing up.",
+"where": [
+"lab"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-an-iron-ring-in-the-floor-a-chain-an-open-shackl",
+"kind": "thing",
+"title": "An iron ring in the floor, a chain, an open shackle",
+"text": "",
+"where": [
+"lab"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-an-iron-ring-let-into-the-flagstones-by-the-slab",
+"kind": "thing",
+"title": "An iron ring let into the flagstones by the slab, with a chain and an open shackle",
+"text": "",
+"where": [
+"lab"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-an-iron-ring-let-into-the-flagstones-by-the-slab-2",
+"kind": "thing",
+"title": "An iron ring let into the flagstones by the slab, with a chain and an open shackle",
+"text": "",
+"where": [
+"lab"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-an-iron-table-and-chairs-under-a-striped-umbrell",
+"kind": "thing",
+"title": "An iron table and chairs, under a striped umbrella",
+"text": "Coffee out here in the mornings, if there is a morning. Atticus takes his black, and spills it.",
+"where": [
+"out"
+],
+"see": [
+"who-atticus"
+],
+"curator": false
+},
+{
+"id": "thing-an-ocarina",
+"kind": "thing",
+"title": "An ocarina",
+"text": "A clay ocarina. Little sweet potato, the Italians call it. Hollow, like me.",
+"where": [
+"music"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-an-oil-lamp-on-the-table",
+"kind": "thing",
+"title": "An oil lamp on the table",
+"text": "Whale oil. The gas is in, all down the street. She won’t have it in the house. “It burns blue and it lies.”",
+"where": [
+"celkitchen"
+],
+"see": [],
+"curator": true
+},
+{
+"id": "thing-an-oval-portrait",
+"kind": "thing",
+"title": "An oval portrait",
+"text": "",
+"where": [
+"land"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-an-umbrella-stand-with-a-sword-stick-in-it",
+"kind": "thing",
+"title": "An umbrella stand, with a sword-stick in it",
+"text": "",
+"where": [
+"hall"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-another-spirit-photograph",
+"kind": "thing",
+"title": "Another spirit photograph",
+"text": "The extra is always a little blurred. The dead don’t sit still for the exposure.",
+"where": [
+"parlor"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-aunt-celandine-s-brass-telescope",
+"kind": "thing",
+"title": "Aunt Celandine’s brass telescope",
+"text": "Clear of the sun’s glare, and up at some hour of the night:",
+"where": [
+"roof"
+],
+"see": [
+"who-celandine"
+],
+"curator": false
+},
+{
+"id": "thing-aunt-celandine-s-case-a-spirit-trumpet-notebooks",
+"kind": "thing",
+"title": "Aunt Celandine’s case: a spirit trumpet, notebooks, a black mirror",
+"text": "",
+"where": [
+"occult"
+],
+"see": [
+"who-celandine"
+],
+"curator": true
+},
+{
+"id": "thing-aunt-lucretia",
+"kind": "thing",
+"title": "Aunt Lucretia",
+"text": "Poisoner. Allegedly. Acquitted, definitely. She made wonderful jam.",
+"where": [
+"wing"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-belladonna-with-black-berries",
+"kind": "thing",
+"title": "Belladonna, with black berries",
+"text": "Belladonna. Ladies put the juice in their eyes to make the pupils big and dark. Very fetching. Rather blinding.",
+"where": [
+"glass"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-botanical-plates-foxglove-and-belladonna",
+"kind": "thing",
+"title": "Botanical plates: foxglove and belladonna",
+"text": "",
+"where": [
+"bath"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-bottles-in-a-row",
+"kind": "thing",
+"title": "Bottles in a row",
+"text": "",
+"where": [
+"tunnels"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-boxes-for-when-the-neighbours-move-in",
+"kind": "thing",
+"title": "Boxes for when the neighbours move in",
+"text": "The guest room things, a tea set, and Atticus’s coats. Petunia had them brought up when you signed for Keeping House. They come down when the ghosts do.",
+"where": [
+"attic"
+],
+"see": [
+"who-petunia",
+"who-atticus"
+],
+"curator": false
+},
+{
+"id": "thing-brass-apothecary-scales",
+"kind": "thing",
+"title": "Brass apothecary scales",
+"text": "Grains and scruples. Twenty grains to a scruple, and I have very few scruples.",
+"where": [
+"lab"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-by-the-drain-under-the-sink-a-dish-of-scraps-and",
+"kind": "thing",
+"title": "By the drain under the sink: a dish of scraps, and a tag in her hand",
+"text": "A dish of scraps by the drain, and a tag: For Him Below. Mind your manners. — C.",
+"where": [
+"celkitchen"
+],
+"see": [
+"who-celandine",
+"who-lodger"
+],
+"curator": true
+},
+{
+"id": "thing-cabinet-photographs-of-the-departed",
+"kind": "thing",
+"title": "Cabinet photographs of the departed",
+"text": "Post-mortem portraits. You sat for one photograph in your life, and sometimes it was after it.",
+"where": [
+"parlor"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-candles-on-the-rim-of-the-bath",
+"kind": "thing",
+"title": "Candles on the rim of the bath",
+"text": "",
+"where": [
+"bath"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-captain-obadiah-pickman",
+"kind": "thing",
+"title": "Captain Obadiah Pickman",
+"text": "He sailed out of Salem in 1798 and came back with a crate he never opened. It’s in the attic. Still shut.",
+"where": [
+"wing"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-celandine-s-brass-telescope-aimed-out-of-the-win",
+"kind": "thing",
+"title": "Celandine’s brass telescope, aimed out of the window",
+"text": "+ (P && P.moonPhaseName ? P.moonPhaseName() :",
+"where": [
+"astro"
+],
+"see": [
+"who-celandine"
+],
+"curator": true
+},
+{
+"id": "thing-celandine-s-desk-the-ephemeris-open-a-date-circl",
+"kind": "thing",
+"title": "Celandine’s desk: the ephemeris open, a date circled in red",
+"text": "Her ephemeris: where every planet will be, night by night, for fifty years. One date is circled in red. Count the days. — C.",
+"where": [
+"astro"
+],
+"see": [
+"who-celandine"
+],
+"curator": true
+},
+{
+"id": "thing-celandine-s-stone-and-her-grave-dug-and-empty",
+"kind": "thing",
+"title": "Celandine’s stone, and her grave, dug and empty",
+"text": "CELANDINE PICKMAN, 1806 to 1871. NOT HERE. She had that cut herself, the summer before. The grave’s been open since the thaw of 1872.",
+"where": [
+"beyond"
+],
+"see": [
+"who-celandine"
+],
+"curator": true
+},
+{
+"id": "thing-copper-pans",
+"kind": "thing",
+"title": "Copper pans",
+"text": "",
+"where": [
+"kitchen"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-copper-pans-on-the-rail",
+"kind": "thing",
+"title": "Copper pans on the rail",
+"text": "Polished every Saturday. You can see the fire in them from across the room. That’s the point.",
+"where": [
+"celkitchen"
+],
+"see": [],
+"curator": true
+},
+{
+"id": "thing-copp-s-hill-burying-ground-below",
+"kind": "thing",
+"title": "Copp’s Hill burying ground, below",
+"text": "Copp’s Hill. The Mathers are down there, and a few thousand others. The gate’s chained at night. I know someone with the combination.",
+"where": [
+"roof"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-cousin-hieronymus",
+"kind": "thing",
+"title": "Cousin Hieronymus",
+"text": "He went to one of Mr. Crowley’s parties in 1910 and came back with a tattoo and opinions.",
+"where": [
+"wing"
+],
+"see": [
+"who-bartholomew"
+],
+"curator": false
+},
+{
+"id": "thing-crates-barrels-and-a-coil-of-rope",
+"kind": "thing",
+"title": "Crates, barrels and a coil of rope",
+"text": "Stencilled HARDWARE. Hardware doesn’t usually breathe.",
+"where": [
+"gater"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-delphine-my-mother",
+"kind": "thing",
+"title": "Delphine, my mother",
+"text": "Mother. She cut that silhouette herself, from a mirror, with nail scissors. She was proud of the nose.",
+"where": [
+"wing"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-feverfew",
+"kind": "thing",
+"title": "Feverfew",
+"text": "Feverfew, for the headaches. Also for the fevers, in theory. Mostly the headaches.",
+"where": [
+"glass"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-footprints-in-the-snow-going-in-between-the-pine",
+"kind": "thing",
+"title": "Footprints in the snow, going in between the pines",
+"text": "Footprints. Not mine, not Atticus’s. They go in between the pines and stop where the trees close. I have never followed them.",
+"where": [
+"beyond"
+],
+"see": [
+"who-atticus"
+],
+"curator": true
+},
+{
+"id": "thing-four-old-bolt-holes-in-the-floorboards",
+"kind": "thing",
+"title": "Four old bolt holes in the floorboards",
+"text": "Four bolt holes, a bed’s width apart. A bed was fixed to the floor up here once, so it couldn’t be moved. Or so nobody in it could move it.",
+"where": [
+"attic"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-foxglove",
+"kind": "thing",
+"title": "Foxglove",
+"text": "",
+"where": [
+"glass"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-framed-sea-charts",
+"kind": "thing",
+"title": "Framed sea charts",
+"text": "Soundings off Cape Ann. The numbers are fathoms. The little crosses are wrecks.",
+"where": [
+"map"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-granite-bollards-at-the-wharf-s-edge",
+"kind": "thing",
+"title": "Granite bollards at the wharf’s edge",
+"text": "Mind the edge. The water is black and cold and it keeps what it’s given.",
+"where": [
+"gater"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-great-aunt-celandine",
+"kind": "thing",
+"title": "Great-Aunt Celandine",
+"text": "The medium. She signs everything “C.”, including, lately, the bathroom mirror.",
+"where": [
+"wing"
+],
+"see": [
+"who-celandine"
+],
+"curator": false
+},
+{
+"id": "thing-great-grandmother-prudence",
+"kind": "thing",
+"title": "Great-Grandmother Prudence",
+"text": "She married at sixteen, buried three husbands, and kept the rings in a jar on the mantel. Labelled.",
+"where": [
+"wing"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-grimoires-on-the-shelves",
+"kind": "thing",
+"title": "Grimoires on the shelves",
+"text": "The family library. Half of it is nonsense, and the other half works.",
+"where": [
+"occult"
+],
+"see": [],
+"curator": true
+},
+{
+"id": "thing-her-chair-a-lavender-shawl-over-the-back",
+"kind": "thing",
+"title": "Her chair, a lavender shawl over the back",
+"text": "Her shawl. It is always a little warm. Nobody sits in that chair, and nobody needs to be told.",
+"where": [
+"astro"
+],
+"see": [],
+"curator": true
+},
+{
+"id": "thing-her-desk",
+"kind": "thing",
+"title": "Her desk",
+"text": "Three drawers of notes, one of stockings, one locked. The locked one is for sources.",
+"where": [
+"penelope"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-her-first-front-page-framed",
+"kind": "thing",
+"title": "Her first front page, framed",
+"text": "PICKWICK CLUB COLLAPSES, by P. Pickman. Her first front page. Episode one, if you were listening.",
+"where": [
+"penelope"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-her-receipt-book-open",
+"kind": "thing",
+"title": "Her receipt book, open",
+"text": "Receipts, in her hand: for soup, for a cough, for a fever, for a broken heart. The pages near the back are in a cipher. Petunia cracked it at fourteen and pretends she didn’t.",
+"where": [
+"celkitchen"
+],
+"see": [
+"who-petunia"
+],
+"curator": true
+},
+{
+"id": "thing-herbs-drying-and-a-ham",
+"kind": "thing",
+"title": "Herbs drying, and a ham",
+"text": "",
+"where": [
+"kitchen"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-his-coat-rack-the-long-black-coat-the-top-hat-a-",
+"kind": "thing",
+"title": "His coat rack: the long black coat, the top hat, a red muffler",
+"text": "His other coat. The hat’s the same hat. He only has the one.",
+"where": [
+"tunnels"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-his-father-s-cane-leaning-by-the-steps",
+"kind": "thing",
+"title": "His father’s cane, leaning by the steps",
+"text": "",
+"where": [
+"tunnels"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-josiah-pickman-1692",
+"kind": "thing",
+"title": "Josiah Pickman, 1692",
+"text": "He sat on a jury in Salem in 1692. We don’t talk about which way he voted. We don’t talk about him at all, so I’ve put him in the corridor.",
+"where": [
+"wing"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-letters-in-his-hand",
+"kind": "thing",
+"title": "Letters, in his hand",
+"text": "",
+"where": [
+"tunnels"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-more-cabinet-photographs",
+"kind": "thing",
+"title": "More cabinet photographs",
+"text": "",
+"where": [
+"parlor"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-more-shelves-tap-to-read-them",
+"kind": "thing",
+"title": "More shelves. Tap to read them.",
+"text": "",
+"where": [
+"library"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-notes-he-s-pinned-up-for-himself-in-case-he-forg",
+"kind": "thing",
+"title": "Notes he’s pinned up for himself, in case he forgets",
+"text": "",
+"where": [
+"tunnels"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-on-the-table",
+"kind": "thing",
+"title": "On the table:",
+"text": "",
+"where": [
+"kitchen"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-one-lit-window-in-the-college",
+"kind": "thing",
+"title": "One lit window in the college",
+"text": "The anatomy theatre. Somebody’s working late. Somebody is always working late in there.",
+"where": [
+"street"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-pearls-on-the-windowsill",
+"kind": "thing",
+"title": "Pearls on the windowsill",
+"text": "Her pearls. A reporter at the opera, a socialite at the docks: she dresses for whoever will talk.",
+"where": [
+"penelope"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-petunia-s-bar-cart-decanters-bottles-the-absinth",
+"kind": "thing",
+"title": "Petunia’s bar cart: decanters, bottles, the absinthe spoon",
+"text": "",
+"where": [
+"library"
+],
+"see": [
+"who-petunia"
+],
+"curator": false
+},
+{
+"id": "thing-pickman-house",
+"kind": "thing",
+"title": "Pickman House",
+"text": "Number 13. From out here it looks almost respectable.",
+"where": [
+"street"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-pitcher-plants",
+"kind": "thing",
+"title": "Pitcher plants",
+"text": "Pitcher plants. Insects go in. Insects don’t come out. I find them restful.",
+"where": [
+"glass"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-pots-of-geraniums-along-the-path",
+"kind": "thing",
+"title": "Pots of geraniums along the path",
+"text": "Red geraniums. They come in for the winter, mostly. These are stubborn.",
+"where": [
+"out"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-pots-of-rosemary-and-basil",
+"kind": "thing",
+"title": "Pots of rosemary and basil",
+"text": "Rosemary for remembrance, basil for the sauce. The basil is not long for this world.",
+"where": [
+"out"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-red-poppies",
+"kind": "thing",
+"title": "Red poppies",
+"text": "Papaver somniferum. Laudanum, morphine, sweet dreams and no waking. Every Victorian medicine cabinet had a little of this.",
+"where": [
+"glass"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-retorts-and-an-alembic-over-a-spirit-lamp",
+"kind": "thing",
+"title": "Retorts and an alembic over a spirit lamp",
+"text": "Something distilling, a drop at a time. He says it’s the Animus. It smells of sulphur and the river.",
+"where": [
+"tunnels"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-roots-on-the-board-earth-still-on-them-a-knife",
+"kind": "thing",
+"title": "Roots on the board, earth still on them, a knife",
+"text": "Burdock, angelica, a twist of mandrake that came off a ship from Lisbon. The knife is for the burdock.",
+"where": [
+"celkitchen"
+],
+"see": [],
+"curator": true
+},
+{
+"id": "thing-seed-packets-and-a-trowel",
+"kind": "thing",
+"title": "Seed packets and a trowel",
+"text": "Seeds labelled in my hand. Some of them I don’t remember buying.",
+"where": [
+"glass"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-sheet-music-on-the-piano",
+"kind": "thing",
+"title": "Sheet music on the piano",
+"text": "",
+"where": [
+"music"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-shelves-of-books-floor-to-ceiling-tap-to-read-th",
+"kind": "thing",
+"title": "Shelves of books, floor to ceiling. Tap to read them.",
+"text": "",
+"where": [
+"library"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-shelves-books-black-ribboned-candles-witch-balls",
+"kind": "thing",
+"title": "Shelves: books, black-ribboned candles, witch balls",
+"text": "Witch balls: hang one in the window and anything coming in gets caught in the glass. Mine are full.",
+"where": [
+"parlor"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-ships-in-the-harbour",
+"kind": "thing",
+"title": "Ships in the harbour",
+"text": "Masthead lights. Some of them leave before dawn and come back with things that aren’t on the manifest.",
+"where": [
+"roof"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-something-with-tentacles-in-a-big-pot-do-not-fee",
+"kind": "thing",
+"title": "Something with tentacles, in a big pot: do not feed",
+"text": "Atticus brought it back from somewhere he won’t name. It isn’t in any book. Don’t feed it.",
+"where": [
+"glass"
+],
+"see": [
+"who-atticus",
+"who-lodger"
+],
+"curator": false
+},
+{
+"id": "thing-the-animus-chalked-on-the-brick",
+"kind": "thing",
+"title": "THE ANIMUS, chalked on the brick",
+"text": "",
+"where": [
+"tunnels"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-the-back-of-the-cupboard-out-to-the-hall",
+"kind": "thing",
+"title": "The back of the cupboard: out to the hall",
+"text": "",
+"where": [
+"society"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-the-back-of-the-linen-cupboard-open-the-landing-",
+"kind": "thing",
+"title": "The back of the linen cupboard, open, the landing’s light beyond it",
+"text": "",
+"where": [
+"beyond"
+],
+"see": [],
+"curator": true
+},
+{
+"id": "thing-the-black-dog-a-tavern-lit-with-rooms-upstairs",
+"kind": "thing",
+"title": "The Black Dog: a tavern, lit, with rooms upstairs",
+"text": "The Black Dog. Rooms upstairs, no questions, and the stew is better than it has any right to be.",
+"where": [
+"gater"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-the-bread-crock",
+"kind": "thing",
+"title": "The bread crock",
+"text": "",
+"where": [
+"kitchen"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-the-bunker-hill-monument-across-the-river",
+"kind": "thing",
+"title": "The Bunker Hill Monument, across the river",
+"text": "Bunker Hill, which was mostly fought on Breed’s Hill. Two hundred and twenty-one feet of granite, finished in 1843. They hauled the stone on the first railway in America.",
+"where": [
+"roof"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-the-card-catalogue-every-room-person-episode-and",
+"kind": "thing",
+"title": "The card catalogue: every room, person, episode and curious thing in the house, cross-referenced",
+"text": "",
+"where": [
+"library"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-the-case-wall-clippings-photographs-and-red-stri",
+"kind": "thing",
+"title": "The case wall: clippings, photographs and red string",
+"text": "The case wall Clippings, photographs, and red string from one to the next. Pinned in the middle this week:",
+"where": [
+"penelope"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-the-chair-at-the-head-of-the-table",
+"kind": "thing",
+"title": "The chair at the head of the table",
+"text": "Empty. It belongs to whoever brings the next story. Sit in it and you’d better have one.",
+"where": [
+"society"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-the-chimney-pots-shout-down-one",
+"kind": "thing",
+"title": "The chimney pots. Shout down one.",
+"text": "You shout down the chimney. From the kitchen, very faintly: “Is it supper?” It’s Atticus. He’s in the tunnels. The chimneys don’t make sense.",
+"where": [
+"roof"
+],
+"see": [
+"who-atticus"
+],
+"curator": false
+},
+{
+"id": "thing-the-china-cupboard",
+"kind": "thing",
+"title": "The china cupboard",
+"text": "Every member’s cup comes down here when they’re not using it. The good china, and the Society.",
+"where": [
+"hall"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-the-corridor-running-on",
+"kind": "thing",
+"title": "The corridor, running on",
+"text": "It goes on further than the house is wide. There’s a door at the end that wasn’t there yesterday.",
+"where": [
+"wing"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-the-crest-of-the-lantern-lancet",
+"kind": "thing",
+"title": "The crest of the Lantern & Lancet",
+"text": "A lantern to see by and a lancet to find out. That’s the whole of it. The motto is in Latin and means roughly “we looked.”",
+"where": [
+"society"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-the-custom-house-tower",
+"kind": "thing",
+"title": "The Custom House tower",
+"text": "They put a tower on top of a perfectly good customs house in 1915. Tallest building in Boston. The clock’s been wrong every time I’ve checked.",
+"where": [
+"roof"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-the-dissection-table-zinc-with-a-drain",
+"kind": "thing",
+"title": "The dissection table: zinc, with a drain",
+"text": "For demonstrations. The Society believes in learning by looking.",
+"where": [
+"society"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-the-dresser-with-the-good-china",
+"kind": "thing",
+"title": "The dresser, with the good china",
+"text": "The willow pattern. The two birds on it were lovers once. Everybody in this house was something once.",
+"where": [
+"kitchen"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-the-dresser-crocks-stoneware-and-pewter",
+"kind": "thing",
+"title": "The dresser: crocks, stoneware and pewter",
+"text": "Lard, honey, salt, goose grease, and a crock marked DON’T in her hand. Every jar on this dresser is food. Every jar on the other wall is not.",
+"where": [
+"celkitchen"
+],
+"see": [],
+"curator": true
+},
+{
+"id": "thing-the-dressing-table-with-the-hatpins",
+"kind": "thing",
+"title": "The dressing table, with the hatpins",
+"text": "Hatpins, nine inches, sharpened. A lady walking home alone in 1890 needed more than a smile.",
+"where": [
+"private"
+],
+"see": [],
+"curator": true
+},
+{
+"id": "thing-the-dumbwaiter",
+"kind": "thing",
+"title": "The dumbwaiter",
+"text": "",
+"where": [
+"kitchen"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-the-fern-case-tap-to-mist-the-ferns",
+"kind": "thing",
+"title": "The fern case. Tap to mist the ferns.",
+"text": "Misted. Fern madness, they called it in the 1850s: every parlor in Boston had a case like this.",
+"where": [
+"glass"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-the-fire",
+"kind": "thing",
+"title": "The fire",
+"text": "Apple wood. She burns apple wood and nothing else, and the whole street knows when Miss Celandine has her fire in.",
+"where": [
+"celkitchen"
+],
+"see": [
+"who-celandine"
+],
+"curator": true
+},
+{
+"id": "thing-the-furnace-glowing",
+"kind": "thing",
+"title": "The furnace, glowing",
+"text": "His furnace. It hasn’t gone out in sixty years. He has, several times.",
+"where": [
+"tunnels"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-the-gasolier-wired-for-electric-bulbs",
+"kind": "thing",
+"title": "The gasolier, wired for electric bulbs",
+"text": "It was gas until 1911. Atticus wired it himself. It only shocks people he doesn’t like.",
+"where": [
+"society"
+],
+"see": [
+"who-atticus"
+],
+"curator": false
+},
+{
+"id": "thing-the-gate-of-pickman-house-back-into-the-yard",
+"kind": "thing",
+"title": "The gate of Pickman House, back into the yard",
+"text": "",
+"where": [
+"street"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-the-gold-dome-of-the-state-house",
+"kind": "thing",
+"title": "The gold dome of the State House",
+"text": "Gold leaf over Paul Revere’s copper. They painted it black in the war so it wouldn’t guide the bombers. It’s gold again now.",
+"where": [
+"roof"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-the-great-brick-hearth",
+"kind": "thing",
+"title": "The great brick hearth",
+"text": "She kept the open hearth when every house on the street put in a range. Ranges don’t talk back, she said. This one does.",
+"where": [
+"celkitchen"
+],
+"see": [],
+"curator": true
+},
+{
+"id": "thing-the-hall-lantern",
+"kind": "thing",
+"title": "The hall lantern",
+"text": "Gas, with a glass box round it so the draught from the door doesn’t put it out. The draught has tried.",
+"where": [
+"hall"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-the-hall-stand-a-black-coat-an-opera-cape-and-a-",
+"kind": "thing",
+"title": "The hall stand: a black coat, an opera cape and a tall hat",
+"text": "My second-best coat. The best one is at the cleaner’s, for reasons.",
+"where": [
+"hall"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-the-house-rules-framed",
+"kind": "thing",
+"title": "The house rules, framed",
+"text": "",
+"where": [
+"hall"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-the-houses-across-the-street",
+"kind": "thing",
+"title": "The houses across the street",
+"text": "The neighbours. They keep their curtains open and their opinions shut, mostly.",
+"where": [
+"out"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-the-houses-across-the-street-2",
+"kind": "thing",
+"title": "The houses across the street",
+"text": "The neighbours. They keep their curtains open and their opinions shut, mostly.",
+"where": [
+"street"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-the-icebox-tap-to-open-it",
+"kind": "thing",
+"title": "The icebox. Tap to open it",
+"text": "",
+"where": [
+"kitchen"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-the-jar-wall-tinctures-in-brown-and-green-glass-",
+"kind": "thing",
+"title": "The jar wall: tinctures in brown and green glass, labelled by hand",
+"text": "Tinctures, steeped in brandy. Valerian, motherwort, skullcap, black cohosh, and a dozen with labels in a script that isn’t English.",
+"where": [
+"celkitchen"
+],
+"see": [],
+"curator": true
+},
+{
+"id": "thing-the-kettle-on-the-range-tap-to-put-it-on-to-boil",
+"kind": "thing",
+"title": "The kettle on the range. Tap to put it on to boil",
+"text": "Cold. The range is banked down. Stoke it first.",
+"where": [
+"kitchen"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-the-kitchen-clock",
+"kind": "thing",
+"title": "The kitchen clock",
+"text": "",
+"where": [
+"kitchen"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-the-kitchen-range-tap-to-stoke-it-up-or-bank-it-",
+"kind": "thing",
+"title": "The kitchen range. Tap to stoke it up or bank it down",
+"text": "Coal on, damper open. Hear it roar? It eats more than the lodgers.",
+"where": [
+"kitchen"
+],
+"see": [
+"who-lodgers"
+],
+"curator": false
+},
+{
+"id": "thing-the-knocker",
+"kind": "thing",
+"title": "The knocker",
+"text": "Nobody answers. You live here, more or less. Use the door.",
+"where": [
+"out"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-the-lab-kit-on-its-pegs-a-holland-coat-a-leather",
+"kind": "thing",
+"title": "The lab kit on its pegs: a holland coat, a leather apron, face shields, goggles, gauntlets, and waders",
+"text": "My apron. That stain was there when I bought it, I promise you.",
+"where": [
+"lab"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-the-lid-of-the-water-closet-shut-it",
+"kind": "thing",
+"title": "The lid of the water closet. Shut it.",
+"text": "Lid down. Atticus calls it the Lodger Below. It pays its rent in lost things. Rule eight: keep the lid down.",
+"where": [
+"bath"
+],
+"see": [
+"who-atticus",
+"who-lodger"
+],
+"curator": false
+},
+{
+"id": "thing-the-linen-basket",
+"kind": "thing",
+"title": "The linen basket",
+"text": "",
+"where": [
+"bath"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-the-linen-cupboard-tap-to-open-it",
+"kind": "thing",
+"title": "The linen cupboard. Tap to open it.",
+"text": "",
+"where": [
+"land"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-the-long-bench-with-leather-straps",
+"kind": "thing",
+"title": "The long bench, with leather straps",
+"text": "The long bench. The straps are for the work, he says. Some nights the work struggles.",
+"where": [
+"tunnels"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-the-long-scrubbed-table",
+"kind": "thing",
+"title": "The long scrubbed table",
+"text": "Scrubbed white with sand every morning. Herbs at this end, bread at that end, and never the two shall meet.",
+"where": [
+"celkitchen"
+],
+"see": [],
+"curator": true
+},
+{
+"id": "thing-the-long-table-set-for-a-meeting",
+"kind": "thing",
+"title": "The long table, set for a meeting",
+"text": "Places laid for everyone. Nobody sits at the head. That chair is for whoever finds the next story.",
+"where": [
+"society"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-the-mantel-shelf-bunches-drying-under-it",
+"kind": "thing",
+"title": "The mantel shelf, bunches drying under it",
+"text": "Yarrow, tansy, feverfew, rue. And the one at the end, which isn’t for tea, and which she’d rather you didn’t touch.",
+"where": [
+"celkitchen"
+],
+"see": [],
+"curator": true
+},
+{
+"id": "thing-the-members-robes-hooded-on-their-pegs",
+"kind": "thing",
+"title": "The members’ robes, hooded, on their pegs",
+"text": "One for each member. The hoods are for dramatic effect. The Society is very keen on dramatic effect.",
+"where": [
+"society"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-the-minute-book-on-its-lectern",
+"kind": "thing",
+"title": "The minute book, on its lectern",
+"text": "The minutes of every meeting. Item one, every time: “Atticus moved that the meeting be held at midnight. Carried.”",
+"where": [
+"society"
+],
+"see": [
+"who-atticus"
+],
+"curator": false
+},
+{
+"id": "thing-the-mirror-over-the-washstand-tap-to-write-in-th",
+"kind": "thing",
+"title": "The mirror over the washstand. Tap to write in the steam.",
+"text": "",
+"where": [
+"bath"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-the-necrophone-a-cabinet-with-a-brass-horn-tap-t",
+"kind": "thing",
+"title": "The necrophone: a cabinet with a brass horn. Tap to listen.",
+"text": "",
+"where": [
+"parlor"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-the-old-north-church-steeple",
+"kind": "thing",
+"title": "The Old North Church steeple",
+"text": "Two lanterns in the steeple tonight. Two if by sea. Somebody up there knows something.",
+"where": [
+"roof"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-the-operating-lamp",
+"kind": "thing",
+"title": "The operating lamp",
+"text": "Electric, these days. Atticus wired it. It hums when someone’s on the slab.",
+"where": [
+"lab"
+],
+"see": [
+"who-atticus"
+],
+"curator": false
+},
+{
+"id": "thing-the-path-out-through-the-gate-to-the-street",
+"kind": "thing",
+"title": "The path, out through the gate to the street",
+"text": "",
+"where": [
+"out"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-the-perch-tree-hung-with-spoons-a-bell-a-wooden-",
+"kind": "thing",
+"title": "The perch tree, hung with spoons, a bell, a wooden ring, a key and a bit of mirror",
+"text": "They pull the strings to ring the bell. Then they look at me, as if I rang it.",
+"where": [
+"out"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-the-pickman-family-stones",
+"kind": "thing",
+"title": "The Pickman family stones",
+"text": "Family stones, in a field that isn’t on any map of Boston. I asked my mother once where this was. She said “behind the linen”, and went on folding.",
+"where": [
+"beyond"
+],
+"see": [],
+"curator": true
+},
+{
+"id": "thing-the-player-piano-tap-to-choose-a-roll",
+"kind": "thing",
+"title": "The player piano. Tap to choose a roll",
+"text": "",
+"where": [
+"music"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-the-record-cabinet",
+"kind": "thing",
+"title": "The record cabinet",
+"text": "",
+"where": [
+"music"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-the-reference-drawers-every-source-for-every-epi",
+"kind": "thing",
+"title": "The reference drawers: every source, for every episode",
+"text": "",
+"where": [
+"library"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-the-roll-of-members",
+"kind": "thing",
+"title": "The roll of members",
+"text": "signed in ink, and a few in something darker.",
+"where": [
+"society"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-the-rolling-library-ladder",
+"kind": "thing",
+"title": "The rolling library ladder",
+"text": "The top shelf is where I keep the books I don’t want Atticus reading. He floats. It doesn’t help.",
+"where": [
+"library"
+],
+"see": [
+"who-atticus"
+],
+"curator": false
+},
+{
+"id": "thing-the-scrubbed-table-a-loaf-a-knife-a-bowl",
+"kind": "thing",
+"title": "The scrubbed table: a loaf, a knife, a bowl",
+"text": "Scrubbed white with sand every morning. You can still see the knife marks. Some of them aren’t from bread.",
+"where": [
+"kitchen"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-the-soapstone-sink-and-the-pump",
+"kind": "thing",
+"title": "The soapstone sink and the pump",
+"text": "The pump comes up from a well under the house. The water tastes of iron and of something else. She says the something else is good for you.",
+"where": [
+"celkitchen"
+],
+"see": [],
+"curator": true
+},
+{
+"id": "thing-the-souvenir-shelves",
+"kind": "thing",
+"title": "The souvenir shelves",
+"text": "",
+"where": [
+"map"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-the-spirit-board-on-the-table-tap-to-sit-down",
+"kind": "thing",
+"title": "The spirit board on the table. Tap to sit down.",
+"text": "",
+"where": [
+"parlor"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-the-stew-pot-on-the-crane",
+"kind": "thing",
+"title": "The stew pot on the crane",
+"text": "Barley, mutton, leeks, and a bundle of something tied in muslin that she fishes out before anyone eats. Don’t ask. It’s good for you.",
+"where": [
+"celkitchen"
+],
+"see": [],
+"curator": true
+},
+{
+"id": "thing-the-stone-sink-and-the-hand-pump-tap-to-pump-or-",
+"kind": "thing",
+"title": "The stone sink and the hand pump. Tap to pump, or to pull the plug",
+"text": "Plug out, and the water goes, and something comes up the other way. It takes",
+"where": [
+"kitchen"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-the-study-door",
+"kind": "thing",
+"title": "The study door",
+"text": "",
+"where": [
+"land"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-the-subject-on-the-slab",
+"kind": "thing",
+"title": "The Subject, on the slab",
+"text": "Nothing on the slab yet. The frame comes from the specimens: find the keyholes, and the bones come down here.",
+"where": [
+"lab"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-the-tall-window-drapes-tied-back",
+"kind": "thing",
+"title": "The tall window, drapes tied back",
+"text": "Beacon Hill under the gas lamps. On a clear night you can see the State House dome.",
+"where": [
+"land"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-the-tunnel-going-on-into-the-dark-tap-to-walk-in",
+"kind": "thing",
+"title": "The tunnel, going on into the dark. Tap to walk in.",
+"text": "",
+"where": [
+"tunnels"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-the-visitors-book-open-on-its-stand",
+"kind": "thing",
+"title": "The visitors’ book, open on its stand",
+"text": "Members whose cups are on the shelf are listed here, the way they chose to be shown. Private cups stay private.",
+"where": [
+"hall"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-the-wardrobe-one-door-open-on-her-gowns",
+"kind": "thing",
+"title": "The wardrobe, one door open on her gowns",
+"text": "The good black dress, the better black dress, and the one I was buried in. Joke. Mostly.",
+"where": [
+"private"
+],
+"see": [],
+"curator": true
+},
+{
+"id": "thing-the-washing-line-take-the-sheets-in",
+"kind": "thing",
+"title": "The washing line. Take the sheets in.",
+"text": "In they come. One’s got a handprint on it in soot. Small. Don’t think about it.",
+"where": [
+"roof"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-the-water-closet-tap-to-pull-the-chain",
+"kind": "thing",
+"title": "The water closet. Tap to pull the chain",
+"text": "…It flushed back. That’s just the pipes. Probably.",
+"where": [
+"bath"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-the-window",
+"kind": "thing",
+"title": "The window",
+"text": "Down there, the cab rank, and a boy selling the late edition. She’s usually in it.",
+"where": [
+"penelope"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-the-window-herbs-on-the-sill",
+"kind": "thing",
+"title": "The window, herbs on the sill",
+"text": "Rosemary, thyme, and a pot of something with a black leaf she only waters at night.",
+"where": [
+"celkitchen"
+],
+"see": [],
+"curator": true
+},
+{
+"id": "thing-the-window-onto-tonight-s-sky",
+"kind": "thing",
+"title": "The window, onto tonight’s sky",
+"text": "The real sky over Boston, tonight. Celandine sat up for it every clear night of her life, and a few since.",
+"where": [
+"astro"
+],
+"see": [
+"who-celandine"
+],
+"curator": true
+},
+{
+"id": "thing-the-writing-desk-the-scripts",
+"kind": "thing",
+"title": "The writing desk: the scripts",
+"text": "The writing desk The scripts, the season plan, the parcels, the post. Everything that runs the place. Open the drawer: backstage",
+"where": [
+"private"
+],
+"see": [],
+"curator": true
+},
+{
+"id": "thing-things-lost-from-the-house-half-sunk-in-the-snow",
+"kind": "thing",
+"title": "Things lost from the house, half sunk in the snow",
+"text": "A willow-pattern cup from the kitchen. A spoon. A key nobody could find. Somebody’s pearl earring. Everything the house loses ends up out here, eventually.",
+"where": [
+"beyond"
+],
+"see": [],
+"curator": true
+},
+{
+"id": "thing-three-old-trunks-and-a-stack-of-hatboxes",
+"kind": "thing",
+"title": "Three old trunks, and a stack of hatboxes",
+"text": "Costumes, mostly. And one trunk nobody has the key to.",
+"where": [
+"attic"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-three-potions-on-the-bench-by-the-shears",
+"kind": "thing",
+"title": "Three potions on the bench, by the shears",
+"text": "Fresh from the bench. Brewed from something in this room. She won’t say which.",
+"where": [
+"glass"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-tide-tables-framed",
+"kind": "thing",
+"title": "Tide tables, framed",
+"text": "",
+"where": [
+"map"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-tomatoes-on-their-stakes-finished-for-the-year",
+"kind": "thing",
+"title": "Tomatoes on their stakes, finished for the year",
+"text": "One green tomato, holding on. I admire that in a tomato.",
+"where": [
+"out"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-tools-on-a-rail",
+"kind": "thing",
+"title": "Tools on a rail",
+"text": "",
+"where": [
+"tunnels"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-towels-on-a-brass-rail",
+"kind": "thing",
+"title": "Towels on a brass rail",
+"text": "",
+"where": [
+"bath"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-uncle-ambrose",
+"kind": "thing",
+"title": "Uncle Ambrose",
+"text": "He looked exactly like Lévi’s drawing of Baphomet. The family took it as a compliment.",
+"where": [
+"wing"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-under-the-wharf-the-culvert-s-outfall-and-someth",
+"kind": "thing",
+"title": "Under the wharf: the culvert’s outfall, and something in it",
+"text": "That’s where the tunnel under our street comes out: right here, under the wharf. Two eyes in the dark. The Lodger Below, taking the air.",
+"where": [
+"gater"
+],
+"see": [
+"who-lodger"
+],
+"curator": false
+},
+{
+"id": "thing-vesalius-the-cat-tap-to-shoo-him-off-the-range",
+"kind": "thing",
+"title": "Vesalius, the cat. Tap to shoo him off the range",
+"text": "Off! He goes, but slowly, so you know it was his idea.",
+"where": [
+"kitchen"
+],
+"see": [
+"who-vesalius"
+],
+"curator": false
+},
+{
+"id": "thing-walk-back-along-the-street",
+"kind": "thing",
+"title": "Walk back along the street",
+"text": "The gates of the burying ground, chained",
+"where": [
+"street"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-water-dripping-from-the-ceiling",
+"kind": "thing",
+"title": "Water dripping from the ceiling",
+"text": "The Charles comes through the brick at high tide. You can see the line on the walls. Keep your books off the floor.",
+"where": [
+"tunnels"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-wolfsbane",
+"kind": "thing",
+"title": "Wolfsbane",
+"text": "Wolfsbane. Aconite. Poisonous enough that you should wear gloves to pick it. Werewolves are said to dislike it. I haven’t asked one.",
+"where": [
+"glass"
+],
+"see": [],
+"curator": false
+}
+]
+}

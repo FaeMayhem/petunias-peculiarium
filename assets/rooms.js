@@ -1037,7 +1037,7 @@
       shelves: ['Shelves of books, floor to ceiling. Tap to read them.', shelf], 'shelves-r': ['More shelves. Tap to read them.', shelf],
       lectern: ['A great book open on a lectern', function () { card('<h2>The Footnotes</h2><p class="rm-hand">Everything that didn’t fit in an episode ends up written in here: the dates, the doubts, the bits I can’t prove.</p><p><a class="soc-btn" href="transcripts.html">Read the transcripts</a></p>'); }],
       ladder: ['The rolling library ladder', function () { tone(300, .5, 'sawtooth', .015, 200); say(pick('lad', ['It rolls. Wheee. Don’t do that again.', 'The top shelf is where I keep the books I don’t want Atticus reading. He floats. It doesn’t help.'])); }],
-      catalogue: ['The card catalogue: every episode, transcribed', function () { openFrame('transcripts.html?embed=1', 'The card catalogue'); }],
+      catalogue: ['The card catalogue: every room, person, episode and curious thing in the house, cross-referenced', function () { openFrame('catalogue.html?embed=1', 'The card catalogue'); }],   // the whole house on cards (Marie, 23 Dec); transcripts are filed under Episodes
       drawers: ['The reference drawers: every source, for every episode', function () { openFrame('sources.html?embed=1', 'The reference shelf'); }],
       chair: ['A wing chair by a lamp', function () { say(pick('wing', ['My chair. It’s still warm. I haven’t been in it.', 'Sit. Read. Pour yourself something from the cart; the lamp stays lit as long as you do.'])); }],
       barcart: ['Petunia’s bar cart: decanters, bottles, the absinthe spoon', barCart],

@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The card catalogue | Petunia&#x27;s Peculiarium</title>
+  <script>if (/[?&]embed=1/.test(location.search)) document.documentElement.classList.add("embed");</script>
+  <meta name="description" content="The library's card catalogue of Pickman House: every room, every person, every episode and every curious thing, cross-referenced.">
+  <meta name="theme-color" content="#111614">
+  <link rel="icon" type="image/png" href="assets/img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css?v=116">
+  <script src="assets/access.js?v=5"></script>
+  <style>
+    /* The card catalogue (23 Dec 2026, Marie): an oak cabinet of drawers; pull a drawer, flick through its cards, follow the
+       cross-references from card to card. Built from data/catalogue.json (tools/build_catalogue.py reads the house itself). */
+    .cc { max-width: 980px; margin: 0 auto; padding: 0 1rem 3rem; font-family: "Source Serif 4", Georgia, serif; }
+    html.embed .cc { padding-top: .6rem; }
+    .cc-cabinet { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .6rem; padding: .9rem; border-radius: 6px;
+      background: linear-gradient(#5a3a20, #3e2814); box-shadow: inset 0 0 0 3px #2a1a0c, 0 8px 24px rgba(0,0,0,.5); }
+    .cc-drawer { position: relative; font: 600 1rem "IM Fell English", Georgia, serif; color: #2a1a0c; cursor: pointer; text-align: center;
+      padding: 1.2rem .5rem 1rem; border: 1px solid #2a1a0c; border-radius: 3px; background: linear-gradient(#a8743e, #8a5a2c);
+      box-shadow: inset 0 2px 0 rgba(255,255,255,.18), inset 0 -3px 0 rgba(0,0,0,.25); transition: transform .15s; }
+    .cc-drawer::before { content: attr(data-label); display: block; margin: 0 auto .5rem; width: 78%; padding: .25rem .2rem; background: #efe4c8;
+      border: 2px solid #b8893a; border-radius: 2px; font: 600 .95rem "IM Fell English SC", Georgia, serif; color: #2a1a0c; box-shadow: inset 0 0 0 1px #6a4a1c; }
+    .cc-drawer::after { content: ""; display: block; margin: 0 auto; width: 38px; height: 12px; border-radius: 0 0 14px 14px; background: linear-gradient(#e0b860, #8a6020); border: 1px solid #5a3a14; }
+    .cc-drawer small { display: block; font: italic .8rem "Source Serif 4", serif; color: #f0dcb4; margin-top: .4rem; }
+    .cc-drawer[aria-pressed="true"] { transform: translateY(4px) scale(.98); background: linear-gradient(#c08a4e, #9a6a34); }
+    .cc-search { display: flex; gap: .5rem; margin: 1rem 0 .4rem; }
+    .cc-search input { flex: 1; font: 1rem "Courier Prime", monospace; padding: .55rem .7rem; border: 1px solid #8a6a3a; border-radius: 3px; background: #f4ecd8; color: #2a1a10; }
+    .cc-count { font-style: italic; opacity: .8; margin: .3rem 0 .8rem; color: #e9dcc4; }
+    .cc-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: .8rem; }
+    .cc-card { position: relative; text-align: left; cursor: pointer; font: .95rem/1.45 "Courier Prime", monospace; color: #2a1a10; padding: 1.2rem 1rem .9rem; border: 0;
+      border-radius: 2px; min-height: 9rem; box-shadow: 0 3px 10px rgba(0,0,0,.45);
+      background: repeating-linear-gradient(#fbf6e8 0 23px, #b8cbe0 23px 24px) #fbf6e8; }
+    .cc-card::after { content: ""; position: absolute; left: 50%; bottom: .45rem; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: #3a2a1c; opacity: .55; }
+    .cc-card .k { position: absolute; top: .35rem; right: .7rem; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: #8a3a2a; }
+    .cc-card h3, .cc-big h2 { color: #2a1a10 !important; text-shadow: none !important; background: none !important; letter-spacing: 0; text-transform: none; }
+    .cc-card h3::before, .cc-card h3::after, .cc-big h2::before, .cc-big h2::after { display: none !important; }
+    .cc-card h3 { margin: 0 -1rem .6rem; padding: 0 4.5rem .45rem 1rem; font: 600 1rem/1.3 "Courier Prime", monospace; border-bottom: 2px solid #c0504a; }
+    .cc-card p { margin: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; }
+    .cc-card .w { margin-top: .5rem; font-style: italic; font-size: .82rem; color: #5a4a3a; }
+    .cc-card.hid { outline: 2px dashed #6a2a4a; outline-offset: -6px; }
+    .cc-open { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: rgba(10,6,4,.72); padding: 1rem; }
+    .cc-open[hidden] { display: none; }
+    .cc-big { position: relative; width: min(560px, 100%); max-height: 88vh; overflow: auto; padding: 1.6rem 1.4rem 1.2rem; border-radius: 3px; font: 1rem/1.6 "Courier Prime", monospace; color: #2a1a10;
+      background: repeating-linear-gradient(#fbf6e8 0 25px, #b8cbe0 25px 26px) #fbf6e8; box-shadow: 0 10px 40px rgba(0,0,0,.6); }
+    .cc-big h2 { margin: .3rem -1.4rem 1rem; padding: 0 2.6rem .5rem 1.4rem; font: 600 1.2rem/1.35 "Courier Prime", monospace; border-bottom: 2px solid #c0504a; }
+    .cc-big .k { font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: #8a3a2a; }
+    .cc-big h4 { margin: 1rem 0 .3rem; font: 600 .85rem "Courier Prime", monospace; text-transform: uppercase; letter-spacing: .06em; color: #8a3a2a; }
+    .cc-big .x { position: absolute; top: .6rem; right: .7rem; font: 1.4rem Georgia, serif; background: none; border: 0; cursor: pointer; color: #2a1a10; }
+    .cc-chips { display: flex; flex-wrap: wrap; gap: .35rem; }
+    .cc-chips button, .cc-chips a { font: .85rem "Courier Prime", monospace; color: #2a1a10; background: #efe0bc; border: 1px solid #b8893a; border-radius: 2px; padding: .15rem .45rem; cursor: pointer; text-decoration: none; }
+    .cc-chips a.go { background: #2a1a10; color: #f0dcb4; border-color: #2a1a10; }
+    .cc-note { font: italic .9rem "Source Serif 4", serif; color: #c8b89a; margin-top: 1.2rem; }
+  </style>
+</head>
+<body>
+  <header class="site">
+    <div class="wrap">
+      <span class="corners"></span>
+      <a href="./"><img class="medallion small" src="assets/img/jar-medallion.png" alt="Petunia's Peculiarium home" width="370" height="437"></a>
+      <p class="kicker">Petunia's Peculiarium</p>
+      <h1>The Card Catalogue</h1>
+      <p class="tagline plain">Every room, person, episode and curious thing in Pickman House, on its own card.</p>
+    </div>
+  </header>
+  <nav class="site-nav" aria-label="Site"><a href="./">&#8962; Home</a><a href="petunia.html">Meet Petunia</a><a href="transcripts.html">Transcripts</a><a href="noticeboard.html">Notice Board</a><a href="extras.html">Extras</a><a href="mailto:petunia@petuniaspeculiarium.com">Write to Petunia</a></nav>
+  <main class="cc">
+    <div class="cc-cabinet" role="group" aria-label="The drawers"></div>
+    <div class="cc-search"><input type="search" placeholder="Look something up: a name, a thing, a place…" aria-label="Search the catalogue"></div>
+    <p class="cc-count" aria-live="polite"></p>
+    <div class="cc-cards"></div>
+    <p class="cc-note">Every card says where in the house to find it, and points on to the cards it's connected to. The transcripts are filed under Episodes.</p>
+  </main>
+  <div class="cc-open" hidden><div class="cc-big" role="dialog" aria-modal="true" aria-label="Card"></div></div>
+  <script>
+  (function () {
+    'use strict';
+    var curator = false; try { curator = localStorage.getItem('pec-curator') === '1'; } catch (e) {}
+    var embed = document.documentElement.classList.contains('embed');
+    var byId = {}, all = [], drawer = 'place', q = '';
+    var DRAWERS = [['place', 'Places', 'rooms and grounds'], ['person', 'People', 'and other residents'], ['episode', 'Episodes', 'with transcripts'],
+                   ['A-F', 'Things A–F'], ['G-M', 'Things G–M'], ['N-S', 'Things N–S'], ['T-Z', 'Things T–Z']];
+    var KIND = { place: 'Place', person: 'Person', episode: 'Episode', thing: 'Thing' };
+    var cab = document.querySelector('.cc-cabinet'), list = document.querySelector('.cc-cards'), count = document.querySelector('.cc-count');
+    var open = document.querySelector('.cc-open'), big = document.querySelector('.cc-big'), search = document.querySelector('.cc-search input');
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    // things are filed by their first proper word, as a librarian would: "A brass telescope" goes under B
+    function fileWord(t) { var w = t.replace(/^(a|an|the|some|two|three|her|his|my|petunia’s|petunia's|aunt|another)\s+/i, ''); w = w.replace(/^(a|an|the)\s+/i, ''); return w; }
+    function inDrawer(c, d) {
+      if (d === 'place' || d === 'person' || d === 'episode') return c.kind === d;
+      if (c.kind !== 'thing') return false;
+      var L = fileWord(c.title).charAt(0).toUpperCase(); return L >= d.charAt(0) && L <= d.charAt(2);
+    }
+    function visible(c) { return curator || !c.curator; }
+    function whereOf(c) { return (c.where || []).map(function (r) { return byId['room-' + r]; }).filter(Boolean).filter(visible); }
+    function goLink(p) { return p.link || ('./?room=' + p.room); }
+    function cardHTML(c) {
+      var w = c.kind === 'thing' ? whereOf(c).map(function (p) { return p.title; }).join(', ') : '';
+      return '<span class="k">' + KIND[c.kind] + '</span><h3>' + esc(c.title) + '</h3><p>' + esc(c.text || '') + '</p>' + (w ? '<p class="w">Found in ' + esc(w) + '</p>' : '');
+    }
+    function render() {
+      var cards = all.filter(visible).filter(function (c) {
+        if (q) { var h = (c.title + ' ' + (c.text || '')).toLowerCase(); return h.indexOf(q) >= 0; }
+        return inDrawer(c, drawer);
+      });
+      if (!q) cards.sort(function (a, b) { return fileWord(a.title).localeCompare(fileWord(b.title)); });
+      count.textContent = q ? cards.length + (cards.length === 1 ? ' card' : ' cards') + ' for “' + q + '”' : cards.length + ' cards in this drawer';
+      list.innerHTML = cards.map(function (c) { return '<button type="button" class="cc-card' + (c.curator ? ' hid' : '') + '" data-id="' + esc(c.id) + '">' + cardHTML(c) + '</button>'; }).join('');
+    }
+    function chips(ids, label) {
+      var cs = ids.map(function (i) { return byId[i]; }).filter(Boolean).filter(visible);
+      if (!cs.length) return '';
+      return '<h4>' + label + '</h4><div class="cc-chips">' + cs.map(function (c) { return '<button type="button" data-id="' + esc(c.id) + '">' + esc(c.title) + '</button>'; }).join('') + '</div>';
+    }
+    function show(id) {
+      var c = byId[id]; if (!c) return; var h = '<button type="button" class="x" aria-label="Put the card back">&times;</button><span class="k">' + KIND[c.kind] + (c.curator ? ' · yours alone' : '') + '</span><h2>' + esc(c.title) + '</h2>';
+      if (c.text) h += '<p>' + esc(c.text) + '</p>';
+      var tgt = embed ? ' target="_top"' : '';
+      if (c.kind === 'place') {
+        h += '<div class="cc-chips" style="margin-top:.8rem"><a class="go" href="' + esc(goLink(c)) + '"' + tgt + '>Go there</a></div>';
+        h += chips(c.things || [], 'In this room');
+        h += chips((c.ways || []).map(function (r) { return 'room-' + r; }), 'Ways on from here');
+        var from = all.filter(function (o) { return o.kind === 'place' && (o.ways || []).indexOf(c.room) >= 0; }).map(function (o) { return o.id; });
+        h += chips(from, 'Reached from');
+      } else if (c.kind === 'thing') {
+        h += chips((c.where || []).map(function (r) { return 'room-' + r; }), 'Where to find it');
+        h += chips(c.see || [], 'See also');
+      } else {
+        if (c.kind === 'episode') h += '<div class="cc-chips" style="margin-top:.8rem"><a class="go" href="' + esc(c.page) + '"' + tgt + '>The episode</a><a class="go" href="' + esc(c.transcript) + '"' + tgt + '>The transcript</a></div>';
+        if (c.where) h += chips(c.where.map(function (r) { return 'room-' + r; }), 'Filed in the house');
+        h += chips(c.found || [], 'Turns up at');
+      }
+      big.innerHTML = h; open.hidden = false; big.querySelector('.x').focus();
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-id]'); if (b) { show(b.getAttribute('data-id')); return; }
+      if (e.target === open || e.target.closest('.x')) open.hidden = true;
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') open.hidden = true; });
+    search.addEventListener('input', function () { q = search.value.trim().toLowerCase(); render(); });
+    fetch('data/catalogue.json?v=1').then(function (r) { return r.json(); }).then(function (j) {
+      all = j.cards; all.forEach(function (c) { byId[c.id] = c; });
+      cab.innerHTML = DRAWERS.map(function (d) {
+        var n = all.filter(visible).filter(function (c) { return inDrawer(c, d[0]); }).length;
+        return '<button type="button" class="cc-drawer" data-drawer="' + d[0] + '" data-label="' + esc(d[1]) + '" aria-pressed="' + (d[0] === drawer) + '"><small>' + (d[2] ? esc(d[2]) + ' · ' : '') + n + ' cards</small></button>';
+      }).join('');
+      cab.addEventListener('click', function (e) {
+        var b = e.target.closest('.cc-drawer'); if (!b) return; e.stopPropagation(); drawer = b.getAttribute('data-drawer'); q = ''; search.value = '';
+        cab.querySelectorAll('.cc-drawer').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); render();
+      }, true);
+      var want = new URLSearchParams(location.search).get('card'); render(); if (want) show(want);
+    }).catch(function () { count.textContent = 'The drawers are stuck. Try again in a moment.'; });
+  })();
+  </script>
+  <footer class="site">
+    <div class="wrap">
+      <p><a href="./">All episodes</a> · Petunia's Peculiarium is written and performed by Marie Alessandro. Petunia Pickman is a character created by Marie Alessandro.</p>
+    </div>
+  </footer>
+</body>
+</html>
