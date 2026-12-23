@@ -15,6 +15,8 @@ Run:  python3 tools/room3d_bath.py [face ...] [--quick] [--hot-only]   then   py
 import sys, os, math, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from room3d import *                       # noqa
+import house_props2 as HP                  # 23 Dec 2026: the last primitive props remade (Marie: scan the house for anything that escaped)
+QUICK = '--quick' in sys.argv
 from PIL import Image, ImageDraw
 
 ROOM = 'bath'
@@ -139,7 +141,9 @@ def build():
     mr = [box((.02, .9, 1.0), (RX - .04, .2, 1.75), mat('mirror', (.85, .87, .88), metal=1, rough=.02), .004), box((.02, .98, 1.08), (RX - .015, .2, 1.75), nickel, .006)]
     hot('mirror', mr[0]); hot('mirrorframe', *mr)
     tw = [cyl(.015, .9, (RX - .12, -1.45, 1.4), nickel, rot=(math.pi / 2, 0, 0))]
-    for k, c in enumerate(((.95, .93, .9), (.55, .08, .1), (.85, .82, .7))): tw.append(box((.05, .26, .7), (RX - .14, -1.75 + k * .3, 1.1), mat('towel%d' % k, c, rough=.95, sheen=.5), .02))
+    for k, c in enumerate(((.95, .93, .9), (.55, .08, .1), (.85, .82, .7))):   # folded over the rail, the two falls hanging unevenly, a woven stripe
+        tm = mat('towel%d' % k, c, rough=.95, sheen=.5, tex=T['nap'], scale=5, amt=.4, bump=.4)
+        tw += HP.towel_over_rail(RX - .12, -1.75 + k * .3, 1.4, .26, .62 - .06 * k, .4, tm, mat('towelst%d' % k, (.55, .08, .1) if k != 1 else (.9, .88, .84), rough=.9), face=math.pi / 2, seed=k)
     hot('towels', *tw)
     sf = [box((.18, .7, .03), (RX - .09, 1.45, 1.35), porcelain, .006), box((.1, .07, .04), (RX - .1, 1.25, 1.385), mat('soap', (.8, .5, .4), rough=.5), .01),
           box((.02, .14, .02), (RX - .1, 1.45, 1.38), nickel, .002), cyl(.025, .1, (RX - .1, 1.65, 1.415), mat('laud', (.4, .2, .08), rough=.05, transmission=.8))]

@@ -13,6 +13,8 @@ Run:  python3 tools/room3d_penelope.py [face ...] [--quick] [--hot-only]   then 
 import sys, os, math, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from room3d import *                       # noqa
+import house_props2 as HP                  # 23 Dec 2026: the last primitive props remade (Marie: scan the house for anything that escaped)
+QUICK = '--quick' in sys.argv
 from PIL import Image, ImageDraw, ImageFont
 
 ROOM = 'penelope'
@@ -143,8 +145,8 @@ def build():
     # and hanging down both long sides, a soft pillow at the head, folded back a little at the top
     db.append(drape_quilt(RX - .5, -.65, .58, .86, 2.4, .34, quilt_png()))
     db.append(sph(.2, (RX - .5, -1.6, .66), mat('pillow', (.95, .93, .9), rough=.85, sheen=.3), (1.6, .75, .45)))
-    hat = lathe([(.0, 0), (.13, .02), (.15, .08), (.12, .16), (.0, .18)], (RX - .45, .6, .82), mat('cloche', (.3, .1, .35), rough=.8, sheen=.6))
-    db.append(hat); hot('daybed', *db)
+    db += HP.cloche(RX - .45, .6, .86, mat('cloche', (.3, .1, .35), rough=.85, sheen=.7, tex=T['nap'], scale=5, amt=.35), mat('clocheband', (.08, .04, .06), rough=.4, sheen=.5), tilt=(.35, -.2, .4))
+    hot('daybed', *db)
     wl = [box((.04, .12, .2), (RX - .02, -.65, 2.35), brass, .01), cyl(.012, .2, (RX - .12, -.65, 2.4), brass, rot=(0, math.pi / 2, 0)),
           lathe([(.12, 0), (.05, .14)], (RX - .22, -.65, 2.28), mat('wlshade', (1, .9, .7), rough=.3, transmission=.5, emit=((1, .85, .6), 4)))]
     point((RX - .22, -.65, 2.3), 14, (1, .8, .55), .05); lamp_at('lamp', (RX - .22, -.65, 2.32), 1.1)

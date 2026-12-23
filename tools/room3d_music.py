@@ -11,6 +11,8 @@ Run:  python3 tools/room3d_music.py [face ...] [--quick] [--hot-only]   then   p
 import sys, os, math, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from room3d import *                       # noqa
+import house_props2 as HP                  # 23 Dec 2026: the last primitive props remade (Marie: scan the house for anything that escaped)
+QUICK = '--quick' in sys.argv
 
 ROOM = 'music'
 W, D, Hh = 4.8, 4.8, 3.3
@@ -81,7 +83,7 @@ def build():
     for k, sx in enumerate((-.6, .6)):
         cs = [lathe([(.05, 0), (.04, .02), (.012, .05), (.012, .22), (.03, .24)], (sx, FY - .3, 1.345), brass), cyl(.012, .16, (sx, FY - .3, 1.66), wax), sph(.009, (sx, FY - .3, 1.76), flame, (1, 1, 2.2))]
         point((sx, FY - .32, 1.78), 3, (1, .6, .28), .01); lamp_at('candle', (sx, FY - .3, 1.76), 1); hot('candle%d' % (k + 1), *cs)
-    hot('stool', cyl(.2, .06, (0, FY - 1.15, .55), mat('stoolv', (.3, .05, .08), rough=.85, sheen=.8)), lathe([(.18, 0), (.05, .1), (.04, .5)], (0, FY - 1.15, 0), wood))
+    hot('stool', *HP.piano_stool(0, FY - 1.15, mat('stoolv', (.3, .05, .08), rough=.85, sheen=.8, tex=T['nap'], scale=4, amt=.3), wood, brass))
     # ---------------------------------------------------------------- right: the gramophone on the record cabinet
     RX = W / 2
     rc = [box((.55, .9, .85), (RX - .3, -.2, .43), wood, .02)]

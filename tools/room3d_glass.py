@@ -11,6 +11,8 @@ Run:  python3 tools/room3d_glass.py [face ...] [--quick] [--hot-only]   then   p
 import sys, os, math, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from room3d import *                       # noqa
+import house_props2 as HP                  # 23 Dec 2026: the last primitive props remade (Marie: scan the house for anything that escaped)
+QUICK = '--quick' in sys.argv
 
 ROOM = 'glass'
 W, D, Hh = 4.6, 4.6, 3.4
@@ -93,8 +95,7 @@ def build():
     fx = potted(-1.6, FY - .45)
     for k in range(3):
         bx_, by_ = -1.6 + .05 * (k - 1), FY - .45 + .03 * k; top = 1.75 + .12 * k
-        fx.append(stem((bx_, by_, 1.1), (bx_, by_, top), .01, leaf))
-        for j in range(10): fx.append(sph(.028, (bx_ + .025, by_ - .02, 1.3 + j * (top - 1.35) / 10), mat('foxglove', (.62, .22, .5), rough=.5), (1, 1, 1.5)))
+        fx += HP.foxglove_spike((bx_, by_, 1.1), (bx_, by_, top), mat('foxglove', (.62, .22, .5), rough=.5, sheen=.3), mat('foxthroat', (.85, .7, .75), rough=.6), leaf, random.Random(k), n=14)
     fx += leafy(-1.6, FY - .45, 1.1, 8, .09, leaf, 1)
     hot('foxglove', *fx)
     bd = potted(-.85, FY - .45) + leafy(-.85, FY - .45, 1.2, 14, .07, leaf2, 2, spread=.16, up=.4)
@@ -111,18 +112,19 @@ def build():
     # ---------------------------------------------------------------- right
     pp = []
     for k in range(5):
-        y = 1.6 - .12 * k; pp.append(stem((RX - .45, y, .9), (RX - .45 + .03 * k, y, 1.35 + .05 * k), .006, leaf))
-        pp.append(sph(.05, (RX - .45 + .03 * k, y, 1.37 + .05 * k), mat('poppy', (.85, .06, .05), rough=.5, sheen=.4), (1, 1, .5)))
+        y = 1.6 - .12 * k
+        pp += HP.poppy((RX - .45, y, .95), (RX - .45 + .03 * k, y, 1.35 + .05 * k), mat('poppy', (.85, .06, .05), rough=.5, sheen=.5), mat('poppyheart', (.04, .03, .04), rough=.6), leaf, random.Random(20 + k))
     pp += [box((.35, .5, .12), (RX - .45, 1.4, .92), soil, .02)]
     hot('poppies', *pp)
     wb = potted(RX - .45, .8)
     for k in range(3):
         y = .8 + .05 * (k - 1); top = 1.55 + .1 * k; wb.append(stem((RX - .45, y, 1.1), (RX - .45, y, top), .008, leaf))
-        for j in range(7): wb.append(sph(.03, (RX - .47, y, 1.25 + j * (top - 1.3) / 7), mat('aconite', (.25, .15, .6), rough=.5), (1, 1, 1.3)))
+        wb += HP.aconite_spike((RX - .45, y, 1.15), (RX - .45, y, top + .02), mat('aconite', (.25, .15, .6), rough=.5, sheen=.3), leaf, random.Random(10 + k))
     hot('wolfsbane', *wb)
     pc = potted(RX - .45, .15, r=.16)
+    pm_ = mat('pitcher', (.5, .14, .1), rough=.35, coat=.5, tex=T['woodv'], scale=6, amt=.35); lid_ = mat('pitcherlid', (.42, .2, .1), rough=.4, coat=.4)
     for k in range(6):
-        a = k * 1.05; pc.append(cyl(.03, .3 + .05 * (k % 3), (RX - .45 + .07 * math.cos(a), .15 + .07 * math.sin(a), 1.25), mat('pitcher', (.45, .25, .1) if k % 2 else (.5, .12, .1), rough=.4, coat=.5), r2=.05, verts=12, rot=(.15 * math.sin(a), .15 * math.cos(a), 0)))
+        a = k * 1.05; pc += HP.pitcher((RX - .45 + .07 * math.cos(a), .15 + .07 * math.sin(a), 1.08), .26 + .05 * (k % 3), pm_, lid_, (.18 * math.sin(a), .18 * math.cos(a)))
     hot('pitchers', *pc)
     sc = [box((.55, 1.4, .82), (RX - .4, -.75, .41), mat('cabinet', (.22, .13, .08), rough=.4, coat=.5, tex=T['woodv'], scale=1, amt=.4), .01)]
     for r_ in range(3):
@@ -151,8 +153,7 @@ def build():
     for k in range(14): fv += [sph(.025, (1.5 + .16 * math.cos(k * 2.4), BY + .45 + .16 * math.sin(k * 2.4), .6 + .02 * (k % 4)), mat('daisy', (.95, .95, .9), rough=.6), (1, 1, .3)),
                                sph(.01, (1.5 + .16 * math.cos(k * 2.4), BY + .45 + .16 * math.sin(k * 2.4), .61 + .02 * (k % 4)), mat('eye', (.9, .75, .1), rough=.6))]
     hot('feverfew', *fv)
-    hot('bonemeal', lathe([(0, 0), (.22, 0), (.25, .35), (.18, .55), (.05, .6)], (.85, BY + .4, 0), mat('sack', (.6, .52, .38), rough=1, tex=T['nap'], scale=3, amt=.4)),
-        plane_img(label_png('BONE MEAL', 'finely ground', bg=(215, 200, 170)), .2, .15, (.85, BY + .63, .3), (math.pi / 2, 0, math.pi)))
+    hot('bonemeal', *HP.sack(.85, BY + .45, 'BONE MEAL', QUICK, face=math.pi))
     # ---------------------------------------------------------------- left
     fc = [box((.5, 1.0, .1), (LX + .45, 1.0, .92), mat('casebase', (.15, .1, .07), rough=.4, coat=.5), .01), box((.48, .98, .5), (LX + .45, 1.0, 1.22), mat('caseglass', (.9, .97, 1), rough=.02, transmission=1), 0)]
     fc.append(cyl(.02, 1.0, (LX + .45, 1.0, 1.55), iron, rot=(math.pi / 2, 0, 0)))

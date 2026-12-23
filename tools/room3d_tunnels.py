@@ -12,6 +12,8 @@ Run:  python3 tools/room3d_tunnels.py [face ...] [--quick] [--hot-only]   then  
 import sys, os, math, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from room3d import *                       # noqa
+import house_props2 as HP                  # 23 Dec 2026: the last primitive props remade (Marie: scan the house for anything that escaped)
+QUICK = '--quick' in sys.argv
 
 ROOM = 'tunnels'
 W, D, Hh = 5.0, 5.0, 2.9
@@ -99,8 +101,8 @@ def build():
     hot('animus', plane_img(os.path.join(ART, 'tunnels-animus.png'), 1.0, 1.64, (-1.55, BY + .06, 1.55), (math.pi / 2, 0, math.pi)))
     hot('notes', plane_img(os.path.join(ART, 'tunnels-notes.png'), .8, 1.56, (1.6, BY + .06, 1.55), (math.pi / 2, 0, math.pi)))
     # ---------------------------------------------------------------- left: the cot, the trunk, the coat rack, the drip
-    ct = [box((.75, 1.8, .3), (LX + .45, -1.0, .35), wood, .01), box((.7, 1.75, .12), (LX + .45, -1.0, .56), mat('blanket', (.3, .05, .2), rough=.9, sheen=.6), .04),
-          box((.6, .4, .12), (LX + .45, -1.7, .66), mat('pillow', (.85, .82, .75), rough=.85), .05)]
+    tick = mat('ticking', (.7, .66, .58), rough=.85, tex=T['nap'], scale=3, amt=.3)
+    ct = [box((.75, 1.8, .3), (LX + .45, -1.0, .35), wood, .01)] + HP.mattress(LX + .45, -1.0, .7, 1.75, .5, .11, tick, mat('blanket', (.3, .05, .2), rough=.9, sheen=.6, tex=T['nap'], scale=3, amt=.4), mat('pillow', (.85, .82, .75), rough=.85), seed=3, head=-1)
     hot('cot', *ct)
     hot('trunk', box((.6, .9, .5), (LX + .35, 1.9, .25), mat('trunkm', (.15, .08, .05), rough=.5, coat=.3), .02), plane_img(label_png('A. N.', bg=(176, 136, 64), fg=(50, 30, 10), w=200, h=80), .2, .08, (LX + .66, 1.9, .3), (math.pi / 2, 0, math.pi / 2)))
     cr = [lathe([(.25, 0), (.03, .05), (.025, 1.85), (.05, 1.9)], (LX + .5, 1.0, 0), wood)]

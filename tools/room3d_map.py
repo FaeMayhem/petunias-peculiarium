@@ -9,6 +9,8 @@ Run:  python3 tools/room3d_map.py [face ...] [--quick] [--hot-only]   then   pyt
 import sys, os, math, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from room3d import *                       # noqa
+import house_props2 as HP                  # 23 Dec 2026: the last primitive props remade (Marie: scan the house for anything that escaped)
+QUICK = '--quick' in sys.argv
 
 ROOM = 'map'
 W, D, Hh = 5.0, 5.0, 3.4
@@ -55,8 +57,7 @@ def build():
     for z in (2.35, 2.0): sh.append(box((.25, 1.8, .03), (RX - .13, -.7, z), wood, .006))
     # (the shells, bottles and boxes that stood here read as jars waiting to be filled; the shelves are kept clear for the souvenirs: Marie, 21 Dec 2026)
     hot('shelves', *sh)
-    gb = [lathe([(.25, 0), (.05, .06), (.04, .8), (.08, .85)], (RX - .7, 1.4, 0), wood), sph(.3, (RX - .7, 1.4, 1.15), mat('globe', (.55, .65, .55), rough=.4, tex=T['marble'], scale=1.5, amt=.5))]
-    bpy.ops.mesh.primitive_torus_add(major_radius=.33, minor_radius=.012, location=(RX - .7, 1.4, 1.15), rotation=(math.pi / 2, .4, 0)); r = bpy.context.active_object; r.data.materials.append(brass); gb.append(r)
+    gb = HP.globe(RX - .7, 1.4, wood, brass)        # a real globe: Natural Earth coastlines on old varnish, in its meridian and horizon rings
     hot('globe', *gb)
     door(BY, 'x', 0, .95, 2.2, wood, trim, brass, 'door')
     pc = [box((1.0, .7, .9), (1.6, BY + .4, .45), wood, .015)]

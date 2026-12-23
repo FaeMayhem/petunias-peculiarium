@@ -15,6 +15,8 @@ Run:  python3 tools/room3d_kitchen.py [face ...] [--quick] [--hot-only] [--sprea
 import sys, os, math, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from room3d import *                       # noqa
+import house_props2 as HP                  # 23 Dec 2026: the last primitive props remade (Marie: scan the house for anything that escaped)
+QUICK = '--quick' in sys.argv
 from PIL import Image
 
 ROOM = 'kitchen'
@@ -110,7 +112,7 @@ def build():
             a = j * .7; L = .22 + .06 * rnd_h.random(); dx, dy = .06 * math.cos(a) * rnd_h.random(), .06 * math.sin(a) * rnd_h.random()
             hb.append(cyl(.004, L, (LX + .5 + dx / 2, y0 + dy / 2, 2.38 - L / 2), hm, rot=(-dy * 2, dx * 2, 0), verts=6))
             for q in range(3): hb.append(sph(1, (LX + .5 + dx * (1 + q * .2), y0 + dy * (1 + q * .2), 2.38 - L * (.5 + .2 * q)), hm, (.018, .018, .03)))
-    hb.append(sph(.15, (LX + .5, 1.0, 2.05), mat('ham', (.55, .25, .15), rough=.5, coat=.3), (1, .8, 1.5)))
+    hb += HP.ham(LX + .5, 1.0, 2.32, QUICK)       # a cured ham in its twine net, hung by the shank
     hot('herbs', *hb)
     tb = [box((.95, 1.9, .07), (LX + 1.15, -.2, .82), scrub, .01)] + [lathe([(.04, 0), (.035, .3), (.045, .5), (.04, .78)], (LX + 1.15 + sx, -.2 + sy, 0), wood) for sx in (-.38, .38) for sy in (-.85, .85)]
     hot('table', *tb)
