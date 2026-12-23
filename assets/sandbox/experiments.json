@@ -2,6 +2,15 @@
  "about": "Claude's sandbox (Marie, 21 Dec 2026): every three days, one new experiment that spins off from the house: a new style, a new tool, a new way of making 3D. Newest first. Each entry's module is a JS file in assets/sandbox/ that exports build(ctx).",
  "experiments": [
   {
+   "id": "002",
+   "date": "2026-12-22",
+   "title": "The Wardian case",
+   "note": "A glazed fern case from the glasshouse, planted with ferns grown in the browser from rules: each frond is worked out every frame, so new ones come up as tight fiddleheads and unroll into arching blades, leaflets opening from the bottom up. New: procedural plant growth animated live (hundreds of instanced leaflets) and a spore particle puff; tap the soil to start a fiddlehead, tap a grown frond for spores, tap the brass plate for a time-lapse.",
+   "tools": "three.js InstancedMesh, procedural growth rules, Points particles (hand-written)",
+   "module": "exp-002-wardian-ferns.js",
+   "v": 1
+  },
+  {
    "id": "001",
    "date": "2026-12-22",
    "title": "The engraved heart",
