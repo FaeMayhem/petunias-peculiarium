@@ -1070,7 +1070,14 @@
       cuff: ['A ring in the floor at the foot of the bed, a chain, and a cuff lined in red velvet', function () { noise(.2, 1300, .03); say(pick('shk4', ['Velvet-lined. I’m not a monster. Well. Not in that respect.', 'That’s not for experiments. Or not that kind.', 'You weren’t meant to notice that. Now you’ve noticed, don’t mention it to Atticus. He blushes, and it’s very slow.'])); }],
       skull: ['A skull, made into a candle lamp', function () { say('Yorick. Not that one. Another one. He doesn’t mind the candle.'); }],
       dressing: ['The dressing table, with the hatpins', function () { say(pick('hat', ['Hatpins, nine inches, sharpened. A lady walking home alone in 1890 needed more than a smile.', 'Powder, rouge, and something in a green jar I don’t put on my face.'])); }],
-      wardrobe: ['The wardrobe, one door open on her gowns', function () { say(pick('ward', ['The good black dress, the better black dress, and the one I was buried in. Joke. Mostly.', 'The costumes. Every one of them has a story; two of them have stains.'])); }],
+      /* 22 Dec 2026 (Marie): behind the gowns, on her devices, the wardrobe's back opens on the void with the board (lab/board.html) */
+      wardrobe: ['The wardrobe, one door open on her gowns', function () {
+        if (!astroOpen()) { say(pick('ward', ['The good black dress, the better black dress, and the one I was buried in. Joke. Mostly.', 'The costumes. Every one of them has a story; two of them have stains.'])); return; }
+        creak(); card('<h2>The wardrobe</h2><p class="rm-hand">The good black dress, the better black dress, the burgundy. Behind them the back panel isn’t there. There’s no draught, no smell, no sound. Only dark, and a long way off, a lamp with a coloured shade, left on for somebody.</p>' +
+          '<p><button type="button" class="soc-btn rm-board">Push past the gowns</button></p>');
+        var b = document.querySelector('.rm-board'); if (b) b.addEventListener('click', function () { closeFrame(); tone(60, 2.5, 'sine', .03, 50);
+          fade('Past the gowns…', function () { location.href = 'lab/board.html'; }); });
+      }],
       door: ['The door, back to the Society room', function () { creak(); go('society', 'door'); }],
       experiments: ['A brass plate: Experiments. Through there.', function () { creak(); expNotice('private'); }],
       strongbox: ['A strongbox marked Parcels', function () { say('The parcels. Mine to open.'); }],
