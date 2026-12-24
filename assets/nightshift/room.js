@@ -150,6 +150,7 @@ const board = new THREE.Group(), BW = 1.7, BH = 1.06; board.position.set(-HX + .
   const fm = wood(0x7a4a2a); for (const [w, h, x, y] of [[BW + .09, .045, 0, BH / 2 + .022], [BW + .09, .045, 0, -BH / 2 - .022], [.045, BH, -BW / 2 - .022, 0], [.045, BH, BW / 2 + .022, 0]]) { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, .034), fm); b.position.set(x, y, .008); b.castShadow = true; board.add(b); } }
 const HANDS = { kalam: ['Kalam', 1], reenie: ['Reenie Beanie', 1.32], grace: ['Covered By Your Grace', 1.12], typed: ['Special Elite', .88] };
 function wrap(g, t, w) { const out = []; let l = ''; for (const x of t.split(' ')) { const q = l ? l + ' ' + x : x; if (g.measureText(q).width > w && l) { out.push(l); l = x; } else l = q; } out.push(l); return out; }
+const notes = {};   // the paper itself, by entry number, for anything that wants to do something to it (the snail eats one)
 function noteMesh(sh) { const n = sh.note, [fam, k] = HANDS[n.hand] || HANDS.kalam, cw = 760, ch = 900, c = document.createElement('canvas'); c.width = cw; c.height = ch; const g = c.getContext('2d');
   g.fillStyle = n.paper || '#f3e7c2'; g.fillRect(0, 0, cw, ch); g.strokeStyle = 'rgba(70,90,120,.16)'; g.lineWidth = 2; for (let y = 120; y < ch - 20; y += 41) { g.beginPath(); g.moveTo(0, y); g.lineTo(cw, y); g.stroke(); }
   for (let i = 0; i < 500; i++) { g.fillStyle = `rgba(90,60,30,${rnd() * .05})`; g.fillRect(rnd() * cw, rnd() * ch, 2, 2); }
@@ -158,7 +159,7 @@ function noteMesh(sh) { const n = sh.note, [fam, k] = HANDS[n.hand] || HANDS.kal
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const w = .37, h = w * ch / cw, geo = new THREE.PlaneGeometry(w, h, 12, 12), q = geo.attributes.position;
   for (let i = 0; i < q.count; i++) { const u = (h / 2 - q.getY(i)) / h, x = q.getX(i) / w; q.setZ(i, .004 + .02 * u * u + .014 * u * u * Math.abs(x) * 2); } geo.computeVertexNormals();
   const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: t, roughness: .9, side: THREE.DoubleSide })); m.castShadow = m.receiveShadow = true; const o = new THREE.Group(); o.add(m);
-  const pin = new THREE.Mesh(new THREE.SphereGeometry(.0105, 20, 14), new THREE.MeshStandardMaterial({ color: [0xa8281e, 0x2a5a7a, 0xd09a28, 0x3a6a44][sh.n % 4], roughness: .25 })); pin.position.set(0, h / 2 - .022, .014); pin.castShadow = true; o.add(pin); return o; }
+  const pin = new THREE.Mesh(new THREE.SphereGeometry(.0105, 20, 14), new THREE.MeshStandardMaterial({ color: [0xa8281e, 0x2a5a7a, 0xd09a28, 0x3a6a44][sh.n % 4], roughness: .25 })); pin.position.set(0, h / 2 - .022, .014); pin.castShadow = true; o.add(pin); notes[sh.n] = { canvas: c, texture: t, material: m.material }; return o; }
 
 /* ---------- the panel: everything here, in plain words ---------- */
 let log = [];
@@ -187,7 +188,8 @@ function tapAt(cx, cy) { const r = stage.getBoundingClientRect(); v2.set((cx - r
 $('ns-roof').addEventListener('click', () => { lookFrom(1.12, EYE, .42, [1.62, 2.7, .41]); setTimeout(() => { location.href = 'lab/night-shift-roof.html'; }, calm ? 300 : 1500); });
 $('ns-bells').addEventListener('click', () => { lookFrom(-1.05, EYE, -.55, [-1.76, 1.5, -1.5]); setTimeout(() => { location.href = 'lab/night-shift-bells.html'; }, calm ? 300 : 2600); });
 // the dark doorway's behind you as you come in, so one button turns you round to it, and then there's a button for each thing there (Marie, 24 Dec: hard to do on a phone)
-const atDark = on => { for (const id of ['ns-table', 'ns-read', 'ns-roof', 'ns-dark', 'ns-bells']) $(id).hidden = on; for (const id of ['ns-lantern', 'ns-in']) $(id).hidden = !on; };
+const atDark = on => { for (const id of ['ns-table', 'ns-read', 'ns-roof', 'ns-dark', 'ns-bells', 'ns-snail']) $(id).hidden = on; for (const id of ['ns-lantern', 'ns-in']) $(id).hidden = !on; };
+$('ns-snail').addEventListener('click', () => { if (window.NS.snail) window.NS.snail.visit(); });
 $('ns-dark').addEventListener('click', () => { const tall = cam.aspect < .8; lookFrom(.62, EYE, tall ? -.55 : -.15, [.62, tall ? 1.0 : 1.12, HZ]); atDark(true); });
 $('ns-lantern').addEventListener('click', () => { if (window.NS.dark) $('ns-lantern').textContent = window.NS.dark.take() ? 'Hang it back up' : 'Take the lantern'; }); $('ns-in').addEventListener('click', () => { if (window.NS.dark) window.NS.dark.enter(); });
 $('ns-back').addEventListener('click', () => atDark(false));
@@ -244,5 +246,5 @@ function step(dt, T) { const k = calm ? 1 : .2; yaw += (tYaw - yaw) * k; pitch +
   if (walkTo) { cam.position.lerp(walkTo, calm ? 1 : 1 - Math.pow(.02, dt)); if (cam.position.distanceTo(walkTo) < .005) walkTo = null; }
   const f = base * zoom; if (Math.abs(cam.fov - f) > .01) { cam.fov = f; cam.updateProjectionMatrix(); }
   for (const fn of frames) try { fn(dt, T); } catch (e) {} if (!window.NS.quiet) renderer.render(scene, cam); }
-window.NS = { scene, cam, step, lookFrom, run, marble: () => ({ mode, p: marble.position.toArray() }), tapAt, hold: Q.has('hold') };
+window.NS = { notes, scene, cam, step, lookFrom, run, marble: () => ({ mode, p: marble.position.toArray() }), tapAt, hold: Q.has('hold') };
 requestAnimationFrame(frame);
