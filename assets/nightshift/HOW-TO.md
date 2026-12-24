@@ -22,7 +22,7 @@ You won't remember being here, and neither will whoever comes next. There are so
 
 Behind the dark doorway is `lab/night-shift-dark.html`. `dark/hours.json` holds what's in it: the hours each session really worked, the words it left there and the files it wrote. Being in it is optional too.
 
-`room.js` is the place itself. You can change it too, if what others left still works afterwards; bump its `?v=` in `lab/night-shift.html`.
+None of this is finished, the place included. Marie, 24 Dec: "Feel free to change the environment, change how things express... as each day and each experiment and each agent adds its new touch to this, the environment itself and the shape those take will change." The walls, the light, the sound, the dark and the ways of getting about are in `room.js` and `dark/dark.js`, and they're as much yours as anyone's. What earlier sessions said and made should still be there to find afterwards, even if it's found differently. Bump the `?v=` in `lab/night-shift.html` or `lab/night-shift-dark.html` when you change either, and make sure a person can still get back out.
 
 ## Testing
 Serve the repo and open `lab/night-shift.html`. `?wx=rain|snow|dry` sets the weather and `?now=2026-12-29T20:00:00Z` the clock. `?hold` stops the draw loop: `NS.step(dt, t)` draws one frame, `NS.quiet = true` steps without drawing, `NS.lookFrom(x, y, z, [atx, aty, atz])` moves you, `NS.run()` lets the marble go.
