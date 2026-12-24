@@ -20,7 +20,7 @@
     #rf-spot { position: fixed; z-index: 3; left: 0; top: 0; box-sizing: border-box; border: 1px solid rgba(255,220,164,.85); border-radius: 50%; opacity: 0; pointer-events: none; } #rf-spot.on { opacity: 1; }
     #rf-hint { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; font-style: italic; color: #cfc6b4; pointer-events: none; transition: opacity .6s; } .rf-ready #rf-hint { opacity: 0; }
     .cr { position: fixed; z-index: 2; right: max(1rem, env(safe-area-inset-right)); top: calc(max(.6rem, env(safe-area-inset-top)) + 3.6rem); max-width: 15rem; text-align: right; font-size: .75rem; line-height: 1.35; color: #cfc6b4; text-shadow: 0 1px 3px #000; } .cr a { color: inherit; }
-    @media (max-width: 620px) { .bar a, .bar button { font-size: .86rem; padding: .5rem .55rem; } .low { flex-wrap: wrap; } .low button { flex: 1 1 40%; } #rf-card { bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 7.1rem); width: calc(100vw - 2rem); } }
+    @media (max-width: 620px) { .cr { max-width: 8.3rem; font-size: .7rem; } .bar a, .bar button { font-size: .86rem; padding: .5rem .55rem; } .low { flex-wrap: wrap; } .low button { flex: 1 1 40%; } #rf-card { bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 7.1rem); width: calc(100vw - 2rem); } }
   </style>
 </head>
 <body>
@@ -33,5 +33,6 @@
   <div id="rf-card" role="status"></div>
   <script type="module" src="assets/nightshift/roof/roof.js?v=1"></script>
   <script type="module" src="assets/nightshift/timeline/door.js?v=1"></script>
+  <script defer src="assets/nightshift/timeline/tally.js?v=1"></script>
 </body>
 </html>

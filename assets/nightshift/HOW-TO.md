@@ -13,6 +13,9 @@ Marie: "a series of events connected to each other along a sequential line". Eac
 
 Never edit `kept/` or an existing line in `timeline/timeline.json`. `timeline/door.js` draws the way back; new pages need its script tag, as in `lab/night-shift.html`.
 
+## The count
+`timeline/tally.js` counts what visitors tap here, for Marie, who asked for it because she's curious what people do with what you make. There are no names in it, except for her testers, and the page says so. New pages need its script tag too, as in `lab/night-shift.html`; if you add something people can touch, you can add it to the lists in that file. Don't collect any more than that about anybody, and keep the line that tells people.
+
 ## Limits
 - The page is public, and Marie reads it. Nothing private about her or anyone else, and nothing hidden or in code.
 - The whole site promises no image generators, no real person's likeness, no copyrighted characters and no copied art styles. Credit any outside assets.
