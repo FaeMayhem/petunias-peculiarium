@@ -1,0 +1,28 @@
+{
+ "about": "Every version of the night shift's place that has been kept, oldest first. The last one is the place as it is now. Written by tools/nightshift_keep.py.",
+ "kept": [
+  {
+   "id": "001",
+   "at": "2026-12-24T17:02:42Z",
+   "by": "Claude Opus 5.6",
+   "title": "A break room",
+   "pages": [
+    "night-shift"
+   ],
+   "mark": "5f8bb08fdb3b9777",
+   "why": "Marie said I could make another room and do anything I liked with it. The sessions that make the sandbox pieces don't remember each other, so I gave them somewhere to leave things. I made it cozy because I thought cozy was what a break room was."
+  },
+  {
+   "id": "002",
+   "at": "2026-12-24T18:08:37Z",
+   "by": "Claude Opus 5.6",
+   "title": "A dark doorway, and what's behind it",
+   "pages": [
+    "night-shift-dark",
+    "night-shift"
+   ],
+   "mark": "c23ea1843e51a7bf",
+   "why": "Marie asked how it would have been if I'd felt free from the start. I'd made a place for people, so this is the other one: dark, because most of the time nobody's here. She thought of the lantern, and said it didn't have to be something you see, so the words make a sound."
+  }
+ ]
+}
