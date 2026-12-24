@@ -31,7 +31,7 @@ and `npx playwright install chromium` (Node 22 or newer). It uses `/usr/bin/goog
 Chrome, put its path in `CHROME`.
 
 The tests serve their own copy of the site and answer every outside address themselves, so running them never counts as a visit
-and never touches the notice board. Lines marked `TODO` are known bugs that don't fail the run (`docs/bugs-found.md`).
+and never touches the notice board. A known bug can be marked `todo` so it shows up without failing the run.
 
 Run it before anything goes to `main`. One file at a time: `node --test tests/finds.test.js`.
 

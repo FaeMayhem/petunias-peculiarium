@@ -62,19 +62,71 @@ for (const size of Object.keys(T.SIZES)) {
   });
 }
 
-/* Known bugs in assets/rooms.js, waiting for whoever has that file claimed (docs/bugs-found.md). They are expected to fail for
-   now, and don't fail the run. Once one is fixed, take its { todo } off so it stays fixed. */
-test('rooms that aren’t open to visitors yet stay shut when their address is typed in', { todo: 'rooms.js, ?room= only checks two rooms' }, async () => {
-  for (const r of ['astro', 'beyond', 'celkitchen', 'society', 'lab']) {
-    const v = await T.visitor(house, 'desktop', { 'pec-housekey': '1', 'pec-games': SIGNED });
-    try { await v.page.goto('/?room=' + r); await v.page.locator('.house.open').waitFor(); await v.page.waitForTimeout(2200); assert.equal(await room(v.page), null, r + ' opened'); } finally { await v.close(); }
+/* Rooms that aren't released: shut to visitors by every way in, open to beta testers with a note. A tester is a Society member Marie ticked. */
+const KEYED = { 'pec-housekey': '1', 'pec-games': SIGNED };
+const member = (more) => Object.assign({ 'pec-member': 'test-token', 'pec-member-info': Object.assign({ id: 1, name: 'T.', shown: 'initials', pattern: 'willow', room: {}, jars: {}, rank: 0, painted: true }, more) }, KEYED);
+const NOT_YET = ['penelope', 'occult', 'astro', 'beyond', 'celkitchen'].concat(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date()) < '2027-01-03' ? ['tunnels'] : []);
+async function byAddress(keep, r) {
+  const v = await T.visitor(house, 'phone', keep);
+  try {
+    await v.page.goto('/?room=' + r); await v.page.locator('.house.open').waitFor(); await v.page.waitForFunction((x) => (window.PeculiariumRooms.current() === x) || document.querySelector('.h-note.on'), r); await v.page.waitForTimeout(1200);
+    return { room: await room(v.page), note: await v.page.locator('.rm-beta').count(), card: await v.page.locator('.rm-paper').count(), errors: v.seen.errors };
+  } finally { await v.close(); }
+}
+test('rooms that aren’t open yet stay shut to visitors when their address is typed in', async () => {
+  for (const r of NOT_YET.concat('private', 'society', 'lab')) assert.equal((await byAddress(KEYED, r)).room, null, r + ' opened');
+  assert.equal((await byAddress(KEYED, 'library')).room, 'library', 'an ordinary room should still open');
+});
+test('a Society member who isn’t a tester doesn’t get in either', async () => {
+  for (const r of NOT_YET) assert.equal((await byAddress(member({ tester: false }), r)).room, null, r + ' opened');
+  assert.equal((await byAddress(member({ tester: false }), 'society')).room, 'society');
+});
+test('a beta tester gets in, and is told the room isn’t released', async () => {
+  for (const r of NOT_YET) assert.deepEqual(await byAddress(member({ tester: true }), r), { room: r, note: 1, card: 1, errors: [] });
+  assert.equal((await byAddress(member({ tester: true }), 'private')).room, null, 'Petunia’s rooms are hers alone');
+  assert.deepEqual(await byAddress(member({ tester: true }), 'library'), { room: 'library', note: 0, card: 0, errors: [] });
+});
+test('the locked doors themselves: shut for a visitor, open for a tester', async () => {
+  for (const [who, keep] of [['visitor', KEYED], ['tester', member({ tester: true })]]) for (const [from, label, to] of [['parlor', 'A door marked ASTROLOGY', 'astro'], ['land', 'A red door marked PENELOPE', 'penelope'], ['library', 'A glass case, chained', 'occult']]) {
+    const v = await T.visitor(house, 'phone', keep), p = v.page;
+    try {
+      await T.enter(p); await p.evaluate((r) => window.PeculiariumRooms.go(r), from); await inRoom(p, from);
+      await p.evaluate((l) => document.querySelector(`[aria-label^="${l}"]`).click(), label); await p.waitForTimeout(1500);
+      assert.equal(await room(p), who === 'tester' ? to : from, `${who} at ${to}`);
+    } finally { await v.close(); }
   }
 });
-test('the crystal ball in the séance parlor answers', { todo: 'rooms.js, it looks for a ball that is no longer there' }, async () => {
-  const v = await T.visitor(house, 'desktop', { 'pec-housekey': '1', 'pec-games': SIGNED }), p = v.page;
+test('a tester is shown the note once, can read it again from the tag, and the way out of the 1871 kitchen is signed', async () => {
+  const v = await T.visitor(house, 'phone', member({ tester: true })), p = v.page;
+  try {
+    await T.enter(p); await p.evaluate(() => window.PeculiariumRooms.go('celkitchen')); await inRoom(p, 'celkitchen');
+    await p.locator('.rm-ok').click(); await p.locator('.rm-paper').waitFor({ state: 'detached' });
+    const out = p.locator('.rm-exit[data-exit="Back to the snow"]'); assert.equal(await out.count(), 1);
+    await out.evaluate((b) => b.click()); await inRoom(p, 'beyond'); await p.locator('.rm-ok').click();
+    await p.evaluate(() => window.PeculiariumRooms.go('celkitchen')); await inRoom(p, 'celkitchen'); await p.waitForTimeout(1200); assert.equal(await p.locator('.rm-paper').count(), 0, 'the note came up twice');
+    await p.locator('.rm-beta').click(); assert.match(await p.locator('.rm-paper').innerText(), /beta testers/); assert.deepEqual(v.seen.errors, []);
+  } finally { await v.close(); }
+});
+test('the crystal ball in the séance parlor answers', async () => {
+  const v = await T.visitor(house, 'phone', KEYED), p = v.page;
   try {
     await T.enter(p); await p.evaluate(() => window.PeculiariumRooms.go('parlor')); await inRoom(p, 'parlor');
-    await p.evaluate(() => document.querySelector('[aria-label="A crystal ball on a small table"]').click()); await p.waitForTimeout(1500);
-    assert.deepEqual(v.seen.errors, []);
+    await p.locator('.h-turn-r').click(); await p.waitForFunction(() => window.PeculiariumHouse.ui.facing() === 'right');
+    const balls = p.locator('[aria-label="A crystal ball on a small table"]'); assert.equal(await balls.count(), 2);
+    for (const i of [0, 1]) { await balls.nth(i).evaluate((b) => b.click()); assert.match(await p.locator('.h-note').innerText(), /look into the glass… “.+”/); }
+    assert.ok((await p.locator('.rm-ballans').innerText()).length > 3); assert.deepEqual(v.seen.errors, []);
   } finally { await v.close(); }
+});
+test('stepping out while a door is opening leaves you out: next time starts in the study', async () => {
+  const v = await T.visitor(house, 'phone', KEYED), p = v.page;
+  try {
+    await T.enter(p); await p.waitForTimeout(500); await p.evaluate(() => { window.PeculiariumRooms.go('kitchen'); window.PeculiariumHouse.leave(); });
+    await p.waitForFunction(() => !document.body.classList.contains('in-house')); await p.waitForTimeout(600); assert.equal(await room(p), null);
+  } finally { await v.close(); }
+});
+test('the card catalogue doesn’t send visitors to the tunnels or Penelope’s room before they open', async () => {
+  for (const [keep, n] of [[KEYED, 0], [member({ tester: true }), 1]]) {
+    const v = await T.visitor(house, 'desktop', keep), p = v.page;
+    try { await p.goto('/catalogue.html'); await p.locator('.cc-card[data-id="room-penelope"]').click(); assert.equal(await p.locator('.cc-big a.go').count(), n); } finally { await v.close(); }
+  }
 });

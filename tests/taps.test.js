@@ -3,7 +3,6 @@
 const { test, before, after } = require('node:test'), assert = require('node:assert/strict');
 const T = require('./lib/house');
 let house; before(async () => { house = await T.open(); }); after(() => house.close());
-const KNOWN = [/rooms\.js.*HTMLButtonElement/, 'parlor: A crystal ball on a small table'];   // its own test is in house.test.js
 
 test('everything in every room can be tapped without an error', async (t) => {
   const v = await T.visitor(house, 'phone', { 'pec-curator': '1', 'pec-games': { signed: true, house: true, works: true } }), p = v.page;
@@ -22,7 +21,7 @@ test('everything in every room can be tapped without an error', async (t) => {
         const e = v.seen.errors.length;
         const label = await p.evaluate((x) => { const b = document.querySelectorAll('.h-glayer button')[x]; if (!b) return ''; b.click(); return b.getAttribute('aria-label') || b.className; }, i);
         await p.waitForTimeout(90);
-        v.seen.errors.slice(e).forEach((x) => { const at = r + ': ' + label; if (!(at === KNOWN[1] && KNOWN[0].test(x))) wrong.push(at + ' → ' + x); });
+        v.seen.errors.slice(e).forEach((x) => wrong.push(r + ': ' + label + ' → ' + x));
         const away = await p.evaluate((x) => {   // put back whatever it opened
           document.querySelectorAll('.rm-frame .rm-x, .pg-x, .sc-close').forEach((b) => b.click());
           return !!document.querySelector('.rm-fade, .soc-landing') || window.PeculiariumRooms.current() !== x;

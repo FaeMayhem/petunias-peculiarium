@@ -96,7 +96,7 @@ All in `localStorage`. **Renaming or reshaping any of these would lose people's 
 |---|---|---|
 | `pec-housekey` | the iron key has been taken | house |
 | `pec-house-seen`, `pec-house-turned`, `pec-table-seen` | first-visit hints already given | house |
-| `pec-rm-seen-<room>`, `pec-lights-<room>`, `pec-lights-told` | first line heard; which lamps are out | rooms |
+| `pec-rm-seen-<room>`, `pec-beta-told-<room>`, `pec-lights-<room>`, `pec-lights-told` | first line heard; the testers' note shown; which lamps are out | rooms |
 | `pec-kitchen`, `pec-bath`, `pec-plumbing`, `pec-glass`, `pec-washing`, `pec-moths` | the state of the range, tub, pipes, plants, washing; no spiders | rooms |
 | `pec-crow`, `pec-lodger`, `pec-lodger-took` | the crow's gifts; the Lodger Below | rooms |
 | `pec-sexton-open`, `pec-rm-bonesnote` | the padlock; a note already read | rooms |

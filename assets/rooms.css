@@ -337,3 +337,6 @@ html.calm .house .h-glayer .rm-bell.ring { animation-duration: .6s; }
 .house .h-glayer .rm-smoke { pointer-events: none; z-index: 6; background: radial-gradient(ellipse 30% 50% at 50% 70%, rgba(220,220,215,.35), transparent 70%); filter: blur(1.5px); transform-origin: 50% 100%; animation: rmSmoke 5s ease-in-out infinite; opacity: .7; }
 @keyframes rmSmoke { 0% { transform: translateY(0) scaleX(.6); opacity: 0; } 25% { opacity: .7; } 70% { transform: translateY(-30%) translateX(20%) scaleX(1.3) skewX(10deg); opacity: .35; } 100% { transform: translateY(-55%) translateX(-10%) scaleX(1.8) skewX(-8deg); opacity: 0; } }
 html.calm .house .h-glayer .rm-smoke { animation: none; opacity: .25; }
+
+/* a room that isn't out yet: the tag in the bar, for Marie's devices and beta testers (24 Dec 2026) */
+.rm-bar .rm-beta { background: #4a1f28; color: #f3e2c2; border-color: #c9a24f; }

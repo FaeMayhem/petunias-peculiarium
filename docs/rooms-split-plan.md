@@ -1,6 +1,6 @@
 # Splitting assets/rooms.js: the plan
 
-Not started. On 24 December 2026 the file was claimed (the 1871 rooms), so this is only the plan. Claim it in the progress doc first, and split it when nobody has unfinished work in it: moving code makes other people's edits impossible to merge.
+Not started; this is only the plan. Claim it in the progress doc first, and split it when nobody has unfinished work in it: moving code makes other people's edits impossible to merge.
 
 ## Why
 One file, 1,900 lines and 239 KB, holds 25 rooms and everything they share. Two chats can't work on two rooms at once, and every visitor downloads all of it.
@@ -30,7 +30,7 @@ assets/rooms.js                stays until the end, shrinking
 PeculiariumRoom.add('music', { name: 'The music room', first: 'The music room. Atticus plays…', open: always, build: function (L) { … } });
 ```
 
-That one entry replaces the places a new room is listed today: `NAMES`, `R3D`, `FIRST`, and the table inside `build()`. `open` answers "may this visitor come in?" once, for doors, key ring and address alike, which also closes bug 3 in [bugs-found.md](bugs-found.md).
+That one entry replaces the places a new room is listed today: `NAMES`, `R3D`, `FIRST`, and the table inside `build()`. `open` takes over from `UNRELEASED` and `mayEnter()`, which already answer "may this visitor come in?" for doors, key ring and address alike.
 
 ## What the rooms share, and must go in core
 - **State:** `cur`, `bar`, `frame`, `HOTJ`, `LIGHTS`. Rooms read `cur` directly, so give them `current()`.
@@ -46,7 +46,7 @@ That one entry replaces the places a new room is listed today: `NAMES`, `R3D`, `
 Change both in the same commit as the code they read, then run them and check that `data/catalogue.json` comes out the same.
 
 ## Order of work
-1. Fix the open bugs in `rooms.js` first, as small separate changes.
+1. Fix any open bugs in `rooms.js` first, as small separate changes.
 2. Move the shared part into `core.js`, leaving every room where it is. Run the tests.
 3. Move one small room (`music`). Run the tests.
 4. Move the rest, one group to a commit, tests after each.

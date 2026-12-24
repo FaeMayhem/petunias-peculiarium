@@ -97,6 +97,11 @@
     }
     function visible(c) { return curator || !c.curator; }
     function whereOf(c) { return (c.where || []).map(function (r) { return byId['room-' + r]; }).filter(Boolean).filter(visible); }
+    var insider = curator; try { var mi = JSON.parse(localStorage.getItem('pec-member-info') || 'null'); if (mi && mi.tester && localStorage.getItem('pec-member')) insider = true; } catch (e) {}
+    function shutYet(r) {
+      if (insider) return false;
+      return r === 'penelope' || (r === 'tunnels' && new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date()) < '2027-01-03');
+    }
     function goLink(p) { return p.link || ('./?room=' + p.room); }
     function cardHTML(c) {
       var w = c.kind === 'thing' ? whereOf(c).map(function (p) { return p.title; }).join(', ') : '';
@@ -121,7 +126,8 @@
       if (c.text) h += '<p>' + esc(c.text) + '</p>';
       var tgt = embed ? ' target="_top"' : '';
       if (c.kind === 'place') {
-        h += '<div class="cc-chips" style="margin-top:.8rem"><a class="go" href="' + esc(goLink(c)) + '"' + tgt + '>Go there</a></div>';
+        // no way in from here to a room visitors can't enter yet (24 Dec); the list itself is UNRELEASED in assets/rooms.js
+        h += shutYet(c.room) ? '<p class="w">Not open yet.</p>' : '<div class="cc-chips" style="margin-top:.8rem"><a class="go" href="' + esc(goLink(c)) + '"' + tgt + '>Go there</a></div>';
         h += chips(c.things || [], 'In this room');
         h += chips((c.ways || []).map(function (r) { return 'room-' + r; }), 'Ways on from here');
         var from = all.filter(function (o) { return o.kind === 'place' && (o.ways || []).indexOf(c.room) >= 0; }).map(function (o) { return o.id; });
