@@ -1,0 +1,11 @@
+{
+  "name": "petunias-peculiarium",
+  "private": true,
+  "description": "Only for the automatic tests. The site itself has no build step and needs none of this.",
+  "scripts": {
+    "test": "node --test --test-concurrency=2 tests/*.test.js"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}
