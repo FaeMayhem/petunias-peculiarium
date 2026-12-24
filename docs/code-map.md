@@ -48,7 +48,7 @@ A room is drawn inside the study's own box: `rooms.js` puts a layer over each fa
 
 ## Other pages
 
-`access.js` reading options and the Aa button · `cabinet.js` the jar's blink, lamplight, large pictures, cabinet sounds · `board.js` the notice board · `tv.js`, `promos.js` the Televisor · `motion.js` cards that open with weight (GSAP) · `backstage.js`, `bookcase.js`, `curator.js`, `houselog.js`, `parcels.js` Marie's backstage · `room3d-test.js`, `copps/`, `sandbox/`, `board/`, `experiment/` the separate 3D pages under `lab/` and `experiment.html`.
+`access.js` reading options and the Aa button · `cabinet.js` the jar's blink, lamplight, large pictures, cabinet sounds · `board.js` the notice board · `tv.js`, `promos.js` the Televisor · `motion.js` cards that open with weight (GSAP) · `backstage.js`, `bookcase.js`, `curator.js`, `houselog.js`, `parcels.js` Marie's backstage · `room3d-test.js`, `copps/`, `sandbox/`, `nightshift/`, `board/`, `experiment/` the separate 3D pages under `lab/` and `experiment.html`.
 
 `worker/board-worker.js` is the only server code (Cloudflare). The site finds it through `api_url` in `data/notes.json`: notes, `/society/*`, `/visit`, `/letter`, `/tidy`.
 
@@ -100,7 +100,7 @@ All in `localStorage`. **Renaming or reshaping any of these would lose people's 
 | `pec-kitchen`, `pec-bath`, `pec-plumbing`, `pec-glass`, `pec-washing`, `pec-moths` | the state of the range, tub, pipes, plants, washing; no spiders | rooms |
 | `pec-crow`, `pec-lodger`, `pec-lodger-took` | the crow's gifts; the Lodger Below | rooms |
 | `pec-sexton-open`, `pec-rm-bonesnote` | the padlock; a note already read | rooms |
-| `pec-lantern` | having a lantern for the tunnel walk. Read by rooms, but **nothing gives a visitor the lantern yet**, so nobody can reach the culvert at the end | |
+| `pec-lantern` | having a lantern, which lets the tunnel walk reach the culvert. Read by rooms | the night shift |
 | `pec-room-*` | the guest room's picture, stove and tea | society |
 | `pec-boosts`, `pec-sips`, `pec-snatch-<id>`, `pec-sims-note` | potions drunk or taken away | shelves |
 | `pec-peeper`, `pec-jar-warm`, `pec-last` | the window; the jar's scarf; last visit | scene, wonders |

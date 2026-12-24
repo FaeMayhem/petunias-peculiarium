@@ -1,6 +1,6 @@
 # Bugs the tests found (24 December 2026)
 
-Worst first. "Fixed" means fixed on the branch `holiday/site-foundation`.
+Worst first. "Fixed" went live with the site foundation merge on 24 December 2026.
 
 | # | What went wrong | For whom | Where | State |
 |---|---|---|---|---|
@@ -15,7 +15,7 @@ Worst first. "Fixed" means fixed on the branch `holiday/site-foundation`.
 | 9 | Signing the tenancy agreement saved a stray nameless tick. Harmless. | Nobody | `games.js` | Fixed, tested |
 | 10 | Backstage was wider than a phone's screen (one long menu). | Marie | `backstage-7q2x.html` | Fixed |
 
-Not a bug: the wireless in Penelope's room asks for recordings that don't exist yet, and shows the script instead, as intended. And the tunnel walk has a longer ending at the culvert for anyone carrying a lantern, but nothing hands out the lantern yet; the code says it comes later.
+Not a bug: the wireless in Penelope's room asks for recordings that don't exist yet, and shows the script instead, as intended.
 
 ## Fixes for whoever has `rooms.js`
 
