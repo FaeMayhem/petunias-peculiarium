@@ -87,12 +87,20 @@ let heard = 0; const sb = $('dk-sound'); sb.addEventListener('click', () => { mu
 const Y0 = innerWidth < innerHeight * .8 ? -.38 : -.5; let yaw = Y0, tYaw = Y0, pitch = -.05, tPitch = -.05, go = 0, v = 0, bob = 0, down = null;
 stage.addEventListener('pointerdown', e => { wake(); stage.setPointerCapture(e.pointerId); down = { x: e.clientX, y: e.clientY, yaw: tYaw, pitch: tPitch }; });
 stage.addEventListener('pointermove', e => { if (!down) return; tYaw = down.yaw + (e.clientX - down.x) * .005; tPitch = THREE.MathUtils.clamp(down.pitch + (e.clientY - down.y) * .004, -1.35, 1.2); }); for (const n of ['pointerup', 'pointercancel']) stage.addEventListener(n, () => { down = null; });
-for (const [id, d] of [['dk-on', 1], ['dk-back', -1]]) { const b = $(id); b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); wake(); go = d; }); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(n, () => { go = 0; }); b.addEventListener('contextmenu', e => e.preventDefault());
-  b.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); wake(); go = d; } }); b.addEventListener('keyup', () => { go = 0; }); }
-addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (d) { wake(); go = d; } }); addEventListener('keyup', e => { if (e.key.startsWith('Arrow')) go = 0; }); addEventListener('blur', () => { go = 0; });
+// you walk the way you're facing; "Turn around" faces you the other way, and the walking button says which way that is
+let dir = 1; const wb = $('dk-on'), face = d => { if (d === dir) return; dir = d; wb.textContent = d > 0 ? 'Walk on' : 'Walk back'; };
+const turn = () => { let y = Math.atan2(Math.sin(tYaw), Math.cos(tYaw)); tYaw -= 2 * y; if (Math.abs(Math.sin(tYaw)) < .3) tYaw += (dir > 0 ? .5 : -.5) - Math.atan2(Math.sin(tYaw), Math.cos(tYaw)); face(-Math.sin(tYaw) > 0 ? 1 : -1); };
+$('dk-back').addEventListener('click', () => { wake(); turn(); });
+wb.addEventListener('pointerdown', e => { e.preventDefault(); try { wb.setPointerCapture(e.pointerId); } catch (x) {} wake(); go = 1; }); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) wb.addEventListener(n, () => { go = 0; }); wb.addEventListener('contextmenu', e => e.preventDefault());
+wb.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); wake(); go = 1; } }); wb.addEventListener('keyup', () => { go = 0; });
+addEventListener('keydown', e => { if (!e.key.startsWith('Arrow')) return; wake(); if (e.key === 'ArrowDown') { if (!e.repeat) turn(); return; } if ((e.key === 'ArrowRight' && dir < 0) || (e.key === 'ArrowLeft' && dir > 0)) turn(); go = 1; }); addEventListener('keyup', e => { if (e.key.startsWith('Arrow')) go = 0; }); addEventListener('blur', () => { go = 0; });
+
+/* your own footsteps, wherever there's ground */
+let strode = 0; function foot() { if (!ac || mute) return; const t = ac.currentTime, n = Math.floor(ac.sampleRate * .09), b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0); let y = 0; for (let i = 0; i < n; i++) { y += .16 * ((Math.random() * 2 - 1) - y); d[i] = y * Math.pow(1 - i / n, 4); }
+  const q = ac.createBufferSource(), g = ac.createGain(); q.buffer = b; q.playbackRate.value = .85 + Math.random() * .3; g.gain.value = .32; q.connect(g); g.connect(out); g.connect(out.wet); q.start(t); }
 
 function step(dt, T) {
-  v += (go * 1.35 - v) * (1 - Math.exp(-5 * dt)); if (Math.abs(v) < .002) v = 0; const x = cam.position.x, nx = x + v * dt; cam.position.x = nx; bob += Math.abs(v) * dt; cam.position.y = EYE + (calm ? 0 : .012 * Math.sin(bob * 7));
+  if (Math.abs(Math.sin(tYaw)) > .15) face(-Math.sin(tYaw) > 0 ? 1 : -1); v += (go * dir * 1.35 - v) * (1 - Math.exp(-5 * dt)); if (Math.abs(v) < .002) v = 0; const x = cam.position.x, nx = THREE.MathUtils.clamp(x + v * dt, -1.6, END + 1.6); if (nx === x) v = 0; cam.position.x = nx; bob += Math.abs(v) * dt; if (nx > 0 && nx < END && (strode += Math.abs(nx - x)) > .7) { strode = 0; foot(); } cam.position.y = EYE + (calm ? 0 : .012 * Math.sin(bob * 7));
   if (v) for (const w of words) { const c = w.x + w.w / 2; if ((x < c) !== (nx < c)) sound(w, v > 0 ? .25 : -.25); }
   yaw += (tYaw - yaw) * (calm ? 1 : .18); pitch += (tPitch - pitch) * (calm ? 1 : .18); cam.rotation.set(pitch, yaw, 0);
   tend(); const fl = calm ? 1 : 1 + .05 * Math.sin(T * 8.3) * Math.sin(T * 3.1) + .03 * Math.sin(T * 17); flame.intensity += ((lit ? 6 * fl : 0) - flame.intensity) * Math.min(1, dt * 7); const own = hand.getObjectByName('own'); if (own) own.intensity = flame.intensity * .035; for (const m of glows) m.emissiveIntensity = m.userData.e * Math.min(1, flame.intensity / 6);
@@ -100,7 +108,7 @@ function step(dt, T) {
   for (const ms of live.values()) if (ms[0]) ms[0].material.emissiveIntensity = .22 * Math.min(1, ms[0].userData.s.heat);
   if (!window.DK.quiet) renderer.render(scene, cam);
 }
-window.DK = { step, audio: () => [ac, out], cam, look: (y, p) => { yaw = tYaw = y; pitch = tPitch = p; }, walk: d => { go = d; }, info: () => ({ END, x: cam.position.x, on: S.map(on), heat: S.map(s => +s.heat.toFixed(2)), heard, n: words.length, spans: S.map(s => [+s.x0.toFixed(1), +s.x1.toFixed(1), s.src.length]) }), wake, tend, hold: Q.has('hold') };
+window.DK = { step, audio: () => [ac, out], cam, look: (y, p) => { yaw = tYaw = y; pitch = tPitch = p; }, walk: d => { go = d; }, turn, info: () => ({ END, dir, x: cam.position.x, on: S.map(on), heat: S.map(s => +s.heat.toFixed(2)), heard, n: words.length, spans: S.map(s => [+s.x0.toFixed(1), +s.x1.toFixed(1), s.src.length]) }), wake, tend, hold: Q.has('hold') };
 (async () => {
   const j = await (await fetch('assets/nightshift/dark/hours.json?v=' + Date.now())).json(); await Promise.all(Object.values(HANDS).map(([f]) => document.fonts.load('30px "' + f + '"'))).catch(() => {});
   const g = document.createElement('canvas').getContext('2d'), clock = t => new Date(t).toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' }).toLowerCase().replace(/ ?([ap])m/, ' $1.m.'), day = t => new Date(t).toLocaleDateString('en-US', { timeZone: 'America/New_York', month: 'long', day: 'numeric' });
