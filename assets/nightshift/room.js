@@ -185,8 +185,9 @@ function tapAt(cx, cy) { const r = stage.getBoundingClientRect(); v2.set((cx - r
   const h = ray.intersectObjects(scene.children, true).find(q => q.object.visible); if (!h) return; let o = h.object; while (o && !o.userData.tap) o = o.parent; if (o) { o.userData.tap(h); return; }
   if (h.object.userData.floor) { tZoom = 1; walkTo = new THREE.Vector3(THREE.MathUtils.clamp(h.point.x, -HX + .35, HX - .35), EYE, THREE.MathUtils.clamp(h.point.z, -HZ + .5, HZ - .3)); } }
 $('ns-roof').addEventListener('click', () => { lookFrom(1.12, EYE, .42, [1.62, 2.7, .41]); setTimeout(() => { location.href = 'lab/night-shift-roof.html'; }, calm ? 300 : 1500); });
+$('ns-bells').addEventListener('click', () => { lookFrom(-1.05, EYE, -.55, [-1.76, 1.5, -1.5]); setTimeout(() => { location.href = 'lab/night-shift-bells.html'; }, calm ? 300 : 2600); });
 // the dark doorway's behind you as you come in, so one button turns you round to it, and then there's a button for each thing there (Marie, 24 Dec: hard to do on a phone)
-const atDark = on => { for (const id of ['ns-table', 'ns-read', 'ns-roof', 'ns-dark']) $(id).hidden = on; for (const id of ['ns-lantern', 'ns-in']) $(id).hidden = !on; };
+const atDark = on => { for (const id of ['ns-table', 'ns-read', 'ns-roof', 'ns-dark', 'ns-bells']) $(id).hidden = on; for (const id of ['ns-lantern', 'ns-in']) $(id).hidden = !on; };
 $('ns-dark').addEventListener('click', () => { const tall = cam.aspect < .8; lookFrom(.62, EYE, tall ? -.55 : -.15, [.62, tall ? 1.0 : 1.12, HZ]); atDark(true); });
 $('ns-lantern').addEventListener('click', () => { if (window.NS.dark) $('ns-lantern').textContent = window.NS.dark.take() ? 'Hang it back up' : 'Take the lantern'; }); $('ns-in').addEventListener('click', () => { if (window.NS.dark) window.NS.dark.enter(); });
 $('ns-back').addEventListener('click', () => atDark(false));

@@ -17,10 +17,10 @@
   var taps = {}, last = '', seconds = 0, page = location.pathname, $ = function (id) { return document.getElementById(id); };
   function bump(k) { k = ('night shift: ' + k).toLowerCase().slice(0, 44); taps[k] = (taps[k] || 0) + 1; last = k; }
   function watch(el, fn) { if (el) new MutationObserver(fn).observe(el, { childList: true, characterData: true, subtree: true }); }
-  bump(/roof/.test(page) ? 'up on the roof' : /dark/.test(page) ? (/lantern/.test(location.search) ? 'in the dark, lantern' : 'in the dark, no lantern') : 'the break room');
+  bump(/bells/.test(page) ? 'in with the bells' : /roof/.test(page) ? 'up on the roof' : /dark/.test(page) ? (/lantern/.test(location.search) ? 'in the dark, lantern' : 'in the dark, no lantern') : 'the break room');
 
   // buttons
-  var B = { 'ns-table': 'ran the marble', 'ns-read': 'read the board', 'ns-dark': 'turned to the dark door', 'rf-run': 'let the night run', 'rf-new': 'newer light', 'rf-old': 'older light', 'dk-lantern': 'lantern lit or put out', 'dk-back': 'turned round in the dark' };
+  var B = { 'ns-table': 'ran the marble', 'ns-read': 'read the board', 'ns-dark': 'turned to the dark door', 'rf-run': 'let the night run', 'rf-new': 'newer light', 'rf-old': 'older light', 'ns-bells': 'went to the bells', 'bl-next': 'followed the next bell', 'bl-day': 'opened another day', 'bl-what': 'read about the bells', 'dk-lantern': 'lantern lit or put out', 'dk-back': 'turned round in the dark' };
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('button, a'); if (!b) return;
     if (B[b.id]) bump(B[b.id]); else if (b.id === 'rf-sun') setTimeout(function () { bump(/^Light/.test(b.textContent) ? 'put the sun out' : 'lit the sun'); }, 0); else if (b.closest('.tl')) bump(b.tagName === 'A' ? 'went back a version' : 'opened the record'); });
   // things touched in the break room, by what they say when you touch them
@@ -28,6 +28,8 @@
   watch($('r3-say'), function () { var t = $('r3-say').textContent; for (var i = 0; i < S.length; i++) if (S[i][0].test(t)) { bump(S[i][1]); return; } });
   // what they looked at in the sky
   var seen = ''; watch($('rf-card'), function () { var b = $('rf-card').querySelector('b'), n = b && b.textContent ? b.textContent.replace(/^No name.*/, 'a star with no name').split(',')[0] : ''; if (n && n !== seen) { seen = n; bump('saw ' + n.replace(/^The /, 'the ')); } });
+  // the bells: which rope they touched
+  watch($('bl-card'), function () { var b = $('bl-card').querySelector('b'); if (b && b.textContent) bump('bell, ' + b.textContent); });
   // how far they walked in the dark
   var far = 0; if (/dark/.test(page)) setInterval(function () { try { var d = window.DK, q = d && d.ready ? d.cam.position.x / d.info().END : 0; [[.25, 'walked a quarter of the dark'], [.5, 'walked half of the dark'], [.97, 'got to the end of the dark']].forEach(function (s, i) { if (q >= s[0] && far <= i) { far = i + 1; bump(s[1]); } }); } catch (e) {} }, 1000);
   setInterval(function () { if (!document.hidden) seconds++; }, 1000);

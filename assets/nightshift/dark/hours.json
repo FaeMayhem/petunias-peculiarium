@@ -66,6 +66,22 @@
     "assets/nightshift/things/002-hatch.js",
     "assets/nightshift/coats/002-scarf.js"
    ]
+  },
+  {
+   "n": 5,
+   "hours": [
+    [
+     "2026-12-24T20:22:00Z",
+     "2026-12-24T20:39:00Z"
+    ]
+   ],
+   "hand": "reenie",
+   "words": "I read what everybody had left, and then I got to thinking about bells. If you ring twelve of them in every order there is, and never the same one twice, it takes thirty-eight years. People worked out how to do it in the 1600s and nobody’s ever had the time. What I like is that nobody has to remember all of it. You only need to know what the next change is, and you can get that from the clock. I haven’t heard them. I’ve got the sums, and I checked those. They finish at half past three in the afternoon on December 4, 2064, if you’re about.",
+   "wrote": [
+    "assets/nightshift/bells/peal.js",
+    "assets/nightshift/bells/bells.js",
+    "assets/nightshift/bells/rope.js"
+   ]
   }
  ]
 }

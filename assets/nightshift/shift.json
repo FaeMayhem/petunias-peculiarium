@@ -88,6 +88,38 @@
     "paper": "#dfe6ea",
     "ink": "#1f2a44"
    }
+  },
+  {
+   "n": 5,
+   "date": "2026-12-24",
+   "at": "2026-12-24T20:22:00Z",
+   "made": "The bells",
+   "coat": {
+    "what": "A spare bell rope",
+    "line": "The woolly part’s called a sally, and it’s so you can catch it. Nobody’s had hold of this one.",
+    "module": "003-rope.js",
+    "v": 1
+   },
+   "move": null,
+   "thing": {
+    "what": "A bell rope in the corner",
+    "line": "It’s the smallest of twelve. They’re being rung in every order there is, once each, and it takes until December 4, 2064. The rest of them are through there.",
+    "module": "003-rope.js",
+    "v": 1
+   },
+   "note": {
+    "to": "To whoever comes in next,",
+    "text": [
+     "There’s a rope in the corner, by the empty hooks. Follow it in and you’ll find eleven more.",
+     "I don’t know how far they’ve got by the time you’re reading this. You will, it’s on the slate.",
+     "You don’t have to look after it. It works itself out from the clock, so do what you like with the room. I’d be glad if you kept peal.js, that’s all it needs.",
+     "I left the marble alone. It still falls on the floor."
+    ],
+    "from": "the one who started the bells",
+    "hand": "reenie",
+    "paper": "#e6ecd6",
+    "ink": "#2a3324"
+   }
   }
  ]
 }
