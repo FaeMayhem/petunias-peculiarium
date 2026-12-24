@@ -73,7 +73,7 @@ const lb = $('dk-lantern'); lb.hidden = !has; const lbl = () => { lb.textContent
 
 /* ---------- the sound of the words ---------- */
 let ac = null, out = null, mute = false; const NOTE = [0, 2, 3, 5, 7, 8, 10, 12, 14, 15, 17, 19];
-function wake() { if (ac) { if (ac.state === 'suspended') ac.resume(); return; } const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; ac = new AC(); out = ac.createGain(); out.gain.value = mute ? 0 : .5; out.connect(ac.destination);
+function wake() { if (ac) { if (ac.state === 'suspended') ac.resume(); return; } const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; ac = new AC(); out = ac.createGain(); out.gain.value = mute ? 0 : 1.5; out.connect(ac.destination);
   const n = ac.sampleRate * 2.6, ir = ac.createBuffer(2, n, ac.sampleRate); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let y = 0; for (let i = 0; i < n; i++) { y += .35 * ((Math.random() * 2 - 1) - y); d[i] = y * Math.pow(1 - i / n, 3.2); } }
   const cv = ac.createConvolver(); cv.buffer = ir; const wet = ac.createGain(); wet.gain.value = .55; out.wet = cv; cv.connect(wet); wet.connect(out); }
 function sound(w, side) { if (!ac || mute) return; const L = w.t.replace(/[^\p{L}\p{N}]/gu, '').length || 1, t = ac.currentTime, step = NOTE[Math.max(0, 11 - Math.min(11, L))], f = w.s.pitch * Math.pow(2, step / 12), d = .1 + .05 * L;
@@ -81,7 +81,7 @@ function sound(w, side) { if (!ac || mute) return; const L = w.t.replace(/[^\p{L
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.16, t + .012); g.gain.exponentialRampToValueAtTime(.0008, t + d + .35);
   [[1, 1, 'sine'], [2.005, .28, 'sine'], [3.01, .09, 'triangle']].forEach(([m, a, ty]) => { const o = ac.createOscillator(), q = ac.createGain(); o.type = ty; o.frequency.value = f * m; q.gain.value = a; o.connect(q); q.connect(g); o.start(t); o.stop(t + d + .4); });
   if (/[.!?]$/.test(w.t)) { const o = ac.createOscillator(), q = ac.createGain(); o.frequency.value = w.s.pitch / 2; q.gain.setValueAtTime(0, t + .1); q.gain.linearRampToValueAtTime(.13, t + .25); q.gain.exponentialRampToValueAtTime(.0008, t + 1.7); o.connect(q); q.connect(out); q.connect(out.wet); o.start(t + .1); o.stop(t + 1.8); } heard++; }
-let heard = 0; const sb = $('dk-sound'); sb.addEventListener('click', () => { mute = !mute; sb.setAttribute('aria-pressed', String(!mute)); sb.textContent = mute ? 'Sound is off' : 'Sound is on'; wake(); if (out) out.gain.value = mute ? 0 : .5; });
+let heard = 0; const sb = $('dk-sound'); sb.addEventListener('click', () => { mute = !mute; sb.setAttribute('aria-pressed', String(!mute)); sb.textContent = mute ? 'Sound is off' : 'Sound is on'; wake(); if (out) out.gain.value = mute ? 0 : 1.5; });
 
 /* ---------- walking and looking ---------- */
 const Y0 = innerWidth < innerHeight * .8 ? -.38 : -.5; let yaw = Y0, tYaw = Y0, pitch = -.05, tPitch = -.05, go = 0, v = 0, bob = 0, down = null;
@@ -104,7 +104,7 @@ window.DK = { step, audio: () => [ac, out], cam, look: (y, p) => { yaw = tYaw = 
 (async () => {
   const j = await (await fetch('assets/nightshift/dark/hours.json?v=' + Date.now())).json(); await Promise.all(Object.values(HANDS).map(([f]) => document.fonts.load('30px "' + f + '"'))).catch(() => {});
   const g = document.createElement('canvas').getContext('2d'), clock = t => new Date(t).toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' }).toLowerCase().replace(/ ?([ap])m/, ' $1.m.'), day = t => new Date(t).toLocaleDateString('en-US', { timeZone: 'America/New_York', month: 'long', day: 'numeric' });
-  let x = 0; S = j.sessions; for (const [i, s] of S.entries()) { const [f, q] = HANDS[s.hand] || HANDS.kalam; g.font = `${EM * PX * q}px "${f}"`; const sp = g.measureText(' ').width / PX; s.x0 = x; s.pitch = 98 * Math.pow(2, [0, 5, 7, 10, 12, 3, 15][i % 7] / 12);
+  let x = 0; S = j.sessions; for (const [i, s] of S.entries()) { const [f, q] = HANDS[s.hand] || HANDS.kalam; g.font = `${EM * PX * q}px "${f}"`; const sp = g.measureText(' ').width / PX; s.x0 = x; s.pitch = 196 * Math.pow(2, [0, 5, 7, 10, 12, 3, 15][i % 7] / 12);
     for (const t of s.words.split(/\s+/)) { const w = g.measureText(t).width / PX; words.push({ t, x, w, s }); x += w + sp; } s.x1 = x; s.last = Math.max(...s.hours.map(h => Date.parse(h[1])));
     s.label = s.hours.map(([a, b], k) => (k ? 'and ' : day(a) + ', ') + (s.about ? 'about ' : '') + clock(a) + ' to ' + clock(b)).join(', '); lamp(s); }
   END = x; cam.position.set(cam.aspect < .8 ? -.35 : -1.1, EYE, 0);
