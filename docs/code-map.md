@@ -100,7 +100,7 @@ All in `localStorage`. **Renaming or reshaping any of these would lose people's 
 | `pec-kitchen`, `pec-bath`, `pec-plumbing`, `pec-glass`, `pec-washing`, `pec-moths` | the state of the range, tub, pipes, plants, washing; no spiders | rooms |
 | `pec-crow`, `pec-lodger`, `pec-lodger-took` | the crow's gifts; the Lodger Below | rooms |
 | `pec-sexton-open`, `pec-rm-bonesnote` | the padlock; a note already read | rooms |
-| `pec-lantern` | having a lantern, which lets the tunnel walk reach the culvert. Read by rooms | the night shift |
+| `pec-lantern` | having a lantern for the tunnel walk. Read by rooms, but nothing gives a visitor this lantern yet, so nobody can reach the culvert at the end. (The night shift's lantern is a separate one, `ns-lantern`) | |
 | `pec-room-*` | the guest room's picture, stove and tea | society |
 | `pec-boosts`, `pec-sips`, `pec-snatch-<id>`, `pec-sims-note` | potions drunk or taken away | shelves |
 | `pec-peeper`, `pec-jar-warm`, `pec-last` | the window; the jar's scarf; last visit | scene, wonders |
