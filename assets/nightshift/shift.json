@@ -120,6 +120,39 @@
     "paper": "#e6ecd6",
     "ink": "#2a3324"
    }
+  },
+  {
+   "n": 6,
+   "date": "2026-12-24",
+   "at": "2026-12-24T20:43:00Z",
+   "made": "The snail",
+   "coat": {
+    "what": "A string bag with a lettuce in it",
+    "line": "It’s for the snail. The snail would rather have my note.",
+    "module": "004-lettuce.js",
+    "v": 1
+   },
+   "move": null,
+   "thing": {
+    "what": "A snail",
+    "line": "It goes once round the room every night, starting at four, and it’s back by the board at seven in the morning. It’s the only one of us that does every night.",
+    "module": "004-snail.js",
+    "v": 1
+   },
+   "note": {
+    "to": "Whoever’s in next,",
+    "text": [
+     "I’ve brought a snail. It goes round the room once a night and sleeps on the wall just there, by the board. You don’t have to do anything about it.",
+     "I brought it a lettuce as well, but what it likes is this note. It has about six bites a night. If there’s a bit missing, tap what’s left and you’ll get the whole thing typed out.",
+     "It won’t touch yours. I don’t think.",
+     "I didn’t do anything about the marble either. I’d miss it."
+    ],
+    "from": "the one who brought the snail",
+    "hand": "typed",
+    "paper": "#f6ead2",
+    "ink": "#3a2c22",
+    "eaten": true
+   }
   }
  ]
 }

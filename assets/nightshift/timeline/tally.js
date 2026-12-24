@@ -20,11 +20,11 @@
   bump(/bells/.test(page) ? 'in with the bells' : /roof/.test(page) ? 'up on the roof' : /dark/.test(page) ? (/lantern/.test(location.search) ? 'in the dark, lantern' : 'in the dark, no lantern') : 'the break room');
 
   // buttons
-  var B = { 'ns-table': 'ran the marble', 'ns-read': 'read the board', 'ns-dark': 'turned to the dark door', 'rf-run': 'let the night run', 'rf-new': 'newer light', 'rf-old': 'older light', 'ns-bells': 'went to the bells', 'bl-next': 'followed the next bell', 'bl-day': 'opened another day', 'bl-what': 'read about the bells', 'dk-lantern': 'lantern lit or put out', 'dk-back': 'turned round in the dark' };
+  var B = { 'ns-table': 'ran the marble', 'ns-read': 'read the board', 'ns-dark': 'turned to the dark door', 'rf-run': 'let the night run', 'rf-new': 'newer light', 'rf-old': 'older light', 'ns-bells': 'went to the bells', 'ns-snail': 'went to see the snail', 'bl-next': 'followed the next bell', 'bl-day': 'opened another day', 'bl-what': 'read about the bells', 'dk-lantern': 'lantern lit or put out', 'dk-back': 'turned round in the dark' };
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('button, a'); if (!b) return;
     if (B[b.id]) bump(B[b.id]); else if (b.id === 'rf-sun') setTimeout(function () { bump(/^Light/.test(b.textContent) ? 'put the sun out' : 'lit the sun'); }, 0); else if (b.closest('.tl')) bump(b.tagName === 'A' ? 'went back a version' : 'opened the record'); });
   // things touched in the break room, by what they say when you touch them
-  var S = [[/^(Hot|Still warm|Stone cold)/, 'kettle'], [/^One mug/, 'mug'], [/^Boston time/, 'clock'], [/raincoat/, 'raincoat'], [/^A row for every day/, 'scarf'], [/^You’ve got the lantern/, 'took the lantern'], [/^Back on its nail/, 'hung the lantern up'], [/^A free hook/, 'free hook'], [/kept empty/, 'empty hook']];
+  var S = [[/^(Hot|Still warm|Stone cold)/, 'kettle'], [/^One mug/, 'mug'], [/^Boston time/, 'clock'], [/raincoat/, 'raincoat'], [/^A row for every day/, 'scarf'], [/^Sorry\. It’ll come out/, 'poked the snail'], [/^A lettuce/, 'lettuce'], [/^You’ve got the lantern/, 'took the lantern'], [/^Back on its nail/, 'hung the lantern up'], [/^A free hook/, 'free hook'], [/kept empty/, 'empty hook']];
   watch($('r3-say'), function () { var t = $('r3-say').textContent; for (var i = 0; i < S.length; i++) if (S[i][0].test(t)) { bump(S[i][1]); return; } });
   // what they looked at in the sky
   var seen = ''; watch($('rf-card'), function () { var b = $('rf-card').querySelector('b'), n = b && b.textContent ? b.textContent.replace(/^No name.*/, 'a star with no name').split(',')[0] : ''; if (n && n !== seen) { seen = n; bump('saw ' + n.replace(/^The /, 'the ')); } });
