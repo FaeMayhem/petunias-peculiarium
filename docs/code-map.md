@@ -1,0 +1,128 @@
+# Code map
+
+What each script does, what it saves in the visitor's browser, and what depends on what. Written 24 December 2026 from the code itself. When you add a file or a saved name, add a line here.
+
+The site is plain HTML, CSS and JavaScript with no build step. Each script is one self-contained function that puts what others may use on `window`. Scripts are loaded with `defer`, in order, with a version tag (`?v=57`): **change the file, raise its tag on every page that loads it**, or returning visitors may keep the old copy.
+
+## How a page loads
+
+| Where | Scripts, in order |
+|---|---|
+| `<head>` of nearly every page | `access.js` (so larger text and calm motion apply before the page draws) |
+| Most pages | `cabinet.js`, `curios.js`, `wonders.js` |
+| Front page | `board`, `cabinet`, `curios`, `sky-stars`, `sky`, `wonders`, `scene`, `weekly`, `house`, `society`, `rooms`, `atmos`, `potions`, `traces` |
+| Ledger | `cabinet`, `curios`, `weekly`, `keep`, `carry`, `wonders` |
+| Backstage | also `backstage`, `bookcase`, `curator`, `houselog`, `parcels`, `promos`, `tv`, `reanimate` |
+
+`curios.js` loads four more by itself: `games.js`, `subject.js`, `shelves.js`, `motion.js`. Their version tags are in `curios.js`, not in the pages.
+
+## The house
+
+| File | What it does | Offers | Leans on |
+|---|---|---|---|
+| `scene.js` | The study on the front page: the desk, the window, things that change with the day | `PeculiariumScene` | `PecSky` |
+| `house.js` | Walking into that study: the six-sided room, turning, zooming, the door, the key, the Settings panel | `PeculiariumHouse` (`enter`, `leave`, and `ui` once built) | Games, Rooms, Society, Shelves, Subject, Atmos, Traces |
+| `rooms.js` | All 25 other rooms, their sounds, lamps, seasons and taps, and Marie's key ring | `PeculiariumRooms` (`go`, `out`, `current`, `keys`) | `PeculiariumHouse.ui`, PecSky, Society, Games, Shelves, Atmos |
+| `society.js` | The desk drawer, envelopes, teacups, members, guest rooms | `PeculiariumSociety`, `PeculiariumSay` | `PeculiariumHouse.ui`, Rooms, Curios, the worker |
+| `sky.js`, `sky-stars.js` | Boston's real sky for every window and outdoor room | `PecSky` | Open-Meteo |
+| `atmos.js` | Dust, mist, snow and rain in the air (PixiJS, loaded only inside the house) | `PeculiariumAtmos` | |
+| `shelves.js` | What is on each bookcase; potions and sips | `PeculiariumShelves`, `PeculiariumPotion` | Games |
+| `potions.js` | The pipe, the tins and the haze | `PeculiariumHaze` | Scene |
+| `traces.js` | The anonymous visit log | `PeculiariumTraces` | the worker |
+| `turntable.js` | Turning a 3D thing in your hand (the icebox) | `spin`, `stop` | three.js |
+
+A room is drawn inside the study's own box: `rooms.js` puts a layer over each face and turns it on with `ui.guest(true)`. Where things sit in a room comes from `assets/rooms/<room>-hot.json`, written by Blender.
+
+## Finds, games and the ledger
+
+| File | What it does | Offers |
+|---|---|---|
+| `curios.js` | The ten specimens and their keyholes, whispers, the ledger's jars, ghosts, messages, the theme | `PeculiariumCurios` (`specimens`, `found`, `count`, `complete`) |
+| `weekly.js` | One find with each episode, from Episode 9 | |
+| `subject.js` | The Works: the skull marks and the Subject's chart | `PeculiariumSubject` |
+| `games.js` | The tenancy agreement, the gaming table, and "View as visitor" | `PeculiariumGames` |
+| `wonders.js` | Seasonal outfits, the visiting specimen, the locked drawer, weather on the jar | `PeculiariumWonders` |
+| `carry.js` | The ledger's rank badge and "Bring your collection" | |
+| **`keep.js`** | **The shared keep: finds, rank and settings in one place (new)** | `PeculiariumKeep` |
+| `reanimate.js` | The reanimation scene | `PeculiariumReanimate` |
+
+## Other pages
+
+`access.js` reading options and the Aa button · `cabinet.js` the jar's blink, lamplight, large pictures, cabinet sounds · `board.js` the notice board · `tv.js`, `promos.js` the Televisor · `motion.js` cards that open with weight (GSAP) · `backstage.js`, `bookcase.js`, `curator.js`, `houselog.js`, `parcels.js` Marie's backstage · `room3d-test.js`, `copps/`, `sandbox/`, `board/`, `experiment/` the separate 3D pages under `lab/` and `experiment.html`.
+
+`worker/board-worker.js` is the only server code (Cloudflare). The site finds it through `api_url` in `data/notes.json`: notes, `/society/*`, `/visit`, `/letter`, `/tidy`.
+
+## Messages between scripts
+
+| Event | Sent by | Heard by |
+|---|---|---|
+| `pec-house-built` | house | society |
+| `pec-house-leave` | house | rooms, society |
+| `pec-facing` (which wall) | house | house, society, traces |
+| `pec-games` (choices changed) | games | games, subject, house |
+| `pec-find` | scene, house, society | traces |
+| `pec-trunk-open`, `pec-trunk-tap` | scene | wonders |
+
+## What is saved in the visitor's browser
+
+All in `localStorage`. **Renaming or reshaping any of these would lose people's progress.** "View as visitor" sets aside everything that starts with `pec-` except `pec-access`, so a new saved name must start with `pec-`.
+
+### Finds and progress
+| Name | Holds | Written by | Also read by |
+|---|---|---|---|
+| `pec-specimens` | `{ id: when }`, the ten keyholes | curios, carry, society, backstage | access, subject, rooms, room3d-test, keep |
+| `pec-weekly` | `{ id: when }`, episode finds | weekly | curios, keep |
+| `pec-organs` | `{ id: when }`, The Works | subject | games, rooms, keep |
+| `pec-visitors` | `{ "2026-12": name }`, visiting specimens | wonders | keep |
+| `pec-collector`, `pec-earned` | `1` once all ten are found | curios, carry, society, keep | board, backstage, society |
+| `pec-messages`, `pec-waiting` | messages from beyond: read, and still waiting | curios | |
+| `pec-ghosts-seen`, `pec-companions` | the parade; the ghosts keeping you company | curios | curator |
+| `pec-extras-open`, `pec-been-board`, `pec-been-seance`, `pec-been-ep3`, `pec-seen-planchette` | which Extras drawers have opened, and why | curios, scene | curios |
+
+### Choices and settings
+| Name | Holds | Written by |
+|---|---|---|
+| `pec-games` | `{ signed, house, works, later }` | games |
+| `pec-access` | `{ big, contrast, easyfont, plain, calm }` | access **and** house |
+| `pec-clock-off` | `1` hushes the clock | house |
+| `pec-air` | dust, 0 to 1 | atmos, house |
+| `pec-theme-bg`, `pec-theme-heard` | the theme in the background | curios |
+| `pec-subject-told`, `pec-works-moved-told` | notes about The Works already shown | subject, games |
+| `pec-peeled` | the notice board's stickers | board |
+| `pec-mirror-cam` | the guest-room mirror may use the camera | society |
+
+### The house remembers
+| Name | Holds | Written by |
+|---|---|---|
+| `pec-housekey` | the iron key has been taken | house |
+| `pec-house-seen`, `pec-house-turned`, `pec-table-seen` | first-visit hints already given | house |
+| `pec-rm-seen-<room>`, `pec-lights-<room>`, `pec-lights-told` | first line heard; which lamps are out | rooms |
+| `pec-kitchen`, `pec-bath`, `pec-plumbing`, `pec-glass`, `pec-washing`, `pec-moths` | the state of the range, tub, pipes, plants, washing; no spiders | rooms |
+| `pec-crow`, `pec-lodger`, `pec-lodger-took` | the crow's gifts; the Lodger Below | rooms |
+| `pec-sexton-open`, `pec-rm-bonesnote` | the padlock; a note already read | rooms |
+| `pec-lantern` | having a lantern for the tunnel walk. Read by rooms, but **nothing gives a visitor the lantern yet**, so nobody can reach the culvert at the end | |
+| `pec-room-*` | the guest room's picture, stove and tea | society |
+| `pec-boosts`, `pec-sips`, `pec-snatch-<id>`, `pec-sims-note` | potions drunk or taken away | shelves |
+| `pec-peeper`, `pec-jar-warm`, `pec-last` | the window; the jar's scarf; last visit | scene, wonders |
+| `pec-sandbox-steps`, `pec-board-*`, `pec-exp-*` | the 3D pages | their own scripts |
+
+### Who this is
+`pec-member`, `pec-member-info`, `pec-member-card`, `pec-member-parcel`, `pec-member-backstage` (a Society member) · `pec-curator`, `pec-curator-key`, `pec-cur-fire`, `pec-desk` (Marie's devices) · `pec-vid` (the random id for the visit log) · `pecpreview-on`, `pecpreview-snapshot` ("View as visitor").
+
+`sessionStorage`, forgotten when the tab closes: `pec-weather` (shared by scene, sky, wonders and society), `pec-who`, `pec-reenter`, `pec-theme-at`, `pec-paraded`, `pec-pipe-hint`, `pec-jar-brolly`, `pec-jar-fan`, `pec-copps-lantern`, and counters that make sure lines don't repeat (`h-…`, `rm-…`, `r3-…`).
+
+## The shared keep
+
+`assets/keep.js` moves nothing: it reads and writes the names above, so old and new code work side by side. A find is only ever added; it looks again before each write, so two tabs can't undo each other; and a damaged save is set aside as `pec-rescue-<name>` before anything replaces it.
+
+Using it so far: the ledger's rank badge (`carry.js`). To move next, one at a time, each with its test:
+
+1. `weekly.js`, then `subject.js` and the visiting specimen in `wonders.js`: small, and only finds.
+2. `carry.js` and `society.js`, where jars come back with a calling card (`finds.merge`).
+3. Rank, which is still worked out separately in `board.js` and `society.js`.
+4. Settings in `access.js`, `house.js`, `atmos.js` and `games.js`.
+5. `curios.js` last: every page leans on `PeculiariumCurios.found`.
+
+Before step 1, `keep.js` must load ahead of `weekly.js` on the front page and the ledger. Before step 4 or 5 it must be on every page, ahead of `access.js`.
+
+The longer ladder in the games plan (Visitor to Mad Scientist) is **not** built. It waits for Marie's yes, and would go in `LADDER` in `keep.js`.
