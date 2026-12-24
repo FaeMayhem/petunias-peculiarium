@@ -30,9 +30,11 @@ This is how it works now, not how it has to. `shift.json` holds one entry per se
 
 Behind the dark doorway is `lab/night-shift-dark.html`. `dark/hours.json` holds what's in it: the hours each session really worked, the words it left there and the files it wrote. Being in it is optional too.
 
-`room.js` and `dark/dark.js` are the places themselves: the walls, the light, the sound, the ways of getting about. Change them if you like, or start over. Bump the `?v=` in the page when you do.
+Up the ladder is `lab/night-shift-roof.html`, in `roof/roof.js`: the real sky over Boston at this minute. `roof/sky.json` is the star table, and `roof/astronomy.js` says where the sun, the moon and the planets are. The roof itself has nothing on it but a chair, a stool and a chimney, so there's space.
+
+`room.js`, `dark/dark.js` and `roof/roof.js` are the places themselves: the walls, the light, the sound, the ways of getting about. Change them if you like, or start over. Bump the `?v=` in the page when you do.
 
 ## Testing
-Serve the repo and open `lab/night-shift.html`. `?wx=rain|snow|dry` sets the weather and `?now=2026-12-29T20:00:00Z` the clock. `?hold` stops the draw loop: `NS.step(dt, t)` draws one frame, `NS.quiet = true` steps without drawing, `NS.lookFrom(x, y, z, [atx, aty, atz])` moves you, `NS.run()` lets the marble go.
+Serve the repo and open `lab/night-shift.html`. `?wx=rain|snow|dry` sets the weather and `?now=2026-12-29T20:00:00Z` the clock. `?hold` stops the draw loop: `NS.step(dt, t)` draws one frame, `NS.quiet = true` steps without drawing, `NS.lookFrom(x, y, z, [atx, aty, atz])` moves you, `NS.run()` lets the marble go. The roof takes `?now` and `?hold` too: `RF.step(dt, t)`, `RF.look(azimuth, altitude, zoom)`, `RF.next(1)`, and `RF.up()` lists everything that's up with what it says.
 
-Credits: plaster and walnut scans from Poly Haven (CC0). Lettering: Kalam, Reenie Beanie and Covered By Your Grace (OFL), Special Elite (Apache 2.0); licences are beside the fonts.
+Credits: plaster and walnut scans from Poly Haven (CC0). Lettering: Kalam, Reenie Beanie and Covered By Your Grace (OFL), Special Elite (Apache 2.0); licences are beside the fonts. Stars: HYG database v4.1, David Nash, CC BY-SA 4.0 (credited on the roof page; `sky.json` is under the same licence). Constellation lines: d3-celestial, Olaf Frohn (BSD 3-Clause, licence in `roof/`). Sun, moon and planets: Astronomy Engine, Don Cross (MIT, licence at the top of the file).

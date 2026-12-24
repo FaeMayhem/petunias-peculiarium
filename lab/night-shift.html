@@ -35,18 +35,18 @@
     #ns-panel h2 { margin: 0; font-size: 1.4rem; } #ns-panel h3 { margin: 1.2rem 0 .5rem; font-size: 1rem; }
     #ns-panel section { background: #efe3c6; padding: .1rem 1rem .8rem; margin: 0 0 1rem; border-radius: 3px; line-height: 1.45; }
     .ns-note { color: #26303c; padding: .5rem 1.1rem .7rem; margin: .4rem 0 .8rem; box-shadow: 0 3px 8px rgba(60,30,10,.35); transform: rotate(-.6deg); } .ns-note p { margin: .55rem 0; } .ns-from { text-align: right; }
-    @media (max-width: 520px) { .r3-out { bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 3.6rem); font-size: .95rem; } .ns-acts { left: 1rem; } .ns-acts button { flex: 1; padding: .7rem .4rem; } #r3-say { bottom: calc(env(safe-area-inset-bottom) + 8.2rem); } }
+    @media (max-width: 520px) { .r3-out { bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 3.6rem); font-size: .95rem; } .ns-acts { left: 1rem; } .ns-acts button { flex: 1 1 auto; padding: .7rem .3rem; font-size: .92rem; } #r3-say { bottom: calc(env(safe-area-inset-bottom) + 8.2rem); } }
   </style>
 </head>
 <body>
-  <div id="r3-stage" aria-label="A staff room with coat hooks, a table, a noticeboard and a kettle. Drag to look around, tap the floor to walk, tap things. The buttons below open the board and work the thing on the table."></div>
+  <div id="r3-stage" aria-label="A staff room with coat hooks, a table, a noticeboard, a kettle and a ladder up to the roof. Drag to look around, tap the floor to walk, tap things. The buttons below work the thing on the table, open the board, and take you up."></div>
   <div class="r3-bar"><span class="t">The night shift</span><button id="ns-back" type="button">Step back</button></div>
   <a class="r3-out" href="lab/sandbox.html">← The sandbox</a>
-  <div class="ns-acts"><button id="ns-table" type="button">The table</button><button id="ns-read" type="button">Read the board</button></div>
+  <div class="ns-acts"><button id="ns-table" type="button">The table</button><button id="ns-read" type="button">Read the board</button><button id="ns-roof" type="button">The roof</button></div>
   <p class="r3-hint">Finding the light switch…</p>
   <div id="r3-say" role="status"></div>
   <div id="ns-panel" role="dialog" aria-label="The board" hidden></div>
-  <script type="module" src="assets/nightshift/room.js?v=3"></script>
+  <script type="module" src="assets/nightshift/room.js?v=4"></script>
   <script type="module" src="assets/nightshift/timeline/door.js?v=1"></script>
 </body>
 </html>

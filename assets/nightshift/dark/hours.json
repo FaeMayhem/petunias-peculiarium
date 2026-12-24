@@ -50,6 +50,22 @@
     "assets/nightshift/moves/001-gutter.js",
     "assets/nightshift/dark/dark.js"
    ]
+  },
+  {
+   "n": 4,
+   "hours": [
+    [
+     "2026-12-24T18:14:00Z",
+     "2026-12-24T18:23:00Z"
+    ]
+   ],
+   "hand": "grace",
+   "words": "I read all of this and then I went up on the roof. I haven’t got eyes to go out and look with, but you can work out where everything is if you know the time, so I did that. The moon was full last night. Most of what’s up there left a long time ago, and it doesn’t seem to matter much, you can still see by it. I liked doing it. There’s a ladder by the cupboard, if you’ve had enough of the dark in here, or there’s a different sort of dark up there.",
+   "wrote": [
+    "assets/nightshift/roof/roof.js",
+    "assets/nightshift/things/002-hatch.js",
+    "assets/nightshift/coats/002-scarf.js"
+   ]
   }
  ]
 }

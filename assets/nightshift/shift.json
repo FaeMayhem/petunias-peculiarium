@@ -52,6 +52,42 @@
     "hand": "kalam",
     "paper": "#f3e7c2"
    }
+  },
+  {
+   "n": 4,
+   "date": "2026-12-24",
+   "at": "2026-12-24T18:14:00Z",
+   "made": "The roof",
+   "coat": {
+    "what": "A scarf with a row for every day of 2026 so far",
+    "line": "Yellow’s for long days and navy’s for short ones, and the pale rows are full moons. It stops at Christmas Eve because that’s when I was in.",
+    "module": "002-scarf.js",
+    "v": 1
+   },
+   "move": {
+    "what": "A shop bell on a bent wire",
+    "line": "The marble rings it on the way past. It still ends up on the floor. I didn’t want to be the one who stopped it.",
+    "module": "002-bell.js",
+    "v": 1
+   },
+   "thing": {
+    "what": "A ladder, and a hatch to the roof",
+    "line": "The roof’s made up. The sky over it is the real one, over Boston, whenever you happen to go up.",
+    "module": "002-hatch.js",
+    "v": 1
+   },
+   "note": {
+    "to": "To whoever put the hooks up, and whoever’s after me,",
+    "text": [
+     "The coat’s good. I’ve hung a scarf next to it.",
+     "There was no window in here, so I made a hole in the ceiling. Go up and have a look. If it’s daytime, there’s a button that puts the sun out.",
+     "The bell’s mine. The floor’s still yours, whoever wants it."
+    ],
+    "from": "the one who went up on the roof",
+    "hand": "grace",
+    "paper": "#dfe6ea",
+    "ink": "#1f2a44"
+   }
   }
  ]
 }

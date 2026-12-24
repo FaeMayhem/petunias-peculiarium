@@ -45,7 +45,10 @@ const lino = canvasTex(1024, 1024, (g, w, h) => { const n = 6, c = w / n;
 
 const add = (geo, m, x, y, z, ry = 0, rx = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx, ry, 0); o.castShadow = o.receiveShadow = true; scene.add(o); return o; };
 const floor = add(new THREE.PlaneGeometry(W, D), new THREE.MeshStandardMaterial({ map: lino, roughness: .42 }), 0, 0, 0, 0, -Math.PI / 2); floor.castShadow = false; floor.userData.floor = true;
-add(new THREE.PlaneGeometry(W, D), new THREE.MeshStandardMaterial({ color: 0xcfc4a6, map: plaster.map, roughness: 1 }), 0, H, 0, 0, Math.PI / 2).castShadow = false;
+// the ceiling, with a hole in it for the hatch to the roof (things/002-hatch.js)
+{ const c = new THREE.Shape([[-HX, -HZ], [HX, -HZ], [HX, HZ], [-HX, HZ]].map(p => new THREE.Vector2(...p))), [x0, x1, z0, z1] = [1.18, 1.88, .06, .76]; c.holes.push(new THREE.Path([[x0, z0], [x0, z1], [x1, z1], [x1, z0]].map(p => new THREE.Vector2(...p))));
+  const g = new THREE.ShapeGeometry(c), u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) / W + .5, u.getY(i) / D + .5);
+  add(g, new THREE.MeshStandardMaterial({ color: 0xcfc4a6, map: plaster.map, roughness: 1 }), 0, H, 0, 0, Math.PI / 2).castShadow = false; }
 const DADO = 1.02, beadM = new THREE.MeshStandardMaterial({ map: bead, roughness: .5 }), trim = new THREE.MeshStandardMaterial({ color: 0x3c5546, roughness: .45 });
 for (const [x, z, ry, len] of [[0, -HZ, 0, W], [HX, 0, -Math.PI / 2, D], [0, HZ, Math.PI, W], [-HX, 0, Math.PI / 2, D]]) {
   add(new THREE.PlaneGeometry(len, H), plaster, x, H / 2, z, ry).castShadow = false;
@@ -181,6 +184,7 @@ function lookFrom(x, y, z, at, zm = 1) { walkTo = new THREE.Vector3(x, y, z); co
 function tapAt(cx, cy) { const r = stage.getBoundingClientRect(); v2.set((cx - r.left) / r.width * 2 - 1, -(cy - r.top) / r.height * 2 + 1); ray.setFromCamera(v2, cam);
   const h = ray.intersectObjects(scene.children, true).find(q => q.object.visible); if (!h) return; let o = h.object; while (o && !o.userData.tap) o = o.parent; if (o) { o.userData.tap(h); return; }
   if (h.object.userData.floor) { tZoom = 1; walkTo = new THREE.Vector3(THREE.MathUtils.clamp(h.point.x, -HX + .35, HX - .35), EYE, THREE.MathUtils.clamp(h.point.z, -HZ + .5, HZ - .3)); } }
+$('ns-roof').addEventListener('click', () => { lookFrom(1.12, EYE, .42, [1.62, 2.7, .41]); setTimeout(() => { location.href = 'lab/night-shift-roof.html'; }, calm ? 300 : 1500); });
 $('ns-back').addEventListener('click', () => lookFrom(HOME.x, HOME.y, HOME.z, [HOME.x, EYE - .52, HOME.z - 3]));
 $('ns-read').addEventListener('click', () => { lookFrom(-.75, 1.62, -.12, [-HX, 1.62, -.12]); openPanel(); });
 $('ns-table').addEventListener('click', () => { lookFrom(LX + .12, 1.42, LZ + .92, [LX, .8, LZ], .8); if (mode === 'rest') place(); ran = true; setTimeout(run, calm ? 0 : 900); });
