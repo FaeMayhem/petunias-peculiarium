@@ -42,7 +42,7 @@ def head(title, desc, up):
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   {FONTS}
   <link rel="stylesheet" href="{up}assets/style.css?v={CSS_VERSION}">
-  <script src="{up}assets/access.js?v=5"></script>
+  <script src="{up}assets/access.js?v=6"></script>
 </head>
 <body>
 """
@@ -83,7 +83,7 @@ def footer(up):
     </div>
   </footer>
   <script src="{up}assets/cabinet.js?v=11" defer></script>
-  <script src="{up}assets/curios.js?v=55" defer></script>
+  <script src="{up}assets/curios.js?v=57" defer></script>
   <script src="{up}assets/wonders.js?v=22" defer></script>
 </body>
 </html>

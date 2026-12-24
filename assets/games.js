@@ -111,7 +111,7 @@
       '<div class="pg-btns"><button type="button" class="pg-btn" data-a="sign">Sign the book</button><button type="button" class="pg-btn ghost" data-a="later">Just look around for now</button></div>' +
       '<p class="pg-note">Change your mind any time: at the gaming table in the study, or from your ledger.</p><p class="pg-sig">P. Pickman, landlady</p>', "Tenancy agreement");
     w.querySelector('[data-a="sign"]').addEventListener("click", function () {
-      var n = { signed: true }; Array.prototype.forEach.call(w.querySelectorAll("input"), function (i) { n[i.name] = i.checked; });
+      var n = { signed: true }; Array.prototype.forEach.call(w.querySelectorAll("input"), function (i) { if (i.name) n[i.name] = i.checked; });   // the Jar Hunt's tick has no name: it is always on
       put(n); changed(); close(); if (then) then("signed", n);
     });
     w.querySelector('[data-a="later"]').addEventListener("click", function () { put({ signed: true, house: false, works: false, later: true }); changed(); close(); if (then) then("later"); });
@@ -178,6 +178,8 @@
   function rootUrl(page) { var me = document.querySelector('script[src*="assets/games.js"]'); var r = me ? me.src.replace(/assets\/games\.js.*$/, "") : "/"; return r + (page || ""); }
   function startPreview() {
     try {
+      // already viewing as a visitor: her things are safely put by. Doing it again would put the visitor's things there instead (24 Dec)
+      if (localStorage.getItem(FLAG) === "1" && localStorage.getItem(SNAP)) { location.href = rootUrl("index.html"); return; }
       var snap = {}; pecKeys().forEach(function (k) { snap[k] = localStorage.getItem(k); });
       localStorage.setItem(SNAP, JSON.stringify(snap)); localStorage.setItem(FLAG, "1");
       pecKeys().forEach(function (k) { localStorage.removeItem(k); }); sessionStorage.clear();
@@ -187,7 +189,8 @@
   function freshVisitor() { try { pecKeys().forEach(function (k) { localStorage.removeItem(k); }); sessionStorage.clear(); } catch (e) {} location.href = rootUrl("index.html"); }
   function endPreview() {
     try {
-      var snap = JSON.parse(localStorage.getItem(SNAP) || "{}");
+      var snap = JSON.parse(localStorage.getItem(SNAP) || "null");
+      if (!snap) { localStorage.removeItem(FLAG); location.href = rootUrl("backstage-7q2x.html"); return; }   // nothing put by: clear nothing
       pecKeys().forEach(function (k) { localStorage.removeItem(k); });
       for (var k in snap) if (snap.hasOwnProperty(k)) localStorage.setItem(k, snap[k]);
       localStorage.removeItem(SNAP); localStorage.removeItem(FLAG); sessionStorage.clear();

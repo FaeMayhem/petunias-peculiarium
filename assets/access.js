@@ -17,9 +17,13 @@
   ];
 
   var prefs = {};
-  try { prefs = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { prefs = {}; }
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (prefs.calm === undefined && reduce) prefs.calm = true;
+  // the house's own Settings panel keeps "calm motion" here too, so look again before showing or changing anything (24 Dec)
+  function load() {
+    try { prefs = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) {}
+    if (prefs.calm === undefined && reduce) prefs.calm = true;
+  }
+  load();
 
   var fontLoaded = false;
   function loadFont() {
@@ -178,8 +182,10 @@
       b.className = "access-toggle";
       b.setAttribute("aria-pressed", prefs[o.id] ? "true" : "false");
       b.innerHTML = '<span class="box" aria-hidden="true"></span>' + o.label;
+      b.setAttribute("data-opt", o.id);
       b.addEventListener("click", function () {
-        prefs[o.id] = !prefs[o.id];
+        var on = b.getAttribute("aria-pressed") !== "true";
+        load(); prefs[o.id] = on;
         b.setAttribute("aria-pressed", prefs[o.id] ? "true" : "false");
         apply();
         save();
@@ -291,6 +297,7 @@
     panel.appendChild(close);
 
     var toggle = function (open) {
+      if (open) { load(); panel.querySelectorAll("[data-opt]").forEach(function (b) { b.setAttribute("aria-pressed", prefs[b.getAttribute("data-opt")] ? "true" : "false"); }); }
       panel.hidden = !open;
       btn.setAttribute("aria-expanded", open ? "true" : "false");
       if (open) { var f = panel.querySelector("button"); if (f) f.focus(); }

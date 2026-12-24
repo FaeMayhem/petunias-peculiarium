@@ -94,11 +94,11 @@
       var gp = el('div', 'h-gearpanel', stage); gp.hidden = true; gp.setAttribute('role', 'dialog'); gp.setAttribute('aria-label', 'Settings');
       function accessPrefs() { try { return JSON.parse(localStorage.getItem('pec-access') || '{}') || {}; } catch (x) { return {}; } }
       function drawGear() {
-        var A = window.PeculiariumAtmos, air = A && A.level ? Math.round(A.level() * 100) : 0, ap = accessPrefs();
+        var A = window.PeculiariumAtmos, air = A && A.level ? Math.round(A.level() * 100) : 0;
         gp.innerHTML = '<h2>Settings</h2>' +
           '<label class="hg-row"><span>Dust in the air <output>' + (air ? air + '%' : 'off') + '</output></span><input type="range" min="0" max="100" step="10" value="' + air + '" data-k="air"></label>' +
           '<label class="hg-row hg-check"><input type="checkbox" data-k="clock"' + (hushed() ? '' : ' checked') + '> The ticking clock</label>' +
-          '<label class="hg-row hg-check"><input type="checkbox" data-k="calm"' + (ap.calm ? ' checked' : '') + '> Calm motion (nothing drifts or sways)</label>' +
+          '<label class="hg-row hg-check"><input type="checkbox" data-k="calm"' + (html.classList.contains('calm') ? ' checked' : '') + '> Calm motion (nothing drifts or sways)</label>' +
           '<p class="hg-note">Kept on this device.</p><button type="button" class="hg-done">Done</button>';
         var r = gp.querySelector('[data-k="air"]'), out = gp.querySelector('output');
         r.addEventListener('input', function () { var v = +r.value; out.textContent = v ? v + '%' : 'off'; if (A && A.setLevel) A.setLevel(v / 100); else try { localStorage.setItem('pec-air', String(v / 100)); } catch (x) {} });
