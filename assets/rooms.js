@@ -533,7 +533,7 @@
     tap(L, 'left', 'More cabinet photographs', ...B('left', 'cab2', [590, 140, 786, 330]), function () { say('Cartes de visite of the family. Never put the dead ones and the living ones on the same shelf. They argue.'); });
     // the ball stands in the corner, so its table shows on two walls; the ball itself is on the right-hand one (24 Dec: it looked for it on the other, and never answered)
     var bx = B('right', 'a-ball', [758, 511, 824, 616]);
-    tap(L, 'back', 'A crystal ball on a small table', ...B('back', 'balltable', [0, 596, 81, 820]), askBall);
+    var other = 'back'; tap(L, other, 'A crystal ball on a small table', ...B(other, 'balltable', [0, 596, 81, 820]), askBall);   // one card in the library's catalogue, not two
     tap(L, 'right', 'A crystal ball on a small table', bx[0] - 30, bx[1], 824, 820, askBall);
     function askBall() {
       var bl = L.right.querySelector('.rm-ball'); if (bl) { bl.classList.remove('swirl'); void bl.offsetWidth; bl.classList.add('swirl'); }

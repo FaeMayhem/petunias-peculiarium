@@ -707,7 +707,6 @@
 "thing-a-stuffed-owl-and-a-jet-casket",
 "thing-more-cabinet-photographs",
 "thing-a-crystal-ball-on-a-small-table",
-"thing-a-crystal-ball-on-a-small-table-2",
 "thing-a-clock-on-the-mantel-stopped",
 "thing-a-dark-mirror-over-the-mantel",
 "thing-a-black-marble-fireplace-nearly-out"
@@ -1550,17 +1549,6 @@
 },
 {
 "id": "thing-a-crystal-ball-on-a-small-table",
-"kind": "thing",
-"title": "A crystal ball on a small table",
-"text": "",
-"where": [
-"parlor"
-],
-"see": [],
-"curator": false
-},
-{
-"id": "thing-a-crystal-ball-on-a-small-table-2",
 "kind": "thing",
 "title": "A crystal ball on a small table",
 "text": "The spirits say no, and they’re laughing.",
