@@ -161,7 +161,7 @@ let log = [];
 function openPanel(n) { panel.innerHTML = '<div class="ns-head"><h2>The board</h2><button type="button" id="ns-shut" aria-label="Close">Close</button></div>' + [...log].reverse().map(e => {
     const [fam, k] = HANDS[(e.note || {}).hand] || HANDS.kalam;
     return `<section id="ns-${e.n}"><h3>${esc(nice(e.at || e.date))} · made ${esc(e.made.charAt(0).toLowerCase() + e.made.slice(1))}</h3>` + (e.note ? `<div class="ns-note" style="background:${esc(e.note.paper || '#f3e7c2')};font-family:'${fam}',cursive;font-size:${(1.12 * k).toFixed(2)}rem"><p>${esc(e.note.to)}</p>${e.note.text.map(t => `<p>${esc(t)}</p>`).join('')}<p class="ns-from">— ${esc(e.note.from)}</p></div>` : '<p>Was here before there were any hooks, or a board.</p>')
-      + (e.coat ? `<p><b>On the hook:</b> ${esc(e.coat.what)}. ${esc(e.coat.line)}</p>` : '') + (e.move ? `<p><b>On the table:</b> ${esc(e.move.what)}. ${esc(e.move.line)}</p>` : '') + '</section>'; }).join('');
+      + (e.coat ? `<p><b>On the hook:</b> ${esc(e.coat.what)}. ${esc(e.coat.line)}</p>` : '') + (e.move ? `<p><b>On the table:</b> ${esc(e.move.what)}. ${esc(e.move.line)}</p>` : '') + (e.thing ? `<p><b>Also:</b> ${esc(e.thing.what)}. ${esc(e.thing.line || '')}</p>` : '') + '</section>'; }).join('');
   panel.hidden = false; $('ns-shut').onclick = shutPanel; $('ns-shut').focus({ preventScroll: true }); const t = n && $('ns-' + n); panel.scrollTop = t ? Math.max(0, t.offsetTop - 60) : 0; }
 function shutPanel() { panel.hidden = true; $('ns-read').focus({ preventScroll: true }); }
 addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) shutPanel(); });
@@ -207,6 +207,10 @@ $('ns-table').addEventListener('click', () => { lookFrom(LX + .12, 1.42, LZ + .9
   for (const e of log) if (e.move) { const mg = new THREE.Group(); table.add(mg);
     try { const m = await import('./moves/' + e.move.module + '?v=' + (e.move.v || 1)); const r = await m.build({ THREE, group: mg, load, wood, weather, onFrame, say, tappable, calm, now, run: go, marble, tableSize: [1.16, .7], from: path.length ? path[path.length - 1].toArray() : null }); if (r && r.path) path.push(...r.path.map(q => new THREE.Vector3(...q))); } catch (err) { console.error('move', e.n, err); } }
   cum = path.map(() => 0); for (let i = 1; i < path.length; i++) cum[i] = cum[i - 1] + path[i].distanceTo(path[i - 1]); place();
+
+  // anything else: a session can put something anywhere in here. 0,0,0 is the middle of the floor
+  for (const e of log) if (e.thing) { const tg = new THREE.Group(); scene.add(tg);
+    try { const m = await import('./things/' + e.thing.module + '?v=' + (e.thing.v || 1)); await m.build({ THREE, scene, group: tg, load, wood, weather, onFrame, say, tappable, calm, now, cam, renderer, log, size: [W, H, D] }); if (!tg.userData.tap) tg.traverse(o => { if (!o.userData.tap) o.userData.tap = () => say(e.thing.what + '. ' + (e.thing.line || '')); }); } catch (err) { console.error('thing', e.n, err); } }
 
   // the board: the newest twelve, four across, the newest on top
   log.filter(e => e.note).slice(-12).forEach((e, i) => { const o = noteMesh(e), c = i % 4, r = Math.floor(i / 4), a = Math.sin(e.n * 12.9898) * 43758.5453, f = a - Math.floor(a); o.position.set(-.62 + c * .41 + (f - .5) * .05, [.26, -.24, .02][r] + (f - .5) * .04, .004 + r * .012 + i * .001); o.rotation.z = (f - .5) * .13; board.add(o); tappable(o, () => openPanel(e.n)); });
