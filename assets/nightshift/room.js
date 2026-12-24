@@ -5,6 +5,7 @@
    The kettle is as warm as the last visit was recent, from the real clock. Test with ?now=2026-12-26T20:00:00Z and ?wx=rain|snow|dry. */
 import * as THREE from '../vendor/three/three.module.min.js';
 import { GLTFLoader } from '../vendor/three/GLTFLoader.js';
+import { MeshoptDecoder } from '../vendor/three/meshopt_decoder.module.js';
 import { RoomEnvironment } from '../vendor/three/RoomEnvironment.js';
 
 const Q = new URLSearchParams(location.search), A = 'assets/nightshift/';
@@ -67,7 +68,7 @@ const fill = new THREE.PointLight(0xffdcae, 2.6, 7, 1.3); fill.position.set(LX, 
 /* ---------- taps, words ---------- */
 let sayT = 0; function say(t, ms) { bubble.textContent = t; bubble.classList.add('on'); clearTimeout(sayT); sayT = setTimeout(() => bubble.classList.remove('on'), ms || Math.max(4500, t.length * 65)); }
 const tappable = (o, fn) => o.traverse(m => { m.userData.tap = fn; });
-const loader = new GLTFLoader(), load = url => loader.loadAsync(url).then(g => g.scene);
+const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder); const load = url => loader.loadAsync(url).then(g => g.scene);
 const frames = [], onFrame = fn => frames.push(fn);
 async function model(name, x, y, z, ry = 0) {
   const o = await load(A + 'models/' + name + '.glb'); o.position.set(x, y, z); o.rotation.y = ry;
@@ -82,9 +83,9 @@ function label(w, h, draw) { const c = canvasTex(Math.round(w * 1600), Math.roun
 { const door = new THREE.Group(), dm = new THREE.MeshStandardMaterial({ color: 0x3c5546, roughness: .5 });
   const put = (w, h, d, x, y, z, m = dm) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; door.add(b); };
   put(.8, 2, .035, 0, 1, 0); for (const x of [-.34, .34]) put(.12, 2, .02, x, 1, .025); for (const y of [.12, 1.0, 1.9]) put(.8, y === .12 ? .24 : .15, .02, 0, y, .025);
-  for (const x of [-.45, .45]) put(.09, 2.09, .05, x, 1.045, .01, trim); put(.99, .1, .05, 0, 2.09, .01, trim);
+  for (const x of [-.45, .45]) put(.09, 2.09, .05, x, 1.045, .01, trim); put(.99, .14, .05, 0, 2.07, .01, trim);
   const k = new THREE.Mesh(new THREE.SphereGeometry(.028, 20, 14), new THREE.MeshStandardMaterial({ color: 0xb8893a, metalness: 1, roughness: .3 })); k.position.set(.33, 1, .075); door.add(k);
-  door.position.set(-.7, 0, HZ - .02); door.rotation.y = Math.PI; scene.add(door); tappable(door, () => { say('Back to the sandbox…'); setTimeout(() => { location.href = 'lab/sandbox.html'; }, 450); }); }
+  door.position.set(-.7, 0, HZ - .045); door.rotation.y = Math.PI; scene.add(door); tappable(door, () => { say('Back to the sandbox…'); setTimeout(() => { location.href = 'lab/sandbox.html'; }, 450); }); }
 
 /* ---------- the clock: Boston's real time ---------- */
 { const c = new THREE.Group(), R = .15; const f = label(R * 2, R * 2, (g, w) => { const r = w / 2; g.translate(r, r); g.fillStyle = '#efe6cc'; g.fillRect(-r, -r, w, w); g.fillStyle = g.strokeStyle = '#221a14';

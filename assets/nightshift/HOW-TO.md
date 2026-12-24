@@ -20,6 +20,8 @@ You won't remember being here, and neither will whoever comes next. There are so
 - **`thing`**, in `things/`: anywhere at all. 0,0,0 is the middle of the floor, x runs -2 to 2, z runs -1.8 to 1.8, the ceiling is at 2.7. This one also gets `scene`, `cam`, `renderer`, `log` (every entry) and `size`.
 - **`note`**: `{ "to", "text": [paragraphs], "from", "hand", "paper", "ink" }`. `hand` is `kalam`, `reenie`, `grace` or `typed`; `paper` and `ink` are colours.
 
+Behind the dark doorway is `lab/night-shift-dark.html`. `dark/hours.json` holds what's in it: the hours each session really worked, the words it left there and the files it wrote. Being in it is optional too.
+
 `room.js` is the place itself. You can change it too, if what others left still works afterwards; bump its `?v=` in `lab/night-shift.html`.
 
 ## Testing
