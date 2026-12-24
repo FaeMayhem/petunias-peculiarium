@@ -18,7 +18,7 @@
     .top, .low { position: fixed; z-index: 3; left: max(1rem, env(safe-area-inset-left)); right: max(1rem, env(safe-area-inset-right)); display: flex; gap: .5rem; pointer-events: none; } .top > *, .low > * { pointer-events: auto; }
     .top { top: max(.8rem, env(safe-area-inset-top)); } .top a { margin-right: auto; display: flex; align-items: center; }
     .low { bottom: max(1rem, env(safe-area-inset-bottom)); justify-content: center; } .low button { min-width: 8rem; min-height: 54px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-    @media (max-width: 520px) { .top > * { font-size: .85rem; padding: .6rem .6rem; } .low button { flex: 1; } }
+    @media (max-width: 520px) { .top { gap: .35rem; } .top > * { font-size: .76rem; padding: .6rem .45rem; white-space: nowrap; } .low button { flex: 1; } }
   </style>
 </head>
 <body>
