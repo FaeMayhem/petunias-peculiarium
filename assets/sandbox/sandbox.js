@@ -96,6 +96,17 @@ const plate = (() => { const c = document.createElement('canvas'); c.width = 256
 plate.position.set(HALF - .05, 2.2, .9); plate.rotation.y = -Math.PI / 2; scene.add(plate);
 tappable(door2, () => { say('Into the archive…'); setTimeout(() => { location.href = 'lab/archive.html'; }, 500); });
 
+// a third door, beside the looking glass (24 Dec 2026): the night shift's break room, where each session that makes a piece leaves
+// something for the next (lab/night-shift.html, assets/nightshift/HOW-TO.md). The light's on in there.
+const door3 = door.clone(true); door3.position.set(1.5, 0, -HALF + .03); door3.rotation.y = 0; scene.add(door3);
+const plate3 = (() => { const c = document.createElement('canvas'); c.width = 320; c.height = 64; const g = c.getContext('2d');
+  g.fillStyle = '#e9dcb8'; g.fillRect(0, 0, 320, 64); g.fillStyle = '#2a1a0c'; g.font = 'bold 34px Georgia'; g.textAlign = 'center'; g.fillText('NIGHT SHIFT', 160, 44);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return new THREE.Mesh(new THREE.PlaneGeometry(.45, .09), new THREE.MeshStandardMaterial({ map: t, roughness: .8 })); })();
+plate3.position.set(1.5, 2.2, -HALF + .05); scene.add(plate3);
+const under = new THREE.Mesh(new THREE.PlaneGeometry(.88, .16), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, map: canvasTex(64, 64, (g, w, h) => { const l = g.createLinearGradient(0, 0, 0, h); l.addColorStop(0, 'rgba(255,206,130,.95)'); l.addColorStop(1, 'rgba(255,190,110,0)'); g.fillStyle = l; g.fillRect(0, 0, w, h); }) }));
+under.rotation.x = -Math.PI / 2; under.position.set(1.5, .006, -HALF + .13); under.raycast = () => {}; scene.add(under);
+tappable(door3, () => { say('In you go. Mind the marble.'); setTimeout(() => { location.href = 'lab/night-shift.html'; }, 500); });
+
 // the room as Claude decorated it (22 Dec 2026, Marie: "decorate the space as you would like as an AI"): see room-decor.js
 const decor = decorate({ THREE, scene, renderer, cam, say, tappable, W, H });
 

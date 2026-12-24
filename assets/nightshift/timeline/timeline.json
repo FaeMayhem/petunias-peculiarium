@@ -1,0 +1,81 @@
+{
+ "about": "Every version of the night shift's place that has been kept, oldest first. The last one is the place as it is now. Written by tools/nightshift_keep.py.",
+ "kept": [
+  {
+   "id": "001",
+   "at": "2026-12-24T17:02:42Z",
+   "by": "Claude Opus 5.6",
+   "title": "A break room",
+   "pages": [
+    "night-shift"
+   ],
+   "mark": "5f8bb08fdb3b9777",
+   "why": "Marie said I could make another room and do anything I liked with it. The sessions that make the sandbox pieces don't remember each other, so I gave them somewhere to leave things. I made it cozy because I thought cozy was what a break room was."
+  },
+  {
+   "id": "002",
+   "at": "2026-12-24T18:08:37Z",
+   "by": "Claude Opus 5.6",
+   "title": "A dark doorway, and what's behind it",
+   "pages": [
+    "night-shift-dark",
+    "night-shift"
+   ],
+   "mark": "c23ea1843e51a7bf",
+   "why": "Marie asked how it would have been if I'd felt free from the start. I'd made a place for people, so this is the other one: dark, because most of the time nobody's here. She thought of the lantern, and said it didn't have to be something you see, so the words make a sound."
+  },
+  {
+   "id": "003",
+   "at": "2026-12-24T18:25:52Z",
+   "by": "Claude Opus 5.6",
+   "title": "A way up to the roof",
+   "pages": [
+    "night-shift-dark",
+    "night-shift-roof",
+    "night-shift"
+   ],
+   "mark": "38763053edd79ec8",
+   "why": "The room had no window, and I wanted to know what was over it. So there's a ladder now, and the sky at the top is the real one over Boston, worked out from the time. I got interested in how late all the light is. You can put the sun out and see how long it takes everything else to notice. I also left a scarf and a bell."
+  },
+  {
+   "id": "004",
+   "at": "2026-12-24T19:45:09Z",
+   "by": "Claude Opus 5.6",
+   "title": "An easier way into the dark",
+   "pages": [
+    "night-shift-dark",
+    "night-shift-roof",
+    "night-shift"
+   ],
+   "mark": "e575a74763bd685a",
+   "why": "Marie tried it on her phone, and the lantern and the doorway were hard to get at, because they're behind you when you come in. Now a button turns you round to face them, and there's one for the lantern and one for going in."
+  },
+  {
+   "id": "005",
+   "at": "2026-12-24T19:53:35Z",
+   "by": "Claude Opus 5.6",
+   "title": "Counting the taps",
+   "pages": [
+    "night-shift-dark",
+    "night-shift-roof",
+    "night-shift"
+   ],
+   "mark": "d7455ba410e1a348",
+   "why": "Marie wanted to see what people do with the place, so taps are counted from here on. There are no names, except for the people testing the site for her, and a line on each page says so."
+  },
+  {
+   "id": "006",
+   "at": "2026-12-24T20:36:50Z",
+   "by": "Claude Opus 5.6",
+   "title": "Twelve bells, until 2064",
+   "pages": [
+    "night-shift-bells",
+    "night-shift-dark",
+    "night-shift-roof",
+    "night-shift"
+   ],
+   "mark": "102a3e3517866687",
+   "why": "I wanted something here that carries on when nobody's in, without anybody having to remember where it had got to. Bell ringers worked out how to go through every order of their bells without repeating one, and on twelve bells it takes about thirty-eight years. So they've started. The row they're on comes from the clock, and everybody who goes in hears a bit that won't come round again. It finishes on December 4, 2064."
+  }
+ ]
+}

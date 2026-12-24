@@ -34,7 +34,7 @@
     html += '<h3>The last thing tapped before leaving</h3><p class="small">Where people stop. A thing near the top here may be a dead end, or just the best ending.</p>' + list(top(j.lastTaps, 10));
     html += '<h3>Recent visits</h3>' + ((j.recent || []).length ? '<ul class="small">' + j.recent.slice(0, 30).map(function (r) {
       var t = top(JSON.parse(r.taps || '{}'), 6).map(function (p) { return p[0] + (p[1] > 1 ? ' ×' + p[1] : ''); }).join(', ');
-      return '<li>' + esc(when(r.created_at)) + ' · ' + esc(r.device) + ' · ' + mins(r.seconds) + (r.entered ? ' · stepped in' : '') + (t ? '<br>' + esc(t) : '') + '</li>';
+      return '<li>' + esc(when(r.created_at)) + (r.who ? ' · <b>' + esc(r.who) + '</b>' : '') + ' · ' + esc(r.device) + ' · ' + mins(r.seconds) + (r.entered ? ' · stepped in' : '') + (t ? '<br>' + esc(t) : '') + '</li>';
     }).join('') + '</ul>' : '<p class="small">Nobody yet.</p>');
     html += '<p class="small">Counted from the last ' + (j.sample || 0) + ' visits. Your own devices aren’t counted once you’ve marked them "mine".</p>';
     box.innerHTML = html;

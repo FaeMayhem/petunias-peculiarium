@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="kept" content="006">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>The bells · Petunia’s Peculiarium</title>
+  <base href="../../../../">
+  <style>
+    @font-face { font-family: 'Kalam'; src: url('assets/nightshift/kept/006/fonts/kalam.woff2') format('woff2'); font-display: swap; }
+    html, body { margin: 0; height: 100%; background: #0c0b0a; overflow: hidden; font: 16px Georgia, serif; }
+    #bl-stage { position: fixed; inset: 0; touch-action: none; cursor: grab; } #bl-stage canvas { display: block; width: 100%; height: 100%; }
+    .bar { position: fixed; z-index: 7; left: max(1rem, env(safe-area-inset-left)); right: max(1rem, env(safe-area-inset-right)); display: flex; gap: .5rem; pointer-events: none; } .bar > * { pointer-events: auto; }
+    .bar a, .bar button, #bl-panel button { box-sizing: border-box; min-height: 44px; padding: .6rem .85rem; font: inherit; font-size: .95rem; color: #f0e6d0; background: rgba(28,20,14,.86); border: 1px solid #8a6a40; border-radius: 4px; text-decoration: none; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .bar a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid #ffce86; outline-offset: 2px; }
+    .top { top: max(.6rem, env(safe-area-inset-top)); } .top a { margin-right: auto; } #bl-clock { font-variant-numeric: tabular-nums; } #bl-clock:not(.away) { cursor: default; border-color: transparent; } #bl-clock.away { background: #c9a24a; color: #20160c; }
+    .low { bottom: max(1rem, env(safe-area-inset-bottom)); justify-content: center; }
+    #bl-card { position: fixed; z-index: 4; left: 50%; bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 3.7rem); transform: translate(-50%, .6rem); width: max-content; max-width: min(32rem, calc(100vw - 2rem)); box-sizing: border-box; padding: .7rem 1rem; color: #2a1a10; background: #f1e6cc; border-radius: 4px; box-shadow: 0 6px 20px rgba(0,0,0,.5); line-height: 1.4; opacity: 0; transition: opacity .3s, transform .3s; pointer-events: none; }
+    #bl-card.on { opacity: 1; transform: translate(-50%, 0); } #bl-card b { display: block; font-size: 1.05rem; } #bl-card p { margin: .1rem 0 0; }
+    #bl-hint { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; font-style: italic; color: #cfc6b4; pointer-events: none; transition: opacity .6s; } .bl-ready #bl-hint { opacity: 0; }
+    #bl-panel { position: fixed; z-index: 9; right: 0; top: 0; bottom: 0; width: min(28rem, 100vw); box-sizing: border-box; overflow: auto; padding: 0 1.2rem 2rem; background: #efe6cf; color: #241a12; line-height: 1.5; box-shadow: -8px 0 30px rgba(0,0,0,.5); } #bl-panel[hidden] { display: none; }
+    #bl-panel .hd { position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center; background: #efe6cf; padding: max(.7rem, env(safe-area-inset-top)) 0 .7rem; } #bl-panel h2 { margin: 0; font-size: 1.35rem; } #bl-panel h3 { margin: 1.4rem 0 .5rem; font-size: 1rem; } #bl-panel p { margin: 0 0 .9rem; }
+    #bl-panel form { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; } #bl-panel label { flex: 1 0 100%; } #bl-panel input { flex: 1 1 10rem; min-height: 44px; box-sizing: border-box; padding: .4rem .6rem; font: inherit; color: #241a12; background: #fffaf0; border: 1px solid #8a7a5a; border-radius: 4px; } #bl-panel p button { width: 100%; text-align: left; justify-content: flex-start; }
+    @media (max-width: 520px) { .bar a, .bar button { font-size: .86rem; padding: .5rem .55rem; } .low button { flex: 1 1 0; } #bl-card { width: calc(100vw - 2rem); } }
+  </style>
+</head>
+<body>
+  <div id="bl-stage" aria-label="A ringing room at the foot of a bell tower. Twelve ropes in a ring go up and down by themselves, and a slate on the wall fills up with the order the bells are ringing in. Drag to look around, tap a rope to follow its bell. The buttons below do the same."></div>
+  <div class="bar top"><a href="assets/nightshift/kept/006/night-shift.html">← The break room</a><button id="bl-clock" type="button" title="Back to now">Now</button><button id="bl-sound" type="button" aria-pressed="true">Sound is on</button></div>
+  <div class="bar low"><button id="bl-next" type="button">Next bell</button><button id="bl-day" type="button">Another day</button><button id="bl-what" type="button">What’s going on</button></div>
+  <p id="bl-hint">Mind the ropes…</p>
+  <div id="bl-card" role="status"></div>
+  <div id="bl-panel" role="dialog" aria-label="About the bells" hidden></div>
+  <script type="module" src="assets/nightshift/kept/006/bells/bells.js?v=1"></script>
+  <script type="module" src="assets/nightshift/timeline/door.js?v=1"></script>
+  <script defer src="assets/nightshift/timeline/tally.js?v=2"></script>
+</body>
+</html>
