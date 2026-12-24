@@ -9,17 +9,12 @@
   // Your rank, shown plainly (Marie, 10 Dec): Apprentice at 3, Anatomist at 6, Curator at all ten.
   (function rankBadge() {
     var rb = document.getElementById('rank-badge'); if (!rb) return;
-    var f = {}; try { f = JSON.parse(get('pec-specimens') || '{}') || {}; } catch (e) {}
-    var total = C ? C.specimens.length : 10;
-    var n = C ? C.specimens.filter(function (s) { return f[s.id]; }).length : Object.keys(f).length;
-    var R = [[0, 'Visitor', 'Not yet ranked'], [3, 'Apprentice', 'Apprentice'], [6, 'Anatomist', 'Anatomist'], [total, 'Curator', 'Curator']];
-    var cur = R[0], next = null;
-    R.forEach(function (r, i) { if (n >= r[0]) { cur = r; next = R[i + 1] || null; } });
-    var lvl = R.indexOf(cur);
-    rb.className = 'rank-badge r' + lvl;
-    rb.innerHTML = '<span class="rb-medal" aria-hidden="true"><b>' + (lvl ? ['', 'I', 'II', 'III'][lvl] : '·') + '</b></span>' +
-      '<span class="rb-text"><span class="rb-kick">You are</span><strong>' + (lvl === 3 ? 'Curator' : lvl ? 'An ' + cur[1] : 'A visitor') + '</strong>' +
-      '<span class="rb-next">' + n + ' of ' + total + ' specimens' + (next ? ' · ' + (next[0] - n) + ' more to ' + next[1] : ' · the whole collection') + '</span></span>';
+    // worked out by the shared keep (assets/keep.js), the first piece of the site to use it (24 Dec)
+    var r = window.PeculiariumKeep.rank();
+    rb.className = 'rank-badge r' + r.level;
+    rb.innerHTML = '<span class="rb-medal" aria-hidden="true"><b>' + ['·', 'I', 'II', 'III'][r.level] + '</b></span>' +
+      '<span class="rb-text"><span class="rb-kick">You are</span><strong>' + ['A visitor', 'An Apprentice', 'An Anatomist', 'Curator'][r.level] + '</strong>' +
+      '<span class="rb-next">' + r.n + ' of ' + r.total + ' specimens' + (r.next ? ' · ' + r.more + ' more to ' + r.next : ' · the whole collection') + '</span></span>';
   })();
   function set(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
   var info = null; try { info = JSON.parse(get('pec-member-info') || 'null'); } catch (e) {}
