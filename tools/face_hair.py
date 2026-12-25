@@ -103,7 +103,7 @@ def lashes(body, WD, es, rot, seed=5):
                 for k in range(-12, 40):                                         # from just inside the opening, step outward to the first skin in front of the eyeball: the rim
                     z = q[2] + dz * k
                     loc, _, _, _ = bvh.ray_cast(Vector((q[0], c[1] - .2, z)), Vector((0, 1, 0)))
-                    if loc is not None and loc.y < yb - .0004: q[2] = z + dz * 1.5; break
+                    if loc is not None and loc.y < yb - .00018: q[2] = z + dz * 1.5; break
                 loc, _, _, _ = bvh.ray_cast(Vector((q[0], c[1] - .2, q[2])), Vector((0, 1, 0)))
                 if loc is not None: q[1] = loc.y - .00015
             for _ in range(2): ln[1:-1, 2] = (ln[:-2, 2] + 2 * ln[1:-1, 2] + ln[2:, 2]) / 4
@@ -123,23 +123,27 @@ def lashes(body, WD, es, rot, seed=5):
         for which, line in (('upper', upper), ('lower', lower)):
             seg = np.linalg.norm(np.diff(line, axis=0), axis=1); acc = np.concatenate([[0], np.cumsum(seg)]); Ltot = acc[-1]
             def at(u): return np.array([np.interp(u * Ltot, acc, line[:, k]) for k in range(3)])
-            rows = ((34, 1., 0), (28, .82, .5), (22, .62, .25)) if which == 'upper' else ((15, 1., 0),)
+            rows = ((44, 1., 0), (36, .84, .5), (28, .66, .25)) if which == 'upper' else ((26, 1., 0),)
             for nl, lk, ph in rows:
                 for i in range(nl):
-                    u0, u1 = (.1, .92) if which == 'upper' else (.3, .9)
-                    u = u0 + (u1 - u0) * (i + ph + .5 + rs.uniform(-.12, .12)) / (nl + 1)
+                    # (Marie, 25 Dec) the whole arc sits a little toward the outer corner: clear of the tear duct, and covering
+                    # the outer waterline; lashes are sparser and shorter at the inner corner, as on a real lid
+                    u0, u1 = (.17, .965) if which == 'upper' else (.3, .95)
+                    t_ = (i + ph + .5 + rs.uniform(-.12, .12)) / (nl + 1); u = u0 + (u1 - u0) * t_ ** .78
                     root = at(u); ang = math.radians(-34 + 92 * u + rs.uniform(-5, 5))      # leaning to the nose at the inner corner, to the temple at the outer
-                    side = out_ * math.sin(ang); bell = math.sin(math.pi * (.12 + .8 * u) ** .85)
+                    side = out_ * math.sin(ang); bell = (.38 + .62 * min(1., t_ / .42) ** .9) * (1 - .22 * max(0., (t_ - .82) / .18))      # short at the inner corner, full by the middle, easing at the outer end
                     if which == 'upper':
-                        Lh = (.0034 + .0036 * bell) * lk * rs.uniform(.84, 1.06)                # feathered: no two quite the same length
-                        mid = root + (fwd * .62 + side * .5 - up * .06) * Lh                # out from the lid first
-                        tip = root + (fwd * .62 + side * 1.05 + up * .7) * Lh               # then curling up
+                        Lh = .0069 * bell * lk * rs.uniform(.86, 1.06)                # feathered: no two quite the same length
+                        # the curl, as in her reference seen from the side: straight out from the lid and a touch down, then a
+                        # round sweep up, the tip ending above and well in front of the root (a J, not a stick lying on the lid)
+                        mid = root + (fwd * .8 + side * .45 - up * .14) * Lh
+                        tip = root + (fwd * .98 + side * 1.0 + up * .6) * Lh
                         strands[0 if rs.random() < .7 else 1].append((_bez(root, mid, tip, 9), .42))
                     else:
-                        Lh = (.0013 + .001 * bell) * rs.uniform(.75, 1.1)
+                        Lh = .0026 * (.55 + .45 * bell) * rs.uniform(.78, 1.1)
                         mid = root + (fwd * .5 + side * .3 - up * .45) * Lh; tip = root + (fwd * .62 + side * .7 - up * .95) * Lh
                         strands[2].append((_bez(root, mid, tip, 7), .4))
-    out = [_curves('lashes%d' % k, st, m_, r_) for k, (st, m_, r_) in enumerate(zip(strands, mats, (.00011, .00011, .00008))) if st]
+    out = [_curves('lashes%d' % k, st, m_, r_) for k, (st, m_, r_) in enumerate(zip(strands, mats, (.000075, .000075, .00006))) if st]
     # the lash line itself: a soft dark seam along the lid edge, fullest over the middle and outer part, fine at the inner corner
     lm = _mat('lashline', (.1, .03, .012), .7)
     for k, (ln, tip, wgt) in enumerate(liner):
