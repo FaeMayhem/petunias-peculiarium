@@ -888,10 +888,10 @@ def dress_head(s, body, hair=None):
         marb = times(ramp(vedge(11., .3), .0, .35, 1., .72), ramp(noise(20., 2., .5).outputs['Fac'], .3, .7, .78, 1.))   # a broken, lacy darkening inside them (a clean net of lines read as a giraffe's hide)
         # plainer than before (Marie: still very faint to the naked eye), and a touch of it on the face and neck too, so they match
         lz = N.new('ShaderNodeMath'); lz.operation = 'ADD'; L(lowz.outputs[0], lz.inputs[0]); L(times(upz, .32), lz.inputs[1])
-        lf = times(times(times(blot, marb), lz.outputs[0]), min(.95, float(os.environ.get('PEC_LIVOR', '.9')) * uk))
+        lf = times(times(times(blot, marb), lz.outputs[0]), min(.95, float(os.environ.get('PEC_LIVOR', '.56')) * uk))
         # (Marie, 25 Dec: heavy near one armpit) the thick patches come down by about half, the light mottling goes up by 8%:
         # below about a third it is simply a little stronger; above that it rises only a quarter as fast
-        soft = N.new('ShaderNodeMath'); soft.operation = 'MULTIPLY_ADD'; L(lf, soft.inputs[0]); soft.inputs[1].default_value = .25; soft.inputs[2].default_value = .27
+        soft = N.new('ShaderNodeMath'); soft.operation = 'MULTIPLY_ADD'; L(lf, soft.inputs[0]); soft.inputs[1].default_value = .45; soft.inputs[2].default_value = max(.1, .2 + .09 * (uk - 1.7))      # the in-between: thick patches down by about a third at the usual level, heavier as she gets worse
         lmin = N.new('ShaderNodeMath'); lmin.operation = 'MINIMUM'; L(times(lf, 1.08), lmin.inputs[0]); L(soft.outputs[0], lmin.inputs[1]); lf = lmin.outputs[0]
         if z_lips is not None: lf = times(lf, nl.outputs[0])
         col = mixc('MIX', lf, col, (.3, .11, .36, 1))
