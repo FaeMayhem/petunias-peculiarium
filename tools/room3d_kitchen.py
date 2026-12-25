@@ -173,12 +173,15 @@ def build():
     dw = [box((.65, .1, .9), (-.5, BY + .05, 1.55), wood, .01), box((.5, .05, .7), (-.5, BY + .02, 1.55), mat('shaft', (.04, .03, .02), rough=.9), 0)]
     dw.append(plane_img(label_png('DUMBWAITER', bg=(176, 136, 64), fg=(50, 30, 10), w=360, h=70), .4, .07, (-.5, BY + .11, 2.06), (math.pi / 2, 0, math.pi)))
     hot('dumbwaiter', *dw); anchor('a-dw', (.48, .02, .68), (-.5, BY + .1, 1.55))
-    sk = [box((1.0, .6, .25), (.8, BY + .35, .8), stone, .03), box((.85, .48, .02), (.8, BY + .35, .9), mat('sinkin', (.12, .12, .12), rough=.25, coat=.6), 0), box((1.06, .66, .04), (.8, BY + .35, .94), stone, .01)]
-    sk += [box((.8, .05, .5), (.8, BY + .66, .45), mat('apron', (.7, .66, .58), rough=.9, sheen=.4, tex=T['nap'], scale=3, amt=.3), .01)]   # a gingham curtain under the sink
-    sk += [box((.08, .5, .7), (.8 + sx, BY + .35, .35), stone, .02) for sx in (-.45, .45)]
+    import props_sink as PS                  # 25 Dec 2026: a carved soapstone sink and a real pitcher pump (it had been a box and three rods)
+    sk = PS.sink(.8, BY + .35, stone, iron, brass, mat('rubber', (.05, .04, .035), rough=.7), mat('drainhole', (.01, .01, .01), rough=.9), wood,
+                 mat('yellowsoap', (.85, .7, .3), rough=.5, coat=.2), mat('enamel', (.92, .92, .88), rough=.2, coat=.8))
+    sk += [PS.curtain(.8, BY + .66, .67, .84, .64, imgmat('gingham', PS.gingham_png(), rough=.85)),
+           cyl(.008, .9, (.8, BY + .66, .672), brass, rot=(0, math.pi / 2, 0))]                       # a gingham curtain on a rod under the sink
+    sk += [box((.08, .5, .67), (.8 + sx, BY + .35, .335), stone, .02) for sx in (-.45, .45)]
     anchor('a-sink', (.8, .45, .02), (.8, BY + .35, .91))
-    pm = [cyl(.05, .7, (1.15, BY + .12, 1.25), iron), cyl(.03, .3, (1.15, BY + .27, 1.45), iron, rot=(math.pi / 2, 0, 0)), box((.04, .35, .04), (1.15, BY + .25, 1.6), iron, .01, rot=(.6, 0, 0))]
-    hot('sink', *(sk + pm)); anchor('a-gush', (.05, .02, .45), (1.15, BY + .42, 1.15)); anchor('a-handle', (.12, .02, .15), (1.15, BY + .3, 1.65))
+    pm, tip, hend = PS.pump(1.12, BY + .13, mat('pumpiron', (.07, .1, .075), metal=.6, rough=.38, coat=.35, tex=T['stone'], scale=6, amt=.2), brass)
+    hot('sink', *(sk + pm)); anchor('a-gush', (.05, .02, .42), (tip.x, tip.y, tip.z - .225)); anchor('a-handle', (.12, .02, .15), (hend.x, hend.y, hend.z - .02))
     window(BY, 'x', .8, 1.1, .95, 1.35, wood, name='window')
     area((0, 0, Hh - .1), 105, 4, (1, .82, .62)); area((0, -2, 2.2), 25, 3, (1, .82, .62), rot=(math.pi / 2, 0, 0))
     point((0, FY - .9, .4), 45, (1, .5, .15), .2); point((0, FY - 1.2, 1.2), 25, (1, .62, .3), .3)
@@ -207,4 +210,4 @@ if __name__ == '__main__':
     if '--hot-only' in sys.argv: hot_only(ROOM, EYE)
     else:
         render_room(ROOM, EYE, faces, samples=16 if quick else 40)
-        if '--spreads' in sys.argv or not quick: render_spreads()
+        if ('--spreads' in sys.argv or not quick) and '--no-spreads' not in sys.argv: render_spreads()
