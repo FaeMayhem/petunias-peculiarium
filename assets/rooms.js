@@ -1921,7 +1921,7 @@
       WORKS.forEach(function (w, i) {
         var r = Ri['shelf' + (Math.floor(i / 4) + 1)]; if (!r) return;
         var cw = (r[2] - r[0]) / 4, x0 = r[0] + (i % 4) * cw + cw * .12, x1 = x0 + cw * .76, h = Math.min((r[3] - r[1]) * 1.1, (x1 - x0) * 1.5), got = og[w[0]];
-        at(L, 'right', 'rm-jar' + (got ? ' got' : ''), x0, r[3] - h, x1, r[3], '<img alt="" src="' + A + 'lab-jar.png?v=3d1">' + (got && w[2] ? '<img class="rm-organ" alt="" src="' + A + 'organ-' + w[2] + '?v=3d1">' : '') + '<span>' + esc(w[1]) + '</span>');
+        at(L, 'right', 'rm-jar' + (got ? ' got' : ''), x0, r[3] - h, x1, r[3], '<img alt="" src="' + A + 'lab-jar.png?v=3d1">' + (got && w[2] ? '<img class="rm-organ" alt="" src="' + A + 'organ-' + w[2] + '?v=3d2">' : '') + '<span>' + esc(w[1]) + '</span>');
         tap(L, 'right', 'A specimen jar labelled ' + w[1], x0, r[3] - h, x1, r[3], function () {
           say(got ? 'The ' + w[1].toLowerCase() + '. Yours, safe in spirits.' : w[0] === 'pineal' ? 'Misfiled. Somebody wrote “seat of the s…” on the label and I crossed it out. It arrives last.' : 'Empty. The ' + w[1].toLowerCase() + ' arrives with the season, with one of the episodes.');
         });

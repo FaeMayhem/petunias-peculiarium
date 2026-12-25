@@ -135,14 +135,41 @@ def liver():
     sculpt(f, (-.12, -.065, -.06), (.13, .065, .06), m, 'liver')
     sph(.012, (-.035, -.035, -.042), flesh('gall', (.32, .4, .18), sss=.4), (1, .8, 1.6))
 
-def spleen():
-    m = flesh('spleen', (.36, .12, .2), sss=.25, rough=.32)
+def spleen():   # broad and dark with a notched edge, after Gray's plate; the first one was a plain bent tube, and it read as a hot dog (Marie, 25 Dec)
+    m = flesh('spleen', (.2, .045, .1), sss=.12, rough=.3)
     def f(P_):
-        d = chain(P_, [(-.012, 0, .07), (.01, 0, .03), (.014, 0, -.02), (-.006, 0, -.07)], .022, .018, k=.02)
-        d = D.I(d, D.ell(P_, (-.02, 0, 0), (.05, .02, .1)), .006)
-        d = D.S(d, D.ell(P_, (-.03, .0, 0), (.012, .03, .035)), .008)                          # the hilum
+        Q = R(P_, 'y', 14)
+        d = D.U(D.ell(Q, (.004, 0, -.016), (.05, .024, .052)), D.ell(Q, (-.008, .002, .03), (.036, .021, .042)), .022)
+        d = D.S(d, D.ell(Q, (-.03, -.034, .004), (.034, .024, .066)), .01)                      # the hollow face, where the stomach lay
+        d = D.S(d, D.ell(Q, (.026, -.036, -.036), (.028, .022, .026)), .009)                    # and the kidney's
+        for x, z, r in ((.043, .03, .004), (.0535, .002, .005), (.0555, -.022, .004)): d = D.S(d, D.ell(Q, (x + .004, 0, z), (.0095, .03, r)), .007)   # the notches in the front border
+        return d + .0005 * np.sin(P_[..., 0] * 190 + P_[..., 2] * 120) * np.sin(P_[..., 2] * 210)
+    sculpt(f, (-.075, -.04, -.095), (.08, .04, .095), m, 'spleen')
+    def ves(P_, dz, r, y):
+        d = chain(P_, [(-.05, y - .006, -.012 + dz), (-.026, y, -.004 + dz), (-.006, y + .004, .002 + dz)], r)
+        for e in ((-.002, .024), (.012, .006), (.008, -.016)): d = D.U(d, chain(P_, [(-.014, y + .003, .0 + dz), (e[0], y + .012, e[1] + dz), (e[0] + .006, y + .024, e[1] * 1.3 + dz)], r * .72, r * .45), .003)
         return d
-    sculpt(f, (-.05, -.03, -.1), (.05, .03, .1), m, 'spleen')
+    sculpt(lambda P_: ves(P_, .005, .0042, -.022), (-.06, -.045, -.05), (.04, .02, .055), flesh('splenic artery', (.62, .26, .2), sss=.3), 'artery')
+    sculpt(lambda P_: ves(P_, -.008, .0052, -.018), (-.06, -.045, -.06), (.04, .02, .05), VEIN(), 'vein')
+
+def kidney():   # one by itself for the study desk's jar, cut end towards you, with its vessels and ureter left on
+    m = flesh('kidney', (.3, .075, .06), sss=.18, rough=.28)
+    def f(P_):
+        Q = R(P_, 'y', -9)
+        d = D.U(D.ell(Q, (.004, 0, .03), (.034, .025, .034)), D.ell(Q, (.004, 0, -.03), (.031, .024, .032)), .012)
+        d = D.U(d, D.ell(Q, (.014, 0, 0), (.027, .025, .046)), .012)
+        d = D.S(d, D.ell(Q, (-.032, -.006, 0), (.03, .032, .02)), .01)                          # the hilum, bitten well in: it's what makes a kidney a kidney
+        return d + .0007 * np.sin(Q[..., 2] * 150 + 1) * np.sin(Q[..., 0] * 120)                 # a memory of the lobes it had before birth
+    sculpt(f, (-.05, -.035, -.075), (.055, .035, .075), m, 'kidney')
+    def fat(P_):
+        d = None
+        for x, y, z, r in ((-.013, -.004, .013, .008), (-.012, -.008, -.012, .008), (-.008, -.01, .002, .009), (-.016, .004, .0, .008), (-.018, -.002, .02, .005), (-.017, -.006, -.019, .005)):
+            e = D.ell(P_, (x, y, z), (r, r, r)); d = e if d is None else D.U(d, e, .004)
+        return d
+    sculpt(fat, (-.035, -.03, -.035), (.012, .02, .035), flesh('fat', (.82, .66, .34), sss=.4), 'fat')
+    sculpt(lambda P_: chain(P_, [(-.008, -.012, .01), (-.03, -.014, .014), (-.052, -.012, .02)], .005), (-.065, -.03, -.0), (.005, .005, .035), flesh('renal artery', (.66, .2, .15), sss=.3), 'artery')
+    sculpt(lambda P_: chain(P_, [(-.008, -.012, .0), (-.03, -.015, .0), (-.055, -.014, .003)], .0065), (-.07, -.032, -.02), (.005, .005, .02), VEIN(), 'vein')
+    sculpt(lambda P_: chain(P_, [(-.006, -.01, -.008), (-.022, -.013, -.014), (-.029, -.012, -.034), (-.028, -.01, -.06), (-.032, -.01, -.082)], .0058, .0032), (-.05, -.03, -.092), (.005, .005, .005), flesh('ureter', (.84, .74, .58), sss=.4), 'ureter')
 
 def stomach():
     m = flesh('stomach', (.74, .48, .42), sss=.35)
@@ -335,14 +362,17 @@ def skull_b():
 def sticker_box(name):
     im = Image.open(STK + name + '.png'); a = np.array(im.convert('RGBA'))[..., 3]; ys, xs = np.nonzero(a > 10)
     return (im.width, im.height), (int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1)
-ORGANS = {'heart': heart, 'brain': brain, 'eyeball': eyeball, 'lungs': lungs, 'liver': liver, 'spleen': spleen, 'stomach': stomach,
+DESK_BOX = {'kidney': ((216, 324), (4, 4, 212, 320))}   # made for the desk only, with no old drawing to fit
+ORGANS = {'kidney': kidney, 'heart': heart, 'brain': brain, 'eyeball': eyeball, 'lungs': lungs, 'liver': liver, 'spleen': spleen, 'stomach': stomach,
           'kidneys': kidneys, 'guts': guts, 'tongue': tongue, 'larynx': larynx, 'hand-bones': handbones}
 BONES = {'skull': skull_b, 'ribcage': ribcage, 'spine': spine, 'pelvis': pelvis, 'humerus': humerus, 'forearm': forearm, 'hand-bones': handbones,
          'femur': femur, 'shin': shin, 'foot': foot}
 VIEW = {'brain': (4, 0), 'eyeball': (6, 0), 'pelvis': (14, 0), 'ribcage': (8, 0), 'skull': (6, 0)}
 def organ(name):
     def fn():
-        s = reset(); ORGANS[name](); el, yaw = VIEW.get(name, (4, 0)); W, box_ = sticker_box(name)
+        s = reset(); ORGANS[name](); el, yaw = VIEW.get(name, (4, 0))
+        if name in DESK_BOX: return shoot(s, ('/home/claude/scratch/q/' if QUICK else 'assets/scene/') + 'org-%s.png' % name, elev=el, yaw=yaw, anchor='center', target=DESK_BOX[name], samples=24 if QUICK else 64)
+        W, box_ = sticker_box(name)
         shoot(s, ('/home/claude/scratch/q/' if QUICK else 'assets/rooms/') + 'organ-%s.png' % name, elev=el, yaw=yaw, anchor='center', target=(W, box_), samples=24 if QUICK else 64)
         sp = os.path.join(ROOT, 'assets/scene/org-%s.png' % name)
         if os.path.exists(sp) and not QUICK:   # the study desk's jars: refit to the old drawing's box

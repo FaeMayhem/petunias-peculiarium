@@ -239,8 +239,8 @@
     b.setAttribute('aria-label', 'A specimen jar: ' + (LABELS[organ] || organ).toLowerCase());
     return b;
   }
-  var LABELS = { brain: 'Brain', kidneys: 'Kidneys', tongue: 'Tongue', larynx: 'Larynx', spleen: 'Kidney', 'hand-bones': 'Hand', stomach: 'Stomach', lungs: 'Lungs', heart: 'Heart', eyeball: 'Eye' };
-  var ORG = ['brain', 'kidneys', 'tongue', 'larynx', 'spleen', 'hand-bones', 'stomach', 'lungs'];
+  var LABELS = { brain: 'Brain', kidneys: 'Kidneys', tongue: 'Tongue', larynx: 'Larynx', kidney: 'Kidney', 'hand-bones': 'Hand', stomach: 'Stomach', lungs: 'Lungs', heart: 'Heart', eyeball: 'Eye' };
+  var ORG = ['brain', 'kidneys', 'tongue', 'larynx', 'kidney', 'hand-bones', 'stomach', 'lungs'];
   var midOrgan = ORG[((T.dayNum % ORG.length) + ORG.length) % ORG.length];      // a new one every day
   var mid = jar('jarm', 'm', midOrgan, 318, DESK - 2, 78, 66, 44);
   mid.addEventListener('click', function (e) { var o = e.currentTarget.querySelector('.st-organ'); o.classList.add('bob'); setTimeout(function () { o.classList.remove('bob'); }, 1200); note('Today’s jar: ' + (LABELS[midOrgan] || midOrgan).toLowerCase() + '. Tomorrow’s is a surprise, even to me.', e.currentTarget); });
