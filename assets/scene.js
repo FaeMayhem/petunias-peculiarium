@@ -37,7 +37,9 @@
   function pct(v, of) { return (v / of * 100) + '%'; }
   // place by centre x, bottom y and width (all design pixels)
   function place(el, x, yb, w) { el.style.left = pct(x - w / 2, SW); el.style.bottom = pct(SH - yb, SH); el.style.width = pct(w, SW); return el; }
-  function img(src, cls) { var i = document.createElement('img'); i.src = A + src + '.png?v=3d1'; i.alt = ''; i.draggable = false; if (cls) i.className = cls; return i; }
+  // the heavy sprites are served as WebP (tools/webp_sprites.py makes them from the PNGs; re-run it after re-rendering one)
+  var WEBP = {'backdrop': 1, 'backdrop-weekend': 1, 'stool': 1, 'org-kidney': 1, 'jar-l-back': 1, 'jar-l-front': 1, 'tv': 1};
+  function img(src, cls) { var i = document.createElement('img'); i.src = A + src + (WEBP[src] ? '.webp?v=1' : '.png?v=3d1'); i.alt = ''; i.draggable = false; if (cls) i.className = cls; return i; }
   function thing(name, label, x, yb, w, src) {
     var b = document.createElement('button'); b.type = 'button'; b.className = 'st st-' + name; b.setAttribute('aria-label', label);
     if (src) b.appendChild(img(src));

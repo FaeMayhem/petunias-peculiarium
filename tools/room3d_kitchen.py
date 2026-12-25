@@ -15,6 +15,7 @@ Run:  python3 tools/room3d_kitchen.py [face ...] [--quick] [--hot-only] [--sprea
 import sys, os, math, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from room3d import *                       # noqa
+import props_furniture as PF          # 25 Dec 2026: furniture that had been plain boxes
 import house_props2 as HP                  # 23 Dec 2026: the last primitive props remade (Marie: scan the house for anything that escaped)
 QUICK = '--quick' in sys.argv
 from PIL import Image
@@ -60,7 +61,8 @@ def build():
     for sx in (-.6, .6): rg.append(box((.55, .02, .45), (sx, FY - .93, .45), iron, .01)); rg.append(box((.2, .03, .03), (sx, FY - .95, .62), brass, .004))
     rg.append(box((.4, .02, .3), (0, FY - .93, .35), mat('firedoor', (.08, .05, .04), rough=.5), .01))
     anchor('a-fire', (.36, .02, .28), (0, FY - .95, .35))
-    rg.append(box((2.3, .2, .08), (0, FY - .35, 1.6), wood, .01))                                     # the mantel shelf
+    rg.append(box((2.3, .24, .05), (0, FY - .37, 1.62), scrub, .01))                                    # the mantel shelf, scrubbed pine on iron brackets (it had read as a black slot)
+    for bx in (-.95, 0, .95): rg.append(box((.03, .2, .16), (bx, FY - .36, 1.52), iron, .006))
     for k in range(5): rg.append(cyl(.09 + .02 * (k % 2), .14, (-.9 + k * .45, FY - .6, .96), copper))  # pans on the range
     hot('range', *rg)
     pans = [cyl(.012, 2.1, (0, FY - .4, 1.95), brass, rot=(0, math.pi / 2, 0))]
@@ -98,8 +100,13 @@ def build():
     hot('crock', lathe([(.15, 0), (.18, .15), (.16, .38), (.12, .42), (0, .44)], (RX - .3, 2.0, 0), mat('crock', (.55, .45, .3), rough=.4, coat=.6)))
     # ---------------------------------------------------------------- left: the icebox, herbs and a ham, the scrubbed table and its spread
     LX = -W / 2
-    ib = [box((.65, .9, 1.7), (LX + .35, 1.8, .85), mat('oakbox', (.4, .25, .12), rough=.4, tex=T['woodv'], scale=1, amt=.4, coat=.4), .02)]
-    for z in (.45, 1.3): ib.append(box((.02, .75, .7), (LX + .68, 1.8, z), mat('oakbox2', (.45, .28, .14), rough=.4, coat=.4), .02)); ib.append(box((.04, .04, .14), (LX + .7, 2.05, z), brass, .006))
+    nickel = mat('iceboxnickel', (.75, .75, .72), metal=1, rough=.25)
+    oak = mat('oakbox', (.4, .25, .12), rough=.4, tex=T['woodv'], scale=1, amt=.4, coat=.4)
+    ib = PF.panel_case((.9, .65, 1.7), (LX + .35, 1.8, 0), math.pi / 2, oak, oak, cols=1, rows=2, pull_m=nickel, cornice=.07, plinth=.1, feet=True)
+    for z in (.5, 1.28):                                              # nickel hinges and the lever latch on each door
+        for q in (-.25, .25): ib.append(box((.012, .07, .09), (LX + .7, 1.42, z + q), nickel, .003))
+        ib.append(box((.02, .05, .16), (LX + .71, 2.2, z), nickel, .006)); ib.append(box((.035, .03, .03), (LX + .725, 2.2, z + .05), nickel, .006))
+    ib.append(box((.006, .2, .1), (LX + .685, 1.8, 1.6), mat('iceplate', (.8, .6, .25), metal=1, rough=.35), .002))          # the maker's brass plate
     hot('icebox', *ib)
     ol = [lathe([(.08, 0), (.06, .06), (.07, .14), (.03, .18), (.03, .2)], (LX + .35, 1.8, 1.7), brass), lathe([(.03, 0), (.05, .08), (.04, .2), (.03, .22)], (LX + .35, 1.8, 1.9), mat('chimney', (1, .9, .7), rough=.1, transmission=.7, emit=((1, .75, .4), 6)))]
     point((LX + .35, 1.8, 2.0), 22, (1, .72, .4), .05); lamp_at('oil', (LX + .35, 1.8, 2.0), 1); hot('icebox', *ol)
@@ -114,7 +121,7 @@ def build():
             for q in range(3): hb.append(sph(1, (LX + .5 + dx * (1 + q * .2), y0 + dy * (1 + q * .2), 2.38 - L * (.5 + .2 * q)), hm, (.018, .018, .03)))
     hb += HP.ham(LX + .5, 1.0, 2.32, QUICK)       # a cured ham in its twine net, hung by the shank
     hot('herbs', *hb)
-    tb = [box((.95, 1.9, .07), (LX + 1.15, -.2, .82), scrub, .01)] + [lathe([(.04, 0), (.035, .3), (.045, .5), (.04, .78)], (LX + 1.15 + sx, -.2 + sy, 0), wood) for sx in (-.38, .38) for sy in (-.85, .85)]
+    tb = PF.turned_table((LX + 1.15, -.2, 0), math.pi / 2, scrub, w=1.9, d=.95, h=.855, pull_m=wood)
     hot('table', *tb)
     T0 = .855; tx = LX + 1.15
     def bowl(x, y, r, m, fill=None, fz=.6):
@@ -193,7 +200,7 @@ def render_spreads():
     import rooms_finish as RF, cv2 as _cv
     s = bpy.context.scene; cam = face_cam(EYE, 'left'); s.camera = cam
     import room3d as _R; only = os.environ.get('PEC_SPREAD')     # write where the room's faces go (a quick preview stays in scratch)
-    for n in ([only] if only else SPREADS):
+    for n in (only.split(',') if only else SPREADS):       # PEC_SPREAD takes one name or several, comma-separated
         for m, objs in SP.items():
             for o in objs: o.hide_render = (m != n)
         p = os.path.join(_R.OUT, 'kitchen-left-%s.png' % n); s.render.filepath = p; bpy.ops.render.render(write_still=True)
@@ -208,6 +215,8 @@ if __name__ == '__main__':
     if quick:
         import room3d; room3d.OUT = '/home/claude/scratch/q'; os.makedirs(room3d.OUT, exist_ok=True); room3d.FACE = 412; s.render.resolution_x = s.render.resolution_y = 412
     if '--hot-only' in sys.argv: hot_only(ROOM, EYE)
+    elif '--spreads-only' in sys.argv:                 # the left wall's spreads without the six faces (with PEC_SPREAD, a few at a time)
+        s.cycles.samples = 40; render_spreads()
     else:
         render_room(ROOM, EYE, faces, samples=16 if quick else 40)
         if ('--spreads' in sys.argv or not quick) and '--no-spreads' not in sys.argv: render_spreads()

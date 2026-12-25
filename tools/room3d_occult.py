@@ -13,6 +13,7 @@ Run:  python3 tools/room3d_occult.py [face ...] [--quick] [--hot-only]   then   
 import sys, os, math, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from room3d import *                       # noqa
+import props_furniture as PF          # 25 Dec 2026: furniture that had been plain boxes
 from mathutils import Vector
 
 ROOM = 'occult'
@@ -44,7 +45,7 @@ def build():
     # ---------------------------------------------------------------- ahead: the altar under the winged figure
     # Éliphas Lévi's Baphomet (1856, public domain, via Wikimedia Commons), aged to a foxed print (21 Dec 2026, Marie: more intricate)
     frame_pic(os.path.join(ART, 'occult-print.png'), .76, 1.0, (0, FY - .06, 2.05), (math.pi / 2, 0, 0), gilt, name='print', border=.06)
-    al = [box((1.6, .6, .95), (0, FY - .35, .48), black, .02), box((1.7, .65, .04), (0, FY - .35, .97), wood, .01)]
+    al = PF.panel_case((1.6, .6, .95), (0, FY - .35, 0), 0, black, cols=3, rows=1, pull_m=gilt, cornice=.05, plinth=.1) + [box((1.7, .65, .04), (0, FY - .35, .97), wood, .01)]
     for sx in (-.6, .6):
         al += [lathe([(.06, 0), (.04, .03), (.015, .08), (.015, .3), (.035, .33)], (sx, FY - .35, .99), brass), cyl(.02, .3, (sx, FY - .35, 1.47), wax), sph(.012, (sx, FY - .35, 1.64), flame, (1, 1, 2.2))]
         point((sx, FY - .38, 1.66), 4, (1, .6, .28), .01); lamp_at('candle', (sx, FY - .35, 1.64), 1)
@@ -57,6 +58,9 @@ def build():
     hot('grimoires', *bookcase(-1.9, .2, RX, 'y', .05, 2.5, 5, wood, 101, depth=.34))
     cc = [box((.45, 1.0, 2.0), (RX - .23, 1.4, 1.0), wood, .015), box((.01, .9, 1.8), (RX - .465, 1.4, 1.05), mat('caseglass', (.9, .95, 1), rough=.02, transmission=1), 0)]
     for z in (.6, 1.2): cc.append(box((.4, .9, .02), (RX - .23, 1.4, z), wood, .004))
+    cc += [box((.52, 1.08, .07), (RX - .25, 1.4, 2.03), wood, .02), box((.5, 1.05, .12), (RX - .24, 1.4, .06), wood, .015)]        # cornice and plinth
+    for q in (.92, 1.4, 1.88): cc.append(box((.03, .03, 1.8), (RX - .47, q, 1.05), wood, .006))                              # glazing bars
+    for z in (.16, 1.94): cc.append(box((.03, .96, .04), (RX - .47, 1.4, z), wood, .006))
     cc.append(cyl(.04, .55, (RX - .25, 1.25, 1.5), brass, rot=(math.pi / 2, 0, 0), r2=.1))                       # the spirit trumpet
     cc.append(cyl(.12, .02, (RX - .3, 1.6, 1.4), mat('blackmirror', (.01, .01, .01), metal=.3, rough=.02, coat=1), rot=(0, math.pi / 2, 0)))
     for k in range(4): cc.append(box((.2, .03, .26), (RX - .25, 1.15 + k * .07, .75), mat('nb%d' % k, [(.3, .2, .1), (.1, .15, .3), (.3, .1, .2), (.2, .2, .2)][k], rough=.6), .005))

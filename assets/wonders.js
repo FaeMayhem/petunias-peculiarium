@@ -237,7 +237,7 @@
         // frost on the glass and icicles hanging from the lid
         w.insertAdjacentHTML("beforeend", '<span class="wx-frost" aria-hidden="true"></span><img class="wx-icicles" src="' + root + 'assets/icons/icicles.svg" alt="">');
         // only the little ghost shivers (Marie, 8 Dec): a copy of just the ghost, cut from the same picture, shakes on top
-        w.insertAdjacentHTML("beforeend", '<span class="jar-shiver" aria-hidden="true" style="background-image:url(' + root + 'assets/img/jar-medallion.png)"></span>');
+        w.insertAdjacentHTML("beforeend", '<span class="jar-shiver" aria-hidden="true" style="background-image:url(' + root + 'assets/img/jar-medallion.webp)"></span>');
         if (isHome) onStand(warmers, w);
       }
       if (w.classList.contains("wx-hot") && isHome) onStand(fan, w);

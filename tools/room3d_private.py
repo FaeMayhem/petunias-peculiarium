@@ -148,6 +148,14 @@ def build():
     for (px, py) in ((bx0, by0 - .1), (bx1, by0 - .1), (bx0, by1), (bx1, by1)):
         bed.append(lathe([(.06, 0), (.05, .1), (.04, .5), (.06, .7), (.035, .9), (.035, 2.6), (.05, 2.62)], (px, py, 0), wood))
     bed.append(box((2.1, 2.45, .2), (0, (by0 + by1) / 2 - .05, 2.72), wood, .02))                      # the tester
+    import props_sink as PS                                                                           # 25 Dec 2026: a moulded tester with a gathered valance, not a plain slab
+    ymid = (by0 + by1) / 2 - .05
+    bed.append(box((2.2, 2.55, .06), (0, ymid, 2.84), wood, .02)); bed.append(box((2.14, 2.49, .05), (0, ymid, 2.6), wood, .015))
+    velv = mat('valance', (.03, .02, .035), rough=.9, sheen=.9)
+    bed.append(PS.curtain(0, ymid - 1.24, 2.6, 2.1, .32, velv, folds=14)); bed.append(PS.curtain(0, ymid + 1.24, 2.6, 2.1, .32, velv, folds=14))
+    for sx in (-1.06, 1.06):
+        v = PS.curtain(0, 0, 2.6, 2.45, .32, velv, folds=16); v.rotation_euler = (0, 0, math.pi / 2); v.location = (sx, ymid, 0); bed.append(v)
+    for (px, py) in ((bx0, by0 - .1), (bx1, by0 - .1), (bx0, by1), (bx1, by1)): bed.append(lathe([(.05, 0), (.03, .04), (.045, .1), (.0, .16)], (px, py, 2.87), wood, segs=14))   # finials
     # black velvet hangings, gathered at the posts, a swag across the foot
     for (px, py) in ((bx0, by0 - .1), (bx1, by0 - .1)):
         for k in range(5):
@@ -195,6 +203,13 @@ def build():
     wr = [box((.65, .06, 2.3), (RX - .35, .55, 1.15), wood, .015), box((.65, .06, 2.3), (RX - .35, 1.85, 1.15), wood, .015),
           box((.65, 1.36, .12), (RX - .35, 1.2, 2.36), trim, .02), box((.04, 1.3, 2.3), (RX - .02, 1.2, 1.15), wood, 0), box((.65, 1.3, .1), (RX - .35, 1.2, .05), wood, .01)]
     wr.append(box((.04, .65, 2.2), (RX - .68, 1.53, 1.15), wood, .015))                                # the closed door
+    # 25 Dec 2026: the wardrobe as cabinetwork: a stepped cornice with a carved crest, raised panels on the closed door, a keyhole, bun feet
+    wr += [box((.72, 1.44, .05), (RX - .36, 1.2, 2.44), wood, .015), box((.69, 1.4, .05), (RX - .355, 1.2, 2.3), wood, .012)]
+    wr.append(lathe([(.0, 0), (.16, 0), (.12, .05), (.05, .09), (.07, .13), (.0, .17)], (RX - .6, 1.2, 2.46), wood, segs=24)); wr[-1].scale = (.35, 1, 1)
+    for (pz, ph) in ((1.55, 1.2), (.5, .6)):
+        wr.append(box((.012, .5, ph), (RX - .705, 1.53, pz), wood, .006)); wr.append(box((.012, .4, ph - .1), (RX - .715, 1.53, pz), wood, .01))
+    wr.append(sph(.018, (RX - .72, 1.24, 1.15), brass)); wr.append(cyl(.014, .005, (RX - .705, 1.24, 1.05), brass, rot=(0, math.pi / 2, 0), verts=12))
+    for (fx, fy) in ((RX - .62, .58), (RX - .62, 1.82), (RX - .08, .58), (RX - .08, 1.82)): wr.append(sph(.05, (fx, fy, .0), wood, (1, 1, .8)))
     wr.append(box((.65, .04, 2.2), (RX - .98, .5, 1.15), wood, .015, rot=(0, 0, -.6)))                # the open door, swung out
     wr.append(cyl(.012, 1.2, (RX - .35, 1.2, 1.95), brass, rot=(math.pi / 2, 0, 0)))
     for k, (col, ln) in enumerate((((.02, .02, .025), 1.5), ((.25, .02, .2), 1.35), ((.3, .03, .06), 1.45), ((.6, .55, .5), 1.4))):

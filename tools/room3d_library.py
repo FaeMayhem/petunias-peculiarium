@@ -10,6 +10,7 @@ Run:  python3 tools/room3d_library.py [face ...] [--quick] [--hot-only]   then  
 import sys, os, math, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from room3d import *                       # noqa
+import props_furniture as PF          # 25 Dec 2026: furniture that had been plain boxes
 import props_blender as PB
 from PIL import Image, ImageDraw, ImageFont
 
@@ -63,7 +64,7 @@ def build():
     # ---------------------------------------------------------------- right (x = +3): the chair, the lamp, the bar cart, the catalogue
     RX = W / 2
     hot('shelves-r', *bookcase(-D / 2 + .05, D / 2 - .4, RX, 'y', 1.75, Hh - .25, 3, wood, 21, depth=.3))
-    chair = wing_chair((RX - .9, -1.5, 0), math.radians(60), wood, leather); hot('chair', *chair)
+    chair = PF.wing_chair((RX - .9, -1.5, 0), math.radians(60) + math.pi, wood, leather); hot('chair', *chair)
     floor_lamp((RX - .45, -2.2, 0), brass, (.7, .45, .22), name='lamp')
     # the bar cart: a brass trolley with two glass-edged mahogany trays, turned brass posts, castors, a handle
     cx, cy = RX - 1.05, -.45; bar = []   # out from the wall beside the chair, where you can see it

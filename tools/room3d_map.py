@@ -9,6 +9,7 @@ Run:  python3 tools/room3d_map.py [face ...] [--quick] [--hot-only]   then   pyt
 import sys, os, math, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from room3d import *                       # noqa
+import props_furniture as PF          # 25 Dec 2026: furniture that had been plain boxes
 import house_props2 as HP                  # 23 Dec 2026: the last primitive props remade (Marie: scan the house for anything that escaped)
 QUICK = '--quick' in sys.argv
 
@@ -60,8 +61,7 @@ def build():
     gb = HP.globe(RX - .7, 1.4, wood, brass)        # a real globe: Natural Earth coastlines on old varnish, in its meridian and horizon rings
     hot('globe', *gb)
     door(BY, 'x', 0, .95, 2.2, wood, trim, brass, 'door')
-    pc = [box((1.0, .7, .9), (1.6, BY + .4, .45), wood, .015)]
-    for k in range(7): pc.append(box((.92, .01, .1), (1.6, BY + .755, .1 + k * .12), wood, .004)); pc.append(box((.12, .02, .03), (1.6, BY + .765, .12 + k * .12), brass, .004))
+    pc = PF.panel_case((1.0, .7, .9), (1.6, BY + .4, 0), math.pi, wood, cols=1, rows=7, kind='drawers', pull_m=brass, cornice=.03, plinth=.08, label_m=mat('drawerlabel', (.85, .8, .68), rough=.9))
     hot('plan', *pc)
     frame_pic(os.path.join(ART, 'map-tides.png'), .5, .7, (-1.5, BY + .06, 1.75), (math.pi / 2, 0, math.pi), gilt, name='tides', border=.05)
     frame_pic(os.path.join(ART, 'map-seacharts.png'), 3.4, 1.1, (LX + .06, 0, 2.05), (math.pi / 2, 0, math.pi / 2), gilt, name='charts', border=.07)

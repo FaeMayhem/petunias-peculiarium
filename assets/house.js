@@ -228,7 +228,7 @@
         say(pickLine('mort', ['Uncle Mortimer. You’ve met his skull. It’s on the shelf.', 'He never liked visitors. He still doesn’t.', 'Painted the week before he died. He sat very still for it. Practice, perhaps.', 'Don’t stare back. He wins.']));
       });
       mort.classList.add('h-painting', 'h-mort');
-      mort.innerHTML = '<img src="assets/house/portrait-mortimer.png?v=3d1" alt=""><i class="h-pupil" style="left:41.5%;top:40.7%"></i><i class="h-pupil" style="left:58.5%;top:40.7%"></i>';
+      mort.innerHTML = '<img src="assets/house/portrait-mortimer.webp?v=3d1" alt=""><i class="h-pupil" style="left:41.5%;top:40.7%"></i><i class="h-pupil" style="left:58.5%;top:40.7%"></i>';
       var pupils = mort.querySelectorAll('.h-pupil'), wander = 0;
       function lookAt(x, y) {
         if (calm()) return;
@@ -288,21 +288,21 @@
         return b;
       }
       // a braided hearth rug, lying flat on the floor in front of the fire
-      var rug = el('div', 'h-prop h-rug', cube); rug.innerHTML = '<img src="assets/house/hearthrug.png?v=2" alt="">';
+      var rug = el('div', 'h-prop h-rug', cube); rug.innerHTML = '<img src="assets/house/hearthrug.webp?v=2" alt="">';
       rug.style.width = 'calc(var(--S) * .36)'; rug.style.height = 'calc(var(--S) * .24)'; rug.style.left = 'calc(var(--S) * -.18)'; rug.style.top = 'calc(var(--S) * -.12)';
       rug.style.transform = 'var(--cam) translate3d(calc(var(--S) * .33), calc(var(--H) / 2 - 1px), 0px) rotateX(90deg) rotateZ(90deg)';
       // the armchair, on the rug in front of the fireplace, turned toward the fire
-      var chairB = prop('h-armchair', 'assets/house/armchair.png?v=3d1', .3, -.2, .27, 300 / 180, -35, 'A red wingback armchair with a knitted throw, in front of the fire', function (b) {
+      var chairB = prop('h-armchair', 'assets/house/armchair.webp?v=3d1', .3, -.2, .27, 300 / 180, -35, 'A red wingback armchair with a knitted throw, in front of the fire', function (b) {
         b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge');
         say(pickLine('armchair', ['Her reading chair. The dent in the cushion is exactly her shape.', 'Sit, if you like. Vesalius will want it back.', 'The throw is half-finished. So is the chair, honestly. The springs have opinions.']));
       });
       // a footstool in front of the chair, toward the fire (19 Dec, Marie)
-      prop('h-footstool', 'assets/house/footstool.png?v=1', .42, -.08, .13, 220 / 300, -35, 'A buttoned velvet footstool in front of the armchair', function (b) {
+      prop('h-footstool', 'assets/house/footstool.webp?v=1', .42, -.08, .13, 220 / 300, -35, 'A buttoned velvet footstool in front of the armchair', function (b) {
         b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge');
         say(pickLine('footstool', ['Feet up. Nobody in this house stands on ceremony, and nobody stands at all after ten.', 'Vesalius sleeps on it when the chair is taken. He considers it his chair’s chair.']));
       });
       // the little table beside it, with her craft basket and the kerosene lamp
-      var tbl = prop('h-sidetable', 'assets/house/sidetable.png?v=3d1', .4, .34, .2, 220 / 150, 15, '', null);   // bigger (Marie, 11 Dec: it was minuscule next to the chair)
+      var tbl = prop('h-sidetable', 'assets/house/sidetable.webp?v=3d1', .4, .34, .2, 220 / 150, 15, '', null);   // bigger (Marie, 11 Dec: it was minuscule next to the chair)
       tbl.insertAdjacentHTML('beforeend', '<span class="h-lampglow"></span><span class="h-lampflame"></span>');
       function pbtn(parent, cls, label, x0, y0, x1, y1, fn) { var b = el('button', 'h-pbtn ' + cls, parent); b.type = 'button'; b.setAttribute('aria-label', label); b.style.left = x0 + '%'; b.style.top = y0 + '%'; b.style.width = (x1 - x0) + '%'; b.style.height = (y1 - y0) + '%'; b.addEventListener('click', fn); return b; }
       pbtn(tbl, '', 'A craft basket full of yarn and knitting needles', 8, 24, 56, 58, function () {
@@ -325,7 +325,7 @@
       lodger.innerHTML = '<span>New lodgers: start at the gaming table, just below. The house key hangs on the hook by the door. P.&nbsp;P.</span>';
       lodger.setAttribute('aria-label', 'A note for new lodgers: start at the gaming table, just below. The house key hangs on the hook by the door.');
       lodger.addEventListener('click', function () { if (window.PeculiariumGames) window.PeculiariumGames.table(); });
-      gtable.innerHTML = '<img src="assets/house/gtable.png?v=3d1" alt="">';   // modelled in Blender (17 Dec): tools/props_gtable.py
+      gtable.innerHTML = '<img src="assets/house/gtable.webp?v=3d1" alt="">';   // modelled in Blender (17 Dec): tools/props_gtable.py
       // THE CRATE (15 Dec, Marie): by the door, waiting to go down to the cellar. It carries the Subject's mark
       // (the pencil skull, as on the specimen cards and in the ledger) so the body game has a clue in plain sight.
       var crate = prop('h-crate', null, -.3, .36, .2, .72, 10, 'A wooden crate by the door, stamped THE SUBJECT, parts to follow, with a tag: to the basement', function (b) {
@@ -340,7 +340,7 @@
               : pickLine('crate0', ['Stamped THE SUBJECT, parts to follow. Every keyhole in this house hides a piece of him. Start looking.',
                                     'The tag says “To the basement.” It’s empty for now. The pieces are hidden all over the house, behind little brass keyholes.']));
       });
-      crate.innerHTML = '<img src="assets/house/crate.png?v=3d1" alt="">';   // modelled in Blender (17 Dec): tools/props_gtable.py
+      crate.innerHTML = '<img src="assets/house/crate.webp?v=3d1" alt="">';   // modelled in Blender (17 Dec): tools/props_gtable.py
       var heart = el('img', 'h-heartjar', crate); heart.src = 'assets/stickers/heart-jar.png?v=3'; heart.alt = '';
       function worksShown() { var G = window.PeculiariumGames; heart.style.display = G && G.on('works') ? 'none' : ''; }
       worksShown(); document.addEventListener('pec-games', worksShown);

@@ -57,9 +57,14 @@ class Kit:
         s.trim = mat('trim', (.75, .72, .65), rough=.6)
         s.door = mat('door', (.08, .03, .03), rough=.3, coat=.6, tex=T['woodv'], scale=1, amt=.3)
         s.glassdark = mat('glassdark', (.02, .025, .035), metal=.3, rough=.05, coat=1)
-        s.lit = mat('glasslit', (1, .75, .45), emit=((1, .7, .4), 4))
-        s.curtain = mat('curtainlit', (.8, .35, .2), emit=((.9, .4, .2), 2.5))
-        s.cob = rock_mat(setts_png('osetts', seed=9, irregular=.12), .25, rough=(.68, .95), bump=.7, grain=.35, name='setts')
+        # 25 Dec 2026: lit windows glow, they don't blaze (they had burnt out to white): a warm room behind, with curtains, lace or a blind in front
+        s.lit = mat('glasslit', (.02, .012, .006), emit=((1, .55, .22), .11))
+        s.curtain = mat('curtainlit', (.03, .01, .006), emit=((.8, .2, .09), .11))
+        s.lace = mat('lacelit', (.05, .045, .035), emit=((1, .75, .45), .11))
+        s.blind = mat('blindlit', (.05, .04, .025), emit=((.9, .6, .3), .1))
+        s.paints = [mat('paint%d' % k, c, rough=.45, coat=.3) for k, c in enumerate([(.03, .09, .06), (.02, .02, .025), (.16, .03, .03), (.05, .07, .14), (.2, .16, .1)])]
+        s.brassk = mat('doorbrass', (.8, .6, .25), metal=1, rough=.3)
+        s.cob = rock_mat(setts_png('osetts', seed=9, irregular=.12), .8, rough=(.68, .95), bump=.7, grain=.35, name='setts')
         s.flag = rock_mat(setts_png('oflags', seed=12, n=4, ratio=(1., 1.25), palette=[(98, 96, 92), (88, 86, 84), (108, 104, 98), (80, 80, 82)],
                                     grout=(44, 40, 36), dome=False, irregular=.04), .5, rough=(.75, .95), bump=.35, grain=.4, name='flags')
         s.gravel = img_floor_mat(gravel_png(), .6, rough=.9, coat=0)
@@ -75,35 +80,84 @@ def world(s, strength=.9):
 
 DOOR = []
 def facade(K, x, y, ang, width, floors, seed, door=True, number=None, lit_p=.35, height_floor=3.1, stoop=True, mat_b=None, door_i=0):
-    """a North End brick row house front facing direction ang (0 = facing -y, toward a viewer at smaller y), centred at (x, y)"""
-    rnd = random.Random(seed); c, s_ = math.cos(ang), math.sin(ang); parts = []
+    """a North End brick row house front facing direction ang (0 = facing -y, toward a viewer at smaller y), centred at (x, y).
+    25 Dec 2026: no two alike. Each seed picks its own storey height, lintels, shutters, door colour and hood, cornice and chimneys,
+    and every window has a frame and sashes, with curtains, lace or a blind where it is lit."""
+    rnd = random.Random(seed); c, s_ = math.cos(ang), math.sin(ang); parts = []; R = (0, 0, ang)
     def P(u, v, z): return (x + u * c - v * s_, y + u * s_ + v * c, z)
-    H = floors * height_floor + .6
-    parts.append(box((width, .4, H), P(0, .2, H / 2), mat_b or (K.brick if seed % 2 else K.brick2), 0, rot=(0, 0, ang)))
-    parts.append(box((width + .1, .55, .35), P(0, -.05, H + .1), K.trim, .02, rot=(0, 0, ang)))           # cornice
-    parts.append(box((width, .5, .55), P(0, -.05, .27), K.stone, .01, rot=(0, 0, ang)))                  # stone base
+    # every plain block of the front goes into one mesh per material: thousands of separate objects made the scene take ten minutes to build
+    batch = {}; indoor = [False]
+    def B(size, u, v, z, m, bev=0):
+        if indoor[0]: o = box(size, P(u, v, z), m, bev, rot=R); parts.append(o); return o       # the door's own pieces stay objects (they are tapped)
+        bm = batch.setdefault(m.name, (bmesh.new(), m))[0]; hx, hy, hz = size[0] / 2, size[1] / 2, size[2] / 2
+        vs = [bm.verts.new((q[0] - x, q[1] - y, q[2])) for q in (P(u + a * hx, v + b_ * hy, z + c_ * hz) for a in (-1, 1) for b_ in (-1, 1) for c_ in (-1, 1))]
+        for f in ((0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)): bm.faces.new([vs[k] for k in f])
+    hf = height_floor + rnd.choice((-.2, -.1, 0, 0, .12, .25)); H = floors * hf + .6
+    lintel = rnd.choice(('flat', 'flat', 'hood', 'brown')); shut = rnd.random() < .4; paint = rnd.choice(K.paints); dpaint = rnd.choice(K.paints)
+    B((width, .4, H), 0, .2, H / 2, mat_b or (K.brick if seed % 2 else K.brick2))
+    B((width + .1, .55, .3), 0, -.05, H + .1, K.trim, .02)                                     # cornice
+    if rnd.random() < .6:
+        for k in range(int(width / .3)): B((.12, .12, .14), -width / 2 + .15 + k * .3, -.3, H - .1, K.trim)        # dentils under it
+    else: B((width, .08, .5), 0, -.02, H - .35, K.stone)                                                             # or a plain frieze
+    B((width, .5, .55), 0, -.05, .27, K.stone, .01)                                            # stone base
+    B((.06, .3, H), -width / 2 + .0, -.05, H / 2, K.stone)                                     # the party line between houses
+    for cx_ in ((-width * .3,), (width * .3,)) if rnd.random() < .7 else ((0,),):              # chimney stacks with pots
+        B((.9, .5, 1.1), cx_[0], .5, H + .7, mat_b or K.brick2)
+        for q in (-.2, .2): parts.append(cyl(.1, .35, P(cx_[0] + q, .5, H + 1.4), K.terracotta, verts=10))
+    if rnd.random() < .5: parts.append(tube_line(P(width / 2 - .25, -.06, .5), P(width / 2 - .25, -.06, H), K.iron, .045))    # a downpipe
     nwin = max(2, int(width / 1.6)); dx = width / nwin; door_i = (min(door_i, nwin - 1) if door_i >= 0 else nwin // 2) if door else -1; DOOR.clear()
     for f in range(floors):
-        z0 = .9 + f * height_floor
+        z0 = .9 + f * hf; wh = 1.6 if f < floors - 1 else 1.3
         for i in range(nwin):
             u = -width / 2 + dx * (i + .5)
             if f == 0 and i == door_i:
-                n0 = len(parts)
-                parts.append(box((1.0, .1, 2.3), P(u, -.02, 1.35 + .2), K.door, .01, rot=(0, 0, ang)))
-                parts.append(box((1.3, .14, .2), P(u, -.04, 2.75 + .2), K.trim, .01, rot=(0, 0, ang)))
-                parts.append(box((1.0, .08, .35), P(u, -.03, 2.5 + .2), K.lit if rnd.random() < .6 else K.glassdark, 0, rot=(0, 0, ang)))
+                n0 = len(parts); indoor[0] = True
+                B((1.0, .1, 2.3), u, -.02, 1.55, dpaint, .01)
+                for pu in (-.24, .24):                                                          # four raised panels
+                    for pz, ph in ((1.0, .8), (2.05, 1.0)): B((.34, .03, ph), u + pu, -.08, pz, dpaint, .012)
+                parts.append(sph(.035, P(u + .38, -.12, 1.5), K.brassk))
+                B((1.3, .14, .2), u, -.04, 2.95, K.trim, .01)
+                B((1.0, .08, .35), u, -.03, 2.7, K.lit if rnd.random() < .6 else K.glassdark)
+                for q in (-.25, 0, .25): B((.03, .1, .35), u + q, -.04, 2.7, K.trim)             # fanlight bars
+                for q in (-.6, .6): B((.14, .12, 2.75), u + q, -.04, 1.8, K.trim, .01)           # pilasters
+                if rnd.random() < .5:                                                            # a hood on brackets
+                    B((1.7, .5, .1), u, -.27, 3.12, K.trim, .02)
+                    for q in (-.7, .7): B((.1, .35, .3), u + q, -.2, 2.95, K.trim, .02)
                 if stoop:
-                    for k in range(3): parts.append(box((1.4, .35, .2), P(u, -.2 - .35 * k, .6 - .2 * k - .1), K.granite, .01, rot=(0, 0, ang)))
-                DOOR.extend(parts[n0:]); DOOR.append(P(u, 0, 0))
-                if number: parts.append(text(number, P(u, -.08, 2.95 + .2), (math.pi / 2, 0, ang), .14, mat('brassnum', (.8, .6, .25), metal=1, rough=.3)))
+                    for k in range(3): B((1.4, .35, .2), u, -.2 - .35 * k, .6 - .2 * k - .1, K.granite, .01)
+                    if rnd.random() < .6:
+                        for q in (-.72, .72):
+                            parts.append(tube_line(P(u + q, -.15, 1.45), P(u + q, -1.15, .95), K.iron, .02))
+                            for k in range(3): parts.append(tube_line(P(u + q, -.2 - .4 * k, .55 - .2 * k), P(u + q, -.2 - .4 * k, 1.42 - .2 * k), K.iron, .014))
+                indoor[0] = False; DOOR.extend(parts[n0:]); DOOR.append(P(u, 0, 0))
+                if number: parts.append(text(number, P(u, -.08, 3.15), (math.pi / 2, 0, ang), .14, K.brassk))
                 continue
-            lit = rnd.random() < lit_p; gm = (K.curtain if rnd.random() < .5 else K.lit) if lit else K.glassdark
-            parts.append(box((.85, .08, 1.6), P(u, -.01, z0 + .8 + .2), gm, 0, rot=(0, 0, ang)))
-            parts.append(box((1.0, .16, .12), P(u, -.04, z0 + .14), K.granite, .01, rot=(0, 0, ang)))            # sill
-            parts.append(box((1.0, .14, .14), P(u, -.04, z0 + 1.86), K.granite, .01, rot=(0, 0, ang)))           # lintel
-            parts.append(box((.04, .1, 1.6), P(u, -.04, z0 + 1.0), K.trim, 0, rot=(0, 0, ang)))
-            parts.append(box((.85, .1, .04), P(u, -.04, z0 + 1.0), K.trim, 0, rot=(0, 0, ang)))
-            if lit and rnd.random() < .4: point(P(u, -.6, z0 + 1.0), 30, (1, .7, .4), .2)
+            lit = rnd.random() < lit_p; zc = z0 + .2 + wh / 2
+            B((.85, .06, wh), u, -.0, zc, K.lit if lit else K.glassdark)
+            if lit:
+                kind = rnd.choice(('curtains', 'curtains', 'lace', 'blind', 'bare'))
+                if kind == 'curtains':
+                    for q in (-.28, .28): B((.26, .03, wh), u + q, -.035, zc, K.curtain)
+                elif kind == 'lace': B((.85, .03, wh * .55), u, -.035, zc - wh * .22, K.lace)
+                elif kind == 'blind': B((.85, .03, wh * rnd.uniform(.3, .6)), u, -.035, zc + wh * .25, K.blind)
+            for q in (-.44, .44): B((.05, .1, wh + .06), u + q, -.05, zc, K.trim)               # the frame
+            B((.93, .1, .05), u, -.05, zc + wh / 2, K.trim); B((.93, .1, .05), u, -.05, zc - wh / 2, K.trim)
+            B((.88, .11, .045), u, -.055, zc, K.trim)                                             # the meeting rail
+            B((.03, .09, wh), u, -.05, zc, K.trim)                                                # one glazing bar: two-over-two sashes
+            B((1.05, .2, .1), u, -.06, z0 + .13, K.granite, .01)                                  # sill
+            if lintel == 'flat': B((1.05, .14, .16), u, -.04, zc + wh / 2 + .1, K.granite, .01)
+            elif lintel == 'brown': B((1.15, .16, .24), u, -.05, zc + wh / 2 + .14, K.stone, .02)
+            else:
+                B((1.15, .22, .09), u, -.08, zc + wh / 2 + .2, K.stone, .02); B((1.0, .14, .14), u, -.04, zc + wh / 2 + .09, K.stone, .01)
+            if shut:
+                for q in (-.68, .68): B((.4, .04, wh), u + q, -.03, zc, paint, .005)
+            if f == 0 and rnd.random() < .25:                                                    # a window box
+                B((.9, .2, .16), u, -.2, z0 + .1, paint, .01)
+            if lit and rnd.random() < .4: point(P(u, -.6, z0 + 1.0), 22, (1, .7, .4), .2)
+    for name, (bm, m) in batch.items():
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        me = bpy.data.meshes.new('front_' + name); bm.to_mesh(me); bm.free(); o = bpy.data.objects.new('front_' + name, me)
+        bpy.context.collection.objects.link(o); o.location = (x, y, 0); me.materials.append(m); parts.append(o)
     return parts
 
 def tube_line(p0, p1, m, r=.015):
@@ -111,11 +165,23 @@ def tube_line(p0, p1, m, r=.015):
     o = cyl(r, d.length, tuple((p0 + p1) / 2), m, verts=6); o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(d.normalized()); return o
 
 def gas_lamp(K, x, y, name=None):
-    parts = [cyl(.06, .3, (x, y, .15), K.iron), cyl(.04, 3.0, (x, y, 1.6), K.iron), cyl(.06, .1, (x, y, 3.1), K.iron)]
-    parts.append(cyl(.2, .45, (x, y, 3.38), mat('lampglass', (1, .8, .5), emit=((1, .72, .4), 8)), verts=4, r2=.13))
-    parts.append(cyl(.24, .18, (x, y, 3.68), K.iron, verts=4, r2=.02))
-    parts.append(box((.6, .03, .03), (x, y, 2.9), K.iron, 0))
-    point((x, y, 3.35), 220, (1, .72, .4), .1); lamp_at('gas', (x, y, 3.35), 1.2)
+    """a cast-iron street lamp: fluted post on a swelling base, ladder bar, a four-paned lantern with a flame inside and a vented cap"""
+    from room3d import _globe_mat
+    parts = [lathe([(.11, 0), (.12, .1), (.075, .22), (.06, .7), (.07, .78), (.045, .9), (.04, 2.95), (.07, 3.02), (.05, 3.1)], (x, y, 0), K.iron, segs=16)]
+    parts.append(box((.6, .03, .03), (x, y, 2.85), K.iron, 0))
+    pane = bpy.data.materials.get('lamppane')
+    if not pane:
+        pane = _globe_mat().copy(); pane.name = 'lamppane'
+        for n in pane.node_tree.nodes:
+            if n.type == 'MAP_RANGE': n.inputs['From Min'].default_value = -.25; n.inputs['From Max'].default_value = .3; n.inputs['To Max'].default_value = .45
+    g = cyl(.2, .45, (x, y, 3.36), pane, verts=4, r2=.13); parts.append(g)
+    for k in range(4):                                                                  # the four corner bars
+        a_ = math.pi / 4 + k * math.pi / 2
+        parts.append(tube_line((x + .135 * math.cos(a_), y + .135 * math.sin(a_), 3.13), (x + .205 * math.cos(a_), y + .205 * math.sin(a_), 3.59), K.iron, .012))
+    parts.append(cyl(.215, .03, (x, y, 3.59), K.iron, verts=4)); parts.append(cyl(.14, .03, (x, y, 3.13), K.iron, verts=4))
+    parts.append(cyl(.24, .16, (x, y, 3.68), K.iron, verts=4, r2=.05)); parts.append(cyl(.05, .1, (x, y, 3.8), K.iron, verts=8))
+    parts.append(sph(.03, (x, y, 3.86), K.iron))
+    point((x, y, 4.05), 220, (1, .72, .4), .1); lamp_at('gas', (x, y, 3.35), 1.2)
     if name: hot(name, *parts)
     return parts
 
@@ -138,24 +204,31 @@ def tree(K, x, y, h=6, r=2.2, bare=True, seed=1):
     # and with no leaves on, each tip carries a spray of fine twigs, so a winter tree reads as a tree against the sky
     rnd = random.Random(seed); tips = []
     parts = [cyl(.16, h * .55, (x, y, h * .27), K.bark, r2=.105, verts=16), cyl(.26, .35, (x, y, .17), K.bark, r2=.16, verts=16)]
+    # 25 Dec 2026: every limb and knuckle of a tree goes into one mesh. As separate objects (about 350 a tree) four winter trees
+    # took over eight minutes to build before a single face rendered; the shapes and the random sequence are unchanged
+    from mathutils import Matrix
+    wood_bm = bmesh.new()
     def limb(a, b, w0, w1):
-        o = cyl(w0, (b - a).length, tuple((a + b) / 2), K.bark, verts=10, r2=w1)
-        o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = Vector((0, 0, 1)).rotation_difference((b - a).normalized()); parts.append(o)
+        M = Matrix.Translation((a + b) / 2) @ Vector((0, 0, 1)).rotation_difference((b - a).normalized()).to_matrix().to_4x4()
+        bmesh.ops.create_cone(wood_bm, cap_ends=True, segments=10, radius1=w0, radius2=w1, depth=(b - a).length, matrix=M)
+    def knuckle(r_, at): bmesh.ops.create_uvsphere(wood_bm, u_segments=12, v_segments=8, radius=r_, matrix=Matrix.Translation(at))
     def branch(p, d, L, w, depth):
         p = Vector(p)
         if depth == 0 or L < .25: tips.append(p); return
         bend = Vector((rnd.uniform(-.25, .25), rnd.uniform(-.25, .25), rnd.uniform(-.05, .15)))
         m_ = p + d * (L * .5) + bend * L * .2; q = m_ + (d + bend * .5).normalized() * (L * .5)
         wm = w * .83; wq = w * .66
-        limb(p, m_, w, wm); limb(m_, q, wm, wq); parts.append(sph(wm * 1.02, tuple(m_), K.bark)); parts.append(sph(wq * 1.08, tuple(q), K.bark))
+        limb(p, m_, w, wm); limb(m_, q, wm, wq); knuckle(wm * 1.02, m_); knuckle(wq * 1.08, q)
         d2 = (q - m_).normalized()
         for k in range(2 + (depth > 2)):
             nd = (d2 + Vector((rnd.uniform(-.8, .8), rnd.uniform(-.8, .8), rnd.uniform(.1, .6)))).normalized()
             branch(tuple(q), nd, L * .7, wq, depth - 1)
     for k in range(4):
         a = k * 1.6 + rnd.random(); branch((x, y, h * .5), Vector((math.cos(a), math.sin(a), 1.2)).normalized(), h * .25, .095, 4)
+    wme = bpy.data.meshes.new('limbs'); wood_bm.to_mesh(wme); wood_bm.free(); wo = bpy.data.objects.new('limbs', wme); bpy.context.collection.objects.link(wo)
+    for pl in wme.polygons: pl.use_smooth = True
+    wme.materials.append(K.bark); parts.append(wo)
     if not season:                                                   # winter: fine twigs off every tip, in one mesh
-        import bmesh
         bm = bmesh.new()
         for t in tips:
             for k in range(5):

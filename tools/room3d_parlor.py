@@ -12,6 +12,7 @@ Run:  python3 tools/room3d_parlor.py [face ...] [--quick] [--hot-only]   then   
 import sys, os, math, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from room3d import *                       # noqa
+import props_furniture as PF          # 25 Dec 2026: furniture that had been plain boxes
 from PIL import Image, ImageDraw
 
 ROOM = 'parlor'
@@ -117,8 +118,8 @@ def build():
     frame_pic(p, .5, .5, (1.55, BY + .06, 1.9), (math.pi / 2, 0, math.pi), mat('ebony', (.03, .02, .02), rough=.3, coat=.8), name='wreath', border=.06)
     # ---------------------------------------------------------------- left: the fireplace, the clock, the mirror, photographs, shelves, the owl
     LX = -W / 2
-    fp = [box((.35, 1.6, 1.2), (LX + .18, 0, .6), marble, .02), box((.45, 1.8, .08), (LX + .22, 0, 1.24), marble, .02), box((.36, .8, .75), (LX + .2, 0, .4), mat('firebox', (.02, .01, .01), rough=.9), .01)]
-    fp.append(box((.02, .6, .15), (LX + .35, 0, .12), mat('embers', (1, .3, .05), emit=((1, .3, .05), 6)), .02)); point((LX + .5, 0, .3), 8, (1, .4, .1), .2)
+    fp = PF.mantelpiece((LX + .17, 0, 0), math.pi / 2, marble, w=1.8, h=1.25, d=.34)
+    fp.append(box((.1, .42, .05), (LX + .2, 0, .17), mat('embers', (1, .3, .05), emit=((1, .22, .03), .45)), .02)); point((LX + .5, 0, .3), 8, (1, .4, .1), .2)
     hot('fire', *fp)
     hot('clock', box((.15, .3, .3), (LX + .2, -.5, 1.43), mat('clockcase', (.03, .02, .02), rough=.3, coat=.8), .03), cyl(.1, .01, (LX + .28, -.5, 1.46), mat('dial', (.9, .86, .76), rough=.4), rot=(0, math.pi / 2, 0)))
     hot('pmirror', box((.03, 1.2, .9), (LX + .04, 0, 1.95), mat('darkmirror', (.25, .25, .27), metal=1, rough=.06), .01), box((.04, 1.3, 1.0), (LX + .02, 0, 1.95), gilt, .02))

@@ -13,6 +13,7 @@ Run:  python3 tools/room3d_astro.py [face ...] [--quick] [--hot-only]   then   p
 import sys, os, math, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from room3d import *                       # noqa
+import props_furniture as PF          # 25 Dec 2026: furniture that had been plain boxes
 
 ROOM = 'astro'
 W, D, Hh = 4.4, 4.4, 3.3
@@ -87,13 +88,15 @@ def build():
     dk.append(cyl(.012, .1, (dx - .2, dy - .25, .85), ink)); dk.append(cyl(.002, .2, (dx - .21, dy - .26, .9), mat('quill', (.9, .88, .85), rough=.7), rot=(.3, .2, 0)))
     hot('desk', *dk)
     for k, (cy, cz) in enumerate(((-.05, 1.75), (.55, 1.95), (1.1, 1.7))):          # star charts pinned to the wall above
-        hot('chart%d' % k, box((.004, .42, .34), (RX - .01, cy, cz), paper, 0, rot=(0, 0, 0)))
-        for j in range(14):
-            sph(.006, (RX - .014, cy + rnd.uniform(-.18, .18), cz + rnd.uniform(-.14, .14)), ink)
+        hot('chart%d' % k, plane_img(PF.starchart_png('astro%d' % k, 40 + k), .46, .37, (RX - .012, cy, cz), (math.pi / 2, 0, -math.pi / 2), rough=.9),
+            *[sph(.008, (RX - .016, cy + qy, cz + .165), brass) for qy in (-.2, .2)])        # drawn charts, pinned at the corners
     # her chair, with a shawl over the back
-    ch = chair((dx - .6, dy, 0), math.pi / 2, wood, mat('uph', (.12, .03, .06), rough=.8, sheen=.3), name=None)
-    sh = box((.03, .46, .34), (dx - .86, dy, .92), mat('shawl', (.22, .14, .28), rough=.9, sheen=.6), .012, rot=(0, .12, 0))
-    hot('chair', sh)
+    ch = chair((dx - .6, dy, 0), -math.pi / 2, wood, mat('uph', (.12, .03, .06), rough=.8, sheen=.3), name=None)
+    shm = mat('shawl', (.07, .035, .09), rough=.95, sheen=.15, tex=T['nap'], scale=5, amt=.4)
+    import props_sink as PS
+    sh = [PS.curtain(0, 0, 1.09, .42, .5, shm, folds=4), box((.07, .44, .03), (dx - .86, dy, 1.09), shm, .012)]      # a shawl hung over the chair back in folds
+    sh[0].rotation_euler = (0, 0, math.pi / 2); sh[0].location = (dx - .895, dy, 0)
+    hot('chair', *sh)
     # ------------------------------------------------------------ left: the armillary sphere, the plan chest, the wheel, the meteorites
     ax, ay = LX + .7, -.6
     arm = [lathe([(.18, 0), (.05, .06), (.03, .8), (.07, .86)], (ax, ay, 0), wood)]

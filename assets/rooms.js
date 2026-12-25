@@ -222,7 +222,7 @@
     fade(cap, function () { build(name); });
   }
   /* ---------- rooms built in 3D (16 Dec 2026, tools/room3d*.py): Blender writes where everything landed, per face ---------- */
-  var HOTV = 14;   // raise it when a room's -hot.json changes; every fetch of one uses it
+  var HOTV = 15;   // raise it when a room's -hot.json changes; every fetch of one uses it
   var R3D = { refuge1871: 1, refuge: 1, street1871: 1, celkitchen: 1, beyond: 1, astro: 1, society: 1, library: 1, hall: 1, private: 1, lab: 1, penelope: 1, kitchen: 1, wing: 1, bath: 1, parlor: 1, land: 1, music: 1, map: 1, occult: 1, tunnels: 1, roof: 1, attic: 1, glass: 1, out: 1, street: 1, gatel: 1, gater: 1 }, HOTJ = {};
   Object.keys(R3D).forEach(function (r) {
     fetch(A + r + '-hot.json?v=' + HOTV).then(function (x) { return x.json(); }).then(function (j) {
@@ -247,7 +247,7 @@
      date: bare from mid-November to late April, bright green in spring, full in summer, turning in October. A room or face without a
      picture for the season keeps its usual one. ---------- */
   var ALLF = ['front', 'right', 'back', 'left', 'floor', 'ceiling'], LEAFY = ['front', 'right', 'left', 'ceiling', 'floor'], GTREES = ['front', 'left', 'right', 'ceiling'];
-  var SEASONS = {"gatel": {"autumn": ["ceiling", "front", "left", "right"], "snow": ["back", "ceiling", "floor", "front", "left", "right"], "spring": ["ceiling", "front", "left", "right"], "summer": ["ceiling", "front", "left", "right"]}, "gater": {"snow": ["back", "ceiling", "floor", "front", "left", "right"]}, "glass": {"snow": ["back", "ceiling", "floor", "front", "left", "right"]}, "out": {"autumn": ["ceiling", "floor", "front", "left", "right"], "bare": ["back", "ceiling", "floor", "front", "left", "right"], "snow": ["back", "ceiling", "floor", "front", "left", "right"], "spring": ["ceiling", "floor", "front", "left", "right"], "summer": ["ceiling", "floor", "front", "left", "right"]}, "roof": {"snow": ["back", "ceiling", "floor", "front", "left", "right"]}, "street": {"snow": ["back", "ceiling", "floor", "front", "left", "right"]}};   // written by tools/seasons_manifest.py
+  var SEASONS = {"gatel": {"autumn": ["back", "ceiling", "floor", "front", "left", "right"], "snow": ["back", "ceiling", "floor", "front", "left", "right"], "spring": ["back", "ceiling", "floor", "front", "left", "right"], "summer": ["back", "ceiling", "floor", "front", "left", "right"]}, "gater": {"snow": ["back", "ceiling", "floor", "front", "left", "right"]}, "glass": {"snow": ["back", "ceiling", "floor", "front", "left", "right"]}, "out": {"autumn": ["back", "ceiling", "floor", "front", "left", "right"], "bare": ["back", "ceiling", "floor", "front", "left", "right"], "snow": ["back", "ceiling", "floor", "front", "left", "right"], "spring": ["back", "ceiling", "floor", "front", "left", "right"], "summer": ["back", "ceiling", "floor", "front", "left", "right"]}, "roof": {"snow": ["back", "ceiling", "floor", "front", "left", "right"]}, "street": {"snow": ["back", "ceiling", "floor", "front", "left", "right"]}};   // written by tools/seasons_manifest.py
   function faceFile(name, n) {
     var S = window.PecSky, v = S && S.groundNow ? S.groundNow() : '', set = SEASONS[name];
     if (set && v && set[v] && set[v].indexOf(n) >= 0) return name + '_' + v + '-' + n;
@@ -261,12 +261,12 @@
       return;
     }
     var h = H(); clear(); var L = layers();
-    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + faceFile(name, n) + '.webp?v=56">'; });
+    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + faceFile(name, n) + '.webp?v=57">'; });
     // floor and ceiling in 64 tiles, like the house's own: a browser drops a whole flat surface that crosses the eye
     ['floor', 'ceiling'].forEach(function (n) {
       for (var i = 0; i < 64; i++) { var t = el('span', 'h-tile', L[n]), cx = i % 8, cy = Math.floor(i / 8);
         t.style.left = (cx * 100 / 8) + '%'; t.style.top = (cy * 100 / 8) + '%';
-        t.style.backgroundImage = 'url(' + A + faceFile(name, n) + '.webp?v=56)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
+        t.style.backgroundImage = 'url(' + A + faceFile(name, n) + '.webp?v=57)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
     });
     h.stage.classList.add('rm-' + name); h.guest(true); cur = name;
     if (window.PeculiariumAtmos) window.PeculiariumAtmos.set(name, h.stage);
@@ -826,7 +826,7 @@
     var bh = bostonHour(), slot = bh >= 5 && bh < 11 ? 'morning' : bh < 14 && bh >= 11 ? 'midday' : bh >= 14 && bh < 18 ? 'afternoon' : bh >= 18 && bh < 23 ? 'evening' : 'night';
     var dn = Math.floor(Date.now() / 864e5), wd = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short' }).format(new Date());
     var spread = (wd === 'Sat' && slot === 'evening') ? 'saturday' : slot + (dn % 2);
-    var lw = L.left.querySelector('img.h-gwall'); if (lw && B('left', 'spread-' + spread, null)) lw.src = A + 'kitchen-left-' + spread + '.webp?v=5';
+    var lw = L.left.querySelector('img.h-gwall'); if (lw && B('left', 'spread-' + spread, null)) lw.src = A + 'kitchen-left-' + spread + '.webp?v=6';
     var SPREAD = {
       morning0: 'Bread dough rising under a cloth, the coffee pot, eggs in a bowl. Don’t poke the dough. It pokes back.',
       morning1: 'Pickled beets, a loaf and the butter. Beets for breakfast. I won’t hear a word against it.',

@@ -11,6 +11,7 @@ Run:  python3 tools/room3d_music.py [face ...] [--quick] [--hot-only]   then   p
 import sys, os, math, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from room3d import *                       # noqa
+import props_furniture as PF          # 25 Dec 2026: furniture that had been plain boxes
 import house_props2 as HP                  # 23 Dec 2026: the last primitive props remade (Marie: scan the house for anything that escaped)
 QUICK = '--quick' in sys.argv
 
@@ -77,7 +78,17 @@ def build():
         if k % 7 in (0, 3): continue
         pn.append(box((.02, .09, .03), (-.615 + k * .036, FY - .76, .79), ebony, .002))
     pn.append(box((.75, .02, .35), (0, FY - .63, 1.05), mat('rollglass', (.85, .85, .8), rough=.1, transmission=.5), .004))
-    pn.append(box((.08, .3, .08), (-.4, FY - .6, .1), brass, .01)); pn.append(box((.08, .3, .08), (.4, FY - .6, .1), brass, .01))
+    for sx in (-1, 1):                                                  # 25 Dec 2026: a cabinet upright, not a crate
+        pn.append(lathe([(.05, 0), (.06, .03), (.035, .08), (.05, .2), (.03, .32), (.045, .5), (.04, .62), (.055, .66)], (sx * .68, FY - .86, 0), wood, segs=16))   # turned console legs
+        pn.append(box((.06, .36, .14), (sx * .73, FY - .72, .8), wood, .015))                                   # cheek blocks at the ends of the keys
+        pn += PF.panel_case((.3, .02, .42), (sx * .55, FY - .63, .86), 0, wood, cols=1, rows=1, cornice=0, plinth=0)[1:]     # raised panels either side of the roll window
+        pn.append(cyl(.012, .16, (sx * .55, FY - .72, 1.0), brass, rot=(math.pi / 2, 0, 0)))                   # swing-arm candle sconces
+        pn.append(lathe([(.03, 0), (.012, .02), (.012, .05)], (sx * .55, FY - .8, .99), brass, segs=12)); pn.append(cyl(.011, .12, (sx * .55, FY - .8, 1.1), ivory, verts=10))
+    pn += PF.panel_case((1.3, .02, .5), (0, FY - .63, .14), 0, wood, cols=3, rows=1, cornice=0, plinth=0)[1:]               # the lower front, in three panels
+    pn.append(box((1.56, .7, .1), (0, FY - .34, .05), wood, .015))                                                # the plinth
+    pn.append(box((1.5, .05, .2), (0, FY - .66, .97), wood, .01, rot=(-.25, 0, 0)))                               # the fallboard, folded back over the keys
+    pn.append(box((.7, .02, .28), (0, FY - .69, 1.0), wood, .006, rot=(-.2, 0, 0)))                               # the music desk
+    for q in (-.1, 0, .1): pn.append(box((.035, .14, .015), (q, FY - .72, .06), brass, .006, rot=(.15, 0, 0)))    # three pedals
     hot('piano', *pn); anchor('a-roll', (.7, .02, .3), (0, FY - .65, 1.05))
     hot('sheet', box((.45, .02, .3), (0, FY - .58, 1.45), mat('sheetm', (.92, .9, .84), rough=.9), .002, rot=(.2, 0, 0)))
     for k, sx in enumerate((-.6, .6)):
