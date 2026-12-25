@@ -829,6 +829,7 @@ def dress_head(s, body, hair=None):
     # 2b. (Marie, 25 Dec) her lips, cheeks and under-eyes, and her two states. PEC_SKIN=unwell is Petunia when she has let her
     # potions lapse: not strikingly undead, the first hints of it.
     unwell = os.environ.get('PEC_SKIN', '') == 'unwell'
+    uk = float(os.environ.get('PEC_UNWELL', '1.7')) if unwell else 1.        # how far gone she is: 1 is barely there, 1.7 is noticeable, 2.4 is plain to anyone (still not a corpse)
     def zone(fname, ch):
         zp = os.path.join(WD, fname)
         if not os.path.exists(zp): return None
@@ -840,6 +841,10 @@ def dress_head(s, body, hair=None):
         if isinstance(k, (int, float)): t_.inputs[1].default_value = k
         else: L(k, t_.inputs[1])
         return t_.outputs[0]
+    def pallor(col):
+        hs = N.new('ShaderNodeHueSaturation'); hs.inputs['Saturation'].default_value = float(os.environ.get('PEC_PALLOR_SAT', str(.8 - .07 * (uk - 1)) if unwell else '.94')); hs.inputs['Value'].default_value = 1.02
+        L(col, hs.inputs['Color']); return mixc('MIX', (.09 + .04 * (uk - 1)) if unwell else .035, hs.outputs['Color'], (.74, .78, .88, 1))
+    if unwell: col = pallor(col)
     z_lips, z_up, z_cheek, z_ue = zone('face-zones-a.png', 'Blue'), zone('face-zones-a.png', 'Green'), zone('face-zones-a.png', 'Red'), zone('face-zones-b.png', 'Blue')
     if z_lips is not None:
         if not unwell:
@@ -847,9 +852,9 @@ def dress_head(s, body, hair=None):
             col = mixc('MIX', times(z_up, .34), col, (.36, .09, .13, 1))                 # the upper lip a shade deeper, so it shows
             col = mixc('MIX', times(z_cheek, .17), col, (.8, .34, .36, 1))              # a pinch of bloom on the apples of the cheeks
         else:
-            col = mixc('MIX', times(z_lips, .42), col, (.36, .27, .5, 1))              # her lips go a little blue
-            col = mixc('MIX', times(z_up, .16), col, (.22, .14, .3, 1))
-            col = mixc('MIX', times(z_ue, .34), col, (.42, .3, .52, 1))                # the shadows under her eyes turn mauve
+            col = mixc('MIX', times(z_lips, min(.9, .42 * uk)), col, (.33, .25, .5, 1))              # her lips go a little blue
+            col = mixc('MIX', times(z_up, min(.6, .16 * uk)), col, (.22, .14, .3, 1))
+            col = mixc('MIX', times(z_ue, min(.85, .34 * uk)), col, (.4, .27, .5, 1))                # the shadows under her eyes turn mauve
     if unwell:
         ez = sum((v.z for v in body.helper('l-eye')), 0.) / len(body.helper('l-eye'))
         def vedge(scale, warp):
@@ -859,18 +864,19 @@ def dress_head(s, body, hair=None):
         upz = ramp(sepz.outputs['Z'], ez - .27, ez - .2, 0., 1.)                        # the face and neck, down to the collarbones
         lowz = N.new('ShaderNodeMath'); lowz.operation = 'SUBTRACT'; lowz.inputs[0].default_value = 1.; L(upz, lowz.inputs[1])
         # faint blue veining beginning to show on the face and neck: a branching net, most of it hidden, a few stretches showing
-        vein = ramp(vedge(34., .045), .0, .04, 1., 0.); vshow = ramp(noise(11., 2., .5).outputs['Fac'], .47, .66, 0., 1.)
-        vf = times(times(times(vein, vshow), upz), float(os.environ.get('PEC_VEINS', '.5')))
+        vein = ramp(vedge(26., .09), .0, .02, 1., 0.); vshow = ramp(noise(9., 2., .5).outputs['Fac'], .52, .66, 0., 1.)     # warped well out of true, and only stretches of it showing, so it reads as veins and not as a net
+        vf = times(times(times(vein, vshow), upz), min(.95, float(os.environ.get('PEC_VEINS', '.5')) * uk))
         if z_lips is not None:
             nl = N.new('ShaderNodeMath'); nl.operation = 'SUBTRACT'; nl.inputs[0].default_value = 1.; L(z_lips, nl.inputs[1]); vf = times(vf, nl.outputs[0])
-        col = mixc('MIX', vf, col, (.3, .4, .58, 1))
+        col = mixc('MIX', vf, col, (.2, .33, .6, 1))
         # livor: a very faint purplish mottling on the large surfaces (chest, arms, back, thighs), in soft patches with a marbled edge
-        blot = ramp(noise(4.5, 3., .55).outputs['Fac'], .46, .72, 0., 1.); marb = ramp(vedge(15., .08), .0, .16, 1., .35)
-        lf = times(times(times(blot, marb), lowz.outputs[0]), float(os.environ.get('PEC_LIVOR', '.4')))
-        col = mixc('MIX', lf, col, (.46, .3, .5, 1))
-    # 3. a faint pallor (the character brief): a little colour taken out, a touch cooler, everywhere alike so face and body agree
-    hs = N.new('ShaderNodeHueSaturation'); hs.inputs['Saturation'].default_value = float(os.environ.get('PEC_PALLOR_SAT', '.8' if unwell else '.94')); hs.inputs['Value'].default_value = 1.02
-    L(col, hs.inputs['Color']); col = mixc('MIX', .09 if unwell else .035, hs.outputs['Color'], (.74, .78, .88, 1))
+        blot = ramp(noise(3.5, 4., .6).outputs['Fac'], .38, .6, 0., 1.)        # soft, uneven patches are the body of it
+        marb = times(ramp(vedge(11., .3), .0, .35, 1., .72), ramp(noise(20., 2., .5).outputs['Fac'], .3, .7, .78, 1.))   # a broken, lacy darkening inside them (a clean net of lines read as a giraffe's hide)
+        lf = times(times(times(blot, marb), lowz.outputs[0]), min(.9, float(os.environ.get('PEC_LIVOR', '.62')) * uk))
+        col = mixc('MIX', lf, col, (.36, .17, .42, 1))
+    # 3. a faint pallor (the character brief): a little colour taken out, a touch cooler, everywhere alike so face and body agree.
+    # When she is unwell it goes on first (below), so the blues and purples laid over it keep their colour.
+    if not unwell: col = pallor(col)
     L(col, b.inputs['Base Color'])
     # 4. light goes into skin and comes back redder: more of it than before, at skin's own depths
     b.inputs['Subsurface Weight'].default_value = .32; b.inputs['Subsurface Radius'].default_value = (.012, .0055, .0035)
@@ -916,9 +922,10 @@ def finish_look(s, body):
     area((-.6, -1.2, mid.z + .5), 30, 1.2, (1, .96, .92), rot=(.9, 0, -.45)); area((.9, -.8, mid.z + .1), 12, 1.2, (.95, .97, 1), rot=(1.3, 0, .9))
     area((0, 1.2, mid.z + .3), 8, 1.2, (1, 1, 1), rot=(-1.2, 0, 0))
     s.render.resolution_x, s.render.resolution_y = 700, 860; s.cycles.samples = 48
+    if os.environ.get('PEC_BUST'): tgt = tgt + Vector((0, 0, -.05))          # PEC_BUST: aim lower and stand further back, so the chest and shoulders show
     for name, d in ([] if os.environ.get('PEC_ONLY') else [v_ for v_ in [('front', Vector((0, -1, 0))), ('three-quarter', Vector((-.7, -.72, 0))), ('ref-angle', Vector((-.55, -.82, .2))), ('left', Vector((1, -.02, 0))), ('right', Vector((-1, -.02, 0)))] if not os.environ.get('PEC_VIEWS') or v_[0] in os.environ['PEC_VIEWS'].split(',')]):
         cd = bpy.data.cameras.new(name); cd.lens = 70; c = bpy.data.objects.new(name, cd); bpy.context.collection.objects.link(c)
-        c.location = tgt + d.normalized() * .75 + Vector((0, 0, .02)); c.rotation_euler = (tgt - c.location).to_track_quat('-Z', 'Y').to_euler(); s.camera = c
+        c.location = tgt + d.normalized() * (1.0 if os.environ.get('PEC_BUST') else .75) + Vector((0, 0, .02)); c.rotation_euler = (tgt - c.location).to_track_quat('-Z', 'Y').to_euler(); s.camera = c
         s.render.filepath = os.path.join(WD, 'look-%s.png' % name); bpy.ops.render.render(write_still=True)
     if os.environ.get('PEC_HEADCAM'):
         # head-only close-ups for judging hair (19 Dec): front, three-quarter and back three-quarter, at a size where curls show
