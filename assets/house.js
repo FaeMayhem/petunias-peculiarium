@@ -19,7 +19,7 @@
   var IS_CURATOR = false; try { IS_CURATOR = localStorage.getItem('pec-curator') === '1'; } catch (e) {}
   var FIRE_OPEN = DAY >= '2026-12-13';          // Ep 6, Boon Appétit: the fireplace sheet comes off
   try { if (IS_CURATOR && localStorage.getItem('pec-cur-fire') === '1') FIRE_OPEN = true; } catch (e) {}   // Marie may take it off early, for herself only (11 Dec)
-  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/house.css?v=33'; document.head.appendChild(link);
+  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/house.css?v=34'; document.head.appendChild(link);
 
   function start() {
     var study = document.querySelector('header.site .study');
@@ -434,7 +434,8 @@
     });
     function say(t, isHtml) {
       if (isHtml) noteEl.innerHTML = t; else noteEl.textContent = t;
-      noteEl.classList.add('on'); clearTimeout(noteT); noteT = setTimeout(function () { noteEl.classList.remove('on'); }, isHtml ? 7000 : 4600);
+      var len = (noteEl.textContent || '').length;      // 25 Dec 2026: a long line stays long enough to read (it was 4.6 s whatever its length)
+      noteEl.classList.add('on'); clearTimeout(noteT); noteT = setTimeout(function () { noteEl.classList.remove('on'); }, Math.max(isHtml ? 7000 : 4600, Math.min(16000, 1800 + len * 65)));
     }
     function peek() {
       var p = el('div', 'h-peek', stage); p.innerHTML = '<div class="h-peek-hole"><span class="h-lamp"></span><span class="h-stair"></span><span class="h-shadow"></span></div>';

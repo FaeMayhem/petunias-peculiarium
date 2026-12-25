@@ -132,6 +132,16 @@ test('the key ring in the study drawer opens the keys on Marie’s devices, and 
     } finally { await v.close(); }
   }
 });
+test('the glasshouse lantern can be borrowed, which lights the tunnel walk', async () => {
+  const v = await T.visitor(house, 'phone', KEYED), p = v.page;
+  try {
+    await T.enter(p); await p.evaluate(() => window.PeculiariumRooms.go('glass')); await inRoom(p, 'glass');
+    const tapIt = () => p.evaluate(() => document.querySelector('[aria-label^="A lantern hanging from the roof"]').click());
+    await tapIt(); assert.equal(await p.evaluate(() => localStorage.getItem('pec-lantern')), null, 'the first tap only tells you about it');
+    await tapIt(); assert.equal(await p.evaluate(() => localStorage.getItem('pec-lantern')), '1');
+    assert.deepEqual(v.seen.errors, []);
+  } finally { await v.close(); }
+});
 test('the crystal ball in the séance parlor answers', async () => {
   const v = await T.visitor(house, 'phone', KEYED), p = v.page;
   try {

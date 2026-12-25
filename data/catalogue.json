@@ -226,7 +226,7 @@
 "thing-a-four-poster-bed-with-black-velvet-hangings",
 "thing-a-ring-in-the-floor-at-the-foot-of-the-bed-a-cha",
 "thing-a-skull-made-into-a-candle-lamp",
-"thing-the-dressing-table-with-the-hatpins",
+"thing-her-toilette-carved-mahogany-poppies-and-petunia",
 "thing-the-wardrobe-one-door-open-on-her-gowns",
 "thing-a-brass-plate-experiments-through-there",
 "thing-a-strongbox-marked-parcels",
@@ -896,7 +896,6 @@
 "thing-a-tentacle-up-out-of-the-water-closet-push-it-ba",
 "thing-the-lid-of-the-water-closet-shut-it",
 "thing-a-snake-coiled-up-out-of-the-bath-drain-coax-it-",
-"thing-a-lantern-hanging-from-the-roof",
 "thing-a-great-tentacle-standing-up-out-of-its-pot-do-n",
 "thing-something-with-tentacles-in-a-big-pot-do-not-fee"
 ]
@@ -1944,13 +1943,11 @@
 "id": "thing-a-lantern-hanging-from-the-roof",
 "kind": "thing",
 "title": "A lantern hanging from the roof",
-"text": "Paraffin. It keeps the frost off the belladonna on the bad nights. The tentacled one leans toward it.",
+"text": "You have it already. Mind the wick, and mind what you point it at.",
 "where": [
 "glass"
 ],
-"see": [
-"who-lodger"
-],
+"see": [],
 "curator": false
 },
 {
@@ -3654,6 +3651,17 @@
 "curator": true
 },
 {
+"id": "thing-her-toilette-carved-mahogany-poppies-and-petunia",
+"kind": "thing",
+"title": "Her toilette: carved mahogany, poppies and petunias, a moth over the mirror, the hatpins",
+"text": "Hatpins, nine inches, sharpened. A lady walking home alone in 1890 needed more than a smile.",
+"where": [
+"private"
+],
+"see": [],
+"curator": true
+},
+{
 "id": "thing-herbs-drying-and-a-ham",
 "kind": "thing",
 "title": "Herbs drying, and a ham",
@@ -4151,17 +4159,6 @@
 "text": "Lard, honey, salt, goose grease, and a crock marked DON’T in her hand. Every jar on this dresser is food. Every jar on the other wall is not.",
 "where": [
 "celkitchen"
-],
-"see": [],
-"curator": true
-},
-{
-"id": "thing-the-dressing-table-with-the-hatpins",
-"kind": "thing",
-"title": "The dressing table, with the hatpins",
-"text": "Hatpins, nine inches, sharpened. A lady walking home alone in 1890 needed more than a smile.",
-"where": [
-"private"
 ],
 "see": [],
 "curator": true

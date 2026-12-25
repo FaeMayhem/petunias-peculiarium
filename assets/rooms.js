@@ -222,7 +222,7 @@
     fade(cap, function () { build(name); });
   }
   /* ---------- rooms built in 3D (16 Dec 2026, tools/room3d*.py): Blender writes where everything landed, per face ---------- */
-  var HOTV = 13;   // raise it when a room's -hot.json changes; every fetch of one uses it
+  var HOTV = 14;   // raise it when a room's -hot.json changes; every fetch of one uses it
   var R3D = { refuge1871: 1, refuge: 1, street1871: 1, celkitchen: 1, beyond: 1, astro: 1, society: 1, library: 1, hall: 1, private: 1, lab: 1, penelope: 1, kitchen: 1, wing: 1, bath: 1, parlor: 1, land: 1, music: 1, map: 1, occult: 1, tunnels: 1, roof: 1, attic: 1, glass: 1, out: 1, street: 1, gatel: 1, gater: 1 }, HOTJ = {};
   Object.keys(R3D).forEach(function (r) {
     fetch(A + r + '-hot.json?v=' + HOTV).then(function (x) { return x.json(); }).then(function (j) {
@@ -261,12 +261,12 @@
       return;
     }
     var h = H(); clear(); var L = layers();
-    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + faceFile(name, n) + '.webp?v=55">'; });
+    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + faceFile(name, n) + '.webp?v=56">'; });
     // floor and ceiling in 64 tiles, like the house's own: a browser drops a whole flat surface that crosses the eye
     ['floor', 'ceiling'].forEach(function (n) {
       for (var i = 0; i < 64; i++) { var t = el('span', 'h-tile', L[n]), cx = i % 8, cy = Math.floor(i / 8);
         t.style.left = (cx * 100 / 8) + '%'; t.style.top = (cy * 100 / 8) + '%';
-        t.style.backgroundImage = 'url(' + A + faceFile(name, n) + '.webp?v=55)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
+        t.style.backgroundImage = 'url(' + A + faceFile(name, n) + '.webp?v=56)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
     });
     h.stage.classList.add('rm-' + name); h.guest(true); cur = name;
     if (window.PeculiariumAtmos) window.PeculiariumAtmos.set(name, h.stage);
@@ -1209,7 +1209,13 @@
     // 16 Dec: rebuilt in 3D, tools/room3d_glass.py; the sky shows through every pane
     ['front', 'right', 'left', 'ceiling'].forEach(function (f, i) { skyAt(L, f, 0, 0, 824, f === 'ceiling' ? 824 : 820, i === 0 ? [24, 10, 9] : null); });
     var gt = B('front', 'a-tent', [560, 251, 824, 648]), gx = (gt[0] + gt[2]) / 2; img(L, 'front', 'glass-tentacle.png?v=4', gx - 95, gt[3] - 395, gx + 95, gt[3] + 10, 'rm-sway');   // one great arm, planted (17 Dec)
-    T3(L, 'lantern', 'A lantern hanging from the roof', function () { say('Paraffin. It keeps the frost off the belladonna on the bad nights. The tentacled one leans toward it.'); });
+    // 25 Dec 2026: this is the lantern for the tunnel walk (pec-lantern). Until now nothing in the house gave one, so nobody could reach the culvert.
+    var lanternAsked = false;
+    T3(L, 'lantern', 'A lantern hanging from the roof', function () {
+      if (ls('pec-lantern') === '1') { say(pick('glantern', ['You have it already. Mind the wick, and mind what you point it at.', 'Paraffin. It keeps the frost off the belladonna on the bad nights. The tentacled one leans toward it.'])); return; }
+      if (!lanternAsked) { lanternAsked = true; say('Paraffin. It keeps the frost off the belladonna on the bad nights. The tentacled one leans toward it. Tap it again if you mean to borrow it.'); return; }
+      ls('pec-lantern', '1'); chime(); say('Take it, then. It wants to go below; lanterns do. Have it back before the frost.');
+    });
     // the arm itself answers too, not just its pot (21 Dec 2026, Marie: tapping the tentacle did nothing)
     tap(L, 'front', 'A great tentacle, standing up out of its pot: do not feed', gx - 95, gt[3] - 395, gx + 95, gt[3] - 60, function () { var u = document.querySelector('[aria-label="Something with tentacles, in a big pot: do not feed"]'); if (u) u.click(); });
     T3(L, 'tentacle', 'Something with tentacles, in a big pot: do not feed', function (b) {

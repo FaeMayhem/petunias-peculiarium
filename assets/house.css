@@ -93,6 +93,7 @@ body.in-house { overflow: hidden; }
   background: #efe4c6; color: #2a1c12; font: italic 1rem/1.4 'IM Fell English', serif; box-shadow: 0 8px 22px rgba(0,0,0,.6);
   transform: translateX(-50%) translateY(8px); opacity: 0; pointer-events: none; transition: opacity .3s, transform .3s; }
 .house .h-note.on { opacity: 1; transform: translateX(-50%); }
+.house.guest .h-note { bottom: calc(max(1.2rem, env(safe-area-inset-bottom)) + 3.4rem); }   /* in a room, clear of the name plate and Back to the study (25 Dec 2026) */
 .house .h-out { position: absolute; z-index: 50; top: max(.8rem, env(safe-area-inset-top)); left: .8rem; border: 0; cursor: pointer; padding: .45rem .8rem .45rem 1.5rem;
   background: #e8dcbe; color: #3a2414; font: italic .95rem 'IM Fell English', serif; clip-path: polygon(14% 0, 100% 0, 100% 100%, 14% 100%, 0 50%);
   box-shadow: 0 4px 10px rgba(0,0,0,.5); opacity: 0; transition: opacity .5s .9s; }

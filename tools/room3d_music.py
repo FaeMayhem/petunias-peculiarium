@@ -90,7 +90,7 @@ def build():
     for k in range(10): rc.append(box((.4, .012, .3), (RX - .35, -.55 + k * .075, .55), black, .001))
     hot('records', *rc)
     gr = [box((.45, .45, .2), (RX - .3, -.2, .97), wood, .02), cyl(.18, .01, (RX - .3, -.2, 1.08), black), cyl(.012, .3, (RX - .2, -.1, 1.18), brass, rot=(0, .6, 0))]
-    gr.append(cyl(.03, .5, (RX - .25, -.2, 1.35), brass, rot=(0, -.5, 0), r2=.08)); gr.append(lathe([(.035, 0), (.06, .2), (.13, .42), (.28, .58), (.34, .62), (.35, .63)], (RX - .38, -.2, 1.42), brass, rot=(1.05, 0, -.85)))   # the horn opens into the room at three-quarters, tipped up, so you see into the bell and its flare (21 Dec 2026, Marie: it faced the wall)
+    gr.append(cyl(.03, .5, (RX - .25, -.2, 1.35), brass, rot=(0, -.5, 0), r2=.08)); gr.append(lathe([(.035, 0), (.06, .2), (.13, .42), (.28, .58), (.34, .62), (.35, .63)], (RX - .38, -.2, 1.42), horn_brass(), rot=(1.05, 0, -.85)))   # the horn opens into the room at three-quarters, tipped up, so you see into the bell and its flare (21 Dec 2026, Marie: it faced the wall)
     hot('gramophone', *gr)
     # ---------------------------------------------------------------- behind: the door, the pedal harp
     BY = -D / 2

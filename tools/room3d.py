@@ -378,17 +378,47 @@ def candelabrum(loc, brass, wax, flame_m, arms=3, name=None):
     lamp_at('candelabra', (x, y, z + .52), .9)
     if name: hot(name, *parts)
     return parts
+def horn_brass():
+    """smooth lacquered brass for a gramophone horn (the scratched-brass texture smears into green blotches over a big flare)"""
+    return bpy.data.materials.get('hornlacquer') or mat('hornlacquer', (.82, .56, .22), metal=1, rough=.32, coat=.4)
+def _globe_mat():
+    """etched glass lit from inside: brightest low down by the flame, dimmer at the rim and at grazing angles, so it reads as a
+    round shade and not a white disc (25 Dec 2026)"""
+    m = bpy.data.materials.get('gasglobe')
+    if m: return m
+    m = bpy.data.materials.new('gasglobe'); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']
+    b.inputs['Base Color'].default_value = (.02, .015, .01, 1); b.inputs['Roughness'].default_value = .6; b.inputs['Specular IOR Level'].default_value = .15   # nearly all its light is its own: the lamp beside it would bleach it
+    tc = nt.nodes.new('ShaderNodeTexCoord'); sep = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(tc.outputs['Object'], sep.inputs[0])
+    ramp = nt.nodes.new('ShaderNodeMapRange'); ramp.inputs['From Min'].default_value = -.02; ramp.inputs['From Max'].default_value = .16
+    ramp.inputs['To Min'].default_value = 1.0; ramp.inputs['To Max'].default_value = .28; nt.links.new(sep.outputs['Z'], ramp.inputs['Value'])
+    lw = nt.nodes.new('ShaderNodeLayerWeight'); lw.inputs['Blend'].default_value = .35
+    inv = nt.nodes.new('ShaderNodeMath'); inv.operation = 'SUBTRACT'; inv.inputs[0].default_value = 1.0; nt.links.new(lw.outputs['Facing'], inv.inputs[1])
+    mul = nt.nodes.new('ShaderNodeMath'); mul.operation = 'MULTIPLY'; nt.links.new(ramp.outputs['Result'], mul.inputs[0]); nt.links.new(inv.outputs[0], mul.inputs[1])
+    st = nt.nodes.new('ShaderNodeMath'); st.operation = 'MULTIPLY'; st.inputs[1].default_value = .85; nt.links.new(mul.outputs[0], st.inputs[0])
+    b.inputs['Emission Color'].default_value = (1, .6, .25, 1); nt.links.new(st.outputs[0], b.inputs['Emission Strength'])
+    return m
 def gas_sconce(loc, axis_sgn, brass, glass, name=None):
-    """a wall gas lamp: a brass arm and an etched-glass globe, lit"""
-    x, y, z = loc; ax, ay = axis_sgn
-    parts = [cyl(.04, .02, (x, y, z), brass, rot=(math.pi / 2 if ay else 0, math.pi / 2 if ax else 0, 0))]
-    parts.append(box((abs(ax) * .22 + .02, abs(ay) * .22 + .02, .02), (x + ax * .11, y + ay * .11, z), brass, .006))
-    parts.append(cyl(.012, .08, (x + ax * .22, y + ay * .22, z + .04), brass))
-    g = sph(.075, (x + ax * .22, y + ay * .22, z + .15), glass, (1, 1, 1.15)); parts.append(g)
-    point((x + ax * .22, y + ay * .22, z + .15), 18, (1, .78, .5), .06)
-    lamp_at('gas', (x + ax * .22, y + ay * .22, z + .15), 1)
+    """a wall gas lamp: a back plate, a swan-neck arm with a tap, a gallery, and an etched tulip shade with the flame inside.
+    (The glass argument is kept for the callers; the shade uses its own lit-glass material.)"""
+    x, y, z = loc; ax, ay = axis_sgn; px, py = x + ax * .2, y + ay * .2
+    parts = [cyl(.05, .012, (x, y, z), brass, rot=(math.pi / 2 if ay else 0, math.pi / 2 if ax else 0, 0)),
+             cyl(.03, .03, (x + ax * .015, y + ay * .015, z), brass, rot=(math.pi / 2 if ay else 0, math.pi / 2 if ax else 0, 0))]
+    cu = bpy.data.curves.new('arm', 'CURVE'); cu.dimensions = '3D'; sp = cu.splines.new('POLY'); n = 14; sp.points.add(n)
+    for k in range(n + 1):
+        t = k / n; d = .2 * t; h = -.045 * math.sin(math.pi * min(1, t * 1.25)) + .06 * t ** 3
+        sp.points[k].co = (x + ax * d, y + ay * d, z + h, 1)
+    cu.bevel_depth = .009; cu.bevel_resolution = 3; cu.use_fill_caps = True
+    arm = bpy.data.objects.new('arm', cu); bpy.context.collection.objects.link(arm); arm.data.materials.append(brass); parts.append(arm)
+    parts.append(box((.012 + abs(ay) * .03, .012 + abs(ax) * .03, .008), (x + ax * .1, y + ay * .1, z - .03), brass, .003))      # the tap
+    parts.append(lathe([(.012, 0), (.02, .012), (.045, .02), (.047, .03), (.02, .034)], (px, py, z + .06), brass, segs=24))        # the gallery
+    g = lathe([(.03, 0), (.062, .03), (.075, .075), (.068, .12), (.058, .15), (.066, .17)], (px, py, z + .085), _globe_mat(), segs=40)
+    g.data.materials.clear(); g.data.materials.append(_globe_mat()); g.modifiers.new('s', 'SOLIDIFY').thickness = .003; parts.append(g)
+    fl = sph(.012, (px, py, z + .125), mat('gasflame', (1, .8, .4), emit=((1, .72, .3), 9)), (1, 1, 2.2)); parts.append(fl)
+    point((px + ax * .06, py + ay * .06, z + .32), 18, (1, .78, .5), .06)
+    lamp_at('gas', (px, py, z + .15), 1)
     if name: hot(name, *parts)
     return parts
+
 def frame_pic(path, w, h, loc, rot, gilt, depth=.05, name=None, border=.07):
     """a picture in a moulded gilt frame, hung flat on a wall. rot turns a plane (facing +Z) to face into the room."""
     R = Euler(rot).to_matrix(); n = R @ Vector((0, 0, 1))
