@@ -697,7 +697,17 @@ def project():
     for ring in ([33, 7, 163, 144, 145, 153, 154, 155, 133], [263, 249, 390, 373, 374, 380, 381, 382, 362]):
         top = fp[ring] + (0, fw_ * .012); bot = (fp[ring] + (0, fw_ * .085))[::-1]; cv2.fillPoly(ue, [np.vstack([top, bot]).round().astype(np.int32)], 255)
     ue = cv2.GaussianBlur(ue.astype(np.float32) / 255, (0, 0), fw_ * .018)
-    for nm, chans in (('face-zones-a.png', (lips, up, cheeks)), ('face-zones-b.png', (ue, ue * 0, ue * 0))):
+    # (Marie, 25 Dec, the last phase) the whole orbit of each eye, not only under it, and the hollow under each cheekbone
+    orbit = np.zeros((Hf, Wf), np.float32); hollow = np.zeros((Hf, Wf), np.float32); opening = np.zeros((Hf, Wf), np.uint8)
+    for ring in ([33, 7, 163, 144, 145, 153, 154, 155, 133, 173, 157, 158, 159, 160, 161, 246], [263, 249, 390, 373, 374, 380, 381, 382, 362, 398, 384, 385, 386, 387, 388, 466]):
+        c_ = fp[ring].mean(0); w_ = float(np.ptp(fp[ring][:, 0]))
+        orbit += np.clip(1.25 - np.hypot((xx - c_[0]) / (w_ * .82), (yy - c_[1] - w_ * .04) / (w_ * .6)), 0, 1)
+        cv2.fillPoly(opening, [fp[ring].round().astype(np.int32)], 255)
+    orbit = np.clip(orbit * 1.6, 0, 1) * (1 - cv2.GaussianBlur(cv2.dilate(opening, np.ones((7, 7), np.uint8)).astype(np.float32) / 255, (0, 0), 2))
+    orbit = cv2.GaussianBlur(orbit, (0, 0), fw_ * .012)
+    for a_, b_ in ((147, 207), (376, 427)):
+        c_ = (fp[a_] + fp[b_]) / 2; hollow += np.exp(-(((xx - c_[0]) / (fw_ * .06)) ** 2 + ((yy - c_[1]) / (fw_ * .1)) ** 2))
+    for nm, chans in (('face-zones-a.png', (lips, up, cheeks)), ('face-zones-b.png', (ue, orbit, hollow))):
         z_ = np.zeros((TEX, TEX, 3), np.float32)
         for k_, c_ in enumerate(chans): z_[..., k_][idx] = sample(c_[..., None].repeat(3, 2) * 255, pf[:, 0], pf[:, 1])[:, 0] * ffront
         z_ = np.maximum(z_, cv2.dilate(z_, np.ones((5, 5), np.uint8)) * (~valid)[..., None])
@@ -846,6 +856,7 @@ def dress_head(s, body, hair=None):
         L(col, hs.inputs['Color']); return mixc('MIX', (.09 + .04 * (uk - 1)) if unwell else .035, hs.outputs['Color'], (.74, .78, .88, 1))
     if unwell: col = pallor(col)
     z_lips, z_up, z_cheek, z_ue = zone('face-zones-a.png', 'Blue'), zone('face-zones-a.png', 'Green'), zone('face-zones-a.png', 'Red'), zone('face-zones-b.png', 'Blue')
+    z_orbit, z_hollow = zone('face-zones-b.png', 'Green'), zone('face-zones-b.png', 'Red')
     if z_lips is not None:
         if not unwell:
             col = mixc('MIX', times(z_lips, .3), col, (.56, .16, .19, 1))            # a Victorian rosiness to the lips
@@ -895,6 +906,37 @@ def dress_head(s, body, hair=None):
         lmin = N.new('ShaderNodeMath'); lmin.operation = 'MINIMUM'; L(times(lf, 1.08), lmin.inputs[0]); L(soft.outputs[0], lmin.inputs[1]); lf = lmin.outputs[0]
         if z_lips is not None: lf = times(lf, nl.outputs[0])
         col = mixc('MIX', lf, col, (.3, .11, .36, 1))
+    if unwell and uk > 1.75:
+        print('clavicle joints', [tuple(round(c, 3) for c in body.joint(j)) for j in ('clavicle.L', 'shoulder01.L')], 'eye z', round(sum((v.z for v in body.helper('l-eye')), 0.) / len(body.helper('l-eye')), 3), flush=True)
+        # (Marie, 25 Dec) in the last phase the mauve takes the whole orbit of each eye, and a touch of it settles in the hollows
+        # under the cheekbones and along the collarbones. It comes in between the usual level (1.7, none) and 2.4 (all of it).
+        late = min(1., (uk - 1.7) / .7)
+        if z_orbit is not None:
+            col = mixc('MIX', times(z_orbit, .5 * late), col, (.36, .22, .46, 1))
+            col = mixc('MIX', times(z_hollow, .26 * late), col, (.36, .2, .44, 1))
+        def near_line(A, B, lo, hi):          # how near a point of skin is to the line A-B, seen from the front (x and z only)
+            ax, az = A; bx, bz = B[0] - A[0], B[1] - A[1]; l2 = bx * bx + bz * bz
+            def m(op, a, b_=None, c=None):
+                n_ = N.new('ShaderNodeMath'); n_.operation = op
+                for k_, v in enumerate((a, b_, c)):
+                    if v is None: continue
+                    if isinstance(v, (int, float)): n_.inputs[k_].default_value = v
+                    else: L(v, n_.inputs[k_])
+                return n_.outputs[0]
+            px, pz = m('SUBTRACT', sepz.outputs['X'], ax), m('SUBTRACT', sepz.outputs['Z'], az)
+            t_ = m('DIVIDE', m('ADD', m('MULTIPLY', px, bx), m('MULTIPLY', pz, bz)), l2); tn = N.new('ShaderNodeClamp'); L(t_, tn.inputs['Value']); t_ = tn.outputs[0]
+            dx, dz = m('SUBTRACT', px, m('MULTIPLY', t_, bx)), m('SUBTRACT', pz, m('MULTIPLY', t_, bz))
+            return ramp(m('SQRT', m('ADD', m('MULTIPLY', dx, dx), m('MULTIPLY', dz, dz))), lo, hi, 1., 0.)
+        clav = None
+        for sd in ('L', 'R'):
+            a_, b_ = body.joint('clavicle.' + sd), body.joint('shoulder01.' + sd)
+            b_ = a_ + (b_ - a_) * 2.1                                                  # the joint pair spans only the inner third; the bone runs on out to the shoulder
+            nl_ = near_line((a_.x, a_.z + .014), (b_.x, b_.z + .014), .006, .035)      # the hollow lies just above the bone
+            if clav is None: clav = nl_
+            else:
+                mxn = N.new('ShaderNodeMath'); mxn.operation = 'MAXIMUM'; L(clav, mxn.inputs[0]); L(nl_, mxn.inputs[1]); clav = mxn.outputs[0]
+        sn_ = N.new('ShaderNodeSeparateXYZ'); L(geo.outputs['Normal'], sn_.inputs[0])
+        col = mixc('MIX', times(times(clav, ramp(sn_.outputs['Y'], -.2, -.7, 0., 1.)), .55 * late), col, (.36, .2, .44, 1))
     # 3. a faint pallor (the character brief): a little colour taken out, a touch cooler, everywhere alike so face and body agree.
     # When she is unwell it goes on first (below), so the blues and purples laid over it keep their colour.
     if not unwell: col = pallor(col)
