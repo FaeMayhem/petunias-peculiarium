@@ -129,13 +129,17 @@ stage.addEventListener('pointerdown', e => { pts.set(e.pointerId, { x: e.clientX
   if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch0 = { d: Math.hypot(a.x - b.x, a.y - b.y), fov: tFov }; down = null; return; }
   down = { x: e.clientX, y: e.clientY, yaw: tYaw, pitch: tPitch, moved: 0, t: performance.now() }; });
 stage.addEventListener('pointermove', e => { if (pts.has(e.pointerId)) pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (pinch0 && pts.size >= 2) { const [a, b] = [...pts.values()]; tFov = THREE.MathUtils.clamp(pinch0.fov * pinch0.d / Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)), 14, 80); return; }
+  if (pinch0 && pts.size >= 2) { const [a, b] = [...pts.values()]; tFov = THREE.MathUtils.clamp(pinch0.fov * pinch0.d / Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)), 14, 100); return; }
   if (!down) return; const dx = e.clientX - down.x, dy = e.clientY - down.y; down.moved = Math.max(down.moved, Math.hypot(dx, dy));
   const k = tFov / 68; tYaw = down.yaw + dx * .005 * k; tPitch = THREE.MathUtils.clamp(down.pitch + dy * .004 * k, -1.1, 1.1); });
 function lift(e) { pts.delete(e.pointerId); if (pts.size < 2) pinch0 = null; }
 stage.addEventListener('pointerup', e => { lift(e); if (down && down.moved < 8 && performance.now() - down.t < 600) tapAt(e.clientX, e.clientY); down = null; });
 stage.addEventListener('pointercancel', e => { lift(e); down = null; });
-stage.addEventListener('wheel', e => { e.preventDefault(); tFov = THREE.MathUtils.clamp(tFov * Math.exp(e.deltaY * .0012), 14, 80); }, { passive: false });
+stage.addEventListener('wheel', e => { e.preventDefault(); tFov = THREE.MathUtils.clamp(tFov * Math.exp(e.deltaY * .0012), 14, 100); }, { passive: false });
+const turn = (h, t) => h + Math.round((t - h) / (2 * Math.PI)) * 2 * Math.PI;   // the short way round
+if (window.StepBack) StepBack({ cam, min: 14, home: 68, max: 100, get: () => tFov, set: v => { tFov = v; },
+  move: (x, z) => { walkTo = null; cam.position.set(THREE.MathUtils.clamp(x, -W / 2 + .9, W / 2 - .9), EYE, THREE.MathUtils.clamp(z, .45, L - .4)); },
+  reset: () => { walkTo = new THREE.Vector3(0, EYE, .45); tFov = 68; tYaw = turn(Math.PI, tYaw); tPitch = -.12; } });
 function tapAt(cx, cy) {
   const r = stage.getBoundingClientRect(); v2.set((cx - r.left) / r.width * 2 - 1, -(cy - r.top) / r.height * 2 + 1); ray.setFromCamera(v2, cam);
   const hit = ray.intersectObjects(scene.children, true).find(h => h.object.visible); if (!hit) return;

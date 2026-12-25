@@ -455,7 +455,12 @@ stage.addEventListener('pointerdown', e => { stage.setPointerCapture(e.pointerId
 stage.addEventListener('pointermove', e => { if (!down) return; const dx = e.clientX - down.x, dy = e.clientY - down.y; down.moved = Math.max(down.moved, Math.hypot(dx, dy));
   const k = cam.fov / stage.clientHeight * Math.PI / 180; tYaw = down.yaw - dx * k; tPitch = Math.max(-1.1, Math.min(1.1, down.pitch - dy * k)); lookAt = null; });
 stage.addEventListener('pointerup', e => { if (down && down.moved < 8 && performance.now() - down.t < 600) tap(e.clientX, e.clientY); down = null; });
-stage.addEventListener('wheel', e => { e.preventDefault(); cam.fov = Math.max(30, Math.min(95, cam.fov + e.deltaY * .03)); cam.updateProjectionMatrix(); }, { passive: false });
+stage.addEventListener('wheel', e => { e.preventDefault(); cam.fov = Math.max(30, Math.min(100, cam.fov + e.deltaY * .03)); cam.updateProjectionMatrix(); }, { passive: false });
+const turn = (h, t) => h + Math.round((t - h) / (2 * Math.PI)) * 2 * Math.PI;   // the short way round
+const FOV0 = cam.fov;
+if (window.StepBack) StepBack({ cam, min: 30, home: FOV0, max: 100, get: () => cam.fov, set: v => { cam.fov = v; cam.updateProjectionMatrix(); },
+  move: (x, z) => { walkTo = lookAt = null; cam.position.x = Math.max(1.5, Math.min(W - 1.5, x)); cam.position.z = Math.max(1.5, Math.min(D - 1.5, z)); },
+  reset: () => { walkTo = lookAt = null; cam.position.set(GATES[0].x, 0, GATES[0].z - 2.2); cam.fov = FOV0; cam.updateProjectionMatrix(); tYaw = turn(.35, tYaw); tPitch = .1; } });
 function tap(cx, cy) {
   const r = stage.getBoundingClientRect(); ndc.set((cx - r.left) / r.width * 2 - 1, -((cy - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, cam);
   const hit = ray.intersectObjects(scene.children, true)[0]; if (!hit) return;

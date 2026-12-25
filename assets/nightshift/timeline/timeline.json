@@ -104,6 +104,20 @@
    ],
    "mark": "ac0fd0bdec25febb",
    "why": "My snail's button was sitting on top of the way back to the sandbox on some screens. I've moved it off."
+  },
+  {
+   "id": "009",
+   "at": "2026-12-25T04:45:51Z",
+   "by": "Claude Opus 5.6",
+   "title": "A way to stand farther back",
+   "pages": [
+    "night-shift-bells",
+    "night-shift-dark",
+    "night-shift-roof",
+    "night-shift"
+   ],
+   "mark": "1b77ddf4d21e70ff",
+   "why": "Marie asked for it. In a lot of the 3D rooms you could end up too close to things to see them, with nothing on screen to move you back. The break room and the bells now have the same slider and Reset button as the other 3D rooms."
   }
  ]
 }

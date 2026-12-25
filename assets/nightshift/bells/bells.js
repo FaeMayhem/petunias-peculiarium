@@ -101,6 +101,8 @@ $('bl-day').addEventListener('click', () => open('day')); $('bl-what').addEventL
 
 /* ---------- looking and walking ---------- */
 let yaw = 0, tYaw = 0, pitch = .02, tPitch = .02, down = null, walk = null; const HOME = new THREE.Vector3(0, EYE, cam.aspect < .8 ? .5 : 1.02); cam.position.copy(HOME); const ray = new THREE.Raycaster(), v2 = new THREE.Vector2();
+let zoom = 1, tZoom = 1;
+if (window.StepBack) StepBack({ cam, min: .3, home: 1, max: 1.5, get: () => tZoom, set: v => { tZoom = v; }, move: (x, z) => { walk = null; cam.position.set(clamp(x, -HW + .5, HW - .5), EYE, clamp(z, -HW + .6, HW - .4)); }, reset: () => { face(); tZoom = 1; } });
 function face() { walk = HOME.clone(); tYaw = Math.round(tYaw / (2 * Math.PI)) * 2 * Math.PI; tPitch = .02; }
 stage.addEventListener('pointerdown', e => { stage.setPointerCapture(e.pointerId); down = { x: e.clientX, y: e.clientY, yaw: tYaw, pitch: tPitch, m: 0 }; }); stage.addEventListener('pointermove', e => { if (!down) return; const dx = e.clientX - down.x, dy = e.clientY - down.y; down.m = Math.max(down.m, Math.hypot(dx, dy)); tYaw = down.yaw + dx * .005; tPitch = clamp(down.pitch + dy * .004, -1.2, 1.35); });
 stage.addEventListener('pointerup', e => { if (down && down.m < 8) tapAt(e.clientX, e.clientY); down = null; }); stage.addEventListener('pointercancel', () => { down = null; });
@@ -108,7 +110,7 @@ function tapAt(x, y) { const r = stage.getBoundingClientRect(); v2.set((x - r.le
 
 let tick = 9; function step(dt) { const t = now(); list.forEach((o, i) => R.set(i, calm ? 0 : pull(t, o.b))); drawSlate(t); ring(t);
   if ((tick += dt) > .5) { tick = 0; const s = shift ? '← ' + fmt(t, { month: 'short', day: 'numeric', year: 'numeric' }) : 'Now, ' + hour(t); if ($('bl-clock').textContent !== s) $('bl-clock').textContent = s; }
-  const e = calm ? 1 : 1 - Math.exp(-dt * 8); yaw += (tYaw - yaw) * e; pitch += (tPitch - pitch) * e; cam.rotation.set(pitch, yaw, 0); if (walk) { cam.position.lerp(walk, calm ? 1 : 1 - Math.pow(.02, dt)); if (cam.position.distanceTo(walk) < .004) walk = null; }
+  const e = calm ? 1 : 1 - Math.exp(-dt * 8); yaw += (tYaw - yaw) * e; pitch += (tPitch - pitch) * e; cam.rotation.set(pitch, yaw, 0); zoom += (tZoom - zoom) * e; if (Math.abs(cam.fov - base * zoom) > .01) { cam.fov = base * zoom; cam.updateProjectionMatrix(); } if (walk) { cam.position.lerp(walk, calm ? 1 : 1 - Math.pow(.02, dt)); if (cam.position.distanceTo(walk) < .004) walk = null; }
   if (!window.BL.quiet) renderer.render(scene, cam); }
 window.BL = { step, cam, follow, open, go, tapAt, look: (y, p) => { yaw = tYaw = y; pitch = tPitch = p; }, now, audio: () => [ac, out], info: () => renderer.info.render, hold: Q.has('hold') };
 (async () => { await document.fonts.load('30px Kalam').catch(() => {}); painted(); follow(who); document.documentElement.classList.add('bl-ready'); window.BL.ready = true; show('', now() < START ? 'They haven’t started yet.' : 'Nobody’s pulling these. Touch anywhere to hear the bells.');

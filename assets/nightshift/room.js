@@ -176,11 +176,11 @@ const Y0 = innerWidth < innerHeight * .8 ? .2 : .04; let yaw = Y0, pitch = -.17,
 addEventListener('resize', size);
 stage.addEventListener('pointerdown', e => { pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); stage.setPointerCapture(e.pointerId); if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: tZoom }; down = null; return; } down = { x: e.clientX, y: e.clientY, yaw: tYaw, pitch: tPitch, moved: 0, t: performance.now() }; });
 stage.addEventListener('pointermove', e => { if (pts.has(e.pointerId)) pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (pinch && pts.size >= 2) { const [a, b] = [...pts.values()]; tZoom = THREE.MathUtils.clamp(pinch.z * pinch.d / Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)), .2, 1.15); return; }
+  if (pinch && pts.size >= 2) { const [a, b] = [...pts.values()]; tZoom = THREE.MathUtils.clamp(pinch.z * pinch.d / Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)), .2, 1.3); return; }
   if (!down) return; const dx = e.clientX - down.x, dy = e.clientY - down.y; down.moved = Math.max(down.moved, Math.hypot(dx, dy)); tYaw = down.yaw + dx * .005 * tZoom; tPitch = THREE.MathUtils.clamp(down.pitch + dy * .004 * tZoom, -1.2, 1.1); });
 const lift = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; };
 stage.addEventListener('pointerup', e => { lift(e); if (down && down.moved < 8 && performance.now() - down.t < 600) tapAt(e.clientX, e.clientY); down = null; }); stage.addEventListener('pointercancel', e => { lift(e); down = null; });
-stage.addEventListener('wheel', e => { e.preventDefault(); tZoom = THREE.MathUtils.clamp(tZoom * Math.exp(e.deltaY * .0012), .2, 1.15); }, { passive: false });
+stage.addEventListener('wheel', e => { e.preventDefault(); tZoom = THREE.MathUtils.clamp(tZoom * Math.exp(e.deltaY * .0012), .2, 1.3); }, { passive: false });
 function lookFrom(x, y, z, at, zm = 1) { walkTo = new THREE.Vector3(x, y, z); const d = new THREE.Vector3(...at).sub(walkTo); let w = Math.atan2(-d.x, -d.z); while (w - tYaw > Math.PI) w -= 2 * Math.PI; while (w - tYaw < -Math.PI) w += 2 * Math.PI; tYaw = w; tPitch = Math.atan2(d.y, Math.hypot(d.x, d.z)); tZoom = zm; }
 function tapAt(cx, cy) { const r = stage.getBoundingClientRect(); v2.set((cx - r.left) / r.width * 2 - 1, -(cy - r.top) / r.height * 2 + 1); ray.setFromCamera(v2, cam);
   const h = ray.intersectObjects(scene.children, true).find(q => q.object.visible); if (!h) return; let o = h.object; while (o && !o.userData.tap) o = o.parent; if (o) { o.userData.tap(h); return; }
@@ -193,6 +193,10 @@ $('ns-snail').addEventListener('click', () => { if (window.NS.snail) window.NS.s
 $('ns-dark').addEventListener('click', () => { const tall = cam.aspect < .8; lookFrom(.62, EYE, tall ? -.55 : -.15, [.62, tall ? 1.0 : 1.12, HZ]); atDark(true); });
 $('ns-lantern').addEventListener('click', () => { if (window.NS.dark) $('ns-lantern').textContent = window.NS.dark.take() ? 'Hang it back up' : 'Take the lantern'; }); $('ns-in').addEventListener('click', () => { if (window.NS.dark) window.NS.dark.enter(); });
 $('ns-back').addEventListener('click', () => atDark(false));
+const turn = (h, t) => h + Math.round((t - h) / (2 * Math.PI)) * 2 * Math.PI;   // the short way round
+if (window.StepBack) StepBack({ cam, min: .2, home: 1, max: 1.3, get: () => tZoom, set: v => { tZoom = v; },
+  move: (x, z) => { walkTo = null; cam.position.set(THREE.MathUtils.clamp(x, -HX + .35, HX - .35), EYE, THREE.MathUtils.clamp(z, -HZ + .5, HZ - .3)); },
+  reset: () => { walkTo = HOME.clone(); tZoom = 1; tYaw = turn(Y0, tYaw); tPitch = -.17; } });
 $('ns-back').addEventListener('click', () => lookFrom(HOME.x, HOME.y, HOME.z, [HOME.x, EYE - .52, HOME.z - 3]));
 $('ns-read').addEventListener('click', () => { lookFrom(-.75, 1.62, -.12, [-HX, 1.62, -.12]); openPanel(); });
 $('ns-table').addEventListener('click', () => { lookFrom(LX + .12, 1.42, LZ + .92, [LX, .8, LZ], .8); if (mode === 'rest') place(); ran = true; setTimeout(run, calm ? 0 : 900); });

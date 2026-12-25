@@ -29,6 +29,7 @@ The site is plain HTML, CSS and JavaScript with no build step. Each script is on
 | `shelves.js` | What is on each bookcase; potions and sips | `PeculiariumShelves`, `PeculiariumPotion` | Games |
 | `potions.js` | The pipe, the tins and the haze | `PeculiariumHaze` | Scene |
 | `traces.js` | The anonymous visit log | `PeculiariumTraces` | the worker |
+| `stepback.js` | The Closer/Farther slider and the Reset button in every 3D room (experiment, Marie's room, sandbox, archive, board, Copp's Hill, night shift, bells). A new 3D room should load it too: how is at the top of the file | `StepBack` | |
 | `turntable.js` | Turning a 3D thing in your hand (the icebox) | `spin`, `stop` | three.js |
 
 A room is drawn inside the study's own box: `rooms.js` puts a layer over each face and turns it on with `ui.guest(true)`. Where things sit in a room comes from `assets/rooms/<room>-hot.json`, written by Blender.

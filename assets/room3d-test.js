@@ -237,6 +237,10 @@ stage.addEventListener('pointermove', e => { if (!ptrs.has(e.pointerId)) return;
 function up(e) { ptrs.delete(e.pointerId); if (down && down.moved < 8 && performance.now() - down.t < 600) tapAt(e.clientX, e.clientY); down = null; }
 stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', e => { ptrs.delete(e.pointerId); down = null; });
 stage.addEventListener('wheel', e => { e.preventDefault(); fov = THREE.MathUtils.clamp(fov + e.deltaY * .03, 30, 105); }, { passive: false });
+const turn = (h, t) => h + Math.round((t - h) / (2 * Math.PI)) * 2 * Math.PI;   // the short way round
+if (window.StepBack) StepBack({ cam, min: 30, home: 72, max: 105, get: () => fov, set: v => { fov = v; },
+  move: (x, z) => { walkTo = null; cam.position.set(THREE.MathUtils.clamp(x, -HALF + .3, HALF - .3), EYE, THREE.MathUtils.clamp(z, -HALF + .3, HALF - .3)); },
+  reset: () => { walkTo = new THREE.Vector3(0, EYE, 1.15); fov = 72; if (!gyro) { tYaw = turn(0, tYaw); tPitch = .12; } } });
 function tapAt(cx, cy) {
   const r = stage.getBoundingClientRect(); ndc.set((cx - r.left) / r.width * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ndc, cam); const hit = ray.intersectObjects(scene.children, true)[0]; if (!hit) return;

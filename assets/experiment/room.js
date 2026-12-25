@@ -313,7 +313,7 @@ function main() {
 
   /* ---------- looking about ---------- */
   let mode = 'stand', yaw = 0.08, pitch = -0.16, orbit = 0.55, tilt = 0.42, dist = 3.0, fov = 62;
-  const eye = new THREE.Vector3(0.25, 1.55, 1.7), target = new THREE.Vector3(0, 0.75, -1.07);
+  const EYE0 = new THREE.Vector3(0.25, 1.55, 1.7), eye = EYE0.clone(), target = new THREE.Vector3(0, 0.75, -1.07);
   function place() {
     camera.fov = fov; camera.updateProjectionMatrix();
     if (mode === 'stand') {
@@ -321,11 +321,11 @@ function main() {
       camera.lookAt(eye.x - Math.sin(yaw) * Math.cos(pitch), eye.y + Math.sin(pitch), eye.z - Math.cos(yaw) * Math.cos(pitch));
     } else {
       const p = new THREE.Vector3(target.x + Math.sin(orbit) * Math.cos(tilt) * dist, target.y + Math.sin(tilt) * dist, target.z + Math.cos(orbit) * Math.cos(tilt) * dist);
-      p.x = THREE.MathUtils.clamp(p.x, -RX + 0.15, RX - 0.15); p.z = THREE.MathUtils.clamp(p.z, -RZ + 0.15, RZ - 0.15); p.y = THREE.MathUtils.clamp(p.y, 0.3, H - 0.2);
+      p.x = THREE.MathUtils.clamp(p.x, -RX + 0.15, RX - 0.15); p.z = THREE.MathUtils.clamp(p.z, -RZ + 0.15, RZ - 0.15); p.y = THREE.MathUtils.clamp(p.y, 0.3, 2.3);   // no higher than a tall person on a chair: people were ending up at the ceiling (Marie, 24 Dec)
       camera.position.copy(p); camera.lookAt(target);
     }
   }
-  function setMode(m) { mode = m; $('mStand').setAttribute('aria-pressed', m === 'stand'); $('mWalk').setAttribute('aria-pressed', m === 'walk'); req(); }
+  function setMode(m) { if (m !== mode) { if (m === 'walk') { fovStand = fov; setWalk(walkZ); } else fov = fovStand; } mode = m; $('mStand').setAttribute('aria-pressed', m === 'stand'); $('mWalk').setAttribute('aria-pressed', m === 'walk'); req(); }
   $('mStand').onclick = () => setMode('stand');
   $('mWalk').onclick = () => setMode('walk');
 
@@ -338,7 +338,7 @@ function main() {
     moved += Math.abs(dx) + Math.abs(dy);
     const k = 0.0055 * (fov / 62);
     if (mode === 'stand') { yaw += dx * k; pitch = THREE.MathUtils.clamp(pitch + dy * k, -0.9, 0.7); }
-    else { orbit -= dx * k * 1.4; tilt = THREE.MathUtils.clamp(tilt + dy * k, 0.05, 1.2); }
+    else { orbit -= dx * k * 1.4; tilt = THREE.MathUtils.clamp(tilt + dy * k, 0.05, 0.8); }
     req();
   });
   const up = e => {
@@ -350,10 +350,19 @@ function main() {
   view.addEventListener('wheel', e => { e.preventDefault(); zoom(e.deltaY > 0 ? 1.08 : 0.93); }, { passive: false });
   function spread() { const v = [...ptrs.values()]; return Math.hypot(v[0][0] - v[1][0], v[0][1] - v[1][1]) || 1; }
   function zoom(f) {
-    if (mode === 'stand') fov = THREE.MathUtils.clamp(fov * f, 35, 80);
-    else dist = THREE.MathUtils.clamp(dist * f, 1.6, 3.6);
+    if (mode === 'stand') fov = THREE.MathUtils.clamp(fov * f, 30, 100);
+    else setWalk(walkAt() * f);
     req();
   }
+  // walking round: closer in is a shorter reach, and once the walls stop you the view widens instead. 1 is as it starts
+  let walkZ = 1; const walkAt = () => walkZ;
+  function setWalk(v) { walkZ = THREE.MathUtils.clamp(v, 0.53, 1.6); dist = 3.0 * Math.min(walkZ, 1.2); fov = 62 * Math.max(1, walkZ); }
+  let fovStand = 62;
+  if (window.StepBack) StepBack({ cam: camera, min: 0.5, home: 1, max: 1.6,
+    get: () => mode === 'stand' ? fov / 62 : walkZ,
+    set: v => { if (mode === 'stand') fov = 62 * v; else setWalk(v); req(); },
+    move: (x, z) => { if (mode === 'stand') { eye.x = THREE.MathUtils.clamp(x, -RX + 0.3, RX - 0.3); eye.z = THREE.MathUtils.clamp(z, -RZ + 0.3, RZ - 0.2); req(); } },
+    reset: () => { eye.copy(EYE0); yaw = 0.08; pitch = -0.16; orbit = 0.55; tilt = 0.42; setWalk(1); fovStand = 62; req(); } });
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
   function hit(x, y) {
     ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
