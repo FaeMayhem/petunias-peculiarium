@@ -53,7 +53,8 @@
 .soc-sigil::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: linear-gradient(120deg, transparent 40%, rgba(255,240,200,.55) 50%, transparent 60%);
   background-size: 260% 100%; animation: socGlint 7s infinite; pointer-events: none; mix-blend-mode: screen; }
 @keyframes socGlint { 0%,80% { background-position: 140% 0; } 100% { background-position: -140% 0; } }
-.soc-sigil.stuck { animation: socStuck .5s; }
+.soc-sigil.stuck, .soc-keyring.stuck { animation: socStuck .5s; }
+.soc-keyring img { display: block; width: 100%; height: auto; filter: drop-shadow(2px 4px 3px rgba(0,0,0,.6)); }
 @keyframes socStuck { 0%,100% { transform: none; } 25% { transform: translateY(-3px) rotate(-4deg); } 50% { transform: translateY(0) rotate(3deg); } 75% { transform: translateY(-1px) rotate(-1deg); } }
 .soc-sigil.lifting { transform: translateY(-10px) scale(1.12); filter: drop-shadow(0 0 14px rgba(140,255,200,.8)); transition: transform .6s, filter .6s; }
 

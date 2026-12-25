@@ -112,7 +112,27 @@ def blends():
         k = m.group(1).replace('BLENDS.', ''); out.append((k, m.group(2), m.group(3), m.group(4)))
     return out
 
-T = {'lockbox': lockbox, 'sigil': sigil, 'envelope': envelope(False), 'envelope-open': envelope(True), 'pipe': pipe}
+def keyring():
+    """Marie's key ring (25 Dec 2026): a big iron ring with every key in the house on it, lying in the drawer. Only her devices can lift
+    it; it opens the key ring straight from the study."""
+    s = reset(); iron = mat('ringiron', (.06, .055, .05), metal=.7, rough=.4); rnd = random.Random(13)
+    bpy.ops.mesh.primitive_torus_add(major_radius=.032, minor_radius=.0028, major_segments=72, location=(0, .01, .003)); bpy.context.active_object.data.materials.append(iron)
+    cols = [(.72, .5, .2), (.6, .42, .18), (.06, .055, .05), (.75, .55, .25), (.55, .5, .45), (.7, .48, .2), (.08, .07, .06), (.66, .46, .2), (.5, .3, .15)]
+    for k, c in enumerate(cols):
+        a = -math.pi * .95 + k * (math.pi * .9 / (len(cols) - 1)) - .1     # fanned out below the ring
+        m = brass(c, rough=.3) if c[0] > .3 else iron
+        L = rnd.uniform(.055, .08); ca, sa = math.cos(a), math.sin(a)
+        ox, oy = .032 * ca, .01 + .032 * sa
+        bpy.ops.mesh.primitive_torus_add(major_radius=.009, minor_radius=.0022, major_segments=32, location=(ox + .006 * ca, oy + .006 * sa, .0035))
+        bpy.context.active_object.data.materials.append(m)                                   # the bow
+        cx, cy = ox + (.015 + L / 2) * ca, oy + (.015 + L / 2) * sa
+        cyl(.0022, L, (cx, cy, .0035), m, rot=(0, math.pi / 2, a), verts=16)                  # the shank
+        ex, ey = ox + (.015 + L) * ca, oy + (.015 + L) * sa
+        box((.004, .012, .003), (ex - .006 * sa, ey + .006 * ca, .0035), m, .0006, rot=(0, 0, a))   # the bit
+        if k % 2: box((.003, .006, .003), (ex - .004 * ca - .009 * sa, ey - .004 * sa + .009 * ca, .0035), m, .0005, rot=(0, 0, a))
+    floor_shadow(); shoot(s, H + 'drawer-keyring.png', elev=80, target=((240, 240), (6, 6, 234, 234)))
+
+T = {'keyring': keyring, 'lockbox': lockbox, 'sigil': sigil, 'envelope': envelope(False), 'envelope-open': envelope(True), 'pipe': pipe}
 for (k, n, t, l) in blends(): T['tin-' + k] = tin(k, n, t, l)
 if __name__ == '__main__':
     if 'tins' in sys.argv: sys.argv = [sys.argv[0]] + [k for k in T if k.startswith('tin-')]

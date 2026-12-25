@@ -119,6 +119,19 @@ test('the 1871 round is signed at every way out: street, office, and back to the
     assert.deepEqual(v.seen.errors, []);
   } finally { await v.close(); }
 });
+test('the key ring in the study drawer opens the keys on Marie’s devices, and stays put for anyone else', async () => {
+  for (const [who, keep] of [['marie', Object.assign({ 'pec-curator': '1' }, KEYED)], ['visitor', KEYED]]) {
+    const v = await T.visitor(house, 'phone', keep), p = v.page;
+    try {
+      await T.enter(p); await p.evaluate(() => document.querySelector('.st-drawer').click()); await p.locator('.soc-keyring').waitFor();
+      await p.locator('.soc-keyring').evaluate((b) => b.click()); await p.waitForTimeout(900);
+      if (who === 'marie') {
+        await p.locator('.rm-keyring').waitFor(); await p.locator('.rm-key[data-room="library"]').evaluate((b) => b.click()); await inRoom(p, 'library');
+      } else assert.equal(await p.locator('.rm-keyring').count(), 0, 'a visitor lifted the keys');
+      assert.deepEqual(v.seen.errors, []);
+    } finally { await v.close(); }
+  }
+});
 test('the crystal ball in the séance parlor answers', async () => {
   const v = await T.visitor(house, 'phone', KEYED), p = v.page;
   try {

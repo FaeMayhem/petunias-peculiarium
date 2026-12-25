@@ -21,7 +21,7 @@
   function lsRaw(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function el(tag, cls, parent, htmlStr) { var e = document.createElement(tag); if (cls) e.className = cls; if (htmlStr != null) e.innerHTML = htmlStr; if (parent) parent.appendChild(e); return e; }
-  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/society.css?v=16'; document.head.appendChild(link);
+  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/society.css?v=17'; document.head.appendChild(link);
 
   /* ---------- talking to the worker ---------- */
   var apiP = fetch('data/notes.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (c) { return String(c.api_url || '').replace(/\/$/, ''); }).catch(function () { return ''; });
@@ -203,6 +203,13 @@
     // without going round by the ledger. Works from the drawer in the picture at the top as well as inside the walk-in.
     put('soc-lockbox', 'A little brass lockbox with three word dials. Set them to your calling card to bring your cup to this device.', 652, 206, 128,
       '<img alt="" src="assets/house/drawer-lockbox.png?v=3d1">', function () { lockbox(); });
+    // Marie's key ring (25 Dec 2026, Marie: "I'm the only one who's going to be able to pick them up"): on her devices it opens the key
+    // ring straight from the study, without going round by the hall and her room. Everyone else sees it and can't lift it.
+    var kr = put('soc-keyring', 'A heavy iron key ring, every key in the house on it', 335, 2, 130, '<img alt="" src="assets/house/drawer-keyring.png?v=1">', function () {
+      if (lsRaw('pec-curator') === '1' && window.PeculiariumRooms && window.PeculiariumRooms.keys) { o._close(); setTimeout(function () { window.PeculiariumRooms.keys(); }, 250); return; }
+      kr.classList.add('stuck'); setTimeout(function () { kr.classList.remove('stuck'); }, 700);
+      say(pick('keyring', ['Too heavy to lift. Or it doesn’t want to be lifted by you. One of those.', 'It won’t come out of the drawer for you. Every key in the house, and none of them yours.', 'The ring is cold and it stays put. Somebody’s keys. Not yours.']));
+    });
     // the sigil token
     var sig = put('soc-sigil', 'A brass token stamped with a lantern and a lancet', 610, 70, 120, '<img alt="" src="assets/house/drawer-sigil.png?v=3d1">', function () { sigil(sig); });   // modelled in Blender (17 Dec): tools/props_drawer.py
     var held = 0, holdT = 0;
