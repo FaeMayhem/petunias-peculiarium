@@ -29,6 +29,93 @@ def potion_set(cx, cy, z, seed, key):
         out.append(cyl(.012, .02, (x, cy, z + (.15 if k != 1 else .19)), mat('cork', (.5, .35, .2), rough=.8)))
     hot(key, *out); return out
 
+
+# ---------------------------------------------------------------- Petunia's toilette (24 Dec 2026, Marie: "a big carved wood Victorian
+# toilette dresser, preferably of art nouveau style"; carvings: poppies and moths, and petunias). After Louis Majorelle's dressing tables
+# (Nancy, about 1900-1910): carved mahogany, a frieze of flowers along the edges, a tall pivoting oval mirror between curving uprights,
+# a small cabinet with a drawer on each side. Faces into the room from the right wall.
+def _tube(pts, r, m, r_end=None):
+    cu = bpy.data.curves.new('tube', 'CURVE'); cu.dimensions = '3D'; sp = cu.splines.new('POLY'); sp.points.add(len(pts) - 1)
+    for k, pt in enumerate(pts):
+        sp.points[k].co = (*pt, 1); sp.points[k].radius = 1 + ((r_end / r - 1) * k / max(1, len(pts) - 1) if r_end else 0)
+    cu.bevel_depth = r; cu.bevel_resolution = 4; cu.use_fill_caps = True
+    o = bpy.data.objects.new('tube', cu); bpy.context.collection.objects.link(o); o.data.materials.append(m); return o
+def _whip(p0, p1, bow, r, m, r_end=None, n=16):
+    """a whiplash curve from p0 to p1, bowed sideways by bow (a vector) with an S-turn near the end"""
+    p0, p1, bow = Vector(p0), Vector(p1), Vector(bow); pts = []
+    for k in range(n + 1):
+        t = k / n; q = p0.lerp(p1, t) + bow * (math.sin(math.pi * t) - .35 * math.sin(2 * math.pi * t) * t)
+        pts.append(tuple(q))
+    return _tube(pts, r, m, r_end)
+def toilette(RX, cy, mats):
+    wood, carve, brass, mirror, petal, seedm = mats; P = []; X = RX - .32          # the table's centre line, a little off the wall
+    # the top: a serpentine front, three gentle bulges, made from an outline
+    bm = bmesh.new(); outline = []
+    for k in range(41):
+        t = k / 40; y = -.68 + 1.36 * t
+        outline.append((X - .27 - .035 * math.sin(3 * math.pi * t) ** 2 - .02 * math.sin(math.pi * t), cy + y))
+    outline += [(X + .27, cy + .68), (X + .27, cy - .68)]
+    vs = [bm.verts.new((x, y, .74)) for x, y in outline]; f = bm.faces.new(vs)
+    r = bmesh.ops.extrude_face_region(bm, geom=[f]); bmesh.ops.translate(bm, verts=[v for v in r['geom'] if isinstance(v, bmesh.types.BMVert)], vec=(0, 0, .05))
+    me = bpy.data.meshes.new('toiletop'); bm.to_mesh(me); bm.free(); o = bpy.data.objects.new('toiletop', me); bpy.context.collection.objects.link(o)
+    o.data.materials.append(wood); bpy.context.view_layer.objects.active = o; o.select_set(True); bpy.ops.object.modifier_add(type='BEVEL'); o.modifiers[-1].width = .012; o.modifiers[-1].segments = 3
+    P.append(o)
+    # the apron under the top, with its carved frieze: poppies, petunia trumpets and leaves along the front
+    P.append(box((.04, 1.25, .14), (X - .25, cy, .67), wood, .01))
+    for k in range(9):
+        y = cy - .56 + k * .14
+        if k % 2 == 0:                                                                     # a poppy: four petals round a seed boss
+            for a in range(4):
+                ang = a * math.pi / 2 + .4
+                P.append(sph(.028, (X - .275, y + .022 * math.cos(ang), .67 + .022 * math.sin(ang)), petal, (.35, 1.0, .75)))
+            P.append(sph(.012, (X - .29, y, .67), seedm))
+        else:                                                                              # a petunia: a flared trumpet, face out
+            tr = lathe([(0, 0), (.008, 0), (.012, .02), (.03, .04), (.034, .045), (0, .045)], (X - .27, y, .67), petal)
+            tr.rotation_euler = (0, -math.pi / 2, 0); P.append(tr)
+        P.append(_whip((X - .27, y + .03, .62), (X - .27, y + .11, .71), (0, 0, .02), .006, carve))     # the stems between them
+    # four legs: whiplash curves swept out and down, ending in carved seed-head feet
+    for sy in (-1, 1):
+        for sx in (-1, 1):
+            top = (X + sx * .22, cy + sy * .6, .7); foot = (X + sx * .26 + (-.06 if sx < 0 else 0), cy + sy * .66, .03)
+            P.append(_whip(top, foot, (sx * -.05 if sx < 0 else 0, sy * .06, 0), .03, wood, r_end=.018))
+            P.append(sph(.04, foot, wood, (1, 1, .8)))
+    P.append(_whip((X - .2, cy - .6, .25), (X - .2, cy + .6, .25), (0, 0, -.06), .014, wood))     # a low stretcher, sagging like a vine
+    # the side cabinets on the top: each a drawer under a curved lid, with a poppy-seed-head pull
+    for sy in (-1, 1):
+        c = cy + sy * .5
+        P.append(box((.3, .26, .2), (X + .02, c, .89), wood, .02))
+        lid = cyl(.15, .26, (X + .02, c, .99), wood, rot=(math.pi / 2, 0, 0), verts=32); lid.scale = (1, .3, 1); P.append(lid)
+        P.append(box((.01, .2, .1), (X - .135, c, .88), carve, .008))
+        P.append(sph(.016, (X - .15, c, .88), brass)); P.append(cyl(.012, .01, (X - .165, c, .88), brass, rot=(0, math.pi / 2, 0), verts=10))
+    # the mirror: two uprights that rise in long curves and end in poppy capsules; a tall oval glass that pivots between them
+    for sy in (-1, 1):
+        P.append(_whip((X + .12, cy + sy * .33, .79), (X + .12, cy + sy * .31, 1.85), (0, sy * .07, 0), .022, wood, r_end=.015))
+        cap = sph(.035, (X + .12, cy + sy * .31, 1.9), wood, (1, 1, 1.25)); P.append(cap)
+        for a in range(6): P.append(box((.008, .008, .012), (X + .12 + .03 * math.cos(a), cy + sy * .31 + .03 * math.sin(a), 1.94), wood, 0))
+        P.append(sph(.018, (X + .12, cy + sy * .28, 1.35), brass))                                   # the pivots
+    glass_ = cyl(.25, .012, (X + .12, cy, 1.35), mirror, rot=(0, math.pi / 2, 0), verts=64); glass_.scale = (1.55, 1, 1); glass_.rotation_euler = (0, math.pi / 2 + .06, 0)
+    P.append(glass_)
+    bpy.ops.mesh.primitive_torus_add(major_radius=.255, minor_radius=.022, major_segments=72, location=(X + .11, cy, 1.35), rotation=(0, math.pi / 2 + .06, 0))
+    fr = bpy.context.active_object; fr.data.materials.append(wood); fr.scale = (1.55, 1, 1); P.append(fr)
+    # the crest over the mirror: a moth with spread wings, carved, between two poppies on whiplash stems
+    cz = 1.35 + .41
+    for sy in (-1, 1):
+        w1 = sph(.06, (X + .1, cy + sy * .06, cz + .02), carve, (.18, 1.0, .55)); w1.rotation_euler = (sy * .35, 0, 0); P.append(w1)
+        w2 = sph(.04, (X + .1, cy + sy * .05, cz - .045), carve, (.18, .8, .5)); w2.rotation_euler = (-sy * .5, 0, 0); P.append(w2)
+        P.append(_whip((X + .1, cy + sy * .02, cz + .045), (X + .1, cy + sy * .07, cz + .1), (0, sy * .02, 0), .003, carve))   # antennae
+        P.append(_whip((X + .1, cy + sy * .12, cz - .02), (X + .1, cy + sy * .26, cz - .1), (0, 0, .05), .008, carve))
+        for a in range(4):
+            ang = a * math.pi / 2
+            P.append(sph(.022, (X + .09, cy + sy * .27 + .018 * math.cos(ang), cz - .1 + .018 * math.sin(ang)), petal, (.35, 1, .75)))
+        P.append(sph(.01, (X + .08, cy + sy * .27, cz - .1), seedm))
+    P.append(sph(.02, (X + .1, cy, cz), carve, (.6, .6, 1.8)))                                         # the moth's body
+    # Marie asked for a big one: scale it up from its feet at the wall, wider and deeper more than taller
+    piv = Vector((RX - .05, cy, 0)); k = Vector((1.35, 1.35, 1.08))
+    for o in P:
+        d = o.location - piv; o.location = piv + Vector((d.x * k.x, d.y * k.y, d.z * k.z))
+        o.scale = (o.scale[0] * k.x, o.scale[1] * k.y, o.scale[2] * k.z)
+    return P
+
 def build():
     s = reset(); T = gen_textures()
     wall = mat('wall', (.16, .06, .14), rough=.8, tex=T['damask'], scale=.75, amt=.5, sheen=.45, bump=.12)
@@ -92,19 +179,19 @@ def build():
     hot('cuff', *[o for o in bpy.data.objects if o not in before and o.type == 'MESH'])
     # ---------------------------------------------------------------- right: the dressing table, the wardrobe
     RX = W / 2
-    dt = [box((.5, 1.2, .08), (RX - .3, -1.2, .76), wood, .015)]
-    for sy in (-.55, .55): dt.append(box((.45, .3, .72), (RX - .3, -1.2 + sy * .82, .36), wood, .015))
-    dt.append(box((.02, .8, 1.0), (RX - .08, -1.2, 1.45), mirror, .01, rot=(0, -.05, 0)))
-    dt.append(box((.06, .9, 1.1), (RX - .06, -1.2, 1.45), wood, .03))
-    dt.append(sph(.08, (RX - .35, -1.45, .86), red, (1, 1, .6)))                                   # the pin cushion
+    mahog = mat('mahogany', (.2, .075, .04), rough=.35, tex=T['woodv'], scale=1.1, amt=.45, coat=.5, bump=.1)
+    carved = mat('carved', (.16, .06, .035), rough=.45, tex=T['woodv'], scale=3, amt=.35, coat=.3, bump=.2)
+    petal = mat('petal', (.19, .07, .04), rough=.5, coat=.3); seedm = mat('seedhead', (.12, .05, .03), rough=.5)
+    dt = toilette(RX, -1.2, (mahog, carved, brass, mirror, petal, seedm))
+    dt.append(sph(.08, (RX - .55, -1.65, .89), red, (1, 1, .6)))                                   # the pin cushion
     for k in range(7):
-        a = k * .5 - 1.5; dt.append(cyl(.003, .23, (RX - .35 + .06 * math.cos(a), -1.45 + .06 * math.sin(a), .97), mat('pin', (.8, .8, .8), metal=1, rough=.2), rot=(.25 * math.sin(a), .25 * math.cos(a), 0)))
-        dt.append(sph(.012, (RX - .35 + .09 * math.cos(a), -1.45 + .09 * math.sin(a), 1.08), mat('jet', (.02, .02, .03), rough=.1, coat=1)))
-    dt.append(cyl(.05, .1, (RX - .3, -.9, .85), mat('greenjar', (.2, .5, .25), rough=.05, transmission=.7)))
-    dt.append(cyl(.035, .06, (RX - .25, -1.0, .83), mat('rouge', (.6, .1, .15), rough=.4)))
+        a = k * .5 - 1.5; dt.append(cyl(.003, .23, (RX - .55 + .06 * math.cos(a), -1.65 + .06 * math.sin(a), 1.0), mat('pin', (.8, .8, .8), metal=1, rough=.2), rot=(.25 * math.sin(a), .25 * math.cos(a), 0)))
+        dt.append(sph(.012, (RX - .55 + .09 * math.cos(a), -1.65 + .09 * math.sin(a), 1.11), mat('jet', (.02, .02, .03), rough=.1, coat=1)))
+    dt.append(cyl(.05, .1, (RX - .55, -.95, .9), mat('greenjar', (.2, .5, .25), rough=.05, transmission=.7)))
+    dt.append(cyl(.035, .06, (RX - .6, -1.1, .88), mat('rouge', (.6, .1, .15), rough=.4)))
     hot('dressing', *dt)
-    stool = [box((.4, .35, .1), (RX - .85, -1.2, .48), red, .04)] + [lathe([(.02, 0), (.025, .2), (.02, .43)], (RX - .85 + sx, -1.2 + sy, 0), wood) for sx in (-.15, .15) for sy in (-.12, .12)]
-    potion_set(RX - .3, -1.65, .8, 2, 'potion2')
+    stool = [box((.4, .35, .1), (RX - 1.25, -1.2, .48), red, .04)] + [lathe([(.02, 0), (.025, .2), (.02, .43)], (RX - 1.25 + sx, -1.2 + sy, 0), wood) for sx in (-.15, .15) for sy in (-.12, .12)]
+    potion_set(RX - .55, -.6, .85, 2, 'potion2')
     wr = [box((.65, .06, 2.3), (RX - .35, .55, 1.15), wood, .015), box((.65, .06, 2.3), (RX - .35, 1.85, 1.15), wood, .015),
           box((.65, 1.36, .12), (RX - .35, 1.2, 2.36), trim, .02), box((.04, 1.3, 2.3), (RX - .02, 1.2, 1.15), wood, 0), box((.65, 1.3, .1), (RX - .35, 1.2, .05), wood, .01)]
     wr.append(box((.04, .65, 2.2), (RX - .68, 1.53, 1.15), wood, .015))                                # the closed door

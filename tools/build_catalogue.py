@@ -19,7 +19,7 @@ OPENS = {'tunnels': 'Opens 3 January 2027, with Episode 9.'}
 # ---------------------------------------------------------------- the rooms
 FIRST = {k: v.replace("\\'", "'") for k, v in re.findall(r"\n    (\w+): '((?:[^'\\\\]|\\\\.)+)',?", JS[JS.index('var FIRST = {'): JS.index('};', JS.index('var FIRST = {'))])}
 names = dict(re.findall(r"(\w+): '([^']+)'", re.search(r"var NAMES = \{([^}]*)\}", JS).group(1)))
-disp = dict(re.findall(r"(\w+): (\w+)", re.search(r"\(\{ celkitchen: celkitchen,([^}]*)\}\)", JS).group(0)[2:-2]))
+disp = dict(re.findall(r"(\w+): (\w+)", re.search(r"\(\{ (?:\w+: \w+, )*celkitchen: celkitchen,([^}]*)\}\)", JS).group(0)[2:-2]))
 fn2room = {f: r for r, f in disp.items()}
 
 starts = [(m.start(), m.group(1)) for m in re.finditer(r"\n  function (\w+)\(L\) \{", JS)]

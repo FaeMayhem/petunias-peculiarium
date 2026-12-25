@@ -178,7 +178,7 @@
     var b = el('button', 'h-hot rm-hot', L[face], html); b.type = 'button'; b.setAttribute('aria-label', label); H().pos(b, x0, y0, x1, y1);
     b.addEventListener('click', function (e) { e.stopPropagation(); fn(b, e); }); return b;
   }
-  var NAMES = { celkitchen: 'Celandine’s kitchen, 1871', beyond: 'Behind the linen cupboard', astro: 'Celandine’s astrology room', hall: 'The hall', parlor: 'The séance parlor', lab: 'The laboratory', out: 'The front yard', street: 'In the street', gatel: 'Up the hill: the burying ground', gater: 'Down the hill: the wharf', occult: 'Behind the chained case', land: 'The landing', music: 'The music room', map: 'The map room', attic: 'The attic', tunnels: 'Atticus’s tunnels', kitchen: 'The kitchen', bath: 'The bathroom', library: 'The library', society: 'The Society room', private: 'Petunia’s rooms', glass: 'The glasshouse', wing: 'The Lodger Wing', penelope: 'Penelope’s room', roof: 'The roof' };
+  var NAMES = { refuge1871: 'Under Archway Street, 1871', refuge: 'Under Archway Street', street1871: 'The street, 1871', celkitchen: 'Celandine’s kitchen, 1871', beyond: 'Behind the linen cupboard', astro: 'Celandine’s astrology room', hall: 'The hall', parlor: 'The séance parlor', lab: 'The laboratory', out: 'The front yard', street: 'In the street', gatel: 'Up the hill: the burying ground', gater: 'Down the hill: the wharf', occult: 'Behind the chained case', land: 'The landing', music: 'The music room', map: 'The map room', attic: 'The attic', tunnels: 'Atticus’s tunnels', kitchen: 'The kitchen', bath: 'The bathroom', library: 'The library', society: 'The Society room', private: 'Petunia’s rooms', glass: 'The glasshouse', wing: 'The Lodger Wing', penelope: 'Penelope’s room', roof: 'The roof' };
   var visit = 0; window.addEventListener('pec-house-leave', function () { visit++; });   // a door still opening when you step out of the house opens on nothing (24 Dec)
   function fade(caption, then) {
     var v = visit;
@@ -189,7 +189,7 @@
   /* ---------- who may go where (24 Dec 2026, Marie: shut to visitors until they open, but beta testers can explore further) ----------
      The one list, asked by the doors, the ?room= address and go() alike. A room listed here isn't released: null = no day chosen yet, or
      the day it opens (Boston date). To open one, give it its day, or take it out. Testers are Society members Marie has ticked as testers. */
-  var UNRELEASED = { penelope: null, occult: null, astro: null, beyond: null, celkitchen: null, tunnels: '2027-01-03' };
+  var UNRELEASED = { penelope: null, occult: null, astro: null, beyond: null, celkitchen: null, refuge1871: null, street1871: null, refuge: null, tunnels: '2027-01-03' };
   function unreleased(r) { return UNRELEASED.hasOwnProperty(r) && !(UNRELEASED[r] && bostonDay() >= UNRELEASED[r]); }
   function curator() { return ls('pec-curator') === '1'; }
   function member() { var So = window.PeculiariumSociety; return !!(So && So.hasRoom && So.hasRoom()); }
@@ -222,8 +222,8 @@
     fade(cap, function () { build(name); });
   }
   /* ---------- rooms built in 3D (16 Dec 2026, tools/room3d*.py): Blender writes where everything landed, per face ---------- */
-  var HOTV = 11;   // raise it when a room's -hot.json changes; every fetch of one uses it
-  var R3D = { celkitchen: 1, beyond: 1, astro: 1, society: 1, library: 1, hall: 1, private: 1, lab: 1, penelope: 1, kitchen: 1, wing: 1, bath: 1, parlor: 1, land: 1, music: 1, map: 1, occult: 1, tunnels: 1, roof: 1, attic: 1, glass: 1, out: 1, street: 1, gatel: 1, gater: 1 }, HOTJ = {};
+  var HOTV = 12;   // raise it when a room's -hot.json changes; every fetch of one uses it
+  var R3D = { refuge1871: 1, refuge: 1, street1871: 1, celkitchen: 1, beyond: 1, astro: 1, society: 1, library: 1, hall: 1, private: 1, lab: 1, penelope: 1, kitchen: 1, wing: 1, bath: 1, parlor: 1, land: 1, music: 1, map: 1, occult: 1, tunnels: 1, roof: 1, attic: 1, glass: 1, out: 1, street: 1, gatel: 1, gater: 1 }, HOTJ = {};
   Object.keys(R3D).forEach(function (r) {
     fetch(A + r + '-hot.json?v=' + HOTV).then(function (x) { return x.json(); }).then(function (j) {
       HOTJ[r] = j; if (j.lights) LIGHTS[r] = j.lights.map(function (l) { return [l[0], l[1], l[2], l[3], l[4], null, true]; });
@@ -261,12 +261,12 @@
       return;
     }
     var h = H(); clear(); var L = layers();
-    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + faceFile(name, n) + '.webp?v=53">'; });
+    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + faceFile(name, n) + '.webp?v=54">'; });
     // floor and ceiling in 64 tiles, like the house's own: a browser drops a whole flat surface that crosses the eye
     ['floor', 'ceiling'].forEach(function (n) {
       for (var i = 0; i < 64; i++) { var t = el('span', 'h-tile', L[n]), cx = i % 8, cy = Math.floor(i / 8);
         t.style.left = (cx * 100 / 8) + '%'; t.style.top = (cy * 100 / 8) + '%';
-        t.style.backgroundImage = 'url(' + A + faceFile(name, n) + '.webp?v=53)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
+        t.style.backgroundImage = 'url(' + A + faceFile(name, n) + '.webp?v=54)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
     });
     h.stage.classList.add('rm-' + name); h.guest(true); cur = name;
     if (window.PeculiariumAtmos) window.PeculiariumAtmos.set(name, h.stage);
@@ -276,7 +276,7 @@
     if (unreleased(name)) { var bt = el('button', 'soc-btn rm-beta', null, 'Not released yet'); bt.type = 'button'; bar.insertBefore(bt, bar.querySelector('.rm-study')); bt.addEventListener('click', function () { betaNote(name); }); }
     bar.querySelector('.rm-study').addEventListener('click', function () { out(); });
     if (ls('pec-curator') === '1') { var kb = el('button', 'soc-btn rm-keys', null, '<span aria-hidden="true">\u{1F5DD}\uFE0E</span> My keys'); kb.type = 'button'; bar.insertBefore(kb, bar.querySelector('.rm-study')); kb.addEventListener('click', keyRing); }
-    ({ celkitchen: celkitchen, hall: hall, parlor: parlor, lab: lab, out: outside, street: street, gatel: gateL, gater: gateR, occult: occult, roof: roof, land: landing, music: music, map: maps, attic: attic, tunnels: tunnels, kitchen: kitchen, bath: bath, library: library, society: society, private: privateRooms, glass: glasshouse, wing: wing, penelope: penelope, astro: astro, beyond: beyond })[name](L);
+    ({ refuge1871: refuge1871, refuge: refugeNow, street1871: street1871, celkitchen: celkitchen, hall: hall, parlor: parlor, lab: lab, out: outside, street: street, gatel: gateL, gater: gateR, occult: occult, roof: roof, land: landing, music: music, map: maps, attic: attic, tunnels: tunnels, kitchen: kitchen, bath: bath, library: library, society: society, private: privateRooms, glass: glasshouse, wing: wing, penelope: penelope, astro: astro, beyond: beyond })[name](L);
     lightsFor(name, L);
     var k = 'pec-rm-seen-' + name, kb2 = 'pec-beta-told-' + name, hello = !ls(k) && function () { say(FIRST[name]); };
     if (hello) ls(k, '1');
@@ -285,6 +285,9 @@
   }
   var FIRST = {
     beyond: 'Snow. Pine. The stars are right, which is the strange part. Mind the open grave, and don’t ring the bell.',
+    refuge1871: 'A coal vault. Mine, for now. The cot is mine, the crates are mine, the lease is in order. Don’t read the signature.',
+    refuge: 'My office. You’ll find no plaque. The light comes down through the pavement; the people on the pavement don’t know that.',
+    street1871: 'Snow on the setts and gas in the lamps. Nobody here has heard of me yet. Number 13 has its light on.',
     celkitchen: 'Somebody’s been cooking. Somebody’s always cooking in here. Sit by the fire; she won’t mind. She’ll have known you were coming.',
     astro: 'Great-Aunt Celandine’s room. Don’t touch the charts. Don’t sit in the chair. And if the shawl moves, it was the draught. There is no draught.',
     roof: 'The widow’s walk. That’s the whole North End, and the harbour, and the hill. Mind the rail; the last lodger who leaned on it is in Copp’s Hill.',
@@ -342,7 +345,7 @@
   var KEYS = [['out', 'The front door', '#c49a48'], ['street', 'The front gate, to the street', '#3a3a40'], ['gatel', 'Up the hill, to the burying ground gates', '#3a3a40'], ['copps', 'Copp’s Hill burying ground', '#6a7a5a'], ['gater', 'Down the hill, to the wharf', '#4a6a80'], ['hall', 'The hall', '#c49a48'], ['library', 'The library', '#b07a3a'], ['occult', 'Behind the chained case', '#5a2a6a'], ['astro', 'Celandine’s astrology room', '#2a3a6a'], ['beyond', 'Behind the linen cupboard', '#c8d4e8'], ['parlor', 'The séance parlor', '#b07a3a'],
     ['music', 'The music room', '#c49a48'], ['map', 'The map room', '#c49a48'], ['kitchen', 'The kitchen', '#8a8a90'], ['glass', 'The glasshouse', '#6a9a70'],
     ['land', 'The landing', '#c49a48'], ['bath', 'The bathroom', '#8a8a90'], ['attic', 'The attic', '#7a6a5a'], ['roof', 'The roof', '#4a5a8a'], ['lab', 'The cellar: the laboratory', '#5a5a60'],
-    ['tunnels', 'Atticus’s tunnels', '#4a4a50'], ['society', 'The Society room', '#a03040'], ['private', 'Petunia’s rooms', '#2a2a30'], ['mine', 'Marie’s room', '#8a5aa0'], ['experiment', 'The experiment room', '#6a8a7a'], ['room3d', 'Your room in 3D (test run)', '#8a5aa0'], ['sandbox', 'The sandbox (Claude’s experiments)', '#7a7a6a'], ['archive', 'The experiments archive', '#2c3d33'], ['board', 'The board (behind the wardrobe)', '#a02020'], ['wing', 'The Lodger Wing', '#c49a48'],  ['penelope', 'Penelope’s room', '#9a2a2a']];
+    ['tunnels', 'Atticus’s tunnels', '#4a4a50'], ['society', 'The Society room', '#a03040'], ['private', 'Petunia’s rooms', '#2a2a30'], ['mine', 'Marie’s room', '#8a5aa0'], ['experiment', 'The experiment room', '#6a8a7a'], ['room3d', 'Your room in 3D (test run)', '#8a5aa0'], ['sandbox', 'The sandbox (Claude’s experiments)', '#7a7a6a'], ['archive', 'The experiments archive', '#2c3d33'], ['board', 'The board (behind the wardrobe)', '#a02020'], ['refuge', 'My office under Archway Street', '#6a5a4a'], ['wing', 'The Lodger Wing', '#c49a48'],  ['penelope', 'Penelope’s room', '#9a2a2a']];
   // Copp's Hill is its own real-3D page and still being built: only Petunia's own devices have the key for now (Marie, 21 Dec 2026)
   function copps() { creak();
     // after hours the chain is still on, but somebody didn't snap the padlock shut (Marie, 22 Dec: let them feel they're getting away with it)
@@ -459,15 +462,56 @@
     T3(L, 'bell', 'A safety bell on a post, its cord running down into the empty grave', function () { bellRing(3); say(pick('bbell', ['A safety bell. In case the buried wake up. Hers rings now and then, and nothing is pulling the cord.', 'That’s the bell you hear from the landing, very far off. Don’t ring it again. Something might answer.', 'Celandine insisted on one. “In case,” she said. In case of what, Aunt? She only smiled.'])); });
     T3(L, 'lost', 'Things lost from the house, half sunk in the snow', function () { say(pick('blost', ['A willow-pattern cup from the kitchen. A spoon. A key nobody could find. Somebody’s pearl earring. Everything the house loses ends up out here, eventually.', 'A specimen jar, empty, its label gone. I know which one. I’m not telling.', 'A goose feather, from the kitchen spread. The Lodger Below gets the food; this field gets everything else.'])); });
     T3(L, 'door1871', 'A door standing on its own in the snow, numbered 1871, light under it', function () { creak();
-      if (mayEnter('celkitchen')) { fade('The winter of 1871…', function () { go('celkitchen', 'door'); }); return; }   // 22 Dec (Marie): open on her devices, a draft
+      if (mayEnter('refuge1871')) { fade('The winter of 1871…', function () { go('refuge1871', 'wayback'); }); return; }   // 22 Dec (Marie): open on her devices, a draft
       say(pick('b1871', ['The door opens on the landing, but the gas is lit and the paper is the old paper. It’s the winter of 1871. Celandine is alive in there. Not yet; when it opens, you’ll know.', 'Listen at it. A clock, a kettle, and her voice, reading dates aloud. It is not locked. It simply doesn’t open for me.', 'Same house, built another way. As if somebody tried it once before and kept the drawings.'])); });
     T3(L, 'prints', 'Footprints in the snow, going in between the pines', function () { say(pick('bprint', ['Footprints. Not mine, not Atticus’s. They go in between the pines and stop where the trees close. I have never followed them.', 'Somebody walks in from somewhere else and walks back. The snow says they come often.', 'Another way out of this field. It isn’t ours. When it’s time, I expect it will say whose it is.'])); });
     if (Math.random() < .5) setTimeout(function () { if (cur === 'beyond') { bellRing(2); say('The bell. Nothing pulled it.'); } }, 6000 + Math.random() * 9000);
   }
   /* Celandine's kitchen, 1871 (22 Dec 2026, Marie: a draft; her house before it was Petunia's: older conventions, exposed wood and brick,
      a cottage version of Petunia's, herbs and roots and stew pots instead of flasks). tools/room3d_celkitchen.py. Through the 1871 door. */
+  /* Petunia's refuge office under Archway Street, and the street, winter 1871 (24 Dec 2026, Marie). tools/room3d_refuge.py and
+     room3d_street1871.py. The office is Celandine's (Marie): the lease is signed only "C.", and Petunia won't say whose initial it is.
+     The clearing's 1871 door opens into the 1871 office; up the coal-hole steps to the street; across to number 13 and Celandine's
+     kitchen. Today's office is on Marie's key ring until the tunnel walk reaches it. All three are UNRELEASED. */
+  function refugeCommon(L, now) {
+    T3(L, 'vaultlights', 'Glass set in the pavement overhead', function () { say(now ? pick('rvl', ['Vault lights. Thirty-five lenses, eleven cracked, one replaced in 1937 by a man who never asked what was down here.', 'At night my lamp lights them from below. People step round the glow. Nobody ever looks down twice.']) : pick('rvl', ['Glass in the pavement, to light a coal vault. Feet go over it all day. Nobody looks down.', 'Every shadow that crosses those is somebody who doesn’t know I’m here. I find that restful.'])); });
+    T3(L, 'arch', now ? 'The arch in the back wall, open, a lamp far off down the tunnel' : 'A bricked-up arch in the back wall, one brick loose', function () {
+      if (now) { say('The old tunnel. It goes under the street toward the wharves, and from there to places I won’t list. Not open yet; Atticus is still clearing his end.'); return; }
+      noise(.25, 500, .02); say(pick('rarch', ['One brick is loose. Behind it, cold air that smells of the harbour. The coal men bricked this up. I have unbricked one brick. So far.', 'Older than the vault. Older than the street, I think. I’ve put my ear to it at night. Something down there breathes in, and doesn’t breathe out for a very long time.'])); });
+    T3(L, 'crates', 'Crates of salvaged work', function () { say(now ? 'The crates I carried down in 1871. I never unpacked them. I know what’s in every one.' : pick('rcr', ['Everything I could carry out of my labs before they found the body. Notes, jars, my good knives. Not my books. They kept my books.', 'Four crates. Seventeen years of work. I counted twice.'])); });
+    T3(L, 'table', now ? 'Two work tables, a newer top laid over the old' : 'Her work table', function () { say(now ? 'I put the new top on in 1922 and kept the old one underneath. It has my uncle’s blood in the grain. It seemed wasteful to throw it out.' : 'A kitchen table from a sale in Fleet Street. It doesn’t wobble. I made sure of that with a folded page of my father’s will.'); });
+    T3(L, 'instruments', 'Bottles, a microscope, papers', function () { say(pick('rins', ['My bloodline formula, attempt thirty-one. Don’t sniff it.', 'The microscope is Zeiss. I sold my mother’s pearls for it, which she would have hated, which helped.'])); });
+    T3(L, 'lamp', now ? 'A green-shaded electric lamp' : 'An oil lamp', function () { say(now ? 'Wired in 1911. The wiring is original. I would ask you not to touch the wall.' : 'One lamp, turned low. Light carries up through the glass at night.'); });
+    T3(L, 'stove', now ? 'A small iron stove, lit' : 'A small iron stove, cold', function () { say(now ? 'Lit. I can afford to be noticed now.' : 'Cold. Smoke from a coal hole makes people curious. I keep my gloves on and my temper warm.'); });
+    T3(L, 'lease', 'The lease, pinned to the wall', function () { say(pick('rlease', ['A lease for one coal vault, for a term of years I will describe as generous. Signed by the owner’s agent. Countersigned C.', 'C. A common initial. Many people have it. I won’t be taking questions.', 'I drove a very hard bargain with that agent. That is the version I tell, and I tell it well.'])); });
+    T3(L, 'coal', 'A heap of coal', function () { say(now ? 'What’s left of it. I keep a little for the look of the thing.' : 'The coal merchant still delivers, every second Tuesday, to a cellar he thinks is empty.'); });
+    T3(L, 'cot', now ? 'The old cot, folded against the wall' : 'A cot in the corner, her black dress folded at the foot', function () { say(now ? 'I slept on that for two winters. I kept it, the way you keep a scar.' : 'I don’t sleep much. When I do, I sleep here, with the knife under the pillow and the lamp lit.'); });
+  }
+  function refuge1871(L) {
+    refugeCommon(L, false);
+    T3(L, 'steps', 'Steps up to the coal hole and the street', function () { creak(); fade('Up into the snow…', function () { go('street1871', 'coalhole'); }); }, 'Up to the street');
+    T3(L, 'wayback', 'The door you came in by', function () { creak(); fade('Back into the snow…', function () { go('beyond', 'door1871'); }); }, 'Back to the clearing');
+  }
+  function refugeNow(L) {
+    refugeCommon(L, true);
+    T3(L, 'chaise', 'A velvet chaise where the cot was', function () { say('Upholstered in 1889 and again in 1952. The velvet is the same colour both times. I am consistent.'); });
+    T3(L, 'cabinets', 'Tall filing cabinets', function () { say(pick('rcab', ['A hundred and fifty years of notes, filed by organ.', 'The bottom drawer is labelled MISCELLANEOUS. Atticus is in it.'])); });
+    T3(L, 'steps', 'Steps up to Archway Street', function () { say('Archway Street. Not today; it’s full of people taking pictures of the glass.'); });
+    T3(L, 'wayback', 'The door back to the house', function () { creak(); fade('Back to the house…', function () { go('hall', 'door'); }); }, 'Back to the house');
+  }
+  function street1871(L) {
+    ['front', 'right', 'left', 'back', 'ceiling'].forEach(function (f) { skyAt(L, f, 0, 0, 824, f === 'ceiling' ? 824 : 820, f === 'front' ? [20, 10, 9] : null); });
+    T3(L, 'coalhole', 'The coal hole you came up through, the hatch propped open', function () { creak(); fade('Down the coal hole…', function () { go('refuge1871', 'steps'); }); }, 'Down to the office');
+    T3(L, 'door13', 'The front door of number 13, a light in the fanlight', function () { creak(); fade('In from the cold…', function () { go('celkitchen', 'door'); }); }, 'In to Celandine’s');
+    T3(L, 'house', 'Number 13', function () { say(pick('s13', ['Number 13. It isn’t mine yet. It belongs to a woman who leaves her light on for anyone.', 'The step is swept. She sweeps it herself, in the mornings, and nods to everyone, and everyone nods back a little too quickly.'])); });
+    T3(L, 'vaultlights', 'Vault lights in the pavement, glowing faintly', function () { say('There’s a lamp burning down there. Nobody on this street has ever wondered why.'); });
+    T3(L, 'warehouse', 'A warehouse, shut for the night', function () { say('A chandler’s warehouse. The coal vault under it isn’t on his books.'); });
+    T3(L, 'across', 'The houses across the street', function () { say('Gas in the front parlours, oil in the back. Somebody is practising a hymn, badly.'); });
+    T3(L, 'towharves', 'Down toward the wharves', function () { say('The wharves are that way. Not tonight.'); });
+    T3(L, 'tohill', 'Up toward the hill', function () { say('The hill and the burying ground. The gate’s chained, in 1871 as in any year.'); });
+  }
   function celkitchen(L) {
-    T3(L, 'door', 'The door to the hall, and back out into the snow', function () { creak(); fade('Back into the snow…', function () { go('beyond', 'door1871'); }); }, 'Back to the snow');
+    T3(L, 'door', 'The door to the hall, and out to the street', function () { creak(); fade('Out into the snow…', function () { go('street1871', 'door13'); }); }, 'Out to the street');
     T3(L, 'hearth', 'The great brick hearth', function () { say(pick('ckh', ['She kept the open hearth when every house on the street put in a range. Ranges don’t talk back, she said. This one does.', 'The bake oven’s still warm. Bread on Thursdays, and something on Fridays that isn’t bread.'])); });
     T3(L, 'fire', 'The fire', function () { tone(70, 1.4, 'sine', .03, 50); say('Apple wood. She burns apple wood and nothing else, and the whole street knows when Miss Celandine has her fire in.'); });
     T3(L, 'pot', 'The stew pot on the crane', function () { say(pick('ckp', ['Barley, mutton, leeks, and a bundle of something tied in muslin that she fishes out before anyone eats. Don’t ask. It’s good for you.', 'Swing the crane out to stir it, never lean over the fire. She’ll say it three times and then let you learn.'])); });
@@ -1139,7 +1183,7 @@
       bed: ['A four-poster bed with black velvet hangings', function () { say(pick('pbed', ['Black hangings. They hide the dust and the bloodstains, and they look marvellous.', 'The dent at the foot is Vesalius. He thinks this is his room. He is not entirely wrong.'])); }],
       cuff: ['A ring in the floor at the foot of the bed, a chain, and a cuff lined in red velvet', function () { noise(.2, 1300, .03); say(pick('shk4', ['Velvet-lined. I’m not a monster. Well. Not in that respect.', 'That’s not for experiments. Or not that kind.', 'You weren’t meant to notice that. Now you’ve noticed, don’t mention it to Atticus. He blushes, and it’s very slow.'])); }],
       skull: ['A skull, made into a candle lamp', function () { say('Yorick. Not that one. Another one. He doesn’t mind the candle.'); }],
-      dressing: ['The dressing table, with the hatpins', function () { say(pick('hat', ['Hatpins, nine inches, sharpened. A lady walking home alone in 1890 needed more than a smile.', 'Powder, rouge, and something in a green jar I don’t put on my face.'])); }],
+      dressing: ['Her toilette: carved mahogany, poppies and petunias, a moth over the mirror, the hatpins', function () { say(pick('hat', ['Hatpins, nine inches, sharpened. A lady walking home alone in 1890 needed more than a smile.', 'Powder, rouge, and something in a green jar I don’t put on my face.', 'From Nancy, 1902. The carver gave me poppies and moths without being asked. I tipped him well and never went back.', 'Petunias along the apron. I didn’t order those. I suspect the dealer of a sense of humour; I suspect my aunt of telling him.', 'The mirror tilts. I keep it tipped down. You see your hands first that way, which is the part of me I’d rather you watched.'])); }],
       /* 22 Dec 2026 (Marie): behind the gowns, on her devices, the wardrobe's back opens on the void with the board (lab/board.html) */
       wardrobe: ['The wardrobe, one door open on her gowns', function () {
         if (!curator()) { say(pick('ward', ['The good black dress, the better black dress, and the one I was buried in. Joke. Mostly.', 'The costumes. Every one of them has a story; two of them have stains.'])); return; }
@@ -1327,7 +1371,7 @@
   (function () {
     var re = false; try { re = sessionStorage.getItem('pec-reenter') === '1'; sessionStorage.removeItem('pec-reenter'); } catch (e) {}
     if (re) { var t0 = 0; (function back() { var k = document.querySelector('.study .st-key'); if (k && !H()) { k.click(); return; } if (t0++ < 40) setTimeout(back, 200); })(); return; }   // back into the walk-in after a change that needed a reload
-    var m = /[?&]room=([a-z-]+)/.exec(location.search); if (!m || !(NAMES[m[1]] || m[1] === 'mine' || /^peek-/.test(m[1]))) return;
+    var m = /[?&]room=([a-z0-9-]+)/.exec(location.search); if (!m || !(NAMES[m[1]] || m[1] === 'mine' || /^peek-/.test(m[1]))) return;
     var want = m[1], tries = 0;
     (function wait() {
       var key = document.querySelector('.study .st-key');

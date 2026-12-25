@@ -133,7 +133,7 @@ class POpen(P):
     Grain and glow stay, so it still matches the house."""
     cdark, ceil, floor_edge, band, pool, cpool = 0., 1., 1., 0., 0., 0.
     warm = cool = (1., 1., 1.)
-OPEN = {'beyond'}
+OPEN = {'beyond', 'street1871'}
 
 def finish_file(src, dst, face, seed, q=80, PP=P):
     """One picture, keeping any transparency (the guest rooms' windows, the study's fireplace opening)."""

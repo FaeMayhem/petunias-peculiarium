@@ -64,11 +64,16 @@
 "thing-celandine-s-stone-and-her-grave-dug-and-empty",
 "thing-a-safety-bell-on-a-post-its-cord-running-down-in",
 "thing-things-lost-from-the-house-half-sunk-in-the-snow",
-"thing-footprints-in-the-snow-going-in-between-the-pine"
+"thing-footprints-in-the-snow-going-in-between-the-pine",
+"thing-glass-set-in-the-pavement-overhead",
+"thing-crates-of-salvaged-work",
+"thing-bottles-a-microscope-papers",
+"thing-the-lease-pinned-to-the-wall",
+"thing-a-heap-of-coal"
 ],
 "ways": [
-"celkitchen",
-"land"
+"land",
+"refuge1871"
 ],
 "text": "Snow. Pine. The stars are right, which is the strange part. Mind the open grave, and don’t ring the bell.",
 "curator": true
@@ -127,7 +132,7 @@
 "thing-a-rag-rug-before-the-hearth"
 ],
 "ways": [
-"beyond"
+"street1871"
 ],
 "text": "Somebody’s been cooking. Somebody’s always cooking in here. Sit by the fire; she won’t mind. She’ll have known you were coming.",
 "curator": true
@@ -168,7 +173,7 @@
 "things": [
 "thing-the-gate-of-pickman-house-back-into-the-yard",
 "thing-pickman-house",
-"thing-the-houses-across-the-street-2",
+"thing-the-houses-across-the-street-3",
 "thing-walk-back-along-the-street",
 "thing-one-lit-window-in-the-college"
 ],
@@ -341,7 +346,7 @@
 "thing-the-perch-tree-hung-with-spoons-a-bell-a-wooden-",
 "thing-a-slate-on-a-stake-peanuts-paid-in-shinies",
 "thing-a-saucer-of-shiny-gifts",
-"thing-the-houses-across-the-street",
+"thing-the-houses-across-the-street-2",
 "thing-a-storm-drain-in-the-path-with-an-iron-grate"
 ],
 "ways": [
@@ -678,6 +683,26 @@
 "curator": false
 },
 {
+"id": "room-street1871",
+"kind": "place",
+"title": "The street, 1871",
+"room": "street1871",
+"things": [
+"thing-number-13",
+"thing-vault-lights-in-the-pavement-glowing-faintly",
+"thing-a-warehouse-shut-for-the-night",
+"thing-the-houses-across-the-street",
+"thing-down-toward-the-wharves",
+"thing-up-toward-the-hill"
+],
+"ways": [
+"celkitchen",
+"refuge1871"
+],
+"text": "Snow on the setts and gas in the lamps. Nobody here has heard of me yet. Number 13 has its light on.",
+"curator": false
+},
+{
 "id": "room-study",
 "kind": "place",
 "title": "The study",
@@ -716,6 +741,35 @@
 "library"
 ],
 "text": "The parlor. Sit, if you like. Atticus will want to use the board; let him.",
+"curator": false
+},
+{
+"id": "room-refuge",
+"kind": "place",
+"title": "Under Archway Street",
+"room": "refuge",
+"things": [
+"thing-a-velvet-chaise-where-the-cot-was",
+"thing-tall-filing-cabinets",
+"thing-steps-up-to-archway-street"
+],
+"ways": [
+"hall"
+],
+"text": "My office. You’ll find no plaque. The light comes down through the pavement; the people on the pavement don’t know that.",
+"curator": false
+},
+{
+"id": "room-refuge1871",
+"kind": "place",
+"title": "Under Archway Street, 1871",
+"room": "refuge1871",
+"things": [],
+"ways": [
+"beyond",
+"street1871"
+],
+"text": "A coal vault. Mine, for now. The cot is mine, the crates are mine, the lease is in order. Don’t read the signature.",
 "curator": false
 },
 {
@@ -1840,6 +1894,17 @@
 "curator": false
 },
 {
+"id": "thing-a-heap-of-coal",
+"kind": "thing",
+"title": "A heap of coal",
+"text": "What’s left of it. I keep a little for the look of the thing.",
+"where": [
+"beyond"
+],
+"see": [],
+"curator": true
+},
+{
 "id": "thing-a-high-backed-settle-by-the-fire-a-shawl-a-baske",
 "kind": "thing",
 "title": "A high-backed settle by the fire, a shawl, a basket of herbs",
@@ -2820,6 +2885,17 @@
 "curator": false
 },
 {
+"id": "thing-a-velvet-chaise-where-the-cot-was",
+"kind": "thing",
+"title": "A velvet chaise where the cot was",
+"text": "Upholstered in 1889 and again in 1952. The velvet is the same colour both times. I am consistent.",
+"where": [
+"refuge"
+],
+"see": [],
+"curator": false
+},
+{
 "id": "thing-a-violin",
 "kind": "thing",
 "title": "A violin",
@@ -2837,6 +2913,17 @@
 "text": "Electric. She had it put in herself and didn’t ask. The house sulked for a week.",
 "where": [
 "penelope"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-a-warehouse-shut-for-the-night",
+"kind": "thing",
+"title": "A warehouse, shut for the night",
+"text": "A chandler’s warehouse. The coal vault under it isn’t on his books.",
+"where": [
+"street1871"
 ],
 "see": [],
 "curator": false
@@ -3195,6 +3282,17 @@
 "curator": false
 },
 {
+"id": "thing-bottles-a-microscope-papers",
+"kind": "thing",
+"title": "Bottles, a microscope, papers",
+"text": "My bloodline formula, attempt thirty-one. Don’t sniff it.",
+"where": [
+"beyond"
+],
+"see": [],
+"curator": true
+},
+{
 "id": "thing-boxes-for-when-the-neighbours-move-in",
 "kind": "thing",
 "title": "Boxes for when the neighbours move in",
@@ -3352,6 +3450,17 @@
 "curator": false
 },
 {
+"id": "thing-crates-of-salvaged-work",
+"kind": "thing",
+"title": "Crates of salvaged work",
+"text": "The crates I carried down in 1871. I never unpacked them. I know what’s in every one.",
+"where": [
+"beyond"
+],
+"see": [],
+"curator": true
+},
+{
 "id": "thing-crates-barrels-and-a-coil-of-rope",
 "kind": "thing",
 "title": "Crates, barrels and a coil of rope",
@@ -3369,6 +3478,17 @@
 "text": "Mother. She cut that silhouette herself, from a mirror, with nail scissors. She was proud of the nose.",
 "where": [
 "wing"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-down-toward-the-wharves",
+"kind": "thing",
+"title": "Down toward the wharves",
+"text": "",
+"where": [
+"street1871"
 ],
 "see": [],
 "curator": false
@@ -3429,6 +3549,17 @@
 ],
 "see": [],
 "curator": false
+},
+{
+"id": "thing-glass-set-in-the-pavement-overhead",
+"kind": "thing",
+"title": "Glass set in the pavement overhead",
+"text": "Vault lights. Thirty-five lenses, eleven cracked, one replaced in 1937 by a man who never asked what was down here.",
+"where": [
+"beyond"
+],
+"see": [],
+"curator": true
 },
 {
 "id": "thing-granite-bollards-at-the-wharf-s-edge",
@@ -3606,6 +3737,17 @@
 "text": "",
 "where": [
 "tunnels"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-number-13",
+"kind": "thing",
+"title": "Number 13",
+"text": "Number 13. It isn’t mine yet. It belongs to a woman who leaves her light on for anyone.",
+"where": [
+"street1871"
 ],
 "see": [],
 "curator": false
@@ -3800,6 +3942,28 @@
 "who-atticus",
 "who-lodger"
 ],
+"curator": false
+},
+{
+"id": "thing-steps-up-to-archway-street",
+"kind": "thing",
+"title": "Steps up to Archway Street",
+"text": "",
+"where": [
+"refuge"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-tall-filing-cabinets",
+"kind": "thing",
+"title": "Tall filing cabinets",
+"text": "A hundred and fifty years of notes, filed by organ.",
+"where": [
+"refuge"
+],
+"see": [],
 "curator": false
 },
 {
@@ -4131,6 +4295,17 @@
 "id": "thing-the-houses-across-the-street",
 "kind": "thing",
 "title": "The houses across the street",
+"text": "Gas in the front parlours, oil in the back. Somebody is practising a hymn, badly.",
+"where": [
+"street1871"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-the-houses-across-the-street-2",
+"kind": "thing",
+"title": "The houses across the street",
 "text": "The neighbours. They keep their curtains open and their opinions shut, mostly.",
 "where": [
 "out"
@@ -4139,7 +4314,7 @@
 "curator": false
 },
 {
-"id": "thing-the-houses-across-the-street-2",
+"id": "thing-the-houses-across-the-street-3",
 "kind": "thing",
 "title": "The houses across the street",
 "text": "The neighbours. They keep their curtains open and their opinions shut, mostly.",
@@ -4227,6 +4402,17 @@
 ],
 "see": [],
 "curator": false
+},
+{
+"id": "thing-the-lease-pinned-to-the-wall",
+"kind": "thing",
+"title": "The lease, pinned to the wall",
+"text": "A lease for one coal vault, for a term of years I will describe as generous. Signed by the owner’s agent. Countersigned C.",
+"where": [
+"beyond"
+],
+"see": [],
+"curator": true
 },
 {
 "id": "thing-the-lid-of-the-water-closet-shut-it",
@@ -4767,6 +4953,28 @@
 "see": [
 "who-lodger"
 ],
+"curator": false
+},
+{
+"id": "thing-up-toward-the-hill",
+"kind": "thing",
+"title": "Up toward the hill",
+"text": "The hill and the burying ground. The gate’s chained, in 1871 as in any year.",
+"where": [
+"street1871"
+],
+"see": [],
+"curator": false
+},
+{
+"id": "thing-vault-lights-in-the-pavement-glowing-faintly",
+"kind": "thing",
+"title": "Vault lights in the pavement, glowing faintly",
+"text": "There’s a lamp burning down there. Nobody on this street has ever wondered why.",
+"where": [
+"street1871"
+],
+"see": [],
 "curator": false
 },
 {
