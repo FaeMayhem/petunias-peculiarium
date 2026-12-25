@@ -625,6 +625,14 @@ def project():
         if view == 'front': w *= np.clip(1 - (Pv[:, 2] - (eye_z + .05)) / .02, 0, 1)   # her forehead fades out before the hairline
         # below the jaw the photo fades out into the plain body tone
         w *= np.clip((Pv[:, 2] - (chin_z - .03)) / .03, 0, 1)
+        # 25 Dec 2026 (the yellow blotches at her temples and jaw): the side photos were taken a moment apart and came out a different
+        # colour. Each is now matched to the front photo where both see the same skin, before the two are blended.
+        if view == 'front': front_col = col.copy(); front_w = w.copy()
+        else:
+            ov = (w > .12) & (front_w > .12)
+            if ov.sum() > 2000:
+                gain = np.clip(np.median(front_col[ov], 0) / np.maximum(np.median(col[ov], 0), 1), .75, 1.3)
+                col = np.clip(col * gain, 0, 255); print(view, 'matched to the front photo, gain (b, g, r)', gain.round(3), flush=True)
         acc += col * w[:, None]; wsum += w
         print(view, 'texels used', int((w > .05).sum()), flush=True)
     m = wsum > 1e-3; colr = np.zeros_like(acc); colr[m] = acc[m] / wsum[m, None]
@@ -641,9 +649,23 @@ def project():
     ratio = np.clip(np.clip(detf[src[j]], .7, 1.3) / np.clip(detf[tg], .7, 1.3), .75, 1.08)   # a fold is a shadow: mostly darkening
     colr[tg] *= (1 + (ratio - 1) * fe[tg])[:, None]
     print('fold mirrored onto', len(tg), 'texels')
-    tone = np.median(colr[m & (np.abs(Pv[:, 2] - (eye_z - .04)) < .02) & (np.abs(Pv[:, 0]) > .02)], 0)
+    # the plain tone for skin the photos don't reach (neck, body, the top of the forehead): the middle value of her whole face as
+    # the front photo saw it, cheeks, forehead and chin together (25 Dec: it had been taken from a band of cheek only, which ran
+    # pinker than the rest and left a join at the jaw and a pale patch at the hairline)
+    tone = np.median(colr[m & (front_w > .5) & (Pv[:, 2] > chin_z + .015) & (Pv[:, 2] < eye_z + .045)], 0)
     out = np.zeros((TEX, TEX, 3), np.float32); cov = np.zeros((TEX, TEX), np.float32)
     out[idx] = np.where(m[:, None], colr, tone); cov[idx] = np.clip(wsum * 1.6, 0, 1) ** 1.5
+    # 25 Dec 2026 (yellow under her eyes and at the temples, pink elsewhere, read as blotches once on the head): even the broad
+    # drifts of hue across the face. Only the slow change of colour (not brightness, not any fine detail) is pulled most of the
+    # way toward her face's middle colour, so freckles, lips, veins and shading all stay.
+    lab = cv2.cvtColor(np.clip(out, 0, 255).astype(np.uint8), cv2.COLOR_BGR2LAB).astype(np.float32); cm = (cov > .3).astype(np.float32)
+    lipz = np.zeros((TEX, TEX), np.float32); lz = (np.abs(Pv[:, 2] - P[mv[14], 2]) < .014) & (np.abs(Pv[:, 0]) < .032); lipz[idx] = lz   # the lips keep their own colour
+    keepc = 1 - np.clip(cv2.GaussianBlur(lipz, (0, 0), 6) * 1.5, 0, 1)
+    for ch in (1, 2):
+        low = cv2.GaussianBlur(lab[..., ch] * cm, (0, 0), 28) / np.maximum(cv2.GaussianBlur(cm, (0, 0), 28), 1e-3)
+        med = np.median(lab[..., ch][cm > .5]); lab[..., ch] -= float(os.environ.get('PEC_EVEN', '.55')) * (low - med) * cm * keepc
+    out = cv2.cvtColor(np.clip(lab, 0, 255).astype(np.uint8), cv2.COLOR_LAB2BGR).astype(np.float32)
+    tone = np.median(out[(cov > .8)], 0)
     # fill the gutters between pieces of the map with the nearest colour, so filtering at the seams doesn't pull in black
     # grow colour outward ring by ring as the average of the covered neighbours (a max-filter here picked the brightest, leaving
     # pale specks under the nostrils)
@@ -747,7 +769,54 @@ def dress_head(s, body, hair=None):
         mm = N.new('ShaderNodeMix'); mm.data_type = 'RGBA'; mm.blend_type = 'MULTIPLY'; mm.inputs['Factor'].default_value = 1.
         L(mx.outputs[2], mm.inputs[6]); L(x4.outputs['Vector'], mm.inputs[7])
         L(mm.outputs[2], b.inputs['Base Color'])
-    b.inputs['Roughness'].default_value = .5; b.inputs['Subsurface Weight'].default_value = .15; b.inputs['Subsurface Radius'].default_value = (.01, .004, .003)
+    # 25 Dec 2026 (Marie: improve the skin; it read as wax, and the body as one flat colour against the photographed face):
+    # skin that light goes into, that isn't one colour, and that has a surface.
+    src = b.inputs['Base Color'].links[0].from_socket
+    geo = N.new('ShaderNodeNewGeometry'); tc = N.new('ShaderNodeTexCoord')
+    def noise(scale, detail=2., rough=.5):
+        n_ = N.new('ShaderNodeTexNoise'); n_.inputs['Scale'].default_value = scale; n_.inputs['Detail'].default_value = detail; n_.inputs['Roughness'].default_value = rough
+        L(tc.outputs['Object'], n_.inputs['Vector']); return n_
+    def ramp(sock, lo, hi, a, b_):
+        r_ = N.new('ShaderNodeMapRange'); r_.inputs['From Min'].default_value = lo; r_.inputs['From Max'].default_value = hi
+        r_.inputs['To Min'].default_value = a; r_.inputs['To Max'].default_value = b_; L(sock, r_.inputs['Value']); return r_.outputs['Result']
+    def mixc(kind, fac, c1, c2):
+        x_ = N.new('ShaderNodeMix'); x_.data_type = 'RGBA'; x_.blend_type = kind
+        if isinstance(fac, (int, float)): x_.inputs['Factor'].default_value = fac
+        else: L(fac, x_.inputs['Factor'])
+        for sock, v in ((x_.inputs[6], c1), (x_.inputs[7], c2)):
+            if isinstance(v, tuple): sock.default_value = v
+            else: L(v, sock)
+        return x_.outputs[2]
+    notface = N.new('ShaderNodeMath'); notface.operation = 'SUBTRACT'; notface.inputs[0].default_value = 1.; L(ft.outputs['Alpha'], notface.inputs[1])
+    # 1. off the photographed face the skin was one flat colour: broad, soft mottling (blood nearer the surface here, less there)
+    mot = ramp(noise(9., 3., .6).outputs['Fac'], .3, .7, 0., 1.)
+    mfac = N.new('ShaderNodeMath'); mfac.operation = 'MULTIPLY'; L(notface.outputs[0], mfac.inputs[0]); mfac.inputs[1].default_value = .5
+    col = mixc('MIX', mfac.outputs[0], src, mixc('MIX', mot, (tl[0] * 1.06, tl[1] * .9, tl[2] * .86, 1), (tl[0] * .97, tl[1] * 1.03, tl[2] * 1.02, 1)))
+    # 2. freckles across the shoulders, chest and arms, as she has: small soft specks, thinning out, none on the photographed face
+    vor = N.new('ShaderNodeTexVoronoi'); vor.inputs['Scale'].default_value = 420.; L(tc.outputs['Object'], vor.inputs['Vector'])
+    speck = ramp(vor.outputs['Distance'], .0, .32, 1., 0.)
+    patch = ramp(noise(14., 2., .5).outputs['Fac'], .45, .7, 0., 1.)
+    sepz = N.new('ShaderNodeSeparateXYZ'); L(geo.outputs['Position'], sepz.inputs[0])
+    ffac = N.new('ShaderNodeMath'); ffac.operation = 'MULTIPLY'; L(speck, ffac.inputs[0]); L(patch, ffac.inputs[1])
+    ff2 = N.new('ShaderNodeMath'); ff2.operation = 'MULTIPLY'; L(ffac.outputs[0], ff2.inputs[0]); L(notface.outputs[0], ff2.inputs[1])
+    ff3 = N.new('ShaderNodeMath'); ff3.operation = 'MULTIPLY'; L(ff2.outputs[0], ff3.inputs[0]); ff3.inputs[1].default_value = float(os.environ.get('PEC_FRECKLES', '.45'))
+    col = mixc('MIX', ff3.outputs[0], col, (tl[0] * .62, tl[1] * .5, tl[2] * .42, 1))
+    # 3. a faint pallor (the character brief): a little colour taken out, a touch cooler, everywhere alike so face and body agree
+    hs = N.new('ShaderNodeHueSaturation'); hs.inputs['Saturation'].default_value = float(os.environ.get('PEC_PALLOR_SAT', '.94')); hs.inputs['Value'].default_value = 1.02
+    L(col, hs.inputs['Color']); col = mixc('MIX', .035, hs.outputs['Color'], (.78, .8, .86, 1))
+    L(col, b.inputs['Base Color'])
+    # 4. light goes into skin and comes back redder: more of it than before, at skin's own depths
+    b.inputs['Subsurface Weight'].default_value = .32; b.inputs['Subsurface Radius'].default_value = (.012, .0055, .0035)
+    try: b.inputs['Subsurface Scale'].default_value = .6
+    except Exception: pass
+    # 5. a surface: pores and fine creases as a bump, and a sheen that varies (a little oilier in places), not one even gloss
+    pores = noise(2600., 2., .6); wr = noise(700., 3., .7)
+    hmix = N.new('ShaderNodeMath'); hmix.operation = 'ADD'; L(pores.outputs['Fac'], hmix.inputs[0]); L(wr.outputs['Fac'], hmix.inputs[1])
+    bump = N.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = .22; bump.inputs['Distance'].default_value = .0004
+    L(hmix.outputs[0], bump.inputs['Height']); L(bump.outputs['Normal'], b.inputs['Normal'])
+    L(ramp(noise(40., 2., .5).outputs['Fac'], .3, .7, .42, .58), b.inputs['Roughness'])
+    try: b.inputs['Specular IOR Level'].default_value = .42
+    except Exception: pass
     if os.environ.get('PEC_UVPASS'):   # checking: each pixel shows which texel it sees (red, green = u, v), unlit, as EXR
         for l_ in list(b.inputs['Base Color'].links): nt.links.remove(l_)
         sep = N.new('ShaderNodeSeparateXYZ'); L(uv.outputs['UV'], sep.inputs[0]); cmb = N.new('ShaderNodeCombineColor')
