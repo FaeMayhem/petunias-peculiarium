@@ -861,10 +861,15 @@ def dress_head(s, body, hair=None):
             wn = noise(scale * .35, 2., .5); wv = N.new('ShaderNodeMix'); wv.data_type = 'VECTOR'; wv.inputs['Factor'].default_value = warp
             L(tc.outputs['Object'], wv.inputs[4]); L(wn.outputs['Color'], wv.inputs[5])
             v_ = N.new('ShaderNodeTexVoronoi'); v_.feature = 'DISTANCE_TO_EDGE'; v_.inputs['Scale'].default_value = scale; L(wv.outputs[1], v_.inputs['Vector']); return v_.outputs['Distance']
-        upz = ramp(sepz.outputs['Z'], ez - .27, ez - .2, 0., 1.)                        # the face and neck, down to the collarbones
+        upz = ramp(sepz.outputs['Z'], ez - .22, ez - .16, 0., 1.)                        # the face and neck, down to the collarbones
         lowz = N.new('ShaderNodeMath'); lowz.operation = 'SUBTRACT'; lowz.inputs[0].default_value = 1.; L(upz, lowz.inputs[1])
         # faint blue veining beginning to show on the face and neck: a branching net, most of it hidden, a few stretches showing
-        vein = ramp(vedge(26., .09), .0, .02, 1., 0.); vshow = ramp(noise(9., 2., .5).outputs['Fac'], .52, .66, 0., 1.)     # warped well out of true, and only stretches of it showing, so it reads as veins and not as a net
+        # winding lines without junctions (the level lines of a soft noise), not a net of cells: a net read as cracked china
+        def wind(scale, width):
+            ab = N.new('ShaderNodeMath'); ab.operation = 'SUBTRACT'; L(noise(scale, 1.5, .4).outputs['Fac'], ab.inputs[0]); ab.inputs[1].default_value = .5
+            ab2 = N.new('ShaderNodeMath'); ab2.operation = 'ABSOLUTE'; L(ab.outputs[0], ab2.inputs[0]); return ramp(ab2.outputs[0], .0, width, 1., 0.)
+        vmax = N.new('ShaderNodeMath'); vmax.operation = 'MAXIMUM'; L(wind(13., .009), vmax.inputs[0]); L(times(wind(31., .012), .7), vmax.inputs[1]); vein = vmax.outputs[0]
+        vshow = ramp(noise(8., 2., .5).outputs['Fac'], .5, .64, 0., 1.)
         vf = times(times(times(vein, vshow), upz), min(.95, float(os.environ.get('PEC_VEINS', '.5')) * uk))
         if z_lips is not None:
             nl = N.new('ShaderNodeMath'); nl.operation = 'SUBTRACT'; nl.inputs[0].default_value = 1.; L(z_lips, nl.inputs[1]); vf = times(vf, nl.outputs[0])
@@ -898,7 +903,12 @@ def dress_head(s, body, hair=None):
         s.render.image_settings.file_format = 'OPEN_EXR'; s.render.image_settings.color_depth = '32'; s.cycles.samples = 1; s.cycles.use_denoising = False; s.render.filter_size = .01
     o.data.materials.clear(); o.data.materials.append(m)
     CM.PUPIL = .125                                                             # her pupils are small in daylight
-    CM.eyes(body, **eye_settings(body))
+    es = eye_settings(body)
+    if unwell:
+        # (Marie, 25 Dec) her eyes darken and go feral: the iris deeper, its rim heavier, the pupil a little wider
+        dk = max(.3, 1 - .32 * uk); es['iris'] = tuple(c * dk for c in es['iris']); CM.PUPIL = .125 + .022 * uk
+        drawn_face(body, uk)
+    CM.eyes(body, **es)
     if os.environ.get('PEC_HAIR2'):
         # the new hair (19 Dec): a Gibson girl updo groomed with Blender's own procedural hair tools (hair_gibson.py), and lashes
         import hair_gibson as HG
@@ -911,6 +921,27 @@ def dress_head(s, body, hair=None):
         if br_ and not os.environ.get('PEC_BROWS'): bpy.data.objects.remove(br_)
         hm_ = CM.hair_mat('copper', .36, 1.0, .26, tint=(1, .9, .85), rnd_col=.18)
         CM.curls(body, hm_, hm_)
+
+def drawn_face(body, k=1.7):
+    """(Marie, 25 Dec) when Petunia is unwell her skin draws in: it hugs the bone a touch more under the cheekbones, at the
+    temples and round the eye sockets. The skin is moved in along its own direction by a millimetre or three, in soft-edged
+    areas found from her own face points, and nowhere near the lid edges or the lips. k is how unwell (1.7 is the usual)."""
+    from mathutils import Vector
+    F_, P = fitted_points(); M = json.load(open(os.path.join(WD, 'marks.json'))); mv = np.array(M['mesh_verts'])
+    L_ = lambda i: np.array(P[mv[i]], float)
+    spots = []                                                        # (centre, reach in metres, depth in metres at k = 1.7)
+    for a, b_, tm, tr, lat in ((147, 207, 21, 119, 226), (376, 427, 251, 348, 446)):
+        spots += [((L_(a) + L_(b_)) / 2, .04, .0038), (L_(tm), .03, .0017), (L_(tr), .018, .0012), (L_(lat) + np.array((0, .004, -.004)), .015, .0010)]
+    me = body.obj.data; co = np.array([v.co[:] for v in me.vertices]); nr = np.array([v.normal[:] for v in me.vertices]); move = np.zeros(len(co))
+    for c, R, dep in spots:
+        d = np.linalg.norm(co - c, axis=1); move += np.where(d < R, (1 - (d / R) ** 2) ** 2, 0.) * dep * (k / 1.7)
+    new = co - nr * move[:, None]
+    keys = me.shape_keys.key_blocks if me.shape_keys else None
+    for i in np.nonzero(move > 1e-6)[0]:
+        me.vertices[i].co = Vector(new[i])
+        if keys:
+            for kb in keys: kb.data[i].co = kb.data[i].co + Vector(new[i] - co[i])
+    me.update(); print('drawn face: moved', int((move > 1e-6).sum()), 'points, at most %.1f mm' % (move.max() * 1000), flush=True)
 
 def finish_look(s, body):
     import bpy
