@@ -14,7 +14,7 @@ import numpy as np
 import bpy
 from mathutils import Vector
 
-LASH_RGB = (.05, .009, .004)        # a deep red-brown: mascara over red lashes
+LASH_RGB = (.17, .024, .006)        # copper-red mascara, after Marie's reference photos (25 Dec)        # a deep red-brown: mascara over red lashes
 BROW_RGB = (.46, .085, .014)      # her hair's red, a little deeper so the brows read on pale skin
 
 def _mat(name, rgb, rough=.6):
@@ -96,34 +96,34 @@ def lashes(body, WD, es, rot, seed=5):
         for which, line in (('upper', upper), ('lower', lower)):
             seg = np.linalg.norm(np.diff(line, axis=0), axis=1); acc = np.concatenate([[0], np.cumsum(seg)]); Ltot = acc[-1]
             def at(u): return np.array([np.interp(u * Ltot, acc, line[:, k]) for k in range(3)])
-            nclump = 30 if which == 'upper' else 15
+            nclump = 30 if which == 'upper' else 22                                   # an even comb of lashes, as in her references
             for i in range(nclump):
                 u0, u1 = (.1, .97) if which == 'upper' else (.22, .95)             # none crowded into the inner corner
-                u = u0 + (u1 - u0) * (i + .5 + rnd.uniform(-.18, .18)) / nclump
+                u = u0 + (u1 - u0) * (i + .5 + rnd.uniform(-.05, .05)) / nclump
                 root = at(u); n = (root - c); n /= np.linalg.norm(n)
                 bell = math.sin(math.pi * min(1, max(0, (u - .02) / .98)) ** .8)                      # short at the inner corner, longest past the middle, easing at the outer corner
                 if which == 'upper':
-                    Lh = (.0046 + .0042 * bell) * rnd.uniform(.9, 1.08); splay = lat * (-.25 + 1.05 * u)
+                    Lh = (.0048 + .0046 * bell) * rnd.uniform(.97, 1.03); splay = lat * (-.25 + 1.05 * u)
                     d = n * .95 + up * .2 + np.array((splay, 0, 0)); curl = up * .6
                 else:
-                    Lh = (.0028 + .0026 * bell) * rnd.uniform(.85, 1.1); splay = lat * (-.2 + .9 * u)
+                    Lh = (.0026 + .0022 * bell) * rnd.uniform(.96, 1.04); splay = lat * (-.2 + .9 * u)
                     d = n * .75 - up * .5 + np.array((splay, 0, 0)); curl = -up * .28
                 d /= np.linalg.norm(d); tipc = root + d * Lh + curl * Lh * .55                        # the clump's shared tip: mascara draws lashes together
-                k_in = rnd.choice((2, 3, 3)) if which == 'upper' else rnd.choice((1, 2))
+                k_in = 2 if which == 'upper' else 1
                 tang = at(min(1, u + .01)) - at(max(0, u - .01)); tang /= max(np.linalg.norm(tang), 1e-9)
                 for j in range(k_in):
                     off = (j - (k_in - 1) / 2) * .00042 + rnd.uniform(-.00008, .00008)
                     r0 = root + tang * off
-                    dj = d + tang * off * 260 + np.array((rnd.uniform(-.05, .05), 0, rnd.uniform(-.05, .05))); dj /= np.linalg.norm(dj)
-                    lj = Lh * rnd.uniform(.86, 1.)
-                    tip = (r0 + dj * lj + curl * lj * .55) * .45 + tipc * .55
+                    dj = d + tang * off * 260 + np.array((rnd.uniform(-.015, .015), 0, rnd.uniform(-.015, .015))); dj /= np.linalg.norm(dj)
+                    lj = Lh * rnd.uniform(.94, 1.)
+                    tip = (r0 + dj * lj + curl * lj * .55) * .22 + tipc * .78                    # each pair drawn to one point: separate spikes with skin between
                     mid = r0 + dj * lj * .55 + curl * lj * .06
                     strands.append((_bez(r0, mid, tip), .12))
-    out = [_curves('lashes', strands, mat, .00015)]
+    out = [_curves('lashes', strands, mat, .00019)]
     # the lash line itself: a soft dark seam along the lid edge, fullest over the middle and outer part, fine at the inner corner
-    lm = _mat('lashline', (.035, .01, .006), .7)
+    lm = _mat('lashline', (.055, .012, .006), .7)
     for k, (ln, tip, wgt) in enumerate(liner):
-        cu = bpy.data.curves.new('lashline', 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = .00055 * wgt; cu.bevel_resolution = 2; cu.use_fill_caps = True
+        cu = bpy.data.curves.new('lashline', 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = .0004 * wgt; cu.bevel_resolution = 2; cu.use_fill_caps = True
         sp = cu.splines.new('POLY'); sp.points.add(len(ln) - 1)
         for i, q in enumerate(ln):
             t = i / (len(ln) - 1); sp.points[i].co = (*q, 1); sp.points[i].radius = max(.15, min(1., .25 + 2.2 * t) * (1. if t < .92 else 1 - (t - .92) / .08 * .6))
@@ -150,7 +150,7 @@ def brows(body, WD, rot, seed=9):
     even, single-coloured stroke.) So: fewer and finer hairs with skin showing between them, three shades of her red, uneven
     lengths, a loose scatter of strays past the edges, and no hard outline."""
     M = json.load(open(os.path.join(WD, 'marks.json'))); fp = np.array(M['front_photo']); rnd = random.Random(seed)
-    mats = [_mat('brow%d' % k, c_, .65) for k, c_ in enumerate(((.4, .08, .016), (.27, .05, .012), (.5, .13, .035)))]
+    mats = [_mat('brow%d' % k, c_, .65) for k, c_ in enumerate(((.23, .055, .016), (.15, .038, .012), (.33, .085, .022)))]
     skin = skin_from_photo(body, WD, rot); mm = skin.scale / 1000.; strands = [[], [], []]          # pixels per millimetre
     for side, upper, lower in (('R', [107, 66, 105, 63, 70], [55, 65, 52, 53, 46]), ('L', [336, 296, 334, 293, 300], [285, 295, 282, 283, 276])):   # each from the head (by the nose) to the tail
         U = fp[upper].astype(float); Lw = fp[lower].astype(float); ts = np.linspace(0, 1, 5)
