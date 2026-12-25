@@ -678,6 +678,31 @@ def project():
     alpha = np.where(valid, cov, cv2.dilate(cov, np.ones((9, 9), np.uint8)))
     rgba = np.dstack([np.clip(fill, 0, 255), alpha * 255]).astype(np.uint8)
     cv2.imwrite(os.path.join(WD, 'face-albedo.png'), rgba)
+    # 25 Dec 2026: where her lips, upper lip, cheek apples and under-eyes are in the face map, for the skin to tint (a Victorian
+    # rosiness when she is well; bluer lips and mauve under the eyes when she is not). Found on her front photo, carried to the map.
+    pf, _, Rf, _ = view_px(Pv, 'front'); pf = pf + np.concatenate([tps(pf[i:i + 200000]) for i in range(0, len(pf), 200000)])
+    ffront = np.clip(((Nv @ Rf.T) @ VIEW_AXES['front'][1] - .15) / .25, 0, 1)
+    fp = np.array(M['front_photo']); Hf, Wf = flatten(os.path.join(WD, 'photos', 'front.png'))[1].shape; fw_ = float(np.linalg.norm(fp[234] - fp[454]))
+    def poly(rings):
+        c_ = np.zeros((Hf, Wf), np.uint8)
+        for r_ in rings: cv2.fillPoly(c_, [fp[r_].round().astype(np.int32)], 255)
+        return c_.astype(np.float32) / 255
+    up = poly([[61, 185, 40, 39, 37, 0, 267, 269, 270, 409, 291, 308, 415, 310, 311, 312, 13, 82, 81, 80, 191, 78]])
+    lo = poly([[61, 146, 91, 181, 84, 17, 314, 405, 321, 375, 291, 308, 324, 318, 402, 317, 14, 87, 178, 88, 95, 78]])
+    lips = cv2.GaussianBlur(np.maximum(up, lo), (0, 0), fw_ * .006); up = cv2.GaussianBlur(up, (0, 0), fw_ * .006)
+    yy, xx = np.mgrid[0:Hf, 0:Wf].astype(np.float32); cheeks = np.zeros((Hf, Wf), np.float32)
+    for a_, b_ in ((50, 205), (280, 425)):
+        c_ = (fp[a_] + fp[b_]) / 2; cheeks += np.exp(-(((xx - c_[0]) / (fw_ * .1)) ** 2 + ((yy - c_[1]) / (fw_ * .085)) ** 2))
+    ue = np.zeros((Hf, Wf), np.uint8)
+    for ring in ([33, 7, 163, 144, 145, 153, 154, 155, 133], [263, 249, 390, 373, 374, 380, 381, 382, 362]):
+        top = fp[ring] + (0, fw_ * .012); bot = (fp[ring] + (0, fw_ * .085))[::-1]; cv2.fillPoly(ue, [np.vstack([top, bot]).round().astype(np.int32)], 255)
+    ue = cv2.GaussianBlur(ue.astype(np.float32) / 255, (0, 0), fw_ * .018)
+    for nm, chans in (('face-zones-a.png', (lips, up, cheeks)), ('face-zones-b.png', (ue, ue * 0, ue * 0))):
+        z_ = np.zeros((TEX, TEX, 3), np.float32)
+        for k_, c_ in enumerate(chans): z_[..., k_][idx] = sample(c_[..., None].repeat(3, 2) * 255, pf[:, 0], pf[:, 1])[:, 0] * ffront
+        z_ = np.maximum(z_, cv2.dilate(z_, np.ones((5, 5), np.uint8)) * (~valid)[..., None])
+        cv2.imwrite(os.path.join(WD, nm), np.clip(z_, 0, 255).astype(np.uint8))
+    print('zones written', flush=True)
     json.dump({'tone_bgr': tone.tolist()}, open(os.path.join(WD, 'face-tone.json'), 'w'))
     print('project done; tone', tone.round(1))
 
@@ -801,9 +826,51 @@ def dress_head(s, body, hair=None):
     ff2 = N.new('ShaderNodeMath'); ff2.operation = 'MULTIPLY'; L(ffac.outputs[0], ff2.inputs[0]); L(notface.outputs[0], ff2.inputs[1])
     ff3 = N.new('ShaderNodeMath'); ff3.operation = 'MULTIPLY'; L(ff2.outputs[0], ff3.inputs[0]); ff3.inputs[1].default_value = float(os.environ.get('PEC_FRECKLES', '.45'))
     col = mixc('MIX', ff3.outputs[0], col, (tl[0] * .62, tl[1] * .5, tl[2] * .42, 1))
+    # 2b. (Marie, 25 Dec) her lips, cheeks and under-eyes, and her two states. PEC_SKIN=unwell is Petunia when she has let her
+    # potions lapse: not strikingly undead, the first hints of it.
+    unwell = os.environ.get('PEC_SKIN', '') == 'unwell'
+    def zone(fname, ch):
+        zp = os.path.join(WD, fname)
+        if not os.path.exists(zp): return None
+        zt = N.new('ShaderNodeTexImage'); zt.image = bpy.data.images.load(zp, check_existing=True); zt.image.colorspace_settings.name = 'Non-Color'
+        zt.interpolation = 'Cubic'; zt.extension = 'EXTEND'; L(uv.outputs['UV'], zt.inputs['Vector'])
+        sp = N.new('ShaderNodeSeparateColor'); L(zt.outputs['Color'], sp.inputs[0]); return sp.outputs[ch]       # the PNG is written B, G, R
+    def times(sock, k):
+        t_ = N.new('ShaderNodeMath'); t_.operation = 'MULTIPLY'; L(sock, t_.inputs[0])
+        if isinstance(k, (int, float)): t_.inputs[1].default_value = k
+        else: L(k, t_.inputs[1])
+        return t_.outputs[0]
+    z_lips, z_up, z_cheek, z_ue = zone('face-zones-a.png', 'Blue'), zone('face-zones-a.png', 'Green'), zone('face-zones-a.png', 'Red'), zone('face-zones-b.png', 'Blue')
+    if z_lips is not None:
+        if not unwell:
+            col = mixc('MIX', times(z_lips, .3), col, (.56, .16, .19, 1))            # a Victorian rosiness to the lips
+            col = mixc('MIX', times(z_up, .34), col, (.36, .09, .13, 1))                 # the upper lip a shade deeper, so it shows
+            col = mixc('MIX', times(z_cheek, .17), col, (.8, .34, .36, 1))              # a pinch of bloom on the apples of the cheeks
+        else:
+            col = mixc('MIX', times(z_lips, .42), col, (.36, .27, .5, 1))              # her lips go a little blue
+            col = mixc('MIX', times(z_up, .16), col, (.22, .14, .3, 1))
+            col = mixc('MIX', times(z_ue, .34), col, (.42, .3, .52, 1))                # the shadows under her eyes turn mauve
+    if unwell:
+        ez = sum((v.z for v in body.helper('l-eye')), 0.) / len(body.helper('l-eye'))
+        def vedge(scale, warp):
+            wn = noise(scale * .35, 2., .5); wv = N.new('ShaderNodeMix'); wv.data_type = 'VECTOR'; wv.inputs['Factor'].default_value = warp
+            L(tc.outputs['Object'], wv.inputs[4]); L(wn.outputs['Color'], wv.inputs[5])
+            v_ = N.new('ShaderNodeTexVoronoi'); v_.feature = 'DISTANCE_TO_EDGE'; v_.inputs['Scale'].default_value = scale; L(wv.outputs[1], v_.inputs['Vector']); return v_.outputs['Distance']
+        upz = ramp(sepz.outputs['Z'], ez - .27, ez - .2, 0., 1.)                        # the face and neck, down to the collarbones
+        lowz = N.new('ShaderNodeMath'); lowz.operation = 'SUBTRACT'; lowz.inputs[0].default_value = 1.; L(upz, lowz.inputs[1])
+        # faint blue veining beginning to show on the face and neck: a branching net, most of it hidden, a few stretches showing
+        vein = ramp(vedge(34., .045), .0, .04, 1., 0.); vshow = ramp(noise(11., 2., .5).outputs['Fac'], .47, .66, 0., 1.)
+        vf = times(times(times(vein, vshow), upz), float(os.environ.get('PEC_VEINS', '.5')))
+        if z_lips is not None:
+            nl = N.new('ShaderNodeMath'); nl.operation = 'SUBTRACT'; nl.inputs[0].default_value = 1.; L(z_lips, nl.inputs[1]); vf = times(vf, nl.outputs[0])
+        col = mixc('MIX', vf, col, (.3, .4, .58, 1))
+        # livor: a very faint purplish mottling on the large surfaces (chest, arms, back, thighs), in soft patches with a marbled edge
+        blot = ramp(noise(4.5, 3., .55).outputs['Fac'], .46, .72, 0., 1.); marb = ramp(vedge(15., .08), .0, .16, 1., .35)
+        lf = times(times(times(blot, marb), lowz.outputs[0]), float(os.environ.get('PEC_LIVOR', '.4')))
+        col = mixc('MIX', lf, col, (.46, .3, .5, 1))
     # 3. a faint pallor (the character brief): a little colour taken out, a touch cooler, everywhere alike so face and body agree
-    hs = N.new('ShaderNodeHueSaturation'); hs.inputs['Saturation'].default_value = float(os.environ.get('PEC_PALLOR_SAT', '.94')); hs.inputs['Value'].default_value = 1.02
-    L(col, hs.inputs['Color']); col = mixc('MIX', .035, hs.outputs['Color'], (.78, .8, .86, 1))
+    hs = N.new('ShaderNodeHueSaturation'); hs.inputs['Saturation'].default_value = float(os.environ.get('PEC_PALLOR_SAT', '.8' if unwell else '.94')); hs.inputs['Value'].default_value = 1.02
+    L(col, hs.inputs['Color']); col = mixc('MIX', .09 if unwell else .035, hs.outputs['Color'], (.74, .78, .88, 1))
     L(col, b.inputs['Base Color'])
     # 4. light goes into skin and comes back redder: more of it than before, at skin's own depths
     b.inputs['Subsurface Weight'].default_value = .32; b.inputs['Subsurface Radius'].default_value = (.012, .0055, .0035)
