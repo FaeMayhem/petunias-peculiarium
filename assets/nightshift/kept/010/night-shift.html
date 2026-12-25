@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="kept" content="010">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>The night shift · Petunia’s Peculiarium</title>
+  <base href="../../../../">
+  <style>
+    @font-face { font-family: 'Kalam'; src: url('assets/nightshift/kept/010/fonts/kalam.woff2') format('woff2'); font-display: swap; }
+    @font-face { font-family: 'Reenie Beanie'; src: url('assets/nightshift/kept/010/fonts/reenie-beanie.woff2') format('woff2'); font-display: swap; }
+    @font-face { font-family: 'Covered By Your Grace'; src: url('assets/nightshift/kept/010/fonts/covered-by-your-grace.woff2') format('woff2'); font-display: swap; }
+    @font-face { font-family: 'Special Elite'; src: url('assets/nightshift/kept/010/fonts/special-elite.woff2') format('woff2'); font-display: swap; }
+
+    html, body { margin: 0; height: 100%; background: #120c0a; color: #e9dcc4; font: 16px Georgia, serif; overflow: hidden; }
+    #r3-stage { position: fixed; inset: 0; touch-action: none; cursor: grab; }
+    #r3-stage canvas { display: block; width: 100%; height: 100%; }
+    .r3-bar { position: fixed; left: 0; right: 0; top: 0; display: flex; gap: .6rem; align-items: center; padding: max(.6rem, env(safe-area-inset-top)) 1rem .6rem;
+      background: linear-gradient(rgba(18,12,10,.85), transparent); pointer-events: none; }
+    .r3-bar a, .r3-bar button { pointer-events: auto; color: #e9dcc4; background: rgba(40,26,18,.85); border: 1px solid #8f6a3a; border-radius: 4px; padding: .4rem .7rem; font: inherit; font-size: .9rem; text-decoration: none; }
+    .r3-out { position: fixed; left: max(1rem, env(safe-area-inset-left)); bottom: max(1rem, env(safe-area-inset-bottom)); z-index: 5; padding: .7rem 1.1rem;
+      font: 1.05rem Georgia, serif; color: #2a1a0c; text-decoration: none; background: linear-gradient(#e6c784, #b08a44); border: 1px solid #6a4a1c; border-radius: 4px; box-shadow: 0 3px 10px rgba(0,0,0,.6); }
+    .r3-bar, #r3-say { z-index: 4; }
+    .r3-bar .t { font-style: italic; opacity: .85; margin-right: auto; }
+    #r3-say { position: fixed; left: 50%; bottom: max(4.6rem, calc(env(safe-area-inset-bottom) + 3.6rem)); transform: translate(-50%, 1rem); max-width: min(34rem, 88vw); padding: .7rem 1rem;
+      background: #f1e6cc; color: #2a1a10; border-radius: 4px; box-shadow: 0 6px 20px rgba(0,0,0,.5); opacity: 0; transition: opacity .3s, transform .3s; pointer-events: none; font-style: italic; }
+    #r3-say.on { opacity: 1; transform: translate(-50%, 0); }
+    .r3-hint { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); font-style: italic; opacity: .8; pointer-events: none; transition: opacity .6s; }
+    html.r3-ready .r3-hint { opacity: 0; }
+    .ns-acts { position: fixed; right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); z-index: 5; display: flex; gap: .5rem; }
+    .ns-acts button, #ns-shut { padding: .7rem 1rem; min-height: 44px; font: 1rem Georgia, serif; color: #2a1a0c; background: linear-gradient(#e6c784, #b08a44); border: 1px solid #6a4a1c; border-radius: 4px; box-shadow: 0 3px 10px rgba(0,0,0,.5); cursor: pointer; }
+    .ns-acts button[hidden] { display: none; }
+    #ns-panel { position: fixed; z-index: 8; right: 0; top: 0; bottom: 0; width: min(27rem, 100vw); box-sizing: border-box; overflow: auto; background: #b58a58; color: #2a1a10; padding: 0 1rem 2rem; box-shadow: -8px 0 30px rgba(0,0,0,.5); }
+    #ns-panel[hidden] { display: none; }
+    .ns-head { position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center; background: #b58a58; padding: max(.7rem, env(safe-area-inset-top)) 0 .7rem; }
+    #ns-panel h2 { margin: 0; font-size: 1.4rem; } #ns-panel h3 { margin: 1.2rem 0 .5rem; font-size: 1rem; }
+    #ns-panel section { background: #efe3c6; padding: .1rem 1rem .8rem; margin: 0 0 1rem; border-radius: 3px; line-height: 1.45; }
+    .ns-note { color: #26303c; padding: .5rem 1.1rem .7rem; margin: .4rem 0 .8rem; box-shadow: 0 3px 8px rgba(60,30,10,.35); transform: rotate(-.6deg); } .ns-note p { margin: .55rem 0; } .ns-from { text-align: right; }
+    @media (max-width: 800px) { .r3-out { bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 3.6rem); font-size: .95rem; } .ns-acts { left: 1rem; } .ns-acts button { flex: 1 1 auto; padding: .7rem .3rem; font-size: .92rem; } .ns-acts button:has(span) { text-transform: capitalize; } .ns-acts button span { display: none; } #r3-say { bottom: calc(env(safe-area-inset-bottom) + 8.2rem); } }
+  </style>
+</head>
+<body>
+  <div id="r3-stage" aria-label="A staff room with coat hooks, a table, a noticeboard, a kettle with a pot plant beside it, a ladder up to the roof, and a bell rope in the corner that goes up and down by itself. There’s a snail, which goes once round the room every night. Drag to look around, tap the floor to walk, tap things. The buttons below work the thing on the table, open the board, take you up to the roof, in to the bells or over to the snail, and turn you round to the dark doorway and its lantern."></div>
+  <div class="r3-bar"><span class="t">The night shift</span><button id="ns-back" type="button">Step back</button></div>
+  <a class="r3-out" href="lab/sandbox.html">← The sandbox</a>
+  <div class="ns-acts"><button id="ns-table" type="button"><span>The </span>table</button><button id="ns-read" type="button"><span>The </span>board</button><button id="ns-roof" type="button"><span>The </span>roof</button><button id="ns-dark" type="button"><span>The </span>dark</button><button id="ns-bells" type="button"><span>The </span>bells</button><button id="ns-snail" type="button"><span>The </span>snail</button><button id="ns-lantern" type="button" hidden>Take the lantern</button><button id="ns-in" type="button" hidden>Go in</button></div>
+  <p class="r3-hint">Finding the light switch…</p>
+  <div id="r3-say" role="status"></div>
+  <div id="ns-panel" role="dialog" aria-label="The board" hidden></div>
+  <script src="assets/stepback.js?v=1"></script>
+  <script type="module" src="assets/nightshift/kept/010/room.js?v=8"></script>
+  <script type="module" src="assets/nightshift/timeline/door.js?v=1"></script>
+  <script defer src="assets/nightshift/timeline/tally.js?v=4"></script>
+</body>
+</html>
