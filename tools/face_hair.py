@@ -48,32 +48,50 @@ def _lid_points(px, F_, c, r, rot, ortho_inv=None):
         out.append(A + D * t)
     return np.array(out)
 
+def lid_edges(bvh, c, r, lat, n=64):
+    """the model's own lid edges, found by looking: for each step across the eye, rays straight in from the front find where the
+    skin stops covering the eyeball. Returns (upper, lower), each from the inner corner to the outer, as points on the skin right
+    at the opening. (Marie, 25 Dec: lashes rooted from her traced photo edge sat a millimetre or two off the opening, leaving a
+    band of bare lid between the lashes and the eye.)"""
+    up_, lo_ = [], []; step = .00018
+    for i in range(n):
+        x = c[0] + lat * (-1.25 + 2.5 * i / (n - 1)) * r; vis = []
+        for z in np.arange(c[2] - r * 1.1, c[2] + r * 1.1, step):
+            d2 = r * r - (x - c[0]) ** 2 - (z - c[2]) ** 2
+            if d2 <= 0: continue
+            ys = c[1] - math.sqrt(d2)                                           # the front of the eyeball here
+            loc, _, _, _ = bvh.ray_cast(Vector((x, c[1] - .2, z)), Vector((0, 1, 0)))
+            if loc is None or loc.y > ys + .0002: vis.append((z, ys))
+        if len(vis) < 3: continue
+        (z1, y1), (z0, y0) = vis[-1], vis[0]
+        up_.append((x, y1 - .0002, z1 + step)); lo_.append((x, y0 - .0002, z0 - step))
+    up_, lo_ = np.array(up_), np.array(lo_)
+    for ln in (up_, lo_):
+        for _ in range(3): ln[1:-1] = (ln[:-2] + 2 * ln[1:-1] + ln[2:]) / 4      # an even flow, not the mesh's steps
+    return up_, lo_
+
 def lashes(body, WD, es, rot, seed=5):
-    """es: the eye settings (offsets per side). Upper lashes from her traced lid edges; lower from her lower-lid face points."""
-    F_ = json.load(open(os.path.join(WD, 'fit.json'))); M = json.load(open(os.path.join(WD, 'marks.json'))); fp = np.array(M['front_photo'])
-    rnd = random.Random(seed); mat = _mat('lash', LASH_RGB); strands = []; up = np.array((0, 0, 1.))
-    # (Marie, 25 Dec: the lash line sat skewed at one inner and one outer corner) her traced lid edge, laid on the eyeball, is only
-    # where the lid should be; each root is now moved onto the model's own lid margin, the nearest skin to that point
+    """feathery lashes in small mascara clumps, rooted on the model's own lid edges, with a fine dark line along each edge that
+    joins the lashes to the lid and carries the upper and lower lines to meet at the outer corner (Marie, 25 Dec)"""
     from mathutils.bvhtree import BVHTree
     bvh = BVHTree.FromObject(body.obj, bpy.context.evaluated_depsgraph_get())
-    def to_lid(q):
-        loc, _, _, dist = bvh.find_nearest(Vector(tuple(q)))
-        return np.array(loc) if loc is not None and dist < .004 else np.array(q)
-    for side, hp, lower, outer, inner in (('L', 'l-eye', [362, 382, 381, 380, 374, 373, 390, 249, 263], 263, 362), ('R', 'r-eye', [133, 155, 154, 153, 145, 144, 163, 7, 33], 33, 133)):
+    rnd = random.Random(seed); mat = _mat('lash', LASH_RGB); strands = []; liner = []; up = np.array((0, 0, 1.))
+    for side, hp in (('L', 'l-eye'), ('R', 'r-eye')):
         pts = body.helper(hp); c0 = sum(pts, Vector()) / len(pts); r = max((p - c0).length for p in pts) * .945
-        c = np.array(c0) + np.array(es['offsets'].get(side, (0, 0, 0)))
-        ed = np.load(os.path.join(WD, 'lidedge_%s.npy' % side)); ux = ed[:, 0]; uy = ed[:, 2]
-        if abs(ux[0] - fp[inner, 0]) > abs(ux[-1] - fp[inner, 0]): ux, uy = ux[::-1], uy[::-1]      # run every lid from the inner corner to the outer
-        lat = 1. if side == 'L' else -1.                                                            # which way is toward the temple
-        for which, px in (('upper', np.stack([ux, uy], 1)), ('lower', fp[lower])):
-            line = np.array([to_lid(q) for q in _lid_points(px, F_, c, r, rot)])
-            for _ in range(2): line[1:-1] = (line[:-2] + 2 * line[1:-1] + line[2:]) / 4          # an even flow: the raw edge follows the mesh's steps
-            # even spacing along the lash line's own length
+        c = np.array(c0) + np.array(es['offsets'].get(side, (0, 0, 0))); lat = 1. if side == 'L' else -1.     # which way is toward the temple
+        upper, lower = lid_edges(bvh, c, r, lat)
+        if len(upper) < 6: continue
+        meet = (upper[-1] + lower[-1]) / 2                                       # the two lines are drawn together at the outer corner
+        for ln in (upper, lower):
+            k = max(2, len(ln) // 7)
+            for j in range(k): w_ = ((j + 1) / k) ** 1.5; ln[-k + j] = ln[-k + j] * (1 - w_) + meet * w_
+        liner.append((upper, .25, 1.0)); liner.append((lower[len(lower) // 4:], .2, .55))
+        for which, line in (('upper', upper), ('lower', lower)):
             seg = np.linalg.norm(np.diff(line, axis=0), axis=1); acc = np.concatenate([[0], np.cumsum(seg)]); Ltot = acc[-1]
             def at(u): return np.array([np.interp(u * Ltot, acc, line[:, k]) for k in range(3)])
             nclump = 30 if which == 'upper' else 15
             for i in range(nclump):
-                u0, u1 = (.12, .95) if which == 'upper' else (.2, .93)                       # none crowded into the inner corner
+                u0, u1 = (.1, .97) if which == 'upper' else (.22, .95)             # none crowded into the inner corner
                 u = u0 + (u1 - u0) * (i + .5 + rnd.uniform(-.18, .18)) / nclump
                 root = at(u); n = (root - c); n /= np.linalg.norm(n)
                 bell = math.sin(math.pi * min(1, max(0, (u - .02) / .98)) ** .8)                      # short at the inner corner, longest past the middle, easing at the outer corner
@@ -88,13 +106,22 @@ def lashes(body, WD, es, rot, seed=5):
                 tang = at(min(1, u + .01)) - at(max(0, u - .01)); tang /= max(np.linalg.norm(tang), 1e-9)
                 for j in range(k_in):
                     off = (j - (k_in - 1) / 2) * .00042 + rnd.uniform(-.00008, .00008)
-                    r0 = root + tang * off + n * .00015
+                    r0 = root + tang * off
                     dj = d + tang * off * 260 + np.array((rnd.uniform(-.05, .05), 0, rnd.uniform(-.05, .05))); dj /= np.linalg.norm(dj)
                     lj = Lh * rnd.uniform(.86, 1.)
                     tip = (r0 + dj * lj + curl * lj * .55) * .45 + tipc * .55
                     mid = r0 + dj * lj * .55 + curl * lj * .06
                     strands.append((_bez(r0, mid, tip), .12))
-    return _curves('lashes', strands, mat, .00015)
+    out = [_curves('lashes', strands, mat, .00015)]
+    # the lash line itself: a soft dark seam along the lid edge, fullest over the middle and outer part, fine at the inner corner
+    lm = _mat('lashline', (.035, .01, .006), .7)
+    for k, (ln, tip, wgt) in enumerate(liner):
+        cu = bpy.data.curves.new('lashline', 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = .00055 * wgt; cu.bevel_resolution = 2; cu.use_fill_caps = True
+        sp = cu.splines.new('POLY'); sp.points.add(len(ln) - 1)
+        for i, q in enumerate(ln):
+            t = i / (len(ln) - 1); sp.points[i].co = (*q, 1); sp.points[i].radius = max(.15, min(1., .25 + 2.2 * t) * (1. if t < .92 else 1 - (t - .92) / .08 * .6))
+        o = bpy.data.objects.new('lashline', cu); bpy.context.collection.objects.link(o); o.data.materials.append(lm); out.append(o)
+    return out
 
 def skin_from_photo(body, WD, rot):
     """returns f(x, y) -> (point on her skin, outward normal) for a pixel of her front photo: a ray straight into the head from in
