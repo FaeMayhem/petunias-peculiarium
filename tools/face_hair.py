@@ -1,0 +1,143 @@
+"""Petunia's lashes and brows as real hairs (25 Dec 2026).
+
+The earlier face chat's lash and brow code was never saved to either repo, so the standard look had none. Rebuilt here to
+Marie's brief of 25 Dec: feathery lashes, as though mascara has been applied, and fuller brows, both kept in her red.
+What the earlier rounds taught is in "Character mesh checklist - what to check before showing Marie" and is followed here:
+lash roots on the true lash line (where the lid meets the eyeball, not on the face points, which sit above it), running the whole
+lid out to the outer corner, evenly spaced in small mascara clumps; brows low on the brow bone, soft rounded head, fullest at
+the head and body, a fine tail, hairs upward at the head, up-and-out below the middle and down-and-out above it.
+
+Her photos and the files made from them (marks.json, lidedge_*.npy, fit.json) are read from the private work folder only.
+"""
+import os, json, math, random
+import numpy as np
+import bpy
+from mathutils import Vector
+
+LASH_RGB = (.05, .009, .004)        # a deep red-brown: mascara over red lashes
+BROW_RGB = (.46, .085, .014)      # her hair's red, a little deeper so the brows read on pale skin
+
+def _mat(name, rgb, rough=.6):
+    m = bpy.data.materials.new(name); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']
+    b.inputs['Base Color'].default_value = (*rgb, 1); b.inputs['Roughness'].default_value = rough
+    try: b.inputs['Specular IOR Level'].default_value = .12
+    except Exception: pass
+    return m
+
+def _curves(name, strands, mat, r0):
+    """strands: list of (points, taper) with points an (n, 3) array; each becomes a tapering round hair"""
+    cu = bpy.data.curves.new(name, 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = r0; cu.bevel_resolution = 1; cu.use_fill_caps = True
+    for pts, tip in strands:
+        sp = cu.splines.new('POLY'); sp.points.add(len(pts) - 1)
+        for k, p in enumerate(pts):
+            sp.points[k].co = (*p, 1); t = k / (len(pts) - 1); sp.points[k].radius = 1 - (1 - tip) * t ** 1.3
+    o = bpy.data.objects.new(name, cu); bpy.context.collection.objects.link(o); o.data.materials.append(mat); return o
+
+def _bez(p0, p1, p2, n=7):
+    t = np.linspace(0, 1, n)[:, None]; return (1 - t) ** 2 * p0 + 2 * (1 - t) * t * p1 + t ** 2 * p2
+
+def _lid_points(px, F_, c, r, rot, ortho_inv=None):
+    """front-photo pixels of a lid edge -> points on the eyeball's front surface (the lash line), in head coordinates"""
+    yaw, pitch, roll, ls, tx, ty = F_['poses']['front']; s_ = math.exp(ls); R = rot(yaw, pitch, roll); piv = np.array(F_['pivot'])
+    out = []
+    for x, y in px:
+        a = np.array(((x - tx) / s_, 0., -(y - ty) / s_)); d = np.array((0., 1., 0.))          # the point for depth 0, and the way depth runs, in the photo's frame
+        A = piv + a @ R; D = d @ R                                                             # back to head coordinates (Q - piv = Qr @ R)
+        oc = A - c; b_ = 2 * oc.dot(D); cc = oc.dot(oc) - (r * 1.012) ** 2; disc = b_ * b_ - 4 * cc
+        t = (-b_ - math.sqrt(disc)) / 2 if disc > 0 else -b_ / 2                              # the nearer crossing (the front of the eye); off the ball's edge, the nearest point
+        out.append(A + D * t)
+    return np.array(out)
+
+def lashes(body, WD, es, rot, seed=5):
+    """es: the eye settings (offsets per side). Upper lashes from her traced lid edges; lower from her lower-lid face points."""
+    F_ = json.load(open(os.path.join(WD, 'fit.json'))); M = json.load(open(os.path.join(WD, 'marks.json'))); fp = np.array(M['front_photo'])
+    rnd = random.Random(seed); mat = _mat('lash', LASH_RGB); strands = []; up = np.array((0, 0, 1.))
+    # (Marie, 25 Dec: the lash line sat skewed at one inner and one outer corner) her traced lid edge, laid on the eyeball, is only
+    # where the lid should be; each root is now moved onto the model's own lid margin, the nearest skin to that point
+    from mathutils.bvhtree import BVHTree
+    bvh = BVHTree.FromObject(body.obj, bpy.context.evaluated_depsgraph_get())
+    def to_lid(q):
+        loc, _, _, dist = bvh.find_nearest(Vector(tuple(q)))
+        return np.array(loc) if loc is not None and dist < .004 else np.array(q)
+    for side, hp, lower, outer, inner in (('L', 'l-eye', [362, 382, 381, 380, 374, 373, 390, 249, 263], 263, 362), ('R', 'r-eye', [133, 155, 154, 153, 145, 144, 163, 7, 33], 33, 133)):
+        pts = body.helper(hp); c0 = sum(pts, Vector()) / len(pts); r = max((p - c0).length for p in pts) * .945
+        c = np.array(c0) + np.array(es['offsets'].get(side, (0, 0, 0)))
+        ed = np.load(os.path.join(WD, 'lidedge_%s.npy' % side)); ux = ed[:, 0]; uy = ed[:, 2]
+        if abs(ux[0] - fp[inner, 0]) > abs(ux[-1] - fp[inner, 0]): ux, uy = ux[::-1], uy[::-1]      # run every lid from the inner corner to the outer
+        lat = 1. if side == 'L' else -1.                                                            # which way is toward the temple
+        for which, px in (('upper', np.stack([ux, uy], 1)), ('lower', fp[lower])):
+            line = np.array([to_lid(q) for q in _lid_points(px, F_, c, r, rot)])
+            for _ in range(2): line[1:-1] = (line[:-2] + 2 * line[1:-1] + line[2:]) / 4          # an even flow: the raw edge follows the mesh's steps
+            # even spacing along the lash line's own length
+            seg = np.linalg.norm(np.diff(line, axis=0), axis=1); acc = np.concatenate([[0], np.cumsum(seg)]); Ltot = acc[-1]
+            def at(u): return np.array([np.interp(u * Ltot, acc, line[:, k]) for k in range(3)])
+            nclump = 30 if which == 'upper' else 15
+            for i in range(nclump):
+                u0, u1 = (.12, .95) if which == 'upper' else (.2, .93)                       # none crowded into the inner corner
+                u = u0 + (u1 - u0) * (i + .5 + rnd.uniform(-.18, .18)) / nclump
+                root = at(u); n = (root - c); n /= np.linalg.norm(n)
+                bell = math.sin(math.pi * min(1, max(0, (u - .02) / .98)) ** .8)                      # short at the inner corner, longest past the middle, easing at the outer corner
+                if which == 'upper':
+                    Lh = (.0046 + .0042 * bell) * rnd.uniform(.9, 1.08); splay = lat * (-.25 + 1.05 * u)
+                    d = n * .95 + up * .2 + np.array((splay, 0, 0)); curl = up * .6
+                else:
+                    Lh = (.0028 + .0026 * bell) * rnd.uniform(.85, 1.1); splay = lat * (-.2 + .9 * u)
+                    d = n * .75 - up * .5 + np.array((splay, 0, 0)); curl = -up * .28
+                d /= np.linalg.norm(d); tipc = root + d * Lh + curl * Lh * .55                        # the clump's shared tip: mascara draws lashes together
+                k_in = rnd.choice((2, 3, 3)) if which == 'upper' else rnd.choice((1, 2))
+                tang = at(min(1, u + .01)) - at(max(0, u - .01)); tang /= max(np.linalg.norm(tang), 1e-9)
+                for j in range(k_in):
+                    off = (j - (k_in - 1) / 2) * .00042 + rnd.uniform(-.00008, .00008)
+                    r0 = root + tang * off + n * .00015
+                    dj = d + tang * off * 260 + np.array((rnd.uniform(-.05, .05), 0, rnd.uniform(-.05, .05))); dj /= np.linalg.norm(dj)
+                    lj = Lh * rnd.uniform(.86, 1.)
+                    tip = (r0 + dj * lj + curl * lj * .55) * .45 + tipc * .55
+                    mid = r0 + dj * lj * .55 + curl * lj * .06
+                    strands.append((_bez(r0, mid, tip), .12))
+    return _curves('lashes', strands, mat, .00015)
+
+def skin_from_photo(body, WD, rot):
+    """returns f(x, y) -> (point on her skin, outward normal) for a pixel of her front photo: a ray straight into the head from in
+    front, as the fit placed that photo. The face points' own skin vertices can't be trusted for this (a few were matched to the
+    wrong vertex, one at the back of the head), so anything placed from her photo goes through here."""
+    from mathutils.bvhtree import BVHTree
+    F_ = json.load(open(os.path.join(WD, 'fit.json'))); yaw, pitch, roll, ls, tx, ty = F_['poses']['front']; s_ = math.exp(ls); R = rot(yaw, pitch, roll); piv = np.array(F_['pivot'])
+    bvh = BVHTree.FromObject(body.obj, bpy.context.evaluated_depsgraph_get()); D = np.array((0., 1., 0.)) @ R
+    def f(x, y):
+        A = piv + np.array(((x - tx) / s_, 0., -(y - ty) / s_)) @ R
+        loc, nrm, _, _ = bvh.ray_cast(Vector(tuple(A - D * .6)), Vector(tuple(D)))
+        if loc is None: return None, None
+        n_ = np.array(nrm); return np.array(loc), (n_ if n_.dot(D) < 0 else -n_)
+    f.scale = s_; return f
+
+def brows(body, WD, rot, seed=9):
+    """each brow is laid out on her front photo, between the face points along its top and bottom edges, and every point of
+    every hair is then dropped onto her skin. (Marie, 25 Dec: the first read as painted on with a sumi-e brush: one dense,
+    even, single-coloured stroke.) So: fewer and finer hairs with skin showing between them, three shades of her red, uneven
+    lengths, a loose scatter of strays past the edges, and no hard outline."""
+    M = json.load(open(os.path.join(WD, 'marks.json'))); fp = np.array(M['front_photo']); rnd = random.Random(seed)
+    mats = [_mat('brow%d' % k, c_, .65) for k, c_ in enumerate(((.4, .08, .016), (.27, .05, .012), (.5, .13, .035)))]
+    skin = skin_from_photo(body, WD, rot); mm = skin.scale / 1000.; strands = [[], [], []]          # pixels per millimetre
+    for side, upper, lower in (('R', [107, 66, 105, 63, 70], [55, 65, 52, 53, 46]), ('L', [336, 296, 334, 293, 300], [285, 295, 282, 283, 276])):   # each from the head (by the nose) to the tail
+        U = fp[upper].astype(float); Lw = fp[lower].astype(float); ts = np.linspace(0, 1, 5)
+        def cu(A, s): return np.array([np.interp(s, ts, A[:, k]) for k in range(2)])
+        for h in range(300):
+            s = rnd.random() ** 1.1 * .98 + .01
+            width = 1. if s < .5 else 1 - .8 * ((s - .5) / .5) ** 1.2              # full through the head and body, fining to the tail
+            if s < .1 and rnd.random() > .45 + .55 * s / .1: continue               # the head end soft and rounded, not cut off square
+            if rnd.random() > .5 + .5 * width: continue
+            v = .5 + (rnd.random() - .5) * width * (1.35 if rnd.random() < .12 else .9)     # a few strays past the edges
+            lo, hi = cu(Lw, s), cu(U, s); root = lo + (hi - lo) * v
+            upv = hi - lo; upv /= max(np.linalg.norm(upv), 1e-9)
+            tan = cu(U, min(1, s + .05)) + cu(Lw, min(1, s + .05)) - cu(U, max(0, s - .05)) - cu(Lw, max(0, s - .05)); tan /= max(np.linalg.norm(tan), 1e-9)
+            if s < .12: d = upv * .62 + tan * .68                                   # the head: hairs rise, leaning out along the brow (bolt upright they made a spiky tuft)
+            else: d = tan * .9 + upv * (.34 - .68 * v)                              # below the middle up and out, above it down and out, meeting along the brow's spine
+            d /= np.linalg.norm(d); a_ = rnd.gauss(0, .2); d = np.array((d[0] * math.cos(a_) - d[1] * math.sin(a_), d[0] * math.sin(a_) + d[1] * math.cos(a_)))   # no two hairs quite parallel
+            Lh = ((5.0 + 14 * s) if s < .12 else 6.6 if s < .6 else 6.6 - 3.0 * (s - .6) / .4) * rnd.uniform(.5, 1.05) * mm
+            pts = []
+            for k in range(6):
+                q, n_ = skin(*(root + d * Lh * k / 5))
+                if q is None: break
+                pts.append(q + n_ * (.0002 + .001 * math.sin(math.pi * .5 * k / 5)))
+            if len(pts) == 6: strands[rnd.choice((0, 0, 1, 1, 2))].append((np.array(pts), .08))
+    return [_curves('brows%d' % k, st, mats[k], .000045) for k, st in enumerate(strands)]

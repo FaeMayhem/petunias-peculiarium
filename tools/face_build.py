@@ -971,6 +971,9 @@ def dress_head(s, body, hair=None):
     else:
         es['iris'] = tuple(c * .58 for c in es['iris']); CM.PUPIL = .145
     CM.eyes(body, **es)
+    if not os.environ.get('PEC_NO_FACEHAIR'):                      # her lashes and brows as real hairs (face_hair.py, 25 Dec 2026)
+        import face_hair as FH
+        FH.lashes(body, WD, es, rot); FH.brows(body, WD, rot)
     if os.environ.get('PEC_HAIR2'):
         # the new hair (19 Dec): a Gibson girl updo groomed with Blender's own procedural hair tools (hair_gibson.py), and lashes
         import hair_gibson as HG
@@ -989,8 +992,9 @@ def drawn_face(body, k=1.7):
     temples and round the eye sockets. The skin is moved in along its own direction by a millimetre or three, in soft-edged
     areas found from her own face points, and nowhere near the lid edges or the lips. k is how unwell (1.7 is the usual)."""
     from mathutils import Vector
-    F_, P = fitted_points(); M = json.load(open(os.path.join(WD, 'marks.json'))); mv = np.array(M['mesh_verts'])
-    L_ = lambda i: np.array(P[mv[i]], float)
+    import face_hair as FH
+    M = json.load(open(os.path.join(WD, 'marks.json'))); fp = np.array(M['front_photo']); skin = FH.skin_from_photo(body, WD, rot)
+    L_ = lambda i: skin(*fp[i])[0]          # each face point found on her skin through her front photo (a few of the points' own vertices are mismatched)
     spots = []                                                        # (centre, reach in metres, depth in metres at k = 1.7)
     for a, b_, tm, tr, lat in ((147, 207, 21, 119, 226), (376, 427, 251, 348, 446)):
         spots += [((L_(a) + L_(b_)) / 2, .04, .0038), (L_(tm), .03, .0017), (L_(tr), .018, .0012), (L_(lat) + np.array((0, .004, -.004)), .015, .0010)]
