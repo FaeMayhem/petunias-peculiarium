@@ -889,6 +889,10 @@ def dress_head(s, body, hair=None):
         # plainer than before (Marie: still very faint to the naked eye), and a touch of it on the face and neck too, so they match
         lz = N.new('ShaderNodeMath'); lz.operation = 'ADD'; L(lowz.outputs[0], lz.inputs[0]); L(times(upz, .32), lz.inputs[1])
         lf = times(times(times(blot, marb), lz.outputs[0]), min(.95, float(os.environ.get('PEC_LIVOR', '.9')) * uk))
+        # (Marie, 25 Dec: heavy near one armpit) the thick patches come down by about half, the light mottling goes up by 8%:
+        # below about a third it is simply a little stronger; above that it rises only a quarter as fast
+        soft = N.new('ShaderNodeMath'); soft.operation = 'MULTIPLY_ADD'; L(lf, soft.inputs[0]); soft.inputs[1].default_value = .25; soft.inputs[2].default_value = .27
+        lmin = N.new('ShaderNodeMath'); lmin.operation = 'MINIMUM'; L(times(lf, 1.08), lmin.inputs[0]); L(soft.outputs[0], lmin.inputs[1]); lf = lmin.outputs[0]
         if z_lips is not None: lf = times(lf, nl.outputs[0])
         col = mixc('MIX', lf, col, (.3, .11, .36, 1))
     # 3. a faint pallor (the character brief): a little colour taken out, a touch cooler, everywhere alike so face and body agree.
