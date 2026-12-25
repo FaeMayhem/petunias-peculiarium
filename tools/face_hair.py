@@ -64,7 +64,14 @@ def lid_edges(bvh, c, r, lat, n=64):
             if loc is None or loc.y > ys + .0002: vis.append((z, ys))
         if len(vis) < 3: continue
         (z1, y1), (z0, y0) = vis[-1], vis[0]
-        up_.append((x, y1 - .0002, z1 + step)); lo_.append((x, y0 - .0002, z0 - step))
+        # the roots go on the FRONT of the lid at its very rim, not on the eyeball behind it: rooted on the eyeball, each lash
+        # ran hidden behind the lid and came out higher up, leaving the lid's rim (the waterline) bare between lash and eye
+        def rim(z, dz, yb):
+            for k in range(1, 5):
+                loc, _, _, _ = bvh.ray_cast(Vector((x, c[1] - .2, z + dz * k)), Vector((0, 1, 0)))
+                if loc is not None and loc.y < yb + .0002: return (x, loc.y - .00012, z + dz * (k - .6))
+            return (x, yb - .0002, z + dz)
+        up_.append(rim(z1, step, y1)); lo_.append(rim(z0, -step, y0))
     up_, lo_ = np.array(up_), np.array(lo_)
     for ln in (up_, lo_):
         for _ in range(3): ln[1:-1] = (ln[:-2] + 2 * ln[1:-1] + ln[2:]) / 4      # an even flow, not the mesh's steps
