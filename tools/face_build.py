@@ -1022,7 +1022,9 @@ def finish_look(s, body):
     if os.environ.get('PEC_BUST'): tgt = tgt + Vector((0, 0, -.05))          # PEC_BUST: aim lower and stand further back, so the chest and shoulders show
     for name, d in ([] if os.environ.get('PEC_ONLY') else [v_ for v_ in [('front', Vector((0, -1, 0))), ('three-quarter', Vector((-.7, -.72, 0))), ('ref-angle', Vector((-.55, -.82, .2))), ('left', Vector((1, -.02, 0))), ('right', Vector((-1, -.02, 0)))] if not os.environ.get('PEC_VIEWS') or v_[0] in os.environ['PEC_VIEWS'].split(',')]):
         cd = bpy.data.cameras.new(name); cd.lens = 70; c = bpy.data.objects.new(name, cd); bpy.context.collection.objects.link(c)
-        c.location = tgt + d.normalized() * (1.0 if os.environ.get('PEC_BUST') else .75) + Vector((0, 0, .02)); c.rotation_euler = (tgt - c.location).to_track_quat('-Z', 'Y').to_euler(); s.camera = c
+        if os.environ.get('PEC_EYESCAM'):                                    # PEC_EYESCAM: both eyes and brows only, large enough to judge single lashes
+            cd.lens = 215; tgt = Vector((0, mid.y, mid.z + .008)); s.render.resolution_x, s.render.resolution_y = 1400, 600
+        c.location = tgt + d.normalized() * (1.0 if os.environ.get('PEC_BUST') else .75) + Vector((0, 0, 0 if os.environ.get('PEC_EYESCAM') else .02)); c.rotation_euler = (tgt - c.location).to_track_quat('-Z', 'Y').to_euler(); s.camera = c
         s.render.filepath = os.path.join(WD, 'look-%s.png' % name); bpy.ops.render.render(write_still=True)
     if os.environ.get('PEC_HEADCAM'):
         # head-only close-ups for judging hair (19 Dec): front, three-quarter and back three-quarter, at a size where curls show
