@@ -870,14 +870,26 @@ def dress_head(s, body, hair=None):
             ab2 = N.new('ShaderNodeMath'); ab2.operation = 'ABSOLUTE'; L(ab.outputs[0], ab2.inputs[0]); return ramp(ab2.outputs[0], .0, width, 1., 0.)
         vmax = N.new('ShaderNodeMath'); vmax.operation = 'MAXIMUM'; L(wind(13., .009), vmax.inputs[0]); L(times(wind(31., .012), .7), vmax.inputs[1]); vein = vmax.outputs[0]
         vshow = ramp(noise(8., 2., .5).outputs['Fac'], .5, .64, 0., 1.)
-        vf = times(times(times(vein, vshow), upz), min(.95, float(os.environ.get('PEC_VEINS', '.5')) * uk))
+        # (Marie, 25 Dec) the veining carries on down the body where veins show naturally: the inner arms and inner thighs
+        # (skin that faces in toward the body's middle), and more lightly across the chest and the front of the torso
+        sepn = N.new('ShaderNodeSeparateXYZ'); L(geo.outputs['Normal'], sepn.inputs[0])
+        sgn = N.new('ShaderNodeMath'); sgn.operation = 'SIGN'; L(sepz.outputs['X'], sgn.inputs[0])
+        absx = N.new('ShaderNodeMath'); absx.operation = 'ABSOLUTE'; L(sepz.outputs['X'], absx.inputs[0])
+        medial = times(ramp(times(sepn.outputs['X'], sgn.outputs[0]), -.15, -.75, 0., 1.), ramp(absx.outputs[0], .06, .14, 0., 1.))
+        front = ramp(sepn.outputs['Y'], -.3, -.9, 0., .5)
+        bm_ = N.new('ShaderNodeMath'); bm_.operation = 'MAXIMUM'; L(times(medial, .95), bm_.inputs[0]); L(front, bm_.inputs[1])
+        vz = N.new('ShaderNodeMath'); vz.operation = 'ADD'; vz.use_clamp = True; L(upz, vz.inputs[0]); L(times(bm_.outputs[0], lowz.outputs[0]), vz.inputs[1])
+        vf = times(times(times(vein, vshow), vz.outputs[0]), min(.95, float(os.environ.get('PEC_VEINS', '.5')) * uk))
         if z_lips is not None:
             nl = N.new('ShaderNodeMath'); nl.operation = 'SUBTRACT'; nl.inputs[0].default_value = 1.; L(z_lips, nl.inputs[1]); vf = times(vf, nl.outputs[0])
         col = mixc('MIX', vf, col, (.2, .33, .6, 1))
         # livor: a very faint purplish mottling on the large surfaces (chest, arms, back, thighs), in soft patches with a marbled edge
         blot = ramp(noise(3.5, 4., .6).outputs['Fac'], .38, .6, 0., 1.)        # soft, uneven patches are the body of it
         marb = times(ramp(vedge(11., .3), .0, .35, 1., .72), ramp(noise(20., 2., .5).outputs['Fac'], .3, .7, .78, 1.))   # a broken, lacy darkening inside them (a clean net of lines read as a giraffe's hide)
-        lf = times(times(times(blot, marb), lowz.outputs[0]), min(.9, float(os.environ.get('PEC_LIVOR', '.62')) * uk))
+        # plainer than before (Marie: still very faint to the naked eye), and a touch of it on the face and neck too, so they match
+        lz = N.new('ShaderNodeMath'); lz.operation = 'ADD'; L(lowz.outputs[0], lz.inputs[0]); L(times(upz, .32), lz.inputs[1])
+        lf = times(times(times(blot, marb), lz.outputs[0]), min(.95, float(os.environ.get('PEC_LIVOR', '.9')) * uk))
+        if z_lips is not None: lf = times(lf, nl.outputs[0])
         col = mixc('MIX', lf, col, (.36, .17, .42, 1))
     # 3. a faint pallor (the character brief): a little colour taken out, a touch cooler, everywhere alike so face and body agree.
     # When she is unwell it goes on first (below), so the blues and purples laid over it keep their colour.
@@ -904,10 +916,14 @@ def dress_head(s, body, hair=None):
     o.data.materials.clear(); o.data.materials.append(m)
     CM.PUPIL = .125                                                             # her pupils are small in daylight
     es = eye_settings(body)
+    # (Marie, 25 Dec, second thought: "reverse the eye colours") the pale iris reads cold and the deep one warm, so each goes with
+    # the complexion it suits: well, her eyes are a deeper blue-grey with a slightly wider pupil; unwell, they pale to an icy
+    # grey-blue round a small hard pupil, which is where the feral look comes from now.
     if unwell:
-        # (Marie, 25 Dec) her eyes darken and go feral: the iris deeper, its rim heavier, the pupil a little wider
-        dk = max(.3, 1 - .32 * uk); es['iris'] = tuple(c * dk for c in es['iris']); CM.PUPIL = .125 + .022 * uk
+        pk = min(1.45, 1 + .16 * uk); es['iris'] = (es['iris'][0] * pk * .9, es['iris'][1] * pk, es['iris'][2] * pk * 1.08); CM.PUPIL = .112
         drawn_face(body, uk)
+    else:
+        es['iris'] = tuple(c * .58 for c in es['iris']); CM.PUPIL = .145
     CM.eyes(body, **es)
     if os.environ.get('PEC_HAIR2'):
         # the new hair (19 Dec): a Gibson girl updo groomed with Blender's own procedural hair tools (hair_gibson.py), and lashes
