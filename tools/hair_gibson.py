@@ -511,15 +511,15 @@ def gibson(body, seed=19, density=float(os.environ.get('PEC_HAIR_DENSITY', '5600
         hs = {v.index: S['pad'](v.co) if S['on_scalp'](v.co) else 0. for v in bm.verts}
         # and (26 Dec) carried on thinly over the rest of the scalp, well inside the hairline, as an undercoat: pink scalp showed
         # through the gaps under the bun and at the nape
-        inn = {v.index: S['on_scalp'](v.co) and S['dhl'](v.co) > .016 for v in bm.verts}
+        inn = {v.index: S['on_scalp'](v.co) and S['dhl'](v.co) > .024 for v in bm.verts}
         bmesh.ops.delete(bm, geom=[f for f in bm.faces if min(hs[v.index] for v in f.verts) < .0045 and not all(inn[v.index] for v in f.verts)], context='FACES')
-        for v in bm.verts: v.co = v.co + v.normal * max(.0006 if inn[v.index] else 0., hs[v.index] * .95 - .0005)      # close under the hair: further down, daylight showed through the thin top edge of the roll
+        for v in bm.verts: v.co = v.co + v.normal * max(.00015 if inn[v.index] else 0., hs[v.index] * .95 - .0005)      # close under the hair: further down, daylight showed through the thin top edge of the roll
         pm = bpy.data.meshes.new('hair-rat'); bm.to_mesh(pm); bm.free()
         po = bpy.data.objects.new('hair-rat', pm); bpy.context.collection.objects.link(po)
         po.parent = ob.parent; po.matrix_parent_inverse = po.parent.matrix_world.inverted()
         rm = bpy.data.materials.new('hair-rat'); rm.use_nodes = True; rb = rm.node_tree.nodes['Principled BSDF']
         rb.inputs['Base Color'].default_value = (.16, .04, .012, 1); rb.inputs['Roughness'].default_value = .9
-        pm.materials.append(rm); po.modifiers.new('s', 'SUBSURF').levels = 1
+        pm.materials.append(rm)          # (no smoothing modifier: rounding the patch's edges pushed a disc of it out through the hair behind the ear)
         for pl in pm.polygons: pl.use_smooth = True
         print('rat: %d faces' % len(pm.polygons))
         # and a small soft form inside the bun, the same stuff, so the coil has a middle and no scalp shows down its centre
