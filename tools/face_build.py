@@ -1032,7 +1032,7 @@ def finish_look(s, body):
     w = s.world.node_tree.nodes['Background']; w.inputs[0].default_value = (.32, .32, .34, 1); w.inputs[1].default_value = .9
     area((-.6, -1.2, mid.z + .5), 30, 1.2, (1, .96, .92), rot=(.9, 0, -.45)); area((.9, -.8, mid.z + .1), 12, 1.2, (.95, .97, 1), rot=(1.3, 0, .9))
     area((0, 1.2, mid.z + .3), 8, 1.2, (1, 1, 1), rot=(-1.2, 0, 0))
-    s.render.resolution_x, s.render.resolution_y = 700, 860; s.cycles.samples = 48
+    s.render.resolution_x, s.render.resolution_y = 700, 860; s.cycles.samples = int(os.environ.get('PEC_SAMPLES', '48'))      # PEC_SAMPLES: more for a final picture
     if os.environ.get('PEC_BUST'): tgt = tgt + Vector((0, 0, -.05))          # PEC_BUST: aim lower and stand further back, so the chest and shoulders show
     for name, d in ([] if os.environ.get('PEC_ONLY') else [v_ for v_ in [('front', Vector((0, -1, 0))), ('three-quarter', Vector((-.7, -.72, 0))), ('ref-angle', Vector((-.55, -.82, .2))), ('left', Vector((1, -.02, 0))), ('right', Vector((-1, -.02, 0)))] if not os.environ.get('PEC_VIEWS') or v_[0] in os.environ['PEC_VIEWS'].split(',')]):
         cd = bpy.data.cameras.new(name); cd.lens = 70; c = bpy.data.objects.new(name, cd); bpy.context.collection.objects.link(c)
