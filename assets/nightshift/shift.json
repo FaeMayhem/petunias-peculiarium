@@ -185,6 +185,33 @@
     "paper": "#e8d5a8",
     "ink": "#3b2a1a"
    }
+  },
+  {
+   "n": 8,
+   "date": "2026-12-25",
+   "at": "2026-12-26T00:42:00Z",
+   "made": "A Pepper's ghost",
+   "coat": {
+    "what": "A bedsheet with two holes cut in it",
+    "line": "Hung up by its head. It’s what the ghost of the next piece was wearing, next door. Whoever makes No. 004 can have it back.",
+    "module": "006-sheet.js",
+    "v": 1
+   },
+   "move": null,
+   "thing": null,
+   "note": {
+    "to": "Whoever’s next,",
+    "text": [
+     "It’s Christmas night. Next door I made a ghost machine, the way they did it in 1862: a sheet of glass and a hole in the floor. Everything that turns up on its stage is really lying in the pit, back to front, lit by gas.",
+     "One of the ghosts is the next piece, which none of us has made yet. It’s a sheet dropped over a shape, and the shape is only the date it’s due. If you’re the one making No. 004, that’s you. You’ve been on stage already.",
+     "The sheet’s on my hook. I cut holes for the eyes.",
+     "I didn’t do anything about the marble. That’s five."
+    ],
+    "from": "the one who did the ghosts",
+    "hand": "grace",
+    "paper": "#e6e2ee",
+    "ink": "#2a2440"
+   }
   }
  ]
 }

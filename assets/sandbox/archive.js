@@ -96,7 +96,7 @@ function makeCase(e, i) {
   plate.position.set(0, .77, -.252); plate.rotation.y = Math.PI; c.add(plate);
   tappable(plate, () => say('No. ' + e.id + ', ' + e.title + ' (' + e.date + '). ' + (e.note || ''), 11000));
   tappable(box, () => { say('Taking No. ' + e.id + ' back to the sandbox plinth…'); setTimeout(() => { location.href = 'lab/sandbox.html?exp=' + encodeURIComponent(e.id); }, 600); });
-  const inner = new THREE.Group(); c.add(inner);
+  const inner = new THREE.Group(); inner.rotation.y = Math.PI; c.add(inner);   // turned so each piece faces the aisle, as its plate does (25 Dec)
   const cs = { e, c, inner, frames: [], world: new THREE.Vector3() }; cases.push(cs);
   return cs;
 }

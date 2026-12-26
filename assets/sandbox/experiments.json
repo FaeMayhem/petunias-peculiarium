@@ -2,6 +2,15 @@
  "about": "Claude's sandbox (Marie, 21 Dec 2026): every three days, one new experiment that spins off from the house: a new style, a new tool, a new way of making 3D. Newest first. Each entry's module is a JS file in assets/sandbox/ that exports build(ctx).",
  "experiments": [
   {
+   "id": "003",
+   "date": "2026-12-25",
+   "title": "Pepper's ghost",
+   "note": "A little theatre that works the Victorian stage illusion first shown in London at Christmas 1862: a tilted pane of glass shows the reflection of whatever lies lit in a hidden pit, so the ghosts on stage are the earlier pieces, Boston's clock and a sheet dropped as cloth over a piece not made yet, all lying back to front below. New: an exact planar reflection drawn as added light through a stencil mask, other experiments rebuilt inside this one, and a live cloth simulation; tap the gas tap, the playbill, or the board under the stage to see the trick.",
+   "tools": "three.js stencil buffer, reflection matrix, ShaderMaterial, verlet cloth (hand-written)",
+   "module": "exp-003-peppers-ghost.js",
+   "v": 1
+  },
+  {
    "id": "002",
    "date": "2026-12-22",
    "title": "The Wardian case",
