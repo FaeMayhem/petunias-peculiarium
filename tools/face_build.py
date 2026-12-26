@@ -1077,9 +1077,9 @@ def finish_look(s, body):
         s.render.filepath = os.path.join(WD, 'look-%s.png' % name); bpy.ops.render.render(write_still=True)
     if os.environ.get('PEC_HEADCAM'):
         # head-only close-ups for judging hair (19 Dec): front, three-quarter and back three-quarter, at a size where curls show
-        s.render.resolution_x, s.render.resolution_y = 1000, 1100
+        hk_ = float(os.environ.get('PEC_HEADCAM_PX', 1.)); s.render.resolution_x, s.render.resolution_y = int(1000 * hk_), int(1100 * hk_)      # PEC_HEADCAM_PX=1.4 for the sharp finals
         hc_ = Vector((0, mid.y + .05, mid.z + .035))
-        for nm, d in [v_ for v_ in (('front', Vector((0, -1, .08))), ('tq', Vector((-.62, -.78, .12))), ('back', Vector((.6, .75, .25))))
+        for nm, d in [v_ for v_ in (('front', Vector((0, -1, .08))), ('tq', Vector((-.62, -.78, .12))), ('back', Vector((.6, .75, .25))), ('side', Vector((-1, -.03, .05))))
                       if v_[0] in os.environ.get('PEC_HEADCAM_VIEWS', 'front,tq,back').split(',')]:
             cd = bpy.data.cameras.new('headcam'); cd.lens = 85; cd.clip_start = .01; c = bpy.data.objects.new('headcam', cd); bpy.context.collection.objects.link(c)
             c.location = hc_ + d.normalized() * .62; c.rotation_euler = (hc_ - c.location).to_track_quat('-Z', 'Y').to_euler(); s.camera = c
