@@ -166,6 +166,8 @@ def eyes(body, iris=(.22, .38, .18), profile=None, offsets=None, caruncle=None):
                 if not rm: break
                 e.remove(rm[0])
             for k, col in enumerate(profile): e.new(.46 * (k + .5) / len(profile)).color = tuple(col) + (1,)
+            # (Marie, 26 Dec: "add the dark rim to the iris") the limbal ring: the iris darkens over its outer tenth into a soft dark edge
+            lc_ = profile[-1]; e.new(.415).color = (lc_[0] * .55, lc_[1] * .55, lc_[2] * .6, 1); e.new(.447).color = (.03, .035, .045, 1)
         mr = N.new('ShaderNodeMath'); mr.operation = 'DIVIDE'; L(ln.outputs['Value'], mr.inputs[0]); mr.inputs[1].default_value = r * IRIS_K   # IRIS_K < 1 makes the iris (and pupil) smaller
         L(mr.outputs[0], rp.inputs['Fac'])
         # fine radial fibres: a noise that changes only with the angle round the pupil (the direction, not the distance)
@@ -176,7 +178,8 @@ def eyes(body, iris=(.22, .38, .18), profile=None, offsets=None, caruncle=None):
         fmix = N.new('ShaderNodeMix'); fmix.data_type = 'FLOAT'; L(irisband.outputs[0], fmix.inputs['Factor']); fmix.inputs['A'].default_value = 1; L(fm.outputs['Result'], fmix.inputs['B'])
         mul = N.new('ShaderNodeMix'); mul.data_type = 'RGBA'; mul.blend_type = 'MULTIPLY'; mul.inputs['Factor'].default_value = 1
         L(rp.outputs['Color'], mul.inputs['A']); L(fmix.outputs['Result'], mul.inputs['B']); L(mul.outputs['Result'], b.inputs['Base Color'])
-        b.inputs['Roughness'].default_value = .05; b.inputs['Coat Weight'].default_value = 1
+        b.inputs['Roughness'].default_value = .05; b.inputs['Coat Weight'].default_value = 0 if os.environ.get('PEC_EYE_NOCOAT') else 1
+        b.inputs['Coat IOR'].default_value = 1.376; b.inputs['Coat Roughness'].default_value = .02      # a cornea, not varnish: a real one mirrors about 2.5% straight on
         if offsets and side in offsets: c = c + Vector(offsets[side])
         o = sph(r, tuple(c), m, name='eye' + side)
         # the cornea: the eyeball's front swells into a clear dome over the iris, standing about 2.2 mm proud of the white as a real
@@ -184,7 +187,7 @@ def eyes(body, iris=(.22, .38, .18), profile=None, offsets=None, caruncle=None):
         # A finer sphere first, so the dome's edge is smooth; the shape is the larger of the white and the dome at each direction.
         import bmesh
         bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=96, v_segments=48, radius=r); bm.to_mesh(o.data); bm.free()
-        h, rc = r * .18, r * .62; cy = -(r + h - rc)                      # the dome's centre, on the line looking forward (-y)
+        h, rc = r * (.0001 if os.environ.get('PEC_EYE_NODOME') else .18), r * .62; cy = -(r + h - rc)                      # the dome's centre, on the line looking forward (-y)
         for v in o.data.vertices:
             d = v.co.normalized(); dc = d.y * cy
             t = dc + math.sqrt(max(dc * dc - cy * cy + rc * rc, 0))      # where the ray from the centre meets the dome

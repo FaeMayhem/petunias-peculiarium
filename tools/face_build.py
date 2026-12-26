@@ -983,10 +983,18 @@ def dress_head(s, body, hair=None):
         pk = min(1.45, 1 + .16 * uk); es['iris'] = (es['iris'][0] * pk * .9, es['iris'][1] * pk, es['iris'][2] * pk * 1.08); CM.PUPIL = .112
         drawn_face(body, uk)
     else:
-        es['iris'] = tuple(c * .58 for c in es['iris']); CM.PUPIL = .145
+        es['iris'] = tuple(c * .58 for c in es['iris']); CM.PUPIL = .13          # (26 Dec) nearer her own small daylight pupils
     CM.eyes(body, **es)
     if not os.environ.get('PEC_NO_FACEHAIR'):                      # her lashes and brows as real hairs (face_hair.py, 25 Dec 2026)
         import face_hair as FH
+        if os.environ.get('PEC_DUMP'):
+            for o_ in bpy.data.objects:
+                if o_.type == 'MESH':
+                    for sd_ in ('L', 'R'):
+                        e_ = bpy.data.objects.get('eye' + sd_)
+                        if e_ is None: continue
+                        c_ = e_.matrix_world.translation; n_ = sum(1 for v in o_.data.vertices if (o_.matrix_world @ v.co - c_).length < .013)
+                        print('DUMP', o_.name, 'verts within 13 mm of eye', sd_, ':', n_, 'of', len(o_.data.vertices), 'hidden' if o_.hide_render else 'shown')
         FH.lashes(body, WD, es, rot); FH.brows(body, WD, rot)
     if os.environ.get('PEC_HAIR2'):
         # the new hair (19 Dec): a Gibson girl updo groomed with Blender's own procedural hair tools (hair_gibson.py), and lashes
@@ -1030,8 +1038,19 @@ def finish_look(s, body):
     le = sum(body.helper('l-eye'), Vector()) / len(body.helper('l-eye')); re = sum(body.helper('r-eye'), Vector()) / len(body.helper('r-eye'))
     mid = (le + re) / 2; tgt = Vector((0, mid.y + .03, mid.z - .04))
     w = s.world.node_tree.nodes['Background']; w.inputs[0].default_value = (.32, .32, .34, 1); w.inputs[1].default_value = .9
-    area((-.6, -1.2, mid.z + .5), 30, 1.2, (1, .96, .92), rot=(.9, 0, -.45)); area((.9, -.8, mid.z + .1), 12, 1.2, (.95, .97, 1), rot=(1.3, 0, .9))
-    area((0, 1.2, mid.z + .3), 8, 1.2, (1, 1, 1), rot=(-1.2, 0, 0))
+    key = area((-.6, -1.2, mid.z + .5), 30, 1.2, (1, .96, .92), rot=(.9, 0, -.45)); area((.9, -.8, mid.z + .1), 12, 1.2, (.95, .97, 1), rot=(1.3, 0, .9))
+    rim = area((0, 1.2, mid.z + .3), 8, 1.2, (1, 1, 1), rot=(-1.2, 0, 0))
+    if not os.environ.get('PEC_OLD_LIGHT'):
+        # 26 Dec 2026, found while chasing a "second outline" on her irises (Marie): the room lamps are made invisible to shiny
+        # surfaces (right for the rooms), so here nothing shiny was lit by the lamps at all. Her eyes mirrored only the flat grey
+        # backdrop, a milky veil over the iris broken where her own nose and lids were reflected (the second outline), with no
+        # catchlight; her hair, which is all sheen, was lit by the backdrop alone and looked like felt; her skin had no highlight.
+        # Now the key and the rim light do light shiny things: a catchlight, a sheen on the hair, a highlight on the skin. The key
+        # is a smaller box so the catchlight is a window, not a veil, and the backdrop is dimmed in reflections only.
+        key.visible_glossy = True; key.data.size = .55; rim.visible_glossy = True
+        nt_ = s.world.node_tree; lp = nt_.nodes.new('ShaderNodeLightPath'); mx_ = nt_.nodes.new('ShaderNodeMix'); mx_.data_type = 'FLOAT'
+        mx_.inputs['A'].default_value = .9; mx_.inputs['B'].default_value = .3
+        nt_.links.new(lp.outputs['Is Glossy Ray'], mx_.inputs['Factor']); nt_.links.new(mx_.outputs['Result'], w.inputs[1])
     s.render.resolution_x, s.render.resolution_y = 700, 860; s.cycles.samples = int(os.environ.get('PEC_SAMPLES', '48'))      # PEC_SAMPLES: more for a final picture
     if os.environ.get('PEC_BUST'): tgt = tgt + Vector((0, 0, -.05))          # PEC_BUST: aim lower and stand further back, so the chest and shoulders show
     for name, d in ([] if os.environ.get('PEC_ONLY') else [v_ for v_ in [('front', Vector((0, -1, 0))), ('three-quarter', Vector((-.7, -.72, 0))), ('ref-angle', Vector((-.55, -.82, .2))), ('left', Vector((1, -.02, 0))), ('right', Vector((-1, -.02, 0)))] if not os.environ.get('PEC_VIEWS') or v_[0] in os.environ['PEC_VIEWS'].split(',')]):
@@ -1583,6 +1602,9 @@ def eyefit():
         cur = Pn[mv[ring]]; tt = np.linspace(0, len(cur) - 1, 200)
         return tt / (len(cur) - 1), np.stack([np.interp(tt, np.arange(len(cur)), cur[:, k]) for k in range(3)], 1)
     for side, ring in (('R', [33, 246, 161, 160, 159, 158, 157, 173, 133]), ('L', [263, 466, 388, 387, 386, 385, 384, 398, 362])):   # outer corner first
+        # (Marie, 26 Dec: "the right eye looks slightly more closed than it should be") her right lid does sit lower in the
+        # photo, but brought the whole way down, under the hood, it read as half shut: that side comes down less, with a lighter fold
+        gs = gain * (.6 if side == 'R' else 1.); hs_ = hood * (.8 if side == 'R' else 1.)
         ed = np.load(os.path.join(WD, 'lidedge_%s.npy' % side)); ey = np.convolve(np.pad(ed[:, 2].astype(float), 4, mode='edge'), np.ones(9) / 9, 'valid')
         for it in range(3):
             Pn = P + total; u, line = lid_line(Pn, ring); lp = front_px(line)
@@ -1591,18 +1613,18 @@ def eyefit():
             dzl = np.convolve(np.pad(dzl, 12, mode='edge'), np.ones(25) / 25, 'valid') * np.sin(np.pi * u) ** .5
             if it == 0: print('%s upper lid edge against her traced edge, mm (+ = head lower), outer to inner: %s' % (side, np.round(dzl[::25] * 1000, 1)))
             Pb = Pn[body]; dd, jj = cKDTree(line).query(Pb); up_ = np.clip((Pb[:, 2] - line[jj, 2]) / .0015 + 1, 0, 1)
-            total[body, 2] += dzl[jj] * gain * np.exp(-(dd / .0045) ** 2) * up_ * (Pb[:, 1] < line[:, 1].max() + .012)
+            total[body, 2] += dzl[jj] * gs * np.exp(-(dd / .0045) ** 2) * up_ * (Pb[:, 1] < line[:, 1].max() + .012)
         # the hood
         Pn = P + total; u, line = lid_line(Pn, ring); Pb = Pn[body]; sg = 1 if line[0, 0] > 0 else -1
         d2, jj = cKDTree(line[:, [0, 2]]).query(Pb[:, [0, 2]]); h = Pb[:, 2] - line[jj, 2]; uu = u[jj]
         near = (Pb[:, 1] < line[:, 1].max() + .014) & (np.abs(Pb[:, 0] - line[:, 0].mean()) < .03)
         wl = np.interp(uu, [0, .45, .85, 1], [1, 1, .3, .12])                           # deepest over the outer half, little by the nose
         g = np.sin(np.pi * np.clip((h - .0012) / .0082, 0, 1) ** .8) ** 1.2 * (d2 < .0125)   # a fold whose fullest part hangs low, about 3 to 4 mm above the lash line
-        total[body, 2] -= .0034 * hood * wl * g * near; total[body, 1] -= .0027 * hood * wl * g * near
+        total[body, 2] -= .0034 * hs_ * wl * g * near; total[body, 1] -= .0027 * hs_ * wl * g * near
         # and on past the outer corner: the fold runs down and outward, a little lower than the corner itself
         oc = line[0]; lat = (Pb[:, 0] - oc[0]) * sg; hz = Pb[:, 2] - oc[2]
-        w2 = np.clip(1 - np.abs(lat - .004) / .007, 0, 1) * np.clip(1 - np.abs(hz - .003) / .007, 0, 1) * near * (lat > -.002)
-        total[body, 2] -= .0012 * hood * w2; total[body, 1] -= .0005 * hood * w2
+        w2 = np.exp(-((lat - .004) / .006) ** 2 - ((hz - .003) / .006) ** 2) * near          # soft-edged: cut off sharply, it stood out as a ledge beside the eye
+        total[body, 2] -= .0012 * hs_ * w2; total[body, 1] -= .0005 * hs_ * w2
     # 3. the lower lids, onto the face points of her front photo: with the upper lid lower, the eye sits a little lower in its
     #    opening, as hers does, and the head's lower lid (0.3 to 1 mm high) then cut across the bottom of the eyeball
     fph = np.array(M['front_photo'], float)

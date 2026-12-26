@@ -107,7 +107,7 @@ def lashes(body, WD, es, rot, seed=5):
             gm = bpy.data.materials.new('dbg'); gm.use_nodes = True; e_ = gm.node_tree.nodes.new('ShaderNodeEmission'); e_.inputs[0].default_value = (0, 1, 0, 1); e_.inputs[1].default_value = 3
             gm.node_tree.links.new(e_.outputs[0], gm.node_tree.nodes['Material Output'].inputs[0])
             _curves('dbg', [(upper + np.array((0, -.0003, 0)), 1.), (lower + np.array((0, -.0003, 0)), 1.)], gm, .00007); continue
-        liner.append((upper, .25, 1.0))                                           # the upper lid only: a line under the lower lashes read as drawn on
+        liner.append((upper[int(len(upper) * .14):], .25, 1.0))        # (Marie, 26 Dec: a double line at the inner corner) not by the tear duct, where no lashes grow and the line ran beside the lid's own edge                                           # the upper lid only: a line under the lower lashes read as drawn on
         # (Marie, 25 Dec, after her reference photos) rebuilt. What was wrong: pairs drawn to shared tips crossed one another;
         # aiming each lash off the eyeball made a thatch that piled up at the outer corner; straight sticks, tips fading out.
         # Now every lash stands alone, aimed off the face (forward), turned by a steady amount from the inner corner to the
