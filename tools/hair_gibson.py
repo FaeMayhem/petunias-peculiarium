@@ -144,11 +144,13 @@ def hairline_layer(body, S, mat, seed=7, band=.022, per_cm2=float(os.environ.get
                 tuft = .84 + .16 * math.sin(p.x * 520 + 1.3 * math.sin(p.x * 173)) * math.sin(p.x * 97 + .6)
                 g_ = min(1., d / .015); keep = (.1 + .9 * g_ * g_ * (3 - 2 * g_)) * (tuft if d < .012 else 1.)
                 if rnd.random() > keep: continue
-            roots.append((p.copy(), f.normal.copy()))
-    roots = roots + [(Vector((-p.x, p.y, p.z)), Vector((-n.x, n.y, n.z))) for p, n in roots if p.x > .0005]
+            roots.append((p.copy(), f.normal.copy(), max(d, 0.)))
+    roots = roots + [(Vector((-p.x, p.y, p.z)), Vector((-n.x, n.y, n.z)), d_) for p, n, d_ in roots if p.x > .0005]
     curves = []
     cc = S['cc']; Bun = Vector((0, cc.y + .05, S['top'] - .012))
-    for p, nrm in roots:
+    fine = []
+    for p, nrm, dv in roots:
+        fine.append(.6 + .4 * min(1., dv / .008))                          # the first sparse hairs at the very edge are the finest: thick, they read as stubble
         # combed toward the bun, the way the main hair goes, hugging the skin (marched along it a step at a time)
         # long enough to go up and over the pad and lie into the sweep: ending part-way up it, they stood round her head like a crown of spikes
         # (25 Dec, found by switching this layer off) any hair that ends ON the roll shows its cut end: together they lay over
@@ -181,8 +183,8 @@ def hairline_layer(body, S, mat, seed=7, band=.022, per_cm2=float(os.environ.get
     if 'radius' not in hc.attributes: hc.attributes.new('radius', 'FLOAT', 'POINT')
     ra = hc.attributes['radius']
     k = 0
-    for c in curves:
-        for j in range(len(c)): ra.data[k].value = .00005 * (1 - .7 * (j / (len(c) - 1)) ** 1.5); k += 1      # fine, and fining to nothing at the tip
+    for c, fk in zip(curves, fine):
+        for j in range(len(c)): ra.data[k].value = .00005 * fk * (1 - .7 * (j / (len(c) - 1)) ** 1.5); k += 1      # fine, and fining to nothing at the tip
     ob = bpy.data.objects.new('gibson-hairline', hc); bpy.context.collection.objects.link(ob)
     ob.parent = o if o.parent is None else o.parent; ob.matrix_parent_inverse = ob.parent.matrix_world.inverted()
     hc.materials.append(mat)
@@ -366,6 +368,9 @@ def _guides(body, S, rnd, n=420, style='gibson'):
         d_ = kd.find(q)[2]
         f_ = max(0., min(1., (ey + .1 - q.y) / .1)); hz = sm((q.z - (ez - .02)) / .06)
         H = (.0135 + .0095 * f_) * hz + .003
+        # (26 Dec: from the front the roll was one smooth even dome, a mushroom cap) a messy updo is not the same height all
+        # the way round: fuller here, flatter there, and not the same on both sides
+        az = math.atan2(q.x, -(q.y - cc.y)); H *= 1 + .17 * math.sin(2.3 * az + 1.1) + .1 * math.sin(5.2 * az + 2.6) + .06 * math.sin(9.1 * az + .4)
         return H * sm((d_ - .001) / .017) ** .7 * (1 - .6 * sm((d_ - .038) / .05))
     S['pad'] = pad; S['dhl'] = lambda q: kd.find(q)[2]
     # the bun: a loose knot sitting a little above and behind the crown; every swept strand arrives at its rim from its own side
@@ -397,7 +402,7 @@ def _guides(body, S, rnd, n=420, style='gibson'):
             # (25 Dec: the front read as a helmet, every strand combed dead straight) soft waves that neighbouring strands share,
             # so the sweep undulates together as waved hair does, instead of each strand wandering on its own
             sw_f = 2.6 + rnd.uniform(-.15, .15); sw_p = 34. * abs(p.x) + 22. * p.z + rnd.uniform(-.35, .35)
-        pts = []; padk = rnd.uniform(.93, 1.1)
+        pts = []; padk = rnd.uniform(.9, 1.16)
         steps = 22
         for i in range(steps + 1):
             t = i / steps
