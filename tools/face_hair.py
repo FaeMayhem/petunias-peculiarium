@@ -123,38 +123,48 @@ def lashes(body, WD, es, rot, seed=5):
         for which, line in (('upper', upper), ('lower', lower)):
             seg = np.linalg.norm(np.diff(line, axis=0), axis=1); acc = np.concatenate([[0], np.cumsum(seg)]); Ltot = acc[-1]
             def at(u): return np.array([np.interp(u * Ltot, acc, line[:, k]) for k in range(3)])
-            rows = ((44, 1., 0), (36, .84, .5), (28, .66, .25)) if which == 'upper' else ((13, 1., 0),)
-            for nl, lk, ph in rows:
-                for i in range(nl):
-                    # (Marie, 25 Dec) the whole arc sits a little toward the outer corner: clear of the tear duct, and covering
-                    # the outer waterline; lashes are sparser and shorter at the inner corner, as on a real lid
-                    u0, u1 = (.17, 1.) if which == 'upper' else (.3, 1.)                    # right to where the two waterlines meet
-                    t_ = (i + ph + .5 + rs.uniform(-.12, .12)) / (nl + 1); u = u0 + (u1 - u0) * t_ ** (.7 if which == 'upper' else .9)
-                    root = at(u); ang = math.radians(-30 + 100 * u + rs.uniform(-5, 5))      # leaning to the nose at the inner corner, to the temple at the outer
-                    side = out_ * math.sin(ang); bell = (.38 + .62 * min(1., t_ / .5) ** .9) * (1 + .2 * max(0., (t_ - .55) / .45))        # (Marie, 25 Dec) an outward sweep: short at the inner corner, longest and fullest at the outer
-                    if which == 'upper':
-                        Lh = .0064 * bell * lk * rs.uniform(.86, 1.06)                # feathered: no two quite the same length
-                        # the curl, as in her reference seen from the side: straight out from the lid and a touch down, then a
-                        # round sweep up, the tip ending above and well in front of the root (a J, not a stick lying on the lid)
-                        # (Marie, 25 Dec: they lay against the lid as if laminated) lashes stand OUT from the lid, with a slight
-                        # downward tilt as they leave it, and only the outer part turns up
-                        mid = root + (fwd * .8 + side * .4 - up * .24) * Lh
-                        tip = root + (fwd * 1.06 + side * .9 + up * .4) * Lh
-                        pts_ = _bez(root, mid, tip, 11); strands[0 if rs.random() < .7 else 1].append((pts_, .28))                   # mascara: a full body tapering to a fine tip
-                        # (Marie, 25 Dec: too monotone an orange) a darker base: deep red-brown at the root, a mid tone above it,
-                        # the copper left showing from about halfway to the tip
-                        strands[3].append((pts_[:4], .92)); strands[4].append((pts_[:6], .8))
-                    else:
-                        # (Marie, 25 Dec) little clusters drawn to soft points, like a doll's lashes: three hairs rooted
-                        # side by side, their tips nearly meeting
-                        Lh = .003 * (.55 + .45 * bell) * rs.uniform(.88, 1.08); du = .00034 / Ltot
-                        tipc = root + (fwd * 1. + side * .65 - up * .6) * Lh
-                        for j in (-1, 0, 1):
-                            r0 = at(min(1., max(0., u + j * du))); lj = Lh * (1. if j == 0 else rs.uniform(.82, .94))
-                            mid = r0 + (fwd * .7 + side * .3 - up * .2) * lj
-                            tip = (r0 + (fwd * 1. + side * .65 - up * .6) * lj) * .22 + tipc * .78
-                            strands[2].append((_bez(r0, mid, tip, 7), .32))
-    out = [_curves('lashes%d' % k, st, m_, r_) for k, (st, m_, r_) in enumerate(zip(strands, mats, (.000125, .000125, .000085, .00014, .000132))) if st]
+            # (Marie, 25 Dec, the main point of her second reference) mascara GATHERS lashes: several hairs, rooted side by side
+            # along the lid, run together into one point, with skin showing between one point and the next. Every hair of a
+            # cluster follows the cluster's own curve and only its sideways offset shrinks toward the tip, so none can cross.
+            ups = which == 'upper'; n_ = 25 if ups else 13
+            # (Marie, 25 Dec) the arc sits toward the outer corner: clear of the tear duct, right to where the two waterlines meet
+            u0, u1 = (.17, 1.) if ups else (.3, 1.)
+            gaps = np.array([rs.uniform(.72, 1.28) if ups else rs.uniform(.6, 1.45) for _ in range(n_)])     # uneven spacing, as on a real lid
+            edges = np.concatenate([[0], np.cumsum(gaps)]) / gaps.sum()
+            for i in range(n_):
+                t_ = (edges[i] + edges[i + 1]) / 2; pw = .8 if ups else .9
+                ua, ub = (u0 + (u1 - u0) * edges[i + k] ** pw for k in (0, 1)); u = (ua + ub) / 2; half = (ub - ua) / 2
+                root = at(u); ang = math.radians(-30 + 100 * u + rs.uniform(-5, 5))          # leaning to the nose at the inner corner, to the temple at the outer
+                side = out_ * math.sin(ang)
+                bell = (.38 + .62 * min(1., t_ / .5) ** .9) * (1 + .2 * max(0., (t_ - .55) / .45))      # an outward sweep: short at the inner corner, longest and fullest at the outer
+                if ups:
+                    # lashes stand OUT from the lid with a slight downward tilt as they leave it, and only the outer part turns up
+                    Lh = .0066 * bell * rs.uniform(.88, 1.06); nh = rs.choice((2, 3)) if t_ < .25 else rs.choice((3, 4)) if t_ < .5 else rs.choice((3, 4, 5))
+                    spine = _bez(root, root + (fwd * .8 + side * .4 - up * .24) * Lh, root + (fwd * 1.06 + side * .9 + up * .4) * Lh, 41); spread = .95; keep = rs.uniform(.1, .3)      # some points tight, some looser
+                else:
+                    Lh = .003 * (.55 + .45 * bell) * rs.uniform(.8, 1.12); nh = rs.choice((2, 3, 3, 4))
+                    spine = _bez(root, root + (fwd * .7 + side * .3 - up * .2) * Lh, root + (fwd * 1. + side * .65 - up * .6) * Lh, 41); spread = min(.8, .0005 / Ltot / half); keep = .06
+                def hair(o, reach, gather, n=12):
+                    """one hair of the cluster: o is its place across the root (-1..1), reach how far along the curve it runs"""
+                    r0 = at(min(1., max(0., u + o * half * spread))); pts = []
+                    for k in range(n):
+                        t = reach * k / (n - 1); e = min(1., t / gather); e = e ** 1.5          # gathering slowly all the way up: merged too soon, a cluster read as one thorn
+                        j = t * 40; j0 = min(39, int(j)); q = spine[j0] * (1 - (j - j0)) + spine[j0 + 1] * (j - j0)
+                        pts.append(q + (r0 - root) * (1 - (1 - keep) * e))
+                    return np.array(pts)
+                for h in range(nh):
+                    o = -1 + 2 * (h + .5) / nh + rs.uniform(-.1, .1)
+                    pts = hair(o, 1. - (.3 if ups else .16) * abs(o) * rs.uniform(.2, 1.2), 1. if ups else .95)
+                    if ups:
+                        strands[0 if rs.random() < .7 else 1].append((pts, .3))
+                        # a darker base: deep red-brown at the root, a mid tone above it, the copper showing toward the point
+                        strands[3].append((pts[:4], .92)); strands[4].append((pts[:7], .8))
+                    else: strands[2].append((pts, .32))
+                if ups and t_ > .12 and rs.random() < .85:                                       # a few loose short hairs the brush missed, between points
+                    r_ = at(min(1., ub)); l_ = Lh * rs.uniform(.55, .9)
+                    pts = _bez(r_, r_ + (fwd * .8 + side * .4 - up * .24) * l_, r_ + (fwd * 1.06 + side * .9 + up * .4) * l_, 9)
+                    strands[1].append((pts, .25)); strands[3].append((pts[:4], .9))
+    out = [_curves('lashes%d' % k, st, m_, r_) for k, (st, m_, r_) in enumerate(zip(strands, mats, (.000088, .000088, .000068, .000096, .000092))) if st]
     # the lash line itself: a soft dark seam along the lid edge, fullest over the middle and outer part, fine at the inner corner
     lm = _mat('lashline', (.1, .03, .012), .7)
     for k, (ln, tip, wgt) in enumerate(liner):
