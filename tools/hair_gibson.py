@@ -203,15 +203,21 @@ def tendrils(body, S, mat, seed=11):
             # and their curl is a flat S-wave on the skin, not a spiral standing out from it; fewer, finer, looser hairs
             d0 = Vector((lean * .6, 0, -1)); d0 -= nrm * d0.dot(nrm); down = d0.normalized()
             e1 = down.cross(nrm).normalized(); e2 = nrm
+            # (25 Dec: two other forehead curls were tried and dropped, pending Marie's choice: the same curl wound tighter, which
+            # read as a squiggle, and a flat spit curl coiled on the skin, which read as a stamped coin)
             R0 = rnd.uniform(.0038, .0048); pitch = rnd.uniform(.019, .024); ph0 = rnd.uniform(0, 6.3)
             nh, tube, n = 30, .0018, 130
         else:
-            down = (Vector((lean, .05, -1)) + nrm * .25).normalized()
+            # (25 Dec) a ringlet, not a spring: seen from the side, a spiral 7 mm wide that only turns every 2.5 cm is a zigzag.
+            # A ringlet is a flat ribbon of hair wound round a finger, each turn lying against the last: about 1.8 cm across,
+            # turning every 1.2 cm, the ribbon nearly as wide as the turn so the coils close up. It hangs straight down.
+            down = (Vector((lean * .35, .03, -1)) + nrm * .12).normalized()
             e1 = down.orthogonal().normalized(); e2 = down.cross(e1)
-            R0 = rnd.uniform(.0065, .008); pitch = rnd.uniform(.02, .026); ph0 = rnd.uniform(0, 6.3)
-            nh, tube, n = 80, .0034, 150
+            R0 = rnd.uniform(.0082, .0096); pitch = rnd.uniform(.0115, .0135); ph0 = rnd.uniform(0, 6.3)
+            nh, tube, n = 190, .0009, 230
         for h in range(nh):
-            ro = tube * math.sqrt(rnd.random()); ra = rnd.uniform(0, 6.3); dph = rnd.uniform(-.35, .35); drift = rnd.uniform(-1.5, 1.5)
+            ro = tube * math.sqrt(rnd.random()); ra = rnd.uniform(0, 6.3); dph = rnd.uniform(-.35, .35) if front else rnd.uniform(-.06, .06); drift = rnd.uniform(-1.5, 1.5)
+            rib = rnd.uniform(-.4, .4) * pitch                                  # where this hair lies across the ribbon's width
             pts = []; Lh = L * rnd.uniform(.75 if front else .8, 1.05)
             for i in range(n):
                 t = i / (n - 1); dist = Lh * t
@@ -226,9 +232,10 @@ def tendrils(body, S, mat, seed=11):
                     rr = ra + drift * t; spread = ro * (.6 + 1.4 * t)                    # hairs fan out toward the wispy tip
                     off = e1 * w + e2 * lift + (e1 * math.cos(rr) + e2 * .25 * abs(math.sin(rr))) * spread
                 else:
-                    c = c + nrm * .001
+                    g_ = min(1, t / .1); g_ = g_ * g_ * (3 - 2 * g_)                # the ribbon opens out of one lock at the root, and fines to a point
+                    c = c + nrm * .001 + down * rib * g_ * (1 - .75 * max(0., (t - .8) / .2))
                     rr = ra + drift * t
-                    off = (e1 * math.cos(ang) + e2 * math.sin(ang)) * r_ + (e1 * math.cos(rr) + e2 * math.sin(rr)) * ro * min(1, t / .1) * (1 - .3 * t)
+                    off = (e1 * math.cos(ang) + e2 * math.sin(ang)) * (R0 * g_ * (1 - .3 * t) + ro * math.cos(rr)) + down * ro * math.sin(rr)
                 pts.append(c + off)
             curves.append(pts)
     bm.free()
@@ -341,7 +348,11 @@ def _guides(body, S, rnd, n=260, style='gibson'):
         if ch: lift_max = (.002 + .003 * front) * rnd.uniform(.8, 1.2)          # smooth to the head, only a soft front
         a = (p - cc).normalized(); b = (T - cc).normalized(); rT = (T - cc).length
         ang = max(a.angle(b), 1e-4)
-        sw_a = rnd.uniform(.001, .003) if ch else rnd.uniform(.003, .008); sw_f = rnd.uniform(1, 2.2); sw_p = rnd.uniform(0, 6.3)
+        sw_a = rnd.uniform(.001, .003) if ch else rnd.uniform(.005, .008); sw_f = rnd.uniform(1, 2.2); sw_p = rnd.uniform(0, 6.3)
+        if not ch and not os.environ.get('PEC_NO_WAVES'):
+            # (25 Dec: the front read as a helmet, every strand combed dead straight) soft waves that neighbouring strands share,
+            # so the sweep undulates together as waved hair does, instead of each strand wandering on its own
+            sw_f = 2.6 + rnd.uniform(-.15, .15); sw_p = 34. * abs(p.x) + 22. * p.z + rnd.uniform(-.35, .35)
         pts = []
         steps = 16
         for i in range(steps + 1):
@@ -419,7 +430,7 @@ def gibson(body, seed=19, density=float(os.environ.get('PEC_HAIR_DENSITY', '5600
     add('Curl Hair Curves', **{'Factor': ('attr', 'curl_w'), 'Subdivision': 1, 'Curl Start': float(os.environ.get('PEC_CURL_START', '.3')), 'Radius': .009, 'Frequency': float(os.environ.get('PEC_CURL_FREQ', '24')),
                                'Random Offset': 0., 'Factor Start': 0., 'Factor End': 1.0, 'Guide Distance': float(os.environ.get('PEC_CURL_GROUP', '.01')),
                                'Existing Guide Map': False, 'Guide Mask': .35, 'Seed': seed})
-    add('Hair Curves Noise', **{'Cumulative Offset': False, 'Factor': .8, 'Distance': .0025, 'Shape': .5, 'Scale': 16., 'Scale along Curve': 1.0, 'Offset per Curve': 0., 'Seed': seed})   # coherent waves
+    add('Hair Curves Noise', **{'Cumulative Offset': False, 'Factor': .8, 'Distance': float(os.environ.get('PEC_NOISE_D', '.0038')), 'Shape': .5, 'Scale': 16., 'Scale along Curve': 1.0, 'Offset per Curve': 0., 'Seed': seed})   # coherent waves
     add('Frizz Hair Curves', **{'Factor': 0., 'Distance': .001, 'Shape': .5, 'Seed': seed})
     add('Set Hair Curve Profile', **{'Radius': .00013, 'Shape': .5, 'Factor Min': 1.0, 'Factor Max': .45})   # thick at the root, fine at the tip (the default taper ran the other way: wispy hairline)
     for md in ob.modifiers:                                                # for checking: PEC_HAIR_OFF=Curl,Frizz,... turns steps off
