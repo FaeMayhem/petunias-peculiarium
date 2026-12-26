@@ -48,34 +48,43 @@ def _lid_points(px, F_, c, r, rot, ortho_inv=None):
         out.append(A + D * t)
     return np.array(out)
 
-def lid_edges(bvh, c, r, lat, n=64):
+def lid_edges(bvh, eye, c, r, lat, n=64):
     """the model's own lid edges, found by looking: for each step across the eye, rays straight in from the front find where the
-    skin stops covering the eyeball. Returns (upper, lower), each from the inner corner to the outer, as points on the skin right
-    at the opening. (Marie, 25 Dec: lashes rooted from her traced photo edge sat a millimetre or two off the opening, leaving a
-    band of bare lid between the lashes and the eye.)"""
-    up_, lo_ = [], []; step = .00018
-    for i in range(n):
-        x = c[0] + lat * (-1.25 + 2.5 * i / (n - 1)) * r; vis = []
-        for z in np.arange(c[2] - r * 1.1, c[2] + r * 1.1, step):
-            d2 = r * r - (x - c[0]) ** 2 - (z - c[2]) ** 2
-            if d2 <= 0: continue
-            ys = c[1] - math.sqrt(d2)                                           # the front of the eyeball here
-            loc, _, _, _ = bvh.ray_cast(Vector((x, c[1] - .2, z)), Vector((0, 1, 0)))
-            if loc is None or loc.y > ys + .0002: vis.append((z, ys))
-        if len(vis) < 3: continue
-        (z1, y1), (z0, y0) = vis[-1], vis[0]
-        # the roots go on the FRONT of the lid at its very rim, not on the eyeball behind it: rooted on the eyeball, each lash
-        # ran hidden behind the lid and came out higher up, leaving the lid's rim (the waterline) bare between lash and eye
-        def rim(z, dz, yb):
-            for k in range(1, 5):
-                loc, _, _, _ = bvh.ray_cast(Vector((x, c[1] - .2, z + dz * k)), Vector((0, 1, 0)))
-                if loc is not None and loc.y < yb + .0002: return (x, loc.y - .00012, z + dz * (k - .6))
-            return (x, yb - .0002, z + dz)
-        up_.append(rim(z1, step, y1)); lo_.append(rim(z0, -step, y0))
-    up_, lo_ = np.array(up_), np.array(lo_)
-    for ln in (up_, lo_):
-        for _ in range(3): ln[1:-1] = (ln[:-2] + 2 * ln[1:-1] + ln[2:]) / 4      # an even flow, not the mesh's steps
-    return up_, lo_
+    lid's skin is in front of the eye that is really there (its own mesh: measured against an ideal ball, the line stopped short
+    of one outer corner and left slivers of eye showing above the lashes). Returns (upper, lower), each from the inner corner to
+    the point where the two lids meet at the outer one, on the front of the lid at its very rim."""
+    st = .00008; Y = Vector((0, 1, 0))
+    def hit(t, x, z):
+        loc, _, _, _ = t.ray_cast(Vector((x, c[1] - .2, z)), Y); return loc.y if loc is not None else 1e9
+    def opening(x):
+        zs = [z for z in np.arange(c[2] - r * 1.1, c[2] + r * 1.1, st) if hit(eye, x, z) < hit(bvh, x, z)]
+        if len(zs) < 2: return None
+        m = min(range(len(zs)), key=lambda i: abs(zs[i] - (zs[0] + zs[-1]) / 2)); i = j = m          # the one unbroken opening, not a stray glint elsewhere
+        while j + 1 < len(zs) and zs[j + 1] - zs[j] < st * 2.5: j += 1
+        while i > 0 and zs[i] - zs[i - 1] < st * 2.5: i -= 1
+        return zs[i], zs[j]
+    rows = []
+    for x in c[0] + lat * np.linspace(-1.25, 1.25, n) * r:
+        o = opening(x)
+        if o: rows.append((x, *o))
+    while abs(rows[-1][0] - c[0]) < 1.4 * r:                                     # creep out to the true corner
+        x = rows[-1][0] + lat * .0001; o = opening(x)
+        if not o: break
+        if len(rows) > 1 and abs(rows[-1][0] - rows[-2][0]) < .0003: rows[-1] = (x, *o)
+        else: rows.append((x, *o))
+    A = np.array(rows); zc = (A[-1, 1] + A[-1, 2]) / 2; out = []
+    for col, dz in ((2, 1), (1, -1)):
+        z = A[:, col].copy(); z[-1] = zc; sm = z.copy()
+        for _ in range(3): sm[1:-1] = (sm[:-2] + 2 * sm[1:-1] + sm[2:]) / 4      # an even flow, not the mesh's steps...
+        z = (np.maximum(z, sm) if dz > 0 else np.minimum(z, sm)) + dz * st       # ...but never back inside the opening
+        pts = []
+        for x_, z_ in zip(A[:, 0], z):
+            ys = [y for y in (hit(bvh, x_, z_ + dz * st * k) for k in range(3)) if y < 1e8]
+            pts.append((x_, min(min(ys) if ys else 1e9, hit(eye, x_, z_)) - .00012, z_))
+        P = np.array(pts); y = P[:, 1].copy()
+        for _ in range(3): y[1:-1] = (y[:-2] + 2 * y[1:-1] + y[2:]) / 4
+        P[:, 1] = np.minimum(P[:, 1], y); out.append(P)
+    return out
 
 def lashes(body, WD, es, rot, seed=5):
     """feathery lashes in small mascara clumps, rooted on the model's own lid edges, with a fine dark line along each edge that
@@ -88,28 +97,11 @@ def lashes(body, WD, es, rot, seed=5):
     for side, hp in (('L', 'l-eye'), ('R', 'r-eye')):
         pts = body.helper(hp); c0 = sum(pts, Vector()) / len(pts); r = max((p - c0).length for p in pts) * .945
         c = np.array(c0) + np.array(es['offsets'].get(side, (0, 0, 0))); lat = 1. if side == 'L' else -1.     # which way is toward the temple
-        upper, lower = lid_edges(bvh, c, r, lat)
-        if len(upper) < 6: continue
-        meet = (upper[-1] + lower[-1]) / 2                                       # the two lines are drawn together at the outer corner
-        for ln in (upper, lower):
-            k = max(2, len(ln) // 7)
-            for j in range(k): w_ = ((j + 1) / k) ** 1.5; ln[-k + j] = ln[-k + j] * (1 - w_) + meet * w_
-        # (Marie, 25 Dec: outline the lid's real edge and the lash base and make them match) smoothing the lines and drawing
-        # them together had pushed stretches of them back inside the lid, so lashes there came out through the skin higher up.
-        # Every point is now put back on the surface that faces the viewer: the lid's skin, or the eyeball where the lid is open.
-        for ln, dz in ((upper, .00008), (lower, -.00008)):
-            for q in ln:
-                d2 = r * r - (q[0] - c[0]) ** 2 - (q[2] - c[2]) ** 2; yb = c[1] - math.sqrt(d2) if d2 > 0 else 1e9
-                for k in range(-12, 40):                                         # from just inside the opening, step outward to the first skin in front of the eyeball: the rim
-                    z = q[2] + dz * k
-                    loc, _, _, _ = bvh.ray_cast(Vector((q[0], c[1] - .2, z)), Vector((0, 1, 0)))
-                    if loc is not None and loc.y < yb - .00018: q[2] = z + dz * 1.5; break
-                loc, _, _, _ = bvh.ray_cast(Vector((q[0], c[1] - .2, q[2])), Vector((0, 1, 0)))
-                if loc is not None: q[1] = loc.y - .00015
-            for _ in range(2): ln[1:-1, 2] = (ln[:-2, 2] + 2 * ln[1:-1, 2] + ln[2:, 2]) / 4
-            for q in ln:
-                loc, _, _, _ = bvh.ray_cast(Vector((q[0], c[1] - .2, q[2])), Vector((0, 1, 0)))
-                if loc is not None: q[1] = min(q[1], loc.y - .00015)
+        M_ = bpy.data.objects['eye' + side].matrix_world
+        ev = bpy.data.objects['eye' + side].evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
+        eye = BVHTree.FromPolygons([M_ @ v.co for v in ev.vertices], [tuple(f.vertices) for f in ev.polygons])
+        upper, lower = lid_edges(bvh, eye, c, r, lat)
+        print('lash line', side, 'points', len(upper), 'outer corner gap mm %.2f' % (np.linalg.norm(upper[-1] - lower[-1]) * 1000), 'width mm %.1f' % (abs(upper[-1][0] - upper[0][0]) * 1000))
         if os.environ.get('PEC_LASHDEBUG'):                                      # show only where the lashes would root: a bright line along each lid, to check against the eye opening
             gm = bpy.data.materials.new('dbg'); gm.use_nodes = True; e_ = gm.node_tree.nodes.new('ShaderNodeEmission'); e_.inputs[0].default_value = (0, 1, 0, 1); e_.inputs[1].default_value = 3
             gm.node_tree.links.new(e_.outputs[0], gm.node_tree.nodes['Material Output'].inputs[0])
@@ -139,8 +131,8 @@ def lashes(body, WD, es, rot, seed=5):
                 bell = (.38 + .62 * min(1., t_ / .5) ** .9) * (1 + .2 * max(0., (t_ - .55) / .45))      # an outward sweep: short at the inner corner, longest and fullest at the outer
                 if ups:
                     # lashes stand OUT from the lid with a slight downward tilt as they leave it, and only the outer part turns up
-                    Lh = .0066 * bell * rs.uniform(.88, 1.06); nh = rs.choice((2, 3)) if t_ < .25 else rs.choice((3, 4)) if t_ < .5 else rs.choice((3, 4, 5))
-                    spine = _bez(root, root + (fwd * .8 + side * .4 - up * .24) * Lh, root + (fwd * 1.06 + side * .9 + up * .4) * Lh, 41); spread = .95; keep = rs.uniform(.1, .3)      # some points tight, some looser
+                    Lh = .0066 * bell * rs.uniform(.88, 1.06); nh = rs.choice((2, 3)) if t_ < .25 else rs.choice((3, 4))
+                    spine = _bez(root, root + (fwd * .8 + side * .4 - up * .24) * Lh, root + (fwd * 1.06 + side * .9 + up * .4) * Lh, 41); spread = .95 - .4 * max(0., (t_ - .45) / .55); keep = rs.uniform(.1, .3)      # some points tight, some looser
                 else:
                     Lh = .003 * (.55 + .45 * bell) * rs.uniform(.8, 1.12); nh = rs.choice((2, 3, 3, 4))
                     spine = _bez(root, root + (fwd * .7 + side * .3 - up * .2) * Lh, root + (fwd * 1. + side * .65 - up * .6) * Lh, 41); spread = min(.8, .0005 / Ltot / half); keep = .06
@@ -158,12 +150,12 @@ def lashes(body, WD, es, rot, seed=5):
                     if ups:
                         strands[0 if rs.random() < .7 else 1].append((pts, .3))
                         # a darker base: deep red-brown at the root, a mid tone above it, the copper showing toward the point
-                        strands[3].append((pts[:4], .92)); strands[4].append((pts[:7], .8))
+                        nb = 4 if t_ < .5 else 3; strands[3].append((pts[:nb], .78)); strands[4].append((pts[:nb + 3], .62))       # sleeves that thin with the hair, so no step shows where they end
                     else: strands[2].append((pts, .32))
                 if ups and t_ > .12 and rs.random() < .85:                                       # a few loose short hairs the brush missed, between points
                     r_ = at(min(1., ub)); l_ = Lh * rs.uniform(.55, .9)
                     pts = _bez(r_, r_ + (fwd * .8 + side * .4 - up * .24) * l_, r_ + (fwd * 1.06 + side * .9 + up * .4) * l_, 9)
-                    strands[1].append((pts, .25)); strands[3].append((pts[:4], .9))
+                    strands[1].append((pts, .25)); strands[3].append((pts[:3], .75))
     out = [_curves('lashes%d' % k, st, m_, r_) for k, (st, m_, r_) in enumerate(zip(strands, mats, (.000088, .000088, .000068, .000096, .000092))) if st]
     # the lash line itself: a soft dark seam along the lid edge, fullest over the middle and outer part, fine at the inner corner
     lm = _mat('lashline', (.1, .03, .012), .7)
@@ -200,23 +192,27 @@ def brows(body, WD, rot, seed=9):
     for side, upper, lower in (('R', [107, 66, 105, 63, 70], [55, 65, 52, 53, 46]), ('L', [336, 296, 334, 293, 300], [285, 295, 282, 283, 276])):   # each from the head (by the nose) to the tail
         U = fp[upper].astype(float); Lw = fp[lower].astype(float); ts = np.linspace(0, 1, 5)
         def cu(A, s): return np.array([np.interp(s, ts, A[:, k]) for k in range(2)])
-        for h in range(300):
+        for h in range(400):
             s = rnd.random() ** 1.1 * .98 + .01
             width = 1. if s < .5 else 1 - .8 * ((s - .5) / .5) ** 1.2              # full through the head and body, fining to the tail
             if s < .1 and rnd.random() > .45 + .55 * s / .1: continue               # the head end soft and rounded, not cut off square
             if rnd.random() > .5 + .5 * width: continue
-            v = .5 + (rnd.random() - .5) * width * (1.35 if rnd.random() < .12 else .9)     # a few strays past the edges
+            v = .5 + (rnd.random() - .5) * width * (1.1 if rnd.random() < .06 else .92)     # hardly any strays: tidied (Marie, 25 Dec)
             lo, hi = cu(Lw, s), cu(U, s); root = lo + (hi - lo) * v
             upv = hi - lo; upv /= max(np.linalg.norm(upv), 1e-9)
             tan = cu(U, min(1, s + .05)) + cu(Lw, min(1, s + .05)) - cu(U, max(0, s - .05)) - cu(Lw, max(0, s - .05)); tan /= max(np.linalg.norm(tan), 1e-9)
-            if s < .12: d = upv * .62 + tan * .68                                   # the head: hairs rise, leaning out along the brow (bolt upright they made a spiky tuft)
-            else: d = tan * .9 + upv * (.34 - .68 * v)                              # below the middle up and out, above it down and out, meeting along the brow's spine
-            d /= np.linalg.norm(d); a_ = rnd.gauss(0, .11); d = np.array((d[0] * math.cos(a_) - d[1] * math.sin(a_), d[0] * math.sin(a_) + d[1] * math.cos(a_)))   # no two hairs quite parallel
-            Lh = ((5.0 + 14 * s) if s < .12 else 6.6 if s < .6 else 6.6 - 3.0 * (s - .6) / .4) * rnd.uniform(.5, 1.05) * mm
-            pts = []
-            for k in range(6):
-                q, n_ = skin(*(root + d * Lh * k / 5))
+            w = min(1., s / .32); w = w * w * (3 - 2 * w)                            # from the rising hairs at the head to the flat sweep of the body, by degrees: a sudden change made a tuft
+            d = (upv * .62 + tan * .72) * (1 - w) + (tan * .92 + upv * (.34 - .68 * v)) * w
+            d /= np.linalg.norm(d); a_ = rnd.gauss(0, .07); d = np.array((d[0] * math.cos(a_) - d[1] * math.sin(a_), d[0] * math.sin(a_) + d[1] * math.cos(a_)))   # no two hairs quite parallel
+            Lh = (5.4 if s < .1 else 7. if s < .6 else 7. - 3.2 * (s - .6) / .4) * rnd.uniform(.6, 1.05) * mm
+            H = np.linalg.norm(hi - lo); rise = d.dot(upv) * Lh * .7 / H
+            if v + rise > 1.04: Lh *= max(.45, (1.04 - v) / rise)                    # no hair stands up out of the brow's top edge
+            if v + rise < -.04: Lh *= max(.45, (v + .04) / -rise)
+            pts = []; q2 = root.copy()
+            for k in range(8):
+                q, n_ = skin(*q2)
                 if q is None: break
-                pts.append(q + n_ * (.0002 + .001 * math.sin(math.pi * .5 * k / 5)))
-            if len(pts) == 6: strands[rnd.choice((0, 0, 1, 1, 2))].append((np.array(pts), .08))
-    return [_curves('brows%d' % k, st, mats[k], .000045) for k, st in enumerate(strands)]
+                pts.append(q + n_ * (.0001 + .00045 * math.sin(math.pi * .5 * k / 7)))        # lying flat, combed along the brow
+                dk = d * (1 - .6 * k / 7) + tan * (.6 * k / 7); q2 = q2 + dk / np.linalg.norm(dk) * Lh / 7       # each hair bends over toward the tail
+            if len(pts) == 8: strands[rnd.choice((0, 0, 1, 1, 2))].append((np.array(pts), .08))
+    return [_curves('brows%d' % k, st, mats[k], .000042) for k, st in enumerate(strands)]
