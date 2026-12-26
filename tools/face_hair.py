@@ -82,9 +82,9 @@ def lashes(body, WD, es, rot, seed=5):
     joins the lashes to the lid and carries the upper and lower lines to meet at the outer corner (Marie, 25 Dec)"""
     from mathutils.bvhtree import BVHTree
     bvh = BVHTree.FromObject(body.obj, bpy.context.evaluated_depsgraph_get())
-    strands = [[], [], []]; liner = []; up = np.array((0, 0, 1.))
+    strands = [[], [], [], [], []]; liner = []; up = np.array((0, 0, 1.))
     # copper mascara in two shades for the upper lashes; the lower ones finer and a darker brown, as in her reference
-    mats = [_mat('lash0', (.42, .1, .018), .45), _mat('lash1', (.55, .17, .035), .45), _mat('lash2', (.3, .11, .04), .5)]
+    mats = [_mat('lash0', (.42, .1, .018), .45), _mat('lash1', (.55, .17, .035), .45), _mat('lash2', (.36, .09, .02), .5), _mat('lashbase', (.07, .018, .008), .5), _mat('lashmid', (.2, .045, .012), .5)]
     for side, hp in (('L', 'l-eye'), ('R', 'r-eye')):
         pts = body.helper(hp); c0 = sum(pts, Vector()) / len(pts); r = max((p - c0).length for p in pts) * .945
         c = np.array(c0) + np.array(es['offsets'].get(side, (0, 0, 0))); lat = 1. if side == 'L' else -1.     # which way is toward the temple
@@ -123,27 +123,32 @@ def lashes(body, WD, es, rot, seed=5):
         for which, line in (('upper', upper), ('lower', lower)):
             seg = np.linalg.norm(np.diff(line, axis=0), axis=1); acc = np.concatenate([[0], np.cumsum(seg)]); Ltot = acc[-1]
             def at(u): return np.array([np.interp(u * Ltot, acc, line[:, k]) for k in range(3)])
-            rows = ((44, 1., 0), (36, .84, .5), (28, .66, .25)) if which == 'upper' else ((26, 1., 0),)
+            rows = ((44, 1., 0), (36, .84, .5), (28, .66, .25)) if which == 'upper' else ((32, 1., 0),)
             for nl, lk, ph in rows:
                 for i in range(nl):
                     # (Marie, 25 Dec) the whole arc sits a little toward the outer corner: clear of the tear duct, and covering
                     # the outer waterline; lashes are sparser and shorter at the inner corner, as on a real lid
-                    u0, u1 = (.17, .965) if which == 'upper' else (.3, .95)
+                    u0, u1 = (.17, 1.) if which == 'upper' else (.3, 1.)                    # right to where the two waterlines meet
                     t_ = (i + ph + .5 + rs.uniform(-.12, .12)) / (nl + 1); u = u0 + (u1 - u0) * t_ ** .78
                     root = at(u); ang = math.radians(-34 + 92 * u + rs.uniform(-5, 5))      # leaning to the nose at the inner corner, to the temple at the outer
                     side = out_ * math.sin(ang); bell = (.38 + .62 * min(1., t_ / .42) ** .9) * (1 - .22 * max(0., (t_ - .82) / .18))      # short at the inner corner, full by the middle, easing at the outer end
                     if which == 'upper':
-                        Lh = .0069 * bell * lk * rs.uniform(.86, 1.06)                # feathered: no two quite the same length
+                        Lh = .0064 * bell * lk * rs.uniform(.86, 1.06)                # feathered: no two quite the same length
                         # the curl, as in her reference seen from the side: straight out from the lid and a touch down, then a
                         # round sweep up, the tip ending above and well in front of the root (a J, not a stick lying on the lid)
-                        mid = root + (fwd * .8 + side * .45 - up * .14) * Lh
-                        tip = root + (fwd * .98 + side * 1.0 + up * .6) * Lh
-                        strands[0 if rs.random() < .7 else 1].append((_bez(root, mid, tip, 9), .42))
+                        # (Marie, 25 Dec: they lay against the lid as if laminated) lashes stand OUT from the lid, with a slight
+                        # downward tilt as they leave it, and only the outer part turns up
+                        mid = root + (fwd * .8 + side * .4 - up * .24) * Lh
+                        tip = root + (fwd * 1.06 + side * .9 + up * .4) * Lh
+                        pts_ = _bez(root, mid, tip, 11); strands[0 if rs.random() < .7 else 1].append((pts_, .42))
+                        # (Marie, 25 Dec: too monotone an orange) a darker base: deep red-brown at the root, a mid tone above it,
+                        # the copper left showing from about halfway to the tip
+                        strands[3].append((pts_[:4], .92)); strands[4].append((pts_[:6], .8))
                     else:
-                        Lh = .0026 * (.55 + .45 * bell) * rs.uniform(.78, 1.1)
-                        mid = root + (fwd * .5 + side * .3 - up * .45) * Lh; tip = root + (fwd * .62 + side * .7 - up * .95) * Lh
+                        Lh = .003 * (.55 + .45 * bell) * rs.uniform(.8, 1.1)
+                        mid = root + (fwd * .7 + side * .3 - up * .2) * Lh; tip = root + (fwd * 1. + side * .65 - up * .6) * Lh      # out from the lid, then down: pointing straight down they ran under the skin and vanished
                         strands[2].append((_bez(root, mid, tip, 7), .4))
-    out = [_curves('lashes%d' % k, st, m_, r_) for k, (st, m_, r_) in enumerate(zip(strands, mats, (.000075, .000075, .00006))) if st]
+    out = [_curves('lashes%d' % k, st, m_, r_) for k, (st, m_, r_) in enumerate(zip(strands, mats, (.000075, .000075, .00007, .000088, .000081))) if st]
     # the lash line itself: a soft dark seam along the lid edge, fullest over the middle and outer part, fine at the inner corner
     lm = _mat('lashline', (.1, .03, .012), .7)
     for k, (ln, tip, wgt) in enumerate(liner):

@@ -1042,7 +1042,7 @@ def finish_look(s, body):
         for side, ob in [v_ for v_ in (('right', 'eyeR'), ('left', 'eyeL')) if os.environ['PEC_EYECAM'] in ('1', v_[0])]:       # PEC_EYECAM=right or left: that eye only
             eo = bpy.data.objects[ob]; e_ = eo.matrix_world @ Vector((0, -.008, 0))      # just behind the front of the eyeball
             out_ = 1 if eo.matrix_world.translation.x > 0 else -1
-            for nm, d in (('front', Vector((0, -1, 0))), ('angle', Vector((out_ * .57, -.82, .05))), ('side', Vector((out_, -.08, 0)))):
+            for nm, d in [v_ for v_ in (('front', Vector((0, -1, 0))), ('angle', Vector((out_ * .57, -.82, .05))), ('side', Vector((out_, -.08, 0)))) if not os.environ.get('PEC_EYEVIEWS') or v_[0] in os.environ['PEC_EYEVIEWS'].split(',')]:
                 cd = bpy.data.cameras.new('eye'); cd.lens = 70; cd.clip_start = .005; c = bpy.data.objects.new('eye', cd); bpy.context.collection.objects.link(c)
                 c.location = e_ + d.normalized() * .09; c.rotation_euler = (e_ - c.location).to_track_quat('-Z', 'Y').to_euler(); s.camera = c
                 s.render.filepath = os.path.join(WD, 'eyecam-%s-%s.png' % (side, nm)); bpy.ops.render.render(write_still=True)
