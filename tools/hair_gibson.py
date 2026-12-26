@@ -99,7 +99,7 @@ def tint_scalp(body, S, rgb, strength=.92):
         nt.links.new(att.outputs['Fac'], mix.inputs['Factor']); nt.links.new(mix.outputs['Result'], bc)
 
 
-def hairline_layer(body, S, mat, seed=7, band=.022, per_cm2=float(os.environ.get('PEC_HL_DENSITY', '230'))):
+def hairline_layer(body, S, mat, seed=7, band=.022, per_cm2=float(os.environ.get('PEC_HL_DENSITY', '200'))):
     """a dense layer of short hairs along the front hairline (Marie, 19 Dec: the band above the hairline was sparse and patchy,
     with uneven wisps): rooted in a strip just inside the hairline, combed flat up and back along the skin into the main mass.
     Solid above the hairline; below it, only a feather of ~2 mm, made symmetric by mirroring every root left to right"""
@@ -136,19 +136,30 @@ def hairline_layer(body, S, mat, seed=7, band=.022, per_cm2=float(os.environ.get
                     if S['on_scalp'](p + Vector((0, .0007 * k, .0011 * k))): below_by = .0013 * k; break
                 if below_by == 0. or rnd.random() > (1 - below_by / .004) * .35: continue
             elif d > band: continue
+            else:
+                # (Marie, 25 Dec: "shade in hair density at the hairline") neither a solid band nor thin all over: sparse fine
+                # hairs right at the line, filling in steadily to full over the first centimetre and a half, in soft
+                # uneven tufts as a real hairline grows
+                tuft = .84 + .16 * math.sin(p.x * 520 + 1.3 * math.sin(p.x * 173)) * math.sin(p.x * 97 + .6)
+                g_ = min(1., d / .015); keep = (.1 + .9 * g_ * g_ * (3 - 2 * g_)) * (tuft if d < .012 else 1.)
+                if rnd.random() > keep: continue
             roots.append((p.copy(), f.normal.copy()))
     roots = roots + [(Vector((-p.x, p.y, p.z)), Vector((-n.x, n.y, n.z))) for p, n in roots if p.x > .0005]
     curves = []
     cc = S['cc']; Bun = Vector((0, cc.y + .05, S['top'] - .012))
     for p, nrm in roots:
         # combed toward the bun, the way the main hair goes, hugging the skin (marched along it a step at a time)
-        L = rnd.uniform(.02, .034); pts = [p + nrm * .0004]; q = p.copy(); step = L / 7
-        for i in range(1, 8):
+        # long enough to go up and over the pad and lie into the sweep: ending part-way up it, they stood round her head like a crown of spikes
+        # (25 Dec, found by switching this layer off) any hair that ends ON the roll shows its cut end: together they lay over
+        # it like roof shingles. So these run the whole way over the pad and finish tucked under the sweep in the dip behind it.
+        L = rnd.uniform(.085, .125); pts = [p + nrm * .0004]; q = p.copy(); step = L / 14; wa = rnd.uniform(-.3, .3); wb = rnd.uniform(0, 6.3)
+        for i in range(1, 15):
             hit = tree.find_nearest(q); nn = hit[1] if hit[0] is not None else nrm
             d_ = (Bun - q); d_ = (d_ - nn * d_.dot(nn)).normalized()
+            d_ = (d_ + d_.cross(nn) * (wa * .35 + .3 * math.sin(i * .7 + wb))).normalized()      # no two quite parallel: all straight and equal, they lay as flat strips
             q = q + d_ * step
             hit = tree.find_nearest(q)
-            if hit[0] is not None: q = hit[0] + hit[1] * (.0005 + .0012 * (i / 7))
+            if hit[0] is not None: q = hit[0] + hit[1] * (.0005 + .0012 * (i / 14) + S['pad'](hit[0]) * (1.03 - .3 * (i / 14) ** 2))      # up and over the pad with the rest
             pts.append(q.copy())
         curves.append(pts)
     bm.free()
@@ -158,7 +169,7 @@ def hairline_layer(body, S, mat, seed=7, band=.022, per_cm2=float(os.environ.get
         for q in c: hc.points[k].position = q; k += 1
     if 'radius' not in hc.attributes: hc.attributes.new('radius', 'FLOAT', 'POINT')
     ra = hc.attributes['radius']
-    for i in range(len(ra.data)): ra.data[i].value = .00008
+    for i in range(len(ra.data)): ra.data[i].value = .00006 * (1 - .75 * ((i % 15) / 14) ** 1.5)      # fining to nothing at the tip
     ob = bpy.data.objects.new('gibson-hairline', hc); bpy.context.collection.objects.link(ob)
     ob.parent = o if o.parent is None else o.parent; ob.matrix_parent_inverse = ob.parent.matrix_world.inverted()
     hc.materials.append(mat)
@@ -167,77 +178,74 @@ def hairline_layer(body, S, mat, seed=7, band=.022, per_cm2=float(os.environ.get
 
 
 def tendrils(body, S, mat, seed=11):
-    """a few loose spiral tendrils escaping the updo (Marie, 19 Dec): at the temples, in front of the ears, at the nape and from the
-    bun. Each is a defined ringlet like her curls: a bunch of ~30 hairs wound round one hanging spiral, narrowing to the tip"""
+    """loose curls escaping the updo (Marie, 25 Dec: she is a little messy, and her curls should show it).
+    Ringlets by the ears, at the nape and from the bun: each a few small separate spirals hanging loosely together, not turning
+    in step, thin enough that air shows between them (the full ribbons of the pass before read as stacked springs).
+    Over the forehead: grown-out bangs that never quite get pulled back, a few uneven wispy curlicues of different lengths,
+    nothing matching left to right (a row of matching curls read as a Roman matron)."""
     rnd = random.Random(seed)
     o = body.obj; bm = bmesh.new(); bm.from_mesh(o.data); tree = BVHTree.FromBMesh(bm)
     ez, ey, cc, top = S['ez'], S['ey'], S['cc'], S['top']
-    sw = .068
-    # (x, y, z) near where each grows, how long, and which way it falls (sideways lean)
-    spots = [(sw - .004, ey + .045, ez + .012, .055, .3), (sw - .006, ey + .07, ez - .006, .075, .2),
-             (.03, ey + .14, ez - .045, .06, .1), (-.012, ey + .145, ez - .05, .05, -.05),
-             (.012, cc.y + .07, top - .01, .07, .4)]
-    spots = spots + [(-x, y, z, L, -lean) for x, y, z, L, lean in spots if abs(x) > .02]
-    # short tendrils along the upper (front) hairline too (Marie, 19 Dec), found where the hair starts at each point across
-    fronts = []
-    for x, L, lean, fwd in ((.014, .03, .15, .5), (.032, .034, .3, .4), (.048, .028, .45, .3)):
-        for sx in (1, -1):
-            zh = None
-            for k in range(90):
-                z_ = ez + .1 - .001 * k
-                h_ = tree.ray_cast(Vector((sx * x, ey - .2, z_)), Vector((0, 1, 0)))
-                if h_[0] is not None and not S['on_scalp'](h_[0]): zh = z_ + .003; break
-            if zh is not None: fronts.append((sx * x, None, zh, L, sx * lean, fwd))
-    curves = []
-    allspots = [(x, y, z, L, lean, 0.) for x, y, z, L, lean in spots] + fronts
-    for x, y, z, L, lean, fwd in allspots:
-        if y is None:
-            hit = tree.ray_cast(Vector((x, ey - .2, z)), Vector((0, 1, 0)))
-        else:
-            hit = tree.find_nearest(Vector((x, y, z)))
-        if hit[0] is None: continue
-        root, nrm = hit[0], hit[1]
-        front = fwd > 0
-        if front:
-            # front-hairline curls lie down along the brow (Marie, 19 Dec: "corkscrews sticking out"): they fall along the skin,
-            # and their curl is a flat S-wave on the skin, not a spiral standing out from it; fewer, finer, looser hairs
-            d0 = Vector((lean * .6, 0, -1)); d0 -= nrm * d0.dot(nrm); down = d0.normalized()
-            e1 = down.cross(nrm).normalized(); e2 = nrm
-            # (25 Dec: two other forehead curls were tried and dropped, pending Marie's choice: the same curl wound tighter, which
-            # read as a squiggle, and a flat spit curl coiled on the skin, which read as a stamped coin)
-            R0 = rnd.uniform(.0038, .0048); pitch = rnd.uniform(.019, .024); ph0 = rnd.uniform(0, 6.3)
-            nh, tube, n = 30, .0018, 130
-        else:
-            # (25 Dec) a ringlet, not a spring: seen from the side, a spiral 7 mm wide that only turns every 2.5 cm is a zigzag.
-            # A ringlet is a flat ribbon of hair wound round a finger, each turn lying against the last: about 1.8 cm across,
-            # turning every 1.2 cm, the ribbon nearly as wide as the turn so the coils close up. It hangs straight down.
-            down = (Vector((lean * .35, .03, -1)) + nrm * .12).normalized()
-            e1 = down.orthogonal().normalized(); e2 = down.cross(e1)
-            R0 = rnd.uniform(.0082, .0096); pitch = rnd.uniform(.0115, .0135); ph0 = rnd.uniform(0, 6.3)
-            nh, tube, n = 190, .0009, 230
-        for h in range(nh):
-            ro = tube * math.sqrt(rnd.random()); ra = rnd.uniform(0, 6.3); dph = rnd.uniform(-.35, .35) if front else rnd.uniform(-.06, .06); drift = rnd.uniform(-1.5, 1.5)
-            rib = rnd.uniform(-.4, .4) * pitch                                  # where this hair lies across the ribbon's width
-            pts = []; Lh = L * rnd.uniform(.75 if front else .8, 1.05)
-            for i in range(n):
-                t = i / (n - 1); dist = Lh * t
-                ang = ph0 + dph + dist / pitch * 2 * math.pi
-                r_ = R0 * min(1, t / .15) * (1 - .35 * t)
-                c = root + down * dist
-                if front:
-                    # follow the brow's curve, sitting just off the skin
-                    hn = tree.find_nearest(c)
-                    if hn[0] is not None: c = hn[0] + hn[1] * (.0022 + .005 * t)   # leaves the skin a little toward the tip
-                    w = math.cos(ang) * r_; lift = (.5 + .5 * math.sin(ang)) * r_ * .75   # a real round curl, only a little flattened toward the skin
-                    rr = ra + drift * t; spread = ro * (.6 + 1.4 * t)                    # hairs fan out toward the wispy tip
-                    off = e1 * w + e2 * lift + (e1 * math.cos(rr) + e2 * .25 * abs(math.sin(rr))) * spread
-                else:
-                    g_ = min(1, t / .1); g_ = g_ * g_ * (3 - 2 * g_)                # the ribbon opens out of one lock at the root, and fines to a point
-                    c = c + nrm * .001 + down * rib * g_ * (1 - .75 * max(0., (t - .8) / .2))
+    sw = .068; locks = []
+    for x, y, z, L, lean, ns in ((sw - .006, ey + .07, ez - .006, .068, .2, 3), (-(sw - .006), ey + .068, ez - .002, .05, -.3, 3),
+                                 (sw - .004, ey + .045, ez + .014, .036, .35, 2), (.03, ey + .14, ez - .045, .06, .1, 3),
+                                 (-.024, ey + .145, ez - .05, .042, -.1, 2), (.014, cc.y + .075, top - .012, .055, .4, 2)):
+        hit = tree.find_nearest(Vector((x, y, z)))
+        if hit[0] is not None: locks.append((hit[0], hit[1], L, lean, False, ns))
+    for x, L, lean, ns in ((-.044, .04, -.5, 2), (-.021, .026, -.15, 1), (.011, .04, .25, 2), (.029, .03, .3, 1), (.047, .024, .55, 1)):
+        for k in range(90):
+            z_ = ez + .1 - .001 * k
+            h_ = tree.ray_cast(Vector((x, ey - .2, z_)), Vector((0, 1, 0)))
+            if h_[0] is not None and not S['on_scalp'](h_[0]):
+                h2 = tree.ray_cast(Vector((x, ey - .2, z_ + .004)), Vector((0, 1, 0)))
+                if h2[0] is not None: locks.append((h2[0], h2[1], L, lean, True, ns))
+                break
+    curves = []; sm = lambda v: (lambda t: t * t * (3 - 2 * t))(max(0., min(1., v)))
+    for root0, nrm, L, lean, hug, ns in locks:
+        for sub in range(ns):
+            j = Vector((rnd.uniform(-.004, .004), rnd.uniform(-.003, .003), rnd.uniform(-.002, .002))); j -= nrm * j.dot(nrm); root = root0 + j
+            if hug:
+                d0 = Vector((lean * .6 + rnd.uniform(-.15, .15), 0, -1)); d0 -= nrm * d0.dot(nrm); down = d0.normalized()
+                e1 = down.cross(nrm).normalized(); e2 = nrm
+                R0 = rnd.uniform(.003, .0046); pitch = rnd.uniform(.012, .018); nh, tube = 16, .001; fall = rc = tn = 0.
+            else:
+                down = (Vector((lean * .35 + rnd.uniform(-.1, .1), .03, -1)) + nrm * .12).normalized()
+                e1 = down.orthogonal().normalized(); e2 = down.cross(e1)
+                R0 = rnd.uniform(.0062, .0085); pitch = rnd.uniform(.0125, .016); nh, tube = 20, .0007      # wide for its pitch, or it reads as a zigzag
+            ph0 = rnd.uniform(0, 6.3); Ls = L * rnd.uniform(.62, 1.05); wf = rnd.uniform(40, 90); wp = rnd.uniform(0, 6.3); sgn = rnd.choice((-1, 1)); n = 110
+            for h in range(nh):
+                ro = tube * math.sqrt(rnd.random()); ra = rnd.uniform(0, 6.3); dph = rnd.uniform(-.25, .25) if hug else rnd.uniform(-.05, .05); drift = rnd.uniform(-1.5, 1.5)
+                rib = 0. if hug else rnd.uniform(-.2, .2) * pitch                  # a narrow ribbon: air between one turn and the next
+                Lh = Ls * rnd.uniform(.8, 1.05); pts = []
+                if hug:
+                    # a grown-out bang: it falls a little way in a loose wave, and its end turns up into an open curl, a "C" or
+                    # a "6", each a different size. (A spiral hung down the forehead reads, from in front, as a zigzag.)
+                    fall = Ls * rnd.uniform(.3, .5) if h == 0 else fall; rc = R0 * rnd.uniform(1.0, 1.6) if h == 0 else rc; tn = rnd.uniform(.5, .95) if h == 0 else tn
+                    spread = rnd.uniform(-1, 1) * .0017; lift_ = rnd.uniform(0, .0012); hl = rnd.uniform(.86, 1.05)
+                    for i in range(n):
+                        t = i / (n - 1) * hl
+                        if t < .4:
+                            u_ = t / .4; P = root + down * fall * u_ + e1 * sgn * (.0018 * math.sin(u_ * 3.6 + wp) * u_ + spread * u_)
+                        else:
+                            u_ = (t - .4) / .6; th = u_ * tn * 2 * math.pi; r_ = rc * (1 - .3 * u_) * rnd.uniform(.97, 1.03)
+                            P = root + down * fall + e1 * sgn * (.0018 * math.sin(3.6 + wp) + spread + rc) + (-e1 * sgn * math.cos(th) + down * math.sin(th)) * r_ + e1 * sgn * spread * 1.5 * u_
+                        hn = tree.find_nearest(P)
+                        off_ = .0022 + lift_ + .004 * t + (S['pad'](hn[0]) if 'pad' in S else 0.)                 # off the skin, lifting toward the curl
+                        pts.append(hn[0] + hn[1] * off_ if hn[0] is not None else P)
+                    curves.append(pts); continue
+                for i in range(n):
+                    t = i / (n - 1); dist = Lh * t; g_ = sm(t / .12)
+                    ang = ph0 + dph + sgn * 2 * math.pi * (dist / pitch + .12 * math.sin(dist * wf + wp))       # never quite regular
+                    r_ = R0 * g_ * (1 - .25 * t) * (1 + .18 * math.sin(3.1 * t + wp))
+                    c = root + down * dist
+                    if hug:
+                        hn = tree.find_nearest(c)
+                        if hn[0] is not None: c = hn[0] + hn[1] * (.003 + R0 + .004 * t + (S['pad'](hn[0]) if 'pad' in S else 0.))    # clear of the forehead, never pressed to it
+                    else: c = c + nrm * .001 + down * rib * g_
                     rr = ra + drift * t
-                    off = (e1 * math.cos(ang) + e2 * math.sin(ang)) * (R0 * g_ * (1 - .3 * t) + ro * math.cos(rr)) + down * ro * math.sin(rr)
-                pts.append(c + off)
-            curves.append(pts)
+                    pts.append(c + (e1 * math.cos(ang) + e2 * math.sin(ang)) * r_ + (e1 * math.cos(rr) + e2 * math.sin(rr)) * ro * g_ * (1 + .9 * t))   # loosening to a wispy tip
+                curves.append(pts)
+    allspots = locks
     bm.free()
     hc = bpy.data.hair_curves.new('gibson-tendrils'); hc.add_curves([len(c) for c in curves])
     k = 0
@@ -245,7 +253,7 @@ def tendrils(body, S, mat, seed=11):
         for q in c: hc.points[k].position = q; k += 1
     if 'radius' not in hc.attributes: hc.attributes.new('radius', 'FLOAT', 'POINT')
     ra_ = hc.attributes['radius']
-    for i in range(len(ra_.data)): ra_.data[i].value = .0001
+    for i in range(len(ra_.data)): ra_.data[i].value = .00009
     ob = bpy.data.objects.new('gibson-tendrils', hc); bpy.context.collection.objects.link(ob)
     ob.parent = o if o.parent is None else o.parent; ob.matrix_parent_inverse = ob.parent.matrix_world.inverted()
     hc.materials.append(mat)
@@ -303,7 +311,7 @@ def _scalp(body):
     return dict(ez=ez, ey=ey, top=top, cc=cc, on_scalp=on_scalp)
 
 
-def _guides(body, S, rnd, n=260, style='gibson'):
+def _guides(body, S, rnd, n=420, style='gibson'):
     """the groom: guide strands rooted on the scalp, swept up and back with lift into a loose bun on the crown; or (style
     'chignon', 20 Dec) drawn back close and smooth to a neat, tight knot high at the back of the head, as worn with the high
     collars of the 1870s and 1880s"""
@@ -322,13 +330,36 @@ def _guides(body, S, rnd, n=260, style='gibson'):
         if hit[0] is None: continue
         p = hit[0]
         if not S['on_scalp'](p): continue
-        if any((p - q).length < .011 for q, _ in roots): continue
+        if any((p - q).length < (.011 if ch else .0085) for q, _ in roots): continue
         roots.append((p, hit[1]))
+    # (Marie, 25 Dec) THE RAT. The roll was only each strand's own bump, so the hair climbed from the hairline like a wall to a
+    # flat top: a helmet. A real pompadour is hair smoothed over a pad (a "rat") laid round the front and sides of the head.
+    # So there is now one pad shape on the head itself, a soft sausage 1 to 4 cm behind the hairline, fullest in front, less
+    # at the sides, almost nothing at the nape, sinking again before the bun (the donut); every strand rides over it.
+    from mathutils.kdtree import KDTree
+    edge = []
+    for _ in range(16000):
+        u = rnd.random(); v_ = rnd.random(); th = 2 * math.pi * u; ph = math.acos(1 - 2 * v_)
+        d = Vector((math.sin(ph) * math.cos(th), math.sin(ph) * math.sin(th), math.cos(ph)))
+        hit = tree.ray_cast(cc + d * .2, -d)
+        if hit[0] is not None and not S['on_scalp'](hit[0]): edge.append(hit[0].copy())
+    kd = KDTree(len(edge))
+    for i, q in enumerate(edge): kd.insert(q, i)
+    kd.balance()
+    sm = lambda x: (lambda t: t * t * (3 - 2 * t))(max(0., min(1., x)))
+    def pad(q):
+        """how far the pad stands off the skin at this point of the scalp (m)"""
+        if ch: return 0.
+        d_ = kd.find(q)[2]
+        f_ = max(0., min(1., (ey + .1 - q.y) / .1)); hz = sm((q.z - (ez - .02)) / .06)
+        H = (.0135 + .0115 * f_) * hz + .003
+        return H * sm((d_ - .001) / .017) ** .7 * (1 - .6 * sm((d_ - .038) / .05))
+    S['pad'] = pad
     # the bun: a loose knot sitting a little above and behind the crown; every swept strand arrives at its rim from its own side
     # (so the hair rounds over into it, not to a point) and wraps once or so round it, rising and tucking in
     B = Vector((0, cc.y + .065, top - .03)) if ch else Vector((0, cc.y + .05, top - .012)); bun_axis = (B - cc).normalized()
     e1 = bun_axis.orthogonal().normalized(); e2 = bun_axis.cross(e1)
-    Rb = .036 if ch else .046
+    Rb = .036 if ch else .044                                               # (25 Dec) a looser, softer coil, low and wide: hair a big hat can perch on
     out = []
     for p, nor in roots:
         hairline = (p.z < ez + .065 and p.y < ey + .06) or (p.y > ey + .03 and p.z < ez + .045) or (p.y > ey + .1 and p.z < ez + .0)
@@ -340,7 +371,7 @@ def _guides(body, S, rnd, n=260, style='gibson'):
             out.append(pts); continue
         # where this strand meets the bun: on the rim, on the root's side
         hd = (p - B); hd = hd - bun_axis * hd.dot(bun_axis); hd = hd.normalized() if hd.length > 1e-6 else e1
-        ang0 = math.atan2(hd.dot(e2), hd.dot(e1)) + rnd.uniform(-.25, .25)
+        ang0 = math.atan2(hd.dot(e2), hd.dot(e1)) + (rnd.uniform(-.25, .25) if ch else rnd.uniform(-.1, .1))
         rim = lambda aa, rr: B + (e1 * math.cos(aa) + e2 * math.sin(aa)) * rr
         T = rim(ang0, Rb * rnd.uniform(.9, 1.15)) - bun_axis * rnd.uniform(.004, .012)
         front = max(0., min(1., (ey + .1 - p.y) / .1)); side = min(1., abs(p.x) / .06)
@@ -353,8 +384,8 @@ def _guides(body, S, rnd, n=260, style='gibson'):
             # (25 Dec: the front read as a helmet, every strand combed dead straight) soft waves that neighbouring strands share,
             # so the sweep undulates together as waved hair does, instead of each strand wandering on its own
             sw_f = 2.6 + rnd.uniform(-.15, .15); sw_p = 34. * abs(p.x) + 22. * p.z + rnd.uniform(-.35, .35)
-        pts = []
-        steps = 16
+        pts = []; padk = rnd.uniform(.93, 1.1)
+        steps = 22
         for i in range(steps + 1):
             t = i / steps
             dirn = (a * math.sin((1 - t) * ang) / math.sin(ang) + b * math.sin(t * ang) / math.sin(ang)).normalized()
@@ -366,15 +397,17 @@ def _guides(body, S, rnd, n=260, style='gibson'):
             u_ = max(0., min(1., (t - .04) / .45)); u_ = u_ * u_ * (3 - 2 * u_)
             w_ = max(0., min(1., (t - .5) / .45)); w_ = w_ * w_ * (3 - 2 * w_)
             lift = lift_max * u_ * (1 - .85 * w_)
+            if not ch and hit[0] is not None: lift = pad(hit[0]) * padk
             base = sr + .0015 + lift
-            r_ = base + (rT - base) * t ** 3                               # and up to the bun's rim at the end
+            r_ = base + (rT - base) * t ** (3 if ch else 6)                # staying on the head till the last: bridging early, strands stood up as flat boards
+            #                              # and up to the bun's rim at the end
             side_dir = dirn.cross(b - a if (b - a).length > 1e-6 else Vector((1, 0, 0))).normalized()
             pts.append(cc + dirn * r_ + side_dir * sw_a * math.sin(t * math.pi * sw_f + sw_p) * math.sin(math.pi * t))
         # round the bun, rising and narrowing, the tip tucked toward its middle
-        turns = rnd.uniform(1.2, 1.8) if ch else rnd.uniform(.8, 1.4); sgn = 1 if rnd.random() < .5 else -1
-        for i in range(1, 11):
-            t = i / 10; aa = ang0 + sgn * t * turns * 2 * math.pi
-            q = rim(aa, Rb * (1 - .45 * t) * rnd.uniform(.95, 1.05)) + bun_axis * ((.022 if ch else .014) * t)
+        turns = rnd.uniform(1.2, 1.8) if ch else rnd.uniform(.8, 1.35); sgn = (1 if rnd.random() < .5 else -1) if ch else 1     # one coil, wound one way: strands going both ways round split the hair into flat strips
+        for i in range(1, 15):
+            t = i / 14; aa = ang0 + sgn * t * turns * 2 * math.pi
+            q = rim(aa, Rb * (1 - (.45 if ch else .93) * t) * rnd.uniform(.92, 1.08)) + bun_axis * (.022 * t if ch else .016 * math.sin(t * 1.57))
             pts.append(q)
         out.append(pts)
     bm.free()
@@ -425,18 +458,41 @@ def gibson(body, seed=19, density=float(os.environ.get('PEC_HAIR_DENSITY', '5600
         return md
     add('Interpolate Hair Curves', **{'Resting Surface': bool(os.environ.get('PEC_REST')), 'Density': density, 'Density Mask': ('attr', 'hair_scalp'), 'Interpolation Guides': 6, 'Follow Surface Normal': False, 'Part by Mesh Islands': False, 'Seed': seed})
     cw = ob.modifiers.new('curl weight', 'NODES'); cw.node_group = curl_weight_group(S['ey'] + float(os.environ.get('PEC_CW0', '.02')), S['ey'] + float(os.environ.get('PEC_CW1', '.11')))
-    add('Clump Hair Curves', **{'Factor': ('attr', 'curl_w'), 'Shape': float(os.environ.get('PEC_CLUMP_SHAPE', '.95')), 'Tip Spread': .001, 'Guide Distance': .009,
+    add('Clump Hair Curves', **{'Factor': ('attr', 'curl_w'), 'Shape': float(os.environ.get('PEC_CLUMP_SHAPE', '.95')), 'Tip Spread': .0015, 'Guide Distance': .009,
                                 'Existing Guide Map': False, 'Guide Mask': .3, 'Seed': seed + 1})   # small bunches that curl together
-    add('Curl Hair Curves', **{'Factor': ('attr', 'curl_w'), 'Subdivision': 1, 'Curl Start': float(os.environ.get('PEC_CURL_START', '.3')), 'Radius': .009, 'Frequency': float(os.environ.get('PEC_CURL_FREQ', '24')),
+    add('Curl Hair Curves', **{'Factor': ('attr', 'curl_w'), 'Subdivision': 1, 'Curl Start': float(os.environ.get('PEC_CURL_START', '.3')), 'Radius': .011, 'Frequency': float(os.environ.get('PEC_CURL_FREQ', '17')),
                                'Random Offset': 0., 'Factor Start': 0., 'Factor End': 1.0, 'Guide Distance': float(os.environ.get('PEC_CURL_GROUP', '.01')),
                                'Existing Guide Map': False, 'Guide Mask': .35, 'Seed': seed})
-    add('Hair Curves Noise', **{'Cumulative Offset': False, 'Factor': .8, 'Distance': float(os.environ.get('PEC_NOISE_D', '.0038')), 'Shape': .5, 'Scale': 16., 'Scale along Curve': 1.0, 'Offset per Curve': 0., 'Seed': seed})   # coherent waves
-    add('Frizz Hair Curves', **{'Factor': 0., 'Distance': .001, 'Shape': .5, 'Seed': seed})
+    add('Hair Curves Noise', **{'Cumulative Offset': False, 'Factor': .8, 'Distance': float(os.environ.get('PEC_NOISE_D', '.0052')), 'Shape': .5, 'Scale': 13., 'Scale along Curve': 1.0, 'Offset per Curve': 0., 'Seed': seed})   # coherent waves
+    add('Frizz Hair Curves', **{'Factor': float(os.environ.get('PEC_FRIZZ', '.16')), 'Distance': .0012,       # (25 Dec) no hair product: a soft haze, not wires
+                                'Shape': .5, 'Seed': seed})
     add('Set Hair Curve Profile', **{'Radius': .00013, 'Shape': .5, 'Factor Min': 1.0, 'Factor Max': .45})   # thick at the root, fine at the tip (the default taper ran the other way: wispy hairline)
     for md in ob.modifiers:                                                # for checking: PEC_HAIR_OFF=Curl,Frizz,... turns steps off
         if any(k.strip() and k.strip().lower() in md.name.lower() for k in os.environ.get('PEC_HAIR_OFF', '').split(',')):
             md.show_viewport = md.show_render = False
     m = mat or hair_material()
+    if style != 'chignon' and not os.environ.get('PEC_NO_RAT'):
+        # the pad itself, as an object: the scalp's own surface raised to the pad's height, a little under the hair, in a dark
+        # hair colour (rats were made of the wearer's own combings), so nothing pale shows between strands
+        bm = bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table()
+        hs = {v.index: S['pad'](v.co) if S['on_scalp'](v.co) else 0. for v in bm.verts}
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if min(hs[v.index] for v in f.verts) < .0045], context='FACES')
+        for v in bm.verts: v.co = v.co + v.normal * max(0., hs[v.index] * .86 - .0008)
+        pm = bpy.data.meshes.new('hair-rat'); bm.to_mesh(pm); bm.free()
+        po = bpy.data.objects.new('hair-rat', pm); bpy.context.collection.objects.link(po)
+        po.parent = ob.parent; po.matrix_parent_inverse = po.parent.matrix_world.inverted()
+        rm = bpy.data.materials.new('hair-rat'); rm.use_nodes = True; rb = rm.node_tree.nodes['Principled BSDF']
+        rb.inputs['Base Color'].default_value = (.16, .04, .012, 1); rb.inputs['Roughness'].default_value = .9
+        pm.materials.append(rm); po.modifiers.new('s', 'SUBSURF').levels = 1
+        for pl in pm.polygons: pl.use_smooth = True
+        print('rat: %d faces' % len(pm.polygons))
+        # and a small soft form inside the bun, the same stuff, so the coil has a middle and no scalp shows down its centre
+        cc_ = S['cc']; B_ = Vector((0, cc_.y + .05, S['top'] - .012)); ax = (B_ - cc_).normalized()
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=12, radius=1., location=B_ - ax * .004)
+        bf = bpy.context.active_object; bf.name = 'hair-bun-form'; bf.scale = (.036, .036, .016)
+        bf.rotation_euler = ax.to_track_quat('Z', 'Y').to_euler(); bf.data.materials.append(rm)
+        for pl in bf.data.polygons: pl.use_smooth = True
+        bf.parent = ob.parent; bf.matrix_parent_inverse = bf.parent.matrix_world.inverted()
     red = tuple(float(x) for x in os.environ.get('PEC_HAIR_RGB', '.86,.115,.01').split(','))
     tint_scalp(body, S, (.2, .045, .028))
     if not os.environ.get('PEC_NO_HAIRLINE'): hairline_layer(body, S, m)
