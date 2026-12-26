@@ -192,6 +192,9 @@ def brows(body, WD, rot, seed=9):
     skin = skin_from_photo(body, WD, rot); mm = skin.scale / 1000.; strands = [[], [], []]          # pixels per millimetre
     for side, upper, lower in (('R', [107, 66, 105, 63, 70], [55, 65, 52, 53, 46]), ('L', [336, 296, 334, 293, 300], [285, 295, 282, 283, 276])):   # each from the head (by the nose) to the tail
         U = fp[upper].astype(float); Lw = fp[lower].astype(float); ts = np.linspace(0, 1, 5)
+        # (Marie, 26 Dec: "my eyebrows look perpetually surprised": bring them down by the brow's own full height, so the top edge
+        # sits where the bottom edge was) one even drop for the whole brow, so its shape is unchanged
+        drop = float(os.environ.get('PEC_BROW_DROP', 1.)) * np.array([0., float(np.mean(Lw[:, 1] - U[:, 1]))]); U = U + drop; Lw = Lw + drop
         def cu(A, s): return np.array([np.interp(s, ts, A[:, k]) for k in range(2)])
         for h in range(400):
             s = rnd.random() ** 1.1 * .98 + .01
