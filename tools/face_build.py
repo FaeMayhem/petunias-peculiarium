@@ -1649,6 +1649,56 @@ def eyefit():
     mvd = np.linalg.norm(total, axis=1) * 1000
     print('eyefit: %d vertices moved, most %.1f mm (the shape before is kept as refine.target.before-eyefit)' % ((mvd > .05).sum(), mvd.max()))
 
+def neckfit():
+    """(Marie, 26 Dec: "I like my face to look like me"; the lower face to be wider and softer) Measured in her front photo's own
+    view, the face's outline already lay within about 1 mm of hers from the ears to the chin. What made the jaw read narrow and
+    egg-shaped was the NECK under it: the stock neck, some 12 mm a side narrower than hers. This adds MakeHuman's own neck shapes
+    to refine.target (wider, a little fuller round, a little soft fullness under the jaw); the shape before is kept as
+    refine.target.before-neckfit. PEC_NECK scales all three."""
+    import shutil
+    k = float(os.environ.get('PEC_NECK', '1'))
+    rp = os.path.join(WD, 'refine.target'); shutil.copy(rp, rp + '.before-neckfit')
+    cur = {}; head_ = [ln for ln in open(rp) if ln.startswith('#')]
+    for ln in open(rp):
+        a = ln.split()
+        if len(a) == 4 and not ln.startswith('#'): cur[int(a[0])] = np.array(a[1:], float)
+    n_ = 0
+    for name, w in (('neck-scale-horiz-incr', .85), ('measure-neck-circ-incr', .5), ('neck-double-incr', .3)):
+        for ln in open(os.path.join(MHD, 'targets', 'body', name + '.target')):
+            a = ln.split()
+            if len(a) == 4 and not ln.startswith('#'): i = int(a[0]); cur[i] = cur.get(i, np.zeros(3)) + np.array(a[1:], float) * w * k; n_ += 1
+    with open(rp, 'w') as f:
+        f.writelines(head_); f.write('# + her neck: wider, fuller, a little soft under the jaw (face_build.py neckfit)\n')
+        for i in sorted(cur): f.write('%d %.5f %.5f %.5f\n' % (i, *cur[i]))
+    print('neckfit: %d vertex moves added (the shape before is kept as refine.target.before-neckfit)' % n_)
+
+def wingfit():
+    """(Marie, 26 Dec: the nose wings as well, "I like my face to look like me") Across the outside of the wings her nose measures
+    about 2 mm wider in her front photo than the head's did (31.6 against 29.7 mm at the face points). Each wing is eased outward
+    by what its own side lacks, and a touch fuller, fading out over about 7 mm; the tip, bridge and nostril line are not moved.
+    Added to refine.target (the shape before is kept as refine.target.before-wingfit)."""
+    import shutil
+    F_, P = fitted_points(); M = json.load(open(os.path.join(WD, 'marks.json'))); piv = np.array(F_['pivot']); mv = np.array(M['mesh_verts'])
+    fph = np.array(M['front_photo'], float); V0, body = base_shape(); total = np.zeros_like(P)
+    yawf, pitchf, rollf, lsf, txf, tyf = F_['poses']['front']; Rf = rot(yawf, pitchf, rollf); sf = math.exp(lsf)
+    def front_px(Q): o = ortho((Q - piv) @ Rf.T, 'front'); return np.stack([o[:, 0] * sf + txf, -o[:, 1] * sf + tyf], 1)
+    hp = front_px(P[mv]); cxp, cxh = fph[1, 0], hp[1, 0]; Pb = P[body]
+    for k in (129, 358):
+        lack = (abs(fph[k, 0] - cxp) - abs(hp[k, 0] - cxh)) / sf; lack = float(np.clip(lack, 0, .0025)) * float(os.environ.get('PEC_WING', '.9'))
+        c = P[mv[k]]; w = np.exp(-(np.linalg.norm(Pb - c, axis=1) / .0065) ** 2) * (np.sign(Pb[:, 0]) == np.sign(c[0]))
+        total[body, 0] += np.sign(c[0]) * lack * w; total[body, 1] -= .25 * lack * w
+        print('nose wing on the %s: eased out %.1f mm' % ('+x side' if c[0] > 0 else '-x side', lack * 1000))
+    rp = os.path.join(WD, 'refine.target'); shutil.copy(rp, rp + '.before-wingfit')
+    cur = {}; head_ = [ln for ln in open(rp) if ln.startswith('#')]
+    for ln in open(rp):
+        a = ln.split()
+        if len(a) == 4 and not ln.startswith('#'): cur[int(a[0])] = np.array(a[1:], float)
+    for i in np.nonzero(np.abs(total).sum(1) > 1e-6)[0]:
+        d = total[i]; cur[int(i)] = cur.get(int(i), np.zeros(3)) + np.array((d[0] * 10, d[2] * 10, -d[1] * 10))
+    with open(rp, 'w') as f:
+        f.writelines(head_); f.write('# + nose wings eased out to her width (face_build.py wingfit)\n')
+        for i in sorted(cur): f.write('%d %.5f %.5f %.5f\n' % (i, *cur[i]))
+
 if __name__ == '__main__':
     cmd = sys.argv[1]
-    {'clay': clay, 'marks': marks, 'fit': fit, 'bake': bake, 'project': project, 'look': look, 'refine': refine, 'profilefit': profilefit, 'eyefit': eyefit}[cmd]()
+    {'clay': clay, 'marks': marks, 'fit': fit, 'bake': bake, 'project': project, 'look': look, 'refine': refine, 'profilefit': profilefit, 'eyefit': eyefit, 'neckfit': neckfit, 'wingfit': wingfit}[cmd]()
