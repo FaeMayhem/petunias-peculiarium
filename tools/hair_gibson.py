@@ -13,6 +13,7 @@ How it's made, the way a 3D artist grooms hair:
   3. Blender's Principled Hair shader, coloured by melanin (copper-red), with random variation for lighter strands.
 """
 import math, random, os
+import numpy as np
 import bpy, bmesh
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
@@ -218,7 +219,7 @@ def tendrils(body, S, mat, seed=11):
                                  (-.024, ey + .145, ez - .05, .042, -.1, 2), (.014, cc.y + .075, top - .012, .055, .4, 2)):
         hit = tree.find_nearest(Vector((x, y, z)))
         if hit[0] is not None: locks.append((hit[0], hit[1], L, lean, False, ns))
-    for x, L, lean, ns in ((-.044, .04, -.5, 2), (-.021, .026, -.15, 1), (.011, .04, .25, 2), (.029, .03, .3, 1), (.047, .024, .55, 1)):
+    for x, L, lean, ns in ((-.044, .04, -.5, 1), (-.021, .026, -.15, 1), (.011, .04, .25, 1), (.029, .03, .3, 1), (.047, .024, .55, 1)):      # one wisp each (Marie, 26 Dec: the doubled ones made a rosette)
         for k in range(90):
             z_ = ez + .1 - .001 * k
             h_ = tree.ray_cast(Vector((x, ey - .2, z_)), Vector((0, 1, 0)))
@@ -233,7 +234,7 @@ def tendrils(body, S, mat, seed=11):
             if hug:
                 d0 = Vector((lean * .6 + rnd.uniform(-.15, .15), 0, -1)); d0 -= nrm * d0.dot(nrm); down = d0.normalized()
                 e1 = down.cross(nrm).normalized(); e2 = nrm
-                R0 = rnd.uniform(.003, .0046); pitch = rnd.uniform(.012, .018); nh, tube = 30, .001; fall = rc = tn = 0.
+                R0 = rnd.uniform(.003, .0046); pitch = rnd.uniform(.012, .018); nh, tube = 20, .001; fall = rc = tn = 0.
             else:
                 down = (Vector((lean * .35 + rnd.uniform(-.1, .1), .03, -1)) + nrm * .12).normalized()
                 e1 = down.orthogonal().normalized(); e2 = down.cross(e1)
@@ -518,10 +519,41 @@ def gibson(body, seed=19, density=float(os.environ.get('PEC_HAIR_DENSITY', '5600
         po = bpy.data.objects.new('hair-rat', pm); bpy.context.collection.objects.link(po)
         po.parent = ob.parent; po.matrix_parent_inverse = po.parent.matrix_world.inverted()
         rm = bpy.data.materials.new('hair-rat'); rm.use_nodes = True; rb = rm.node_tree.nodes['Principled BSDF']
-        rb.inputs['Base Color'].default_value = (.16, .04, .012, 1); rb.inputs['Roughness'].default_value = .9
+        rb.inputs['Base Color'].default_value = (.3, .075, .015, 1)       # nearer the hair's own colour, so the little that shows is not a dark line; rb.inputs['Roughness'].default_value = .9
         pm.materials.append(rm)          # (no smoothing modifier: rounding the patch's edges pushed a disc of it out through the hair behind the ear)
         for pl in pm.polygons: pl.use_smooth = True
         print('rat: %d faces' % len(pm.polygons))
+        # (Marie, 26 Dec: the swept bands still read as stripes; "fill in some of the air that seems to be under them... teasing the
+        # hair underneath to fill in the space, or hair rats") TEASING. Between the pad and the smooth top hair there was only
+        # air and a dark pad, so every thin place in the sweep showed as a dark stripe. Now the pad wears a layer of back-combed
+        # hair of her own colour: short, crinkled, standing a few millimetres proud, lying roughly with the sweep. Thin places
+        # in the top hair now show more hair, not shadow.
+        if not os.environ.get('PEC_NO_TEASE'):
+            trs = random.Random(seed + 7); tris = []; areas = []
+            pm.calc_loop_triangles()
+            for lt in pm.loop_triangles:
+                a_, b_, c_ = (pm.vertices[i].co.copy() for i in lt.vertices); tris.append((a_, b_, c_, lt.normal.copy())); areas.append(lt.area)
+            tot = sum(areas); nT = int(tot * float(os.environ.get('PEC_TEASE', '5.5e6'))); acc = np.cumsum(areas) / tot
+            BunT = Vector((0, S['cc'].y + .066, S['top'] - .026)); tcur = []
+            for _ in range(nT):
+                a_, b_, c_, n_ = tris[int(np.searchsorted(acc, trs.random()))]; u = trs.random(); v = trs.random()
+                if u + v > 1: u, v = 1 - u, 1 - v
+                p0 = a_ + (b_ - a_) * u + (c_ - a_) * v
+                d_ = BunT - p0; d_ = d_ - n_ * d_.dot(n_)
+                if d_.length < 1e-6: continue
+                d_.normalize(); t2 = d_.cross(n_); ang = trs.gauss(0, .7); d_ = (d_ * math.cos(ang) + t2 * math.sin(ang)).normalized(); t2 = d_.cross(n_)
+                L_ = trs.uniform(.008, .02); hgt = trs.uniform(.0015, .0055); ph = trs.uniform(0, 6.3); fq = trs.uniform(5, 9); pts = []
+                for i in range(9):
+                    t = i / 8
+                    pts.append(p0 + d_ * L_ * t + n_ * (hgt * math.sin(t * 2.2) + .0007 * math.sin(fq * t * 3 + ph)) + t2 * .0011 * math.sin(fq * t * 2.3 + ph * 1.7))
+                tcur.append(pts)
+            th = bpy.data.hair_curves.new('gibson-tease'); th.add_curves([9] * len(tcur))
+            th.attributes['position'].data.foreach_set('vector', [x for c in tcur for q in c for x in q])
+            tr_ = th.attributes.new('radius', 'FLOAT', 'POINT')
+            tr_.data.foreach_set('value', [.00012 * (1 - .5 * (k % 9) / 8) for k in range(len(tcur) * 9)])
+            to = bpy.data.objects.new('gibson-tease', th); bpy.context.collection.objects.link(to); th.materials.append(m)
+            to.parent = ob.parent; to.matrix_parent_inverse = to.parent.matrix_world.inverted()
+            print('teasing: %d hairs' % len(tcur))
         # and a small soft form inside the bun, the same stuff, so the coil has a middle and no scalp shows down its centre
         cc_ = S['cc']; B_ = Vector((0, cc_.y + .066, S['top'] - .026)); ax = (B_ - cc_).normalized()
         bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=12, radius=1., location=B_ - ax * .004)

@@ -1605,16 +1605,37 @@ def eyefit():
         # (Marie, 26 Dec: "the right eye looks slightly more closed than it should be") her right lid does sit lower in the
         # photo, but brought the whole way down, under the hood, it read as half shut: that side comes down less, with a lighter fold
         gs = gain * (.6 if side == 'R' else 1.); hs_ = hood * (.8 if side == 'R' else 1.)
+        # (Marie, 26 Dec) HER OWN OUTLINE of the eye opening, drawn by her on her front photo (lidoutline_<side>.npy: x, upper y,
+        # lower y, in photo pixels), wherever she has given one, replaces my traced edge for that eye and is followed all but
+        # exactly, right into the corners. My traced edge stopped short of the inner corner and ran high there, so the photo's own
+        # lid shading landed on the skin above the model's lid: the brown second line she saw.
+        op = os.path.join(WD, 'lidoutline_%s.npy' % side); own = np.load(op) if os.path.exists(op) else None
+        if own is not None: ed = np.stack([own[:, 0], own[:, 1], own[:, 1]], 1); ey = own[:, 1].copy(); gs = .95
         ed = np.load(os.path.join(WD, 'lidedge_%s.npy' % side)); ey = np.convolve(np.pad(ed[:, 2].astype(float), 4, mode='edge'), np.ones(9) / 9, 'valid')
         for it in range(3):
             Pn = P + total; u, line = lid_line(Pn, ring); lp = front_px(line)
             dzl = (lp[:, 1] - np.interp(lp[:, 0], ed[:, 0], ey)) / sf                     # + = the head's edge lower than hers
-            dzl[(lp[:, 0] < ed[:, 0].min()) | (lp[:, 0] > ed[:, 0].max())] = 0
-            dzl = np.convolve(np.pad(dzl, 12, mode='edge'), np.ones(25) / 25, 'valid') * np.sin(np.pi * u) ** .5
+            dzl[(lp[:, 0] < ed[:, 0].min() - (8 if own is not None else 0)) | (lp[:, 0] > ed[:, 0].max() + (8 if own is not None else 0))] = 0
+            dzl = np.convolve(np.pad(dzl, 12, mode='edge'), np.ones(25) / 25, 'valid') * np.sin(np.pi * u) ** (.15 if own is not None else .5)
             if it == 0: print('%s upper lid edge against her traced edge, mm (+ = head lower), outer to inner: %s' % (side, np.round(dzl[::25] * 1000, 1)))
             Pb = Pn[body]; dd, jj = cKDTree(line).query(Pb); up_ = np.clip((Pb[:, 2] - line[jj, 2]) / .0015 + 1, 0, 1)
             total[body, 2] += dzl[jj] * gs * np.exp(-(dd / .0045) ** 2) * up_ * (Pb[:, 1] < line[:, 1].max() + .012)
-        # the hood
+        fo = os.path.join(WD, 'lidfold_%s.npy' % side)
+        if os.path.exists(fo):
+            # (Marie, 26 Dec) HER OWN FOLD. She has a double fold of loose lid skin and drew both lines on her photo
+            # (lidfold_<side>.npy: x, lower fold y, upper fold y); "the best solution would simply be to make it one wider kind
+            # of shaded fold". So: one soft crease along the middle of her two lines, a little wider where they stand further
+            # apart, with the skin above it rolling gently forward and down over it. It sits where hers does, 6 to 8 mm above
+            # the lid edge and running out past the outer corner, not low on the lashes as my guessed hood did.
+            fl = np.load(fo); Pn = P + total; u, line = lid_line(Pn, ring); Pb = Pn[body]; pb = front_px(Pb)
+            ym = np.interp(pb[:, 0], fl[:, 0], (fl[:, 1] + fl[:, 2]) / 2); hw = np.interp(pb[:, 0], fl[:, 0], np.abs(fl[:, 1] - fl[:, 2]) / 2) / sf
+            d = (ym - pb[:, 1]) / sf                                                  # metres above the crease
+            endw = np.clip((pb[:, 0] - fl[0, 0]) / (.003 * sf), 0, 1) * np.clip((fl[-1, 0] - pb[:, 0]) / (.003 * sf), 0, 1)
+            near = (Pb[:, 1] < line[:, 1].max() + .016) * endw
+            cr = np.exp(-(d / (.0016 + hw * .5)) ** 2); roll = np.exp(-((d - (hw + .0028)) / .0027) ** 2); fk = float(os.environ.get('PEC_FOLD', '1'))
+            total[body, 1] += .0011 * fk * cr * near; total[body, 1] -= .0015 * fk * roll * near; total[body, 2] -= .0009 * fk * roll * near
+            continue
+        # the hood (my own guess, used only for an eye she has not drawn)
         Pn = P + total; u, line = lid_line(Pn, ring); Pb = Pn[body]; sg = 1 if line[0, 0] > 0 else -1
         d2, jj = cKDTree(line[:, [0, 2]]).query(Pb[:, [0, 2]]); h = Pb[:, 2] - line[jj, 2]; uu = u[jj]
         near = (Pb[:, 1] < line[:, 1].max() + .014) & (np.abs(Pb[:, 0] - line[:, 0].mean()) < .03)
@@ -1628,10 +1649,12 @@ def eyefit():
     # 3. the lower lids, onto the face points of her front photo: with the upper lid lower, the eye sits a little lower in its
     #    opening, as hers does, and the head's lower lid (0.3 to 1 mm high) then cut across the bottom of the eyeball
     fph = np.array(M['front_photo'], float)
-    for ring in ([33, 7, 163, 144, 145, 153, 154, 155, 133], [263, 249, 390, 373, 374, 380, 381, 382, 362]):
-        for it in range(2):
+    for side, ring in (('R', [33, 7, 163, 144, 145, 153, 154, 155, 133]), ('L', [263, 249, 390, 373, 374, 380, 381, 382, 362])):
+        op = os.path.join(WD, 'lidoutline_%s.npy' % side); own = np.load(op) if os.path.exists(op) else None
+        for it in range(3 if own is not None else 2):
             Pn = P + total; u, line = lid_line(Pn, ring); hp_ = front_px(Pn[mv[ring]])
-            dz = (hp_[:, 1] - fph[ring][:, 1]) / sf; dzl = np.interp(u, np.linspace(0, 1, len(ring)), dz) * np.sin(np.pi * u) ** .5
+            tgt_ = np.interp(hp_[:, 0], own[:, 0], own[:, 2]) if own is not None else fph[ring][:, 1]
+            dz = (hp_[:, 1] - tgt_) / sf; dzl = np.interp(u, np.linspace(0, 1, len(ring)), dz) * np.sin(np.pi * u) ** (.15 if own is not None else .5)
             dzl = np.convolve(np.pad(dzl, 12, mode='edge'), np.ones(25) / 25, 'valid')
             if it == 0: print('lower lid against her photo, mm (+ = head lower), outer to inner: %s' % np.round(dz * 1000, 1))
             Pb = Pn[body]; dd, jj = cKDTree(line).query(Pb); dn_ = np.clip((line[jj, 2] - Pb[:, 2]) / .0015 + 1, 0, 1)
