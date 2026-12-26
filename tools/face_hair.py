@@ -93,7 +93,8 @@ def lashes(body, WD, es, rot, seed=5):
     bvh = BVHTree.FromObject(body.obj, bpy.context.evaluated_depsgraph_get())
     strands = [[], [], [], [], []]; liner = []; up = np.array((0, 0, 1.))
     # copper mascara in two shades for the upper lashes; the lower ones finer and a darker brown, as in her reference
-    mats = [_mat('lash0', (.42, .1, .018), .45), _mat('lash1', (.55, .17, .035), .45), _mat('lash2', (.36, .09, .02), .5), _mat('lashbase', (.07, .018, .008), .5), _mat('lashmid', (.2, .045, .012), .5)]
+    # (Marie, 26 Dec: darker) a deep red-brown, still red in the light
+    mats = [_mat('lash0', (.19, .036, .009), .45), _mat('lash1', (.27, .062, .014), .45), _mat('lash2', (.2, .045, .012), .5), _mat('lashbase', (.035, .009, .005), .5), _mat('lashmid', (.09, .02, .007), .5)]
     for side, hp in (('L', 'l-eye'), ('R', 'r-eye')):
         pts = body.helper(hp); c0 = sum(pts, Vector()) / len(pts); r = max((p - c0).length for p in pts) * .945
         c = np.array(c0) + np.array(es['offsets'].get(side, (0, 0, 0))); lat = 1. if side == 'L' else -1.     # which way is toward the temple

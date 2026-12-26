@@ -1496,6 +1496,61 @@ def refine():
             d = delta[i]; f.write('%d %.5f %.5f %.5f\n' % (i, d[0] * 10, d[2] * 10, -d[1] * 10))
     print('refine done')
 
+def profilefit():
+    """(Marie, 26 Dec: "refit my proper nose and make sure the contours of my face still match my own") The centre line of the
+    face, from the forehead to the chin point, is laid against her own outline in her two side photos, each seen as that photo
+    saw her, and moved onto it: the gentle dip of her bridge, the fuller tip that sits lower, whatever else has drifted. The
+    move is shared out sideways over about a centimetre and fades to nothing beyond, so the cheeks, eyes and mouth corners keep
+    their places. It is added to refine.target as it stands (refine itself is NOT re-run: that would re-measure everything)."""
+    from scipy.spatial import cKDTree
+    import shutil
+    gain = float(os.environ.get('PEC_PROFILE', '.85')); sx = float(os.environ.get('PEC_PROFILE_SIDE', '.009'))
+    F_, P = fitted_points(); M = json.load(open(os.path.join(WD, 'marks.json'))); piv = np.array(F_['pivot']); ch = np.array(F_['chain'])
+    V0, body = base_shape(); mv = np.array(M['mesh_verts']); total = np.zeros_like(P)
+    z_top = P[mv[168], 2] + .05; z_chin = P[mv[152], 2]
+    def measure(Pn, show=False):
+        corr = np.zeros((len(ch), 3)); n_ = np.zeros(len(ch)); devs = {}
+        for view in ('left', 'right'):
+            yaw, pitch, roll, ls, tx, ty = F_['poses'][view]; R = rot(yaw, pitch, roll); s_ = math.exp(ls); fwd = -1 if view == 'left' else 1
+            ey = PROFILE_PTS[view]['eye corner'][1]
+            o = ortho((Pn[ch] - piv) @ R.T, view); hc = np.stack([o[:, 0] * s_ + tx, -o[:, 1] * s_ + ty], 1)
+            e = np.array(M[view + '_edge'], float); e = e[(e[:, 1] > ey - .08 * s_) & (e[:, 1] < ey + .13 * s_)]
+            e = e[e[:, 0] * fwd > (e[:, 0] * fwd).max() - .07 * s_]
+            d, j = cKDTree(e).query(hc); vec = (e[j] - hc) / s_
+            f_ = hc[:, 0] * fwd; inward = np.zeros(len(ch), bool)
+            inward[1:-1] = (f_[1:-1] < f_[:-2] - .002 * s_) & (f_[1:-1] < f_[2:] - .002 * s_)          # the point inside the mouth
+            ok = (d / s_ < .006) & ~inward & (Pn[ch, 2] < z_top) & (Pn[ch, 2] > z_chin - .004)
+            ax_, tw_ = VIEW_AXES[view]
+            d3 = np.outer(vec[:, 0], R.T @ ax_) + np.outer(-vec[:, 1], R.T @ np.array((0, 0, 1.)))
+            corr[ok] += d3[ok]; n_[ok] += 1; devs[view] = (d / s_ * 1000)[ok]
+        corr /= np.maximum(n_, 1)[:, None]; corr[:, 0] = 0
+        return corr, n_ > 0, devs
+    for it in range(4):
+        Pn = P + total; corr, ok, devs = measure(Pn)
+        print('pass %d: centre line off her outline by, mm: ' % it + ', '.join('%s mean %.2f max %.2f' % (v, d.mean(), d.max()) for v, d in devs.items()))
+        if it == 3: break
+        C = Pn[ch]; zc = C[:, 2]
+        w_ = ok * np.clip((z_top - zc) / .015, 0, 1) * np.clip((zc - (z_chin - .004)) / .006, 0, 1)
+        corr = corr * w_[:, None]
+        sm = corr.copy(); sm[1:-1] = (corr[:-2] + 2 * corr[1:-1] + corr[2:]) / 4; corr = sm                   # no kinks from one point to the next
+        arc = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(C[:, 1:], axis=0), axis=1))]); tt = np.linspace(0, arc[-1], 900)
+        line = np.stack([np.interp(tt, arc, C[:, k]) for k in (1, 2)], 1); cl = np.stack([np.interp(tt, arc, corr[:, k]) for k in range(3)], 1)
+        Pb = Pn[body]; dd, jj = cKDTree(line).query(Pb[:, 1:])
+        w = np.exp(-(Pb[:, 0] / sx) ** 2) * np.clip(1 - dd / .013, 0, 1) ** .8
+        total[body] += cl[jj] * w[:, None] * gain
+    rp = os.path.join(WD, 'refine.target'); shutil.copy(rp, rp + '.before-profilefit')
+    cur = {}; head_ = [ln for ln in open(rp) if ln.startswith('#')]
+    for ln in open(rp):
+        a = ln.split()
+        if len(a) == 4 and not ln.startswith('#'): cur[int(a[0])] = np.array(a[1:], float)
+    for i in np.nonzero(np.abs(total).sum(1) > 1e-6)[0]:
+        d = total[i]; cur[int(i)] = cur.get(int(i), np.zeros(3)) + np.array((d[0] * 10, d[2] * 10, -d[1] * 10))
+    with open(rp, 'w') as f:
+        f.writelines(head_); f.write('# + centre line laid onto her side-photo outline (face_build.py profilefit)\n')
+        for i in sorted(cur): f.write('%d %.5f %.5f %.5f\n' % (i, *cur[i]))
+    mvd = np.linalg.norm(total, axis=1) * 1000
+    print('profilefit: %d vertices moved, most %.1f mm; nose tip %.1f mm; saved (the shape before is kept as refine.target.before-profilefit)' % ((mvd > .05).sum(), mvd.max(), mvd[mv[1]]))
+
 if __name__ == '__main__':
     cmd = sys.argv[1]
-    {'clay': clay, 'marks': marks, 'fit': fit, 'bake': bake, 'project': project, 'look': look, 'refine': refine}[cmd]()
+    {'clay': clay, 'marks': marks, 'fit': fit, 'bake': bake, 'project': project, 'look': look, 'refine': refine, 'profilefit': profilefit}[cmd]()
