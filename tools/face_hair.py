@@ -194,13 +194,14 @@ def brows(body, WD, rot, seed=9):
         U = fp[upper].astype(float); Lw = fp[lower].astype(float); ts = np.linspace(0, 1, 5)
         # (Marie, 26 Dec: "my eyebrows look perpetually surprised": bring them down by the brow's own full height, so the top edge
         # sits where the bottom edge was) one even drop for the whole brow, so its shape is unchanged
-        drop = float(os.environ.get('PEC_BROW_DROP', 1.)) * np.array([0., float(np.mean(Lw[:, 1] - U[:, 1]))]); U = U + drop; Lw = Lw + drop
+        drop = float(os.environ.get('PEC_BROW_DROP', .2)) * np.array([0., float(np.mean(Lw[:, 1] - U[:, 1]))]); U = U + drop; Lw = Lw + drop
         def cu(A, s): return np.array([np.interp(s, ts, A[:, k]) for k in range(2)])
         for h in range(400):
             s = rnd.random() ** 1.1 * .98 + .01
             width = 1. if s < .5 else 1 - .8 * ((s - .5) / .5) ** 1.2              # full through the head and body, fining to the tail
             if s < .1 and rnd.random() > .45 + .55 * s / .1: continue               # the head end soft and rounded, not cut off square
             if rnd.random() > .5 + .5 * width: continue
+            if s > .6 and rnd.random() < .92 * ((s - .6) / .4) ** .5: continue     # (Marie, 26 Dec) the outer third of her own brows is very sparse, almost invisible
             v = .5 + (rnd.random() - .5) * width * (1.1 if rnd.random() < .06 else .92)     # hardly any strays: tidied (Marie, 25 Dec)
             lo, hi = cu(Lw, s), cu(U, s); root = lo + (hi - lo) * v
             upv = hi - lo; upv /= max(np.linalg.norm(upv), 1e-9)
