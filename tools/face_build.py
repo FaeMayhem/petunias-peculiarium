@@ -678,6 +678,13 @@ def project():
     alpha = np.where(valid, cov, cv2.dilate(cov, np.ones((9, 9), np.uint8)))
     rgba = np.dstack([np.clip(fill, 0, 255), alpha * 255]).astype(np.uint8)
     cv2.imwrite(os.path.join(WD, 'face-albedo.png'), rgba)
+    # 26 Dec 2026: her own fine relief. The photos were taken in soft, even light, so what is left when the broad colour is
+    # taken out of them is mostly the shading of real creases: the folds of her upper lids, the lines of her forehead, the
+    # corners of her eyes and mouth. Kept as a small grey map (mid-grey = level) for the skin to use as relief.
+    g_ = cv2.cvtColor(np.clip(fill, 0, 255).astype(np.uint8), cv2.COLOR_BGR2GRAY).astype(np.float32)
+    det = cv2.GaussianBlur(g_, (0, 0), 1.0) - cv2.GaussianBlur(g_, (0, 0), 7.0)
+    det *= cv2.erode((cov > .6).astype(np.float32), np.ones((25, 25), np.uint8))          # none at the edge of what the photos cover
+    cv2.imwrite(os.path.join(WD, 'face-detail.png'), np.clip(det / 14. * 127 + 128, 0, 255).astype(np.uint8))
     # 25 Dec 2026: where her lips, upper lip, cheek apples and under-eyes are in the face map, for the skin to tint (a Victorian
     # rosiness when she is well; bluer lips and mauve under the eyes when she is not). Found on her front photo, carried to the map.
     pf, _, Rf, _ = view_px(Pv, 'front'); pf = pf + np.concatenate([tps(pf[i:i + 200000]) for i in range(0, len(pf), 200000)])
@@ -950,6 +957,13 @@ def dress_head(s, body, hair=None):
     hmix = N.new('ShaderNodeMath'); hmix.operation = 'ADD'; L(pores.outputs['Fac'], hmix.inputs[0]); L(wr.outputs['Fac'], hmix.inputs[1])
     bump = N.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = .22; bump.inputs['Distance'].default_value = .0004
     L(hmix.outputs[0], bump.inputs['Height']); L(bump.outputs['Normal'], b.inputs['Normal'])
+    dp = os.path.join(WD, 'face-detail.png'); dk = float(os.environ.get('PEC_DETAIL', '1'))
+    if os.path.exists(dp) and dk > 0:
+        # her own creases, from her photos (see project): dark in the photo = a little deeper
+        dt = N.new('ShaderNodeTexImage'); dt.image = bpy.data.images.load(dp, check_existing=True); dt.image.colorspace_settings.name = 'Non-Color'
+        dt.interpolation = 'Cubic'; dt.extension = 'EXTEND'; L(uv.outputs['UV'], dt.inputs['Vector'])
+        b2 = N.new('ShaderNodeBump'); b2.inputs['Strength'].default_value = min(1., .55 * dk); b2.inputs['Distance'].default_value = .0011 * dk
+        L(dt.outputs['Color'], b2.inputs['Height']); L(bump.outputs['Normal'], b2.inputs['Normal']); L(b2.outputs['Normal'], b.inputs['Normal'])
     L(ramp(noise(40., 2., .5).outputs['Fac'], .3, .7, .42, .58), b.inputs['Roughness'])
     try: b.inputs['Specular IOR Level'].default_value = .42
     except Exception: pass
@@ -1551,6 +1565,68 @@ def profilefit():
     mvd = np.linalg.norm(total, axis=1) * 1000
     print('profilefit: %d vertices moved, most %.1f mm; nose tip %.1f mm; saved (the shape before is kept as refine.target.before-profilefit)' % ((mvd > .05).sum(), mvd.max(), mvd[mv[1]]))
 
+def eyefit():
+    """(Marie, 26 Dec: "my eyes don't seem to have the hooded lids, nor a slight downward tilt at the outer corners") Two things,
+    added to refine.target as it stands (the shape before is kept as refine.target.before-eyefit):
+    1. each upper lid's edge is brought down onto her own, traced from her front photo (lidedge_R/L.npy): on the head it sat up
+       to 2.7 mm too high over the outer half, leaving a round, wide-open eye where hers narrows toward the outer corner;
+    2. the hood: the skin between her lid and brow hangs in a soft fold that comes down and forward over the lid, deepest over
+       the outer half and running on down past the outer corner, which is what gives her eyes their downward cast there."""
+    from scipy.spatial import cKDTree
+    import shutil
+    gain = float(os.environ.get('PEC_EYEFIT', '.85')); hood = float(os.environ.get('PEC_HOOD', '1'))
+    F_, P = fitted_points(); M = json.load(open(os.path.join(WD, 'marks.json'))); piv = np.array(F_['pivot']); mv = np.array(M['mesh_verts'])
+    V0, body = base_shape(); total = np.zeros_like(P)
+    yawf, pitchf, rollf, lsf, txf, tyf = F_['poses']['front']; Rf = rot(yawf, pitchf, rollf); sf = math.exp(lsf)
+    def front_px(Q): o = ortho((Q - piv) @ Rf.T, 'front'); return np.stack([o[:, 0] * sf + txf, -o[:, 1] * sf + tyf], 1)
+    def lid_line(Pn, ring):
+        cur = Pn[mv[ring]]; tt = np.linspace(0, len(cur) - 1, 200)
+        return tt / (len(cur) - 1), np.stack([np.interp(tt, np.arange(len(cur)), cur[:, k]) for k in range(3)], 1)
+    for side, ring in (('R', [33, 246, 161, 160, 159, 158, 157, 173, 133]), ('L', [263, 466, 388, 387, 386, 385, 384, 398, 362])):   # outer corner first
+        ed = np.load(os.path.join(WD, 'lidedge_%s.npy' % side)); ey = np.convolve(np.pad(ed[:, 2].astype(float), 4, mode='edge'), np.ones(9) / 9, 'valid')
+        for it in range(3):
+            Pn = P + total; u, line = lid_line(Pn, ring); lp = front_px(line)
+            dzl = (lp[:, 1] - np.interp(lp[:, 0], ed[:, 0], ey)) / sf                     # + = the head's edge lower than hers
+            dzl[(lp[:, 0] < ed[:, 0].min()) | (lp[:, 0] > ed[:, 0].max())] = 0
+            dzl = np.convolve(np.pad(dzl, 12, mode='edge'), np.ones(25) / 25, 'valid') * np.sin(np.pi * u) ** .5
+            if it == 0: print('%s upper lid edge against her traced edge, mm (+ = head lower), outer to inner: %s' % (side, np.round(dzl[::25] * 1000, 1)))
+            Pb = Pn[body]; dd, jj = cKDTree(line).query(Pb); up_ = np.clip((Pb[:, 2] - line[jj, 2]) / .0015 + 1, 0, 1)
+            total[body, 2] += dzl[jj] * gain * np.exp(-(dd / .0045) ** 2) * up_ * (Pb[:, 1] < line[:, 1].max() + .012)
+        # the hood
+        Pn = P + total; u, line = lid_line(Pn, ring); Pb = Pn[body]; sg = 1 if line[0, 0] > 0 else -1
+        d2, jj = cKDTree(line[:, [0, 2]]).query(Pb[:, [0, 2]]); h = Pb[:, 2] - line[jj, 2]; uu = u[jj]
+        near = (Pb[:, 1] < line[:, 1].max() + .014) & (np.abs(Pb[:, 0] - line[:, 0].mean()) < .03)
+        wl = np.interp(uu, [0, .45, .85, 1], [1, 1, .3, .12])                           # deepest over the outer half, little by the nose
+        g = np.sin(np.pi * np.clip((h - .0012) / .0082, 0, 1) ** .8) ** 1.2 * (d2 < .0125)   # a fold whose fullest part hangs low, about 3 to 4 mm above the lash line
+        total[body, 2] -= .0034 * hood * wl * g * near; total[body, 1] -= .0027 * hood * wl * g * near
+        # and on past the outer corner: the fold runs down and outward, a little lower than the corner itself
+        oc = line[0]; lat = (Pb[:, 0] - oc[0]) * sg; hz = Pb[:, 2] - oc[2]
+        w2 = np.clip(1 - np.abs(lat - .004) / .007, 0, 1) * np.clip(1 - np.abs(hz - .003) / .007, 0, 1) * near * (lat > -.002)
+        total[body, 2] -= .0019 * hood * w2; total[body, 1] -= .001 * hood * w2
+    # 3. the lower lids, onto the face points of her front photo: with the upper lid lower, the eye sits a little lower in its
+    #    opening, as hers does, and the head's lower lid (0.3 to 1 mm high) then cut across the bottom of the eyeball
+    fph = np.array(M['front_photo'], float)
+    for ring in ([33, 7, 163, 144, 145, 153, 154, 155, 133], [263, 249, 390, 373, 374, 380, 381, 382, 362]):
+        for it in range(2):
+            Pn = P + total; u, line = lid_line(Pn, ring); hp_ = front_px(Pn[mv[ring]])
+            dz = (hp_[:, 1] - fph[ring][:, 1]) / sf; dzl = np.interp(u, np.linspace(0, 1, len(ring)), dz) * np.sin(np.pi * u) ** .5
+            dzl = np.convolve(np.pad(dzl, 12, mode='edge'), np.ones(25) / 25, 'valid')
+            if it == 0: print('lower lid against her photo, mm (+ = head lower), outer to inner: %s' % np.round(dz * 1000, 1))
+            Pb = Pn[body]; dd, jj = cKDTree(line).query(Pb); dn_ = np.clip((line[jj, 2] - Pb[:, 2]) / .0015 + 1, 0, 1)
+            total[body, 2] += dzl[jj] * gain * np.exp(-(dd / .0045) ** 2) * dn_ * (Pb[:, 1] < line[:, 1].max() + .012)
+    rp = os.path.join(WD, 'refine.target'); shutil.copy(rp, rp + '.before-eyefit')
+    cur = {}; head_ = [ln for ln in open(rp) if ln.startswith('#')]
+    for ln in open(rp):
+        a = ln.split()
+        if len(a) == 4 and not ln.startswith('#'): cur[int(a[0])] = np.array(a[1:], float)
+    for i in np.nonzero(np.abs(total).sum(1) > 1e-6)[0]:
+        d = total[i]; cur[int(i)] = cur.get(int(i), np.zeros(3)) + np.array((d[0] * 10, d[2] * 10, -d[1] * 10))
+    with open(rp, 'w') as f:
+        f.writelines(head_); f.write('# + upper lids onto her traced edges, and the hooded fold (face_build.py eyefit)\n')
+        for i in sorted(cur): f.write('%d %.5f %.5f %.5f\n' % (i, *cur[i]))
+    mvd = np.linalg.norm(total, axis=1) * 1000
+    print('eyefit: %d vertices moved, most %.1f mm (the shape before is kept as refine.target.before-eyefit)' % ((mvd > .05).sum(), mvd.max()))
+
 if __name__ == '__main__':
     cmd = sys.argv[1]
-    {'clay': clay, 'marks': marks, 'fit': fit, 'bake': bake, 'project': project, 'look': look, 'refine': refine, 'profilefit': profilefit}[cmd]()
+    {'clay': clay, 'marks': marks, 'fit': fit, 'bake': bake, 'project': project, 'look': look, 'refine': refine, 'profilefit': profilefit, 'eyefit': eyefit}[cmd]()
