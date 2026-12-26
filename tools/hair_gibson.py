@@ -223,6 +223,15 @@ def tendrils(body, S, mat, seed=11):
                                  (-.024, ey + .145, ez - .05, .042, -.1, 2), (.014, cc.y + .075, top - .012, .055, .4, 2)):
         hit = tree.find_nearest(Vector((x, y, z)))
         if hit[0] is not None: locks.append((hit[0], hit[1], L, lean, False, ns))
+    # (Marie, 26 Dec: "I quite like the tiny little spiral curl at the corner of the ear. If we could have some sparser versions
+    # of that here and there coming off of the sides") single small spirals, thinner and shorter than the ear ringlets, sprung
+    # from the surface of the swept hair at the sides; nothing matched left to right
+    small_locks = []
+    for x, y, z, L, lean in ((-(sw - .002), ey + .03, ez + .03, .028, -.2), (-sw, ey + .085, ez + .014, .03, .15), (-(sw - .012), ey + .112, ez - .02, .034, -.1),
+                             (-(sw - .006), ey + .056, ez + .046, .022, .3), (sw - .002, ey + .036, ez + .037, .026, .25), (sw - .008, ey + .1, ez - .008, .032, -.2),
+                             (sw - .002, ey + .076, ez + .03, .024, .1)):
+        hit = tree.find_nearest(Vector((x, y, z)))
+        if hit[0] is not None: small_locks.append((hit[0] + hit[1] * ((S['pad'](hit[0]) if 'pad' in S else 0.) + .004), hit[1], L, lean, False, -1))
     for x, L, lean, ns in ((-.044, .04, -.5, 1), (-.021, .026, -.15, 1), (.011, .04, .25, 1), (.029, .03, .3, 1), (.047, .024, .55, 1)):      # one wisp each (Marie, 26 Dec: the doubled ones made a rosette)
         for k in range(90):
             z_ = ez + .1 - .001 * k
@@ -231,8 +240,10 @@ def tendrils(body, S, mat, seed=11):
                 h2 = tree.ray_cast(Vector((x, ey - .2, z_ + .004)), Vector((0, 1, 0)))
                 if h2[0] is not None: locks.append((h2[0], h2[1], L, lean, True, ns))
                 break
+    locks += small_locks          # after the rest, so the ringlets and forehead wisps already settled keep their shapes
     curves = []; sm = lambda v: (lambda t: t * t * (3 - 2 * t))(max(0., min(1., v)))
     for root0, nrm, L, lean, hug, ns in locks:
+        small = ns < 0; ns = abs(ns)
         for sub in range(ns):
             j = Vector((rnd.uniform(-.004, .004), rnd.uniform(-.003, .003), rnd.uniform(-.002, .002))); j -= nrm * j.dot(nrm); root = root0 + j
             if hug:
@@ -242,7 +253,8 @@ def tendrils(body, S, mat, seed=11):
             else:
                 down = (Vector((lean * .35 + rnd.uniform(-.1, .1), .03, -1)) + nrm * .12).normalized()
                 e1 = down.orthogonal().normalized(); e2 = down.cross(e1)
-                R0 = rnd.uniform(.0062, .0085); pitch = rnd.uniform(.0125, .016); nh, tube = 20, .0007      # wide for its pitch, or it reads as a zigzag
+                R0 = rnd.uniform(.0062, .0085); pitch = rnd.uniform(.0125, .016); nh, tube = 20, .0007
+                if small: R0 = rnd.uniform(.0034, .0048); pitch = rnd.uniform(.008, .011); nh, tube = 9, .0004      # wide for its pitch, or it reads as a zigzag
             ph0 = rnd.uniform(0, 6.3); Ls = L * rnd.uniform(.62, 1.05); wf = rnd.uniform(40, 90); wp = rnd.uniform(0, 6.3); sgn = rnd.choice((-1, 1)); n = 110
             for h in range(nh):
                 ro = tube * math.sqrt(rnd.random()); ra = rnd.uniform(0, 6.3); dph = rnd.uniform(-.25, .25) if hug else rnd.uniform(-.05, .05); drift = rnd.uniform(-1.5, 1.5)
@@ -565,6 +577,38 @@ def gibson(body, seed=19, density=float(os.environ.get('PEC_HAIR_DENSITY', '5600
             to = bpy.data.objects.new('gibson-tease', th); bpy.context.collection.objects.link(to); th.materials.append(m)
             to.parent = ob.parent; to.matrix_parent_inverse = to.parent.matrix_world.inverted()
             print('teasing: %d hairs' % len(tcur))
+            # (Marie, 26 Dec: "slight little curl ends or curlicues escaping from the fuzzy areas... how actual hair that is roughly
+            # pulled back would work") small locks that have worked loose: each lifts a little off the head and ends in a
+            # curl of her own pattern. Mostly on the crown and at the temples, where the hair is pulled hardest; few elsewhere
+            if not os.environ.get('PEC_NO_ESCAPES'):
+                ers = random.Random(seed + 13); ecur = []; tries = 0; nE = int(os.environ.get('PEC_ESCAPES', '150'))
+                while len(ecur) < nE * 3 and tries < 60000:
+                    tries += 1
+                    a_, b_, c_, n_ = tris[int(np.searchsorted(acc, ers.random()))]; u = ers.random(); v = ers.random()
+                    if u + v > 1: u, v = 1 - u, 1 - v
+                    p0 = a_ + (b_ - a_) * u + (c_ - a_) * v
+                    crown = p0.z > S['top'] - .04; temple = abs(p0.x) > .05 and p0.y < S['ey'] + .06
+                    if ers.random() > (1. if crown else .7 if temple else .08): continue
+                    d_ = Vector((ers.gauss(0, 1), ers.gauss(0, 1), ers.gauss(0, 1))); d_ = d_ - n_ * d_.dot(n_)
+                    if d_.length < 1e-6: continue
+                    d_.normalize(); L_ = ers.uniform(.006, .016); hgt = ers.uniform(.006, .013); r_ = ers.uniform(.0022, .0042); turns = ers.uniform(.8, 1.6); sd = ers.choice((-1, 1))
+                    side = d_.cross(n_)
+                    for hk in range(3):
+                        off = side * ers.gauss(0, .0005) + d_ * ers.gauss(0, .0005); pts = []
+                        for i in range(16):
+                            t = i / 15; q = p0 + off + n_ * (hgt * t ** .7) + d_ * (L_ * t)
+                            if t > .4:
+                                an = (t - .4) / .6 * turns * 2 * math.pi
+                                q = q + d_ * (r_ * math.sin(an)) + n_ * (r_ * (1 - math.cos(an))) + side * (sd * .0012 * an / 6.3)
+                            pts.append(q)
+                        ecur.append(pts)
+                eh = bpy.data.hair_curves.new('gibson-escapes'); eh.add_curves([16] * len(ecur))
+                eh.attributes['position'].data.foreach_set('vector', [x for c in ecur for q in c for x in q])
+                er_ = eh.attributes.new('radius', 'FLOAT', 'POINT')
+                er_.data.foreach_set('value', [.0001 * (1 - .6 * (k % 16) / 15) for k in range(len(ecur) * 16)])
+                eo = bpy.data.objects.new('gibson-escapes', eh); bpy.context.collection.objects.link(eo); eh.materials.append(m)
+                eo.parent = ob.parent; eo.matrix_parent_inverse = eo.parent.matrix_world.inverted()
+                print('escaped curls: %d locks' % (len(ecur) // 3))
         # and a small soft form inside the bun, the same stuff, so the coil has a middle and no scalp shows down its centre
         cc_ = S['cc']; B_ = Vector((0, cc_.y + .066, S['top'] - .026)); ax = (B_ - cc_).normalized()
         bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=12, radius=1., location=B_ - ax * .004)
