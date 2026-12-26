@@ -201,15 +201,16 @@ def brows(body, WD, rot, seed=9):
             width = 1. if s < .5 else 1 - .8 * ((s - .5) / .5) ** 1.2              # full through the head and body, fining to the tail
             if s < .1 and rnd.random() > .45 + .55 * s / .1: continue               # the head end soft and rounded, not cut off square
             if rnd.random() > .5 + .5 * width: continue
+            if rnd.random() < (.2 if s < .333 else .3): continue          # (Marie, 26 Dec) thinned overall: 20% off the inner third, 30% off the outer two-thirds
             if s > .6 and rnd.random() < .92 * ((s - .6) / .4) ** .5: continue     # (Marie, 26 Dec) the outer third of her own brows is very sparse, almost invisible
-            v = .5 + (rnd.random() - .5) * width * (1.1 if rnd.random() < .06 else .92)     # hardly any strays: tidied (Marie, 25 Dec)
+            v = .5 + (rnd.random() - .5) * width * (1.02 if rnd.random() < .03 else .8)     # hardly any strays: tidied (Marie, 25 Dec)
             lo, hi = cu(Lw, s), cu(U, s); root = lo + (hi - lo) * v
             upv = hi - lo; upv /= max(np.linalg.norm(upv), 1e-9)
             tan = cu(U, min(1, s + .05)) + cu(Lw, min(1, s + .05)) - cu(U, max(0, s - .05)) - cu(Lw, max(0, s - .05)); tan /= max(np.linalg.norm(tan), 1e-9)
             w = min(1., s / .32); w = w * w * (3 - 2 * w)                            # from the rising hairs at the head to the flat sweep of the body, by degrees: a sudden change made a tuft
             d = (upv * .62 + tan * .72) * (1 - w) + (tan * .92 + upv * (.34 - .68 * v)) * w
-            d /= np.linalg.norm(d); a_ = rnd.gauss(0, .07); d = np.array((d[0] * math.cos(a_) - d[1] * math.sin(a_), d[0] * math.sin(a_) + d[1] * math.cos(a_)))   # no two hairs quite parallel
-            Lh = (5.4 if s < .1 else 7. if s < .6 else 7. - 3.2 * (s - .6) / .4) * rnd.uniform(.6, 1.05) * mm
+            d /= np.linalg.norm(d); a_ = rnd.gauss(0, .045); d = np.array((d[0] * math.cos(a_) - d[1] * math.sin(a_), d[0] * math.sin(a_) + d[1] * math.cos(a_)))   # no two hairs quite parallel
+            Lh = (5.4 if s < .1 else 7. if s < .6 else 7. - 4.2 * (s - .6) / .4) * rnd.uniform(.6, 1.05) * mm
             H = np.linalg.norm(hi - lo); rise = d.dot(upv) * Lh * .7 / H
             if v + rise > 1.04: Lh *= max(.45, (1.04 - v) / rise)                    # no hair stands up out of the brow's top edge
             if v + rise < -.04: Lh *= max(.45, (v + .04) / -rise)
