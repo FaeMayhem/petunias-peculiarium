@@ -1602,7 +1602,7 @@ def eyefit():
         # and on past the outer corner: the fold runs down and outward, a little lower than the corner itself
         oc = line[0]; lat = (Pb[:, 0] - oc[0]) * sg; hz = Pb[:, 2] - oc[2]
         w2 = np.clip(1 - np.abs(lat - .004) / .007, 0, 1) * np.clip(1 - np.abs(hz - .003) / .007, 0, 1) * near * (lat > -.002)
-        total[body, 2] -= .0019 * hood * w2; total[body, 1] -= .001 * hood * w2
+        total[body, 2] -= .0012 * hood * w2; total[body, 1] -= .0005 * hood * w2
     # 3. the lower lids, onto the face points of her front photo: with the upper lid lower, the eye sits a little lower in its
     #    opening, as hers does, and the head's lower lid (0.3 to 1 mm high) then cut across the bottom of the eyeball
     fph = np.array(M['front_photo'], float)

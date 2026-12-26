@@ -142,7 +142,7 @@ def hairline_layer(body, S, mat, seed=7, band=.022, per_cm2=float(os.environ.get
                 # hairs right at the line, filling in steadily to full over the first centimetre and a half, in soft
                 # uneven tufts as a real hairline grows
                 tuft = .84 + .16 * math.sin(p.x * 520 + 1.3 * math.sin(p.x * 173)) * math.sin(p.x * 97 + .6)
-                g_ = min(1., d / .015); keep = (.1 + .9 * g_ * g_ * (3 - 2 * g_)) * (tuft if d < .012 else 1.)
+                g_ = min(1., d / .015); keep = (.1 + .9 * g_ * g_ * (3 - 2 * g_)) * (tuft if d < .005 else 1.)      # uneven only at the very edge: further in, the tufts ran back over the roll as stripes
                 if rnd.random() > keep: continue
             roots.append((p.copy(), f.normal.copy(), max(d, 0.)))
     roots = roots + [(Vector((-p.x, p.y, p.z)), Vector((-n.x, n.y, n.z)), d_) for p, n, d_ in roots if p.x > .0005]
@@ -167,11 +167,11 @@ def hairline_layer(body, S, mat, seed=7, band=.022, per_cm2=float(os.environ.get
         # (25 Dec, found by switching this layer off) any hair that ends ON the roll shows its cut end: together they lay over
         # it like roof shingles. So these run the whole way over the pad and finish tucked under the sweep in the dip behind it.
         # (later the same night) not a set length, which still ended some on the roll: each runs until it is past the pad, however far that is from its root
-        pts = [p + nrm * .0004]; q = p.copy(); step = .0075; wa = rnd.uniform(-.3, .3); wb = rnd.uniform(0, 6.3); far = rnd.uniform(.078, .11); N_ = 30
+        pts = [p + nrm * .0004]; q = p.copy(); step = .0075; wa = rnd.uniform(-.3, .3); wb = rnd.uniform(0, 6.3); far = rnd.uniform(.105, .15); N_ = 30
         for i in range(1, N_ + 1):
             hit = tree.find_nearest(q); nn = hit[1] if hit[0] is not None else nrm
             d_ = (Bun - q); d_ = (d_ - nn * d_.dot(nn)).normalized()
-            d_ = (d_ + d_.cross(nn) * (wa * .35 + .3 * math.sin(i * .7 + wb) + .45 * math.sin(i * .8 + 34. * abs(p.x) + 22. * p.z))).normalized()      # and sharing the sweep's own soft waves      # no two quite parallel: all straight and equal, they lay as flat strips
+            d_ = (d_ + d_.cross(nn) * (wa * .35 + .3 * math.sin(i * .7 + wb) + .16 * math.sin(i * .8 + 34. * abs(p.x) + 22. * p.z))).normalized()      # and sharing the sweep's own soft waves      # no two quite parallel: all straight and equal, they lay as flat strips
             q = q + d_ * step
             hit = tree.find_nearest(q)
             if hit[0] is not None: q = hit[0] + hit[1] * (.0005 + .0012 * min(1., i / 14) + rnd.uniform(0, .0016) * min(1., i / 5) + S['pad'](hit[0]) * (1.0 if i < 6 else .96))      # up and over the pad with the rest
@@ -488,9 +488,10 @@ def gibson(body, seed=19, density=float(os.environ.get('PEC_HAIR_DENSITY', '5600
                     try: md[ids[k_]] = v                                      # older Blender
                     except Exception as e: print('hair: could not set', name, k_, e)
         return md
-    add('Interpolate Hair Curves', **{'Resting Surface': bool(os.environ.get('PEC_REST')), 'Density': density, 'Density Mask': ('attr', 'hair_scalp'), 'Interpolation Guides': 4, 'Follow Surface Normal': False, 'Part by Mesh Islands': False, 'Seed': seed})
+    add('Interpolate Hair Curves', **{'Resting Surface': bool(os.environ.get('PEC_REST')), 'Density': density, 'Density Mask': ('attr', 'hair_scalp'), 'Interpolation Guides': 6, 'Follow Surface Normal': False, 'Part by Mesh Islands': False, 'Seed': seed})
     cw = ob.modifiers.new('curl weight', 'NODES'); cw.node_group = curl_weight_group(S['ey'] + float(os.environ.get('PEC_CW0', '.02')), S['ey'] + float(os.environ.get('PEC_CW1', '.11')))
-    add('Clump Hair Curves', **{'Factor': ('attr', 'curl_w'), 'Shape': float(os.environ.get('PEC_CLUMP_SHAPE', '.7')), 'Tip Spread': .0015, 'Guide Distance': .009,
+    add('Clump Hair Curves', **{'Factor': ('attr', 'curl_w'), 'Shape': float(os.environ.get('PEC_CLUMP_SHAPE', '.45')), 'Tip Spread': .0015, 'Guide Distance': .0045,       # (Marie, 26 Dec: bands from forehead to bun, thin between) clumps a centimetre wide WERE the stripes; half that keeps the texture without the bands
+                               
                                 'Existing Guide Map': False, 'Guide Mask': .3, 'Seed': seed + 1})   # small bunches that curl together
     add('Curl Hair Curves', **{'Factor': ('attr', 'curl_w'), 'Subdivision': 1, 'Curl Start': float(os.environ.get('PEC_CURL_START', '.3')), 'Radius': .013, 'Frequency': float(os.environ.get('PEC_CURL_FREQ', '13')),
                                'Random Offset': 0., 'Factor Start': 0., 'Factor End': 1.0, 'Guide Distance': float(os.environ.get('PEC_CURL_GROUP', '.01')),
