@@ -168,19 +168,23 @@ def hairline_layer(body, S, mat, seed=7, band=.022, per_cm2=float(os.environ.get
         # (25 Dec, found by switching this layer off) any hair that ends ON the roll shows its cut end: together they lay over
         # it like roof shingles. So these run the whole way over the pad and finish tucked under the sweep in the dip behind it.
         # (later the same night) not a set length, which still ended some on the roll: each runs until it is past the pad, however far that is from its root
-        pts = [p + nrm * .0004]; q = p.copy(); step = .0075; wa = rnd.uniform(-.3, .3); wb = rnd.uniform(0, 6.3); far = rnd.uniform(.105, .15); N_ = 30
+        pts = [p + nrm * .0004]; q = p.copy(); step = .004; wa = rnd.uniform(-.3, .3); wb = rnd.uniform(0, 6.3); far = rnd.uniform(.008, .017); N_ = 40
+        # (26 Dec, found by switching layers off one at a time: the swept hair alone is smooth and even; THIS layer was the stripes.
+        # Its hairs ran the whole way over the roll in long straight steps, each with its own wander and height, and lay on the
+        # sweep as boards.) Now each joins the sweep within the first centimetre or two, then runs UNDER it, close to the pad,
+        # and ends there out of sight a few centimetres in
         for i in range(1, N_ + 1):
             hit = tree.find_nearest(q); nn = hit[1] if hit[0] is not None else nrm
             d_ = (Bun - q); d_ = (d_ - nn * d_.dot(nn)).normalized()
-            d_ = (d_ + d_.cross(nn) * (wa * .35 + .3 * math.sin(i * .7 + wb) + .16 * math.sin(i * .8 + 34. * abs(p.x) + 22. * p.z))).normalized()      # and sharing the sweep's own soft waves      # no two quite parallel: all straight and equal, they lay as flat strips
+            d_ = (d_ + d_.cross(nn) * (wa * .14 + .1 * math.sin(i * .37 + wb))).normalized()      # and sharing the sweep's own soft waves      # no two quite parallel: all straight and equal, they lay as flat strips
             q = q + d_ * step
             hit = tree.find_nearest(q)
-            if hit[0] is not None: q = hit[0] + hit[1] * (.0005 + .0012 * min(1., i / 14) + rnd.uniform(0, .0016) * min(1., i / 5) + S['pad'](hit[0]) * (1.0 if i < 6 else .96))      # up and over the pad with the rest
+            if hit[0] is not None: q = hit[0] + hit[1] * (.0004 + .0004 * min(1., i / 5) + S['pad'](hit[0]) * .35)       # low, at the foot of the roll: the swept hair's own height wanders, and anything riding near it came through in pale patches      # up and over the pad with the rest
             pts.append(q.copy())
-            if i >= 9 and (S['dhl'](q) > far or (q - Bun).length < .05): break
+            if i >= 2 and (S['dhl'](q) > far or (q - Bun).length < .05): break
         # the end goes down through the sweep into the pad, out of sight: ends left at the surface, all at about the same distance
         # from the hairline, lined up into ledges across the roll
-        for k_ in (.62, .3, .0):
+        for k_ in (.2, .1, .0):
             hit = tree.find_nearest(q); nn = hit[1] if hit[0] is not None else nrm
             d_ = (Bun - q); d_ = (d_ - nn * d_.dot(nn)).normalized(); q = q + d_ * step * .7
             hit = tree.find_nearest(q)
@@ -412,12 +416,12 @@ def _guides(body, S, rnd, n=420, style='gibson'):
         if ch: lift_max = (.002 + .003 * front) * rnd.uniform(.8, 1.2)          # smooth to the head, only a soft front
         a = (p - cc).normalized(); b = (T - cc).normalized(); rT = (T - cc).length
         ang = max(a.angle(b), 1e-4)
-        sw_a = rnd.uniform(.001, .003) if ch else rnd.uniform(.005, .008); sw_f = rnd.uniform(1, 2.2); sw_p = rnd.uniform(0, 6.3)
+        sw_a = rnd.uniform(.001, .003) if ch else rnd.uniform(.005, .008) * float(os.environ.get('PEC_WAVE', '.55')); sw_f = rnd.uniform(1, 2.2); sw_p = rnd.uniform(0, 6.3)
         if not ch and not os.environ.get('PEC_NO_WAVES'):
             # (25 Dec: the front read as a helmet, every strand combed dead straight) soft waves that neighbouring strands share,
             # so the sweep undulates together as waved hair does, instead of each strand wandering on its own
             sw_f = 2.6 + rnd.uniform(-.15, .15); sw_p = 34. * abs(p.x) + 22. * p.z + rnd.uniform(-.35, .35)
-        pts = []; padk = rnd.uniform(.9, 1.16)
+        pts = []; padk = rnd.uniform(*[float(x) for x in os.environ.get('PEC_PADK', '.99,1.03').split(',')])      # (26 Dec) every strand rides the pad at nearly the same height: at .9 to 1.16 each guide carried its own sheet of hair up to 4 mm above or below its neighbour's, and the sheets' edges were the stripes
         steps = 22
         for i in range(steps + 1):
             t = i / steps
@@ -513,13 +517,20 @@ def gibson(body, seed=19, density=float(os.environ.get('PEC_HAIR_DENSITY', '5600
         # and (26 Dec) carried on thinly over the rest of the scalp, well inside the hairline, as an undercoat: pink scalp showed
         # through the gaps under the bun and at the nape
         inn = {v.index: S['on_scalp'](v.co) and S['dhl'](v.co) > .024 for v in bm.verts}
+        for _ in range(2):          # the pad's height read at single points of a coarse mesh is peaky: one high point stood up through the hair as a spike. Each point now takes no more than its neighbours' average
+            hs = {v.index: min(hs[v.index], sum(hs[e.other_vert(v).index] for e in v.link_edges) / max(1, len(v.link_edges)) * 1.05) if hs[v.index] > 0 else 0. for v in bm.verts}
         bmesh.ops.delete(bm, geom=[f for f in bm.faces if min(hs[v.index] for v in f.verts) < .0045 and not all(inn[v.index] for v in f.verts)], context='FACES')
-        for v in bm.verts: v.co = v.co + v.normal * max(.00015 if inn[v.index] else 0., hs[v.index] * .95 - .0005)      # close under the hair: further down, daylight showed through the thin top edge of the roll
+        bm.normal_update(); cR = S['cc']
+        for v in bm.verts:
+            rad = (v.co - cR).normalized(); nv = v.normal if v.normal.dot(rad) > .6 else rad          # a vertex with a stray normal stood up through the hair as a spike
+            v.co = v.co + nv * max(.00015 if inn[v.index] else 0., min(.019, hs[v.index] * .58) - .0012)      # well under the hair: the pad's coarse crest stood up through the sweep as a spike
+        print('rat: highest %.1f mm' % (max(hs.values()) * 1000))
+        for v in sorted(bm.verts, key=lambda v: -v.co.z)[:4]: print('rat top vertex', [round(x, 4) for x in v.co], 'pad %.4f' % hs[v.index], inn[v.index], len(v.link_faces))      # close under the hair: further down, daylight showed through the thin top edge of the roll
         pm = bpy.data.meshes.new('hair-rat'); bm.to_mesh(pm); bm.free()
         po = bpy.data.objects.new('hair-rat', pm); bpy.context.collection.objects.link(po)
         po.parent = ob.parent; po.matrix_parent_inverse = po.parent.matrix_world.inverted()
         rm = bpy.data.materials.new('hair-rat'); rm.use_nodes = True; rb = rm.node_tree.nodes['Principled BSDF']
-        rb.inputs['Base Color'].default_value = (.3, .075, .015, 1)       # nearer the hair's own colour, so the little that shows is not a dark line; rb.inputs['Roughness'].default_value = .9
+        rb.inputs['Base Color'].default_value = (.42, .13, .025, 1)       # nearer the hair's own colour, so the little that shows is not a dark line; rb.inputs['Roughness'].default_value = .9
         pm.materials.append(rm)          # (no smoothing modifier: rounding the patch's edges pushed a disc of it out through the hair behind the ear)
         for pl in pm.polygons: pl.use_smooth = True
         print('rat: %d faces' % len(pm.polygons))
@@ -542,7 +553,7 @@ def gibson(body, seed=19, density=float(os.environ.get('PEC_HAIR_DENSITY', '5600
                 d_ = BunT - p0; d_ = d_ - n_ * d_.dot(n_)
                 if d_.length < 1e-6: continue
                 d_.normalize(); t2 = d_.cross(n_); ang = trs.gauss(0, .7); d_ = (d_ * math.cos(ang) + t2 * math.sin(ang)).normalized(); t2 = d_.cross(n_)
-                L_ = trs.uniform(.008, .02); hgt = trs.uniform(.0015, .0055); ph = trs.uniform(0, 6.3); fq = trs.uniform(5, 9); pts = []
+                L_ = trs.uniform(.008, .02); hgt = trs.uniform(.0005, .002); ph = trs.uniform(0, 6.3); fq = trs.uniform(5, 9); pts = []
                 for i in range(9):
                     t = i / 8
                     pts.append(p0 + d_ * L_ * t + n_ * (hgt * math.sin(t * 2.2) + .0007 * math.sin(fq * t * 3 + ph)) + t2 * .0011 * math.sin(fq * t * 2.3 + ph * 1.7))
