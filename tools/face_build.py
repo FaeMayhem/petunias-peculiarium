@@ -1584,6 +1584,55 @@ def profilefit():
     mvd = np.linalg.norm(total, axis=1) * 1000
     print('profilefit: %d vertices moved, most %.1f mm; nose tip %.1f mm; saved (the shape before is kept as refine.target.before-profilefit)' % ((mvd > .05).sum(), mvd.max(), mvd[mv[1]]))
 
+def seat_lids(Pc, body, mv, fph, F_):
+    """the lids wrap the eyeballs: lid skin inside the eyeball (cornea included) is pushed forward over it, and a lid edge standing
+    off it settles back onto it; then the moved skin is lightly smoothed. The same rule as at the end of refine(), kept here so
+    that any later change to the lids (eyefit) can seat them again: moved up or down without it, a lid either cuts into the
+    eyeball in ragged teeth or stands off it with a dark gap (Marie, 26 Dec, both seen). Returns the move for every vertex."""
+    from scipy.spatial import cKDTree
+    body = np.asarray(body); d_out = np.zeros_like(Pc); hel = {}; g_ = None; fcs = []
+    for ln in open(os.path.join(MHD, 'base.obj')):
+        if ln.startswith('g '): g_ = ln.split()[1]
+        elif ln.startswith('f '):
+            f_ = [int(q.split('/')[0]) - 1 for q in ln.split()[1:]]; fcs.append(f_)
+            if g_ in ('helper-l-eye', 'helper-r-eye'): hel.setdefault(g_, set()).update(f_)
+    nb = {}
+    for f_ in fcs:
+        for a1, b1 in zip(f_, f_[1:] + f_[:1]): nb.setdefault(a1, set()).add(b1); nb.setdefault(b1, set()).add(a1)
+    depth_ = float(os.environ.get('PEC_EYE_DEPTH', '.0010')); moved = []
+    vn2 = np.zeros_like(Pc)
+    for f_ in fcs:
+        if len(f_) >= 3: vn2[f_] += np.cross(Pc[f_[1]] - Pc[f_[0]], Pc[f_[2]] - Pc[f_[0]])
+    vn2 /= np.maximum(np.linalg.norm(vn2, axis=1, keepdims=True), 1e-9)
+    for hg, up, lo in (('helper-l-eye', 386, 374), ('helper-r-eye', 159, 145)):
+        hv = np.array(sorted(hel[hg])); c = Pc[hv].mean(0); r = np.linalg.norm(Pc[hv] - c, axis=1).max() * .945
+        mid = (Pc[mv[up]] + Pc[mv[lo]]) / 2; ep = eye_place(Pc, mv, fph, F_)['L' if 'l-eye' in hg else 'R']
+        C = np.array([ep[2] + ep[0], mid[1] + depth_ + r, mid[2] + ep[1]])
+        h, rc = r * .18, r * .62; cy = -(r + h - rc)
+        V_ = Pc[body] - C; dist = np.linalg.norm(V_, axis=1); dn = V_ / np.maximum(dist, 1e-9)[:, None]
+        dc = dn[:, 1] * cy; t = dc + np.sqrt(np.maximum(dc * dc - cy * cy + rc * rc, 0)); k = .0009
+        need = .5 * (r + t + np.sqrt((t - r) ** 2 + k * k)) + .0004
+        outward = (vn2[body] * dn).sum(1) > .25
+        sel = (dist < need) & (V_[:, 1] < r * .3) & (dist > r * .5) & outward
+        d_out[body[sel], 1] -= (need[sel] - dist[sel]) / np.maximum(-dn[sel, 1], .35)
+        rg = [33, 246, 161, 160, 159, 158, 157, 173, 133, 155, 154, 153, 145, 144, 163, 7, 33] if 'r-eye' in hg else [263, 466, 388, 387, 386, 385, 384, 398, 362, 382, 381, 380, 374, 373, 390, 249, 263]
+        q_ = Pc[mv[rg]]; tt_ = np.linspace(0, len(q_) - 1, 240); rl = np.stack([np.interp(tt_, np.arange(len(q_)), q_[:, k]) for k in range(3)], 1)
+        dm, _ = cKDTree(rl).query(Pc[body]); gap = dist - need
+        hug = (gap > .0002) & (gap < .004) & (dm < .003) & (V_[:, 1] < 0) & (outward | (dm < .0018)) & ~sel
+        wgt = np.clip(1 - dm[hug] / .003, 0, 1) ** .7
+        d_out[body[hug], 1] += (gap[hug] - .0002) * wgt / np.maximum(-dn[hug, 1], .35)
+        moved += list(body[hug]) + list(body[sel])
+        print('%s: lids seated: %d vertices pushed out over the eyeball (up to %.1f mm), %d settled back onto it (up to %.1f mm)' % (hg, sel.sum(), ((need - dist)[sel].max() if sel.any() else 0) * 1000, hug.sum(), (gap[hug].max() if hug.any() else 0) * 1000))
+    if moved:
+        ring_ = set(moved)
+        for v in moved: ring_.update(nb.get(v, ()))
+        cand = np.array(sorted(ring_)); X = Pc + d_out; X0 = X.copy()
+        for it in range(6):
+            lam = .4 if it % 2 == 0 else -.42
+            avg = np.array([X[list(nb[v])].mean(0) for v in cand]); X[cand] += lam * (avg - X[cand])
+        d_out[cand] += X[cand] - X0[cand]
+    return d_out
+
 def eyefit():
     """(Marie, 26 Dec: "my eyes don't seem to have the hooded lids, nor a slight downward tilt at the outer corners") Two things,
     added to refine.target as it stands (the shape before is kept as refine.target.before-eyefit):
@@ -1610,7 +1659,7 @@ def eyefit():
         # exactly, right into the corners. My traced edge stopped short of the inner corner and ran high there, so the photo's own
         # lid shading landed on the skin above the model's lid: the brown second line she saw.
         op = os.path.join(WD, 'lidoutline_%s.npy' % side); own = np.load(op) if os.path.exists(op) else None
-        if own is not None: ed = np.stack([own[:, 0], own[:, 1], own[:, 1]], 1); ey = own[:, 1].copy(); gs = .95
+        if own is not None: ed = np.stack([own[:, 0], own[:, 1], own[:, 1]], 1); ey = own[:, 1].copy(); gs = .95 if side == 'R' else .85      # her right from her photo; her left drawn roughly on a render
         ed = np.load(os.path.join(WD, 'lidedge_%s.npy' % side)); ey = np.convolve(np.pad(ed[:, 2].astype(float), 4, mode='edge'), np.ones(9) / 9, 'valid')
         for it in range(3):
             Pn = P + total; u, line = lid_line(Pn, ring); lp = front_px(line)
@@ -1659,6 +1708,7 @@ def eyefit():
             if it == 0: print('lower lid against her photo, mm (+ = head lower), outer to inner: %s' % np.round(dz * 1000, 1))
             Pb = Pn[body]; dd, jj = cKDTree(line).query(Pb); dn_ = np.clip((line[jj, 2] - Pb[:, 2]) / .0015 + 1, 0, 1)
             total[body, 2] += dzl[jj] * gain * np.exp(-(dd / .0045) ** 2) * dn_ * (Pb[:, 1] < line[:, 1].max() + .012)
+    for _ in range(2): total += seat_lids(P + total, body, mv, fph, F_)
     rp = os.path.join(WD, 'refine.target'); shutil.copy(rp, rp + '.before-eyefit')
     cur = {}; head_ = [ln for ln in open(rp) if ln.startswith('#')]
     for ln in open(rp):
