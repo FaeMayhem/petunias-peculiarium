@@ -198,9 +198,9 @@ def eyes(body, iris=(.22, .38, .18), profile=None, offsets=None, caruncle=None):
         if caruncle and side in caruncle:
             # the caruncle: a small moist pink mound filling the inner corner of the eye
             cm_ = bpy.data.materials.new('caruncle' + side); cm_.use_nodes = True; cb_ = cm_.node_tree.nodes['Principled BSDF']
-            cb_.inputs['Base Color'].default_value = (.52, .2, .19, 1); cb_.inputs['Roughness'].default_value = .22
+            cb_.inputs['Base Color'].default_value = (.6, .3, .28, 1); cb_.inputs['Roughness'].default_value = .22
             cb_.inputs['Subsurface Weight'].default_value = .3; cb_.inputs['Coat Weight'].default_value = .6
-            out.append(sph(1, tuple(caruncle[side]), cm_, scale=(.0024, .0031, .0026), name='caruncle' + side))
+            out.append(sph(1, tuple(caruncle[side]), cm_, scale=(.0026, .0031, .0027), name='caruncle' + side))
     return out
 
 def strands(name, curves, radius, m, tip=.25, soft_root=False):

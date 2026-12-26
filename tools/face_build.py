@@ -789,7 +789,7 @@ def eye_settings(body):
     car = {}
     for side, ic, oc in (('L', 362, 263), ('R', 133, 33)):
         q = P[mv[ic]]; o_ = P[mv[oc]]; toward = (o_ - q) / np.linalg.norm(o_ - q)
-        car[side] = [float(v) for v in (q + toward * .0024 + np.array([0, .0012, -.0001]))]
+        car[side] = [float(v) for v in (q + toward * .0022 + np.array([0, .0009, -.0001]))]      # (Marie, 26 Dec: "surprisingly deep tear ducts") nearer the surface and fuller, so the corner is a small pink mound, not a hole
     json.dump({'offsets': offsets, 'iris': iris, 'caruncle': car}, open(os.path.join(WD, 'eyes.json'), 'w'))
     print('eyes:', {k: tuple(round(a * 1000, 1) for a in v) for k, v in offsets.items()}, 'mm; iris rgb', body_c.round(), flush=True)
     return {'offsets': offsets, 'iris': iris, 'caruncle': car}
