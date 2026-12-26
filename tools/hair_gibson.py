@@ -254,7 +254,7 @@ def tendrils(body, S, mat, seed=11):
                 down = (Vector((lean * .35 + rnd.uniform(-.1, .1), .03, -1)) + nrm * .12).normalized()
                 e1 = down.orthogonal().normalized(); e2 = down.cross(e1)
                 R0 = rnd.uniform(.0062, .0085); pitch = rnd.uniform(.0125, .016); nh, tube = 20, .0007
-                if small: R0 = rnd.uniform(.0034, .0048); pitch = rnd.uniform(.008, .011); nh, tube = 9, .0004      # wide for its pitch, or it reads as a zigzag
+                if small: R0 = rnd.uniform(.004, .0055); pitch = rnd.uniform(.012, .016); nh, tube = 9, .0009      # open round turns, a loose strand; tight and thin it read as a flat spring      # wide for its pitch, or it reads as a zigzag
             ph0 = rnd.uniform(0, 6.3); Ls = L * rnd.uniform(.62, 1.05); wf = rnd.uniform(40, 90); wp = rnd.uniform(0, 6.3); sgn = rnd.choice((-1, 1)); n = 110
             for h in range(nh):
                 ro = tube * math.sqrt(rnd.random()); ra = rnd.uniform(0, 6.3); dph = rnd.uniform(-.25, .25) if hug else rnd.uniform(-.05, .05); drift = rnd.uniform(-1.5, 1.5)
@@ -311,7 +311,7 @@ def hair_material(name='copper-curls', melanin=.16, redness=1.0, rough=.32, rnd_
         if n.type != 'OUTPUT_MATERIAL': N.remove(n)
     h = N.new('ShaderNodeBsdfHairPrincipled')
     # bright red (Marie, 19 Dec): set by colour directly; by melanin, less pigment only made it blonder
-    red = tuple(float(x) for x in os.environ.get('PEC_HAIR_RGB', '.86,.115,.01').split(','))
+    red = tuple(float(x) for x in os.environ.get('PEC_HAIR_RGB', '.8,.06,.008').split(','))
     try: h.parametrization = 'COLOR'
     except Exception: pass
     if 'Color' in h.inputs: h.inputs['Color'].default_value = (*red, 1)
@@ -490,7 +490,7 @@ def gibson(body, seed=19, density=float(os.environ.get('PEC_HAIR_DENSITY', '5600
     # feathered: the hair thins out over the last centimetre or so at the hairline instead of starting at a hard line
     for v in me.vertices:
         q = v.co
-        at.data[v.index].value = 1. if S['on_scalp'](q) else 0.   # full density right to the hairline (a feather read as thinning)
+        at.data[v.index].value = min(1., float(os.environ.get('PEC_EDGE', '.4')) + S['dhl'](q) / .008) if S['on_scalp'](q) else 0.   # (26 Dec) a short ramp over the first few millimetres, so the forehead edge is not a cut line; the hairline layer fills the rest. Was   # full density right to the hairline (a feather read as thinning)
     G = load_groups()
     def add(name, **vals):
         md = ob.modifiers.new(name, 'NODES'); md.node_group = G[name]
@@ -510,7 +510,7 @@ def gibson(body, seed=19, density=float(os.environ.get('PEC_HAIR_DENSITY', '5600
     add('Clump Hair Curves', **{'Factor': ('attr', 'curl_w'), 'Shape': float(os.environ.get('PEC_CLUMP_SHAPE', '.45')), 'Tip Spread': .0015, 'Guide Distance': .0045,       # (Marie, 26 Dec: bands from forehead to bun, thin between) clumps a centimetre wide WERE the stripes; half that keeps the texture without the bands
                                
                                 'Existing Guide Map': False, 'Guide Mask': .3, 'Seed': seed + 1})   # small bunches that curl together
-    add('Curl Hair Curves', **{'Factor': ('attr', 'curl_w'), 'Subdivision': 1, 'Curl Start': float(os.environ.get('PEC_CURL_START', '.3')), 'Radius': .013, 'Frequency': float(os.environ.get('PEC_CURL_FREQ', '13')),
+    add('Curl Hair Curves', **{'Factor': ('attr', 'curl_w'), 'Subdivision': 1, 'Curl Start': float(os.environ.get('PEC_CURL_START', '.3')), 'Radius': float(os.environ.get('PEC_CURL_R', '.005')), 'Frequency': float(os.environ.get('PEC_CURL_FREQ', '13')),
                                'Random Offset': 0., 'Factor Start': 0., 'Factor End': 1.0, 'Guide Distance': float(os.environ.get('PEC_CURL_GROUP', '.01')),
                                'Existing Guide Map': False, 'Guide Mask': .35, 'Seed': seed})
     add('Hair Curves Noise', **{'Cumulative Offset': False, 'Factor': .8, 'Distance': float(os.environ.get('PEC_NOISE_D', '.0052')), 'Shape': .5, 'Scale': 13., 'Scale along Curve': 1.0, 'Offset per Curve': 0., 'Seed': seed})   # coherent waves
@@ -535,7 +535,7 @@ def gibson(body, seed=19, density=float(os.environ.get('PEC_HAIR_DENSITY', '5600
         bm.normal_update(); cR = S['cc']
         for v in bm.verts:
             rad = (v.co - cR).normalized(); nv = v.normal if v.normal.dot(rad) > .6 else rad          # a vertex with a stray normal stood up through the hair as a spike
-            v.co = v.co + nv * max(.00015 if inn[v.index] else 0., min(.019, hs[v.index] * .58) - .0012)      # well under the hair: the pad's coarse crest stood up through the sweep as a spike
+            v.co = v.co + nv * max(.00015 if inn[v.index] else 0., min(.015, hs[v.index] * .5) - .0012)      # well under the hair: the pad's coarse crest stood up through the sweep as a spike
         print('rat: highest %.1f mm' % (max(hs.values()) * 1000))
         for v in sorted(bm.verts, key=lambda v: -v.co.z)[:4]: print('rat top vertex', [round(x, 4) for x in v.co], 'pad %.4f' % hs[v.index], inn[v.index], len(v.link_faces))      # close under the hair: further down, daylight showed through the thin top edge of the roll
         pm = bpy.data.meshes.new('hair-rat'); bm.to_mesh(pm); bm.free()
@@ -555,7 +555,9 @@ def gibson(body, seed=19, density=float(os.environ.get('PEC_HAIR_DENSITY', '5600
             trs = random.Random(seed + 7); tris = []; areas = []
             pm.calc_loop_triangles()
             for lt in pm.loop_triangles:
-                a_, b_, c_ = (pm.vertices[i].co.copy() for i in lt.vertices); tris.append((a_, b_, c_, lt.normal.copy())); areas.append(lt.area)
+                a_, b_, c_ = (pm.vertices[i].co.copy() for i in lt.vertices)
+                if S['pad']((a_ + b_ + c_) / 3) < .008: continue          # teasing only on the pad itself: on the thin undercoat at the back and nape it showed as a carpet of fuzz
+                tris.append((a_, b_, c_, lt.normal.copy())); areas.append(lt.area)
             tot = sum(areas); nT = int(tot * float(os.environ.get('PEC_TEASE', '5.5e6'))); acc = np.cumsum(areas) / tot
             BunT = Vector((0, S['cc'].y + .066, S['top'] - .026)); tcur = []
             for _ in range(nT):
