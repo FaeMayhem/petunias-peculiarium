@@ -141,47 +141,49 @@ def build():
     for k in range(9): cr.append(box((.22, .3, .015), (LX + .35 + rnd.uniform(-.1, .1), BY + .45, .82 + k * .012), paper if k % 2 else paper2, .002, rot=(0, 0, rnd.uniform(-.3, .3))))
     hot('crates', *cr)
     # ------------------------------------------------ right: the work table(s), instruments, the stove, the lease
-    tx = RX - .5
-    tb = [box((.8, 1.6, .06), (tx, .1, .78), oak, .01)]
-    for (ox, oy) in ((-.33, -.72), (.33, -.72), (-.33, .72), (.33, .72)): tb.append(box((.06, .06, .75), (tx + ox, .1 + oy, .375), oak, .005))
-    if NOW: tb.append(box((.85, 1.7, .05), (tx, .1, .84), mat('newtop', (.12, .08, .05), rough=.4, coat=.3), .01))   # the newer top laid over the old
+    # the table runs along the right wall from the back toward the street, stopping short of the steps (26 Dec 2026, Marie: it
+    # was clipping through the stairwell). TY is its centre; the lease, lamp and instruments go with it.
+    tx = RX - .5; TY = -.75
+    tb = [box((.8, 1.6, .06), (tx, TY, .78), oak, .01)]
+    for (ox, oy) in ((-.33, -.72), (.33, -.72), (-.33, .72), (.33, .72)): tb.append(box((.06, .06, .75), (tx + ox, TY + oy, .375), oak, .005))
+    if NOW: tb.append(box((.85, 1.7, .05), (tx, TY, .84), mat('newtop', (.12, .08, .05), rough=.4, coat=.3), .01))   # the newer top laid over the old
     hot('table', *tb)
     T0 = .87 if NOW else .81
     ins = []
     for k in range(6):                                                         # bottles, a retort, a microscope
-        x, y = tx + rnd.uniform(-.3, .25), .1 + rnd.uniform(-.65, .1)
+        x, y = tx + rnd.uniform(-.3, .25), TY + rnd.uniform(-.65, .1)
         h = rnd.uniform(.12, .26)
         ins.append(lathe([(0, 0), (.035, 0), (.04, h * .6), (.015, h * .8), (.013, h), (0, h)], (x, y, T0), glass))
         ins.append(cyl(.03, h * .4, (x, y, T0 + h * .2), mat('liq%d' % k, [(.3, .05, .03), (.15, .25, .08), (.2, .15, .05)][k % 3], rough=.1)))
-    mic = [cyl(.05, .02, (tx + .1, .55, T0 + .01), brass), cyl(.012, .22, (tx + .1, .58, T0 + .13), brass, rot=(.25, 0, 0)), cyl(.018, .12, (tx + .1, .53, T0 + .26), brass, rot=(.3, 0, 0))]
+    mic = [cyl(.05, .02, (tx + .1, TY + .45, T0 + .01), brass), cyl(.012, .22, (tx + .1, TY + .48, T0 + .13), brass, rot=(.25, 0, 0)), cyl(.018, .12, (tx + .1, TY + .43, T0 + .26), brass, rot=(.3, 0, 0))]
     ins += mic
-    for k in range(5): ins.append(box((.21, .28, .004), (tx - .1 + rnd.uniform(-.1, .1), .3 + rnd.uniform(-.1, .2), T0 + .002 + k * .002), paper, .001, rot=(0, 0, rnd.uniform(-.4, .4))))
+    for k in range(5): ins.append(box((.21, .28, .004), (tx - .1 + rnd.uniform(-.1, .1), TY + .2 + rnd.uniform(-.1, .2), T0 + .002 + k * .002), paper, .001, rot=(0, 0, rnd.uniform(-.4, .4))))
     hot('instruments', *ins)
     # the lamp: an oil lamp in 1871, an electric one today, its flex looped along porcelain knobs
     if not NOW:
-        lp = [lathe([(.06, 0), (.03, .02), (.02, .12), (.06, .16), (.065, .2), (.04, .23), (0, .23)], (tx - .2, .75, T0), glass),
-              lathe([(.035, 0), (.04, .05), (.03, .2), (.025, .22), (0, .22)], (tx - .2, .75, T0 + .23), glass),
-              sph(.012, (tx - .2, .75, T0 + .29), mat('flame', (1, .75, .35), emit=((1, .62, .25), 9)), (1, 1, 2))]
-        point((tx - .2, .75, T0 + .32), 22, (1, .66, .3), .03)
+        lp = [lathe([(.06, 0), (.03, .02), (.02, .12), (.06, .16), (.065, .2), (.04, .23), (0, .23)], (tx - .2, TY + .65, T0), glass),
+              lathe([(.035, 0), (.04, .05), (.03, .2), (.025, .22), (0, .22)], (tx - .2, TY + .65, T0 + .23), glass),
+              sph(.012, (tx - .2, TY + .65, T0 + .29), mat('flame', (1, .75, .35), emit=((1, .62, .25), 9)), (1, 1, 2))]
+        point((tx - .2, TY + .65, T0 + .32), 22, (1, .66, .3), .03)
     else:
-        lp = [cyl(.07, .02, (tx - .2, .75, T0 + .01), brass), cyl(.01, .35, (tx - .2, .75, T0 + .18), brass),
-              lathe([(0, 0), (.14, -.02), (.16, -.1), (0, -.1)], (tx - .2, .75, T0 + .45), mat('greenshade', (.05, .25, .12), rough=.2, coat=.6)),
-              sph(.03, (tx - .2, .75, T0 + .38), mat('bulb', (1, .85, .55), emit=((1, .8, .5), 10)))]
-        point((tx - .2, .75, T0 + .36), 30, (1, .8, .55), .04)
+        lp = [cyl(.07, .02, (tx - .2, TY + .65, T0 + .01), brass), cyl(.01, .35, (tx - .2, TY + .65, T0 + .18), brass),
+              lathe([(0, 0), (.14, -.02), (.16, -.1), (0, -.1)], (tx - .2, TY + .65, T0 + .45), mat('greenshade', (.05, .25, .12), rough=.2, coat=.6)),
+              sph(.03, (tx - .2, TY + .65, T0 + .38), mat('bulb', (1, .85, .55), emit=((1, .8, .5), 10)))]
+        point((tx - .2, TY + .65, T0 + .36), 30, (1, .8, .55), .04)
         for k in range(6): lp.append(cyl(.015, .03, (RX - .02, -1.6 + k * .55, 2.0), white, rot=(0, math.pi / 2, 0)))         # porcelain knobs
         lp.append(cyl(.004, 2.8, (RX - .04, -.2, 2.0), mat('flex', (.12, .08, .05), rough=.8), rot=(math.pi / 2, 0, 0)))
         lp.append(sph(.04, (0, -.3, Hh + .2), mat('bulb2', (1, .85, .55), emit=((1, .8, .5), 6)))); point((0, -.3, Hh + .1), 25, (1, .82, .6), .05)
     hot('lamp', *lp)
     # the stove: a small iron box stove, cold in 1871 (she couldn't risk the smoke), lit today
-    sx_ = RX - .25; sy_ = (1.25 if NOW else BY + .5)
+    sx_ = RX - .21; sy_ = (1.25 if NOW else BY + .45)        # clear of the steps today, clear of the table's end in 1871
     sv = [box((.38, .38, .55), (sx_, sy_, .3), iron, .02), cyl(.06, Hh - .6, (sx_ + .08, sy_, .6 + (Hh - .6) / 2), iron)]
     sv.append(box((.2, .02, .16), (sx_ - .2, sy_, .32), iron, .004, rot=(0, 0, math.pi / 2)))
     if NOW: sv.append(box((.02, .16, .1), (sx_ - .2, sy_, .3), mat('glowst', (1, .4, .1), emit=((1, .35, .08), 5)), 0)); point((sx_ - .4, sy_, .3), 6, (1, .45, .15), .05)
     hot('stove', *sv)
     # the lease, pinned to the wall over the table: a single sheet, signed "C."
-    le = [box((.002, .22, .3), (RX - .005, .2, 1.55), paper, 0)]
-    le.append(sph(.008, (RX - .01, .2, 1.68), brass))
-    le.append(text('C.', (RX - .008, .27, 1.45), (math.pi / 2, 0, -math.pi / 2), .045, mat('ink', (.05, .04, .1), rough=.6)))
+    le = [box((.002, .22, .3), (RX - .005, TY + .1, 1.55), paper, 0)]
+    le.append(sph(.008, (RX - .01, TY + .1, 1.68), brass))
+    le.append(text('C.', (RX - .008, TY + .17, 1.45), (math.pi / 2, 0, -math.pi / 2), .045, mat('ink', (.05, .04, .1), rough=.6)))
     hot('lease', *le)
     if NOW:                                                                     # filing cabinets along the right wall toward the street
         fc = []
