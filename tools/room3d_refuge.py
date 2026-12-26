@@ -72,8 +72,33 @@ def build():
     sign_m = mat('enamelblk', (.03, .03, .03), rough=.4, coat=.3); white = mat('white', (.88, .85, .78), rough=.4)
     hot('steps-sign', box((.95, .02, .16), (1.0, FY - .02, 1.95), sign_m, .004),
         text('UP TO THE STREET' if not NOW else 'ARCHWAY ST.', (1.0, FY - .035, 1.92), (math.pi / 2, 0, 0), .085, white))
-    # the coal chute and a heap of coal against the front wall, left of the steps
-    hot('coal', *[sph(rnd.uniform(.05, .11), (-.9 + rnd.uniform(-.5, .5), FY - .3 - rnd.uniform(0, .4), rnd.uniform(.02, .25)), mat('coal', (.02, .02, .02), rough=.35, coat=.5), (1, 1, .7)) for _ in range(70 if not NOW else 18)])
+    # a heap of coal against the front wall, left of the steps: a mound of broken, angular lumps (26 Dec 2026, Marie: the old
+    # scattered round balls "look like horse turds"). Real house coal is fist-sized and smaller, split along flat glassy faces,
+    # dull black with glints; it lies in a cone below the chute with a few strays rolled out onto the flags.
+    coal = mat('coal', (.012, .012, .012), rough=.42, coat=.3); cx_, cy_ = -.95, FY - .42
+    hw, hd, hh = (.72, .5, .42) if not NOW else (.42, .3, .2)             # the heap's half-width, half-depth and height
+    def lump(r, loc):
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=r, location=loc, rotation=(rnd.uniform(0, 6.28), rnd.uniform(0, 6.28), rnd.uniform(0, 6.28)))
+        o = bpy.context.active_object
+        for v in o.data.vertices: v.co = v.co * rnd.uniform(.6, 1.25)   # knock the facets in and out: broken, not polished
+        o.scale = (rnd.uniform(.7, 1.3), rnd.uniform(.7, 1.3), rnd.uniform(.5, .9))
+        o.data.materials.append(coal); return o
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3, radius=1, location=(cx_, cy_, -.04)); mound = bpy.context.active_object
+    for v in mound.data.vertices: v.co = v.co * rnd.uniform(.9, 1.08)     # the body of the heap under the lumps, itself lumpy
+    mound.scale = (hw, hd, hh); mound.data.materials.append(coal); cl = [mound]
+    for _ in range(260 if not NOW else 110):                                # lumps lying on the slope of the mound and round its skirt
+        a = rnd.uniform(0, 6.28); t = math.sqrt(rnd.random()) * 1.08
+        x, y = cx_ + hw * t * math.cos(a), cy_ + hd * t * math.sin(a)
+        z = -.03 + hh * math.sqrt(max(0, 1 - t * t)) + .02
+        cl.append(lump(rnd.uniform(.028, .075), (x, min(y, FY - .05), z)))
+    for _ in range(14 if not NOW else 9):                                   # strays rolled out onto the flags
+        a = rnd.uniform(0, 6.28); t = 1 + rnd.uniform(.1, .7)
+        cl.append(lump(rnd.uniform(.02, .05), (cx_ + hw * t * math.cos(a), min(cy_ + hd * t * math.sin(a), FY - .06), .03)))
+    if not NOW:                                                             # the coal shovel, stuck in the heap
+        shv = mat('shovelwood', (.4, .3, .18), rough=.8, tex=T['wood'], scale=1.5, amt=.5)
+        cl.append(box((.2, .02, .28), (cx_ - .25, cy_ + .05, hh + .1), iron, .003, rot=(-.5, 0, .4)))
+        cl.append(cyl(.015, .9, (cx_ - .34, cy_ + .27, hh + .54), shv, rot=(-.5, 0, .4), verts=12))
+    hot('coal', *cl)
     # ------------------------------------------------ behind (back): the arch, bricked up with one brick loose, or open
     ar = []
     bpy.ops.mesh.primitive_torus_add(major_radius=.55, minor_radius=.08, location=(0, BY + .02, 1.25), rotation=(math.pi / 2, 0, 0))

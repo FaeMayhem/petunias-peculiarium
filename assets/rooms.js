@@ -222,7 +222,7 @@
     fade(cap, function () { build(name); });
   }
   /* ---------- rooms built in 3D (16 Dec 2026, tools/room3d*.py): Blender writes where everything landed, per face ---------- */
-  var HOTV = 15;   // raise it when a room's -hot.json changes; every fetch of one uses it
+  var HOTV = 16;   // raise it when a room's -hot.json changes; every fetch of one uses it
   var R3D = { refuge1871: 1, refuge: 1, street1871: 1, celkitchen: 1, beyond: 1, astro: 1, society: 1, library: 1, hall: 1, private: 1, lab: 1, penelope: 1, kitchen: 1, wing: 1, bath: 1, parlor: 1, land: 1, music: 1, map: 1, occult: 1, tunnels: 1, roof: 1, attic: 1, glass: 1, out: 1, street: 1, gatel: 1, gater: 1 }, HOTJ = {};
   Object.keys(R3D).forEach(function (r) {
     fetch(A + r + '-hot.json?v=' + HOTV).then(function (x) { return x.json(); }).then(function (j) {
@@ -261,12 +261,12 @@
       return;
     }
     var h = H(); clear(); var L = layers();
-    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + faceFile(name, n) + '.webp?v=57">'; });
+    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + faceFile(name, n) + '.webp?v=58">'; });
     // floor and ceiling in 64 tiles, like the house's own: a browser drops a whole flat surface that crosses the eye
     ['floor', 'ceiling'].forEach(function (n) {
       for (var i = 0; i < 64; i++) { var t = el('span', 'h-tile', L[n]), cx = i % 8, cy = Math.floor(i / 8);
         t.style.left = (cx * 100 / 8) + '%'; t.style.top = (cy * 100 / 8) + '%';
-        t.style.backgroundImage = 'url(' + A + faceFile(name, n) + '.webp?v=57)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
+        t.style.backgroundImage = 'url(' + A + faceFile(name, n) + '.webp?v=58)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
     });
     h.stage.classList.add('rm-' + name); h.guest(true); cur = name;
     if (window.PeculiariumAtmos) window.PeculiariumAtmos.set(name, h.stage);
@@ -484,7 +484,7 @@
     T3(L, 'lamp', now ? 'A green-shaded electric lamp' : 'An oil lamp', function () { say(now ? 'Wired in 1911. The wiring is original. I would ask you not to touch the wall.' : 'One lamp, turned low. Light carries up through the glass at night.'); });
     T3(L, 'stove', now ? 'A small iron stove, lit' : 'A small iron stove, cold', function () { say(now ? 'Lit. I can afford to be noticed now.' : 'Cold. Smoke from a coal hole makes people curious. I keep my gloves on and my temper warm.'); });
     T3(L, 'lease', 'The lease, pinned to the wall', function () { say(pick('rlease', ['A lease for one coal vault, for a term of years I will describe as generous. Signed by the owner’s agent. Countersigned C.', 'C. A common initial. Many people have it. I won’t be taking questions.', 'I drove a very hard bargain with that agent. That is the version I tell, and I tell it well.'])); });
-    T3(L, 'coal', 'A heap of coal', function () { say(now ? 'What’s left of it. I keep a little for the look of the thing.' : 'The coal merchant still delivers, every second Tuesday, to a cellar he thinks is empty.'); });
+    T3(L, 'coal', 'A heap of coal', function () { say(now ? pick('rcoal', ['Coal. What’s left of it. I keep a little for the look of the thing.', 'House coal, 1871 vintage. It still burns. So do I, on the right evening.']) : pick('rcoal', ['Coal. The merchant still delivers, every second Tuesday, to a cellar he thinks is empty.', 'The shovel came with the vault. The coal came with the merchant. I came with the lease.'])); });
     T3(L, 'cot', now ? 'The old cot, folded against the wall' : 'A cot in the corner, her black dress folded at the foot', function () { say(now ? 'I slept on that for two winters. I kept it, the way you keep a scar.' : 'I don’t sleep much. When I do, I sleep here, with the knife under the pillow and the lamp lit.'); });
   }
   function refuge1871(L) {
