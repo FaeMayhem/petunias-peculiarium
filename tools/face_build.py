@@ -555,6 +555,20 @@ def project():
     for view in ('front', 'left', 'right'):
         ph, mask = flatten(os.path.join(WD, 'photos', view + '.png'))
         H, W = mask.shape
+        if view == 'front' and not os.environ.get('PEC_KEEP_PHOTO_EYES'):
+            # (Marie, 26 Dec: a brown second line over the inner lid, then "blotchy, weird texture" on the lid) the photo's own eye
+            # (its white, iris, lash line, the dark of the lid's edge) must never be painted onto the model's lid skin, and it
+            # was wherever the model's lid edge sat even a millimetre from the photo's. Before the photo is used, each eye opening
+            # in it, with a margin, is filled in from the lid skin round it. The model has its own eyes.
+            fpp = np.array(M['front_photo'], float); em = np.zeros((H, W), np.uint8); ph = ph.copy()
+            for rg in ([33, 246, 161, 160, 159, 158, 157, 173, 133, 155, 154, 153, 145, 144, 163, 7], [263, 466, 388, 387, 386, 385, 384, 398, 362, 382, 381, 380, 374, 373, 390, 249]):
+                cv2.fillPoly(em, [np.round(fpp[rg]).astype(np.int32)], 255)
+            for sd in ('R', 'L'):
+                op_ = os.path.join(WD, 'lidoutline_%s.npy' % sd)
+                if os.path.exists(op_):
+                    oo = np.load(op_); cv2.fillPoly(em, [np.round(np.concatenate([oo[:, [0, 1]], oo[::-1][:, [0, 2]]])).astype(np.int32)], 255)
+            em = cv2.dilate(em, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (19, 19)))       # about 2 mm all round: lashes and lid rim too
+            ph = cv2.inpaint(np.ascontiguousarray(ph[..., :3]), em, 9, cv2.INPAINT_TELEA) if ph.shape[2] == 3 else np.dstack([cv2.inpaint(np.ascontiguousarray(ph[..., :3]), em, 9, cv2.INPAINT_TELEA), ph[..., 3:]])
         pp, depth, R, s_ = view_px(Pv, view)
         ax, tw = VIEW_AXES[view]; facing = np.clip((Nv @ R.T) @ tw, 0, 1)
         # what the camera sees: a depth buffer over the texels themselves, at 3 px cells
@@ -1048,9 +1062,11 @@ def finish_look(s, body):
         # Now the key and the rim light do light shiny things: a catchlight, a sheen on the hair, a highlight on the skin. The key
         # is a smaller box so the catchlight is a window, not a veil, and the backdrop is dimmed in reflections only.
         key.visible_glossy = True; key.data.size = .55; rim.visible_glossy = True
-        nt_ = s.world.node_tree; lp = nt_.nodes.new('ShaderNodeLightPath'); mx_ = nt_.nodes.new('ShaderNodeMix'); mx_.data_type = 'FLOAT'
-        mx_.inputs['A'].default_value = .9; mx_.inputs['B'].default_value = .3
-        nt_.links.new(lp.outputs['Is Glossy Ray'], mx_.inputs['Factor']); nt_.links.new(mx_.outputs['Result'], w.inputs[1])
+        # the backdrop is seen at full strength by the camera and by matt surfaces, and at a tenth of it in reflections: mirrored
+        # at full strength it lay as a grey veil over each iris, broken where her own nose was mirrored instead (a dark crescent)
+        nt_ = s.world.node_tree; lp = nt_.nodes.new('ShaderNodeLightPath'); mm_ = nt_.nodes.new('ShaderNodeMath'); mm_.operation = 'MULTIPLY_ADD'
+        nt_.links.new(lp.outputs['Is Glossy Ray'], mm_.inputs[0]); mm_.inputs[1].default_value = -.82; mm_.inputs[2].default_value = .9      # .9 - .82 * glossy
+        nt_.links.new(mm_.outputs[0], w.inputs[1])
     s.render.resolution_x, s.render.resolution_y = 700, 860; s.cycles.samples = int(os.environ.get('PEC_SAMPLES', '48'))      # PEC_SAMPLES: more for a final picture
     if os.environ.get('PEC_BUST'): tgt = tgt + Vector((0, 0, -.05))          # PEC_BUST: aim lower and stand further back, so the chest and shoulders show
     for name, d in ([] if os.environ.get('PEC_ONLY') else [v_ for v_ in [('front', Vector((0, -1, 0))), ('three-quarter', Vector((-.7, -.72, 0))), ('ref-angle', Vector((-.55, -.82, .2))), ('left', Vector((1, -.02, 0))), ('right', Vector((-1, -.02, 0)))] if not os.environ.get('PEC_VIEWS') or v_[0] in os.environ['PEC_VIEWS'].split(',')]):
@@ -1621,6 +1637,13 @@ def seat_lids(Pc, body, mv, fph, F_):
         hug = (gap > .0002) & (gap < .004) & (dm < .003) & (V_[:, 1] < 0) & (outward | (dm < .0018)) & ~sel
         wgt = np.clip(1 - dm[hug] / .003, 0, 1) ** .7
         d_out[body[hug], 1] += (gap[hug] - .0002) * wgt / np.maximum(-dn[hug, 1], .35)
+        # (Marie, 26 Dec: "excess lower eyelid" where eye should show) the LOWER lid's rim and the lining just behind it stood off
+        # the eyeball as a wide pink shelf between the white and the lid. Below the eye's middle, everything within 4 mm of
+        # the opening's edge, whichever way it faces, now lies close on the eyeball, so the white runs down to the lid's edge
+        low = (gap > .0002) & (gap < .005) & (dm < .004) & (V_[:, 1] < 0) & (V_[:, 2] < -.001) & ~sel & ~hug
+        low &= np.linalg.norm(Pc[body] - q_[8], axis=1) > .0045            # not at the inner corner: by the tear duct the lid leaves the eyeball, and pulled onto it there it tore
+        d_out[body[low], 1] += (gap[low] - .0002) * np.clip(1 - dm[low] / .004, 0, 1) ** .5 / np.maximum(-dn[low, 1], .35)
+        hug = hug | low
         moved += list(body[hug]) + list(body[sel])
         print('%s: lids seated: %d vertices pushed out over the eyeball (up to %.1f mm), %d settled back onto it (up to %.1f mm)' % (hg, sel.sum(), ((need - dist)[sel].max() if sel.any() else 0) * 1000, hug.sum(), (gap[hug].max() if hug.any() else 0) * 1000))
     if moved:
@@ -1644,7 +1667,7 @@ def eyefit():
     import shutil
     gain = float(os.environ.get('PEC_EYEFIT', '.85')); hood = float(os.environ.get('PEC_HOOD', '1'))
     F_, P = fitted_points(); M = json.load(open(os.path.join(WD, 'marks.json'))); piv = np.array(F_['pivot']); mv = np.array(M['mesh_verts'])
-    V0, body = base_shape(); total = np.zeros_like(P)
+    V0, body = base_shape(); total = np.zeros_like(P); folded = []
     yawf, pitchf, rollf, lsf, txf, tyf = F_['poses']['front']; Rf = rot(yawf, pitchf, rollf); sf = math.exp(lsf)
     def front_px(Q): o = ortho((Q - piv) @ Rf.T, 'front'); return np.stack([o[:, 0] * sf + txf, -o[:, 1] * sf + tyf], 1)
     def lid_line(Pn, ring):
@@ -1679,10 +1702,11 @@ def eyefit():
             fl = np.load(fo); Pn = P + total; u, line = lid_line(Pn, ring); Pb = Pn[body]; pb = front_px(Pb)
             ym = np.interp(pb[:, 0], fl[:, 0], (fl[:, 1] + fl[:, 2]) / 2); hw = np.interp(pb[:, 0], fl[:, 0], np.abs(fl[:, 1] - fl[:, 2]) / 2) / sf
             d = (ym - pb[:, 1]) / sf                                                  # metres above the crease
-            endw = np.clip((pb[:, 0] - fl[0, 0]) / (.003 * sf), 0, 1) * np.clip((fl[-1, 0] - pb[:, 0]) / (.003 * sf), 0, 1)
+            endw = np.clip((pb[:, 0] - fl[0, 0]) / (.006 * sf), 0, 1) ** 1.5 * np.clip((fl[-1, 0] - pb[:, 0]) / (.006 * sf), 0, 1) ** 1.5      # dying away gently at both ends: ending abruptly, the crease pinched the lid by the inner corner
             near = (Pb[:, 1] < line[:, 1].max() + .016) * endw
             cr = np.exp(-(d / (.0016 + hw * .5)) ** 2); roll = np.exp(-((d - (hw + .0028)) / .0027) ** 2); fk = float(os.environ.get('PEC_FOLD', '1'))
-            total[body, 1] += .0011 * fk * cr * near; total[body, 1] -= .0015 * fk * roll * near; total[body, 2] -= .0009 * fk * roll * near
+            total[body, 1] += .0008 * fk * cr * near; total[body, 1] -= .0013 * fk * roll * near; total[body, 2] -= .0007 * fk * roll * near
+            folded += list(np.asarray(body)[(np.maximum(cr, roll) * near) > .04])
             continue
         # the hood (my own guess, used only for an eye she has not drawn)
         Pn = P + total; u, line = lid_line(Pn, ring); Pb = Pn[body]; sg = 1 if line[0, 0] > 0 else -1
@@ -1708,6 +1732,18 @@ def eyefit():
             if it == 0: print('lower lid against her photo, mm (+ = head lower), outer to inner: %s' % np.round(dz * 1000, 1))
             Pb = Pn[body]; dd, jj = cKDTree(line).query(Pb); dn_ = np.clip((line[jj, 2] - Pb[:, 2]) / .0015 + 1, 0, 1)
             total[body, 2] += dzl[jj] * gain * np.exp(-(dd / .0045) ** 2) * dn_ * (Pb[:, 1] < line[:, 1].max() + .012)
+    if folded:
+        # the fold is laid on a coarse mesh: left as it falls, its upper edge stood up as a ragged ledge. The skin it moved is smoothed
+        nb_ = {}
+        for ln in open(os.path.join(MHD, 'base.obj')):
+            if ln.startswith('f '):
+                f_ = [int(q.split('/')[0]) - 1 for q in ln.split()[1:]]
+                for a1, b1 in zip(f_, f_[1:] + f_[:1]): nb_.setdefault(a1, set()).add(b1); nb_.setdefault(b1, set()).add(a1)
+        cand = np.array(sorted(set(folded))); X = P + total; X0 = X.copy()
+        for it in range(18):
+            lam = .5 if it % 2 == 0 else -.5
+            avg = np.array([X[list(nb_[v])].mean(0) for v in cand]); X[cand] += lam * (avg - X[cand])
+        total[cand] += X[cand] - X0[cand]
     for _ in range(2): total += seat_lids(P + total, body, mv, fph, F_)
     rp = os.path.join(WD, 'refine.target'); shutil.copy(rp, rp + '.before-eyefit')
     cur = {}; head_ = [ln for ln in open(rp) if ln.startswith('#')]

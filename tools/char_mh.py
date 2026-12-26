@@ -178,8 +178,8 @@ def eyes(body, iris=(.22, .38, .18), profile=None, offsets=None, caruncle=None):
         fmix = N.new('ShaderNodeMix'); fmix.data_type = 'FLOAT'; L(irisband.outputs[0], fmix.inputs['Factor']); fmix.inputs['A'].default_value = 1; L(fm.outputs['Result'], fmix.inputs['B'])
         mul = N.new('ShaderNodeMix'); mul.data_type = 'RGBA'; mul.blend_type = 'MULTIPLY'; mul.inputs['Factor'].default_value = 1
         L(rp.outputs['Color'], mul.inputs['A']); L(fmix.outputs['Result'], mul.inputs['B']); L(mul.outputs['Result'], b.inputs['Base Color'])
-        b.inputs['Roughness'].default_value = .05; b.inputs['Coat Weight'].default_value = 0 if os.environ.get('PEC_EYE_NOCOAT') else 1
-        b.inputs['Coat IOR'].default_value = 1.376; b.inputs['Coat Roughness'].default_value = .02      # a cornea, not varnish: a real one mirrors about 2.5% straight on
+        b.inputs['Roughness'].default_value = .05; b.inputs['Coat Weight'].default_value = 0      # (26 Dec) no clear coat: round the steep rim of the cornea it darkened the iris beneath it, a dark crescent on the side toward the nose that read as a second outline. The surface's own shine gives the catchlight
+        b.inputs['IOR'].default_value = 1.376; b.inputs['Coat IOR'].default_value = 1.376; b.inputs['Coat Roughness'].default_value = .02      # a cornea, not varnish: a real one mirrors about 2.5% straight on
         if offsets and side in offsets: c = c + Vector(offsets[side])
         o = sph(r, tuple(c), m, name='eye' + side)
         # the cornea: the eyeball's front swells into a clear dome over the iris, standing about 2.2 mm proud of the white as a real
