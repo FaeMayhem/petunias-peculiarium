@@ -1732,6 +1732,26 @@ def eyefit():
             if it == 0: print('lower lid against her photo, mm (+ = head lower), outer to inner: %s' % np.round(dz * 1000, 1))
             Pb = Pn[body]; dd, jj = cKDTree(line).query(Pb); dn_ = np.clip((line[jj, 2] - Pb[:, 2]) / .0015 + 1, 0, 1)
             total[body, 2] += dzl[jj] * gain * np.exp(-(dd / .0045) ** 2) * dn_ * (Pb[:, 1] < line[:, 1].max() + .012)
+    # (Marie, 26 Dec: "the inner 2/3 of the right eye still makes a straight cutoff line... it looks like she is squinching her eye";
+    # the whole bottom of the iris should show, as on her left) Fitting the lid's EDGE POINTS to her outline was not enough: a
+    # lid has thickness, and its rim, the strip between the lash line and the eyeball, still stood inside her outline and cut
+    # straight across the iris. So now nothing of the lid may lie inside the outline she drew: every bit of lid skin that does,
+    # rim and lining included, is moved out to the outline's nearer edge (and a hair beyond), and is seated on the eyeball after.
+    from scipy.spatial import cKDTree as _KD
+    for side, rgs in (('R', ([33, 246, 161, 160, 159, 158, 157, 173, 133], [33, 7, 163, 144, 145, 153, 154, 155, 133])), ('L', ([263, 466, 388, 387, 386, 385, 384, 398, 362], [263, 249, 390, 373, 374, 380, 381, 382, 362]))):
+        op = os.path.join(WD, 'lidoutline_%s.npy' % side)
+        if not os.path.exists(op): continue
+        own = np.load(op)
+        for it in range(2):
+            Pn = P + total; Pb = Pn[body]; pb = front_px(Pb)
+            ln_ = np.concatenate([lid_line(Pn, rg)[1] for rg in rgs]); dd, _ = _KD(ln_).query(Pb)
+            yU = np.interp(pb[:, 0], own[:, 0], own[:, 1]); yL = np.interp(pb[:, 0], own[:, 0], own[:, 2]); mg = .00025 * sf
+            inx = (pb[:, 0] > own[0, 0] + .0015 * sf) & (pb[:, 0] < own[-1, 0] - .0015 * sf)
+            ins = inx & (dd < .006) & (pb[:, 1] > yU - mg) & (pb[:, 1] < yL + mg) & (Pb[:, 1] < ln_[:, 1].max() + .004)
+            up_ = (pb[:, 1] - yU) < (yL - pb[:, 1])
+            dz = np.where(up_, (pb[:, 1] - (yU - mg)), -((yL + mg) - pb[:, 1])) / sf          # + = up
+            total[body[ins], 2] += dz[ins]
+            if it == 0: print('%s: %d bits of lid stood inside her outline; moved out by up to %.1f mm' % (side, ins.sum(), np.abs(dz[ins]).max() * 1000 if ins.any() else 0))
     if folded:
         # the fold is laid on a coarse mesh: left as it falls, its upper edge stood up as a ragged ledge. The skin it moved is smoothed
         nb_ = {}
