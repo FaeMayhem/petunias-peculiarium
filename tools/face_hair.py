@@ -188,21 +188,21 @@ def brows(body, WD, rot, seed=9):
     even, single-coloured stroke.) So: fewer and finer hairs with skin showing between them, three shades of her red, uneven
     lengths, a loose scatter of strays past the edges, and no hard outline."""
     M = json.load(open(os.path.join(WD, 'marks.json'))); fp = np.array(M['front_photo']); rnd = random.Random(seed)
-    mats = [_mat('brow%d' % k, c_, .65) for k, c_ in enumerate(((.36, .13, .05), (.27, .095, .04), (.45, .18, .07)))]          # cinnamon: a light brown with red in it (Marie, 25 Dec)
-    skin = skin_from_photo(body, WD, rot); mm = skin.scale / 1000.; strands = [[], [], []]          # pixels per millimetre
+    mats = [_mat('brow%d' % k, c_, .65) for k, c_ in enumerate(((.36, .13, .05), (.27, .095, .04), (.45, .18, .07), (.6, .33, .22)))]          # cinnamon: a light brown with red in it (Marie, 25 Dec)
+    skin = skin_from_photo(body, WD, rot); mm = skin.scale / 1000.; strands = [[], [], [], []]          # pixels per millimetre
     for side, upper, lower in (('R', [107, 66, 105, 63, 70], [55, 65, 52, 53, 46]), ('L', [336, 296, 334, 293, 300], [285, 295, 282, 283, 276])):   # each from the head (by the nose) to the tail
         U = fp[upper].astype(float); Lw = fp[lower].astype(float); ts = np.linspace(0, 1, 5)
         # (Marie, 26 Dec: "my eyebrows look perpetually surprised": bring them down by the brow's own full height, so the top edge
         # sits where the bottom edge was) one even drop for the whole brow, so its shape is unchanged
         drop = float(os.environ.get('PEC_BROW_DROP', .2)) * np.array([0., float(np.mean(Lw[:, 1] - U[:, 1]))]); U = U + drop; Lw = Lw + drop
         def cu(A, s): return np.array([np.interp(s, ts, A[:, k]) for k in range(2)])
-        for h in range(400):
+        for h in range(1150):
+            fuzz = h >= 400      # (Marie, 26 Dec: skin showing between the hairs read as patches, "it just looks like thin hair") a tint under the brow: short, very fine, pale hairs lying flat, following the same density
             s = rnd.random() ** 1.1 * .98 + .01
             width = 1. if s < .5 else 1 - .8 * ((s - .5) / .5) ** 1.2              # full through the head and body, fining to the tail
             if s < .1 and rnd.random() > .45 + .55 * s / .1: continue               # the head end soft and rounded, not cut off square
             if rnd.random() > .5 + .5 * width: continue
-            if rnd.random() < (.2 if s < .333 else .3): continue          # (Marie, 26 Dec) thinned overall: 20% off the inner third, 30% off the outer two-thirds
-            if s > .6 and rnd.random() < .92 * ((s - .6) / .4) ** .5: continue     # (Marie, 26 Dec) the outer third of her own brows is very sparse, almost invisible
+            if rnd.random() > np.interp(s, (0, .33, .6, .72, .85, 1), (1., .85, .55, .22, .1, .04)): continue     # (Marie, 26 Dec) fullest at the inner end, lessening steadily outward; the outer third of her own brows is very sparse, almost invisible
             v = .5 + (rnd.random() - .5) * width * (1.02 if rnd.random() < .03 else .8)     # hardly any strays: tidied (Marie, 25 Dec)
             lo, hi = cu(Lw, s), cu(U, s); root = lo + (hi - lo) * v
             upv = hi - lo; upv /= max(np.linalg.norm(upv), 1e-9)
@@ -210,7 +210,7 @@ def brows(body, WD, rot, seed=9):
             w = min(1., s / .32); w = w * w * (3 - 2 * w)                            # from the rising hairs at the head to the flat sweep of the body, by degrees: a sudden change made a tuft
             d = (upv * .62 + tan * .72) * (1 - w) + (tan * .92 + upv * (.34 - .68 * v)) * w
             d /= np.linalg.norm(d); a_ = rnd.gauss(0, .045); d = np.array((d[0] * math.cos(a_) - d[1] * math.sin(a_), d[0] * math.sin(a_) + d[1] * math.cos(a_)))   # no two hairs quite parallel
-            Lh = (5.4 if s < .1 else 7. if s < .6 else 7. - 4.2 * (s - .6) / .4) * rnd.uniform(.6, 1.05) * mm
+            Lh = (5.4 if s < .1 else 7. if s < .6 else 7. - 4.2 * (s - .6) / .4) * rnd.uniform(.6, 1.05) * mm * (.38 if fuzz else 1)
             H = np.linalg.norm(hi - lo); rise = d.dot(upv) * Lh * .7 / H
             if v + rise > 1.04: Lh *= max(.45, (1.04 - v) / rise)                    # no hair stands up out of the brow's top edge
             if v + rise < -.04: Lh *= max(.45, (v + .04) / -rise)
@@ -220,5 +220,5 @@ def brows(body, WD, rot, seed=9):
                 if q is None: break
                 pts.append(q + n_ * (.0001 + .00045 * math.sin(math.pi * .5 * k / 7)))        # lying flat, combed along the brow
                 dk = d * (1 - .6 * k / 7) + tan * (.6 * k / 7); q2 = q2 + dk / np.linalg.norm(dk) * Lh / 7       # each hair bends over toward the tail
-            if len(pts) == 8: strands[rnd.choice((0, 0, 1, 1, 2))].append((np.array(pts), .08))
-    return [_curves('brows%d' % k, st, mats[k], .000042) for k, st in enumerate(strands)]
+            if len(pts) == 8: strands[3 if fuzz else rnd.choice((0, 0, 1, 1, 2))].append((np.array(pts), .08))
+    return [_curves('brows%d' % k, st, mats[k], .000036 if k == 3 else .000042) for k, st in enumerate(strands)]
