@@ -6,9 +6,8 @@
    Other scripts ask PeculiariumGames.on('works') / on('house') before they show anything belonging to those games. */
 (function () {
   "use strict";
-  var KEY = "pec-games";
-  function get() { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } }
-  function put(g) { try { localStorage.setItem(KEY, JSON.stringify(g)); } catch (e) {} }
+  var Keep = window.PeculiariumKeep;   // the choices are saved through the shared keep (assets/keep.js), under pec-games
+  function get() { return Keep.games.all(); }
   function on(game) { if (game === "jars") return true; return !!get()[game]; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 
@@ -111,10 +110,10 @@
       '<div class="pg-btns"><button type="button" class="pg-btn" data-a="sign">Sign the book</button><button type="button" class="pg-btn ghost" data-a="later">Just look around for now</button></div>' +
       '<p class="pg-note">Change your mind any time: at the gaming table in the study, or from your ledger.</p><p class="pg-sig">P. Pickman, landlady</p>', "Tenancy agreement");
     w.querySelector('[data-a="sign"]').addEventListener("click", function () {
-      var n = { signed: true }; Array.prototype.forEach.call(w.querySelectorAll("input"), function (i) { if (i.name) n[i.name] = i.checked; });   // the Jar Hunt's tick has no name: it is always on
-      put(n); changed(); close(); if (then) then("signed", n);
+      var n = {}; Array.prototype.forEach.call(w.querySelectorAll("input"), function (i) { if (i.name) n[i.name] = i.checked; });   // the Jar Hunt's tick has no name: it is always on
+      Keep.games.answer(n); n = get(); changed(); close(); if (then) then("signed", n);
     });
-    w.querySelector('[data-a="later"]').addEventListener("click", function () { put({ signed: true, house: false, works: false, later: true }); changed(); close(); if (then) then("later"); });
+    w.querySelector('[data-a="later"]').addEventListener("click", function () { Keep.games.answer({ house: false, works: false }, true); changed(); close(); if (then) then("later"); });
   }
 
   /* ---------- the gaming table: one book per game ---------- */
@@ -132,7 +131,7 @@
       '<p class="pg-note">You don’t have to play any of them. With the key from the hook by the door, the house is yours to look around. Whatever you choose, nothing you have found is ever lost.</p>', "Games of the House");
     Array.prototype.forEach.call(w.querySelectorAll(".pg-book"), function (b) { b.addEventListener("click", function () { book(b.getAttribute("data-g")); }); });
     Array.prototype.forEach.call(w.querySelectorAll("input[data-t]"), function (cb) { cb.addEventListener("change", function () {
-      var id = cb.getAttribute("data-t"), n = get(); n[id] = cb.checked; n.signed = true; delete n.later; put(n); changed();
+      Keep.settings.set(cb.getAttribute("data-t"), cb.checked); changed();
       var sm = cb.closest(".pg-row").querySelector("small"); if (sm) sm.textContent = cb.checked ? "You’re taking part" : "Not taking part";
     }); });
   }
@@ -145,14 +144,14 @@
                 : '<label class="pg-toggle"><input type="checkbox"' + (g[id] ? " checked" : "") + "> Count me in for " + esc(x.name) + "</label>") +
       '<div class="pg-btns"><button type="button" class="pg-btn ghost" data-a="back">Back to the table</button></div>', x.name);
     var cb = w.querySelector(".pg-toggle input");
-    if (cb) cb.addEventListener("change", function () { var n = get(); n[id] = cb.checked; n.signed = true; delete n.later; put(n); changed(); });
+    if (cb) cb.addEventListener("change", function () { Keep.settings.set(id, cb.checked); changed(); });
     w.querySelector('[data-a="back"]').addEventListener("click", function () { table(); });
   }
 
   /* ---------- the Subject's pieces, for people who found some before The Works became opt-in ---------- */
   function movedNote() {
     if (on("works")) return;
-    var had = false; try { had = localStorage.getItem("pec-subject-told") === "1" || Object.keys(JSON.parse(localStorage.getItem("pec-organs") || "{}")).length > 0; } catch (e) {}
+    var had = false; try { had = localStorage.getItem("pec-subject-told") === "1" || Keep.finds.count("organs") > 0; } catch (e) {}
     if (!had) return;
     try { if (localStorage.getItem("pec-works-moved-told") === "1") return; localStorage.setItem("pec-works-moved-told", "1"); } catch (e) { return; }
     var w = show("<h2>Something has moved</h2><p class=\"pg-sub\">A note in Petunia’s hand</p>" +

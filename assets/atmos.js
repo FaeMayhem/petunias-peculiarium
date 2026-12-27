@@ -16,8 +16,7 @@
   // how much floats in the air, 0 to 1 (22 Dec 2026, Marie: on a small screen the dust gets in the way of looking round; nice on a big one).
   // Set from the house's Settings panel and kept in pec-air; until someone chooses, small screens start with none, big screens with all.
   function level() {
-    var v = null; try { v = localStorage.getItem('pec-air'); } catch (e) {}
-    if (v !== null && v !== '' && !isNaN(+v)) return Math.max(0, Math.min(1, +v));
+    var v = window.PeculiariumKeep.settings.get('air'); if (v !== null) return v;
     return Math.min(innerWidth, innerHeight) < 700 ? 0 : 1;
   }
   function preset(name) {
@@ -93,5 +92,5 @@
   css.textContent = '.pa-air{position:absolute;inset:0;width:100%!important;height:100%!important;pointer-events:none;z-index:40;mix-blend-mode:screen}';
   document.head.appendChild(css);
   document.addEventListener('visibilitychange', function () { if (!app) return; if (document.hidden) app.ticker.stop(); else if (want) app.ticker.start(); });
-  window.PeculiariumAtmos = { set: set, level: level, setLevel: function (v) { try { localStorage.setItem('pec-air', String(v)); } catch (e) {} if (want && !app && v > 0) { start(); return; } if (app) fill(); } };
+  window.PeculiariumAtmos = { set: set, level: level, setLevel: function (v) { window.PeculiariumKeep.settings.set('air', v); if (want && !app && v > 0) { start(); return; } if (app) fill(); } };
 })();

@@ -19,8 +19,11 @@
   var prefs = {};
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   // the house's own Settings panel keeps "calm motion" here too, so look again before showing or changing anything (24 Dec)
+  // Saved through the shared keep (assets/keep.js). A page that hasn't loaded it (experiment.html) reads and writes the same place directly.
+  var Keep = window.PeculiariumKeep;
   function load() {
-    try { prefs = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) {}
+    if (Keep) { prefs = {}; OPTIONS.forEach(function (o) { var v = Keep.settings.get(o.id); if (v !== null) prefs[o.id] = v; }); }
+    else try { prefs = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) {}
     if (prefs.calm === undefined && reduce) prefs.calm = true;
   }
   load();
@@ -38,7 +41,7 @@
     OPTIONS.forEach(function (o) { root.classList.toggle(o.id, !!prefs[o.id]); });
     if (prefs.easyfont) loadFont();
   }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch (e) {} }
+  function save(id) { if (Keep) return Keep.settings.set(id, prefs[id]); try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch (e) {} }
   apply();
 
   function ready(fn) {
@@ -86,7 +89,7 @@
   // Ledger in the menu once the specimen hunt has begun (Marie, 10 Dec)
   ready(function () {
     var n = 0;
-    try { n = Object.keys(JSON.parse(localStorage.getItem("pec-specimens") || "{}") || {}).length; } catch (e) {}
+    try { n = Object.keys(Keep ? Keep.finds.all("specimens") : JSON.parse(localStorage.getItem("pec-specimens") || "{}") || {}).length; } catch (e) {}
     if (!n) return;
     document.querySelectorAll("nav.site-nav").forEach(function (nav) {
       if (nav.querySelector(".nav-ledger")) return;
@@ -188,7 +191,7 @@
         load(); prefs[o.id] = on;
         b.setAttribute("aria-pressed", prefs[o.id] ? "true" : "false");
         apply();
-        save();
+        save(o.id);
       });
       panel.appendChild(b);
     });

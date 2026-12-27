@@ -12,6 +12,7 @@
      PeculiariumKeep.rank()                                 the one rank, shown only in the ledger: { level, name, marks, next, more, opens, waiting, games }
      PeculiariumKeep.collector()                            the collector's mark on notes and teacups, for the ten specimens: { level, name, n, total }
      PeculiariumKeep.settings.get('calm')                   .set('calm', true)
+     PeculiariumKeep.games.all()                            what the tenancy agreement holds: { signed, house, works, later }   .answer({ house, works }, later)
      PeculiariumKeep.on(function (what) { ... })            told of every change made on this page: { kind, id } or { setting, value }
 
    Load it before the scripts that use it. How it fits with the rest: docs/code-map.md. Tests: tests/keep.test.js. */
@@ -134,6 +135,8 @@
     air: { get: function () { var v = read("pec-air"); return v === null || v === "" || isNaN(+v) ? null : Math.max(0, Math.min(1, +v)); }, set: function (v) { write("pec-air", Math.max(0, Math.min(1, +v || 0))); } },   // dust, 0 to 1
     house: game("house"), works: game("works")
   };
+  // the tenancy agreement, answered in one go. later = "Just look around for now": signed, both games off
+  function answer(ticks, later) { var o = { signed: true }; Object.keys(ticks).forEach(function (id) { o[id] = !!ticks[id]; }); if (later) o.later = true; writeMap("pec-games", o); Object.keys(ticks).forEach(function (id) { tell({ setting: id, value: !!ticks[id] }); }); }
   function setting(id) { if (!SETTINGS.hasOwnProperty(id)) throw new Error("The keep has no setting called " + id); return SETTINGS[id]; }
 
   window.PeculiariumKeep = {
@@ -141,6 +144,7 @@
     rank: rank, ladder: function () { return LADDER.map(function (r) { return { name: r.name, marks: r.marks, from: r.from || null }; }); }, collector: collector,
     // get answers null when the visitor has never chosen, so each script can go on using its own starting value
     settings: { get: function (id) { return setting(id).get(); }, set: function (id, v) { setting(id).set(v); tell({ setting: id, value: setting(id).get() }); } },
+    games: { all: function () { return readMap("pec-games"); }, answer: answer },
     on: function (fn) { ears.push(fn); return function () { ears = ears.filter(function (x) { return x !== fn; }); }; }
   };
 })();

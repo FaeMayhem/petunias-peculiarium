@@ -43,7 +43,7 @@ def head(title, desc, up):
   {FONTS}
   <link rel="stylesheet" href="{up}assets/style.css?v={CSS_VERSION}">
   <script src="{up}assets/keep.js?v=2"></script>
-  <script src="{up}assets/access.js?v=6"></script>
+  <script src="{up}assets/access.js?v=7"></script>
 </head>
 <body>
 """

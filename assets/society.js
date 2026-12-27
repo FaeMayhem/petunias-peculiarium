@@ -75,8 +75,7 @@
   // Jars saved with the cup come back with it (10 Dec: restoring on the laptop brought the cup but not the jars).
   // Union only: a find is never taken away.
   function mergeJars(mj) {
-    var K = window.PeculiariumKeep, C = window.PeculiariumCurios; if (!K.finds.fromCard(mj).length) return;
-    var f = K.finds.all('specimens'); if (C && C.found) Object.keys(f).forEach(function (k) { if (!C.found[k]) C.found[k] = f[k]; });
+    window.PeculiariumKeep.finds.fromCard(mj);   // curios.js hears of any new ones from the keep
   }
   if (me && me.jars && !PREVIEW) mergeJars(me.jars);
   if (token && !PREVIEW) call('/society/me', { token: token }).then(function (j) { if (j.ok) { remember(null, j.member); paintShelf(); } }).catch(function () {});

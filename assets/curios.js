@@ -10,11 +10,10 @@
   "use strict";
   var me = document.currentScript;
   var root = me ? me.src.replace(/assets\/curios\.js.*$/, "") : "/";
-  var KEY = "pec-specimens";
   // the Subject (body game): marks on cards, the chart in the ledger
   // the games of the house (which ones you've opted into) load first; the Subject asks them before showing anything
   (function () {
-    var gj = document.createElement("script"); gj.src = root + "assets/games.js?v=7"; gj.async = false; document.head.appendChild(gj);
+    var gj = document.createElement("script"); gj.src = root + "assets/games.js?v=8"; gj.async = false; document.head.appendChild(gj);
     var sj = document.createElement("script"); sj.src = root + "assets/subject.js?v=5"; sj.async = false; document.head.appendChild(sj);
     var bj = document.createElement("script"); bj.src = root + "assets/shelves.js?v=7"; bj.async = false; document.head.appendChild(bj);
     var mj = document.createElement("script"); mj.src = root + "assets/motion.js?v=1"; mj.async = true; document.head.appendChild(mj);
@@ -86,18 +85,14 @@
   ];
 
   var found = {};
-  try { found = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { found = {}; }
+  // saved through the shared keep (assets/keep.js), which adds to what other tabs found and never writes over it.
+  // `found` is this page's copy, and stays one object: other scripts hold on to it through PeculiariumCurios.found
+  var Keep = window.PeculiariumKeep;
+  function look() { var now = Keep.finds.all("specimens"); Object.keys(now).forEach(function (k) { if (!found[k]) found[k] = now[k]; }); }
+  look(); Keep.on(function (what) { if (what.kind === "specimens") look(); });
   var count = function () { return SPECIMENS.filter(function (s) { return found[s.id]; }).length; };
   var complete = function () { return count() >= SPECIMENS.length; };
-  var save = function () {
-    try {
-      // another tab may have found something since this page opened: add to what is saved now, never write over it (24 Dec)
-      var now = {}; try { now = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) {}
-      Object.keys(now).forEach(function (k) { if (!found[k]) found[k] = now[k]; });
-      localStorage.setItem(KEY, JSON.stringify(found));
-      if (complete()) { localStorage.setItem("pec-collector", "1"); localStorage.setItem("pec-earned", "1"); }
-    } catch (e) {}
-  };
+  var save = function () { look(); Keep.finds.merge("specimens", found); };
   window.PeculiariumCurios = { specimens: SPECIMENS, found: found, complete: complete, count: count, root: root };
 
   var calm = function () { return html.classList.contains("calm"); };
@@ -167,7 +162,7 @@
           return w ? '<p class="sc-whisper"><span>Petunia leans close and whispers:</span> ' + w.text + "</p>" : "";
         })() : "") +
         // a visitor's very first find: things in the house belong to stories (Marie, 21 Dec 2026; weekly.js has its own)
-        (fresh && n === 1 && !/\d/.test(function () { try { return localStorage.getItem("pec-weekly") || ""; } catch (e) { return ""; } }()) ?
+        (fresh && n === 1 && !Keep.finds.count("weekly") ?
           '<p class="sc-whisper"><span>Petunia leans close</span> Most things in here belong to a story. I tell them on Sundays. <a style="color:#6b1f2a" href="' + root + 'episodes/ep01-forty-feet-down.html">Start with the first</a></p>' : "") +
         (fresh ? messageForCard(n) : "") +
         '<p class="sc-count">Specimen ' + n + " of " + SPECIMENS.length + " found." +

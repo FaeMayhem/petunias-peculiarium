@@ -86,13 +86,12 @@
       function hushLabel() { var off = hushed(); hush.innerHTML = '<span aria-hidden="true">&#128339;&#xFE0E;</span> ' + (off ? 'Clock: off' : 'Clock: on'); hush.setAttribute('aria-pressed', off ? 'false' : 'true'); hush.setAttribute('aria-label', off ? 'The ticking clock is off. Tap to turn it on.' : 'The ticking clock is on. Tap to hush it.'); }
       hushLabel();
       hush.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
-      hush.addEventListener('click', function (e) { e.stopPropagation(); var off = !hushed(); try { localStorage.setItem('pec-clock-off', off ? '1' : '0'); } catch (x) {} hushLabel(); ambience(!off && inside); });
+      hush.addEventListener('click', function (e) { e.stopPropagation(); var off = !hushed(); window.PeculiariumKeep.settings.set('clock', !off); hushLabel(); ambience(!off && inside); });
       // Settings, beside the clock (22 Dec 2026, Marie: the dust in the air gets in the way on a small screen; "there should probably be
       // a setting for these things somewhere that's visible"). The dust slider (pec-air), the ticking clock, calm motion (shared with the Aa panel).
       var gear = el('button', 'h-hush h-gear', stage); gear.type = 'button'; gear.innerHTML = '<span aria-hidden="true">&#9881;&#xFE0E;</span> Settings';
       gear.setAttribute('aria-haspopup', 'dialog'); gear.setAttribute('aria-expanded', 'false');
       var gp = el('div', 'h-gearpanel', stage); gp.hidden = true; gp.setAttribute('role', 'dialog'); gp.setAttribute('aria-label', 'Settings');
-      function accessPrefs() { try { return JSON.parse(localStorage.getItem('pec-access') || '{}') || {}; } catch (x) { return {}; } }
       function drawGear() {
         var A = window.PeculiariumAtmos, air = A && A.level ? Math.round(A.level() * 100) : 0;
         gp.innerHTML = '<h2>Settings</h2>' +
@@ -101,11 +100,11 @@
           '<label class="hg-row hg-check"><input type="checkbox" data-k="calm"' + (html.classList.contains('calm') ? ' checked' : '') + '> Calm motion (nothing drifts or sways)</label>' +
           '<p class="hg-note">Kept on this device.</p><button type="button" class="hg-done">Done</button>';
         var r = gp.querySelector('[data-k="air"]'), out = gp.querySelector('output');
-        r.addEventListener('input', function () { var v = +r.value; out.textContent = v ? v + '%' : 'off'; if (A && A.setLevel) A.setLevel(v / 100); else try { localStorage.setItem('pec-air', String(v / 100)); } catch (x) {} });
-        gp.querySelector('[data-k="clock"]').addEventListener('change', function (e) { var off = !e.target.checked; try { localStorage.setItem('pec-clock-off', off ? '1' : '0'); } catch (x) {} hushLabel(); ambience(!off && inside); });
+        r.addEventListener('input', function () { var v = +r.value; out.textContent = v ? v + '%' : 'off'; if (A && A.setLevel) A.setLevel(v / 100); else window.PeculiariumKeep.settings.set('air', v / 100); });
+        gp.querySelector('[data-k="clock"]').addEventListener('change', function (e) { var off = !e.target.checked; window.PeculiariumKeep.settings.set('clock', !off); hushLabel(); ambience(!off && inside); });
         gp.querySelector('[data-k="calm"]').addEventListener('change', function (e) {
-          var p2 = accessPrefs(); p2.calm = e.target.checked; try { localStorage.setItem('pec-access', JSON.stringify(p2)); } catch (x) {}
-          document.documentElement.classList.toggle('calm', p2.calm);
+          window.PeculiariumKeep.settings.set('calm', e.target.checked);
+          document.documentElement.classList.toggle('calm', e.target.checked);
           if (window.PeculiariumAtmos && window.PeculiariumRooms) window.PeculiariumAtmos.set(window.PeculiariumRooms.current() || 'study', stage);
         });
         gp.querySelector('.hg-done').addEventListener('click', function () { openGear(false); });
@@ -524,7 +523,7 @@
     function knock() { thunk(120, 0, .16); thunk(110, .18, .14); }
     // the ticking clock, quieter now (16 Dec, Marie), and it can be hushed with the little clock button (kept in pec-clock-off)
     var TICK = .14;
-    function hushed() { try { return localStorage.getItem('pec-clock-off') === '1'; } catch (e) { return false; } }
+    function hushed() { return window.PeculiariumKeep.settings.get('clock') === false; }
     function ambience(on) {
       if (on && hushed()) on = false;
       if (on) {
