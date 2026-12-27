@@ -26,7 +26,7 @@ npm test
 ```
 
 Opens every page, walks through the house room by room, and checks that choices and finds are saved, at a phone size and a
-desktop size, in a Chrome window you can't see. It takes about six minutes. The first time on a new computer, run `npm install`
+desktop size, in a Chrome window you can't see. It takes about eleven minutes. The first time on a new computer, run `npm install`
 and `npx playwright install chromium` (Node 22 or newer). It uses `/usr/bin/google-chrome` if that exists; to use another
 Chrome, put its path in `CHROME`.
 
