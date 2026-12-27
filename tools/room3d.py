@@ -264,7 +264,10 @@ def lamp_screen(s, cam, face):
     Hp = 820 if face in ('front', 'right', 'back', 'left') else 824; out = []
     for kind, loc, st in LAMPS:
         p = world_to_camera_view(s, cam, Vector(loc))
-        if p.z > 0 and 0 <= p.x <= 1 and 0 <= p.y <= 1: out.append([face, kind, round(p.x * 824), round((1 - p.y) * Hp), st])
+        # (Marie, 27 Dec: "lights in the lodger hall are blinding") a lamp's glow on the page shrinks with its distance, as the lamp
+        # itself does in the picture: every lamp down the Lodger Wing's long corridor had a glow as big as one beside you, and
+        # ten of them piled up over the far end. Within 3.5 m nothing changes
+        if p.z > 0 and 0 <= p.x <= 1 and 0 <= p.y <= 1: out.append([face, kind, round(p.x * 824), round((1 - p.y) * Hp), round(st * min(1., 3.5 / max(p.z, .1)), 3)])
     return out
 
 def hot_only(room, eye):
