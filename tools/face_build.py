@@ -1082,7 +1082,8 @@ def finish_look(s, body):
         for nm, d in [v_ for v_ in (('front', Vector((0, -1, .08))), ('tq', Vector((-.62, -.78, .12))), ('back', Vector((.6, .75, .25))), ('side', Vector((-1, -.03, .05))))
                       if v_[0] in os.environ.get('PEC_HEADCAM_VIEWS', 'front,tq,back').split(',')]:
             cd = bpy.data.cameras.new('headcam'); cd.lens = 85; cd.clip_start = .01; c = bpy.data.objects.new('headcam', cd); bpy.context.collection.objects.link(c)
-            c.location = hc_ + d.normalized() * .62; c.rotation_euler = (hc_ - c.location).to_track_quat('-Z', 'Y').to_euler(); s.camera = c
+            hv_ = hc_ + Vector((0, .035, 0)) if nm == 'side' else hc_           # the side view centred further back, so the bun is in the picture
+            c.location = hv_ + d.normalized() * (.72 if nm == 'side' else .62); c.rotation_euler = (hv_ - c.location).to_track_quat('-Z', 'Y').to_euler(); s.camera = c
             s.render.filepath = os.path.join(WD, 'headcam-%s.png' % nm); bpy.ops.render.render(write_still=True)
         s.render.resolution_x, s.render.resolution_y = 700, 860
     if os.environ.get('PEC_EYECAM'):

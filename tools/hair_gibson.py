@@ -148,13 +148,13 @@ def hairline_layer(body, S, mat, seed=7, band=.022, per_cm2=float(os.environ.get
             roots.append((p.copy(), f.normal.copy(), max(d, 0.)))
     roots = roots + [(Vector((-p.x, p.y, p.z)), Vector((-n.x, n.y, n.z)), d_) for p, n, d_ in roots if p.x > .0005]
     curves = []
-    cc = S['cc']; Bun = Vector((0, cc.y + .066, S['top'] - .026))
+    cc = S['cc']; Bun = Vector((0, cc.y + .060, S['top'] - .035))
     fine = []
     # (26 Dec, critique: the edge read as comb teeth, every hair straight and pointing the same way) the baby hairs of a real
     # hairline: very fine, a few millimetres long, lying every which way
     for p, nrm, dv in roots:
         if dv > .007 or rnd.random() > .55: continue
-        d_ = (Bun - p); d_ = (d_ - nrm * d_.dot(nrm)).normalized(); a_ = rnd.gauss(0, 1.0); t2 = d_.cross(nrm)
+        d_ = (Bun - p); d_ = (d_ - nrm * d_.dot(nrm)).normalized(); a_ = rnd.gauss(0, .4); t2 = d_.cross(nrm)       # (Marie, 26 Dec evening) the widow's peak is where the hair is ROOTED; it is combed back, never forward onto the forehead
         d_ = (d_ * math.cos(a_) + t2 * math.sin(a_)).normalized(); L_ = rnd.uniform(.003, .008); bend = rnd.uniform(-.6, .6)
         pts = []
         for i in range(5):
@@ -218,7 +218,7 @@ def tendrils(body, S, mat, seed=11):
     o = body.obj; bm = bmesh.new(); bm.from_mesh(o.data); tree = BVHTree.FromBMesh(bm)
     ez, ey, cc, top = S['ez'], S['ey'], S['cc'], S['top']
     sw = .068; locks = []
-    for x, y, z, L, lean, ns in ((sw - .006, ey + .07, ez - .006, .068, .2, 3), (-(sw - .006), ey + .068, ez - .002, .05, -.3, 3),
+    for x, y, z, L, lean, ns in ((sw - .006, ey + .05, ez - .004, .068, .2, 3), (-(sw - .006), ey + .05, ez - .002, .05, -.3, 3),
                                  (sw - .004, ey + .045, ez + .014, .036, .35, 2), (.03, ey + .14, ez - .045, .06, .1, 3),
                                  (-.024, ey + .145, ez - .05, .042, -.1, 2), (.014, cc.y + .075, top - .012, .055, .4, 2)):
         hit = tree.find_nearest(Vector((x, y, z)))
@@ -226,21 +226,22 @@ def tendrils(body, S, mat, seed=11):
     # (Marie, 26 Dec: "I quite like the tiny little spiral curl at the corner of the ear. If we could have some sparser versions
     # of that here and there coming off of the sides") single small spirals, thinner and shorter than the ear ringlets, sprung
     # from the surface of the swept hair at the sides; nothing matched left to right
-    small_locks = []
+    small_locks = []; small_fore = []
     for x, y, z, L, lean in ((-(sw - .002), ey + .03, ez + .03, .028, -.2), (-sw, ey + .085, ez + .014, .03, .15), (-(sw - .012), ey + .112, ez - .02, .034, -.1),
                              (-(sw - .006), ey + .056, ez + .046, .022, .3), (sw - .002, ey + .036, ez + .037, .026, .25), (sw - .008, ey + .1, ez - .008, .032, -.2),
                              (sw - .002, ey + .076, ez + .03, .024, .1)):
         hit = tree.find_nearest(Vector((x, y, z)))
         if hit[0] is not None: small_locks.append((hit[0] + hit[1] * ((S['pad'](hit[0]) if 'pad' in S else 0.) + .004), hit[1], L, lean, False, -1))
-    for x, L, lean, ns in ((-.044, .04, -.5, 1), (-.021, .026, -.15, 1), (.011, .04, .25, 1), (.029, .03, .3, 1), (.047, .024, .55, 1)):      # one wisp each (Marie, 26 Dec: the doubled ones made a rosette)
+    for x, L, lean, ns in ((-.044, .04, -.5, 1), (.029, .03, .3, 1), (-.036, .02, -.2, -1), (-.012, .026, .1, -1), (.008, .018, -.1, -1), (.04, .024, .3, -1), (.054, .02, .4, -1)):      # (Marie, 26 Dec evening) small spirals along the hairline, wispy curly bangs, with two of the open wisps kept
+      # one wisp each (Marie, 26 Dec: the doubled ones made a rosette)
         for k in range(90):
             z_ = ez + .1 - .001 * k
             h_ = tree.ray_cast(Vector((x, ey - .2, z_)), Vector((0, 1, 0)))
             if h_[0] is not None and not S['on_scalp'](h_[0]):
                 h2 = tree.ray_cast(Vector((x, ey - .2, z_ + .004)), Vector((0, 1, 0)))
-                if h2[0] is not None: locks.append((h2[0], h2[1], L, lean, True, ns))
+                if h2[0] is not None: (small_fore if ns < 0 else locks).append((h2[0] + h2[1] * .008, h2[1], L, lean, False, -1) if ns < 0 else (h2[0], h2[1], L, lean, True, ns))
                 break
-    locks += small_locks          # after the rest, so the ringlets and forehead wisps already settled keep their shapes
+    locks += small_locks + small_fore          # after the rest, so the ringlets and forehead wisps already settled keep their shapes
     curves = []; sm = lambda v: (lambda t: t * t * (3 - 2 * t))(max(0., min(1., v)))
     for root0, nrm, L, lean, hug, ns in locks:
         small = ns < 0; ns = abs(ns)
@@ -401,12 +402,15 @@ def _guides(body, S, rnd, n=420, style='gibson'):
         H = (.0055 + .0245 * f_ ** 1.3 * (1 - .4 * min(1., abs(q.x) / .07) ** 2) + .0075 * (1 - f_)) * hz + .002      # domed: highest at the centre front, easing toward the temples
         # (26 Dec: from the front the roll was one smooth even dome, a mushroom cap) a messy updo is not the same height all
         # the way round: fuller here, flatter there, and not the same on both sides
-        az = math.atan2(q.x, -(q.y - cc.y)); H *= 1 + .11 * math.sin(2.3 * az + 1.1) + .07 * math.sin(5.2 * az + 2.6) + .04 * math.sin(9.1 * az + .4)
-        return H * sm((d_ - .001) / .017) ** .7 * (1 - .6 * sm((d_ - .038) / .05))
+        az = math.atan2(q.x, -(q.y - cc.y)); H *= 1 + .05 * math.sin(2.3 * az + 1.1) + .04 * math.sin(5.2 * az + 2.6) + .03 * math.sin(9.1 * az + .4)
+        # (Marie, 26 Dec evening) the roll rose to full height within two centimetres of the hairline and stood forward of the forehead
+        # like a visor: it now rises over twice that, going up and BACK. And it stays fuller over the top in front of the bun,
+        # rounding into it: a soft ring round the head, the bun pinned close in its middle
+        return H * sm((d_ - .001) / .034) * (1 - .3 * sm((d_ - .05) / .05))
     S['pad'] = pad; S['dhl'] = lambda q: kd.find(q)[2]
     # the bun: a loose knot sitting a little above and behind the crown; every swept strand arrives at its rim from its own side
     # (so the hair rounds over into it, not to a point) and wraps once or so round it, rising and tucking in
-    B = Vector((0, cc.y + .065, top - .03)) if ch else Vector((0, cc.y + .066, top - .026)); bun_axis = (B - cc).normalized()       # (26 Dec, after an outside critique) lower, on the back of the crown: set on the very top it read as a separate pom-pom
+    B = Vector((0, cc.y + .065, top - .03)) if ch else Vector((0, cc.y + .060, top - .035)); bun_axis = (B - cc).normalized()       # (26 Dec, after an outside critique) lower, on the back of the crown: set on the very top it read as a separate pom-pom
     e1 = bun_axis.orthogonal().normalized(); e2 = bun_axis.cross(e1)
     Rb = .036 if ch else .041                                               # (25 Dec) a looser, softer coil, low and wide: hair a big hat can perch on
     out = []
@@ -513,8 +517,8 @@ def gibson(body, seed=19, density=float(os.environ.get('PEC_HAIR_DENSITY', '5600
     add('Curl Hair Curves', **{'Factor': ('attr', 'curl_w'), 'Subdivision': 1, 'Curl Start': float(os.environ.get('PEC_CURL_START', '.3')), 'Radius': float(os.environ.get('PEC_CURL_R', '.005')), 'Frequency': float(os.environ.get('PEC_CURL_FREQ', '13')),
                                'Random Offset': 0., 'Factor Start': 0., 'Factor End': 1.0, 'Guide Distance': float(os.environ.get('PEC_CURL_GROUP', '.01')),
                                'Existing Guide Map': False, 'Guide Mask': .35, 'Seed': seed})
-    add('Hair Curves Noise', **{'Cumulative Offset': False, 'Factor': .8, 'Distance': float(os.environ.get('PEC_NOISE_D', '.0052')), 'Shape': .5, 'Scale': 13., 'Scale along Curve': 1.0, 'Offset per Curve': 0., 'Seed': seed})   # coherent waves
-    add('Frizz Hair Curves', **{'Factor': float(os.environ.get('PEC_FRIZZ', '.09')), 'Distance': .0012,       # (25 Dec) no hair product: a soft haze, not wires
+    add('Hair Curves Noise', **{'Cumulative Offset': False, 'Factor': .8, 'Distance': float(os.environ.get('PEC_NOISE_D', '.0068')), 'Shape': .5, 'Scale': 13., 'Scale along Curve': 1.0, 'Offset per Curve': 0., 'Seed': seed})   # coherent waves
+    add('Frizz Hair Curves', **{'Factor': float(os.environ.get('PEC_FRIZZ', '.15')), 'Distance': .0012,       # (25 Dec) no hair product: a soft haze, not wires
                                 'Shape': .5, 'Seed': seed})
     add('Set Hair Curve Profile', **{'Radius': .00016, 'Shape': .5, 'Factor Min': 1.0, 'Factor Max': .45})   # thick at the root, fine at the tip (the default taper ran the other way: wispy hairline)
     for md in ob.modifiers:                                                # for checking: PEC_HAIR_OFF=Curl,Frizz,... turns steps off
@@ -559,7 +563,7 @@ def gibson(body, seed=19, density=float(os.environ.get('PEC_HAIR_DENSITY', '5600
                 if S['pad']((a_ + b_ + c_) / 3) < .008: continue          # teasing only on the pad itself: on the thin undercoat at the back and nape it showed as a carpet of fuzz
                 tris.append((a_, b_, c_, lt.normal.copy())); areas.append(lt.area)
             tot = sum(areas); nT = int(tot * float(os.environ.get('PEC_TEASE', '5.5e6'))); acc = np.cumsum(areas) / tot
-            BunT = Vector((0, S['cc'].y + .066, S['top'] - .026)); tcur = []
+            BunT = Vector((0, S['cc'].y + .060, S['top'] - .035)); tcur = []
             for _ in range(nT):
                 a_, b_, c_, n_ = tris[int(np.searchsorted(acc, trs.random()))]; u = trs.random(); v = trs.random()
                 if u + v > 1: u, v = 1 - u, 1 - v
@@ -612,7 +616,7 @@ def gibson(body, seed=19, density=float(os.environ.get('PEC_HAIR_DENSITY', '5600
                 eo.parent = ob.parent; eo.matrix_parent_inverse = eo.parent.matrix_world.inverted()
                 print('escaped curls: %d locks' % (len(ecur) // 3))
         # and a small soft form inside the bun, the same stuff, so the coil has a middle and no scalp shows down its centre
-        cc_ = S['cc']; B_ = Vector((0, cc_.y + .066, S['top'] - .026)); ax = (B_ - cc_).normalized()
+        cc_ = S['cc']; B_ = Vector((0, cc_.y + .060, S['top'] - .035)); ax = (B_ - cc_).normalized()
         bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=12, radius=1., location=B_ - ax * .004)
         bf = bpy.context.active_object; bf.name = 'hair-bun-form'; bf.scale = (.036, .036, .016)
         bf.rotation_euler = ax.to_track_quat('Z', 'Y').to_euler(); bf.data.materials.append(rm)
