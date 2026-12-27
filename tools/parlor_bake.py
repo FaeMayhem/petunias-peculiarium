@@ -29,7 +29,8 @@ WORK = os.environ.get('PEC_BAKE_DIR', '/home/claude/scratch/parlor-bake'); os.ma
 DEST = os.path.join(ROOT, 'assets', 'parlor-baked')
 BLEND = os.path.join(WORK, 'scene.blend')
 W, D, Hh = 5.4, 5.0, 3.2
-SOURCES = ('gas', 'fire', 'lamp')
+SOURCES = ('gas', 'fire', 'lamp', 'sky')
+WIN = (-.1, 1.15, 1.0, 1.65)                        # the street window, in the left wall: its middle along the wall, width, sill height, height
 GROUPS = {'shell': 4096, 'things': 4096}           # the size of each mesh's colour map
 STAND = ((0, -1.7, 1.5), (0, 2.5, 1.15), 52)       # where the visitor first stands, what they look at, and the lens (degrees, up and down)
 
@@ -68,7 +69,13 @@ def build():
     iron = mat('grateiron', (.02, .02, .022), metal=.7, rough=.45)
     FY = D / 2
     # ---------------------------------------------------------------- the shell, and the chimney breast with a real firebox in it
-    room_shell(W, D, Hh, wall, wains, floor, ceil, trim, dado=.95, rail=2.4)
+    wt, ww, wsill, wh = WIN
+    room_shell(W, D, Hh, wall, wains, floor, ceil, trim, dado=.95, rail=2.4, gaps={'left': (wt - ww / 2, wt + ww / 2, wsill + wh)})
+    # the wall under the window, with its wainscot, skirting and rail carried across (the shell's opening runs to the floor, like a door's)
+    LX = -W / 2
+    box((.1, ww, wsill), (LX - .05, wt, wsill / 2), wall, 0); box((.03, ww, .95), (LX + .015, wt, .475), wains, .004)
+    box((.05, ww, .18), (LX + .025, wt, .09), trim, .006); box((.06, ww, .05), (LX + .03, wt, .95), trim, .01)
+    box((.02, ww - .12, .57), (LX + .035, wt, .515), wains, .012)
     lathe([(.46, 0), (.44, -.02), (.33, -.04), (.24, -.03), (.13, -.06), (.05, -.08), (.0, -.08)], (0, 0, Hh - .005), mat('rose', (.6, .55, .46), rough=.85), segs=48)
     bw, bd, ow, oh = 2.3, .35, .8, .78; mw, mh, md = 1.8, 1.25, .34; by = FY - bd; my = by - md * .5
     pier = (bw - ow) / 2
@@ -144,6 +151,28 @@ def build():
         lathe([(.012, 0), (.03, .02), (.04, .05), (.012, .06)], (ax * .4, ay * .4, gz - .09), brass, segs=20)
         g = sph(.075, (ax * .4, ay * .4, gz + .04), globe, (1, 1, .95)); g.visible_shadow = False
         light('L_gas%d' % k, (ax * .4, ay * .4, gz + .04), 32, (1, .78, .5), .075)
+    # ---------------------------------------------------------------- the street window (the house fronts north, so no sun comes straight
+    # in: its light is the sky's). The opening is real, so the page can show the live Boston sky through it; the light that comes in
+    # is baked once, white, and the page tints and dims it by the hour and the weather.
+    wparts = window(LX, 'y', wt, ww, wh, wsill, trim)
+    bpy.data.objects.remove(wparts[0])                                                       # the helper's stand-in pane: here the hole is real
+    cyl(.016, ww + .9, (LX + .16, wt, wsill + wh + .22), brass, rot=(math.pi / 2, 0, 0), verts=14)
+    for sy in (-1, 1):
+        sph(.03, (LX + .16, wt + sy * (ww / 2 + .45), wsill + wh + .22), brass)
+        bm = bmesh.new(); nu, nv = 60, 24; cw = .42; rows = []                               # a curtain drawn back each side, hanging in folds
+        for j in range(nv + 1):
+            v = j / nv; z = wsill + wh + .2 - v * (wsill + wh + .17); row = []
+            for i in range(nu + 1):
+                u = i / nu; fold = math.sin(u * math.pi * 9) * (.022 + .02 * v) + math.sin(u * math.pi * 4 + 1) * .012
+                row.append(bm.verts.new((LX + .16 + fold, wt + sy * (ww / 2 + .08 + u * cw), z)))
+            rows.append(row)
+        for j in range(nv):
+            for i in range(nu): bm.faces.new((rows[j][i], rows[j][i + 1], rows[j + 1][i + 1], rows[j + 1][i]))
+        me = bpy.data.meshes.new('curtain'); bm.to_mesh(me); bm.free(); co_ = bpy.data.objects.new('curtain', me); bpy.context.collection.objects.link(co_)
+        for p_ in me.polygons: p_.use_smooth = True
+        me.materials.append(redv); so_ = co_.modifiers.new('s', 'SOLIDIFY'); so_.thickness = .008
+    ld = bpy.data.lights.new('L_sky', 'AREA'); ld.shape = 'RECTANGLE'; ld.size = wh; ld.size_y = ww; ld.energy = 220; ld.color = (1, 1, 1)
+    lo = bpy.data.objects.new('L_sky', ld); bpy.context.collection.objects.link(lo); lo.location = (LX - .2, wt, wsill + wh / 2); lo.rotation_euler = (0, -math.pi / 2, 0); lo.visible_camera = False
     # ---------------------------------------------------------------- a picture either side of the breast
     frame_pic(os.path.join(ROOT, 'assets', 'house', 'paintings', 'nightmare.png'), .92, .76, (-1.95, FY - .06, 1.72), (math.pi / 2, 0, 0), gilt, border=.08)
 
@@ -274,7 +303,7 @@ def encode(name, src, mask):
     return top
 
 def export():
-    os.makedirs(DEST, exist_ok=True); s = opened(); info = {'stand': STAND[0], 'look': STAND[1], 'fov': STAND[2], 'size': [W, D, Hh], 'mats': {}, 'tops': {}, 'lights': {}}
+    os.makedirs(DEST, exist_ok=True); s = opened(); info = {'stand': STAND[0], 'look': STAND[1], 'fov': STAND[2], 'size': [W, D, Hh], 'win': list(WIN), 'mats': {}, 'tops': {}, 'lights': {}}
     for o in bpy.data.objects:
         if o.type == 'LIGHT': info['lights'][o.name] = {'at': [round(v, 4) for v in o.location], 'watts': o.data.energy, 'col': [round(v, 3) for v in o.data.color], 'r': round(o.data.shadow_soft_size, 4)}
     for m in bpy.data.materials:
