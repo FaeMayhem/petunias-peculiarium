@@ -1,0 +1,316 @@
+"""The front parlor with baked light: a test corner (27 Dec 2026).
+
+Marie, after a post on making browser 3D look like a real place: "I want the realistic version." The live front parlor is lit
+by the browser, a few lamps and no bounced light, which is why it reads as a game. Here the room is built in Blender, Cycles
+works out how the light really falls (soft shadows, bounce, the fire's glow on the hearth), and that light is painted onto
+the surfaces. The page (lab/parlor-baked.html) only shows it: no live lamps at all.
+
+So that each light can still be switched, and the fire can still flicker, the light is baked once per source (the gasolier,
+the fire, the oil lamp) and the page adds the three up. The colour of every surface is baked once, separately. Only the
+flames, the mirror and the shine on polished things are worked out live.
+
+    python3 tools/parlor_bake.py build              the scene, joined into two meshes with one map layout each
+    python3 tools/parlor_bake.py albedo             the colour of every surface (4096 each)
+    python3 tools/parlor_bake.py light gas shell    one light, one mesh: gas | fire | lamp, shell | things   (PEC_LM_PX, PEC_LM_SAMPLES)
+    python3 tools/parlor_bake.py ref                a Cycles picture from where the visitor first stands, to compare the page with
+    python3 tools/parlor_bake.py export             assets/parlor-baked/: room.glb (packed with gltfpack), the maps as WebP, room.json
+
+Building again lays the maps out differently (the packing is not repeatable), so after `build` every bake must be run again.
+Work files go in /home/claude/scratch/parlor-bake (PEC_BAKE_DIR). Each step opens the saved scene, so a step that is cut
+short can be run again by itself.
+"""
+import sys, os, math, json
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from room3d import *                       # noqa
+import props_furniture as PF
+from PIL import Image, ImageDraw
+
+WORK = os.environ.get('PEC_BAKE_DIR', '/home/claude/scratch/parlor-bake'); os.makedirs(WORK, exist_ok=True)
+DEST = os.path.join(ROOT, 'assets', 'parlor-baked')
+BLEND = os.path.join(WORK, 'scene.blend')
+W, D, Hh = 5.4, 5.0, 3.2
+SOURCES = ('gas', 'fire', 'lamp')
+GROUPS = {'shell': 4096, 'things': 4096}           # the size of each mesh's colour map
+STAND = ((0, -1.7, 1.5), (0, 2.5, 1.15), 52)       # where the visitor first stands, what they look at, and the lens (degrees, up and down)
+
+
+def dial_png():
+    px = 256; im = Image.new('RGB', (px, px), (6, 5, 5)); d = ImageDraw.Draw(im); c = px / 2          # the corners are the ebony of the case
+    d.ellipse((6, 6, px - 6, px - 6), fill=(236, 226, 200), outline=(60, 40, 20), width=3)
+    for k in range(60):
+        a = k * math.pi / 30; r0 = c - (26 if k % 5 == 0 else 16); r1 = c - 10
+        d.line((c + r0 * math.sin(a), c - r0 * math.cos(a), c + r1 * math.sin(a), c - r1 * math.cos(a)), fill=(30, 20, 12), width=4 if k % 5 == 0 else 1)
+    for (ang, ln, wd) in ((math.radians(305), 58, 7), (math.radians(52), 86, 5)):          # the hands, at about nine minutes past ten
+        d.line((c, c, c + ln * math.sin(ang), c - ln * math.cos(ang)), fill=(20, 14, 10), width=wd)
+    d.ellipse((c - 7, c - 7, c + 7, c + 7), fill=(20, 14, 10))
+    p = os.path.join(TEX, 'pb-dial.png'); im.save(p); return p
+
+
+def light(name, loc, energy, col, radius):
+    o = point(loc, energy, col, radius, name=name); return o
+
+
+def build():
+    s = reset(); T = gen_textures()
+    wall = mat('wall', (.12, .17, .1), rough=.85, tex=T['damask'], scale=.75, amt=.5, sheen=.3, bump=.1)
+    wains = mat('wains', (.11, .055, .035), rough=.35, tex=T['woodv'], scale=.9, amt=.45, coat=.5)
+    trim = mat('trim', (.09, .045, .03), rough=.35, tex=T['woodv'], scale=1.2, amt=.4, coat=.5)
+    floor = mat('floor', (.17, .09, .045), rough=.3, tex=T['planks'], scale=.32, amt=.55, coat=.6, bump=.15)
+    ceil = mat('ceil', (.55, .5, .42), rough=.9, tex=T['plaster'], scale=.5, amt=.2)
+    marble = mat('marble', (.045, .045, .05), rough=.15, coat=1, tex=T['marble'], scale=1, amt=.6)
+    brass = mat('brass-polish', (.78, .56, .22), metal=1, rough=.26, tex=T['scratch'], scale=3, amt=.15)
+    gilt = mat('gilt', (.72, .52, .2), metal=.9, rough=.32)
+    redv = mat('redv', (.33, .035, .06), rough=.9, sheen=1, tex=T['nap'], scale=2, amt=.25)
+    wax = mat('wax', (.9, .86, .74), rough=.5)
+    brick = mat('firebrick', (.1, .055, .04), rough=.95, tex=brick_png('pb-firebrick', wash=False, seed=7), scale=1.3, amt=.7, bump=.35)   # sooted
+    tiles = img_wall_mat(tiles_png('pb-slip'), 1.7, rough=.14, coat=.8); tiles.name = 'tiles'
+    soot = mat('soot', (.012, .011, .01), rough=1)
+    iron = mat('grateiron', (.02, .02, .022), metal=.7, rough=.45)
+    FY = D / 2
+    # ---------------------------------------------------------------- the shell, and the chimney breast with a real firebox in it
+    room_shell(W, D, Hh, wall, wains, floor, ceil, trim, dado=.95, rail=2.4)
+    lathe([(.46, 0), (.44, -.02), (.33, -.04), (.24, -.03), (.13, -.06), (.05, -.08), (.0, -.08)], (0, 0, Hh - .005), mat('rose', (.6, .55, .46), rough=.85), segs=48)
+    bw, bd, ow, oh = 2.3, .35, .8, .78; mw, mh, md = 1.8, 1.25, .34; by = FY - bd; my = by - md * .5
+    pier = (bw - ow) / 2
+    for sx in (-1, 1):
+        box((pier, bd, Hh), (sx * (ow / 2 + pier / 2), FY - bd / 2, Hh / 2), wall, 0)
+        box((.03, bd, .95), (sx * (bw / 2 + .015), FY - bd / 2, .475), wains, .004); box((.05, bd + .05, .18), (sx * (bw / 2 + .025), FY - bd / 2 - .025, .09), trim, .006)
+        box((.06, bd + .06, .05), (sx * (bw / 2 + .03), FY - bd / 2 - .03, .95), trim, .01); box((.035, bd + .035, .035), (sx * (bw / 2 + .018), FY - bd / 2 - .018, 2.4), trim, .008)
+        box(((bw - mw) / 2 + .02, .03, .95), (sx * (mw / 2 + (bw - mw) / 4), by - .015, .475), wains, .004)
+    box((ow, bd, Hh - oh), (0, FY - bd / 2, (Hh + oh) / 2), wall, 0)
+    box((bw + .07, .035, .035), (0, by - .018, 2.4), trim, .008)
+    box((bw + .32, .16, .12), (0, by - .06, Hh - .06), trim, .02); box((bw + .18, .09, .08), (0, by - .03, Hh - .16), trim, .015)
+    for sx in (-1, 1): box((.16, bd, .12), (sx * (bw / 2 + .06), FY - bd / 2, Hh - .06), trim, .02)
+    fd = FY - my                                                                             # how deep the firebox goes
+    box((ow, .03, oh), (0, FY - .06, oh / 2), brick, 0)                               # in front of the wainscot that runs behind
+    for sx in (-1, 1): box((.03, fd, oh), (sx * (ow / 2 - .015), my + fd / 2, oh / 2), brick, 0)
+    box((ow, fd, .03), (0, my + fd / 2, .015), brick, 0); box((ow, fd, .03), (0, my + fd / 2, oh - .015), soot, 0)
+    shell = [o for o in bpy.data.objects if o.type == 'MESH']
+    boxes = [(Vector([min(c[i] for c in bb) for i in range(3)]), Vector([max(c[i] for c in bb) for i in range(3)])) for bb in
+             ([o.matrix_world @ Vector(c) for c in o.bound_box] for o in shell if len(o.data.vertices) == 8)]
+    # ---------------------------------------------------------------- the chimneypiece: the house's own, with its solid middle taken out
+    parts = PF.mantelpiece((0, my, 0), 0, marble, w=mw, h=mh, d=md, opening=(ow, oh), tile_m=tiles, iron=iron, brass=brass)
+    for o in [parts[0]] + [p for p in parts if p.data.materials and p.data.materials[0].name.startswith('firebackdark')]:
+        bpy.data.objects.remove(o)
+    for sx in (-1, 1): box(((mw - ow) / 2, md * .5, mh), (sx * (mw + ow) / 4, my + md * .25, mh / 2), marble, .005)
+    box((ow, md * .5, mh - oh), (0, my + md * .25, (mh + oh) / 2), marble, .005)
+    # the fire: a basket, three logs, a bed of embers, and the light it gives
+    box((ow * .78, .3, .02), (0, my + .14, .135), iron, .004)
+    bark = mat('bark', (.014, .01, .008), rough=1, tex=T['wood'], scale=4, amt=.6, bump=.5)     # charred: the fire's own light is fierce this close
+    for (x, y, z, yaw, r, ln) in ((-.03, my + .2, .2, .1, .055, .5), (.04, my + .09, .2, -.16, .05, .46), (0, my + .15, .285, .5, .045, .4)):
+        cyl(r, ln, (x, y, z), bark, rot=(0, math.pi / 2, yaw), verts=14, bevel=.008)
+    embers = mat('glow_fire_embers', (.9, .25, .05), rough=1, emit=((1, .3, .06), 5.)); embers['emit'] = 5.
+    sph(.15, (0, my + .15, .165), embers, (1.7, .8, .3))
+    light('L_fire', (0, my + .06, .43), 42, (1, .5, .2), .07)
+    # ---------------------------------------------------------------- over the mantel: the mirror, the clock, candlesticks and vases
+    mz = mh + .03 + .09 + .52                                                                 # the mirror's middle
+    for (dw, dh, ox, oz) in ((1.32, .09, 0, .52 + .045), (1.32, .09, 0, -.52 - .045), (.09, 1.04, .615, 0), (.09, 1.04, -.615, 0)):
+        box((dw, .06, dh), (ox, by - .03, mz + oz), gilt, .016)
+    for (dw, dh, ox, oz) in ((1.16, .02, 0, .53), (1.16, .02, 0, -.53), (.02, 1.08, .57, 0), (.02, 1.08, -.57, 0)):
+        box((dw, .075, dh), (ox, by - .0375, mz + oz), gilt, .006)
+    box((.3, .05, .1), (0, by - .03, mz + .52 + .13), gilt, .03)
+    glass = box((1.14, .01, 1.04), (0, by - .012, mz), mat('mirror', (.92, .92, .92), metal=1, rough=.02), 0, name='mirror')
+    sz = mh + .03
+    ebony = mat('ebony', (.02, .016, .014), rough=.25, coat=.8, tex=T['woodv'], scale=2, amt=.3)
+    box((.3, .14, .05), (0, my - .02, sz + .025), ebony, .008); box((.24, .12, .2), (0, my - .02, sz + .15), ebony, .012)
+    cyl(.12, .12, (0, my - .02, sz + .25), ebony, rot=(math.pi / 2, 0, 0), verts=40, bevel=.008)
+    cyl(.094, .012, (0, my - .086, sz + .25), brass, rot=(math.pi / 2, 0, 0), verts=40, bevel=.003)
+    dl = plane_img(dial_png(), .16, .16, (0, my - .0935, sz + .25), (math.pi / 2, 0, 0), name='dial', rough=.4)
+    for sx in (-1, 1):
+        lathe([(.055, 0), (.05, .012), (.02, .03), (.014, .09), (.024, .11), (.012, .13), (.012, .2), (.03, .215), (.034, .23), (.016, .235)], (sx * .66, my - .02, sz), brass, segs=28)
+        cyl(.011, .17, (sx * .66, my - .02, sz + .32), wax, verts=14, bevel=0); cyl(.0015, .012, (sx * .66, my - .02, sz + .411), soot, verts=6, bevel=0)
+        lathe([(.035, 0), (.04, .01), (.022, .03), (.05, .1), (.062, .16), (.05, .22), (.024, .26), (.03, .29), (.036, .3)], (sx * .4, my - .02, sz),
+              mat('lustre%d' % sx, (.04, .11, .2), rough=.12, coat=1), segs=36)
+    # ---------------------------------------------------------------- the carpet, two wing chairs turned to the fire, a lamp table
+    rug = Image.open(os.path.join(HERE, 'room3d-art', 'guest-src', 'floor-persian.png')).convert('RGB').crop((212, 143, 606, 675)).rotate(90, expand=True)   # the guest rooms' rug, without their floor
+    rp = os.path.join(TEX, 'pb-rug.png'); rug.save(rp)
+    plane_img(rp, 3.1, 3.1 * rug.size[1] / rug.size[0], (0, FY - 2.0, .006), (0, 0, 0), name='carpet', rough=.95)
+    PF.wing_chair((-1.5, FY - 1.4, 0), math.pi - .8, wains, redv); PF.wing_chair((1.5, FY - 1.4, 0), math.pi + .8, wains, redv)
+    lx, ly = 2.2, FY - .62
+    PF.turned_table((lx, ly, 0), 0, wains, w=.52, d=.52, h=.68, drawer=False)
+    lathe([(.07, 0), (.075, .012), (.03, .03), (.02, .08), (.05, .11), (.066, .15), (.05, .19), (.02, .2), (.024, .23)], (lx, ly, .68), brass, segs=32)
+    shade = mat('glow_lamp_shade', (.95, .88, .7), rough=.4, emit=((1, .72, .4), 2.)); shade['emit'] = 2.
+    sh = sph(.085, (lx, ly, .68 + .33), shade, (1, 1, .9)); sh.visible_shadow = False
+    cyl(.03, .1, (lx, ly, .68 + .44), mat('chimneyglass', (.9, .9, .85), rough=.1, alpha=.35), verts=20, bevel=0).visible_shadow = False
+    light('L_lamp', (lx, ly, .68 + .33), 14, (1, .7, .4), .07)
+    # ---------------------------------------------------------------- the gasolier: three arms, three globes
+    gz = 2.42
+    cyl(.014, Hh - gz + .12, (0, 0, (Hh + gz - .12) / 2), brass, verts=14)
+    lathe([(.0, 0), (.03, .01), (.05, .05), (.03, .09), (.045, .13), (.02, .17), (.014, .2)], (0, 0, gz - .14), brass, segs=28)
+    globe = mat('glow_gas_globe', (.95, .9, .78), rough=.35, emit=((1, .78, .5), 2.5)); globe['emit'] = 2.5
+    for k in range(3):
+        a = math.radians(90 + 120 * k); ax, ay = math.cos(a), math.sin(a)
+        cyl(.011, .4, (ax * .2, ay * .2, gz - .08), brass, rot=(0, math.pi / 2, a), verts=10)
+        lathe([(.012, 0), (.03, .02), (.04, .05), (.012, .06)], (ax * .4, ay * .4, gz - .09), brass, segs=20)
+        g = sph(.075, (ax * .4, ay * .4, gz + .04), globe, (1, 1, .95)); g.visible_shadow = False
+        light('L_gas%d' % k, (ax * .4, ay * .4, gz + .04), 32, (1, .78, .5), .075)
+    # ---------------------------------------------------------------- a picture either side of the breast
+    frame_pic(os.path.join(ROOT, 'assets', 'house', 'paintings', 'nightmare.png'), .92, .76, (-1.95, FY - .06, 1.72), (math.pi / 2, 0, 0), gilt, border=.08)
+
+    # ================================================================ two meshes, each with one map layout
+    # the glowing things (globes, lamp shade, embers) stay a mesh of their own: they must not shadow the lights inside them, and the page
+    # draws them as plain light, so they need no maps
+    glows = [o for o in bpy.data.objects if o.type == 'MESH' and o.data.materials and o.data.materials[0].name.startswith('glow_')]
+    things = [o for o in bpy.data.objects if o.type == 'MESH' and o not in shell and o not in glows and o is not glass]
+    def join(objs, name):
+        bpy.ops.object.select_all(action='DESELECT')
+        for o in objs: o.hide_render = False; o.select_set(True)
+        bpy.context.view_layer.objects.active = objs[0]
+        bpy.ops.object.make_single_user(object=True, obdata=True)
+        bpy.ops.object.convert(target='MESH'); bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+        bpy.ops.object.join(); o = bpy.context.active_object; o.name = name; return o
+    sh_o = join(shell, 'shell'); th_o = join(things, 'things'); join(glows, 'glows').visible_shadow = False
+    # faces of the shell that are never seen are taken out, so the map is spent on what is: the outside of the room, and every face
+    # pressed against another piece (the back of the wainscot against the wall, and so on). The shell is all boxes, so a face is buried
+    # when its middle and its corners, taken a hair forward, all lie inside other boxes.
+    bm = bmesh.new(); bm.from_mesh(sh_o.data); bm.faces.ensure_lookup_table()
+    def inside(p): return any(lo.x < p.x < hi.x and lo.y < p.y < hi.y and lo.z < p.z < hi.z for (lo, hi) in boxes)
+    def buried(f):
+        c = f.calc_center_median()
+        if abs(c.x) > W / 2 + .001 or abs(c.y) > D / 2 + .001 or c.z < -.001 or c.z > Hh + .001: return True
+        return all(inside(q_ + f.normal * .002) for q_ in [c] + [c + (v.co - c) * .85 for v in f.verts])
+    gone = [f for f in bm.faces if buried(f)]
+    print('shell: %d of %d faces buried or outside' % (len(gone), len(bm.faces)))
+    bmesh.ops.delete(bm, geom=gone, context='FACES'); bm.to_mesh(sh_o.data); bm.free()
+    for o in (sh_o, th_o):
+        if not o.data.uv_layers: o.data.uv_layers.new(name='UVMap')
+        uv = o.data.uv_layers.new(name='atlas'); o.data.uv_layers.active = uv
+        bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
+        bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
+        bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0., area_weight=0., correct_aspect=True, scale_to_bounds=False)
+        bpy.ops.uv.pack_islands(margin=.0018 if o is sh_o else .0028)
+        bpy.ops.object.mode_set(mode='OBJECT')
+        for m in o.data.materials:                                                        # every material gets the node the bake writes to
+            nt = m.node_tree; u = nt.nodes.new('ShaderNodeUVMap'); u.uv_map = 'atlas'; n = nt.nodes.new('ShaderNodeTexImage'); n.name = 'BAKE'
+            nt.links.new(u.outputs['UV'], n.inputs['Vector'])
+        print(o.name, len(o.data.polygons), 'faces,', len(o.data.materials), 'materials')
+    s.cycles.diffuse_bounces = 4; s.cycles.sample_clamp_indirect = 8.
+    cam = bpy.data.cameras.new('cam'); co = bpy.data.objects.new('cam', cam); bpy.context.collection.objects.link(co); s.camera = co
+    co.location = STAND[0]; co.rotation_euler = (Vector(STAND[1]) - Vector(STAND[0])).to_track_quat('-Z', 'Y').to_euler()
+    cam.sensor_fit = 'VERTICAL'; cam.angle_y = math.radians(STAND[2]); cam.clip_start = .05
+    bpy.ops.wm.save_as_mainfile(filepath=BLEND); print('saved', BLEND)
+
+
+# -------------------------------------------------------------------------------------------------------------- baking
+def opened():
+    bpy.ops.wm.open_mainfile(filepath=BLEND); return bpy.context.scene
+
+def only(o):
+    bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
+
+def aim(o, img):
+    for m in o.data.materials:
+        n = m.node_tree.nodes['BAKE']; n.image = img; m.node_tree.nodes.active = n
+        for x in m.node_tree.nodes: x.select = x.name == 'BAKE'
+
+def sources(s, on):
+    """switch the lights: on is the set of sources that are lit"""
+    s.world.node_tree.nodes['Background'].inputs[1].default_value = 0.
+    for o in bpy.data.objects:
+        if o.type == 'LIGHT': o.hide_render = not any(o.name.startswith('L_' + k) for k in on)
+    for m in bpy.data.materials:
+        if m.name.startswith('glow_'):
+            m.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = m['emit'] if any(m.name.startswith('glow_' + k) for k in on) else 0.
+
+def pixels(img):
+    a = np.empty(img.size[0] * img.size[1] * 4, np.float32); img.pixels.foreach_get(a); return a.reshape(img.size[1], img.size[0], 4)[::-1]
+
+def albedo():
+    s = opened(); s.cycles.samples = 4; s.cycles.use_denoising = False
+    for m in bpy.data.materials:                                                          # every surface gives off its own colour, and nothing else
+        if not m.use_nodes or 'BAKE' not in m.node_tree.nodes: continue
+        nt = m.node_tree; b = nt.nodes['Principled BSDF']; out = next(n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL')
+        e = nt.nodes.new('ShaderNodeEmission'); src = b.inputs['Base Color']
+        if src.is_linked: nt.links.new(src.links[0].from_socket, e.inputs['Color'])
+        else: e.inputs['Color'].default_value = src.default_value
+        nt.links.new(e.outputs[0], out.inputs['Surface'])
+    for name, px in GROUPS.items():
+        o = bpy.data.objects[name]; img = bpy.data.images.new('alb-' + name, px, px, alpha=True); img.generated_color = (0, 0, 0, 0)
+        aim(o, img); only(o)
+        bpy.ops.object.bake(type='EMIT', margin=max(4, px // 256), use_clear=True)
+        a = pixels(img); cv2.imwrite(os.path.join(WORK, 'alb-%s.png' % name), cv2.cvtColor((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8), cv2.COLOR_RGBA2BGRA))
+        print('albedo', name, px, 'covered %.0f%%' % (100 * (a[..., 3] > .5).mean()))
+
+def bake_light(src, name):
+    px = int(os.environ.get('PEC_LM_PX', 1024)); smp = int(os.environ.get('PEC_LM_SAMPLES', 96))
+    s = opened(); s.cycles.samples = smp; s.cycles.use_denoising = False; s.cycles.use_adaptive_sampling = False; sources(s, (src,))
+    # metal has no matt layer for light to land on, so its bake would come out black, and the page needs to know how much light reaches the
+    # brass to decide how brightly it may shine: for the light bakes every material is treated as matt
+    for m in bpy.data.materials:
+        if m.use_nodes and 'Principled BSDF' in m.node_tree.nodes:
+            i = m.node_tree.nodes['Principled BSDF'].inputs['Metallic']
+            for l in list(i.links): m.node_tree.links.remove(l)
+            i.default_value = 0.
+    o = bpy.data.objects[name]; img = bpy.data.images.new('lm', px, px, alpha=False, float_buffer=True); img.colorspace_settings.name = 'Non-Color'
+    aim(o, img); only(o)
+    bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'}, margin=8, use_clear=True)
+    a = pixels(img)[..., :3]; np.save(os.path.join(WORK, 'lm-%s-%s.npy' % (name, src)), a.astype(np.float16))
+    print('light', src, name, px, smp, 'mean %.4f max %.2f' % (a.mean(), a.max()))
+
+def ref():
+    s = opened(); on = tuple(x for x in os.environ.get('PEC_REF', 'gas,fire,lamp').split(',') if x); sources(s, on)
+    s.cycles.samples = int(os.environ.get('PEC_SAMPLES', 64)); s.cycles.use_denoising = True
+    s.render.resolution_x, s.render.resolution_y = 1200, 750; s.render.filepath = os.path.join(WORK, 'ref-%s%s.png' % ('-'.join(on), os.environ.get('PEC_TAG', '')))
+    if os.environ.get('PEC_CAM'):                                                         # another view: "x,y,z;x,y,z;lens" (stand, look at, degrees)
+        a, b, f = os.environ['PEC_CAM'].split(';'); a = Vector([float(v) for v in a.split(',')]); b = Vector([float(v) for v in b.split(',')])
+        s.camera.location = a; s.camera.rotation_euler = (b - a).to_track_quat('-Z', 'Y').to_euler(); s.camera.data.angle_y = math.radians(float(f))
+    if os.environ.get('PEC_PX'): s.render.resolution_x, s.render.resolution_y = [int(v) for v in os.environ['PEC_PX'].split('x')]
+    s.render.image_settings.file_format = 'PNG'; bpy.ops.render.render(write_still=True); print('ref', s.render.filepath)
+
+
+# -------------------------------------------------------------------------------------------------------------- export
+def encode(name, src, mask):
+    """a baked light as an 8-bit picture: cleaned of render grain, then stored as the cube root of its share of a ceiling value
+    (the cube root keeps the dim end fine-grained, where the eye is fussiest)"""
+    f = os.path.join(WORK, 'lm-%s-%s.npy' % (name, src))
+    if not os.path.exists(f): print('NOT BAKED YET:', name, src); Image.new('RGB', (8, 8)).save(os.path.join(DEST, 'lm-%s-%s.webp' % (name, src))); return 1.
+    a = np.load(f).astype(np.float32); a = np.nan_to_num(a, nan=0., posinf=0., neginf=0.)
+    px = a.shape[0]; mk = cv2.resize(mask, (px, px), interpolation=cv2.INTER_AREA) > 0
+    lum = a.max(axis=2); top = float(np.percentile(lum[mk], 99.8)) if mk.any() else 1.
+    e = cv2.medianBlur(np.cbrt(np.clip(a / top, 0, 1)), 3)                                # lone bright specks first
+    e = cv2.bilateralFilter(e, 7, .05, 2.2); e = cv2.bilateralFilter(e, 5, .035, 1.6)
+    rng = np.random.default_rng(5); q = np.clip(e * 255 + rng.uniform(-.5, .5, e.shape), 0, 255).astype(np.uint8)
+    Image.fromarray(q).save(os.path.join(DEST, 'lm-%s-%s.webp' % (name, src)), quality=int(os.environ.get('PEC_LM_Q', 90)), method=6)
+    return top
+
+def export():
+    os.makedirs(DEST, exist_ok=True); s = opened(); info = {'stand': STAND[0], 'look': STAND[1], 'fov': STAND[2], 'size': [W, D, Hh], 'mats': {}, 'tops': {}, 'lights': {}}
+    for o in bpy.data.objects:
+        if o.type == 'LIGHT': info['lights'][o.name] = {'at': [round(v, 4) for v in o.location], 'watts': o.data.energy, 'col': [round(v, 3) for v in o.data.color], 'r': round(o.data.shadow_soft_size, 4)}
+    for m in bpy.data.materials:
+        if not m.use_nodes or 'Principled BSDF' not in m.node_tree.nodes: continue
+        b = m.node_tree.nodes['Principled BSDF']; nt = m.node_tree
+        d = {'rough': round(b.inputs['Roughness'].default_value, 3), 'metal': round(b.inputs['Metallic'].default_value, 3), 'coat': round(b.inputs['Coat Weight'].default_value, 3), 'sheen': round(b.inputs['Sheen Weight'].default_value, 3)}
+        if m.name.startswith('glow_'): d['glow'] = m.name.split('_')[1]; d['emit'] = [round(v, 3) for v in b.inputs['Emission Color'].default_value[:3]] + [m['emit']]
+        info['mats'][m.name] = d
+        for n in list(nt.nodes):                                                          # plain materials for the file: the page lays the baked maps on
+            if n.type not in ('BSDF_PRINCIPLED', 'OUTPUT_MATERIAL'): nt.nodes.remove(n)
+    for name, px in GROUPS.items():
+        o = bpy.data.objects[name]
+        for l in [l.name for l in o.data.uv_layers if l.name != 'atlas']: o.data.uv_layers.remove(o.data.uv_layers[l])
+        al = cv2.imread(os.path.join(WORK, 'alb-%s.png' % name), cv2.IMREAD_UNCHANGED)
+        Image.fromarray(cv2.cvtColor(al[..., :3], cv2.COLOR_BGR2RGB)).save(os.path.join(DEST, 'alb-%s.webp' % name), quality=86, method=6)
+        info['tops'][name] = {src: round(encode(name, src, al[..., 3]), 5) for src in SOURCES}
+    bpy.ops.object.select_all(action='DESELECT')
+    for n in ('shell', 'things', 'mirror', 'glows'): bpy.data.objects[n].select_set(True)
+    raw = os.path.join(WORK, 'room-raw.glb')
+    bpy.ops.export_scene.gltf(filepath=raw, export_format='GLB', use_selection=True, export_apply=True, export_yup=True,
+                              export_cameras=False, export_lights=False, export_tangents=False, export_animations=False)
+    # the mesh is packed small with gltfpack (npm install gltfpack; the site already carries the reader for it). Names are kept, and
+    # the map coordinates stay as plain numbers, because the page lays its own maps on
+    import subprocess, shutil
+    gp = os.environ.get('PEC_GLTFPACK', '/home/claude/scratch/three170/node_modules/.bin/gltfpack')
+    if os.path.exists(gp): subprocess.run([gp, '-i', raw, '-o', os.path.join(DEST, 'room.glb'), '-cc', '-kn', '-km', '-kv', '-vtf', '-vp', '15'], check=True)
+    else: print('gltfpack not found: the mesh is left unpacked'); shutil.copy(raw, os.path.join(DEST, 'room.glb'))
+    json.dump(info, open(os.path.join(DEST, 'room.json'), 'w'), indent=1)
+    for f in sorted(os.listdir(DEST)): print('%8d  %s' % (os.path.getsize(os.path.join(DEST, f)), f))
+
+
+if __name__ == '__main__':
+    step = sys.argv[1] if len(sys.argv) > 1 else ''
+    if step == 'build': build()
+    elif step == 'albedo': albedo()
+    elif step == 'light': bake_light(sys.argv[2], sys.argv[3])
+    elif step == 'ref': ref()
+    elif step == 'export': export()
+    else: print(__doc__)
