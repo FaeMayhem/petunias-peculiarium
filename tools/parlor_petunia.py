@@ -34,9 +34,10 @@ OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 
 STANCE = None
 
 def targets():
-    t = FB.fitted_targets()
-    for k, w in BF.body_targets(FB.WD).items(): t[k] = t.get(k, 0) + w
-    return t
+    # (27 Dec) her approved head only. The body-fit shapes (body_fit.py) are for her figure, but they also fatten the face by up to
+    # 5 mm at the lids, which sinks her eyeballs and sets them too close: she looked cross-eyed. Under a dust sheet her figure
+    # doesn't show, so they are simply left off. A dressed Petunia will need them kept off her head.
+    return FB.fitted_targets()
 
 def sheet(body):
     """a linen dust sheet lofted round her: for each slice of height, an oval a little larger than she is there"""

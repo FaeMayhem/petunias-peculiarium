@@ -456,7 +456,7 @@ export function furnish(k) {
       if (best < 0 || best === shown) return false; const first = shown < 0; shown = best; pm.map = sides.get(best).tex; if (first) { pm.needsUpdate = true; fig.visible = true; } return true;
     }
     function fetchSide(n) { if (sides.has(n)) return; const e = { ready: false, tex: null }; sides.set(n, e);
-      e.tex = TL.load('assets/experiment/petunia-turn/' + String(n).padStart(2, '0') + '.webp?v=1', () => { e.ready = true; if (wear()) req(); }, undefined, () => sides.delete(n)); e.tex.colorSpace = THREE.SRGBColorSpace; }
+      e.tex = TL.load('assets/experiment/petunia-turn/' + String(n).padStart(2, '0') + '.webp?v=2', () => { e.ready = true; if (wear()) req(); }, undefined, () => sides.delete(n)); e.tex.colorSpace = THREE.SRGBColorSpace; }
     // a soft round shadow where she stands, since a card casts none
     const shd = own(new THREE.CircleGeometry(0.36, 28), noInk(new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: 0.32, depthWrite: false })), px, 0.02, pz, [-Math.PI / 2, 0, 0]); shd.castShadow = false;
     (k.frames || []).push(cam => {
