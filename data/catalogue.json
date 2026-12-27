@@ -228,7 +228,6 @@
 "thing-a-skull-made-into-a-candle-lamp",
 "thing-her-toilette-carved-mahogany-poppies-and-petunia",
 "thing-the-wardrobe-one-door-open-on-her-gowns",
-"thing-a-brass-plate-it-still-says-experiments-it-s-the",
 "thing-a-strongbox-marked-parcels",
 "thing-the-writing-desk-the-scripts",
 "thing-a-birdcage-with-a-very-small-skeleton-in-it",
@@ -400,6 +399,7 @@
 "thing-the-house-rules-framed",
 "thing-the-visitors-book-open-on-its-stand",
 "thing-an-umbrella-stand-with-a-sword-stick-in-it",
+"thing-the-front-parlor-door",
 "thing-the-china-cupboard",
 "thing-a-brass-plate-lantern-lancet",
 "thing-a-longcase-clock",
@@ -1242,17 +1242,6 @@
 "text": "The planets as the family wants them, not as they are. When the sky catches up with the orrery, the linen cupboard opens. Not yet.",
 "where": [
 "occult"
-],
-"see": [],
-"curator": true
-},
-{
-"id": "thing-a-brass-plate-it-still-says-experiments-it-s-the",
-"kind": "thing",
-"title": "A brass plate. It still says Experiments. It’s the front parlor now, through there.",
-"text": "",
-"where": [
-"private"
 ],
 "see": [],
 "curator": true
@@ -4101,7 +4090,7 @@
 "id": "thing-the-corridor-running-on",
 "kind": "thing",
 "title": "The corridor, running on",
-"text": "It goes on further than the house is wide. There’s a door at the end that wasn’t there yesterday.",
+"text": "It goes on further than the house is wide. There was a door at the end, for a while. I’ve moved it to the front hall, where a parlor belongs.",
 "where": [
 "wing"
 ],
@@ -4197,6 +4186,17 @@
 "who-celandine"
 ],
 "curator": true
+},
+{
+"id": "thing-the-front-parlor-door",
+"kind": "thing",
+"title": "The front parlor door",
+"text": "",
+"where": [
+"hall"
+],
+"see": [],
+"curator": false
 },
 {
 "id": "thing-the-furnace-glowing",

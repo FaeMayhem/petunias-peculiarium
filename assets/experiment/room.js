@@ -6,7 +6,7 @@
 import * as THREE from './three.module.min.js';
 import { GLTFLoader } from './GLTFLoader.js';
 import { OutlineEffect } from './OutlineEffect.js';
-import { furnish } from './lush.js?v=7';
+import { furnish } from './lush.js?v=8';
 
 const $ = id => document.getElementById(id);
 // Open to anyone who wanders in (Marie, 11 Dec). Testers and Petunia also get the test bench and a note to Marie.
@@ -16,7 +16,7 @@ try {
   const info = JSON.parse(localStorage.getItem('pec-member-info') || 'null');
   tester = !!(info && info.tester) || localStorage.getItem('pec-member-backstage') === '1';
 } catch (e) {}
-const from = /[?&]from=private/.test(location.search) && curator ? 'private' : 'wing';
+const from = /[?&]from=private/.test(location.search) && curator ? 'private' : /[?&]from=wing/.test(location.search) ? 'wing' : 'hall';   // its door is in the front hall now (26 Dec)
 const backTo = 'index.html?room=' + from;
 // if anything goes wrong, say so on screen (with the error, for Marie's screenshots) instead of hanging on "Lighting the lamps" (12 Dec)
 function card(msg, detail) {
@@ -200,7 +200,7 @@ function main() {
 
   /* ---------- the door, with a transom over it ---------- */
   const dz = RZ - 0.02;
-  add(B(0.95, 2.1, 0.05), M.wood, 0, 1.05, dz, { tap: () => { say(from === 'private' ? 'Back to my rooms.' : 'Back down the corridor.'); setTimeout(() => { location.href = backTo; }, 900); } });
+  add(B(0.95, 2.1, 0.05), M.wood, 0, 1.05, dz, { tap: () => { say(from === 'private' ? 'Back to my rooms.' : from === 'wing' ? 'Back down the corridor.' : 'Back to the hall.'); setTimeout(() => { location.href = backTo; }, 900); } });
   [[-0.2, 1.55], [0.2, 1.55], [-0.2, 0.55], [0.2, 0.55]].forEach(([x, y]) => add(B(0.32, 0.72, 0.02), M.woodL, x, y, dz - 0.035));
   add(new THREE.SphereGeometry(0.035, 12, 8), M.brass, 0.38, 1.0, dz - 0.07);
   [[-0.53, 1.25, 0.1, 2.5], [0.53, 1.25, 0.1, 2.5], [0, 2.52, 1.16, 0.08], [0, 2.12, 1.16, 0.06]].forEach(([x, y, w, h]) => add(B(w, h, 0.07), M.wood, x, y, dz - 0.03));
@@ -299,7 +299,7 @@ function main() {
   const moon = new THREE.DirectionalLight('#9aa8e0', 0.6); moon.position.set(-3, 2.6, 0.4); scene.add(moon);
 
   /* ---------- what moves: the fire (20 frames a second, only while the page is in view and someone has been here lately) ---------- */
-  const ticks = [], mirrors = []; let mirrorDirty = false, lastTouch = performance.now(), fireGoing = true, tickTimer = 0, lastTick = 0;
+  const ticks = [], mirrors = [], frames = []; let mirrorDirty = false, lastTouch = performance.now(), fireGoing = true, tickTimer = 0, lastTick = 0;
   const IDLE_MS = 180000;   // (Marie: nothing left running when nobody's there) three minutes untouched and the fire banks itself
   function tickLoop() {
     clearInterval(tickTimer);
@@ -379,6 +379,7 @@ function main() {
   function req() { if (!pending) { pending = true; requestAnimationFrame(frame); } }
   function frame(t) {
     pending = false; place();
+    for (const f of frames) f(camera);
     if (mirrorDirty && mirrors.length) { mirrorDirty = false; try { mirrors.forEach(f => f()); } catch (e) { mirrors.length = 0; } }
     const t0 = performance.now();
     useInk ? ink.render(scene, camera) : renderer.render(scene, camera);
@@ -401,7 +402,7 @@ function main() {
   $('tShadow').onchange = e => { renderer.shadowMap.enabled = e.target.checked; ceilingLight.castShadow = e.target.checked; renderer.shadowMap.needsUpdate = true; scene.traverse(o => { if (o.material) o.material.needsUpdate = true; }); req(); };
   $('tSharp').onchange = e => { sharp = +e.target.value; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, sharp)); renderer.setSize(innerWidth, innerHeight); req(); };
   /* ---------- who sees what ---------- */
-  const back = $('back'); back.href = backTo; back.innerHTML = from === 'private' ? '&larr; My rooms' : '&larr; The corridor';
+  const back = $('back'); back.href = backTo; back.innerHTML = from === 'private' ? '&larr; My rooms' : from === 'wing' ? '&larr; The corridor' : '&larr; The hall';
   // the note to Marie is for every visitor now (16 Dec, Marie: if something misbehaves in here, tell her)
   if (!(curator || tester)) { $('bPics').hidden = true; $('bTest').hidden = true; }
   if (curator && !tester) $('bNote').hidden = true;
@@ -444,7 +445,7 @@ function main() {
   function knock() { [0, 260, 420].forEach(ms => setTimeout(() => tone(70, 0.12, 'square', 0.05, 50), ms)); }
 
   /* ---------- Victorian maximalism: pillows, canopy, chaise, palms, paintings, the Turkish corner (12 Dec) ---------- */
-  const K = { scene, toon, noInk, canvasTex, say: (...a) => say(...a), pick: (...a) => pick(...a), req: () => req(), tappable, M, RX, RZ, H, Bed: { z: -1.07 }, lite, LV, renderer, Lamp, ticks, mirrors,
+  const K = { scene, toon, noInk, canvasTex, say: (...a) => say(...a), pick: (...a) => pick(...a), req: () => req(), tappable, M, RX, RZ, H, Bed: { z: -1.07 }, lite, LV, renderer, Lamp, ticks, mirrors, frames,
     fire: on => { fireGoing = on; lastTick = 0; mirrorDirty = true; }, organ: () => organ() };
   try { furnish(K); } catch (e) { console.error(e); }   // if the furnishings fail, the plain room still stands
   bank = () => { autoBanked = true; if (K.bankFire) K.bankFire(); }; relight = () => { if (K.lightFire) K.lightFire(); };

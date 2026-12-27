@@ -3,7 +3,7 @@
 Ahead: the four-poster with black velvet hangings, a plum quilt and a bolster; the skull lamp on the night table; and at the foot
 of the bed, an iron ring let into the floor with a short chain and an open cuff lined in red velvet (Marie: "suggestive, not
 explicit"). Right: the dressing table with its oval mirror and the hatpins, the wardrobe with one door open on her gowns.
-Behind: the door back to the Society room, the brass EXPERIMENTS plate, the strongbox of parcels, the writing desk.
+Behind: the door back to the Society room, the strongbox of parcels, the writing desk.
 Left: the window onto the live sky with its curtains, Pip's birdcage on its stand, the chaise longue with Poe face down.
 Potions on every surface.
 
@@ -219,8 +219,7 @@ def build():
     # ---------------------------------------------------------------- behind: the door to the Society room, the plate, the strongbox, the desk
     BY = -D / 2
     door(BY, 'x', 0, 1.0, 2.2, mat('door', (.12, .04, .06), rough=.3, tex=T['woodv'], scale=1, amt=.4, coat=.6), trim, brass, 'door')
-    xp = [box((.55, .02, .12), (-1.5, BY + .02, 1.55), brass, .004), plane_img(label_png('EXPERIMENTS', bg=(176, 136, 64), fg=(50, 30, 10), w=360, h=70), .5, .1, (-1.5, BY + .035, 1.55), (math.pi / 2, 0, math.pi))]
-    hot('experiments', *xp)
+    # (the brass EXPERIMENTS plate hung here until 26 Dec 2026: that room is the front parlor now, off the hall)
     sb = [box((.6, .45, .45), (-1.6, BY + .35, .23), iron, .02), box((.62, .47, .06), (-1.6, BY + .35, .48), mat('ironlid', (.08, .07, .07), metal=.7, rough=.4), .02),
           box((.12, .02, .1), (-1.6, BY + .57, .33), brass, .004)]
     sb.append(plane_img(label_png('PARCELS', bg=(232, 220, 190), fg=(70, 30, 20), w=240, h=80), .22, .07, (-1.6, BY + .582, .2), (math.pi / 2, 0, math.pi)))

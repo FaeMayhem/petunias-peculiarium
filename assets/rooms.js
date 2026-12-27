@@ -222,7 +222,7 @@
     fade(cap, function () { build(name); });
   }
   /* ---------- rooms built in 3D (16 Dec 2026, tools/room3d*.py): Blender writes where everything landed, per face ---------- */
-  var HOTV = 17;   // raise it when a room's -hot.json changes; every fetch of one uses it
+  var HOTV = 18;   // raise it when a room's -hot.json changes; every fetch of one uses it
   var R3D = { refuge1871: 1, refuge: 1, street1871: 1, celkitchen: 1, beyond: 1, astro: 1, society: 1, library: 1, hall: 1, private: 1, lab: 1, penelope: 1, kitchen: 1, wing: 1, bath: 1, parlor: 1, land: 1, music: 1, map: 1, occult: 1, tunnels: 1, roof: 1, attic: 1, glass: 1, out: 1, street: 1, gatel: 1, gater: 1 }, HOTJ = {};
   Object.keys(R3D).forEach(function (r) {
     fetch(A + r + '-hot.json?v=' + HOTV).then(function (x) { return x.json(); }).then(function (j) {
@@ -261,12 +261,12 @@
       return;
     }
     var h = H(); clear(); var L = layers();
-    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + faceFile(name, n) + '.webp?v=59">'; });
+    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + faceFile(name, n) + '.webp?v=60">'; });
     // floor and ceiling in 64 tiles, like the house's own: a browser drops a whole flat surface that crosses the eye
     ['floor', 'ceiling'].forEach(function (n) {
       for (var i = 0; i < 64; i++) { var t = el('span', 'h-tile', L[n]), cx = i % 8, cy = Math.floor(i / 8);
         t.style.left = (cx * 100 / 8) + '%'; t.style.top = (cy * 100 / 8) + '%';
-        t.style.backgroundImage = 'url(' + A + faceFile(name, n) + '.webp?v=59)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
+        t.style.backgroundImage = 'url(' + A + faceFile(name, n) + '.webp?v=60)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
     });
     h.stage.classList.add('rm-' + name); h.guest(true); cur = name;
     if (window.PeculiariumAtmos) window.PeculiariumAtmos.set(name, h.stage);
@@ -360,7 +360,7 @@
         for (var j = 0; j < 7; j++) (function (j) { setTimeout(function () { tone(2600 + Math.random() * 2600, .2, 'triangle', .035); }, j * 45 + Math.random() * 30); })(j);
         if (r === cur) { closeFrame(); return; }
         if (r === 'copps') { closeFrame(); copps(); return; }
-        if (r === 'experiment') { closeFrame(); expNotice('private'); return; }
+        if (r === 'experiment') { closeFrame(); expNotice('hall'); return; }
         var LAB = { room3d: 'lab/marie-room-3d.html', sandbox: 'lab/sandbox.html', archive: 'lab/archive.html', board: 'lab/board.html' };   // the board on the ring too (Marie, 23 Dec)   // 22 Dec 2026 (Marie: add the second experiment room to the keys)
         if (LAB[r]) { closeFrame(); creak(); fade('…', function () { location.href = LAB[r]; }); return; }
         if (r === 'mine') {                                   // 16 Dec (Marie): her own guest room, the one with her name card in the Lodger Wing
@@ -397,6 +397,8 @@
       umbrella: ['An umbrella stand, with a sword-stick in it', function () { say('Two umbrellas and a cane. The cane has a blade in it. This is Boston; it rains, and people follow you.'); }],
       musicdoor: ['The music room door', function () { creak(); go('music', 'door'); }],
       mapdoor: ['The map room door', function () { creak(); go('map', 'door'); }],
+      // (Marie, 26 Dec) the front parlor, brought to the front of the house: its door is in the hall now
+      parlordoor: ['The front parlor door', function () { creak(); expNotice('hall'); }],
       cupboard: ['The china cupboard', function () { say(pick('china', ['Every member’s cup comes down here when they’re not using it. The good china, and the Society.', 'Glass doors, so everyone can see who’s in the house.'])); }],
       plate: ['A brass plate: Lantern & Lancet', function (b) {
         if (So && So.hasRoom && So.hasRoom()) { tone(90, 1.4, 'sawtooth', .02, 60); fade('The cupboard swings out from the wall…', function () { build('society'); }); return; }
@@ -1193,7 +1195,7 @@
           fade('Past the gowns…', function () { location.href = 'lab/board.html'; }); });
       }],
       door: ['The door, back to the Society room', function () { creak(); go('society', 'door'); }],
-      experiments: ['A brass plate. It still says Experiments. It’s the front parlor now, through there.', function () { creak(); expNotice('private'); }],
+// (the brass EXPERIMENTS plate was here until 26 Dec; that room is the front parlor now, off the hall)
       strongbox: ['A strongbox marked Parcels', function () { say('The parcels. Mine to open.'); }],
       desk: ['The writing desk: the scripts', function () { card('<h2>The writing desk</h2><p class="rm-hand">The scripts, the season plan, the parcels, the post. Everything that runs the place.</p><p><a class="soc-btn" href="backstage-7q2x.html">Open the drawer: backstage</a></p>'); }],
       cage: ['A birdcage with a very small skeleton in it', function () { tone(1800, .15, 'sine', .03); setTimeout(function () { tone(2100, .15, 'sine', .03); }, 180); say('Pip. He still sings, on the anniversary. Don’t ask which anniversary.'); }],
@@ -1427,10 +1429,9 @@
         tap(L, face, 'A silhouette: ' + f[0], b[0], b[1], b[2], b[3], function () { say(f[1]); });
       }); });
     });
-    // the corridor runs on to the experiment room (open to anyone who wanders, Marie 11 Dec)
+    // the corridor ran on to the experiment room until 26 Dec; that room is the front parlor now, with its door in the hall
     tap(L, 'front', 'The corridor, running on', ...B('front', 'corridor', [250, 160, 574, 760]), function () {
-      say(pick('cor', ['It goes on further than the house is wide. There’s a door at the end that wasn’t there yesterday.', 'More rooms down there, for the lodgers to come. And the front parlor, which has ended up at the back. Houses do that.']));
-      setTimeout(function () { expNotice('wing'); }, 1400);
+      say(pick('cor', ['It goes on further than the house is wide. There was a door at the end, for a while. I’ve moved it to the front hall, where a parlor belongs.', 'More rooms down there, for the lodgers to come.']));
     });
   }
 

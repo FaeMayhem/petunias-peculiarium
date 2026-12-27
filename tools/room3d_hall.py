@@ -142,8 +142,12 @@ def build():
     door(LX, 'y', 0, 1.5, 2.5, mat('libdoor', (.15, .07, .035), rough=.35, tex=T['woodv'], scale=1, amt=.4, coat=.5), trim, brass, 'libdoors')
     for sy in (-.37, .37): hot('libdoors', box((.012, .5, .9), (LX + .09, sy, 1.75), mat('etched', (.85, .87, .85), rough=.35, transmission=.6), .004))
     plane_img(label_png('THE LIBRARY', 'and the séance parlor beyond', bg=(176, 136, 64), fg=(50, 30, 10), w=420, h=100), .7, .17, (LX + .05, 0, 2.8), (math.pi / 2, 0, math.pi / 2))
+    # (Marie, 26 Dec: bring the front parlor to the front of the house) the front parlor's door, between the library doors and
+    # the clock, which moves a step nearer the front door to make room
+    door(LX, 'y', 1.45, .95, 2.2, wood, trim, brass, 'parlordoor')
+    plane_img(label_png('FRONT PARLOR', bg=(176, 136, 64), fg=(50, 30, 10), w=300, h=60), .4, .08, (LX + .05, 1.45, 2.42), (math.pi / 2, 0, math.pi / 2))
     # the longcase clock
-    cy_ = 2.2; ck = [box((.3, .5, .5), (LX + .2, cy_, .25), wood, .015), box((.24, .38, 1.1), (LX + .17, cy_, 1.05), wood, .01), box((.32, .5, .55), (LX + .2, cy_, 1.88), wood, .015)]
+    cy_ = 2.55; ck = [box((.3, .5, .5), (LX + .2, cy_, .25), wood, .015), box((.24, .38, 1.1), (LX + .17, cy_, 1.05), wood, .01), box((.32, .5, .55), (LX + .2, cy_, 1.88), wood, .015)]
     ck.append(cyl(.18, .01, (LX + .37, cy_, 1.88), mat('dial', (.92, .88, .78), rough=.4), rot=(0, math.pi / 2, 0)))
     for h in range(12): a = h * math.pi / 6; ck.append(box((.005, .012, .03), (LX + .38, cy_ + .15 * math.sin(a), 1.88 + .15 * math.cos(a)), mat('ink', (.05, .03, .02)), 0))
     ck.append(box((.005, .01, .12), (LX + .385, cy_ + .02, 1.92), iron, 0, rot=(.4, 0, 0))); ck.append(box((.005, .01, .08), (LX + .385, cy_ - .02, 1.86), iron, 0, rot=(-1.2, 0, 0)))

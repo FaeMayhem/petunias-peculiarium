@@ -436,6 +436,22 @@ export function furnish(k) {
       'My aunt played hymns on it for the dead. They asked for livelier tunes. She obliged.', 'The piano is in the music room. This is for Sundays, and for calling things up.'])); });
   }
 
+  /* ---------- Petunia herself, by the fire (27 Dec) ----------
+     Marie: "move 3D Petunia into the room... She's a mannequin, so just let it be weird." The 3D Petunia is rendered in Blender
+     (tools/parlor_petunia.py) with her own head and hair, under a dust sheet until her gown is refitted, and stands here as a
+     picture on a card that turns to face you. Only the picture is in this repo. */
+  {
+    const hgt = 1.66, asp = 0.4622, px = -0.6, pz = -1.26;
+    const pm = noInk(new THREE.MeshLambertMaterial({ transparent: true, alphaTest: 0.35, side: THREE.DoubleSide, color: '#2a1a14' })); pm.userData.noShadow = true;
+    const fig = own(new THREE.PlaneGeometry(hgt * asp, hgt), pm, px, hgt / 2 + 0.005, pz); fig.castShadow = false; fig.receiveShadow = false; fig.visible = false;
+    new THREE.TextureLoader().load('assets/experiment/petunia-parlor.webp?v=1', t => { t.colorSpace = THREE.SRGBColorSpace; pm.map = t; pm.color.set('#ffffff'); pm.needsUpdate = true; fig.visible = true; req(); });
+    // a soft round shadow where she stands, since a card casts none
+    const shd = own(new THREE.CircleGeometry(0.34, 24), noInk(new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: 0.32, depthWrite: false })), px, 0.04, pz, [-Math.PI / 2, 0, 0]); shd.castShadow = false;
+    (k.frames || []).push(cam => { fig.rotation.y = Math.atan2(cam.position.x - px, cam.position.z - pz); });
+    fig.userData.tap = () => say(pick(['Don’t stare. I’m between gowns. The burgundy is at the dressmaker’s, being argued with.', 'A dust sheet. It’s what one wears when one is being altered.',
+      'Yes, I turn to look at you. No, I don’t know how. Sit down, the tea’s getting cold.', 'I’m told I look like a covered birdcage. Caruso agrees. Caruso can mind his own business.'])); tappable.push(fig);
+  }
+
   /* ---------- pillows, piled where they fell ---------- */
   function pile(x, z, list) { list.forEach(([f, s, dx, y, dz, rx, ry, rz, round]) => pillow(f, s, round ? 0.07 : s * 0.95, round ? s : 0.15, x + dx, y, z + dz, [rx, ry, rz], round ? { round: true } : {})); hot(0.8, 0.6, 0.7, x, 0.3, z, PILLOW); }
   pile(-0.98, RZ - 0.3, [['damask', 0.5, 0, 0.1, 0, -1.5, 0.2, 0], ['velvet', 0.46, 0.22, 0.12, -0.2, -1.42, -0.5, 0.1], ['peacock', 0.4, -0.12, 0.25, 0.02, -1.25, 0.6, 0.1], ['roses', 0.38, 0.12, 0.36, -0.08, -1.1, -0.3, -0.1],
