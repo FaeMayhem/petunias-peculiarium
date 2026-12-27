@@ -147,6 +147,7 @@ test('the crystal ball in the séance parlor answers', async () => {
   try {
     await T.enter(p); await p.evaluate(() => window.PeculiariumRooms.go('parlor')); await inRoom(p, 'parlor');
     await p.locator('.h-turn-r').click(); await p.waitForFunction(() => window.PeculiariumHouse.ui.facing() === 'right');
+    await p.waitForFunction(() => /^The parlor/.test((document.querySelector('.h-note') || {}).textContent || ''));   // the room's own first line comes a moment after you do, and on a slow run it came after the ball's
     const balls = p.locator('[aria-label="A crystal ball on a small table"]'); assert.equal(await balls.count(), 2);
     for (const i of [0, 1]) { await balls.nth(i).evaluate((b) => b.click()); assert.match(await p.locator('.h-note').innerText(), /look into the glass… “.+”/); }
     assert.ok((await p.locator('.rm-ballans').innerText()).length > 3); assert.deepEqual(v.seen.errors, []);
