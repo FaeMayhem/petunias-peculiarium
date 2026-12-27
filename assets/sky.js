@@ -225,7 +225,7 @@
 
   /* paint(el, view): el is an absolutely placed sky element; view is
        { face, rect:[x0,y0,x1,y1], W, H, heading (degrees, the compass direction of the room's front), moon (size as % of the rect's width) }
-     or  { flat: {az, alt, hfov}, moon }  for an illustrated window. */
+     or  { flat: {az, alt, hfov}, moon, star }  for an illustrated window. */
   function paint(el, o) {
     style(); el.classList.add('pec-sky');
     var V = new View(o), rw = V.rect[2] - V.rect[0], rh = V.rect[3] - V.rect[1];
@@ -275,7 +275,7 @@
     var cv = it.stars; if (cv.width !== cw) { cv.width = cw; cv.height = ch; }
     var g = cv.getContext('2d'); g.clearRect(0, 0, cw, ch);
     var L = limitMag(S, W), cc = W.cloud_cover / 100;
-    var px = (V.flat ? it.rw / (2 / V.sx) / 50 : it.o.W ? (it.o.W) / 824 : 1) * sc;   // pixels per unit of star size
+    var px = (V.flat ? it.rw / (2 / V.sx) / 50 * (it.o.star || 1) : it.o.W ? (it.o.W) / 824 : 1) * sc;   // pixels per unit of star size (a flat window draws storybook stars; `star` scales them, e.g. 0.13 for stars the size the rooms' walls show)
     function dotAt(alt, az, mag, col, extra) {
       if (alt < 0.5 || mag > L) return;
       var p = V.proj(vec(alt, az)); if (!p || p[0] < -4 || p[1] < -4 || p[0] > it.rw + 4 || p[1] > it.rh + 4) return;

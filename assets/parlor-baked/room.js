@@ -13,7 +13,7 @@ import { Reflector } from '../vendor/three/Reflector.js';
 import { MeshoptDecoder } from '../vendor/three/meshopt_decoder.module.js';
 
 const $ = id => document.getElementById(id);
-const D = 'assets/parlor-baked/', V = '?v=2', SRC = ['gas', 'fire', 'lamp'];
+const D = 'assets/parlor-baked/', V = '?v=3', SRC = ['gas', 'fire', 'lamp'];
 let curator = false; try { curator = localStorage.getItem('pec-curator') === '1'; } catch (e) {}
 if (!curator) {
   $('pb-wait').innerHTML = 'This room isn’t ready for company.<br><a href="index.html">Back to the house</a>';
@@ -23,7 +23,8 @@ async function main() {
   const q = new URLSearchParams(location.search), coarse = matchMedia('(pointer: coarse)').matches;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, still = q.get('still') === '1', IDLE_MS = +q.get('idle') || 180000;
   const stage = $('pb-stage');
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });   // see-through where the window is: the live sky is behind the picture
+  renderer.setClearColor(0x000000, 0);
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, coarse ? 1.75 : 2)); renderer.setSize(innerWidth, innerHeight);
   // the same film response the house's Blender pictures use (AgX), with their "medium high contrast" look laid over it: deeper
   // shadows and a little more colour than plain AgX gives
@@ -38,7 +39,7 @@ async function main() {
     }`);
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.CustomToneMapping; renderer.toneMappingExposure = +q.get('expo') || 0.88;
   stage.appendChild(renderer.domElement);
-  const scene = new THREE.Scene(); scene.background = new THREE.Color('#050403');
+  const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(52, innerWidth / innerHeight, 0.05, 30);
 
   const tex = (f, srgb) => new THREE.TextureLoader().loadAsync(D + f + V).then(t => {
@@ -47,16 +48,34 @@ async function main() {
   const GR = ['shell', 'things'];
   const [info, gltf, ...maps] = await Promise.all([
     fetch(D + 'room.json' + V).then(r => r.json()), new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(D + 'room.glb' + V),
-    ...GR.flatMap(g => [tex('alb-' + g + '.webp', true), ...SRC.map(s => tex('lm-' + g + '-' + s + '.webp', false))])]);
+    ...GR.flatMap(g => [tex('alb-' + g + '.webp', true), ...SRC.concat('sky').map(s => tex('lm-' + g + '-' + s + '.webp', false))])]);
   const Y = p => new THREE.Vector3(p[0], p[2], -p[1]);                       // Blender's axes to the page's
-  const T = {}; GR.forEach((g, i) => { T[g] = { alb: maps[i * 4], lm: maps.slice(i * 4 + 1, i * 4 + 4), w: { value: new THREE.Vector3() } }; });
+  const T = {}; GR.forEach((g, i) => { T[g] = { alb: maps[i * 5], lm: maps.slice(i * 5 + 1, i * 5 + 5), w: { value: new THREE.Vector3() }, sky: { value: new THREE.Vector3() } }; });
 
   /* ---------- the lights: how much of each baked light is added in ---------- */
   const on = { gas: true, fire: true, lamp: true }; let flick = 1, banked = false;
   const level = s => !on[s] ? 0 : s === 'fire' ? (banked ? 0.2 : flick) : 1;
   const glowMats = [];
+  /* ---------- the daylight: Boston's real sun and weather, as the rest of the house has them ---------- */
+  // The window faces north, so no sun comes straight in; what comes in is the sky's light. It was baked once, white; here it is
+  // dimmed and tinted by the sun's real height and the real cloud. ?skyt=2026-12-27T08:00 and ?wx=code,cloud% try other hours.
+  const sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  let wxNow = null; const day = { level: 0, tint: [0.5, 0.6, 1], alt: -30, cloud: 0 };
+  function daylight() {
+    let alt = -30; try { alt = window.PecSky.sky().sun.alt; } catch (e) {}
+    const cloud = wxNow && wxNow.cloud_cover != null ? wxNow.cloud_cover / 100 : 0.3, wet = wxNow && window.PecSky ? window.PecSky.kind(wxNow) : '';
+    const up = sm(-7, 9, alt), high = sm(0, 38, alt);
+    let lv = up * (0.5 + 0.5 * high) * (1 - 0.62 * cloud) * (wet ? 0.75 : 1);
+    const blue = [0.42, 0.52, 1.0], north = [0.8, 0.89, 1.0], grey = [0.93, 0.95, 0.97], k = sm(-3, 14, alt);
+    let t = blue.map((b, i) => b + (north[i] - b) * k).map((c, i) => c + (grey[i] - c) * cloud * 0.85);
+    if (lv < 0.012) { lv = 0.012 * (1 - 0.5 * cloud); t = [0.5, 0.62, 1.0]; }           // night: a little moon and street light, enough to find the window by
+    day.level = lv; day.tint = t; day.alt = alt; day.cloud = cloud;
+  }
+  const SKYGAIN = +q.get('skygain') || 2.4, outside = [];
   function weights() {
-    GR.forEach(g => T[g].w.value.set(...SRC.map(s => level(s) * info.tops[g][s])));
+    GR.forEach(g => { T[g].w.value.set(...SRC.map(s => level(s) * info.tops[g][s])); T[g].sky.value.set(...day.tint.map(c => c * day.level * SKYGAIN * info.tops[g].sky)); });
+    lits.forEach(o => { o.visible = day.level < 0.1; });
+    outside.forEach(o => o.material.color.setRGB(...o.userData.col.map((c, i) => c * (o.userData.self ? 1 : day.tint[i] * (day.level * o.userData.k + 0.004)))));
     glowMats.forEach(m => { const e = m.userData.emit, k = e[3] * level(m.userData.glow) * (m.userData.glow === 'fire' ? 0.14 : 1.4); m.color.setRGB(e[0] * k + 0.02, e[1] * k + 0.02, e[2] * k + 0.02); });
   }
 
@@ -74,9 +93,9 @@ async function main() {
   const lampP = LN.map(n => { const l = info.lights[n], v = Y(l.at); return new THREE.Vector4(v.x, v.y, v.z, l.watts); });
   const lampC = LN.map(n => { const l = info.lights[n]; return new THREE.Vector4(l.col[0], l.col[1], l.col[2], SRC.indexOf(n.slice(2).replace(/\d+$/, ''))); });
   const lampR = LN.map(n => info.lights[n].r);
-  const chunk = C.replace(A, `vec3 pbA = texture2D( lightMap, vLightMapUv ).rgb, pbB = texture2D( pbLmB, vLightMapUv ).rgb, pbC = texture2D( pbLmC, vLightMapUv ).rgb;
+  const chunk = C.replace(A, `vec3 pbA = texture2D( lightMap, vLightMapUv ).rgb, pbB = texture2D( pbLmB, vLightMapUv ).rgb, pbC = texture2D( pbLmC, vLightMapUv ).rgb, pbD = texture2D( pbLmD, vLightMapUv ).rgb;
       pbA *= pbA * pbA * pbW.x; pbB *= pbB * pbB * pbW.y; pbC *= pbC * pbC * pbW.z;
-      vec3 pbIrr = pbA + pbB + pbC;
+      vec3 pbIrr = pbA + pbB + pbC + pbD * pbD * pbD * pbSky;
       float pbSO = clamp( dot( pbIrr, vec3( 0.3, 0.6, 0.1 ) ) / ${(+q.get('so') || 0.14).toFixed(3)}, 0.0, 1.0 );
       vec3 pbGot = vec3( dot( pbA, vec3( 0.3, 0.6, 0.1 ) ), dot( pbB, vec3( 0.3, 0.6, 0.1 ) ), dot( pbC, vec3( 0.3, 0.6, 0.1 ) ) ), pbDue = vec3( 1e-5 );
       vec3 pbL[ ${NL} ]; float pbE[ ${NL} ];
@@ -97,7 +116,7 @@ async function main() {
         #endif
       }
       #ifdef USE_SHEEN
-        reflectedLight.indirectDiffuse += pbIrr * material.sheenColor * pow( 1.0 - saturate( dot( geometryNormal, geometryViewDir ) ), 2.5 ) * ${(+q.get('rim') || 1.2).toFixed(2)};   // the nap catching light edge-on
+        reflectedLight.indirectDiffuse += pbIrr * material.sheenColor * pow( 1.0 - saturate( dot( geometryNormal, geometryViewDir ) ), 2.5 ) * ${(+q.get('rim') || 0.4).toFixed(2)};   // the nap catching light edge-on
       #endif
       vec4 lightMapTexel = vec4( pbIrr * PI, 1.0 );`)
     .replace(B, '').replace(R1, R1.replace(';', ' * pbSO;')).replace(R2, R2.replace(';', ' * pbSO;'));
@@ -108,12 +127,12 @@ async function main() {
     const d = info.mats[name] || { rough: 0.6, metal: 0, coat: 0 }, coat = d.coat >= 0.4 && !q.get('nocoat'), nap = d.sheen >= 0.25 && !q.get('nonap');
     const m = new (coat || nap ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial)({ map: T[g].alb, lightMap: T[g].lm[0], roughness: d.rough, metalness: d.metal });
     if (coat) { m.clearcoat = d.coat * 0.6; m.clearcoatRoughness = 0.16; }
-    if (nap) { m.sheen = d.sheen * (+q.get('nap') || 0.8); m.sheenRoughness = 0.5; m.sheenColor = new THREE.Color(1, 1, 1); }   // the nap of velvet and flock paper: a soft light at the edges
+    if (nap) { m.sheen = d.sheen * (+q.get('nap') || 0.4); m.sheenRoughness = 0.5; m.sheenColor = new THREE.Color(1, 1, 1); }   // the nap of velvet and flock paper: a soft light at the edges
     if (name.includes('glass')) { m.transparent = true; m.opacity = 0.35; }
     m.onBeforeCompile = sh => {
-      sh.uniforms.pbLmB = { value: T[g].lm[1] }; sh.uniforms.pbLmC = { value: T[g].lm[2] }; sh.uniforms.pbW = T[g].w;
+      sh.uniforms.pbLmB = { value: T[g].lm[1] }; sh.uniforms.pbLmC = { value: T[g].lm[2] }; sh.uniforms.pbW = T[g].w; sh.uniforms.pbLmD = { value: T[g].lm[3] }; sh.uniforms.pbSky = T[g].sky;
       sh.uniforms.pbLp = { value: lampP }; sh.uniforms.pbLc = { value: lampC }; sh.uniforms.pbLr = { value: lampR }; sh.uniforms.pbShine = shineU;
-      sh.fragmentShader = sh.fragmentShader.replace('#include <lightmap_pars_fragment>', `#include <lightmap_pars_fragment>\nuniform sampler2D pbLmB, pbLmC; uniform vec3 pbW; uniform vec4 pbLp[ ${NL} ]; uniform vec4 pbLc[ ${NL} ]; uniform float pbLr[ ${NL} ]; uniform float pbShine;`)
+      sh.fragmentShader = sh.fragmentShader.replace('#include <lightmap_pars_fragment>', `#include <lightmap_pars_fragment>\nuniform sampler2D pbLmB, pbLmC, pbLmD; uniform vec3 pbW; uniform vec3 pbSky; uniform vec4 pbLp[ ${NL} ]; uniform vec4 pbLc[ ${NL} ]; uniform float pbLr[ ${NL} ]; uniform float pbShine;`)
         .replace('#include <lights_fragment_maps>', chunk);
     };
     m.customProgramCacheKey = () => 'pb' + (coat ? 'c' : nap ? 'n' : 's');
@@ -137,6 +156,58 @@ async function main() {
     mirrorSrc.visible = false; const px = coarse ? 512 : 1024;
     mirror = new Reflector(new THREE.PlaneGeometry(sz.x, sz.y), { textureWidth: px, textureHeight: Math.round(px * sz.y / sz.x), color: 0x8a8a8a, multisample: 4 });
     mirror.position.set(c.x, c.y, bb.max.z + 0.001); scene.add(mirror);
+  }
+
+  /* ---------- outside the window: the houses across the street, and the real sky behind everything ---------- */
+  const [wt, , wsill, wh] = info.win, WXb = -info.size[0] / 2, lits = [];
+  const brickTex = (() => {                                       // brick courses, drawn once: mottled, with mortar lines and soot under the eaves
+    const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    for (let r = 0; r < 32; r++) for (let b = 0; b < 9; b++) { const v = 150 + rnd() * 90 | 0; g.fillStyle = `rgb(${v},${v - 8 - rnd() * 14 | 0},${v - 14 - rnd() * 16 | 0})`; g.fillRect(b * 32 - (r % 2) * 16, r * 8, 31, 7); }
+    g.globalAlpha = 0.5; g.fillStyle = '#8a857c'; for (let r = 0; r < 32; r++) g.fillRect(0, r * 8 + 7, 256, 1);
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t; })();
+  const out = (geo, col, k, at, self, brick) => { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial(brick ? { map: brickTex } : {})); m.userData = { col, k, self }; m.position.copy(Y(at)); outside.push(m); scene.add(m); return m; };
+  // plain shapes for now: brick fronts, slate roofs, chimneys, and a few windows that light after dark
+  [[-11, 6.5, 6.6], [-4.2, 6, 5.6], [2.6, 7, 7.0], [10, 7, 6.0]].forEach(([y, w, h], i) => {
+    const front = new THREE.BoxGeometry(6, h, w - 0.08), uv = front.attributes.uv; for (let n = 0; n < uv.count; n++) uv.setXY(n, uv.getX(n) * w * 0.55, uv.getY(n) * h * 0.55);
+    out(front, [[0.5, 0.26, 0.2], [0.42, 0.3, 0.25], [0.52, 0.3, 0.21], [0.4, 0.26, 0.23]][i], 0.62, [WXb - 21, y, h / 2 - 1.3], false, true);
+    out(new THREE.BoxGeometry(6.4, 0.5, w + 0.1), [0.07, 0.075, 0.09], 0.9, [WXb - 21, y, h - 1.05]);
+    out(new THREE.BoxGeometry(0.7, 1.5, 0.9), [0.3, 0.16, 0.12], 0.5, [WXb - 21.5, y + (i % 2 ? 1.6 : -1.9), h - 0.2], false, true);
+    for (let f = 0; f < 2; f++) for (let c = -1; c <= 1; c++) {
+      const litNow = (i * 7 + f * 3 + c + 5) % 4 === 0, win = out(new THREE.PlaneGeometry(0.85, 1.5), litNow ? [0.9, 0.55, 0.22] : [0.03, 0.035, 0.05], 0.5, [WXb - 17.98, y + c * 1.9, 0.9 + f * 2.5], litNow);
+      out(new THREE.BoxGeometry(0.12, 0.14, 1.05), [0.5, 0.48, 0.44], 0.6, [WXb - 17.95, y + c * 1.9, 0.08 + f * 2.5]);           // its stone sill
+      win.rotation.y = Math.PI / 2; if (litNow) lits.push(win); }
+  });
+  out(new THREE.BoxGeometry(40, 0.3, 60), [0.1, 0.1, 0.11], 0.9, [WXb - 12, 0, -1.45]);                      // the street
+  // a sheet of sky, only for the mirror and for what polished things reflect (the page itself shows the real sky, drawn behind the picture)
+  const backdrop = out(new THREE.PlaneGeometry(90, 60), [1, 1, 1], 5, [WXb - 40, 0, 12]); backdrop.rotation.y = Math.PI / 2; backdrop.visible = false;
+  if (mirror) { const draw0 = mirror.onBeforeRender; mirror.onBeforeRender = function () { backdrop.visible = true; draw0.apply(this, arguments); backdrop.visible = false; }; }
+  // The real sky: the house's own live sky (sun, moon, stars, cloud, rain, snow over Boston), painted on five flat panels that are
+  // set behind the picture and turned with the view, as if they stood far away. North is straight out of the window.
+  const RAD = Math.PI / 180, PW = 560, PH = 760, HF = 44, ALT = 26, panels = [];
+  if (window.PecSky) [-80, -40, 0, 40, 80].forEach(off => {
+    const el = document.createElement('div'); el.style.width = PW + 'px'; el.style.height = PH + 'px'; $('pb-sky').appendChild(el);
+    window.PecSky.paint(el, { flat: { az: (360 + off) % 360, alt: ALT, hfov: HF }, rect: [0, 0, PW, PH], moon: 18, star: 0.13 });   // moon and stars at the size the rest of the house draws them
+    const vec = (alt, az) => new THREE.Vector3(-Math.cos(az * RAD) * Math.cos(alt * RAD), Math.sin(alt * RAD), -Math.sin(az * RAD) * Math.cos(alt * RAD));   // north is -x here, east is -z
+    const f = vec(ALT, off), r = vec(0, off + 90), u = new THREE.Vector3().crossVectors(f, r).negate(), sx = 1 / Math.tan(HF / 2 * RAD), sy = sx * PW / PH;
+    // (the sky module's own "up" is r x f in its east-north-up frame; mirrored into this frame that is -(f x r)... checked below against straight up)
+    if (u.y < 0) u.negate();
+    panels.push({ el, dirs: [[0, 0], [PW, 0], [PW, PH], [0, PH]].map(([x, y]) => f.clone().addScaledVector(r, (x / PW * 2 - 1) / sx).addScaledVector(u, (1 - y / PH * 2) / sy).normalize()) });
+  });
+  function solve(A, b) {                                       // a small linear solve, for the four-corner fit below
+    const n = b.length; for (let i = 0; i < n; i++) { let p = i; for (let k = i + 1; k < n; k++) if (Math.abs(A[k][i]) > Math.abs(A[p][i])) p = k; [A[i], A[p]] = [A[p], A[i]]; [b[i], b[p]] = [b[p], b[i]];
+      for (let k = i + 1; k < n; k++) { const m = A[k][i] / A[i][i]; for (let j = i; j < n; j++) A[k][j] -= m * A[i][j]; b[k] -= m * b[i]; } }
+    const x = new Array(n); for (let i = n - 1; i >= 0; i--) { let t = b[i]; for (let j = i + 1; j < n; j++) t -= A[i][j] * x[j]; x[i] = t / A[i][i]; } return x; }
+  const fwd = new THREE.Vector3(), pt = new THREE.Vector3();
+  function skyPanels() {
+    camera.updateMatrixWorld(); camera.getWorldDirection(fwd); const W = innerWidth, H = innerHeight;
+    panels.forEach(p => {
+      if (p.dirs.some(d => d.dot(fwd) < 0.06)) { p.el.style.visibility = 'hidden'; return; }
+      const dst = p.dirs.map(d => { pt.copy(camera.position).addScaledVector(d, 200).project(camera); return [(pt.x + 1) / 2 * W, (1 - pt.y) / 2 * H]; });
+      const src = [[0, 0], [PW, 0], [PW, PH], [0, PH]], A = [], b = [];
+      src.forEach(([x, y], i) => { const [X, Yp] = dst[i]; A.push([x, y, 1, 0, 0, 0, -x * X, -y * X]); b.push(X); A.push([0, 0, 0, x, y, 1, -x * Yp, -y * Yp]); b.push(Yp); });
+      const h = solve(A, b); if (!h.every(isFinite)) { p.el.style.visibility = 'hidden'; return; }
+      p.el.style.visibility = 'visible'; p.el.style.transform = `matrix3d(${h[0]},${h[3]},0,${h[6]},${h[1]},${h[4]},0,${h[7]},0,0,1,0,${h[2]},${h[5]},0,1)`;
+    });
   }
 
   /* ---------- the fire: three sheets of flame, each drawn afresh from moving noise (the same flame as the live parlor's) ---------- */
@@ -172,8 +243,8 @@ async function main() {
   const cubeRT = new THREE.WebGLCubeRenderTarget(128, { type: THREE.HalfFloatType }), cube = new THREE.CubeCamera(0.1, 20, cubeRT);
   cube.position.set(0, 1.35, -0.7); const pm = new THREE.PMREMGenerator(renderer); let envRT = null;
   function shine() {
-    weights(); if (mirror) mirror.visible = false;
-    cube.update(renderer, scene); const next = pm.fromCubemap(cubeRT.texture);
+    weights(); if (mirror) mirror.visible = false; backdrop.visible = true;
+    cube.update(renderer, scene); backdrop.visible = false; const next = pm.fromCubemap(cubeRT.texture);
     Object.values(made).forEach(m => { m.envMap = next.texture; m.envMapIntensity = +q.get('env') || 1; m.needsUpdate = !envRT; });
     if (envRT) envRT.dispose(); envRT = next; if (mirror) mirror.visible = true;
   }
@@ -190,7 +261,7 @@ async function main() {
   let dirty = true, raf = 0, last = performance.now(), frames = 0;
   const draw = () => { dirty = true; if (!raf) raf = requestAnimationFrame(frame); };
   function frame(now) {
-    raf = 0; if (!dirty) return; dirty = false; place(); renderer.render(scene, camera); frames++;
+    raf = 0; if (!dirty) return; dirty = false; place(); skyPanels(); renderer.render(scene, camera); frames++;
     if (moving) step(now);
   }
   let moving = null;
@@ -218,8 +289,8 @@ async function main() {
   // the eye opens up when the room goes dim: with the gasolier out, the picture is exposed for the firelight or the lamp instead
   const EXPO = renderer.toneMappingExposure; let eyeTo = EXPO, eyeRaf = 0;
   function eye(now) {
-    const budget = (on.gas ? 1 : 0) + (on.fire ? (banked ? 0.06 : 0.22) : 0) + (on.lamp ? 0.14 : 0);
-    eyeTo = EXPO * Math.min(3.4, Math.max(1, Math.pow(Math.max(budget, 0.02), -0.62)));
+    const budget = (on.gas ? 1 : 0) + (on.fire ? (banked ? 0.06 : 0.22) : 0) + (on.lamp ? 0.14 : 0) + day.level * 2.2;      // daylight counts too: the eye closes down at noon
+    eyeTo = EXPO * Math.min(3.4, Math.max(0.62, Math.pow(Math.max(budget, 0.02), -0.62)));
     if (calm || still || now === true) { renderer.toneMappingExposure = eyeTo; return; }
     cancelAnimationFrame(eyeRaf);
     (function ease() { const d = eyeTo - renderer.toneMappingExposure; renderer.toneMappingExposure += d * 0.07; draw();
@@ -264,7 +335,11 @@ async function main() {
     })(t0);
   });
 
-  lens(); place(); flames.forEach(m => { m.visible = true; }); shine(); run(); draw();
+  // the hour and the weather: looked at once a minute while the page is in view, and whenever the weather report comes in
+  function hour(first) { const was = day.level; daylight(); if (first || Math.abs(day.level - was) > 0.004) { shine(); eye(first === true ? true : undefined); draw(); } }
+  if (window.PecSky) window.PecSky.wx(c => { wxNow = c; hour(true); });
+  setInterval(() => { if (!document.hidden) hour(); }, 60000);
+  lens(); place(); flames.forEach(m => { m.visible = true; }); daylight(); shine(); eye(true); run(); draw();
   $('pb-wait').remove();
-  window.__pb = { on, set, go, bank, shine, draw, state: () => ({ on: { ...on }, banked, stop, frames, running: !!timer, tris }), view: (y, p) => { yaw = y; pitch = p; draw(); }, renderer, scene, camera };
+  window.__pb = { on, set, go, bank, shine, draw, state: () => ({ on: { ...on }, banked, stop, frames, running: !!timer, tris, day: { level: +day.level.toFixed(3), alt: +day.alt.toFixed(1), cloud: day.cloud }, panels: panels.map(p => p.el.style.visibility) }), view: (y, p) => { yaw = y; pitch = p; draw(); }, renderer, scene, camera };
 }
