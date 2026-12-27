@@ -9,7 +9,7 @@ import * as THREE from '../vendor/three/three.module.min.js';
 import { GLTFLoader } from '../vendor/three/GLTFLoader.js';
 
 const $ = id => document.getElementById(id);
-const D = 'assets/petunia3d/', V = '?v=1';
+const D = 'assets/petunia3d/', V = '?v=2';
 let curator = false; try { curator = localStorage.getItem('pec-curator') === '1'; } catch (e) {}
 if (!curator) {
   $('p3-wait').innerHTML = 'This room is Petunia’s own, and she isn’t receiving.<br><a href="index.html">Back to the house</a>';
@@ -123,7 +123,7 @@ async function main() {
     const cv = document.createElement('canvas'); cv.width = 512; cv.height = 1024; const g = cv.getContext('2d'), H = cv.height, W = cv.width;
     const whites = g.createLinearGradient(0, 0, 0, H); whites.addColorStop(0, '#efe8e2'); whites.addColorStop(0.3, '#e6d9d2'); whites.addColorStop(0.5, '#c99a94'); whites.addColorStop(1, '#a86a66');
     g.fillStyle = whites; g.fillRect(0, 0, W, H);
-    const iris = H * 0.168, pupil = H * 0.056;                                   // down from the front pole: pupil, iris, then the white
+    const iris = H * 0.134, pupil = H * 0.046;      // 5.9 mm of iris on her 14.7 mm eyeball                                   // down from the front pole: pupil, iris, then the white
     const body_ = g.createLinearGradient(0, 0, 0, iris);
     const rgb = (k, a = 1) => `rgba(${Math.round(ir[0] * k)},${Math.round(ir[1] * k)},${Math.round(ir[2] * k)},${a})`;
     body_.addColorStop(0, rgb(1.15)); body_.addColorStop(pupil / iris, rgb(1.5)); body_.addColorStop(0.62, rgb(1.12)); body_.addColorStop(0.86, rgb(0.72)); body_.addColorStop(0.95, rgb(0.3)); body_.addColorStop(1, 'rgba(60,50,52,0.9)');
@@ -141,7 +141,7 @@ async function main() {
       const lidG = new THREE.SphereGeometry(e.r * 1.03, 24, 12, 0, Math.PI * 2, 0, 1.12); lidG.rotateX(Math.PI / 2);
       const lid = new THREE.Mesh(lidG, new THREE.MeshStandardMaterial({ color: new THREE.Color(`rgb(${e.lid[0]},${e.lid[1]},${e.lid[2]})`), roughness: 0.6 })); lid.rotation.x = -1.5; G.add(lid);
       const car = new THREE.Mesh(new THREE.SphereGeometry(0.0028, 10, 8), new THREE.MeshStandardMaterial({ color: '#c98a80', roughness: 0.4 })); car.position.set(...e.caruncle); car.scale.set(0.95, 1.1, 1); inHead.add(car);
-      eyes.push({ eye, lid }); tris += 36 * 28 * 2 + 24 * 12 * 2;
+      eyes.push({ eye, lid, side: sd === 'L' ? -1 : 1 }); tris += 36 * 28 * 2 + 24 * 12 * 2;
     }
   }
   $('p3-wait').remove();
@@ -200,7 +200,7 @@ async function main() {
       const down = blink > 0 ? (blink < 0.07 ? blink / 0.07 : blink < 0.11 ? 1 : 1 - (blink - 0.11) / 0.15) : 0;
       shut += ((resting ? 1 : 0) - shut) * ease(dt, 1.6);
       const lidAt = Math.max(down, shut);
-      for (const e of eyes) { e.eye.rotation.set(eyePitch, eyeYaw, 0, 'YXZ'); e.lid.rotation.x = -1.5 + 1.5 * lidAt - (1 - lidAt) * eyePitch * 0.5; }
+      for (const e of eyes) { e.eye.rotation.set(eyePitch, eyeYaw + (behind || resting ? 0 : e.side * Math.min(0.06, 0.0125 / Math.max(0.3, dist))), 0, 'YXZ'); e.lid.rotation.x = -1.5 + 1.5 * lidAt - (1 - lidAt) * eyePitch * 0.5; }
       if (resting && shut > 0.985 && Math.abs(headYaw) < 0.01) awake = false;     // asleep: stop drawing until somebody touches the page
     }
     renderer.render(scene, camera);

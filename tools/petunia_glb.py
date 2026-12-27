@@ -58,7 +58,9 @@ def resample(p, gap, lo=4, hi=30):
     return np.stack([np.interp(t, L, p[:, a]) for a in range(3)], 1)
 
 def main():
-    s, body = FB.blender_body(PP.targets())
+    # her head as she approved it (face_build's own fit). The body-fit shapes are left out here: they are for her figure, and they
+    # also fatten the face by up to 5 mm at the lids, which left her eyeballs sunk and too close together: she looked cross-eyed
+    s, body = FB.blender_body(FB.fitted_targets())
     md = body.obj.modifiers.new('arm', 'ARMATURE'); md.object = body.arm
     import costume_tour as CT
     CT.stance(body)                                    # arms down, as she stands in the parlor, so her shoulders sit under the sheet
@@ -72,6 +74,10 @@ def main():
     ev = body.obj.evaluated_get(dg); hm = bpy.data.meshes.new_from_object(ev, preserve_all_data_layers=True, depsgraph=dg)
     head = bpy.data.objects.new('head', hm); bpy.context.collection.objects.link(head); head.matrix_world = body.obj.matrix_world.copy()
     bm = bmesh.new(); bm.from_mesh(hm); MW = head.matrix_world
+    # her lid corners and middles on this very mesh: the fit's own landmark points, each moved to the nearest point of the head
+    MK = json.load(open(os.path.join(FB.WD, 'marks.json'))); mv = MK['mesh_verts']; FP = FB.fitted_points()[1]; HV = np.array([tuple(MW @ v.co) for v in hm.vertices]); LID = {}
+    for k in (263, 362, 386, 374, 33, 133, 159, 145):
+        d = np.linalg.norm(HV - FP[mv[k]], axis=1); LID[k] = Vector(HV[int(np.argmin(d))]); print('  landmark %d sits %.1f mm from the head' % (k, d.min() * 1000))
     W_ = [MW @ v.co for v in bm.verts]; nk_ = [w for w in W_ if abs(w.z - top) < .012]; ncy = (max(w.y for w in nk_ if abs(w.x) < .07) + min(w.y for w in nk_ if abs(w.x) < .07)) / 2
     # only her head and the column of her neck: the shoulders stay behind, under the sheet
     bmesh.ops.delete(bm, geom=[v for v, w in zip(bm.verts, W_) if w.z < top - .06 or (w.z < top + .012 and math.hypot(w.x, w.y - ncy) > .075)], context='VERTS')
@@ -119,6 +125,8 @@ def main():
     es = json.load(open(os.path.join(FB.WD, 'eyes.json'))); eyes = {}
     for side, h in (('L', 'l-eye'), ('R', 'r-eye')):
         pts = body.helper(h); c = sum(pts, Vector()) / len(pts); r = max((p - c).length for p in pts) * .945; c = c + Vector(es['offsets'].get(side, (0, 0, 0)))
+        a_, b_, u_, l_ = (263, 362, 386, 374) if side == 'L' else (33, 133, 159, 145)
+        print('  eye %s: ball x %.4f, opening %.4f to %.4f (middle %.4f); ball z %.4f, opening middle %.4f; ball front y %.4f, lids y %.4f' % (side, c.x, LID[a_].x, LID[b_].x, (LID[a_].x + LID[b_].x) / 2, c.z, (LID[u_].z + LID[l_].z) / 2, c.y - r, (LID[u_].y + LID[l_].y) / 2))
         # the colour of her lid, read from the baked skin just above the eye, for the blink
         kd = min(range(len(hm.vertices)), key=lambda i: ((MW @ hm.vertices[i].co) - (c + Vector((0, -r * .8, r * 1.45)))).length_squared)
         lp = next(l for l in hm.loops if l.vertex_index == kd); u, v = hm.uv_layers['bake'].data[lp.index].uv
