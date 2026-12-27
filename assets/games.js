@@ -1,6 +1,6 @@
 /* Petunia's Peculiarium: the games of the house (16 Dec 2026, Marie).
    - The Jar Hunt is always in play: the specimens behind the brass keyholes, tied to the episodes.
-   - Keeping House (look after the two ghosts) and The Works (assemble the Subject) are opt-in.
+   - Keeping House (look after Petunia and Atticus, as people: she is undead with a body, not a ghost; he comes over) and The Works (assemble the Subject) are opt-in.
    - A tenancy agreement asks once, the first time you step into the study; you can change your mind at any time
      at the gaming table in the study. Choices are kept on this device in pec-games: { house, works, signed }.
    Other scripts ask PeculiariumGames.on('works') / on('house') before they show anything belonging to those games. */
@@ -19,12 +19,12 @@
         ["What you get", "Each find goes into your ledger with a card from Petunia: what it is, why she kept it, and one true fact from the story. Finds open things in the house: a drawer, a door, a line she would not have told you otherwise."],
         ["Why it’s here", "So that Petunia’s world is a place you can walk around in, and not only a voice in your ears. Everything you find comes from a real story on the show."],
         ["How long it takes", "As long as you like. New keyholes arrive with new episodes. Nothing is ever lost, and there is no hurry."]] },
-    { id: "house", name: "Keeping House", short: "Meet the neighbours. Petunia and Atticus move in alongside you, and you look after them. Gentle, no puzzles, nothing to lose.",
+    { id: "house", name: "Keeping House", short: "Meet the neighbours. Petunia is at home, Atticus comes over, and you look after them both. Gentle, no puzzles, nothing to lose.",
       book: [
-        ["What it is", "Without it, the house is yours to wander: the bath runs, the range takes coal, the lamps light, and nobody is home but you. Keeping House brings the neighbours in. Petunia and Atticus live in the house with you, and you share it."],
-        ["How it plays", "Each ghost wants a few things. Petunia: something to study, a tidy laboratory, and a wrong put right. Atticus: his rest, his dignity, and company. Every room and every object helps with some of those. A hot bath rests Atticus; a stoked range warms them both; the library feeds Petunia’s curiosity. Ask one of them to do something, or leave them be and watch what they choose."],
+        ["What it is", "Without it, the house is yours to wander: the bath runs, the range takes coal, the lamps light, and nobody is home but you. Keeping House brings the neighbours in. Petunia lives here. Atticus lives underground and comes over, often. You share the house with them."],
+        ["How it plays", "Each of them wants a few things. Petunia: something to study, a tidy laboratory, and a wrong put right. Atticus: his rest, his dignity, and company. Every room and every object helps with some of those. A hot bath rests Atticus; a stoked range warms them both; the library feeds Petunia’s curiosity. Ask one of them to do something, or leave them be and watch what they choose."],
         ["The two of them", "When they meet in a room, they talk: sometimes they get on, sometimes they bicker. How they feel about each other, and about you, changes with how the house is kept."],
-        ["What you get", "Two neighbours who know you. They’ll greet you, thank you, and now and then argue in front of you. Nobody can starve and nobody can die; they already have. Nothing goes wrong while you’re away."],
+        ["What you get", "Two neighbours who know you. They’ll greet you, thank you, and now and then argue in front of you. Nobody can starve, and nothing goes wrong while you’re away."],
         ["Who it’s for", "Anyone who would rather potter than puzzle. Leave it off and the house still works and still talks to you; you just won’t meet the neighbours or see what they need."],
         ["Still being built", "The bathroom and kitchen work now. The neighbours move in next."]] },
     { id: "works", name: "The Works", short: "Help Petunia assemble the Subject, one piece at a time, as the season goes on. Anatomical, and a little gruesome.",
@@ -210,7 +210,14 @@
     "background:rgba(30,18,10,.92);color:#f0e2c0;border:1px solid #c9a24f;border-radius:999px;padding:.35rem .5rem .35rem .9rem;font:italic .9rem/1.2 'IM Fell English',Georgia,serif;box-shadow:0 4px 14px rgba(0,0,0,.5)}" +
     "#pg-preview button{font:inherit;font-style:normal;cursor:pointer;border:1px solid #c9a24f;background:#3a2514;color:#f0e2c0;border-radius:999px;padding:.25rem .7rem}" +
     "#pg-preview button[data-a=back]{background:linear-gradient(#d9b46a,#b08a3c);color:#2b1a08}";
+  // Keeping House, phase 2 (27 Dec): the neighbours move about, in Marie's curator view only. Nobody else's browser fetches it
+  function neighbours() {
+    var mine = false; try { mine = localStorage.getItem("pec-curator") === "1"; } catch (e) {}
+    if (!mine || !(document.getElementById("keeping-house") || document.querySelector(".study"))) return;
+    var k = document.createElement("script"); k.src = rootUrl("assets/keeping.js?v=1"); document.head.appendChild(k);
+  }
   function boot() {
+    neighbours();
     ledgerLink(); setTimeout(movedNote, 2500); previewTab();
     var b = document.getElementById("bs-visitor"); if (b) b.addEventListener("click", startPreview);
   }

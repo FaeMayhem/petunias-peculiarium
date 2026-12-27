@@ -1,0 +1,204 @@
+/* Petunia's Peculiarium: Keeping House, phase 2 (27 Dec 2026). In Marie's curator view only.
+   Petunia and Atticus move about the house by themselves and use what is in it, whatever answers their lowest need, on Boston time.
+   - Petunia lives here. She is undead, with a body, and not a ghost. Atticus lives underground, in the tunnels, and comes over.
+   - Nothing is saved and nothing runs while nobody looks. The house's day starts at four in the morning, and where they are at any
+     minute is worked out from the date and the clock, so every device agrees and nothing can go wrong while you're away.
+   - Each thing in THINGS says which needs it answers, a little a minute. Each takes the lowest need and the best thing for it.
+     To add a thing, add a line. `thing` is how the room's own label for it begins (tests/keeping.test.js checks it is really there).
+   - No figures yet: the notes are plain text, in nobody's voice, on the backstage house plan and, with Keeping House ticked, in the house.
+   games.js loads this, and only on Marie's devices, so visitors never download it. Needs and numbers are proposed (games plan). */
+(function () {
+  "use strict";
+  var ROOMS = { study: "the study", hall: "the hall", library: "the library", parlor: "the séance parlor", music: "the music room", map: "the map room", kitchen: "the kitchen", glass: "the glasshouse",
+    society: "the Society room", private: "her rooms", land: "the landing", bath: "the bathroom", attic: "the attic", roof: "the roof", lab: "the laboratory", tunnels: "the tunnels" };
+  // which room opens into which, as the doors go
+  var DOORS = [["study", "land"], ["land", "hall"], ["land", "bath"], ["land", "attic"], ["attic", "roof"], ["hall", "library"], ["hall", "music"], ["hall", "map"], ["hall", "kitchen"], ["hall", "society"], ["hall", "lab"],
+    ["library", "parlor"], ["kitchen", "glass"], ["society", "private"], ["lab", "tunnels"]];
+  // the needs, and how fast each runs down in the house, points an hour out of a hundred
+  var NEEDS = {
+    petunia: { curiosity: 21, tidiness: 12, vengeance: 10, warmth: 10 },
+    atticus: { rest: 13, dignity: 17, company: 14, warmth: 12 }
+  };
+  // at his own place he rests, and keeps himself more or less tidy and warm; what he goes short of there is company
+  var ATHIS = { rest: 15, dignity: -3, company: -6, warmth: -2 };
+  // gives: points a minute. mins: how long, at least and at most. hours: Boston clock, from and to (may run past midnight)
+  var THINGS = [
+    { id: "shelves", room: "library", thing: "Shelves of books", mins: [25, 60], petunia: { doing: "reading", gives: { curiosity: 1 } } },
+    { id: "lectern", room: "library", thing: "A great book open", mins: [15, 35], petunia: { doing: "at the great book on the lectern", gives: { curiosity: 1.1 } } },
+    { id: "sources", room: "library", thing: "The reference drawers", mins: [15, 40], petunia: { doing: "checking the sources", gives: { vengeance: 1, curiosity: .3 } } },
+    { id: "wingchair", room: "library", thing: "A wing chair", mins: [25, 55], atticus: { doing: "resting in the wing chair", gives: { rest: 1.1 } } },
+    { id: "desk", room: "study", mins: [20, 45], petunia: { doing: "writing letters at her desk", gives: { vengeance: 1.2 } } },
+    { id: "scales", room: "lab", thing: "Brass apothecary scales", mins: [25, 60], petunia: { doing: "weighing things out on the scales", gives: { curiosity: 1.2 } } },
+    { id: "instruments", room: "lab", thing: "A rack of surgical instruments", mins: [12, 30], petunia: { doing: "putting the instruments in order", gives: { tidiness: 1.3 } } },
+    { id: "planchest", room: "map", thing: "A plan chest", mins: [15, 40], petunia: { doing: "going through the plan chest", gives: { curiosity: 1 } } },
+    { id: "souvenirs", room: "map", thing: "The souvenir shelves", mins: [10, 25], petunia: { doing: "dusting the souvenirs", gives: { tidiness: 1.1 } } },
+    { id: "watering", room: "glass", thing: "A watering can", mins: [10, 25], hours: [7, 20], petunia: { doing: "watering the plants", gives: { tidiness: 1, curiosity: .5 } } },
+    { id: "seeds", room: "glass", thing: "A seed cabinet", mins: [10, 25], petunia: { doing: "at the seed cabinet", gives: { vengeance: 1.1 } } },
+    { id: "range", room: "kitchen", thing: "The kitchen range", mins: [10, 30], petunia: { doing: "warming up by the range", gives: { warmth: 2 } }, atticus: { doing: "warming up by the range", gives: { warmth: 2 } } },
+    { id: "sink", room: "kitchen", thing: "The stone sink", mins: [8, 20], petunia: { doing: "washing up", gives: { tidiness: 1.3 } } },
+    { id: "fire", room: "parlor", thing: "A black marble fireplace", mins: [15, 35], petunia: { doing: "sitting by the fire", gives: { warmth: 1.7 } }, atticus: { doing: "sitting by the fire", gives: { warmth: 1.7, rest: .4 } } },
+    { id: "tub", room: "bath", thing: "A claw-foot tub", mins: [25, 50], alone: true, petunia: { doing: "in the bath", gives: { warmth: 1.5, tidiness: 1 } }, atticus: { doing: "in the bath", gives: { rest: 1.2, warmth: 1.3 } } },
+    { id: "washstand", room: "bath", thing: "A washstand", mins: [8, 18], alone: true, atticus: { doing: "at the washstand", gives: { dignity: 1.8 } } },
+    { id: "piano", room: "music", thing: "The player piano", mins: [15, 45], atticus: { doing: "at the piano", gives: { dignity: 1.4 } } },
+    { id: "hallstand", room: "hall", thing: "The hall stand", mins: [5, 10], atticus: { doing: "brushing his hat at the hall stand", gives: { dignity: 1.6 } } },
+    { id: "windowseat", room: "land", thing: "A window seat", mins: [15, 40], atticus: { doing: "on the window seat", gives: { rest: 1 } } },
+    { id: "telescope", room: "roof", thing: "Aunt Celandine", mins: [20, 45], hours: [20, 3], petunia: { doing: "at the telescope", gives: { curiosity: 1.2 } } },
+    { id: "wardrobe", room: "private", thing: "The wardrobe", mins: [10, 25], alone: true, petunia: { doing: "putting her wardrobe straight", gives: { tidiness: 1.2 } } },
+    // wherever she is, if it isn't somewhere private
+    { id: "petunia", mins: [20, 60], atticus: { doing: "keeping Petunia company", gives: {} } }
+  ];
+  var TOGETHER = .9;                        // company, a minute, whenever the two are in one room
+  var HERS = "private", HIS = "tunnels";    // his own place: nobody calls on him there
+  var DAY = 1440, SHUT = 1405, LEAVE = 1385; // minutes after 4 a.m.: she goes up at 3:25, and he has started back by 3:05
+
+  /* ---------- Boston's clock ---------- */
+  function boston(date) {
+    var p = {}; new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(date).forEach(function (x) { p[x.type] = x.value; });
+    var m = +p.hour * 60 + +p.minute - 240, day = p.year + "-" + p.month + "-" + p.day;
+    if (m < 0) { m += DAY; day = new Date(Date.parse(day) - 864e5).toISOString().slice(0, 10); }   // before four it is still last night
+    return { day: day, minute: m };
+  }
+  function clock(minute) { var t = (minute + 240) % DAY, h = Math.floor(t / 60), m = t % 60; return (h % 12 || 12) + ":" + ("0" + m).slice(-2) + (h < 12 ? " a.m." : " p.m."); }
+  function openAt(hours, minute) { if (!hours) return true; var h = ((minute + 240) % DAY) / 60; return hours[0] < hours[1] ? h >= hours[0] && h < hours[1] : h >= hours[0] || h < hours[1]; }
+
+  /* ---------- finding the way ---------- */
+  var NEXT = {};
+  DOORS.forEach(function (d) { (NEXT[d[0]] = NEXT[d[0]] || []).push(d[1]); (NEXT[d[1]] = NEXT[d[1]] || []).push(d[0]); });
+  function way(a, b) {   // the rooms after a, ending in b
+    var from = {}, q = [a], r; from[a] = a;
+    while ((r = q.shift()) && r !== b) NEXT[r].forEach(function (n) { if (!from[n]) { from[n] = r; q.push(n); } });
+    for (var out = []; b !== a; b = from[b]) out.unshift(b);
+    return out;
+  }
+
+  /* ---------- one day, minute by minute ---------- */
+  function dice(seed) { var a = 2166136261; for (var i = 0; i < seed.length; i++) a = Math.imul(a ^ seed.charCodeAt(i), 16777619); return function () { a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function live(day, until) {
+    var rnd = dice("pickman " + day), between = function (a, b) { return Math.round(a + (b - a) * rnd()); };
+    function person(who, room, lo, hi) { var n = {}; Object.keys(NEEDS[who]).forEach(function (k) { n[k] = between(lo, hi); }); return { who: who, room: room, needs: n, use: null, path: [], left: 0, last: [], since: 0 }; }
+    var P = person("petunia", HERS, 55, 85), A = person("atticus", HIS, 55, 100), up = between(180, 300), stays = rnd() < .12, evening = between(720, 990);   // some days he doesn't come; when he does it is mostly from the evening on
+    A.home = true;
+    function shared(room) { return room !== HERS && room !== "bath" && room !== HIS; }
+    function heading(x) { return x.path.length ? x.path[x.path.length - 1] : x.room; }
+    function send(x, room, use) { x.path = way(x.room, room); x.use = use; x.left = use ? between(use.mins[0], use.mins[1]) : 0; x.since = 0; if (use) x.last = [use.id].concat(x.last).slice(0, 3); }
+    function choose(x, minute) {
+      var other = x === P ? A : P;
+      var needs = Object.keys(x.needs).sort(function (a, b) { return x.needs[a] - x.needs[b]; });   // the lowest first; the next one if nothing answers it now
+      for (var i = 0; i < needs.length; i++) {
+        var best = null, top = 0;
+        THINGS.forEach(function (t) {
+          var mine = t[x.who]; if (!mine || !openAt(t.hours, minute)) return;
+          var room = t.room, gives = mine.gives[needs[i]] || 0;
+          if (t.id === "petunia") { room = heading(P); if (!shared(room)) return; gives = needs[i] === "company" ? TOGETHER : 0; }
+          if (!gives || (t.alone && heading(other) === room)) return;
+          var s = gives / (1 + .06 * way(x.room, room).length) * (x.last.indexOf(t.id) >= 0 ? .35 : 1) * (.7 + .6 * rnd());
+          if (s > top) { top = s; best = { t: t, room: room }; }
+        });
+        if (best) return send(x, best.room, best.t);
+      }
+      x.left = 10;   // nothing to be done just now: stay put and think again
+    }
+    function minuteOf(x, minute) {
+      var home = x === A && A.home, shut = x === P && P.room === HERS && !P.use && !P.path.length;   // in her rooms with the door shut she wants nothing
+      if (x.path.length) x.room = x.path.shift();   // a room a minute
+      Object.keys(x.needs).forEach(function (k) { if (!shut) x.needs[k] += (home ? ATHIS[k] : -NEEDS[x.who][k]) / 60; });
+      if (x.use && !x.path.length) {
+        var g = x.use[x.who].gives; Object.keys(g).forEach(function (k) { x.needs[k] += g[k]; });
+        x.left--; x.since++;
+      }
+      if (x === A && !home && !A.path.length && A.room === P.room && !P.path.length) A.needs.company += TOGETHER;
+      Object.keys(x.needs).forEach(function (k) { x.needs[k] = Math.max(0, Math.min(100, x.needs[k])); });
+    }
+    for (var minute = 0; minute <= until; minute++) {
+      minuteOf(P, minute); minuteOf(A, minute);
+      if (P.path.length === 0) {
+        if (minute >= SHUT) { if (P.room !== HERS || P.use) send(P, HERS, null); }
+        else if (minute >= up && P.left <= 0) choose(P, minute);
+      }
+      if (A.path.length) continue;
+      if (A.home) { if (!stays && minute >= 480 && minute < 1300 && A.needs.company < (minute < evening ? 20 : 55)) { A.home = false; A.here = 0; A.left = 0; choose(A, minute); if (!A.path.length) A.home = true; } continue; }
+      A.here++;
+      var content = A.left <= 0 && A.here > 100 && Object.keys(A.needs).every(function (k) { return A.needs[k] > 55; });   // nothing more he wants
+      if (minute >= LEAVE || content) { A.home = true; send(A, HIS, null); continue; }
+      if (A.use && A.use.id === "petunia" && A.since > 2 && P.room !== A.room && !P.path.length) A.left = 0;   // she has gone somewhere else
+      if (A.left <= 0) choose(A, minute);
+    }
+    return { petunia: P, atticus: A, up: up };
+  }
+
+  /* ---------- in plain words ---------- */
+  function lowest(x) { return Object.keys(x.needs).sort(function (a, b) { return x.needs[a] - x.needs[b]; })[0]; }
+  function inside(room) { return (room === "land" || room === "roof" ? "on " : "in ") + ROOMS[room]; }
+  function inWords(x, day, minute) {
+    var p = x.who === "petunia", name = p ? "Petunia" : "Atticus", to = x.path[x.path.length - 1];
+    if (!p && x.home) return x.path.length ? "Atticus is on his way back to his own place, by way of " + ROOMS[x.room] + "." : "Atticus is at his own place, underground.";
+    if (x.path.length) return name + " is " + inside(x.room) + ", on " + (p ? "her" : "his") + " way to " + ROOMS[to] + ".";
+    if (x.use) return p ? "Petunia is " + inside(x.room) + ", " + x.use.petunia.doing + "." : "Atticus has come over. He’s " + inside(x.room) + ", " + x.use.atticus.doing + ".";
+    return p && x.room === HERS && (minute < day.up || minute >= SHUT) ? "Petunia is in her rooms, with the door shut." : name + " is " + inside(x.room) + ".";
+  }
+  function at(date) { var b = date && date.day ? date : boston(date || new Date()); return look(b.day, b.minute); }
+  function look(day, minute) {
+    var d = live(day, Math.max(0, Math.min(DAY - 1, minute)));
+    function one(x) { var n = {}; Object.keys(x.needs).forEach(function (k) { n[k] = Math.round(x.needs[k]); }); return { room: x.room, to: x.path.length ? x.path[x.path.length - 1] : null, use: x.use && !x.path.length ? x.use.id : null, over: x === d.atticus ? !(x.home && x.room === HIS) : undefined, needs: n, lowest: lowest(x), note: inWords(x, d, minute) }; }
+    return { day: day, minute: minute, clock: clock(minute), petunia: one(d.petunia), atticus: one(d.atticus) };
+  }
+  window.PeculiariumKeeping = { at: at, boston: boston, clock: clock, rooms: ROOMS, doors: DOORS, things: THINGS, needs: NEEDS, way: way };
+
+  /* ---------- Marie's view of it ---------- */
+  if (typeof document === "undefined") return;
+  function mine() { try { return localStorage.getItem("pec-curator") === "1"; } catch (e) { return false; } }
+  if (!mine()) return;
+  var css = document.createElement("style");
+  css.textContent = "#keeping-house{border:1px solid var(--brass-dim,#7a5a2a);border-radius:4px;padding:.7rem .9rem .8rem;margin:.6rem 0 1rem}#keeping-house h3{margin:0 0 .3rem}#keeping-house p{margin:.2rem 0}" +
+    "#keeping-house .kh-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:.4rem 1.6rem;margin:.5rem 0}#keeping-house .kh-need{display:grid;grid-template-columns:6rem 1fr;gap:.6rem;align-items:center;font-size:.9rem;margin:.15rem 0}" +
+    "#keeping-house meter{width:100%;height:.8rem}#keeping-house .kh-time{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}#keeping-house .kh-time input{flex:1 1 12rem;min-height:44px}#keeping-house .kh-time button{min-height:44px;padding:0 .9rem}" +
+    ".house-map .hm-who{pointer-events:none}.house-map .hm-who rect{fill:#7a1f2c;stroke:#f0e2c0;stroke-width:1}.house-map .hm-who text{font-size:11px;text-anchor:middle;fill:#fff3d6}" +
+    ".house .kh-inhouse{position:absolute;left:12px;top:62px;z-index:30;max-width:min(15.5rem,46vw);padding:.4rem .6rem;border-radius:4px;border:1px solid rgba(201,162,79,.55);background:rgba(30,18,10,.8);color:#f0e2c0;font:italic 13px/1.35 'IM Fell English',Georgia,serif;pointer-events:none}.house .kh-inhouse p{margin:0}.house .kh-inhouse p+p{margin-top:.25rem}";
+  document.head.appendChild(css);
+  var NAME = { petunia: "Petunia", atticus: "Atticus" };
+
+  function onPlan(now) {
+    var svg = document.querySelector("svg.house-map"); if (!svg) return;
+    svg.querySelectorAll(".hm-who").forEach(function (t) { t.remove(); });
+    var used = {};
+    ["petunia", "atticus"].forEach(function (who) {
+      var room = now[who].room, a = svg.querySelector(room === "study" ? 'a[href="./"]' : 'a[href="./?room=' + room + '"]'), box = a && a.querySelector("rect, path"); if (!box) return;
+      var b = box.getBBox(), n = used[room] = (used[room] || 0) + 1, t = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      var x = b.x + b.width / 2, y = n === 1 ? b.y + b.height - 11 : b.y + 11;
+      if (room === "roof") { x = b.x + b.width / 2 + (n === 1 ? 62 : -62); y = b.y + 12; }   // the roof's box is only as big as its name
+      t.setAttribute("class", "hm-who"); t.innerHTML = '<rect x="' + (x - 25) + '" y="' + (y - 8) + '" width="50" height="16" rx="3"/><text x="' + x + '" y="' + (y + 4) + '">' + NAME[who] + "</text>";
+      svg.appendChild(t);
+    });
+  }
+  function backstage(box) {
+    var shown = null;   // a minute of today, when the slider has been moved; otherwise now
+    box.hidden = false;
+    box.innerHTML = "<h3>Keeping House: who is where</h3><p class=\"small\">Only on your devices. They go by their lowest need and Boston’s clock. No figures yet, so it’s written out.</p>" +
+      '<div aria-live="polite" class="kh-say"></div><div class="kh-two"></div><label class="kh-time"><span>Look at another time today: <output></output></span><input type="range" min="0" max="' + (DAY - 1) + '" step="5"></label> <button type="button" class="kh-now">Back to now</button>';
+    var say = box.querySelector(".kh-say"), two = box.querySelector(".kh-two"), slide = box.querySelector("input"), out = box.querySelector("output");
+    function draw() {
+      var b = boston(new Date()), now = look(b.day, shown === null ? b.minute : shown);
+      var words = "<p>" + now.petunia.note + "</p><p>" + now.atticus.note + "</p>"; if (say.innerHTML !== words) say.innerHTML = words;
+      two.innerHTML = ["petunia", "atticus"].map(function (w) { return "<div><b>" + NAME[w] + "</b>" + Object.keys(now[w].needs).map(function (k) { var v = now[w].needs[k]; return '<div class="kh-need"><span>' + k.charAt(0).toUpperCase() + k.slice(1) + '</span><meter min="0" max="100" value="' + v + '" aria-label="' + NAME[w] + ", " + k + '">' + v + "</meter></div>"; }).join("") + "</div>"; }).join("");
+      out.textContent = now.clock; if (shown === null) slide.value = b.minute; onPlan(now);
+    }
+    slide.addEventListener("input", function () { shown = +slide.value; draw(); });
+    box.querySelector(".kh-now").addEventListener("click", function () { shown = null; draw(); });
+    draw(); setInterval(function () { if (!document.hidden && shown === null) draw(); }, 20000);
+  }
+  // in the house: a plain note in the corner, for Marie, once Keeping House is ticked at the gaming table
+  function inHouse() {
+    var K = window.PeculiariumKeep, stage = document.querySelector(".house"), n = stage && stage.querySelector(".kh-inhouse");
+    if (!stage || document.hidden) return;
+    if (!K.settings.get("house")) { if (n) n.remove(); return; }
+    if (!n) { n = document.createElement("div"); n.className = "kh-inhouse"; stage.appendChild(n); }
+    var here = (window.PeculiariumRooms && window.PeculiariumRooms.current()) || "study", now = at();
+    var words = ["petunia", "atticus"].map(function (w) { return "<p>" + (now[w].room === here ? "<b>Here:</b> " : "") + now[w].note + "</p>"; }).join("");
+    if (n.innerHTML !== words) n.innerHTML = words;
+  }
+  function start() {
+    var box = document.getElementById("keeping-house"); if (box) backstage(box);
+    if (document.querySelector(".study")) { setInterval(inHouse, 1500); document.addEventListener("pec-games", inHouse); document.addEventListener("pec-house-built", inHouse); }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();

@@ -8,10 +8,10 @@ The site is plain HTML, CSS and JavaScript with no build step. Each script is on
 
 | Where | Scripts, in order |
 |---|---|
-| `<head>` of nearly every page | `access.js` (so larger text and calm motion apply before the page draws) |
+| `<head>` of nearly every page | `keep.js`, then `access.js` (so larger text and calm motion apply before the page draws). `experiment.html` has only `access.js`, which manages without |
 | Most pages | `cabinet.js`, `curios.js`, `wonders.js` |
 | Front page | `board`, `cabinet`, `curios`, `sky-stars`, `sky`, `wonders`, `scene`, `weekly`, `house`, `society`, `rooms`, `atmos`, `potions`, `traces` |
-| Ledger | `cabinet`, `curios`, `weekly`, `keep`, `carry`, `wonders` |
+| Ledger | `cabinet`, `curios`, `weekly`, `carry`, `wonders` |
 | Backstage | also `backstage`, `bookcase`, `curator`, `houselog`, `parcels`, `promos`, `tv`, `reanimate` |
 
 `curios.js` loads four more by itself: `games.js`, `subject.js`, `shelves.js`, `motion.js`. Their version tags are in `curios.js`, not in the pages.
@@ -43,8 +43,9 @@ A room is drawn inside the study's own box: `rooms.js` puts a layer over each fa
 | `subject.js` | The Works: the skull marks and the Subject's chart | `PeculiariumSubject` |
 | `games.js` | The tenancy agreement, the gaming table, and "View as visitor" | `PeculiariumGames` |
 | `wonders.js` | Seasonal outfits, the visiting specimen, the locked drawer, weather on the jar | `PeculiariumWonders` |
-| `carry.js` | The ledger's rank badge and "Bring your collection" | |
-| **`keep.js`** | **The shared keep: finds, rank and settings in one place (new)** | `PeculiariumKeep` |
+| `carry.js` | The ledger's rank, with a line for each game, and "Bring your collection" | |
+| `keeping.js` | Keeping House, phase 2: where Petunia and Atticus are and what they are doing, worked out from the date and Boston's clock. Saves nothing. Loaded by `games.js` on Marie's devices only | `PeculiariumKeeping` (`at(date)`) |
+| **`keep.js`** | **The shared keep: finds, rank and settings in one place ** | `PeculiariumKeep` |
 | `reanimate.js` | The reanimation scene | `PeculiariumReanimate` |
 
 ## Other pages
@@ -114,16 +115,13 @@ All in `localStorage`. **Renaming or reshaping any of these would lose people's 
 
 ## The shared keep
 
-`assets/keep.js` moves nothing: it reads and writes the names above, so old and new code work side by side. A find is only ever added; it looks again before each write, so two tabs can't undo each other; and a damaged save is set aside as `pec-rescue-<name>` before anything replaces it.
+`assets/keep.js` moves nothing: it reads and writes the names above. A find is only ever added; it looks again before each write, so two tabs can't undo each other; and a damaged save is set aside as `pec-rescue-<name>` before anything replaces it.
 
-Using it so far: the ledger's rank badge (`carry.js`). To move next, one at a time, each with its test:
+Everything that saves finds or settings now goes through it: `weekly`, `subject`, `wonders` (the visiting specimens), `carry`, `society` (jars from a calling card), `curios`, `access`, `house`, `atmos`, `games`. `rooms.js` and `room3d-test.js` still read `pec-specimens` directly, and `backstage.js` sets and clears it for testing.
 
-1. `weekly.js`, then `subject.js` and the visiting specimen in `wonders.js`: small, and only finds.
-2. `carry.js` and `society.js`, where jars come back with a calling card (`finds.merge`).
-3. Rank, which is still worked out separately in `board.js` and `society.js`.
-4. Settings in `access.js`, `house.js`, `atmos.js` and `games.js`.
-5. `curios.js` last: every page leans on `PeculiariumCurios.found`.
+Two things look alike and are separate:
 
-Before step 1, `keep.js` must load ahead of `weekly.js` on the front page and the ledger. Before step 4 or 5 it must be on every page, ahead of `access.js`.
+- **Rank** (`rank()`): the one ladder, shown only in the ledger. `LADDER` (names and marks) and `FEEDS` (what counts, and how many marks a week each may add) are at the top of that part of `keep.js`. **Proposed: the names and numbers are Marie's to confirm.** Rank is worked out from the finds each time and never saved. Marks over a week's limit wait and go in by themselves. The top rank opens with the finale, 11 April 2027.
+- **The collector's mark** (`collector()`): Apprentice, Anatomist, Curator, on pinned notes and teacups, for the ten specimens only. The worker keeps it as 0 to 3.
 
-The longer ladder in the games plan (Visitor to Mad Scientist) is **not** built. It waits for Marie's yes, and would go in `LADDER` in `keep.js`.
+The episode finds (`weekly`) are their own kind. They are not pieces of the Subject (`organs`).
