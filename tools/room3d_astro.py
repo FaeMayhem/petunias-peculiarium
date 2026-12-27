@@ -51,6 +51,9 @@ def build():
     cyl(.16, .006, (0, 0, .004), gilt, verts=48)                             # the sun at the centre
     # ------------------------------------------------------------ ahead: the window and the telescope
     window(FY, 'x', 0, 1.3, 1.9, .85, wood, mat('curtain', (.18, .05, .08), rough=.8, sheen=.6), name='window')
+    # an east window (Marie, 27 Dec: "Add an eastern window"; no room in the house had one, so nothing got the morning sun). The
+    # astrologer's own wall for it: the rising sign comes up over the eastern horizon
+    window(W / 2, 'y', 1.3, 1.0, 1.7, .95, wood, mat('curtain', (.18, .05, .08), rough=.8, sheen=.6), name='window_e')
     tx, ty = .95, FY - 1.0
     tel = []
     tb = mat('tubebrass', (.72, .5, .2), metal=1, rough=.22)              # a smooth polished tube (the scratched brass read as camouflage)

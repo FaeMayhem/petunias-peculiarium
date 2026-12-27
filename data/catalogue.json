@@ -84,6 +84,7 @@
 "title": "Celandine’s astrology room",
 "room": "astro",
 "things": [
+"thing-the-east-window-where-things-rise",
 "thing-celandine-s-brass-telescope-aimed-out-of-the-win",
 "thing-the-window-onto-tonight-s-sky",
 "thing-celandine-s-desk-the-ephemeris-open-a-date-circl",
@@ -4162,6 +4163,17 @@
 ],
 "see": [],
 "curator": false
+},
+{
+"id": "thing-the-east-window-where-things-rise",
+"kind": "thing",
+"title": "The east window, where things rise",
+"text": "The east window. Everything that rises, rises there: the sun, the moon, and whatever sign is coming up over the harbour at the hour you were born.",
+"where": [
+"astro"
+],
+"see": [],
+"curator": true
 },
 {
 "id": "thing-the-fern-case-tap-to-mist-the-ferns",

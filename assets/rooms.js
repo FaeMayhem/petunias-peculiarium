@@ -111,7 +111,7 @@
      real sun passes out through the panes. So the patch of sun slides across the floor through the afternoon, turns orange as
      it sinks, and is not there at all when the sun is on the other side of the house. Rooms face real directions: front is
      north, so a window in the left wall looks west. Worked out on entering and once a minute; nothing is fetched at night. */
-  var DAYROOMS = { library: 1 }, DAYV = 1, dayTimer = 0, dayData = {};
+  var DAYROOMS = { library: 1, land: 1, penelope: 1, private: 1, bath: 1, celkitchen: 1, kitchen: 1, astro: 1 }, DAYV = 2, dayTimer = 0, dayData = {};
   function sunNow() {
     var S = window.PecSky; if (!S) return null;
     var k = S.sky(), alt = k.sun.alt, az = k.sun.az, r = Math.PI / 180, wxc = null;
@@ -131,12 +131,15 @@
     clearInterval(dayTimer); dayTimer = 0; if (!DAYROOMS[room] || !window.PecSky) return;
     var v = visit, D = A + 'day/' + room, faces = ['front', 'right', 'back', 'left', 'floor', 'ceiling'], els = {};
     function img(src) { return new Promise(function (ok) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = function () { ok(null); }; i.src = src; }); }
-    function px(i, n, raw) { if (!i) return null; var c = document.createElement('canvas'), w = raw ? i.naturalWidth : n; c.width = w; c.height = n; var g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingEnabled = !raw; g.drawImage(i, 0, 0, w, n); return g.getImageData(0, 0, w, n).data; }
+    function px(i, n, raw) { if (!i) return null; var c = document.createElement('canvas'), w = raw ? i.naturalWidth : n, h = raw === 2 ? i.naturalHeight : n; c.width = w; c.height = h; var g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingEnabled = !raw; g.drawImage(i, 0, 0, w, h); return g.getImageData(0, 0, w, h).data; }
     function load() {
       if (dayData[room]) return Promise.resolve(dayData[room]);
       return fetch(D + '.json?v=' + DAYV).then(function (r) { return r.json(); }).then(function (j) {
-        return Promise.all(faces.map(function (f) { return Promise.all([img(D + '-sky-' + f + '.webp?v=' + DAYV), img(D + '-pos-' + f + '.png?v=' + DAYV), img(D + '-nrm-' + f + '.png?v=' + DAYV), img(A + faceFile(room, f) + '.webp?v=60')]); }))
-          .then(function (all) { var d = { j: j, f: {} }; faces.forEach(function (f, k) { d.f[f] = { sky: px(all[k][0], j.n), pos: px(all[k][1], j.n, true), nrm: px(all[k][2], j.n, true), base: px(all[k][3], j.n) }; }); return (dayData[room] = d); }); });
+        var wins = j.wins || [j.win];
+        return Promise.all([img(j.vox ? D + '-vox.png?v=' + DAYV : '')].concat(faces.map(function (f) {
+          return Promise.all([img(D + '-pos-' + f + '.png?v=' + DAYV), img(D + '-nrm-' + f + '.png?v=' + DAYV), img(A + faceFile(room, f) + '.webp?v=61')].concat(wins.map(function (w, k) { return img(D + '-sky' + (k || '') + '-' + f + '.webp?v=' + DAYV); }))); })))
+          .then(function (all) { var d = { j: j, wins: wins, vox: j.vox && all[0] ? px(all[0], 0, 2) : null, f: {} };
+            faces.forEach(function (f, k) { var a = all[k + 1]; d.f[f] = { pos: px(a[0], j.n, true), nrm: px(a[1], j.n, true), base: px(a[2], j.n), sky: a.slice(3).map(function (i) { return px(i, j.n); }) }; }); return (dayData[room] = d); }); });
     }
     function paint() {
       if (v !== visit || cur !== room) { clearInterval(dayTimer); dayTimer = 0; return; }
@@ -144,28 +147,41 @@
       if (s.sky < 0.004 && s.sun < 0.004) { faces.forEach(function (f) { show(f, ''); }); return; }      // night: nothing to fetch, nothing to draw
       load().then(function (d) {
         if (v !== visit || cur !== room) return;
-        var j = d.j, n = j.n, w = j.win, ax = w.axis === 'x' ? 0 : 1, ot = 1 - ax, lo = j.lo, hi = j.hi, S = s.dir;
-        var outward = -w.in * S[ax], facing = Math.max(0, outward / Math.max(0.05, Math.hypot(S[0], S[1])));   // how squarely the sun stands before this window
-        var skyK = s.sky * (0.8 + 0.5 * facing) * 0.8 + (outward > 0 ? s.sun * 0.25 * facing : 0), sunK = outward > 0.02 ? s.sun * 2.0 : 0;
-        var um = (w.u[0] + w.u[1]) / 2, zh = w.z[1] - w.z[0];
+        var j = d.j, n = j.n, lo = j.lo, hi = j.hi, S = s.dir, vx = d.vox, vn = j.vox && j.vox.n, vs = j.vox && j.vox.size;
+        // each window: how squarely the sun stands before it, how much sky light it lets in, and whether the sun can come straight through
+        var W = d.wins.map(function (w) { var ax = w.axis === 'x' ? 0 : 1, outward = -w.in * S[ax], facing = Math.max(0, outward / Math.max(0.05, Math.hypot(S[0], S[1])));
+          return { w: w, ax: ax, ot: 1 - ax, um: (w.u[0] + w.u[1]) / 2, zh: w.z[1] - w.z[0], skyK: s.sky * (0.8 + 0.5 * facing) * 0.45 + (outward > 0 ? s.sun * 0.2 * facing : 0), sunK: outward > 0.02 ? s.sun * 2.0 : 0 }; });
+        var anySun = W.some(function (q) { return q.sunK > 0; });
+        function shadowed(P, t) {                                   // is there furniture on the line from this spot to the window?
+          if (!vx) return false;
+          for (var a = 0.14; a < t - 0.28; a += vs * 0.85) {
+            var x = Math.floor((P[0] + S[0] * a - lo[0]) / vs), y = Math.floor((P[1] + S[1] * a - lo[1]) / vs), z = Math.floor((P[2] + S[2] * a - lo[2]) / vs);
+            if (x < 0 || y < 0 || z < 0 || x >= vn[0] || y >= vn[1] || z >= vn[2]) continue;
+            if (vx[((z * vn[1] + y) * vn[0] + x) * 4] > 128) return true;
+          }
+          return false;
+        }
         faces.forEach(function (f) {
-          var F = d.f[f]; if (!F.sky || !F.pos) { show(f, ''); return; }
+          var F = d.f[f]; if (!F.sky[0] || !F.pos) { show(f, ''); return; }
           var c = document.createElement('canvas'); c.width = c.height = n; var g = c.getContext('2d'), im = g.createImageData(n, n), o = im.data;
           for (var i = 0, pi = 0; i < n * n * 4; i += 4, pi = ((i >> 2) / n | 0) * n * 8 + ((i >> 2) % n) * 4) {            // pi: this pixel in the position map, which is two pictures side by side (high bytes, low bytes)
-            var r = F.sky[i] * s.tint[0] * skyK, gg = F.sky[i + 1] * s.tint[1] * skyK, b = F.sky[i + 2] * s.tint[2] * skyK;
-            if (sunK && F.pos[pi + 3] > 128) {
+            var r = 0, gg = 0, b = 0, k, q;
+            for (k = 0; k < W.length; k++) if (F.sky[k]) { r += F.sky[k][i] * s.tint[0] * W[k].skyK; gg += F.sky[k][i + 1] * s.tint[1] * W[k].skyK; b += F.sky[k][i + 2] * s.tint[2] * W[k].skyK; }
+            if (anySun && F.pos[pi + 3] > 128) {
               var N0 = F.nrm[i] / 127.5 - 1, N1 = F.nrm[i + 1] / 127.5 - 1, N2 = F.nrm[i + 2] / 127.5 - 1, nl = N0 * S[0] + N1 * S[1] + N2 * S[2];
               if (nl > 0.02) {
                 var pl = pi + n * 4, P = [lo[0] + (F.pos[pi] * 256 + F.pos[pl]) / 65535 * (hi[0] - lo[0]), lo[1] + (F.pos[pi + 1] * 256 + F.pos[pl + 1]) / 65535 * (hi[1] - lo[1]), lo[2] + (F.pos[pi + 2] * 256 + F.pos[pl + 2]) / 65535 * (hi[2] - lo[2])];
-                var t = (w.at - P[ax]) / S[ax];
-                if (t > 0.05) { var u = P[ot] + t * S[ot], z = P[2] + t * S[2];
+                for (k = 0; k < W.length; k++) { q = W[k]; if (!q.sunK) continue;
+                  var w = q.w, t = (w.at - P[q.ax]) / S[q.ax]; if (!(t > 0.05)) continue;
+                  var u = P[q.ot] + t * S[q.ot], z = P[2] + t * S[2];
                   // how far inside the opening, and clear of the glazing bars, the line passes: the edge is soft, and softer the further
                   // the light has travelled (the sun is a disc, not a point)
-                  var soft = 0.03 + 0.012 * t, m = Math.min(u - w.u[0], w.u[1] - u, z - w.z[0], w.z[1] - z, Math.abs(u - um) - 0.025,
-                    Math.abs(z - w.z[0] - zh * 0.5) - 0.03, Math.abs(z - w.z[0] - zh * 0.25) - 0.02, Math.abs(z - w.z[0] - zh * 0.75) - 0.02) / soft + 0.5;
-                  if (m > 0) {
-                    var k2 = sunK * nl * Math.min(1, m), B = F.base || F.sky;                 // the sun brightens what is there, by its own colour
-                    r += (B[i] * 0.85 + 12) * k2 * s.sunTint[0]; gg += (B[i + 1] * 0.85 + 12) * k2 * s.sunTint[1]; b += (B[i + 2] * 0.85 + 12) * k2 * s.sunTint[2]; } }
+                  var soft = 0.03 + 0.012 * t, m = Math.min(u - w.u[0], w.u[1] - u, z - w.z[0], w.z[1] - z, Math.abs(u - q.um) - 0.025,
+                    Math.abs(z - w.z[0] - q.zh * 0.5) - 0.03, Math.abs(z - w.z[0] - q.zh * 0.25) - 0.02, Math.abs(z - w.z[0] - q.zh * 0.75) - 0.02) / soft + 0.5;
+                  if (m > 0 && !shadowed(P, t)) {
+                    var k2 = q.sunK * nl * Math.min(1, m), B = F.base || F.sky[0];             // the sun brightens what is there, by its own colour
+                    r += (B[i] * 0.85 + 12) * k2 * s.sunTint[0]; gg += (B[i + 1] * 0.85 + 12) * k2 * s.sunTint[1]; b += (B[i + 2] * 0.85 + 12) * k2 * s.sunTint[2]; break; }
+                }
               }
             }
             o[i] = r; o[i + 1] = gg; o[i + 2] = b; o[i + 3] = 255;
@@ -349,12 +365,12 @@
       return;
     }
     var h = H(); clear(); var L = layers();
-    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + faceFile(name, n) + '.webp?v=60">'; });
+    ['front', 'right', 'back', 'left'].forEach(function (n) { L[n].innerHTML = '<img class="h-gwall" alt="" src="' + A + faceFile(name, n) + '.webp?v=61">'; });
     // floor and ceiling in 64 tiles, like the house's own: a browser drops a whole flat surface that crosses the eye
     ['floor', 'ceiling'].forEach(function (n) {
       for (var i = 0; i < 64; i++) { var t = el('span', 'h-tile', L[n]), cx = i % 8, cy = Math.floor(i / 8);
         t.style.left = (cx * 100 / 8) + '%'; t.style.top = (cy * 100 / 8) + '%';
-        t.style.backgroundImage = 'url(' + A + faceFile(name, n) + '.webp?v=60)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
+        t.style.backgroundImage = 'url(' + A + faceFile(name, n) + '.webp?v=61)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
     });
     h.stage.classList.add('rm-' + name); h.guest(true); cur = name;
     if (window.PeculiariumAtmos) window.PeculiariumAtmos.set(name, h.stage);
@@ -627,6 +643,8 @@
   }
   function astro(L) {
     var aw = B('front', 'window', null); if (aw) skyAt(L, 'front', aw[0], aw[1], aw[2], aw[3], [24, 12, 12]);   // the real sky through her window
+    var ae = B('right', 'window_e', null); if (ae) skyAt(L, 'right', ae[0], ae[1], ae[2], ae[3], [24, 12, 12]);   // and through the east window (27 Dec): the only one in the house that gets the morning sun
+    T3(L, 'window_e', 'The east window, where things rise', function () { say('The east window. Everything that rises, rises there: the sun, the moon, and whatever sign is coming up over the harbour at the hour you were born.'); });
     T3(L, 'door', 'The door back to the séance parlor', function () { creak(); go('parlor', 'door'); });
     T3(L, 'telescope', 'Celandine’s brass telescope, aimed out of the window', function () { var P = window.PecSky; say(pick('atel', ['Her telescope. Tonight it shows ' + (P && P.moonPhaseName ? P.moonPhaseName() : 'the moon') + ', and whatever else is up over Boston. She logged every clear night for forty years.', 'Look through it and the planets are where the sky says, not where the family wants them. That’s the whole quarrel, in one brass tube.', 'Aimed at the gap between the Old North steeple and the chimney pots. She said it was the only honest bit of sky in the North End.'])); });
     T3(L, 'window', 'The window, onto tonight’s sky', function () { say('The real sky over Boston, tonight. Celandine sat up for it every clear night of her life, and a few since.'); });
