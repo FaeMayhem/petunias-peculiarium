@@ -342,10 +342,10 @@
   }
 
   /* ---------- Petunia's keys (Marie's devices only, 11 Dec): every door in the house, on one ring ---------- */
-  var KEYS = [['out', 'The front door', '#c49a48'], ['street', 'The front gate, to the street', '#3a3a40'], ['gatel', 'Up the hill, to the burying ground gates', '#3a3a40'], ['copps', 'Copp’s Hill burying ground', '#6a7a5a'], ['gater', 'Down the hill, to the wharf', '#4a6a80'], ['hall', 'The hall', '#c49a48'], ['library', 'The library', '#b07a3a'], ['occult', 'Behind the chained case', '#5a2a6a'], ['astro', 'Celandine’s astrology room', '#2a3a6a'], ['beyond', 'Behind the linen cupboard', '#c8d4e8'], ['parlor', 'The séance parlor', '#b07a3a'],
+  var KEYS = [['out', 'The front door', '#c49a48'], ['street', 'The front gate, to the street', '#3a3a40'], ['gatel', 'Up the hill, to the burying ground gates', '#3a3a40'], ['copps', 'Copp’s Hill burying ground', '#6a7a5a'], ['gater', 'Down the hill, to the wharf', '#4a6a80'], ['hall', 'The hall', '#c49a48'], ['experiment', 'The front parlor', '#c49a48'], ['library', 'The library', '#b07a3a'], ['occult', 'Behind the chained case', '#5a2a6a'], ['astro', 'Celandine’s astrology room', '#2a3a6a'], ['beyond', 'Behind the linen cupboard', '#c8d4e8'], ['parlor', 'The séance parlor', '#b07a3a'],
     ['music', 'The music room', '#c49a48'], ['map', 'The map room', '#c49a48'], ['kitchen', 'The kitchen', '#8a8a90'], ['glass', 'The glasshouse', '#6a9a70'],
     ['land', 'The landing', '#c49a48'], ['bath', 'The bathroom', '#8a8a90'], ['attic', 'The attic', '#7a6a5a'], ['roof', 'The roof', '#4a5a8a'], ['lab', 'The cellar: the laboratory', '#5a5a60'],
-    ['tunnels', 'Atticus’s tunnels', '#4a4a50'], ['society', 'The Society room', '#a03040'], ['private', 'Petunia’s rooms', '#2a2a30'], ['mine', 'Marie’s room', '#8a5aa0'], ['experiment', 'The front parlor', '#6a8a7a'], ['room3d', 'Your room in 3D (test run)', '#8a5aa0'], ['sandbox', 'The sandbox (Claude’s experiments)', '#7a7a6a'], ['archive', 'The experiments archive', '#2c3d33'], ['board', 'The board (behind the wardrobe)', '#a02020'], ['refuge', 'My office under Archway Street', '#6a5a4a'], ['wing', 'The Lodger Wing', '#c49a48'],  ['penelope', 'Penelope’s room', '#9a2a2a']];
+    ['tunnels', 'Atticus’s tunnels', '#4a4a50'], ['society', 'The Society room', '#a03040'], ['private', 'Petunia’s rooms', '#2a2a30'], ['mine', 'Marie’s room', '#8a5aa0'], ['room3d', 'Your room in 3D (test run)', '#8a5aa0'], ['sandbox', 'The sandbox (Claude’s experiments)', '#7a7a6a'], ['archive', 'The experiments archive', '#2c3d33'], ['board', 'The board (behind the wardrobe)', '#a02020'], ['refuge', 'My office under Archway Street', '#6a5a4a'], ['wing', 'The Lodger Wing', '#c49a48'],  ['penelope', 'Penelope’s room', '#9a2a2a']];
   // Copp's Hill is its own real-3D page and still being built: only Petunia's own devices have the key for now (Marie, 21 Dec 2026)
   function copps() { creak();
     // after hours the chain is still on, but somebody didn't snap the padlock shut (Marie, 22 Dec: let them feel they're getting away with it)
@@ -1117,7 +1117,7 @@
   }
   function pour(id) { tone(900, .15, 'sine', .02, 600); setTimeout(function () { noise(.5, 1800, .03); }, 120); if (window.PeculiariumPotion) window.PeculiariumPotion(id, 'From the bar cart in the library.'); }
   function library(L) {
-    figure(L, 'library', 'petunia');      // the 3D Petunia in her tour gown, from tools/place_petunia.py (Marie, 21 Dec 2026)
+// (the earlier 3D Petunia stood here from 21 to 27 Dec 2026; Marie took her out when the new one moved to the front parlor)
     var shelf = function () { if (window.PeculiariumShelves) { window.PeculiariumShelves.open('library'); return; } say('Anatomy, law, folklore, ghost stories, and three copies of Gray’s.'); };
     var defs = {
       shelves: ['Shelves of books, floor to ceiling. Tap to read them.', shelf], 'shelves-r': ['More shelves. Tap to read them.', shelf],
@@ -1195,7 +1195,7 @@
           fade('Past the gowns…', function () { location.href = 'lab/board.html'; }); });
       }],
       door: ['The door, back to the Society room', function () { creak(); go('society', 'door'); }],
-// (the brass EXPERIMENTS plate was here until 26 Dec; that room is the front parlor now, off the hall)
+      // (the brass EXPERIMENTS plate was here until 26 Dec; that room is the front parlor now, off the hall)
       strongbox: ['A strongbox marked Parcels', function () { say('The parcels. Mine to open.'); }],
       desk: ['The writing desk: the scripts', function () { card('<h2>The writing desk</h2><p class="rm-hand">The scripts, the season plan, the parcels, the post. Everything that runs the place.</p><p><a class="soc-btn" href="backstage-7q2x.html">Open the drawer: backstage</a></p>'); }],
       cage: ['A birdcage with a very small skeleton in it', function () { tone(1800, .15, 'sine', .03); setTimeout(function () { tone(2100, .15, 'sine', .03); }, 180); say('Pip. He still sings, on the anniversary. Don’t ask which anniversary.'); }],

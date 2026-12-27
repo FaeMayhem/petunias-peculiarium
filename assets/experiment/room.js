@@ -6,7 +6,7 @@
 import * as THREE from './three.module.min.js';
 import { GLTFLoader } from './GLTFLoader.js';
 import { OutlineEffect } from './OutlineEffect.js';
-import { furnish } from './lush.js?v=8';
+import { furnish } from './lush.js?v=9';
 
 const $ = id => document.getElementById(id);
 // Open to anyone who wanders in (Marie, 11 Dec). Testers and Petunia also get the test bench and a note to Marie.
@@ -310,8 +310,8 @@ function main() {
       let any = false; ticks.forEach(f => { if (f(dt) !== false) any = true; }); if (any) req();
     }, 50);
   }
-  let bank = null, relight = null, autoBanked = false;
-  ['pointerdown', 'keydown', 'wheel'].forEach(ev => addEventListener(ev, () => { lastTouch = performance.now(); if (autoBanked) { autoBanked = false; if (relight) relight(); } }, { passive: true }));
+  let bank = null, relight = null, autoBanked = false, relitAt = -1e9;
+  ['pointerdown', 'keydown', 'wheel'].forEach(ev => addEventListener(ev, () => { lastTouch = performance.now(); if (autoBanked) { autoBanked = false; if (relight) relight(); relitAt = lastTouch; } }, { passive: true }));
 
   /* ---------- looking about ---------- */
   let mode = 'stand', yaw = -0.18, pitch = -0.2, orbit = 0.55, tilt = 0.42, dist = 3.0, fov = 62;
@@ -363,14 +363,61 @@ function main() {
   if (window.StepBack) StepBack({ cam: camera, min: 0.5, home: 1, max: 1.6,
     get: () => mode === 'stand' ? fov / 62 : walkZ,
     set: v => { if (mode === 'stand') fov = 62 * v; else setWalk(v); req(); },
-    move: (x, z) => { if (mode === 'stand') { eye.x = THREE.MathUtils.clamp(x, -RX + 0.3, RX - 0.3); eye.z = THREE.MathUtils.clamp(z, -RZ + 0.3, RZ - 0.2); req(); } },
-    reset: () => { eye.copy(EYE0); yaw = -0.18; pitch = -0.2; orbit = 0.55; tilt = 0.42; setWalk(1); fovStand = 62; req(); } });
+    move: (x, z) => { walk = null; if (mode === 'stand') { eye.x = THREE.MathUtils.clamp(x, -RX + 0.3, RX - 0.3); eye.z = THREE.MathUtils.clamp(z, -RZ + 0.3, RZ - 0.2); req(); } },
+    reset: () => { walk = null; eye.copy(EYE0); yaw = -0.18; pitch = -0.2; orbit = 0.55; tilt = 0.42; setWalk(1); fovStand = 62; req(); } });
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
   function hit(x, y) {
     ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
-    const h = ray.intersectObjects(tappable, false)[0]; if (h) h.object.userData.tap();
+    const h = ray.intersectObjects(tappable, false)[0], f = ray.ray.intersectPlane(FLOOR, spot);
+    if (h && !(f && f.distanceTo(ray.ray.origin) < h.distance - 0.02)) { h.object.userData.tap(); return; }
+    if (f && mode === 'stand' && Math.abs(f.x) < RX && Math.abs(f.z) < RZ) goTo(f.x, f.z);
   }
+  /* ---------- walking (27 Dec, Marie: "I can't move forward in front of the couch"): tap the floor to go there, or step with the
+     two buttons or the up and down arrows. She goes round the furniture; the picture is only redrawn while she walks. ---------- */
+  const GN = 45, GS = RX * 2 / GN; let gridFree = null, walk = null;
+  const cell = v => Math.max(0, Math.min(GN - 1, Math.floor((v + RX) / GS))), mid = i => -RX + (i + 0.5) * GS;
+  function free() {
+    if (gridFree) return gridFree;
+    const g = new Uint8Array(GN * GN);
+    for (let j = 0; j < GN; j++) for (let i = 0; i < GN; i++) { const x = mid(i), z = mid(j);
+      g[j * GN + i] = Math.abs(x) < RX - 0.25 && Math.abs(z) < RZ - 0.25 && !(K.solid || []).some(c => Math.hypot(x - c[0], z - c[1]) < c[2] + 0.07) && !(K.solidBox || []).some(b => x > b[0] && x < b[2] && z > b[1] && z < b[3]) ? 1 : 0; }
+    // only what can be reached on foot from the door
+    const seen = new Uint8Array(GN * GN), q = [near(g, EYE0.x, EYE0.z)]; seen[q[0]] = 1;
+    while (q.length) { const c = q.pop(), i = c % GN, j = (c - i) / GN; [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([a, b]) => { const u = i + a, v = j + b, n = v * GN + u; if (u >= 0 && v >= 0 && u < GN && v < GN && g[n] && !seen[n]) { seen[n] = 1; q.push(n); } }); }
+    return gridFree = seen;
+  }
+  function near(g, x, z) { let best = -1, bd = 1e9; for (let n = 0; n < g.length; n++) if (g[n]) { const d = Math.hypot(mid(n % GN) - x, mid(Math.floor(n / GN)) - z); if (d < bd) { bd = d; best = n; } } return best; }
+  function route(x, z) {
+    const g = free(), a = near(g, eye.x, eye.z), b = near(g, x, z), from = new Int32Array(GN * GN).fill(-1), cost = new Float32Array(GN * GN).fill(1e9), open = [a]; cost[a] = 0;
+    while (open.length) { let k = 0; for (let i = 1; i < open.length; i++) if (cost[open[i]] < cost[open[k]]) k = i; const c = open.splice(k, 1)[0]; if (c === b) break; const i = c % GN, j = (c - i) / GN;
+      for (let v = -1; v <= 1; v++) for (let u = -1; u <= 1; u++) { if (!u && !v) continue; const ii = i + u, jj = j + v, n = jj * GN + ii; if (ii < 0 || jj < 0 || ii >= GN || jj >= GN || !g[n] || !g[j * GN + ii] || !g[jj * GN + i]) continue;
+        const d = cost[c] + Math.hypot(u, v); if (d < cost[n] - 1e-4) { cost[n] = d; from[n] = c; open.push(n); } } }
+    const p = []; for (let c = b; c !== -1 && c !== a; c = from[c]) p.unshift([mid(c % GN), mid(Math.floor(c / GN))]); return p;
+  }
+  function goTo(x, z) {
+    if (mode !== 'stand') setMode('stand');
+    const p = route(x, z); if (!p.length) return false;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { eye.x = p[p.length - 1][0]; eye.z = p[p.length - 1][1]; walk = null; req(); return true; }
+    walk = { p, t: 0 }; req(); return true;
+  }
+  function strideOn(t) {      // called from each drawn frame while she walks
+    if (!walk) return; const dt = walk.t ? Math.min(0.06, (t - walk.t) / 1000) : 0.016; walk.t = t; let left = 1.5 * dt;
+    while (walk.p.length && left > 0) { const [x, z] = walk.p[0], d = Math.hypot(x - eye.x, z - eye.z); if (d <= left) { eye.x = x; eye.z = z; left -= d; walk.p.shift(); } else { eye.x += (x - eye.x) / d * left; eye.z += (z - eye.z) / d * left; left = 0; } }
+    if (walk.p.length) req(); else walk = null;
+  }
+  function step(dir) {        // forward, or back: the first place to stand at least a pace that way, round whatever is in between
+    if (mode !== 'stand') setMode('stand');
+    const g = free(), dx = -Math.sin(yaw) * dir, dz = -Math.cos(yaw) * dir;
+    for (let d = 0.5; d < 4; d += 0.1) { const x = eye.x + dx * d, z = eye.z + dz * d; if (Math.abs(x) > RX || Math.abs(z) > RZ) break; if (g[cell(z) * GN + cell(x)]) { goTo(x, z); return; } }
+    let best = null, bs = 0.12;      // nothing straight that way: the free spot that gains the most ground
+    for (let n = 0; n < g.length; n++) if (g[n]) { const x = mid(n % GN) - eye.x, z = mid(Math.floor(n / GN)) - eye.z, f = x * dx + z * dz, sd = Math.abs(x * dz - z * dx), v = f - 0.6 * sd; if (v > bs) { bs = v; best = n; } }
+    if (best !== null) goTo(mid(best % GN), mid(Math.floor(best / GN))); else say('That’s as far as the furniture allows.');
+  }
+  $('bFwd').onclick = () => step(1); $('bBack').onclick = () => step(-1);
+  const FLOOR = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), spot = new THREE.Vector3();
   addEventListener('keydown', e => {
+    if (e.target.closest && e.target.closest('input,select,textarea,[role=slider]')) return;
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); step(e.key === 'ArrowUp' ? 1 : -1); return; }
     const s = 0.06; if (e.key === 'ArrowLeft') { mode === 'stand' ? yaw += s : orbit -= s; req(); } else if (e.key === 'ArrowRight') { mode === 'stand' ? yaw -= s : orbit += s; req(); }
   });
 
@@ -378,7 +425,7 @@ function main() {
   let pending = false, stamps = [], costs = [];
   function req() { if (!pending) { pending = true; requestAnimationFrame(frame); } }
   function frame(t) {
-    pending = false; place();
+    pending = false; strideOn(t); place();
     for (const f of frames) f(camera);
     if (mirrorDirty && mirrors.length) { mirrorDirty = false; try { mirrors.forEach(f => f()); } catch (e) { mirrors.length = 0; } }
     const t0 = performance.now();
@@ -448,6 +495,7 @@ function main() {
   const K = { scene, toon, noInk, canvasTex, say: (...a) => say(...a), pick: (...a) => pick(...a), req: () => req(), tappable, M, RX, RZ, H, Bed: { z: -1.07 }, lite, LV, renderer, Lamp, ticks, mirrors, frames,
     fire: on => { fireGoing = on; lastTick = 0; mirrorDirty = true; }, organ: () => organ() };
   try { furnish(K); } catch (e) { console.error(e); }   // if the furnishings fail, the plain room still stands
+  K.justLit = () => performance.now() - relitAt < 1200;
   bank = () => { autoBanked = true; if (K.bankFire) K.bankFire(); }; relight = () => { if (K.lightFire) K.lightFire(); };
   tickLoop();
   setTimeout(() => { mirrorDirty = true; req(); }, 1500);   // once the paintings are in, let the glass look at the room

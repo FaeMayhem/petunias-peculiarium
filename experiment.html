@@ -27,6 +27,8 @@
     button:focus-visible, .btn:focus-visible { outline: 2px solid #e0b860; outline-offset: 2px; }
     .say { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); width: min(92vw, 520px); background: #efe4cc; color: #2a1810; border-radius: 4px; padding: 12px 16px; font: italic 17px/1.4 'IM Fell English', Georgia, serif; box-shadow: 0 6px 24px #0008; z-index: 6; opacity: 0; transition: opacity .3s; pointer-events: none; }
     .say.on { opacity: 1; }
+    .steps { position: fixed; z-index: 4; right: max(.5rem, env(safe-area-inset-right)); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 10px; }
+    .steps button { width: 58px; min-height: 58px; padding: 4px; font-size: 14px; line-height: 1.15; text-align: center; justify-content: center; display: flex; align-items: center; }
     .panel { position: fixed; z-index: 8; inset: auto 12px 84px auto; width: min(92vw, 330px); background: #1d1217f2; border: 1px solid #8a6a3a; border-radius: 8px; padding: 14px; display: none; }
     .panel.on { display: block; }
     .panel h2 { font: 400 19px 'IM Fell English', Georgia, serif; margin: 0 0 8px; }
@@ -54,7 +56,7 @@
   </style>
 </head>
 <body>
-  <div id="view" aria-label="The front parlor, in 3D. Drag to look around; tap things."></div>
+  <div id="view" aria-label="The front parlor, in 3D. Drag to look around, tap the floor to walk there, tap things."></div>
   <p class="wait" id="wait">Lighting the lamps…</p>
 
   <div class="bar top">
@@ -64,12 +66,17 @@
   </div>
 
   <div class="bar bot">
-    <a class="btn" id="back" href="index.html?room=wing">&larr; The corridor</a>
+    <a class="btn" id="back" href="index.html?room=hall">&larr; The hall</a>
     <span>
       <button type="button" id="bNote">Something wrong? Tell Marie</button>
       <button type="button" id="bPics" hidden style="display:none">Blender pictures</button>
       <button type="button" id="bTest" aria-expanded="false">Test settings</button>
     </span>
+  </div>
+
+  <div class="steps" role="group" aria-label="Walk">
+    <button type="button" id="bFwd">Step forward</button>
+    <button type="button" id="bBack">Step back</button>
   </div>
 
   <div class="say" id="say" aria-live="polite"></div>
@@ -121,6 +128,6 @@
   </div>
 
   <script src="assets/stepback.js?v=1"></script>
-  <script type="module" src="assets/experiment/room.js?v=11"></script>
+  <script type="module" src="assets/experiment/room.js?v=12"></script>
 </body>
 </html>

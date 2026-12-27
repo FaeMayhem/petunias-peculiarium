@@ -266,7 +266,12 @@ export function furnish(k) {
     });
     const bank = on => { lit = on; flames.forEach(m => { m.visible = on; }); sparks.forEach(s => { s.visible = false; }); fireLight.intensity = on ? 2.4 : 0.5; emberMat.emissiveIntensity = on ? 1.2 : 0.6; if (k.fire) k.fire(on); req(); };
     k.bankFire = () => { if (lit) bank(false); }; k.lightFire = () => { if (!lit) bank(true); };
-    hot(0.9, 0.86, 0.3, 0, 0.45, z0 + 0.2, () => { bank(!lit); say(lit ? pick(['There. Apple wood. It smells of somebody else’s orchard.', 'Lit. Mind your skirts, or your trouser cuffs, or whatever you’ve come in.'])
+    // what a walker goes round: circles on the floor, [x, z, radius]. Keep these in step with the furniture below
+    k.solid = [[-0.2, 0.44, 0.24], [0.14, 0.545, 0.26], [0.5, 0.655, 0.26], [0.84, 0.76, 0.24], [-0.1, -0.36, 0.24], [0.12, -0.36, 0.3], [0.36, -0.36, 0.24], [-0.98, -0.42, 0.24], [0.98, -0.42, 0.24],
+      [-1.35, -0.75, 0.5], [-1.06, 0.42, 0.26], [1.32, 0.2, 0.28], [1.2, -1.66, 0.4], [0.76, -1.36, 0.17], [1.62, -1.22, 0.2], [1.13, -0.79, 0.2], [-1.08, -1.62, 0.27], [-1.84, -0.2, 0.2], [-1.62, 1.0, 0.34], [-1.62, 1.45, 0.34], [-1.62, 1.95, 0.34],
+      [0.72, 1.42, 0.31], [1.72, 1.15, 0.45], [1.72, 1.9, 0.45], [1.02, 1.8, 0.28], [-0.98, 1.95, 0.24], [-1.86, -1.4, 0.35], [-1.78, -1.8, 0.35]];
+    k.solidBox = [[-0.8, -2.2, 0.8, -1.42], [1.55, -1.45, 2.2, -0.25]];     // the hearth to its fender; the organ
+    hot(0.9, 0.86, 0.3, 0, 0.45, z0 + 0.2, () => { if (!(lit && k.justLit && k.justLit())) bank(!lit); say(lit ? pick(['There. Apple wood. It smells of somebody else’s orchard.', 'Lit. Mind your skirts, or your trouser cuffs, or whatever you’ve come in.'])
       : pick(['Banked. It will keep till I want it again.', 'Down to embers. They’re the best part for staring into.'])); });
     hot(1.5, 0.2, 0.2, 0, 0.1, z0 + 0.76, ['A brass fender. It keeps the coals off the carpet and the callers off the coals.']);
     // fire irons on a stand
@@ -348,7 +353,7 @@ export function furnish(k) {
 
   /* ---------- the tea table ---------- */
   {
-    const x = 0, z = -0.36, G = at(x, z, 0), top = 0.6, silver = T('#b9bcc4'), tea = T('#7a3a14');
+    const x = 0.12, z = -0.36, G = at(x, z, 0), top = 0.6, silver = T('#b9bcc4'), tea = T('#7a3a14');
     put(C(0.46, 0.46, 0.03, 28), mahog, 0, top - 0.015, 0, null, [1, 1, 0.66], G); put(C(0.47, 0.47, 0.012, 28), goldD, 0, top - 0.035, 0, null, [1, 1, 0.66], G);
     put(C(0.035, 0.05, 0.36, 12), mahog, 0, 0.38, 0, null, null, G); put(S(0.06, 10, 8), mahog, 0, 0.42, 0, null, [1, 1.3, 1], G);
     for (let i = 0; i < 3; i++) { const a = i / 3 * TAU + 0.5; put(B(0.3, 0.035, 0.04), mahog, Math.cos(a) * 0.14, 0.12, Math.sin(a) * 0.14, [0, -a, -0.55], null, G); put(S(0.022, 8, 6), gold, Math.cos(a) * 0.27, 0.014, Math.sin(a) * 0.27, null, null, G); }
@@ -441,7 +446,7 @@ export function furnish(k) {
      (tools/parlor_petunia.py) with her own head and hair, under a dust sheet until her gown is refitted, and stands here as a
      picture on a card that turns to face you. Only the picture is in this repo. */
   {
-    const hgt = 1.66, asp = 0.4622, px = -0.6, pz = -1.26;
+    const hgt = 1.66, asp = 0.4622, px = -1.08, pz = -1.62;
     const pm = noInk(new THREE.MeshLambertMaterial({ transparent: true, alphaTest: 0.35, side: THREE.DoubleSide, color: '#2a1a14' })); pm.userData.noShadow = true;
     const fig = own(new THREE.PlaneGeometry(hgt * asp, hgt), pm, px, hgt / 2 + 0.005, pz); fig.castShadow = false; fig.receiveShadow = false; fig.visible = false;
     new THREE.TextureLoader().load('assets/experiment/petunia-parlor.webp?v=1', t => { t.colorSpace = THREE.SRGBColorSpace; pm.map = t; pm.color.set('#ffffff'); pm.needsUpdate = true; fig.visible = true; req(); });
