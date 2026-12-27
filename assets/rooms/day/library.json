@@ -1,0 +1,1 @@
+{"room": "library", "n": 206, "win": {"axis": "x", "at": -3.01, "in": 1, "u": [-1.95, -0.65], "z": [0.7, 3.1]}, "lo": [-3.4, -3.6, -0.2], "hi": [3.4, 3.6, 4.0], "faces": ["front", "right", "back", "left", "floor", "ceiling"]}

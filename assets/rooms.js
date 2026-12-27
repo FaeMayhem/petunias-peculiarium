@@ -101,6 +101,92 @@
   };
   var LNAME = { bulb: 'The gasolier', candle: 'A candle', candelabra: 'A candelabrum', gas: 'A gas lamp', lamp: 'A lamp', oil: 'A kerosene lamp', street: 'The street lamp', spirit: 'A spirit lamp', lantern: 'A lantern' };
   function lightState(room) { try { return JSON.parse(ls('pec-lights-' + room) || '{}'); } catch (e) { return {}; } }
+  /* ---------- daylight through the windows (27 Dec 2026) ----------
+     Marie: "apply that same logic to every window in the house. Don't forget to also take into account where the sun rises in
+     relation to the windows. I am really interested in making this a semi-realistic virtual space."
+     The rooms are pictures rendered by lamplight. For a room with a window, tools/room_daylight.py makes two more things, once:
+     each face lit only by the window (the sky's light, white), and a small map per face of where each pixel is in the room and
+     which way it faces. Here, with Boston's real sun and cloud (sky.js), each face gets one small picture laid over it: the
+     sky's light, dimmed and tinted for the hour and the weather, plus the sun itself wherever a line from that spot toward the
+     real sun passes out through the panes. So the patch of sun slides across the floor through the afternoon, turns orange as
+     it sinks, and is not there at all when the sun is on the other side of the house. Rooms face real directions: front is
+     north, so a window in the left wall looks west. Worked out on entering and once a minute; nothing is fetched at night. */
+  var DAYROOMS = { library: 1 }, DAYV = 1, dayTimer = 0, dayData = {};
+  function sunNow() {
+    var S = window.PecSky; if (!S) return null;
+    var k = S.sky(), alt = k.sun.alt, az = k.sun.az, r = Math.PI / 180, wxc = null;
+    try { wxc = (JSON.parse(sessionStorage.getItem('pec-weather') || 'null') || {}).cur; } catch (e) {}
+    var q = /[?&]wx=([^&]+)/.exec(location.search); if (q) { var w = q[1].split(','); wxc = { weather_code: +w[0], cloud_cover: w[1] != null ? +w[1] : null }; }
+    var cloud = wxc && wxc.cloud_cover != null ? wxc.cloud_cover / 100 : 0.3, wet = wxc ? S.kind(wxc) : '';
+    function sm(a, b, x) { var t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
+    var up = sm(-7, 9, alt), high = sm(0, 38, alt), kk = sm(-3, 14, alt), lowsun = 1 - sm(2, 22, alt);
+    var blue = [0.42, 0.52, 1], north = [0.8, 0.89, 1], grey = [0.93, 0.95, 0.97];
+    return { alt: alt, az: az, dir: [Math.sin(az * r) * Math.cos(alt * r), Math.cos(az * r) * Math.cos(alt * r), Math.sin(alt * r)],   // east, north, up
+      sky: up * (0.5 + 0.5 * high) * (1 - 0.62 * cloud) * (wet ? 0.75 : 1),
+      tint: blue.map(function (b, i) { var c = b + (north[i] - b) * kk; return c + (grey[i] - c) * cloud * 0.85; }),
+      sun: sm(-0.5, 5, alt) * (1 - sm(0.35, 0.92, cloud)) * (wet ? 0.3 : 1),
+      sunTint: [1, 0.95 - 0.4 * lowsun, 0.85 - 0.62 * lowsun] };
+  }
+  function daylightFor(room, L) {
+    clearInterval(dayTimer); dayTimer = 0; if (!DAYROOMS[room] || !window.PecSky) return;
+    var v = visit, D = A + 'day/' + room, faces = ['front', 'right', 'back', 'left', 'floor', 'ceiling'], els = {};
+    function img(src) { return new Promise(function (ok) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = function () { ok(null); }; i.src = src; }); }
+    function px(i, n, raw) { if (!i) return null; var c = document.createElement('canvas'), w = raw ? i.naturalWidth : n; c.width = w; c.height = n; var g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingEnabled = !raw; g.drawImage(i, 0, 0, w, n); return g.getImageData(0, 0, w, n).data; }
+    function load() {
+      if (dayData[room]) return Promise.resolve(dayData[room]);
+      return fetch(D + '.json?v=' + DAYV).then(function (r) { return r.json(); }).then(function (j) {
+        return Promise.all(faces.map(function (f) { return Promise.all([img(D + '-sky-' + f + '.webp?v=' + DAYV), img(D + '-pos-' + f + '.png?v=' + DAYV), img(D + '-nrm-' + f + '.png?v=' + DAYV), img(A + faceFile(room, f) + '.webp?v=60')]); }))
+          .then(function (all) { var d = { j: j, f: {} }; faces.forEach(function (f, k) { d.f[f] = { sky: px(all[k][0], j.n), pos: px(all[k][1], j.n, true), nrm: px(all[k][2], j.n, true), base: px(all[k][3], j.n) }; }); return (dayData[room] = d); }); });
+    }
+    function paint() {
+      if (v !== visit || cur !== room) { clearInterval(dayTimer); dayTimer = 0; return; }
+      var s = sunNow(); if (!s || document.hidden) return;
+      if (s.sky < 0.004 && s.sun < 0.004) { faces.forEach(function (f) { show(f, ''); }); return; }      // night: nothing to fetch, nothing to draw
+      load().then(function (d) {
+        if (v !== visit || cur !== room) return;
+        var j = d.j, n = j.n, w = j.win, ax = w.axis === 'x' ? 0 : 1, ot = 1 - ax, lo = j.lo, hi = j.hi, S = s.dir;
+        var outward = -w.in * S[ax], facing = Math.max(0, outward / Math.max(0.05, Math.hypot(S[0], S[1])));   // how squarely the sun stands before this window
+        var skyK = s.sky * (0.8 + 0.5 * facing) * 0.8 + (outward > 0 ? s.sun * 0.25 * facing : 0), sunK = outward > 0.02 ? s.sun * 2.0 : 0;
+        var um = (w.u[0] + w.u[1]) / 2, zh = w.z[1] - w.z[0];
+        faces.forEach(function (f) {
+          var F = d.f[f]; if (!F.sky || !F.pos) { show(f, ''); return; }
+          var c = document.createElement('canvas'); c.width = c.height = n; var g = c.getContext('2d'), im = g.createImageData(n, n), o = im.data;
+          for (var i = 0, pi = 0; i < n * n * 4; i += 4, pi = ((i >> 2) / n | 0) * n * 8 + ((i >> 2) % n) * 4) {            // pi: this pixel in the position map, which is two pictures side by side (high bytes, low bytes)
+            var r = F.sky[i] * s.tint[0] * skyK, gg = F.sky[i + 1] * s.tint[1] * skyK, b = F.sky[i + 2] * s.tint[2] * skyK;
+            if (sunK && F.pos[pi + 3] > 128) {
+              var N0 = F.nrm[i] / 127.5 - 1, N1 = F.nrm[i + 1] / 127.5 - 1, N2 = F.nrm[i + 2] / 127.5 - 1, nl = N0 * S[0] + N1 * S[1] + N2 * S[2];
+              if (nl > 0.02) {
+                var pl = pi + n * 4, P = [lo[0] + (F.pos[pi] * 256 + F.pos[pl]) / 65535 * (hi[0] - lo[0]), lo[1] + (F.pos[pi + 1] * 256 + F.pos[pl + 1]) / 65535 * (hi[1] - lo[1]), lo[2] + (F.pos[pi + 2] * 256 + F.pos[pl + 2]) / 65535 * (hi[2] - lo[2])];
+                var t = (w.at - P[ax]) / S[ax];
+                if (t > 0.05) { var u = P[ot] + t * S[ot], z = P[2] + t * S[2];
+                  // how far inside the opening, and clear of the glazing bars, the line passes: the edge is soft, and softer the further
+                  // the light has travelled (the sun is a disc, not a point)
+                  var soft = 0.03 + 0.012 * t, m = Math.min(u - w.u[0], w.u[1] - u, z - w.z[0], w.z[1] - z, Math.abs(u - um) - 0.025,
+                    Math.abs(z - w.z[0] - zh * 0.5) - 0.03, Math.abs(z - w.z[0] - zh * 0.25) - 0.02, Math.abs(z - w.z[0] - zh * 0.75) - 0.02) / soft + 0.5;
+                  if (m > 0) {
+                    var k2 = sunK * nl * Math.min(1, m), B = F.base || F.sky;                 // the sun brightens what is there, by its own colour
+                    r += (B[i] * 0.85 + 12) * k2 * s.sunTint[0]; gg += (B[i + 1] * 0.85 + 12) * k2 * s.sunTint[1]; b += (B[i + 2] * 0.85 + 12) * k2 * s.sunTint[2]; } }
+              }
+            }
+            o[i] = r; o[i + 1] = gg; o[i + 2] = b; o[i + 3] = 255;
+          }
+          g.putImageData(im, 0, 0); show(f, c.toDataURL('image/png'));
+        });
+      });
+    }
+    function show(f, url) {
+      if (f === 'floor' || f === 'ceiling') {                                                   // these two are tiled: the light goes on each tile, over its piece of the picture
+        [].forEach.call(L[f].querySelectorAll('.h-tile'), function (t) {
+          if (!t.dataset.day0) t.dataset.day0 = t.style.backgroundImage;
+          t.style.backgroundImage = url ? 'url(' + url + '), ' + t.dataset.day0 : t.dataset.day0; t.style.backgroundBlendMode = url ? 'screen, normal' : ''; });
+        return;
+      }
+      if (!els[f]) { els[f] = el('img', 'rm-day', null); els[f].alt = ''; L[f].insertBefore(els[f], L[f].querySelector('img.h-gwall').nextSibling); }
+      if (url) { els[f].src = url; els[f].style.display = ''; } else els[f].style.display = 'none';
+    }
+    paint(); if (window.PecSky.wx) window.PecSky.wx(function () { paint(); });
+    dayTimer = setInterval(paint, 60000);
+  }
   function lightsFor(room, L) {
     var list = LIGHTS[room] || LIGHTS[room === 'map' ? 'maps' : room]; if (!list) return;
     var h = H(), st = lightState(room), parts = [];
@@ -279,7 +365,7 @@
     bar.querySelector('.rm-study').addEventListener('click', function () { out(); });
     if (ls('pec-curator') === '1') { var kb = el('button', 'soc-btn rm-keys', null, '<span aria-hidden="true">\u{1F5DD}\uFE0E</span> My keys'); kb.type = 'button'; bar.insertBefore(kb, bar.querySelector('.rm-study')); kb.addEventListener('click', keyRing); }
     ({ refuge1871: refuge1871, refuge: refugeNow, street1871: street1871, celkitchen: celkitchen, hall: hall, parlor: parlor, lab: lab, out: outside, street: street, gatel: gateL, gater: gateR, occult: occult, roof: roof, land: landing, music: music, map: maps, attic: attic, tunnels: tunnels, kitchen: kitchen, bath: bath, library: library, society: society, private: privateRooms, glass: glasshouse, wing: wing, penelope: penelope, astro: astro, beyond: beyond })[name](L);
-    lightsFor(name, L);
+    lightsFor(name, L); daylightFor(name, L);
     var k = 'pec-rm-seen-' + name, kb2 = 'pec-beta-told-' + name, hello = !ls(k) && function () { say(FIRST[name]); };
     if (hello) ls(k, '1');
     if (unreleased(name) && tester() && !ls(kb2)) { ls(kb2, '1'); setTimeout(function () { if (cur === name) betaNote(name, hello); }, 700); }
@@ -2026,6 +2112,6 @@
   }
 
   // the style sheet for the rooms, alongside the house's
-  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=40'; document.head.appendChild(l); })();
+  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=41'; document.head.appendChild(l); })();
   window.PeculiariumRooms = { go: go, out: out, current: function () { return cur; }, keys: keyRing };
 })();
