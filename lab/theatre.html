@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>The Theatre · Petunia’s Peculiarium</title>
+  <meta name="description" content="Petunia’s screening room: the family’s collection of occult and uncanny films, 1911–1926, projected on the wall. Public-domain reels from the Internet Archive.">
+  <base href="../">
+  <style>
+    html, body { margin: 0; height: 100%; background: #0a0608; color: #e9dcc4; font: 16px Georgia, serif; overflow: hidden; }
+    #r3-stage { position: fixed; inset: 0; touch-action: none; cursor: grab; }
+    #r3-stage canvas { display: block; width: 100%; height: 100%; }
+    .r3-bar { position: fixed; left: 0; right: 0; top: 0; display: flex; gap: .6rem; align-items: center; padding: max(.6rem, env(safe-area-inset-top)) 1rem .6rem;
+      background: linear-gradient(rgba(10,6,8,.85), transparent); pointer-events: none; z-index: 4; }
+    .r3-bar .t { font-style: italic; opacity: .85; margin-right: auto; }
+    .r3-bar button { pointer-events: auto; color: #e9dcc4; background: rgba(40,20,24,.85); border: 1px solid #8f5a3a; border-radius: 4px; padding: .4rem .7rem; font: inherit; font-size: .9rem; }
+    .r3-out { position: fixed; left: max(1rem, env(safe-area-inset-left)); bottom: max(1rem, env(safe-area-inset-bottom)); z-index: 5; padding: .7rem 1.1rem;
+      font: 1.05rem Georgia, serif; color: #2a1a0c; text-decoration: none; background: linear-gradient(#e6c784, #b08a44); border: 1px solid #6a4a1c; border-radius: 4px; box-shadow: 0 3px 10px rgba(0,0,0,.6); }
+    #r3-say { position: fixed; left: 50%; bottom: max(4.6rem, calc(env(safe-area-inset-bottom) + 3.6rem)); transform: translate(-50%, 1rem); max-width: min(34rem, 86vw); padding: .7rem 1rem; z-index: 4;
+      background: #f1e6cc; color: #2a1a10; border-radius: 4px; box-shadow: 0 6px 20px rgba(0,0,0,.5); opacity: 0; transition: opacity .3s, transform .3s; pointer-events: none; font-style: italic; }
+    #r3-say.on { opacity: 1; transform: translate(-50%, 0); }
+    .r3-hint { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); font-style: italic; opacity: .8; pointer-events: none; transition: opacity .6s; z-index: 3; }
+    html.r3-ready .r3-hint { opacity: 0; }
+    /* the reel case, opened */
+    #th-card { position: fixed; inset: 0; z-index: 8; background: rgba(10,6,8,.78); display: none; overflow: auto; -webkit-overflow-scrolling: touch; }
+    #th-card.on { display: block; }
+    .th-in { max-width: 40rem; margin: 6vh auto 4vh; background: #f1e6cc; color: #2a1a10; border-radius: 4px; box-shadow: 0 10px 40px rgba(0,0,0,.7); padding: 1.2rem 1.3rem 1.4rem; }
+    .th-in h2 { margin: 0 0 .2rem; font-weight: normal; font-size: 1.5rem; }
+    .th-in .k { font-style: italic; opacity: .75; margin: 0 0 .8rem; }
+    #th-now { margin: 0 0 .8rem; font-weight: bold; }
+    #th-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+    #th-list button { width: 100%; text-align: left; font: inherit; color: inherit; background: #e7d9b8; border: 1px solid #b89a60; border-radius: 4px; padding: .6rem .8rem; cursor: pointer; }
+    #th-list button.on { background: #d6b878; border-color: #7a5a20; }
+    #th-list button b { display: block; } #th-list button span { font-size: .85rem; opacity: .75; } #th-list button em { display: block; margin-top: .3rem; font-size: .92rem; }
+    .th-foot { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; align-items: center; }
+    .th-foot button { font: inherit; padding: .5rem .9rem; border-radius: 4px; border: 1px solid #6a4a1c; background: linear-gradient(#e6c784, #b08a44); color: #2a1a0c; cursor: pointer; }
+    .th-foot .sm { font-size: .82rem; opacity: .75; flex-basis: 100%; }
+    .th-foot a { color: #7a2a20; }
+    .th-fallback { position: fixed; inset: 0; z-index: 9; background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .8rem; }
+    .th-fallback video { width: min(96vw, 160vh); max-height: 82vh; background: #000; }
+    .th-fallback button { font: inherit; padding: .5rem .9rem; border-radius: 4px; border: 1px solid #6a4a1c; background: linear-gradient(#e6c784, #b08a44); color: #2a1a0c; }
+  </style>
+</head>
+<body>
+  <div id="r3-stage" aria-label="The Theatre: Petunia’s screening room. Drag to look around, tap the floor to walk, tap the reel case to choose a film."></div>
+  <div class="r3-bar"><span class="t">The Theatre · a phantasmagoria</span><button id="th-open" type="button">The reels</button></div>
+  <a class="r3-out" href="index.html">← Back to the study</a>
+  <p class="r3-hint">Threading the lamp…</p>
+  <div id="r3-say" role="status"></div>
+  <div id="th-card" role="dialog" aria-label="The reel case">
+    <div class="th-in">
+      <h2>The reel case</h2>
+      <p class="k">The family’s collection. Occult, uncanny and otherwise unwise, 1911 to 1926. Every reel is in the public domain and plays from the Internet Archive.</p>
+      <p id="th-now">Nothing threaded.</p>
+      <ul id="th-list"></ul>
+      <div class="th-foot">
+        <button type="button" id="th-close">Close</button>
+        <button type="button" id="th-stop">Lamp out</button>
+        <button type="button" id="th-roku">On a Roku?</button>
+        <p class="sm">Silent films: bring your own piano, or let the house wireless play under them. Got a Roku? The same reels play on your television through <a href="https://github.com/FaeMayhem/roku-link#readme" target="_blank" rel="noopener">Roku Link</a> (Vault → search the title).</p>
+      </div>
+    </div>
+  </div>
+  <script src="assets/stepback.js?v=1"></script>
+  <script type="module" src="assets/theatre3d.js?v=1"></script>
+  <script>document.getElementById('th-open').addEventListener('click', function () { if (window.R3) R3.openCard(); });</script>
+</body>
+</html>

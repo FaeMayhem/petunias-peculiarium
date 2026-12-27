@@ -1,0 +1,29 @@
+{
+  "_note": "The Theatre's reel collection (27 Dec 2026). Public-domain films only, played from the Internet Archive. 'note' is Petunia's line on the can, drafted by Claude for Marie to rewrite in her own hand. 'id' is the Archive item; the page finds the MP4 inside it.",
+  "reels": [
+    { "id": "Haxan_tinted_and_subtitled", "title": "Häxan", "year": 1922, "from": "Sweden/Denmark", "dir": "Benjamin Christensen",
+      "note": "A lecture that turns into a nightmare and back again. Christensen plays the Devil himself, which tells you how seriously to take the lecture. My grandmother bought this print in 1923 and wrote WRONG BUT WONDERFUL on the can." },
+    { "id": "DasKabinettdesDoktorCaligariTheCabinetofDrCaligari", "title": "The Cabinet of Dr. Caligari", "year": 1920, "from": "Germany", "dir": "Robert Wiene",
+      "note": "A showman, a sleepwalker in a box, and a town painted by someone who had never seen a right angle. I have known doctors like Caligari. None of them had the sense to paint the walls." },
+    { "id": "Nosferatu_most_complete_version_93_mins.", "title": "Nosferatu", "year": 1922, "from": "Germany", "dir": "F. W. Murnau",
+      "note": "The Count is not a gentleman in this one. He is a rat with a title. The widow Stoker sued and won, and every print was ordered burnt. This is one of the ones that wasn't. Mind the splices." },
+    { "id": "TheGolem_893", "title": "The Golem: How He Came into the World", "year": 1920, "from": "Germany", "dir": "Paul Wegener",
+      "note": "Clay, a word on a paper star, and a thing that walks. I have spent a career taking bodies apart. Here is someone putting one together without a single bone. I have questions." },
+    { "id": "FaustF.W.MurnauSilentFilm", "title": "Faust", "year": 1926, "from": "Germany", "dir": "F. W. Murnau",
+      "note": "A scholar signs a contract he hasn't read. Then the plague, the Devil, youth, a girl, and the bill. Murnau's Mephisto fills the whole sky over the town. Nobody in it looks up." },
+    { "id": "TheHandsOfOrlac1924", "title": "The Hands of Orlac", "year": 1924, "from": "Austria", "dir": "Robert Wiene",
+      "note": "A pianist loses his hands and is given a murderer's. Then the hands get ideas. As a surgeon I can tell you the graft is nonsense. As a woman who has held a great many hands, I can tell you the rest is not." },
+    { "id": "Dr.MabuseTheGamblerdr.MabuseDerSpieler1922Part1", "title": "Dr. Mabuse, the Gambler", "year": 1922, "from": "Germany", "dir": "Fritz Lang",
+      "note": "Hypnotist, forger, gambler, and the only man in Berlin with more disguises than I have. Four and a half hours. Pour something first." },
+    { "id": "THEPHANTOMCHARIOT1921KrkarlenVictorSjjstrtm", "title": "The Phantom Carriage", "year": 1921, "from": "Sweden", "dir": "Victor Sjöström",
+      "note": "The last soul to die on New Year's Eve drives Death's cart for a year. A temperance tract with the best ghosts ever put on film. I don't drink to it, but I watch it every December." },
+    { "id": "silent-the-student-of-prague", "title": "The Student of Prague", "year": 1913, "from": "Germany", "dir": "Stellan Rye & Paul Wegener",
+      "note": "A poor student sells his reflection, and the reflection goes about town being him, only worse. The first proper German horror picture. The mirror in my hall has never tried it. I check." },
+    { "id": "APageOfMadness_201901", "title": "A Page of Madness", "year": 1926, "from": "Japan", "dir": "Teinosuke Kinugasa",
+      "note": "A man takes a job as janitor in the asylum where his wife is kept. No intertitles, no explanations, and a dancer in a cell who never stops. Lost for fifty years; the director found it in his own shed." },
+    { "id": "TheMagician_201606", "title": "The Magician", "year": 1926, "from": "USA/France", "dir": "Rex Ingram",
+      "note": "Oliver Haddo, sorcerer, wants the heart's blood of a maiden for his homunculus. Haddo is Aleister Crowley with the serial numbers filed off; Crowley reviewed the novel himself, unfavourably. The laboratory scenes are the best in the collection." },
+    { "id": "TheInferno1911", "title": "L'Inferno", "year": 1911, "from": "Italy", "dir": "Bertolini, Padovan & de Liguoro",
+      "note": "Dante's Hell, staged in 1911 with wires, smoke and a great deal of naked Italian. The first feature film, some say. My grandmother said it was the first film worth sitting through twice." }
+  ]
+}
