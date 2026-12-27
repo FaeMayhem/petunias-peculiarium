@@ -14,7 +14,7 @@ The site is plain HTML, CSS and JavaScript with no build step. Each script is on
 | Ledger | `cabinet`, `curios`, `weekly`, `carry`, `wonders` |
 | Backstage | also `backstage`, `bookcase`, `curator`, `houselog`, `parcels`, `promos`, `tv`, `reanimate` |
 
-`curios.js` loads four more by itself: `games.js`, `subject.js`, `shelves.js`, `motion.js`. Their version tags are in `curios.js`, not in the pages.
+`curios.js` loads five more by itself: `games.js`, `subject.js`, `notebook.js`, `shelves.js`, `motion.js`. Their version tags are in `curios.js`, not in the pages.
 
 ## The house
 
@@ -44,6 +44,7 @@ A room is drawn inside the study's own box: `rooms.js` puts a layer over each fa
 | `games.js` | The tenancy agreement, the gaming table, and "View as visitor" | `PeculiariumGames` |
 | `wonders.js` | Seasonal outfits, the visiting specimen, the locked drawer, weather on the jar | `PeculiariumWonders` |
 | `carry.js` | The ledger's rank, with a line for each game, and "Bring your collection" | |
+| `notebook.js` | The lodger's notebook, on every page and in every room: found, still to find, the rules. Reads the keep, `games.js` (the rule books), `weekly.js`, `subject.js`, `wonders.js`. Saves nothing | `PeculiariumNotebook` (`open`, `close`) |
 | `keeping.js` | Keeping House, phase 2: where Petunia and Atticus are and what they are doing, worked out from the date and Boston's clock. Saves nothing. Loaded by `games.js` on Marie's devices only | `PeculiariumKeeping` (`at(date)`) |
 | **`keep.js`** | **The shared keep: finds, rank and settings in one place ** | `PeculiariumKeep` |
 | `reanimate.js` | The reanimation scene | `PeculiariumReanimate` |

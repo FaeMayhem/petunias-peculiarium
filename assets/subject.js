@@ -169,7 +169,7 @@
 
   function collectOrgan(id) { return Keep.finds.add("organs", id); }
 
-  window.PeculiariumSubject = { on: worksOn, cardMark: cardMark, mark: mark, skull: skull, total: total, collectOrgan: collectOrgan, frame: FRAME, works: WORKS };
+  window.PeculiariumSubject = { on: worksOn, cardMark: cardMark, mark: mark, skull: skull, total: total, collectOrgan: collectOrgan, frame: FRAME, works: WORKS, names: ORGAN_NAMES };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ledger); else ledger();
   document.addEventListener("pec-games", function () { var sec = document.getElementById("subject"); if (worksOn()) ledger(); else if (sec) sec.remove(); });
 })();

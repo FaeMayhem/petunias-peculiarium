@@ -13,8 +13,9 @@
   // the Subject (body game): marks on cards, the chart in the ledger
   // the games of the house (which ones you've opted into) load first; the Subject asks them before showing anything
   (function () {
-    var gj = document.createElement("script"); gj.src = root + "assets/games.js?v=8"; gj.async = false; document.head.appendChild(gj);
-    var sj = document.createElement("script"); sj.src = root + "assets/subject.js?v=5"; sj.async = false; document.head.appendChild(sj);
+    var gj = document.createElement("script"); gj.src = root + "assets/games.js?v=9"; gj.async = false; document.head.appendChild(gj);
+    var sj = document.createElement("script"); sj.src = root + "assets/subject.js?v=6"; sj.async = false; document.head.appendChild(sj);
+    var nj = document.createElement("script"); nj.src = root + "assets/notebook.js?v=1"; nj.async = false; document.head.appendChild(nj);   // the lodger's notebook, on every page
     var bj = document.createElement("script"); bj.src = root + "assets/shelves.js?v=7"; bj.async = false; document.head.appendChild(bj);
     var mj = document.createElement("script"); mj.src = root + "assets/motion.js?v=1"; mj.async = true; document.head.appendChild(mj);
   })();
@@ -1102,7 +1103,7 @@
   document.addEventListener("pointerdown", function (e) {
     lastTouch = Date.now();
     if (!comps.length || calm()) return;
-    if (e.target.closest && e.target.closest(".companion, .bell-menu, .bell-btn, .access-panel, .access-btn, .room-tone")) return;
+    if (e.target.closest && e.target.closest(".companion, .bell-menu, .bell-btn, .access-panel, .access-btn, .room-tone, .nb-btn, .nb-wrap")) return;
     comps.forEach(function (c, i) {
       if (c.hold > Date.now()) return;
       var side = i === 0 ? -1 : 1;

@@ -29,6 +29,7 @@
     try { return new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()); }
     catch (e) { return new Date().toISOString().slice(0, 10); }
   }
+  window.PeculiariumWeekly = { finds: FINDS.slice().sort(function (a, b) { return a.from < b.from ? -1 : 1; }), today: today() };   // for the notebook
   var out = FINDS.filter(function (f) { return f.from <= today(); });
   if (!out.length) return;
   out.sort(function (a, b) { return a.from < b.from ? -1 : 1; });
