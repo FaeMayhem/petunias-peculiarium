@@ -13,7 +13,7 @@ import { Reflector } from '../vendor/three/Reflector.js';
 import { MeshoptDecoder } from '../vendor/three/meshopt_decoder.module.js';
 
 const $ = id => document.getElementById(id);
-const D = 'assets/parlor-baked/', V = '?v=1', SRC = ['gas', 'fire', 'lamp'];
+const D = 'assets/parlor-baked/', V = '?v=2', SRC = ['gas', 'fire', 'lamp'];
 let curator = false; try { curator = localStorage.getItem('pec-curator') === '1'; } catch (e) {}
 if (!curator) {
   $('pb-wait').innerHTML = 'This room isn’t ready for company.<br><a href="index.html">Back to the house</a>';
@@ -142,7 +142,7 @@ async function main() {
   /* ---------- the fire: three sheets of flame, each drawn afresh from moving noise (the same flame as the live parlor's) ---------- */
   const fp = Y(info.lights.L_fire.at);
   const flameSrc = {
-    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false,
+    transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false,   // laid over the bricks, not added to them: added light vanished against the bright firebox (Marie, 27 Dec: "it needs more visible flame")
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: `precision mediump float; varying vec2 vUv; uniform float t; uniform float seed; uniform float lit;
       float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -160,13 +160,13 @@ async function main() {
         c = mix(c, vec3(1.0, 0.8, 0.32), smoothstep(0.25, 0.7, ht));
         c = mix(c, vec3(1.0, 0.96, 0.78), smoothstep(0.65, 1.0, ht) * (1.0 - y));
         c = mix(c, vec3(0.3, 0.4, 1.0), smoothstep(0.1, 0.0, y) * 0.3);
-        float a = f * smoothstep(0.0, 0.05, y) * (0.55 + 0.45 * q2);
-        gl_FragColor = vec4(c, a);
+        float a = f * smoothstep(0.0, 0.05, y) * (0.78 + 0.22 * q2);
+        gl_FragColor = vec4(c * 1.12, a);
       }` };
-  const flames = q.get('flames') === '0' ? [] : [[0, 0.5, 0.52, 0], [-0.09, 0.4, 0.42, 0.6], [0.1, 0.38, 0.38, -0.7]].map(([x, w, hgt, ry], i) => {
+  const flames = q.get('flames') === '0' ? [] : [[0, 0.66, 0.6, 0], [-0.14, 0.5, 0.5, 0.5], [0.15, 0.48, 0.46, -0.6], [0.02, 0.4, 0.4, 1.3]].map(([x, w, hgt, ry], i) => {
     const g = new THREE.PlaneGeometry(w, hgt); g.translate(0, hgt / 2, 0);
     const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ ...flameSrc, uniforms: { t: { value: i * 3.7 }, seed: { value: i * 1.9 + 0.3 }, lit: { value: 1 } } }));
-    m.position.set(fp.x + x, 0.2, fp.z - 0.06 + i * 0.012); m.rotation.y = ry; m.renderOrder = 5; scene.add(m); return m; });
+    m.position.set(fp.x + x, 0.19, fp.z - 0.09 + i * 0.014); m.rotation.y = ry; m.renderOrder = 5; scene.add(m); return m; });
 
   /* ---------- the shine: an all-round picture of the room as it is lit now, for polished things to reflect ---------- */
   const cubeRT = new THREE.WebGLCubeRenderTarget(128, { type: THREE.HalfFloatType }), cube = new THREE.CubeCamera(0.1, 20, cubeRT);
