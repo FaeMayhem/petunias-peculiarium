@@ -21,7 +21,7 @@ for (const size of Object.keys(T.SIZES)) {
       }
       await p.goto('/ledger.html');
       assert.match(await p.locator('#ledger-progress').innerText(), /^10 of 10/); assert.equal(await p.locator('#ledger .jar.got').count(), 10); assert.ok(await p.locator('#ledger-prize').isVisible());
-      assert.match(await p.locator('#rank-badge').innerText(), /dresser/i, 'three jars a week go toward rank'); assert.match(await p.locator('#rank-games').innerText(), /7 more finds are waiting/); assert.match(await p.locator('#collector-mark').innerText(), /Yours is Curator/); assert.deepEqual(v.seen.errors, []);
+      assert.match(await p.locator('#rank-badge').innerText(), /dresser/i, 'three jars a week go toward rank'); assert.match(await p.locator('#rank-games').innerText(), /7 more finds are waiting/); assert.deepEqual(v.seen.errors, []);
     } finally { await v.close(); }
   });
   test(`the find that comes with an episode is saved and shown in the ledger (${size})`, async () => {
@@ -34,7 +34,7 @@ for (const size of Object.keys(T.SIZES)) {
   });
 }
 test('someone who already has finds sees the right rank, and nothing they had is changed', async () => {
-  for (const [n, name, next] of [[0, 'A Visitor', '3 marks to Dresser'], [2, 'A Visitor', '1 mark to Dresser'], [3, 'A Dresser', '3 marks to House Pupil'], [6, 'A House Pupil', '5 marks to Demonstrator of Anatomy'], [10, 'A House Pupil', '1 mark to Demonstrator of Anatomy']]) {
+  for (const [n, name, next] of [[0, 'A Visitor', '3 marks to Dresser'], [2, 'A Visitor', '1 mark to Dresser'], [3, 'A Dresser', '3 marks to House Pupil'], [6, 'A House Pupil', '5 marks to Resurrectionist'], [10, 'A House Pupil', '1 mark to Resurrectionist']]) {
     const v = await T.visitor(house, 'phone', { 'pec-specimens': some(n) });
     try {
       await v.page.clock.setFixedTime(new Date('2027-01-20T17:00:00Z')); await v.page.goto('/ledger.html'); const b = v.page.locator('#rank-badge');
@@ -77,14 +77,13 @@ test('an organ collected for The Works fills its place once, and leaves the epis
     assert.deepEqual(Object.keys(await T.saved(p, 'pec-organs')), ['heart']); assert.deepEqual(await T.saved(p, 'pec-weekly'), { salts: 9 });
   } finally { await v.close(); }
 });
-test('the ledger has one line for each game someone plays, and doesn’t mention the others; only Marie sees the ladder', async () => {
+test('the ledger has one line for each game someone plays, and doesn’t mention the others', async () => {
   const lines = async (games, more) => {
     const v = await T.visitor(house, 'phone', { 'pec-specimens': some(5), 'pec-weekly': { salts: 1 }, 'pec-games': games, ...more }), p = v.page;
-    try { await p.goto('/ledger.html'); const t = await p.locator('#rank-games li b').allInnerTexts(); assert.deepEqual(v.seen.errors, []); return [t, await p.locator('.rb-mine').count()]; } finally { await v.close(); }
+    try { await p.goto('/ledger.html'); const t = await p.locator('#rank-games li b').allInnerTexts(); assert.deepEqual(v.seen.errors, []); return t; } finally { await v.close(); }
   };
-  assert.deepEqual(await lines({ signed: true, house: false, works: false }), [['The Jar Hunt', 'From the episodes'], 0]);
-  assert.deepEqual(await lines({ signed: true, house: true, works: true }), [['The Jar Hunt', 'From the episodes', 'The Works', 'Keeping House'], 0]);
-  assert.equal((await lines({ signed: true }, { 'pec-curator': '1' }))[1], 1);
+  assert.deepEqual(await lines({ signed: true, house: false, works: false }), ['The Jar Hunt', 'From the episodes']);
+  assert.deepEqual(await lines({ signed: true, house: true, works: true }), ['The Jar Hunt', 'From the episodes', 'The Works', 'Keeping House']);
 });
 test('a calling card brings its jars, adds them to what is here, and the rank follows', async () => {
   const v = await T.visitor(house, 'phone', { 'pec-specimens': { splinter: 111 }, 'pec-games': { signed: true } }), p = v.page;
@@ -95,11 +94,26 @@ test('a calling card brings its jars, adds them to what is here, and the rank fo
     assert.match(await p.locator('#rank-badge').innerText(), /Dresser/); const f = await T.saved(p, 'pec-specimens'); assert.equal(f.splinter, 111); assert.equal(Object.keys(f).length, 3);
   } finally { await v.close(); }
 });
-test('a teacup’s gilding and a pinned note still go by the ten specimens alone', async () => {
-  const v = await T.visitor(house, 'desktop', { 'pec-specimens': some(6), 'pec-weekly': { salts: 1 } }), p = v.page; let sent = null;
+test('a pinned note carries the writer’s rank, with the seal if they have it, inside forty letters', async () => {
+  const pin = async (keep, name) => {
+    const v = await T.visitor(house, 'desktop', keep), p = v.page; let sent = null;
+    try {
+      await p.clock.setFixedTime(new Date('2027-01-20T17:00:00Z'));
+      await p.route(/workers\.dev/, (r) => { if (r.request().method() === 'POST' && /notes/.test(r.request().url())) sent = r.request().postDataJSON(); return r.fulfill({ json: { ok: false, error: 'test' }, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } }); });
+      await p.goto('/noticeboard.html#pin'); await p.locator('[name=message]').fill('Hello'); await p.locator('[name=name]').first().fill(name); await p.waitForTimeout(3500); await p.locator('form button[type=submit]').first().click(); await p.waitForTimeout(800);
+      return sent && sent.name;
+    } finally { await v.close(); }
+  };
+  assert.equal(await pin({}, 'Ann'), 'Ann'); assert.equal(await pin({ 'pec-specimens': some(6) }, 'Ann'), 'Ann \u27672');
+  const full = await pin({ 'pec-specimens': some(10), 'pec-weekly': { salts: 1 }, 'pec-collector': '1' }, 'N'.repeat(40)); assert.equal(full, 'N'.repeat(35) + ' \u27673 \u2766'); assert.equal(full.length, 40);
+});
+test('notes on the board show the new ranks, old notes included, and nobody loses a seal', async () => {
+  const v = await T.visitor(house, 'desktop'), p = v.page, names = ['Plain', 'Old one \u27671', 'Old two \u27672', 'Old sealed \u2766', 'New \u27674', 'Top \u27675 \u2766'];
   try {
-    await p.route(/workers\.dev/, (r) => { if (r.request().method() === 'POST') sent = r.request().postDataJSON(); return r.fulfill({ json: { ok: false, error: 'test' }, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } }); });
-    await p.goto('/noticeboard.html#pin'); await p.locator('[name=message]').fill('Hello'); await p.locator('[name=name]').first().fill('Ann'); await p.waitForTimeout(3500); await p.locator('form button[type=submit]').first().click(); await p.waitForTimeout(800);
-    assert.equal(sent && sent.name, 'Ann \u27672');
+    await p.route(/workers\.dev/, (r) => r.fulfill({ json: { ok: true, notes: names.map((name, i) => ({ id: i + 1, name, message: 'Hello there', colour: 'bone', created_at: '2026-12-20 12:00:00' })), stickers: [] }, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } }));
+    await p.goto('/noticeboard.html'); await p.getByText('Old sealed').waitFor();
+    const got = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll('.note')].filter((n) => n.querySelector('.sig')).map((n) => { const r = n.querySelector('.rank'), t = n.querySelector('.sig').cloneNode(true); t.querySelectorAll('span').forEach((s) => s.remove()); return [t.textContent.trim(), [r ? r.textContent : '', !!n.querySelector('.seal')]]; })));
+    const want = { Plain: ['', false], 'Old one': ['Dresser', false], 'Old two': ['House Pupil', false], 'Old sealed': ['House Pupil', true], New: ['Demonstrator of Anatomy', false], Top: ['Mad Scientist', true] };
+    for (const k in want) assert.deepEqual(got[k], want[k], k); assert.deepEqual(v.seen.errors, []);
   } finally { await v.close(); }
 });

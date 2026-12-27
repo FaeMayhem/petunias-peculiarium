@@ -81,7 +81,7 @@
   if (token && !PREVIEW) call('/society/me', { token: token }).then(function (j) { if (j.ok) { remember(null, j.member); paintShelf(); } }).catch(function () {});
   function hasRoom() { return !!(token && me); }
   function jarsFound() { var C = window.PeculiariumCurios; var out = {}; if (C) C.specimens.forEach(function (s) { if (C.found[s.id]) out[s.id] = 1; }); if (me && me.jars) Object.keys(me.jars).forEach(function (k) { if (me.jars[k]) out[k] = 1; }); return out; }
-  function rankNow() { return window.PeculiariumKeep.collector().level; }   // the gilding on a teacup: the collector's mark, 0 to 3 (the worker keeps no higher). The ledger's rank is another thing
+  function rankNow() { return window.PeculiariumKeep.collector().level; }   // the gilding on a teacup: for the ten specimens alone, 0 to 3 (the worker keeps no higher). The ledger's rank is another thing
   function curatorKey() { return lsRaw('pec-curator-key') || ''; }
 
   /* ---------- pictures: the teacup, the sigil, an envelope ---------- */

@@ -9,8 +9,8 @@
 
      PeculiariumKeep.finds.has('specimens', 'splinter')     .add('weekly', 'salts')   .all('organs')   .merge('specimens', {...})
                                                             .fromCard(member.jars), the jars that come with a calling card
-     PeculiariumKeep.rank()                                 the one rank, shown only in the ledger: { level, name, marks, next, more, opens, waiting, games }
-     PeculiariumKeep.collector()                            the collector's mark on notes and teacups, for the ten specimens: { level, name, n, total }
+     PeculiariumKeep.rank()                                 the one rank, for the ledger and pinned notes: { level, name, marks, next, more, opens, waiting, games }
+     PeculiariumKeep.collector()                            how far along the ten specimens are, for the gilding on a teacup: { level (0 to 3), n, total }
      PeculiariumKeep.settings.get('calm')                   .set('calm', true)
      PeculiariumKeep.games.all()                            what the tenancy agreement holds: { signed, house, works, later }   .answer({ house, works }, later)
      PeculiariumKeep.on(function (what) { ... })            told of every change made on this page: { kind, id } or { setting, value }
@@ -69,21 +69,21 @@
     return merge("specimens", m);
   }
 
-  /* ---------- the one rank ladder (games plan, 16 Dec 2026), shown only in the ledger ----------
-     PROPOSED: the names and the numbers are Marie's to confirm. To change one, change it here; nothing else knows them.
+  /* ---------- the one rank ladder (games plan, 16 Dec 2026), shown in the ledger, and beside the name on a pinned note ----------
+     Names, order and numbers confirmed by Marie, 27 Dec. To change one, change it here; nothing else knows them.
+     Pinned notes keep a rank by its place in this list, so change names freely but don't slip a new one into the middle.
      Every find is a mark. marks = how many a rank asks for; from = a day before which nobody has it (Boston date).
      The pace: an episode's find each week from 3 January, plus seven others, is 22 by the finale on 11 April 2027. */
-  var PROPOSED = true;
   var LADDER = [
     { name: "Visitor", marks: 0 },
     { name: "Dresser", marks: 3 },
     { name: "House Pupil", marks: 6 },
-    { name: "Demonstrator of Anatomy", marks: 11 },
-    { name: "Resurrectionist", marks: 16 },
+    { name: "Resurrectionist", marks: 11 },
+    { name: "Demonstrator of Anatomy", marks: 16 },
     { name: "Mad Scientist", marks: 22, from: "2027-04-11" }
   ];
   // what feeds it, and how many marks each may add in a week (Sunday to Saturday, Boston). Anything over waits its turn and goes in
-  // by itself the next week: nothing is lost, nothing has to be done, and staying away costs nothing. Also proposed.
+  // by itself the next week: nothing is lost, nothing has to be done, and staying away costs nothing.
   // Keeping House adds nothing yet; when it opens to visitors, give it a kind of find above and a line here.
   var FEEDS = [
     { id: "jars", name: "The Jar Hunt", kinds: ["specimens", "visitors"], week: 3 },
@@ -112,14 +112,13 @@
     LADDER.forEach(function (r, i) { if (marks >= r.marks && (!r.from || today >= r.from)) level = i; });
     var up = LADDER[level + 1] || null;
     return { level: level, name: LADDER[level].name, marks: marks, next: up ? up.name : null, more: up ? Math.max(0, up.marks - marks) : 0, opens: up && up.from && today < up.from ? up.from : null,
-      waiting: games.reduce(function (n, g) { return n + g.waiting; }, 0), games: games, proposed: PROPOSED };
+      waiting: games.reduce(function (n, g) { return n + g.waiting; }, 0), games: games };
   }
 
-  /* ---------- the collector's mark (10 Dec 2026): on notes pinned to the board and on teacups, for the ten specimens only ---------- */
-  var COLLECTOR = ["", "Apprentice", "Anatomist", "Curator"];
+  /* ---------- the ten specimens alone: how much gilding a teacup has earned, 0 to 3 (the worker keeps no higher) ---------- */
   function collector() {
     var ids = counted("specimens"), total = ids ? ids.length : 10, n = count("specimens"), level = n >= total ? 3 : n >= 6 ? 2 : n >= 3 ? 1 : 0;
-    return { level: level, name: COLLECTOR[level], n: n, total: total };
+    return { level: level, n: n, total: total };
   }
 
   /* ---------- settings: where each one lives, and how it is written there ---------- */

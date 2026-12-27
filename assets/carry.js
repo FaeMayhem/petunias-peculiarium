@@ -6,7 +6,7 @@
   if (!box) return;
   var C = window.PeculiariumCurios;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-  // The one rank (games plan, 16 Dec): worked out by the shared keep from every game you play, and shown here and nowhere else.
+  // The one rank (games plan, 16 Dec): worked out by the shared keep from every game you play, and shown here and on the notes you pin.
   // One line for each game. A game you haven't joined isn't mentioned.
   function rankBadge() {
     var rb = document.getElementById('rank-badge'), K = window.PeculiariumKeep; if (!rb) return;
@@ -24,11 +24,7 @@
     if (K.settings.get('house')) lines.push(['Keeping House', 'the neighbours haven’t moved in yet']);
     var box = document.getElementById('rank-games'); if (!box) return;
     box.innerHTML = '<ul>' + lines.map(function (l) { return '<li><b>' + l[0] + '</b> ' + l[1] + '</li>'; }).join('') + '</ul>' +
-      (r.waiting ? '<p class="small rb-wait">' + n(r.waiting, 'more find is', 'more finds are') + ' waiting to be written in. The ledger takes a few from each game every week, and does it by itself.</p>' : '') +
-      (r.proposed && get('pec-curator') === '1' ? '<details class="small rb-mine"><summary>Only you see this: the ladder, for you to confirm</summary><ol>' +
-        K.ladder().map(function (x) { return '<li>' + x.name + ': ' + (x.marks ? n(x.marks, 'mark', 'marks') : 'from the start') + (x.from ? ', and not before April 11' : '') + '</li>'; }).join('') + '</ol></details>' : '');
-    var cm = document.getElementById('collector-mark');
-    if (cm) cm.textContent = 'Notes you pin on the board carry a collector’s mark, for the ten specimens alone: Apprentice at three, Anatomist at six, and Curator with the whole collection and its wax seal.' + (c.level ? ' Yours is ' + c.name + '.' : '');
+      (r.waiting ? '<p class="small rb-wait">' + n(r.waiting, 'more find is', 'more finds are') + ' waiting to be written in. The ledger takes a few from each game every week, and does it by itself.</p>' : '');
   }
   rankBadge(); window.PeculiariumKeep.on(rankBadge); document.addEventListener('pec-games', rankBadge);
   function set(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }

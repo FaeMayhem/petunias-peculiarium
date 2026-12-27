@@ -121,7 +121,7 @@ Everything that saves finds or settings now goes through it: `weekly`, `subject`
 
 Two things look alike and are separate:
 
-- **Rank** (`rank()`): the one ladder, shown only in the ledger. `LADDER` (names and marks) and `FEEDS` (what counts, and how many marks a week each may add) are at the top of that part of `keep.js`. **Proposed: the names and numbers are Marie's to confirm.** Rank is worked out from the finds each time and never saved. Marks over a week's limit wait and go in by themselves. The top rank opens with the finale, 11 April 2027.
-- **The collector's mark** (`collector()`): Apprentice, Anatomist, Curator, on pinned notes and teacups, for the ten specimens only. The worker keeps it as 0 to 3.
+- **Rank** (`rank()`): the one ladder, shown in the ledger and beside the name on a pinned note (as its place in the list, so don't insert a rank in the middle). `LADDER` (names and marks) and `FEEDS` (what counts, and how many marks a week each may add) are at the top of that part of `keep.js`. Marie confirmed the names, order and numbers on 27 December. Rank is worked out from the finds each time and never saved. Marks over a week's limit wait and go in by themselves. The top rank opens with the finale, 11 April 2027.
+- **A teacup's gilding** (`collector()`): 0 to 3, for the ten specimens only. The worker keeps it as `rank`. It has no names any more; Apprentice, Anatomist and Curator are gone.
 
 The episode finds (`weekly`) are their own kind. They are not pieces of the Subject (`organs`).

@@ -23,7 +23,7 @@ test('everything a returning visitor already has is read, and only looking chang
     'pec-games': { signed: true, '': true, house: false, works: true }, 'pec-access': { big: true, calm: false }, 'pec-clock-off': '1', 'pec-air': '0.3', 'pec-kitchen': { range: 1 } };
   const s = drawer(old), before = s.dump(), K = keep(s);
   assert.equal(K.finds.count('specimens'), 3); assert.ok(K.finds.has('weekly', 'salts')); assert.ok(K.finds.has('organs', 'heart')); assert.equal(K.finds.has('specimens', 'broom'), false);
-  assert.deepEqual(plain(K.collector()), { level: 1, name: 'Apprentice', n: 3, total: 10 });
+  assert.deepEqual(plain(K.collector()), { level: 1, n: 3, total: 10 });
   assert.equal(K.rank().marks, 5, 'three jars, one episode find, one organ');
   assert.equal(K.settings.get('big'), true); assert.equal(K.settings.get('calm'), false); assert.equal(K.settings.get('contrast'), null);
   assert.equal(K.settings.get('clock'), false); assert.equal(K.settings.get('air'), 0.3); assert.equal(K.settings.get('works'), true); assert.equal(K.settings.get('house'), false);
@@ -51,10 +51,10 @@ test('jars brought by a calling card are added, never taken away', () => {
   assert.deepEqual(s.json('pec-specimens'), { splinter: 111, teeth: 1 });
   assert.deepEqual(plain(K.finds.merge('specimens', null)), []);
 });
-test('the collector’s mark changes at three, six and the whole collection, which also earns the wax seal', () => {
+test('a teacup’s gilding changes at three, six and the whole collection, which also earns the wax seal', () => {
   const s = drawer(), K = keep(s), names = [];
-  TEN.forEach((id) => { K.finds.add('specimens', id); names.push(K.collector().name); });
-  assert.deepEqual(names, ['', '', 'Apprentice', 'Apprentice', 'Apprentice', 'Anatomist', 'Anatomist', 'Anatomist', 'Anatomist', 'Curator']);
+  TEN.forEach((id) => { K.finds.add('specimens', id); names.push(K.collector().level); });
+  assert.deepEqual(names, [0, 0, 1, 1, 1, 2, 2, 2, 2, 3]);
   assert.equal(s.getItem('pec-collector'), '1'); assert.equal(s.getItem('pec-earned'), '1');
 });
 test('something saved that is not on the list is kept but does not count', () => {
@@ -84,6 +84,7 @@ test('a misspelt kind or setting is refused instead of quietly saved somewhere n
 /* ---------- the one rank ---------- */
 const long = (n) => Object.fromEntries(TEN.slice(0, n).map((id) => [id, 1])), on = (day) => Date.parse(day + 'T17:00:00Z');
 const weekly = (from, n) => Object.fromEntries(Array.from({ length: n }, (_, i) => ['ep' + i, on(from) + i * 7 * 864e5]));
+test('the ranks are the ones Marie confirmed, in her order', () => { assert.deepEqual(plain(keep(drawer()).ladder()).map((r) => r.name + ' ' + r.marks), ['Visitor 0', 'Dresser 3', 'House Pupil 6', 'Resurrectionist 11', 'Demonstrator of Anatomy 16', 'Mad Scientist 22']); });
 test('the ladder has one top, goes up, and every rung has its own name', () => {
   const L = plain(keep(drawer()).ladder()); assert.equal(L[0].marks, 0); assert.equal(new Set(L.map((r) => r.name)).size, L.length);
   for (let i = 1; i < L.length; i++) assert.ok(L[i].marks > L[i - 1].marks);
@@ -101,12 +102,12 @@ test('each rung is reached at its own number of marks, and the ledger can say wh
 test('a listener who finds each episode’s thing and explores a little is a Mad Scientist on the day of the finale, not before', () => {
   const had = { 'pec-specimens': long(7), 'pec-weekly': weekly('2027-01-03', 15) }, upTo = (now) => ({ ...had, 'pec-weekly': Object.fromEntries(Object.entries(had['pec-weekly']).filter((e) => e[1] <= Date.parse(now))) });
   const at = (now) => keep(drawer(upTo(now)), { now }).rank();
-  assert.equal(at('2027-02-14T18:00:00Z').level < 5, true, '14 February is not the end'); assert.equal(at('2027-04-04T18:00:00Z').name, 'Resurrectionist'); assert.equal(at('2027-04-11T18:00:00Z').name, 'Mad Scientist');
+  assert.equal(at('2027-02-14T18:00:00Z').level < 5, true, '14 February is not the end'); assert.equal(at('2027-04-04T18:00:00Z').name, 'Demonstrator of Anatomy'); assert.equal(at('2027-04-11T18:00:00Z').name, 'Mad Scientist');
 });
 test('someone who plays everything waits for the finale too, and is told so', () => {
   const s = () => drawer({ 'pec-specimens': long(10), 'pec-weekly': weekly('2027-01-03', 11), 'pec-organs': weekly('2027-01-03', 11) });
   const before = keep(s(), { now: '2027-04-10T20:00:00Z' }).rank(), after = keep(s(), { now: '2027-04-11T05:00:00Z' }).rank();
-  assert.equal(before.name, 'Resurrectionist'); assert.equal(before.more, 0); assert.equal(before.opens, '2027-04-11'); assert.equal(after.name, 'Mad Scientist'); assert.equal(after.next, null);
+  assert.equal(before.name, 'Demonstrator of Anatomy'); assert.equal(before.more, 0); assert.equal(before.opens, '2027-04-11'); assert.equal(after.name, 'Mad Scientist'); assert.equal(after.next, null);
 });
 test('each game adds only so many marks a week; the rest wait and go in by themselves', () => {
   const s = drawer({ 'pec-specimens': Object.fromEntries(TEN.map((id) => [id, on('2027-01-05')])) }), marks = (day) => plain(keep(s, { now: day + 'T17:00:00Z' }).rank());

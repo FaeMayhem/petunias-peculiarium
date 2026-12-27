@@ -32,10 +32,11 @@
     ["wax-seal", "Collector's wax seal", "svg", true], ["drifting-ghost", "The ghost who got out", "svg", true]
   ];
   var SEAL = " \u2766";
-  // the collector's mark travels in the name: " \u2767" + 1, 2 or 3. It goes by the ten specimens alone; the rank in the ledger is another thing
-  var RANKS = ["", "Apprentice", "Anatomist", "Curator"];
+  // the writer's rank that day travels in the name: " \u2767" and its place in the one ladder (assets/keep.js), before any seal.
+  // Notes from before 27 Dec 2026 have 1, 2 or 3 for three, six or all ten jars, or only a seal, which is worth a House Pupil's marks
+  var RANKS = window.PeculiariumKeep ? window.PeculiariumKeep.ladder().map(function (r) { return r.name; }) : [], SEALED = 2;
   var rankFor = function () {
-    var K = window.PeculiariumKeep; return K && window.PeculiariumCurios ? K.collector().level : 0;
+    var K = window.PeculiariumKeep; return K && window.PeculiariumCurios ? K.rank().level : 0;
   };
   var isCollector = function () { try { return localStorage.getItem("pec-collector") === "1"; } catch (e) { return false; } };
   var stickerSrc = function (name) {
@@ -89,13 +90,14 @@
     var name = String(n.name || "");
     var sealed = name.slice(-SEAL.length) === SEAL;
     if (sealed) name = name.slice(0, -SEAL.length);
-    var rank = 0, rm = name.match(/ \u2767([123])$/);
+    var rank = 0, rm = name.match(/ \u2767([1-9])$/);
     if (rm) { rank = +rm[1]; name = name.slice(0, -3); }
-    if (sealed) rank = 3;
+    if (sealed && !rank) rank = SEALED;
+    if (!RANKS[rank]) rank = 0;
     el.innerHTML = '<div class="paper" style="clip-path:' + deckle(seed) + '">' +
       '<p class="msg">' + esc(n.message) + "</p>" +
       (link ? '<p class="att"><a href="' + esc(link) + '" rel="nofollow noopener ugc" target="_blank">&#128206; See what they pinned</a></p>' : "") +
-      '<p class="sig"><span class="sr-only">Signed </span>' + esc(name || "A visitor") + (rank ? ' <span class="rank r' + rank + '">' + RANKS[rank] + "</span>" : "") + "</p></div>" +
+      '<p class="sig"><span class="sr-only">Signed </span>' + esc(name || "A visitor") + (rank ? ' <span class="rank' + (rank === RANKS.length - 1 ? " r3" : "") + '">' + RANKS[rank] + "</span>" : "") + "</p></div>" +
       (sealed ? '<img class="seal" src="' + here + 'assets/stickers/wax-seal.svg" alt="Sealed with a collector\'s wax seal">' : "");
     return el;
   }
@@ -242,8 +244,10 @@
       err.textContent = "";
       var sealIt = form.querySelector("[name=seal]");
       var data = {
-        name: sealIt && sealIt.checked ? (form.name.value.trim().slice(0, 38) || "A collector") + SEAL :
-              rankFor() ? (form.name.value.trim().slice(0, 37) || "A visitor") + " \u2767" + rankFor() : form.name.value,
+        name: (function () {   // forty letters at most, the marks included
+          var sealing = !!(sealIt && sealIt.checked), r = rankFor(), tail = (r ? " \u2767" + r : "") + (sealing ? SEAL : "");
+          return tail ? (form.name.value.trim().slice(0, 40 - tail.length) || (sealing ? "A collector" : "A visitor")) + tail : form.name.value;
+        })(),
         message: msg.value,
         link: form.link.value,
         colour: (form.querySelector("[name=colour]:checked") || {}).value,
