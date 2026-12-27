@@ -82,7 +82,7 @@ def footer(up):
       <p>Write to Petunia: <a href="mailto:{MAIL}">{MAIL}</a></p>
     </div>
   </footer>
-  <script src="{up}assets/cabinet.js?v=11" defer></script>
+  <script src="{up}assets/cabinet.js?v=12" defer></script>
   <script src="{up}assets/curios.js?v=57" defer></script>
   <script src="{up}assets/wonders.js?v=22" defer></script>
 </body>
@@ -114,6 +114,8 @@ TRANSCRIPTS = [
      "episodes/ep06-boon-appetit.html", "1fet7oP2iwjuxGEWfpxsG2"),
     ("ep07.txt", "ep07-a-long-winters-nap", "A Long Winter's Nap", "Episode 7",
      "episodes/ep07-a-long-winters-nap.html", "6cUBqzifhmZUbzPgkpKoQg"),
+    ("ep08.txt", "ep08-the-telephone-in-the-tomb", "The Telephone in the Tomb", "Episode 8",
+     "episodes/ep08-the-telephone-in-the-tomb.html", "35gkl2gUYiZS3vFkjMzyAo"),
 ]
 
 SPEAKER = re.compile(r"^([A-Z][A-Z .'\-]{1,40}):\s*(.*)$")
@@ -436,6 +438,47 @@ NEW_EPISODES = {
                "“Just a Little Drink,” Paul Whiteman and His Orchestra, 1925. Public domain.",
                "Drawer, cork, pour, wind, clock and church bell sounds: BigSoundBank (CC0).",
                "Bar chatter, footsteps in snow, lamp and cabinet sounds: Pixabay."],
+    ),
+    "ep08-the-telephone-in-the-tomb": dict(
+        release="2026-12-27",
+        kicker='Season 1, Episode 8 · <span class="tag">Dark history</span>',
+        title="The Telephone in the Tomb",
+        tagline="December 1910, the receiving tomb at Mount Auburn Cemetery",
+        desc="Sources and transcript for Episode 8: Mary Baker Eddy's winter in the receiving tomb at Mount Auburn, the guards, the telephone, and the safety coffins before it.",
+        spotify="35gkl2gUYiZS3vFkjMzyAo", transcript="ep08-the-telephone-in-the-tomb",
+        chapters=[("0:00", "The drawer opens"), ("1:41", "The winter vault"), ("3:24", "A death at Chestnut Hill"),
+                  ("4:41", "The sealing"), ("5:33", "The watch"), ("7:29", "Bells for the dead"),
+                  ("11:38", "She will rise"), ("13:19", "Into the concrete"), ("14:16", "The centurion"),
+                  ("15:00", "Spring"), ("16:08", "Marie's footnotes"), ("23:57", "Goodnight"),
+                  ("25:24", "From the archive: “Auld Lang Syne”")],
+        story=["In December 1910, Mary Baker Eddy, the founder of Christian Science, died at eighty-nine and went into the receiving tomb at Mount Auburn Cemetery. Her people sealed her in a bronze coffin, wired the vault for electric light, put a telephone on the wall, and locked guards inside with her day and night. Then, on the day before New Year's Eve, her old pupil Augusta Stetson told the newspapers that Mrs. Eddy would rise again. Petunia walks out to Mount Auburn in the snow to see the watch for herself, by way of the safety coffins of the 1800s and one very unlucky assistant.",
+               "Then Marie's footnotes: the telephone legend you'll still hear around Boston, the concrete grave and the memorial built over it, Mount Auburn's receiving tombs, Robert Todd Lincoln's 597 days in a Vermont vault, a Dartmouth body-snatching in 1895, Augusta Stetson's last years, and why northern New England still buries its winter dead in the spring. And a letter arrives from someone who signs himself A."],
+        note="This episode describes death and burial, grave robbing for anatomy, and one footnote mentions a suicide. Nothing graphic.",
+        images=[],
+        visit="Mrs. Eddy's memorial is at Mount Auburn Cemetery in Cambridge. Of the two receiving tombs she may have waited in, the one on Greenbrier Path is still standing.",
+        sources=[
+            ("Mary Baker Eddy Library, “The Mary Baker Eddy Memorial in Mount Auburn Cemetery”", "https://www.marybakereddylibrary.org/research/memorial-in-mt-auburn-cemetary/"),
+            ("AP, “Mary Baker Glover Eddy dies of pneumonia,” 4 December 1910", "https://newspapers.lib.utah.edu/details?id=7370082"),
+            ("AP, “Burial of Mrs. Eddy,” December 1910", "https://newspapers.lib.utah.edu/details?id=7372096"),
+            ("The Dominion (Wellington), 25 February 1911, “Mrs. Eddy's Funeral: Armed Men Guard the Body”", "https://paperspast.natlib.govt.nz/newspapers/DOM19110225.2.77"),
+            ("The Dominion (Wellington), 11 February 1911, “Mrs. Eddy”", "https://paperspast.natlib.govt.nz/newspapers/DOM19110211.2.89"),
+            ("Evening Post (Wellington), 17 February 1911, “Christian Scientists”", "https://paperspast.natlib.govt.nz/newspapers/EP19110217.2.17"),
+            ("New York Tribune, 30 December 1910, page 1", "https://chroniclingamerica.loc.gov/lccn/sn83030214/1910-12-30/ed-1/seq-1/"),
+            ("New Zealand Herald, 23 November 1928, “Mrs. Augusta Stetson”", "https://paperspast.natlib.govt.nz/newspapers/NZH19281123.2.17"),
+            ("Mary Baker Eddy Papers, “Augusta E. Stetson”", "https://mbepapers.org/people/person_stetson_augusta.html"),
+            ("Mount Auburn Cemetery, “Auburn Court Crypts and Historic Receiving Tomb”", "https://mountauburn.org/?p=5283"),
+            ("Franz Vester, US Patent 81,437, “Improved Burial-Case,” 1868", "https://patents.google.com/patent/US81437"),
+            ("Michel de Karnice-Karnicki, US Patent 572,119, 1896", "https://patents.google.com/patent/US572119"),
+            ("Seven Days, “What Are Those Stone Caves in Many Vermont Cemeteries?”", "https://www.sevendaysvt.com/arts-culture/what-are-those-stone-caves-in-many-vermont-cemeteries-31528778/"),
+            ("Times Argus, “Dr. Gifford: From body snatcher to hospital founder”", "https://www.timesargus.com/dr-gifford-from-body-snatcher-to-hospital-founder/article_8dfe14a9-745b-5888-8e5d-0e8d44fd7fc7.html"),
+            ("Universal Hub, “The phone at Mary Baker Eddy's tomb” (reader comments)", "https://universalhub.com/node/77378"),
+            ("Discography of American Historical Recordings, Frank C. Stanley", "https://adp.library.ucsb.edu/names/100299"),
+        ],
+        music=["“Petunia's Peculiarium” theme.",
+               "“Auld Lang Syne,” Frank C. Stanley, Victor 4328, 1905. Courtesy of University of California, Santa Barbara Library.",
+               "Drawer, vault door, iron gate, telephone bell, clock and church bell sounds: BigSoundBank (CC0).",
+               "Winter wind, footsteps in snow, paper, lamp and cabinet sounds: Pixabay.",
+               "Atticus is voiced by Max."],
     ),
 }
 
