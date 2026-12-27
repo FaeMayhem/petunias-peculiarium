@@ -1,10 +1,12 @@
-/* The experiment room (11 Dec 2026): Petunia's test bench for real-time 3D.
+/* The front parlor (26 Dec 2026; it was the experiment room from 11 Dec): the visiting parlor, in real-time 3D. Marie: it
+   keeps on as a room for trying things in (the fire here is drawn live).
+   Was: the experiment room, Petunia's test bench for real-time 3D.
    three.js r170, kept in this folder so older iPads don't need import maps.
    Renders only when something changes, like the walk-in. */
 import * as THREE from './three.module.min.js';
 import { GLTFLoader } from './GLTFLoader.js';
 import { OutlineEffect } from './OutlineEffect.js';
-import { furnish } from './lush.js?v=6';
+import { furnish } from './lush.js?v=7';
 
 const $ = id => document.getElementById(id);
 // Open to anyone who wanders in (Marie, 11 Dec). Testers and Petunia also get the test bench and a note to Marie.
@@ -59,7 +61,7 @@ function main() {
   renderer.shadowMap.enabled = LV.shadow > 0;
   renderer.domElement.addEventListener('webglcontextlost', e => {
     e.preventDefault(); const lower = Math.max(1, detail - 1); try { localStorage.setItem('pec-exp-detail', String(lower)); } catch (er) {}
-    card('The lamps have gone out at detail ' + detail + '. Too many pillows for one little room, I expect. It will come back at detail ' + lower + '.');
+    card('The lamps have gone out at detail ' + detail + '. Too many cushions for one parlor, I expect. It will come back at detail ' + lower + '.');
   });
   renderer.shadowMap.type = LV.soft ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
   view.appendChild(renderer.domElement);
@@ -169,18 +171,19 @@ function main() {
   wainscot(-RZ, 0.1, 'z', RX, -1); wainscot(1.25, RZ, 'z', RX, -1);
   wainscot(-0.55, 0.95, 'z', -RX, 1);   // under the window (rail sits below the sill)
 
-  /* ---------- the bed (made in Blender, bed.glb) on a rug ---------- */
+  /* ---------- the rug before the hearth ---------- */
   add(new THREE.PlaneGeometry(2.4, 1.5), M.rug, 0, 0.004, -0.2, { rot: [-Math.PI / 2, 0, Math.PI / 2], cast: false });
 
   /* ---------- a painting over the bed, hung from the picture rail ---------- */
   new THREE.TextureLoader().load('assets/house/paintings/nightmare.png', t => {
     t.colorSpace = THREE.SRGBColorSpace;
-    const pz = -RZ + 0.035, py = 2.18, pw = 0.9, ph = 0.74;
-    add(new THREE.PlaneGeometry(pw, ph), noInk(new THREE.MeshLambertMaterial({ map: t })), 0, py, pz + 0.012, { cast: false,
-      tap: () => say(pick(['The Nightmare. Fuseli, 1781. Everyone asks why it’s over the bed. I sleep beautifully.', 'The little fellow on her chest is an incubus. He came with the frame.'])) });
+    const pz = -RZ + 0.035, py = 2.02, pw = 0.62, ph = 0.51, px = -1.5;
+    add(new THREE.PlaneGeometry(pw, ph), noInk(new THREE.MeshLambertMaterial({ map: t })), px, py, pz + 0.012, { cast: false,
+      tap: () => say(pick(['The Nightmare. Fuseli, 1781. Callers ask why it hangs in the parlor. It keeps the visits short.', 'The little fellow on her chest is an incubus. He came with the frame.'])) });
     [[0, py + ph / 2 + 0.04, pw + 0.16, 0.08], [0, py - ph / 2 - 0.04, pw + 0.16, 0.08], [-pw / 2 - 0.04, py, 0.08, ph], [pw / 2 + 0.04, py, 0.08, ph]]
-      .forEach(([x, y, w, h]) => add(B(w, h, 0.05), M.brass, x, y, pz));
-    [-1, 1].forEach(sd => wire(new THREE.Vector3(sd * 0.3, py + ph / 2 + 0.08, pz + 0.005), new THREE.Vector3(sd * 0.05, H - 0.42, pz + 0.01)));
+      .forEach(([x, y, w, h]) => add(B(w, h, 0.05), M.brass, px + x, y, pz));
+    [-1, 1].forEach(sd => wire(new THREE.Vector3(px + sd * 0.2, py + ph / 2 + 0.08, pz + 0.005), new THREE.Vector3(px + sd * 0.05, H - 0.42, pz + 0.01)));
+    mirrorDirty = true;
     req();
   });
 
@@ -206,7 +209,7 @@ function main() {
   add(B(0.02, 0.32, 0.02), M.wood, 0, 2.32, dz - 0.02);
   const plate = canvasTex(256, 64, (g, w, h) => {
     g.fillStyle = '#c0913c'; g.fillRect(0, 0, w, h); g.strokeStyle = '#6a4a1a'; g.lineWidth = 6; g.strokeRect(4, 4, w - 8, h - 8);
-    g.fillStyle = '#2a1608'; g.font = '30px "IM Fell English", Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('EXPERIMENTS', w / 2, h / 2 + 2);
+    g.fillStyle = '#2a1608'; g.font = '28px "IM Fell English", Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('FRONT PARLOR', w / 2, h / 2 + 2);
   });
   add(B(0.36, 0.09, 0.01), toon('#ffffff', { map: plate }), 0, 1.72, dz - 0.07, { rot: [0, Math.PI, 0] });
 
@@ -264,11 +267,12 @@ function main() {
   let ceilingOn = true;
   function setCeiling(on) {
     ceilingOn = on; ceilingLight.visible = on;
-    M.bulb.emissiveIntensity = on ? 1 : 0; M.bulb.color.set(on ? '#fff2c0' : '#8a8070'); req();
+    M.bulb.emissiveIntensity = on ? 1 : 0; M.bulb.color.set(on ? '#fff2c0' : '#8a8070'); mirrorDirty = true; req();
   }
 
-  /* ---------- nightstand, lamp, potions ---------- */
-  const ns = new THREE.Group(); ns.position.set(1.12, 0, -1.65); scene.add(ns);
+  /* ---------- the lamp table by the settee (it was the nightstand), lamp, potions ---------- */
+  const Lamp = { x: 1.32, z: 0.2 };
+  const ns = new THREE.Group(); ns.position.set(Lamp.x, 0, Lamp.z); scene.add(ns);
   add(B(0.46, 0.62, 0.4), M.wood, 0, 0.31, 0, { parent: ns });
   add(B(0.5, 0.03, 0.44), M.woodL, 0, 0.635, 0, { parent: ns });
   add(B(0.36, 0.14, 0.01), M.woodL, 0, 0.48, 0.205, { parent: ns });
@@ -278,42 +282,40 @@ function main() {
   const shade = add(C(0.08, 0.17, 0.18, 20, 1), M.shade, -0.08, 0.98, -0.04, { parent: ns, tap: () => { click(); setLamp(!lampOn); } });
   shade.material.side = THREE.DoubleSide;
   const lamp = new THREE.PointLight('#ffb862', 2.2, 4.5, 1.2);
-  lamp.position.set(1.04, 0.95, -1.69); scene.add(lamp);
+  lamp.position.set(Lamp.x - 0.08, 0.95, Lamp.z - 0.04); scene.add(lamp);
   let lampOn = true;
-  function setLamp(on) { lampOn = on; lamp.visible = on; M.shade.emissiveIntensity = on ? 0.8 : 0; req(); }
+  function setLamp(on) { lampOn = on; lamp.visible = on; M.shade.emissiveIntensity = on ? 0.8 : 0; mirrorDirty = true; req(); }
   [['#3aa05a', 0.1, 0.11], ['#4060c0', 0.16, 0.0], ['#b02838', 0.04, -0.12]].forEach(([c, x, z], i) => {
     const mat = toon(c, { emissive: new THREE.Color(c), emissiveIntensity: 0.45 });
     add(C(0.022, 0.026, 0.09 + i * 0.02, 12), mat, x, 0.69 + i * 0.01, z, { parent: ns });
     add(new THREE.SphereGeometry(0.014, 8, 6), M.wood, x, 0.745 + i * 0.02, z, { parent: ns, cast: false });
   });
   add(B(0.3, 0.25, 0.3), noInk(new THREE.MeshBasicMaterial({ visible: false })), 0.1, 0.75, 0, { parent: ns, cast: false,
-    tap: () => say(pick(['Even in here. Especially in here.', 'Green to wake, blue to sleep, red for the days I can’t decide.', 'Don’t uncork the green one. It remembers being opened.'])) });
+    tap: () => say(pick(['Even in the parlor. Especially in the parlor.', 'Green to wake, blue to sleep, red for the days I can’t decide.', 'Don’t uncork the green one. It remembers being opened.'])) });
 
   /* ---------- light: moonlight through the window, and a little ambient ---------- */
   scene.add(new THREE.AmbientLight('#8a88b8', 0.8));
   const hallGlow = new THREE.PointLight('#ffc080', 0.9, 3.2, 1.5); hallGlow.position.set(0, 2.2, RZ - 0.4); scene.add(hallGlow);   // the hall lamp, through the transom
   const moon = new THREE.DirectionalLight('#9aa8e0', 0.6); moon.position.set(-3, 2.6, 0.4); scene.add(moon);
 
-  /* ---------- the bed itself ---------- */
-  new GLTFLoader().load('assets/experiment/bed.glb', gltf => {
-    const bed = gltf.scene; bed.position.set(0, 0, -1.07);
-    bed.traverse(o => {
-      if (!o.isMesh) return;
-      const old = o.material, name = old.name || '';
-      o.material = name === 'brass' ? M.brass : toon(old.color.clone());
-      o.castShadow = o.receiveShadow = true;
-      o.userData.tap = () => say(pick(['Walk round it. Go on. The bed in my rooms is only a picture; this one has a back.', 'A moth on the headboard. Carved. I checked.', 'Feather pillows. The bolster is horsehair, and it knows it.']));
-      tappable.push(o);
-    });
-    scene.add(bed); $('wait').remove(); req();
-    if (!sessionStorage.getItem('pec-exp-hi')) { sessionStorage.setItem('pec-exp-hi', '1');
-      setTimeout(() => say(curator ? 'My experiment room. Nothing in here is finished.' : 'You weren’t meant to find this one. Well. Mind the wiring.'), 600);
-      if (tester && !curator) setTimeout(() => $('note').classList.add('on'), 5200); }
-  }, undefined, () => { $('wait').textContent = 'The bed wouldn’t come in. Try again later.'; });
+  /* ---------- what moves: the fire (20 frames a second, only while the page is in view and someone has been here lately) ---------- */
+  const ticks = [], mirrors = []; let mirrorDirty = false, lastTouch = performance.now(), fireGoing = true, tickTimer = 0, lastTick = 0;
+  const IDLE_MS = 180000;   // (Marie: nothing left running when nobody's there) three minutes untouched and the fire banks itself
+  function tickLoop() {
+    clearInterval(tickTimer);
+    tickTimer = setInterval(() => {
+      if (document.hidden || !fireGoing) return;
+      const now = performance.now(), dt = Math.min(0.1, (now - (lastTick || now)) / 1000); lastTick = now;
+      if (now - lastTouch > IDLE_MS) { if (bank) bank(); return; }
+      let any = false; ticks.forEach(f => { if (f(dt) !== false) any = true; }); if (any) req();
+    }, 50);
+  }
+  let bank = null, relight = null, autoBanked = false;
+  ['pointerdown', 'keydown', 'wheel'].forEach(ev => addEventListener(ev, () => { lastTouch = performance.now(); if (autoBanked) { autoBanked = false; if (relight) relight(); } }, { passive: true }));
 
   /* ---------- looking about ---------- */
-  let mode = 'stand', yaw = 0.08, pitch = -0.16, orbit = 0.55, tilt = 0.42, dist = 3.0, fov = 62;
-  const EYE0 = new THREE.Vector3(0.25, 1.55, 1.7), eye = EYE0.clone(), target = new THREE.Vector3(0, 0.75, -1.07);
+  let mode = 'stand', yaw = -0.18, pitch = -0.2, orbit = 0.55, tilt = 0.42, dist = 3.0, fov = 62;
+  const EYE0 = new THREE.Vector3(-0.7, 1.58, 1.85), eye = EYE0.clone(), target = new THREE.Vector3(0, 0.7, -0.5);
   function place() {
     camera.fov = fov; camera.updateProjectionMatrix();
     if (mode === 'stand') {
@@ -362,7 +364,7 @@ function main() {
     get: () => mode === 'stand' ? fov / 62 : walkZ,
     set: v => { if (mode === 'stand') fov = 62 * v; else setWalk(v); req(); },
     move: (x, z) => { if (mode === 'stand') { eye.x = THREE.MathUtils.clamp(x, -RX + 0.3, RX - 0.3); eye.z = THREE.MathUtils.clamp(z, -RZ + 0.3, RZ - 0.2); req(); } },
-    reset: () => { eye.copy(EYE0); yaw = 0.08; pitch = -0.16; orbit = 0.55; tilt = 0.42; setWalk(1); fovStand = 62; req(); } });
+    reset: () => { eye.copy(EYE0); yaw = -0.18; pitch = -0.2; orbit = 0.55; tilt = 0.42; setWalk(1); fovStand = 62; req(); } });
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
   function hit(x, y) {
     ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
@@ -377,6 +379,7 @@ function main() {
   function req() { if (!pending) { pending = true; requestAnimationFrame(frame); } }
   function frame(t) {
     pending = false; place();
+    if (mirrorDirty && mirrors.length) { mirrorDirty = false; try { mirrors.forEach(f => f()); } catch (e) { mirrors.length = 0; } }
     const t0 = performance.now();
     useInk ? ink.render(scene, camera) : renderer.render(scene, camera);
     costs.push(performance.now() - t0); stamps.push(t);
@@ -410,7 +413,7 @@ function main() {
     e.preventDefault();
     const msg = $('noteMsg').value.trim(), err = $('noteErr');
     if (msg.length < 2) { err.textContent = 'Write something first, dear.'; return; }
-    const dev = `[Experiment room] ${innerWidth}×${innerHeight} @${devicePixelRatio}x · ${$('read').textContent} · ink ${useInk ? 'on' : 'off'}, shadows ${ceilingLight.castShadow ? 'on' : 'off'}, sharpness ${sharp} · ${navigator.userAgent.slice(0, 160)}`;
+    const dev = `[Front parlor] ${innerWidth}×${innerHeight} @${devicePixelRatio}x · ${$('read').textContent} · ink ${useInk ? 'on' : 'off'}, shadows ${ceilingLight.castShadow ? 'on' : 'off'}, sharpness ${sharp} · ${navigator.userAgent.slice(0, 160)}`;
     err.textContent = 'Posting…';
     fetch('data/notes.json', { cache: 'no-store' }).then(r => r.json()).then(c => String(c.api_url || '').replace(/\/$/, ''))
       .then(api => fetch(api + '/letter', { method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -436,12 +439,21 @@ function main() {
       o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + d); } catch (e) {}
   }
   function click() { tone(1800, 0.04, 'square', 0.04); }
+  // the parlor organ: a held chord on reedy waves, a little out of tune with itself
+  function organ() { [[196, 0], [246.9, 0.03], [293.7, 0.06], [392.4, 0.09]].forEach(([f, d]) => setTimeout(() => { tone(f, 1.6, 'sawtooth', 0.018); tone(f * 1.004, 1.6, 'square', 0.008); }, d * 1000)); }
   function knock() { [0, 260, 420].forEach(ms => setTimeout(() => tone(70, 0.12, 'square', 0.05, 50), ms)); }
 
   /* ---------- Victorian maximalism: pillows, canopy, chaise, palms, paintings, the Turkish corner (12 Dec) ---------- */
-  try {
-    furnish({ scene, toon, noInk, canvasTex, say: (...a) => say(...a), pick: (...a) => pick(...a), req: () => req(), tappable, M, RX, RZ, H, Bed: { z: -1.07 }, lite, LV, renderer });
-  } catch (e) { console.error(e); }   // if the furnishings fail, the plain room still stands
+  const K = { scene, toon, noInk, canvasTex, say: (...a) => say(...a), pick: (...a) => pick(...a), req: () => req(), tappable, M, RX, RZ, H, Bed: { z: -1.07 }, lite, LV, renderer, Lamp, ticks, mirrors,
+    fire: on => { fireGoing = on; lastTick = 0; mirrorDirty = true; }, organ: () => organ() };
+  try { furnish(K); } catch (e) { console.error(e); }   // if the furnishings fail, the plain room still stands
+  bank = () => { autoBanked = true; if (K.bankFire) K.bankFire(); }; relight = () => { if (K.lightFire) K.lightFire(); };
+  tickLoop();
+  setTimeout(() => { mirrorDirty = true; req(); }, 1500);   // once the paintings are in, let the glass look at the room
+  { const w = $('wait'); if (w) w.remove(); }
+  if (!sessionStorage.getItem('pec-exp-hi')) { sessionStorage.setItem('pec-exp-hi', '1');
+    setTimeout(() => say(curator ? 'The front parlor. The fire’s new. Tell me if it looks like fire.' : 'The front parlor. Sit down, you’re expected. Well. You’re here, which comes to the same thing.'), 600);
+    if (tester && !curator) setTimeout(() => $('note').classList.add('on'), 5200); }
 
   req();
 }

@@ -228,7 +228,7 @@
 "thing-a-skull-made-into-a-candle-lamp",
 "thing-her-toilette-carved-mahogany-poppies-and-petunia",
 "thing-the-wardrobe-one-door-open-on-her-gowns",
-"thing-a-brass-plate-experiments-through-there",
+"thing-a-brass-plate-it-still-says-experiments-it-s-the",
 "thing-a-strongbox-marked-parcels",
 "thing-the-writing-desk-the-scripts",
 "thing-a-birdcage-with-a-very-small-skeleton-in-it",
@@ -1247,9 +1247,9 @@
 "curator": true
 },
 {
-"id": "thing-a-brass-plate-experiments-through-there",
+"id": "thing-a-brass-plate-it-still-says-experiments-it-s-the",
 "kind": "thing",
-"title": "A brass plate: Experiments. Through there.",
+"title": "A brass plate. It still says Experiments. It’s the front parlor now, through there.",
 "text": "",
 "where": [
 "private"
@@ -1896,7 +1896,7 @@
 "id": "thing-a-heap-of-coal",
 "kind": "thing",
 "title": "A heap of coal",
-"text": "What’s left of it. I keep a little for the look of the thing.",
+"text": "Coal. What’s left of it. I keep a little for the look of the thing.",
 "where": [
 "beyond"
 ],

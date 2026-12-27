@@ -345,7 +345,7 @@
   var KEYS = [['out', 'The front door', '#c49a48'], ['street', 'The front gate, to the street', '#3a3a40'], ['gatel', 'Up the hill, to the burying ground gates', '#3a3a40'], ['copps', 'Copp’s Hill burying ground', '#6a7a5a'], ['gater', 'Down the hill, to the wharf', '#4a6a80'], ['hall', 'The hall', '#c49a48'], ['library', 'The library', '#b07a3a'], ['occult', 'Behind the chained case', '#5a2a6a'], ['astro', 'Celandine’s astrology room', '#2a3a6a'], ['beyond', 'Behind the linen cupboard', '#c8d4e8'], ['parlor', 'The séance parlor', '#b07a3a'],
     ['music', 'The music room', '#c49a48'], ['map', 'The map room', '#c49a48'], ['kitchen', 'The kitchen', '#8a8a90'], ['glass', 'The glasshouse', '#6a9a70'],
     ['land', 'The landing', '#c49a48'], ['bath', 'The bathroom', '#8a8a90'], ['attic', 'The attic', '#7a6a5a'], ['roof', 'The roof', '#4a5a8a'], ['lab', 'The cellar: the laboratory', '#5a5a60'],
-    ['tunnels', 'Atticus’s tunnels', '#4a4a50'], ['society', 'The Society room', '#a03040'], ['private', 'Petunia’s rooms', '#2a2a30'], ['mine', 'Marie’s room', '#8a5aa0'], ['experiment', 'The experiment room', '#6a8a7a'], ['room3d', 'Your room in 3D (test run)', '#8a5aa0'], ['sandbox', 'The sandbox (Claude’s experiments)', '#7a7a6a'], ['archive', 'The experiments archive', '#2c3d33'], ['board', 'The board (behind the wardrobe)', '#a02020'], ['refuge', 'My office under Archway Street', '#6a5a4a'], ['wing', 'The Lodger Wing', '#c49a48'],  ['penelope', 'Penelope’s room', '#9a2a2a']];
+    ['tunnels', 'Atticus’s tunnels', '#4a4a50'], ['society', 'The Society room', '#a03040'], ['private', 'Petunia’s rooms', '#2a2a30'], ['mine', 'Marie’s room', '#8a5aa0'], ['experiment', 'The front parlor', '#6a8a7a'], ['room3d', 'Your room in 3D (test run)', '#8a5aa0'], ['sandbox', 'The sandbox (Claude’s experiments)', '#7a7a6a'], ['archive', 'The experiments archive', '#2c3d33'], ['board', 'The board (behind the wardrobe)', '#a02020'], ['refuge', 'My office under Archway Street', '#6a5a4a'], ['wing', 'The Lodger Wing', '#c49a48'],  ['penelope', 'Penelope’s room', '#9a2a2a']];
   // Copp's Hill is its own real-3D page and still being built: only Petunia's own devices have the key for now (Marie, 21 Dec 2026)
   function copps() { creak();
     // after hours the chain is still on, but somebody didn't snap the padlock shut (Marie, 22 Dec: let them feel they're getting away with it)
@@ -1193,7 +1193,7 @@
           fade('Past the gowns…', function () { location.href = 'lab/board.html'; }); });
       }],
       door: ['The door, back to the Society room', function () { creak(); go('society', 'door'); }],
-      experiments: ['A brass plate: Experiments. Through there.', function () { creak(); expNotice('private'); }],
+      experiments: ['A brass plate. It still says Experiments. It’s the front parlor now, through there.', function () { creak(); expNotice('private'); }],
       strongbox: ['A strongbox marked Parcels', function () { say('The parcels. Mine to open.'); }],
       desk: ['The writing desk: the scripts', function () { card('<h2>The writing desk</h2><p class="rm-hand">The scripts, the season plan, the parcels, the post. Everything that runs the place.</p><p><a class="soc-btn" href="backstage-7q2x.html">Open the drawer: backstage</a></p>'); }],
       cage: ['A birdcage with a very small skeleton in it', function () { tone(1800, .15, 'sine', .03); setTimeout(function () { tone(2100, .15, 'sine', .03); }, 180); say('Pip. He still sings, on the anniversary. Don’t ask which anniversary.'); }],
@@ -1342,12 +1342,12 @@
     new MutationObserver(function (m, o) { if (!document.body.contains(f)) { stopSpin(); o.disconnect(); } }).observe(document.body, { childList: true, subtree: true });
   }
 
-  /* ---------- the notice on the experiment room door (16 Dec, Marie) ---------- */
+  /* ---------- the notice on the front parlor's door (it was the experiment room until 26 Dec; Marie, 16 Dec) ---------- */
   function expNotice(from) {
-    var f = card('<h2>Notice</h2><p class="rm-hand" style="font-size:1.1em">THE EXPERIMENT ROOM</p>' +
-      '<p>This room is where the house tries out new textures and new ways of building. It may glitch, load slowly, or look different from the rest of the house. That is the point of it.</p>' +
+    var f = card('<h2>Notice</h2><p class="rm-hand" style="font-size:1.1em">THE FRONT PARLOR</p>' +
+      '<p>The visiting parlor, where I receive callers. It is built differently from the rest of the house, and it is still where the house tries new things: the fire in there is a real one, more or less. It may glitch or load slowly.</p>' +
       '<p class="rm-sig">P. Pickman, proprietor</p><div class="rm-btns"><button type="button" class="soc-btn" data-a="in">Go in anyway</button><button type="button" class="soc-btn" data-a="no">Not now</button></div>');
-    f.querySelector('[data-a="in"]').addEventListener('click', function () { closeFrame(); creak(); fade('The experiment room…', function () { location.href = 'experiment.html?from=' + from; }); });
+    f.querySelector('[data-a="in"]').addEventListener('click', function () { closeFrame(); creak(); fade('The front parlor…', function () { location.href = 'experiment.html?from=' + from; }); });
     f.querySelector('[data-a="no"]').addEventListener('click', closeFrame);
   }
 
@@ -1429,7 +1429,7 @@
     });
     // the corridor runs on to the experiment room (open to anyone who wanders, Marie 11 Dec)
     tap(L, 'front', 'The corridor, running on', ...B('front', 'corridor', [250, 160, 574, 760]), function () {
-      say(pick('cor', ['It goes on further than the house is wide. There’s a door at the end that wasn’t there yesterday.', 'More rooms down there, for the lodgers to come. And one that isn’t for lodgers.']));
+      say(pick('cor', ['It goes on further than the house is wide. There’s a door at the end that wasn’t there yesterday.', 'More rooms down there, for the lodgers to come. And the front parlor, which has ended up at the back. Houses do that.']));
       setTimeout(function () { expNotice('wing'); }, 1400);
     });
   }

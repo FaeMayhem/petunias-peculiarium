@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-  <title>The experiment room | Petunia's Peculiarium</title>
+  <title>The front parlor | Petunia's Peculiarium</title>
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#120d10">
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
@@ -54,20 +54,20 @@
   </style>
 </head>
 <body>
-  <div id="view" aria-label="The experiment room, in 3D. Drag to look around; tap things."></div>
+  <div id="view" aria-label="The front parlor, in 3D. Drag to look around; tap things."></div>
   <p class="wait" id="wait">Lighting the lamps…</p>
 
   <div class="bar top">
-    <h1>The experiment room</h1>
+    <h1>The front parlor</h1>
     <button type="button" id="mStand" aria-pressed="true">Stand in the room</button>
-    <button type="button" id="mWalk" aria-pressed="false">Walk round the bed</button>
+    <button type="button" id="mWalk" aria-pressed="false">Walk round the room</button>
   </div>
 
   <div class="bar bot">
     <a class="btn" id="back" href="index.html?room=wing">&larr; The corridor</a>
     <span>
       <button type="button" id="bNote">Something wrong? Tell Marie</button>
-      <button type="button" id="bPics">Blender pictures</button>
+      <button type="button" id="bPics" hidden style="display:none">Blender pictures</button>
       <button type="button" id="bTest" aria-expanded="false">Test settings</button>
     </span>
   </div>
@@ -121,6 +121,6 @@
   </div>
 
   <script src="assets/stepback.js?v=1"></script>
-  <script type="module" src="assets/experiment/room.js?v=9"></script>
+  <script type="module" src="assets/experiment/room.js?v=10"></script>
 </body>
 </html>
