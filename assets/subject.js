@@ -5,15 +5,15 @@
    - Nos. 1-10: the frame (the ten brass specimens). Nos. 11-22: the works (organs, one jar at a time
      with the episodes; No. 22 arrives last and by other means). No. 23: the coat (the finale, Apr 11).
    - The ledger shows "The Subject": a faint outline that fills in as pieces are found.
-   - Organs are kept in localStorage pec-organs ({id: time}); collect with PeculiariumSubject.collectOrgan(id).
+   - Finds go through the shared keep (assets/keep.js): the frame is its kind "specimens", the works its kind "organs"
+     (pec-organs, {id: time}). Collect an organ with PeculiariumSubject.collectOrgan(id).
    Loaded by curios.js on every page. */
 (function () {
   "use strict";
   var me = document.currentScript;
   var root = me ? me.src.replace(/assets\/subject\.js.*$/, "") : "/";
-  var ST = root + "assets/stickers/";
+  var ST = root + "assets/stickers/", Keep = window.PeculiariumKeep;
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
-  function jget(k) { try { return JSON.parse(localStorage.getItem(k) || "{}") || {}; } catch (e) { return {}; } }
 
   // the frame: specimen id, number, bone, which drawings (index into BONES)
   var FRAME = [
@@ -40,8 +40,8 @@
     liver: "the liver", spleen: "the spleen", stomach: "the stomach", kidneys: "the kidneys", guts: "the guts", pineal: "the pineal gland" };
 
   function frameOf(id) { for (var i = 0; i < FRAME.length; i++) if (FRAME[i][0] === id) return FRAME[i]; return null; }
-  function found() { return jget("pec-specimens"); }
-  function organs() { return jget("pec-organs"); }
+  function found() { return Keep.finds.all("specimens"); }
+  function organs() { return Keep.finds.all("organs"); }
   function total() {
     var f = found(), o = organs(), n = 0;
     FRAME.forEach(function (b) { if (f[b[0]]) n++; });
@@ -167,10 +167,7 @@
     if (location.hash === "#subject") setTimeout(function () { var s = document.getElementById("subject"); if (s) s.scrollIntoView({ block: "start" }); }, 300);
   }
 
-  function collectOrgan(id) {
-    var o = organs(); if (o[id]) return false;
-    o[id] = Date.now(); ls("pec-organs", JSON.stringify(o)); return true;
-  }
+  function collectOrgan(id) { return Keep.finds.add("organs", id); }
 
   window.PeculiariumSubject = { on: worksOn, cardMark: cardMark, mark: mark, skull: skull, total: total, collectOrgan: collectOrgan, frame: FRAME, works: WORKS };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ledger); else ledger();

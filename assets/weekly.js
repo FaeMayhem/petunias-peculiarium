@@ -1,7 +1,8 @@
 /* Petunia's Peculiarium: the weekly finds (the hunt that starts with Episode 9, 3 January 2027).
    Each episode's clue names a thing and a place. The thing turns up by itself on release day (Boston date), rattles now and
    then until somebody taps it, and stays findable afterwards. Finds have their own list in the ledger, apart from the ten
-   keyholes, so nobody's whispers or locked drawer move. Kept in this browser: localStorage pec-weekly {id: time}.
+   keyholes, so nobody's whispers or locked drawer move, and apart from the body game (The Works). Saved through the shared keep
+   (assets/keep.js, kind "weekly"), under the name it always had: pec-weekly {id: time}.
    Preview a date on the front page: ?scene-day=2027-01-03
    Hints about the hints (Marie, 21 Dec 2026), for people who find the show months later: every find wears a paper tag with its
    episode's number; a visitor's very first find says that things in the house belong to stories; only one find rattles at a time
@@ -21,9 +22,8 @@
   ];
   // curios.js gives nearly the same line on a first keyhole
   var FIRST = "That belongs to a story. Most things in here do. I tell them on Sundays.";
-  var me = document.currentScript, root = me ? me.src.replace(/assets\/weekly\.js.*$/, "") : "/", KEY = "pec-weekly";
-  function load() { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } }
-  function keep(f) { try { localStorage.setItem(KEY, JSON.stringify(f)); } catch (e) {} }
+  var me = document.currentScript, root = me ? me.src.replace(/assets\/weekly\.js.*$/, "") : "/", Keep = window.PeculiariumKeep;
+  function load() { return Keep.finds.all("weekly"); }
   function today() {
     var p = /[?&]scene-day=(\d{4}-\d{2}-\d{2})/.exec(location.search); if (p) return p[1];
     try { return new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()); }
@@ -94,7 +94,7 @@
       b.addEventListener("click", function () {
         var got = load(), fresh = !got[f.id], C = window.PeculiariumCurios;
         var first = fresh && !Object.keys(got).length && !(C && C.count());
-        if (fresh) { got[f.id] = Date.now(); keep(got); b.classList.remove("stirs"); try { var a = new Audio(root + "assets/audio/drawer.mp3"); a.volume = .5; a.play().catch(function () {}); } catch (e) {} }
+        if (fresh) { Keep.finds.add("weekly", f.id); b.classList.remove("stirs"); try { var a = new Audio(root + "assets/audio/drawer.mp3"); a.volume = .5; a.play().catch(function () {}); } catch (e) {} }
         card(f, fresh, first);
       });
       study.appendChild(b);

@@ -372,8 +372,7 @@
     var v = VISITORS.filter(function (x) { return x.m === now.m; })[0];
     if (!v || path.slice(-v.page.length) !== v.page) return;
     var key = now.y + "-" + ("0" + now.m).slice(-2);
-    var got = {};
-    try { got = JSON.parse(getLS("pec-visitors") || "{}") || {}; } catch (e) {}
+    var got = window.PeculiariumKeep.finds.all("visitors");
     var main = document.querySelector("main");
     var spot = main && (main.querySelectorAll("h2")[1] || main.querySelector("h2"));
     if (!spot) return;
@@ -383,7 +382,7 @@
     k.setAttribute("aria-label", "A small green keyhole that wasn't here before");
     k.innerHTML = '<img src="' + root + 'assets/icons/keyhole.svg" alt="" width="14" height="18">';
     k.addEventListener("click", function () {
-      got[key] = v.label; setLS("pec-visitors", JSON.stringify(got));
+      window.PeculiariumKeep.finds.add("visitors", key, v.label);
       k.classList.add("opened");
       var wrap = document.createElement("div");
       wrap.className = "specimen-card-wrap";
@@ -402,8 +401,7 @@
   function visitingLedger() {
     var box = document.getElementById("visitors");
     if (!box) return;
-    var got = {};
-    try { got = JSON.parse(getLS("pec-visitors") || "{}") || {}; } catch (e) {}
+    var got = window.PeculiariumKeep.finds.all("visitors");
     var keys = Object.keys(got).sort();
     var slip = "";
     if (now.d <= 7) {

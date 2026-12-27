@@ -51,3 +51,29 @@ test('finds made in two open tabs are both kept', async () => {
     assert.deepEqual(Object.keys(await T.saved(a, 'pec-specimens')).sort(), ['lantern', 'splinter']);
   } finally { await v.close(); }
 });
+test('an episode’s find stays apart from the body game, and tapping it again changes nothing', async () => {
+  const had = { splinter: 111 }, organs = { heart: 5 };
+  const v = await T.visitor(house, 'phone', { 'pec-specimens': had, 'pec-organs': organs, 'pec-games': { signed: true, house: false, works: true } }), p = v.page;
+  try {
+    await p.goto('/index.html?scene-day=2027-01-03'); const b = p.locator('.st-weekly').first(); await b.click(); const first = await T.saved(p, 'pec-weekly');
+    assert.deepEqual(Object.keys(first), ['salts']); await p.locator('.sc-close').click(); await b.click(); assert.deepEqual(await T.saved(p, 'pec-weekly'), first);
+    assert.deepEqual(await T.saved(p, 'pec-specimens'), had); assert.deepEqual(await T.saved(p, 'pec-organs'), organs);
+    assert.equal(await p.evaluate(() => window.PeculiariumSubject.total()), 2, 'the episode’s find is not a piece of the Subject'); assert.deepEqual(v.seen.errors, []);
+  } finally { await v.close(); }
+});
+test('a visiting specimen is saved under its month, and the ledger lists it with the ones from before', async () => {
+  const v = await T.visitor(house, 'phone', { 'pec-visitors': { '2026-12': 'A silver dime, warm to the touch' } }), p = v.page;
+  try {
+    await p.clock.setFixedTime(new Date('2027-01-05T17:00:00Z')); await p.goto('/episodes/ep02-lady-in-black.html'); await p.locator('.keyhole.visiting').click(); await p.locator('.visiting-card').waitFor();
+    const now = await T.saved(p, 'pec-visitors'); assert.deepEqual(Object.keys(now), ['2026-12', '2027-01']); assert.equal(now['2026-12'], 'A silver dime, warm to the touch');
+    await p.goto('/ledger.html'); assert.equal(await p.locator('#visitors li:not(.visitor-riddle)').count(), 2); assert.deepEqual(v.seen.errors, []);
+  } finally { await v.close(); }
+});
+test('an organ collected for The Works fills its place once, and leaves the episode finds alone', async () => {
+  const v = await T.visitor(house, 'phone', { 'pec-games': { signed: true, house: false, works: true }, 'pec-weekly': { salts: 9 } }), p = v.page;
+  try {
+    await p.goto('/ledger.html'); await p.locator('#subject').waitFor();
+    assert.deepEqual(await p.evaluate(() => { const S = window.PeculiariumSubject; return [S.collectOrgan('heart'), S.collectOrgan('heart'), S.total()]; }), [true, false, 1]);
+    assert.deepEqual(Object.keys(await T.saved(p, 'pec-organs')), ['heart']); assert.deepEqual(await T.saved(p, 'pec-weekly'), { salts: 9 });
+  } finally { await v.close(); }
+});
