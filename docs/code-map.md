@@ -45,7 +45,7 @@ A room is drawn inside the study's own box: `rooms.js` puts a layer over each fa
 | `wonders.js` | Seasonal outfits, the visiting specimen, the locked drawer, weather on the jar | `PeculiariumWonders` |
 | `carry.js` | The ledger's rank, with a line for each game, and "Bring your collection" | |
 | `notebook.js` | The lodger's notebook, on every page and in every room: found, still to find, the rules. Reads the keep, `games.js` (the rule books), `weekly.js`, `subject.js`, `wonders.js`. Saves nothing | `PeculiariumNotebook` (`open`, `close`) |
-| `keeping.js` | Keeping House, phase 2: where Petunia and Atticus are and what they are doing, worked out from the date and Boston's clock. Saves nothing. Loaded by `games.js` on Marie's devices only | `PeculiariumKeeping` (`at(date)`) |
+| `keeping.js` | Keeping House: where Petunia and Atticus are and what they are doing, worked out from the date and Boston's clock. On some days a question takes hold of her (`QUESTIONS`, `LOOKS`, `CAT`, `NOTES`, and the timings `FRAYING`, `GONE`, `AWAY`): she gets worse only while somebody is in the house, and Atticus sees to her if they leave. Loaded by `games.js` on Marie's devices only | `PeculiariumKeeping` (`at(date)`) |
 | **`keep.js`** | **The shared keep: finds, rank and settings in one place ** | `PeculiariumKeep` |
 | `reanimate.js` | The reanimation scene | `PeculiariumReanimate` |
 
@@ -79,6 +79,7 @@ All in `localStorage`. **Renaming or reshaping any of these would lose people's 
 | `pec-visitors` | `{ "2026-12": name }`, visiting specimens | wonders | keep |
 | `pec-collector`, `pec-earned` | `1` once all ten are found | curios, carry, society, keep | board, backstage, society |
 | `pec-messages`, `pec-waiting` | messages from beyond: read, and still waiting | curios | |
+| `pec-keeping` | how long you have watched Petunia absorbed today, and which of Atticus's notes you have had | keeping | notebook |
 | `pec-ghosts-seen`, `pec-companions` | the parade; the ghosts keeping you company | curios | curator |
 | `pec-extras-open`, `pec-been-board`, `pec-been-seance`, `pec-been-ep3`, `pec-seen-planchette` | which Extras drawers have opened, and why | curios, scene | curios |
 

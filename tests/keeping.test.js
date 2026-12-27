@@ -6,6 +6,7 @@ const window = {}; vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'assets/ke
 const K = window.PeculiariumKeeping, plain = (o) => JSON.parse(JSON.stringify(o));
 const DAYS = Array.from({ length: 40 }, (_, i) => new Date(Date.parse('2026-12-28') + i * 3 * 864e5).toISOString().slice(0, 10));
 const at = (day, minute) => K.at({ day, minute }), hour = (h, m) => ((h + 20) % 24) * 60 + (m || 0);   // minutes after four in the morning
+const inSpell = (d, m) => { const s = K.spellOf(d); return s && m >= s.start && m < s.end; };
 const every = (step, fn) => DAYS.forEach((d) => { for (let m = 0; m < 1440; m += step) fn(at(d, m), d, m); });
 
 test('Boston’s clock decides, in winter and in summer, and the night belongs to the day before', () => {
@@ -34,7 +35,7 @@ test('they walk: never more than one door a minute, through doors that exist', (
 test('they go to what answers their lowest need', () => {
   let checked = 0;
   for (const d of DAYS.slice(0, 6)) { let was = at(d, 0); for (let m = 1; m < 1440; m++) { const now = at(d, m);
-    if (!was.petunia.to && now.petunia.to && now.petunia.to !== 'private') {   // she has just made up her mind
+    if (!was.petunia.to && now.petunia.to && now.petunia.to !== 'private' && !inSpell(d, m)) {   // she has just made up her mind
       const n = now.petunia.lowest; assert.ok(K.things.some((t) => t.room === now.petunia.to && t.petunia && t.petunia.gives[n]), `${d} ${now.clock}: she wants ${n} and goes to ${now.petunia.to}`); checked++;
     } was = now; } }
   assert.ok(checked > 40, 'only ' + checked);
@@ -55,7 +56,7 @@ test('company comes from Petunia being in the same room', () => {
   let met = 0; every(10, (s) => { if (s.atticus.use === 'petunia' && s.atticus.room === s.petunia.room) met++; }); assert.ok(met > 100, 'they meet: ' + met);
 });
 test('the notes keep to what is true of them: she isn’t a ghost, he comes over and never comes home, and there are no numbers', () => {
-  const seen = new Set(); every(10, (s) => { seen.add(s.petunia.note); seen.add(s.atticus.note); });
+  const seen = new Set(); every(10, (s) => { seen.add(s.petunia.note.replace(/since \d+:\d\d [ap]\.m\./, 'since then')); seen.add(s.atticus.note); });
   seen.forEach((n) => { assert.doesNotMatch(n, /ghost|spirit|haunt|coming home|comes home|housemate|\d|undefined|—|in the (roof|landing)/i, n); assert.match(n, /^(Petunia is|Atticus (is|has come over))/); });
   assert.ok([...seen].some((n) => /has come over/.test(n)));
 });
@@ -71,7 +72,7 @@ for (const size of Object.keys(T.SIZES)) {
       assert.deepEqual(await said(), [want.petunia.note, want.atticus.note]); assert.deepEqual(await p.locator('.house-map .hm-who text').allTextContents(), ['Petunia', 'Atticus']);
       await p.locator('#keeping-house input').fill('0'); assert.match((await said())[1], /own place, underground/); assert.equal(await p.locator('#keeping-house output').innerText(), '4:00 a.m.');
       await p.locator('#keeping-house .kh-now').click(); assert.deepEqual(await said(), [want.petunia.note, want.atticus.note]);
-      assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'wider than the screen'); assert.deepEqual(v.seen.errors, []);
+      assert.ok(await p.evaluate(() => Math.max(innerWidth, document.documentElement.scrollWidth) <= screen.width + 1), 'wider than the screen'); assert.deepEqual(v.seen.errors, []);
     } finally { await v.close(); }
   });
   test(`in the house the note is there for Marie, clear of “Step out”, and goes when Keeping House is off (${size})`, async () => {
@@ -90,8 +91,62 @@ test('a visitor who has joined Keeping House sees nothing of it yet, and never d
     assert.equal(await p.locator('#keeping-house').isVisible(), false); assert.equal(asked.filter((u) => /keeping\.js/.test(u)).length, 0); assert.deepEqual(v.seen.errors, []);
   } finally { await v.close(); }
 });
-test('watching the neighbours saves nothing', async () => {
+test('watching the neighbours on an ordinary day saves nothing', async () => {
   const v = await T.visitor(house, 'desktop', HERS), p = v.page;
   try { await p.goto('/backstage-7q2x.html'); await p.locator('#keeping-house .kh-say p').first().waitFor(); await p.locator('#keeping-house input').fill('700');
     assert.deepEqual(await p.evaluate(() => Object.keys(localStorage).filter((k) => /keeping|neighbour/i.test(k))), []); assert.deepEqual(await T.saved(p, 'pec-games'), HERS['pec-games']); } finally { await v.close(); }
+});
+
+/* ---------- phase 3, step 1: a question takes hold of her ---------- */
+const SPELL = DAYS.find((d) => K.spellOf(d)), S = K.spellOf(SPELL), MID = S.start + 90;
+test('a question takes hold on some days, not most, and always lets go before bed', () => {
+  const s = DAYS.map((d) => K.spellOf(d)).filter(Boolean); assert.ok(s.length > 8 && s.length < 24, String(s.length));
+  s.forEach((x) => { assert.ok(x.thing && x.start >= 420 && x.end - x.start > 60 && x.end <= 1375); });
+  DAYS.forEach((d) => { const x = K.spellOf(d); if (x) for (let m = x.start + 15; m < x.end; m += 30) { const n = at(d, m).petunia; assert.equal(n.room, x.thing.room, d + ' ' + m); assert.ok(at(d, m).spell); } });
+});
+test('she looks worse only with time somebody has spent watching, and Vesalius gives up last', () => {
+  const g = (w) => K.at({ day: SPELL, minute: MID }, { watched: w }).spell;
+  assert.deepEqual([0, K.watch.fraying - 1, K.watch.fraying, K.watch.gone - 1, K.watch.gone].map((w) => g(w).stage), [0, 0, 1, 1, 2]);
+  assert.match(g(K.watch.fraying).cat, /supper/); assert.match(g(K.watch.gone).cat, /stopped asking/); assert.equal(at(SPELL, S.start - 5).spell, null);
+  [...K.looks, ...K.cat, ...Object.values(K.notes)].forEach((x) => assert.doesNotMatch(x, /ghost|spirit|haunt|come home|\d|—/i, x));
+});
+test('when Atticus steps in, she goes to the kitchen and he comes over', () => {
+  const s = K.at({ day: SPELL, minute: MID + 12 }, { over: MID }); assert.equal(s.spell, null); assert.equal(s.petunia.room, 'kitchen'); assert.equal(s.atticus.room, 'kitchen');
+});
+const boston = (day, minute) => new Date(Date.parse(day + 'T09:00:00Z') + minute * 6e4);   // winter: four in the morning is nine, Greenwich
+const kept = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('pec-keeping') || 'null'));
+const reopen = async (p) => { await p.goto('/backstage-7q2x.html'); await p.locator('#keeping-house .kh-say p').first().waitFor(); return p.locator('#keeping-house .kh-say').innerText(); };
+test('leave her far gone and Atticus has been: he leaves a note, and the notebook keeps it', async () => {
+  const v = await T.visitor(house, 'phone', { ...HERS, 'pec-keeping': { day: SPELL, watched: K.watch.gone + 5, last: +boston(SPELL, MID) } }), p = v.page;
+  try {
+    await p.clock.setFixedTime(boston(SPELL, MID + 5)); assert.match(await reopen(p), /stopped asking/);   // gone five minutes: she is as you left her
+    await p.clock.setFixedTime(boston(SPELL, MID + 25)); const said = await reopen(p); assert.match(said, /speaking tube/); assert.doesNotMatch(said, /stopped asking\./);
+    const s = await kept(p); assert.equal(s.watched, 0); assert.ok(s.notes.gone);
+    await p.goto('/ledger.html'); await p.locator('.nb-btn').click(); await p.getByRole('tab', { name: 'Found' }).click(); await p.getByText('A note from Atticus').waitFor(); assert.match(await p.locator('.nb-book').first().innerText(), /When the cat stops asking/); assert.deepEqual(v.seen.errors, []);
+  } finally { await v.close(); }
+});
+test('leave her only absorbed and nothing happens; come back another day and it is a new day', async () => {
+  const v = await T.visitor(house, 'phone', { ...HERS, 'pec-keeping': { day: SPELL, watched: 60, last: +boston(SPELL, MID) } }), p = v.page;
+  try { await p.clock.setFixedTime(boston(SPELL, MID + 60)); assert.match(await reopen(p), /writes round him/); assert.equal((await kept(p)).notes, undefined);
+    await p.clock.setFixedTime(new Date(+boston(SPELL, MID) + 3 * 864e5)); await reopen(p); const s = await kept(p); assert.equal(s.watched, 0); assert.equal(s.notes, undefined);
+  } finally { await v.close(); }
+});
+test('backstage, Marie can start one, see each stage and end it', async () => {
+  const v = await T.visitor(house, 'phone', HERS), p = v.page, said = () => p.locator('#keeping-house .kh-say').innerText();
+  try {
+    await p.clock.setFixedTime(EVENING); await reopen(p); await p.locator('.kh-take').click(); assert.match(await said(), /writes round him/);
+    await p.locator('.kh-far').selectOption({ label: 'Fraying' }); assert.match(await said(), /wants his supper/); await p.locator('.kh-far').selectOption({ label: 'Far gone' }); assert.match(await said(), /stopped asking/);
+    await p.locator('.kh-go').click(); assert.doesNotMatch(await said(), /Vesalius/); assert.ok(await p.evaluate(() => Math.max(innerWidth, document.documentElement.scrollWidth) <= screen.width + 1)); assert.deepEqual(v.seen.errors, []);
+  } finally { await v.close(); }
+});
+test('in the house, minutes count only while she is absorbed and somebody is there', async () => {
+  const v = await T.visitor(house, 'phone', { ...HERS, 'pec-keeping': { day: SPELL, watched: K.watch.fraying - 2, last: +boston(SPELL, MID) } }), p = v.page;
+  try { await p.clock.install({ time: boston(SPELL, MID) }); await T.enter(p); await p.locator('.kh-inhouse').waitFor(); await p.clock.runFor(12000); assert.match(await p.locator('.kh-inhouse').innerText(), /wants his supper/); assert.deepEqual(v.seen.errors, []);
+  } finally { await v.close(); }
+});
+test('the page about it is in the rule book on Marie’s devices, and nowhere for a visitor', async () => {
+  for (const [who, store, want] of [['Marie', HERS, true], ['a visitor', { 'pec-games': HERS['pec-games'] }, false]]) {
+    const v = await T.visitor(house, 'phone', store), p = v.page;
+    try { await p.goto('/ledger.html'); await p.waitForFunction(() => window.PeculiariumGames); const has = await p.evaluate(() => window.PeculiariumGames.pages(window.PeculiariumGames.books.find((b) => b.id === 'house')).some((x) => /takes hold/.test(x[0]))); assert.equal(has, want, who); } finally { await v.close(); }
+  }
 });

@@ -1,7 +1,10 @@
 /* Petunia's Peculiarium: Keeping House, phase 2 (27 Dec 2026). In Marie's curator view only.
    Petunia and Atticus move about the house by themselves and use what is in it, whatever answers their lowest need, on Boston time.
    - Petunia lives here. She is undead, with a body, and not a ghost. Atticus lives underground, in the tunnels, and comes over.
-   - Nothing is saved and nothing runs while nobody looks. The house's day starts at four in the morning, and where they are at any
+   - Now and then a question takes hold of Petunia (Marie, 27 Dec 2026): she works for hours without food, rest or her potions, and it
+     shows. She only sinks while somebody is in the house to see it. If they leave, Atticus comes over, sees to her and leaves a note.
+     That is the one thing saved, as pec-keeping. Vesalius wants his supper and tries to get her up; when she's far gone he stops asking.
+   - Nothing runs while nobody looks. The house's day starts at four in the morning, and where they are at any
      minute is worked out from the date and the clock, so every device agrees and nothing can go wrong while you're away.
    - Each thing in THINGS says which needs it answers, a little a minute. Each takes the lowest need and the best thing for it.
      To add a thing, add a line. `thing` is how the room's own label for it begins (tests/keeping.test.js checks it is really there).
@@ -51,6 +54,36 @@
   var HERS = "private", HIS = "tunnels";    // his own place: nobody calls on him there
   var DAY = 1440, SHUT = 1405, LEAVE = 1385; // minutes after 4 a.m.: she goes up at 3:25, and he has started back by 3:05
 
+  /* ---------- a question takes hold ---------- */
+  // Each is about something from an episode that is already out. `at` is the thing in THINGS she sits down to
+  var QUESTIONS = [
+    { at: "sources", what: "how long a body keeps in a winter vault" },
+    { at: "scales", what: "what wood alcohol does to an eye" },
+    { at: "planchest", what: "how near to shore the Nottingham Galley struck" },
+    { at: "desk", what: "how much ether is one breath too much" }
+  ];
+  var FRAYING = 180, GONE = 480, AWAY = 600;   // seconds somebody has watched before she looks worse; seconds away before Atticus comes. Proposed
+  // what a visitor would see. The same signs as her unwell skin (tools/face_build.py), so the pictures can take over from the words
+  var LOOKS = [
+    "Her hair is coming down and there’s ink on her cuffs. Her tea has gone cold.",
+    "Her lips have gone bluish and the skin under her eyes is dark. She hasn’t touched her potion.",
+    "Blue veins show in her face and neck, and her eyes have gone nearly black. She doesn’t seem to hear anything."
+  ];
+  var CAT = [
+    "Vesalius is sitting on the page. She writes round him.",
+    "Vesalius wants his supper. He has pushed her pen off the table twice, and now he’s shouting.",
+    "Vesalius is sitting beside her. He has stopped asking."
+  ];
+  // Atticus's notes: DRAFTS for Marie. The second teaches the sign to watch for, and what to do about it
+  var NOTES = { fraying: "Petty will tell you she’d eaten. She hadn’t. She has now. A.", gone: "When the cat stops asking, don’t wait. Use the speaking tube in the hall. A." };
+  function stageOf(watched) { return watched >= GONE ? 2 : watched >= FRAYING ? 1 : 0; }
+  // some days, from the late morning on, for four to nine hours. Its own dice, so an ordinary day is the same as ever
+  function spellOf(day, force) {
+    var r = dice("question " + day), some = r() < .4, start = Math.round(420 + 600 * r()), long = Math.round(240 + 300 * r()), q = QUESTIONS[Math.floor(r() * QUESTIONS.length)];
+    if (force) { start = force.start; long = 540; } else if (!some) return null;
+    return { start: start, end: Math.min(start + long, SHUT - 30), q: q, thing: THINGS.filter(function (t) { return t.id === q.at; })[0] };
+  }
+
   /* ---------- Boston's clock ---------- */
   function boston(date) {
     var p = {}; new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(date).forEach(function (x) { p[x.type] = x.value; });
@@ -73,7 +106,8 @@
 
   /* ---------- one day, minute by minute ---------- */
   function dice(seed) { var a = 2166136261; for (var i = 0; i < seed.length; i++) a = Math.imul(a ^ seed.charCodeAt(i), 16777619); return function () { a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-  function live(day, until) {
+  function live(day, until, o) {
+    o = o || {}; var S = spellOf(day, o.force), end = S ? Math.min(S.end, o.over === undefined ? DAY : o.over) : 0, held = false;
     var rnd = dice("pickman " + day), between = function (a, b) { return Math.round(a + (b - a) * rnd()); };
     function person(who, room, lo, hi) { var n = {}; Object.keys(NEEDS[who]).forEach(function (k) { n[k] = between(lo, hi); }); return { who: who, room: room, needs: n, use: null, path: [], left: 0, last: [], since: 0 }; }
     var P = person("petunia", HERS, 55, 85), A = person("atticus", HIS, 55, 100), up = between(180, 300), stays = rnd() < .12, evening = between(720, 990);   // some days he doesn't come; when he does it is mostly from the evening on
@@ -112,7 +146,12 @@
     for (var minute = 0; minute <= until; minute++) {
       minuteOf(P, minute); minuteOf(A, minute);
       if (P.path.length === 0) {
-        if (minute >= SHUT) { if (P.room !== HERS || P.use) send(P, HERS, null); }
+        if (S && minute >= S.start && minute < end) { if (!held) { held = true; send(P, S.thing.room, S.thing); } P.left = DAY; }
+        else if (held) {   // over: she got to the end of it by herself, or Atticus has come and walked her down to the kitchen
+          held = false; P.left = 0;
+          if (end < S.end && minute < LEAVE) { send(P, "kitchen", THINGS.filter(function (t) { return t.id === "range"; })[0]); if (A.home) { A.home = false; A.here = 0; send(A, "kitchen", THINGS[THINGS.length - 1]); } }
+        }
+        else if (minute >= SHUT) { if (P.room !== HERS || P.use) send(P, HERS, null); }
         else if (minute >= up && P.left <= 0) choose(P, minute);
       }
       if (A.path.length) continue;
@@ -123,7 +162,7 @@
       if (A.use && A.use.id === "petunia" && A.since > 2 && P.room !== A.room && !P.path.length) A.left = 0;   // she has gone somewhere else
       if (A.left <= 0) choose(A, minute);
     }
-    return { petunia: P, atticus: A, up: up };
+    return { petunia: P, atticus: A, up: up, spell: held && !P.path.length ? S : null };
   }
 
   /* ---------- in plain words ---------- */
@@ -136,13 +175,19 @@
     if (x.use) return p ? "Petunia is " + inside(x.room) + ", " + x.use.petunia.doing + "." : "Atticus has come over. He’s " + inside(x.room) + ", " + x.use.atticus.doing + ".";
     return p && x.room === HERS && (minute < day.up || minute >= SHUT) ? "Petunia is in her rooms, with the door shut." : name + " is " + inside(x.room) + ".";
   }
-  function at(date) { var b = date && date.day ? date : boston(date || new Date()); return look(b.day, b.minute); }
-  function look(day, minute) {
-    var d = live(day, Math.max(0, Math.min(DAY - 1, minute)));
+  // o: { watched, over, force }, what this visitor's own evening has added (see below). Without it, the day as it would go by itself
+  function at(date, o) { var b = date && date.day ? date : boston(date || new Date()); return look(b.day, b.minute, o); }
+  function look(day, minute, o) {
+    var d = live(day, Math.max(0, Math.min(DAY - 1, minute)), o), S = d.spell;
     function one(x) { var n = {}; Object.keys(x.needs).forEach(function (k) { n[k] = Math.round(x.needs[k]); }); return { room: x.room, to: x.path.length ? x.path[x.path.length - 1] : null, use: x.use && !x.path.length ? x.use.id : null, over: x === d.atticus ? !(x.home && x.room === HIS) : undefined, needs: n, lowest: lowest(x), note: inWords(x, d, minute) }; }
-    return { day: day, minute: minute, clock: clock(minute), petunia: one(d.petunia), atticus: one(d.atticus) };
+    var r = { day: day, minute: minute, clock: clock(minute), petunia: one(d.petunia), atticus: one(d.atticus), spell: null };
+    if (S) {
+      var g = stageOf((o && o.watched) || 0); r.spell = { stage: g, since: S.start, question: S.q.what, looks: LOOKS[g], cat: CAT[g] };
+      r.petunia.note = "Petunia is " + inside(d.petunia.room) + ", and has been since " + clock(S.start) + " She wants to know " + S.q.what + ".";
+    }
+    return r;
   }
-  window.PeculiariumKeeping = { at: at, boston: boston, clock: clock, rooms: ROOMS, doors: DOORS, things: THINGS, needs: NEEDS, way: way };
+  window.PeculiariumKeeping = { at: at, boston: boston, clock: clock, rooms: ROOMS, doors: DOORS, things: THINGS, needs: NEEDS, way: way, spellOf: spellOf, looks: LOOKS, cat: CAT, notes: NOTES, watch: { fraying: FRAYING, gone: GONE, away: AWAY } };
 
   /* ---------- Marie's view of it ---------- */
   if (typeof document === "undefined") return;
@@ -156,6 +201,35 @@
     ".house .kh-inhouse{position:absolute;left:12px;top:62px;z-index:30;max-width:min(15.5rem,46vw);padding:.4rem .6rem;border-radius:4px;border:1px solid rgba(201,162,79,.55);background:rgba(30,18,10,.8);color:#f0e2c0;font:italic 13px/1.35 'IM Fell English',Georgia,serif;pointer-events:none}.house .kh-inhouse p{margin:0}.house .kh-inhouse p+p{margin-top:.25rem}";
   document.head.appendChild(css);
   var NAME = { petunia: "Petunia", atticus: "Atticus" };
+
+  /* ---------- what this visitor's evening has added: the only thing saved (pec-keeping) ---------- */
+  // { day, watched: seconds somebody has been in the house with her while she's at it, last: when, over: the minute Atticus came, force, notes: { fraying, gone }, in his words, so the notebook can show them on any page }
+  var KEY = "pec-keeping";
+  function state() { var s = null; try { s = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {} return s && typeof s === "object" ? s : {}; }
+  function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
+  // before anything is shown: if they went away and left her fraying or worse, Atticus has been
+  function settle() {
+    var s = state(), t = Date.now(), b = boston(new Date(t)), was = JSON.stringify(s);
+    if (s.watched >= FRAYING && s.over === undefined && t - s.last > AWAY * 1000) {
+      s.notes = s.notes || {}; var which = stageOf(s.watched) === 2 ? "gone" : "fraying"; if (!s.notes[which]) s.notes[which] = NOTES[which];
+      var came = boston(new Date(s.last + AWAY * 1000)); s.left = which; if (came.day === s.day) s.over = came.minute; s.watched = 0;
+    }
+    if (s.day && s.day !== b.day) { s.day = b.day; s.watched = 0; delete s.over; delete s.force; if (t - s.last > 1728e5) delete s.left; }
+    if (JSON.stringify(s) !== was) save(s);
+    return s;
+  }
+  function today() { return at(null, settle()); }
+  var ticked = 0;
+  function watching(now) {   // called again and again while somebody is in the house
+    var t = Date.now(), gone = Math.min(5, (t - ticked) / 1000); if (ticked && t - ticked < 1000) return; ticked = t;
+    var s = state(), b = boston(new Date(t));
+    if (now.spell) { s.day = b.day; s.watched = (s.watched || 0) + gone; s.last = t; delete s.left; save(s); }
+    else if (s.watched) { s.watched = 0; save(s); }   // she came to the end of it by herself
+  }
+  function lines(now, s) {
+    var l = [now.petunia.note]; if (now.spell) l.push(now.spell.looks, now.spell.cat); l.push(now.atticus.note);
+    if (s.left && !now.spell) l.push("Atticus has left a note on the hall stand: “" + NOTES[s.left] + "”"); return l;
+  }
 
   function onPlan(now) {
     var svg = document.querySelector("svg.house-map"); if (!svg) return;
@@ -174,16 +248,22 @@
     var shown = null;   // a minute of today, when the slider has been moved; otherwise now
     box.hidden = false;
     box.innerHTML = "<h3>Keeping House: who is where</h3><p class=\"small\">Only on your devices. They go by their lowest need and Boston’s clock. No figures yet, so it’s written out.</p>" +
-      '<div aria-live="polite" class="kh-say"></div><div class="kh-two"></div><label class="kh-time"><span>Look at another time today: <output></output></span><input type="range" min="0" max="' + (DAY - 1) + '" step="5"></label> <button type="button" class="kh-now">Back to now</button>';
-    var say = box.querySelector(".kh-say"), two = box.querySelector(".kh-two"), slide = box.querySelector("input"), out = box.querySelector("output");
+      '<div aria-live="polite" class="kh-say"></div><div class="kh-two"></div><label class="kh-time"><span>Look at another time today: <output></output></span><input type="range" min="0" max="' + (DAY - 1) + '" step="5"></label> <button type="button" class="kh-now">Back to now</button>' +
+      '<p class="small" style="margin-top:.8rem">To try out: a question that takes hold of her. In the house she gets worse the longer you stay, after ' + FRAYING / 60 + " minutes and again after " + GONE / 60 + '. Leave for ' + AWAY / 60 + ' minutes and Atticus sees to her.</p><div class="kh-time"><button type="button" class="kh-take">Let a question take hold now</button><button type="button" class="kh-go">Let her go</button><label>How far gone <select class="kh-far"><option value="0">Absorbed</option><option value="' + FRAYING + '">Fraying</option><option value="' + GONE + '">Far gone</option></select></label></div>';
+    var say = box.querySelector(".kh-say"), two = box.querySelector(".kh-two"), slide = box.querySelector("input"), far = box.querySelector(".kh-far"), out = box.querySelector("output");
     function draw() {
-      var b = boston(new Date()), now = look(b.day, shown === null ? b.minute : shown);
-      var words = "<p>" + now.petunia.note + "</p><p>" + now.atticus.note + "</p>"; if (say.innerHTML !== words) say.innerHTML = words;
+      var s = settle(), b = boston(new Date()), now = look(b.day, shown === null ? b.minute : shown, s);
+      far.value = [0, FRAYING, GONE][stageOf(s.watched || 0)]; far.disabled = !now.spell;
+      var words = lines(now, s).map(function (x) { return "<p>" + x + "</p>"; }).join(""); if (say.innerHTML !== words) say.innerHTML = words;
       two.innerHTML = ["petunia", "atticus"].map(function (w) { return "<div><b>" + NAME[w] + "</b>" + Object.keys(now[w].needs).map(function (k) { var v = now[w].needs[k]; return '<div class="kh-need"><span>' + k.charAt(0).toUpperCase() + k.slice(1) + '</span><meter min="0" max="100" value="' + v + '" aria-label="' + NAME[w] + ", " + k + '">' + v + "</meter></div>"; }).join("") + "</div>"; }).join("");
       out.textContent = now.clock; if (shown === null) slide.value = b.minute; onPlan(now);
     }
     slide.addEventListener("input", function () { shown = +slide.value; draw(); });
     box.querySelector(".kh-now").addEventListener("click", function () { shown = null; draw(); });
+    function change(fn) { var s = settle(), b = boston(new Date()); s.day = b.day; s.last = Date.now(); fn(s, b.minute); save(s); shown = null; draw(); }
+    box.querySelector(".kh-take").addEventListener("click", function () { change(function (s, m) { s.force = { start: Math.max(0, Math.min(m, SHUT - 40) - 150) }; delete s.over; delete s.left; s.watched = 0; }); });   // she has been at it a couple of hours already
+    box.querySelector(".kh-go").addEventListener("click", function () { change(function (s, m) { s.over = m; s.watched = 0; }); });
+    far.addEventListener("change", function () { change(function (s) { s.watched = +far.value; }); });
     draw(); setInterval(function () { if (!document.hidden && shown === null) draw(); }, 20000);
   }
   // in the house: a plain note in the corner, for Marie, once Keeping House is ticked at the gaming table
@@ -192,8 +272,9 @@
     if (!stage || document.hidden) return;
     if (!K.settings.get("house")) { if (n) n.remove(); return; }
     if (!n) { n = document.createElement("div"); n.className = "kh-inhouse"; stage.appendChild(n); }
-    var here = (window.PeculiariumRooms && window.PeculiariumRooms.current()) || "study", now = at();
-    var words = ["petunia", "atticus"].map(function (w) { return "<p>" + (now[w].room === here ? "<b>Here:</b> " : "") + now[w].note + "</p>"; }).join("");
+    var here = (window.PeculiariumRooms && window.PeculiariumRooms.current()) || "study", s = settle(), now = at(null, s);
+    if (document.body.classList.contains("in-house")) watching(now);
+    var words = lines(now, s).map(function (x) { return "<p>" + ((x === now.petunia.note && now.petunia.room === here) || (x === now.atticus.note && now.atticus.room === here) ? "<b>Here:</b> " : "") + x + "</p>"; }).join("");
     if (n.innerHTML !== words) n.innerHTML = words;
   }
   function start() {
