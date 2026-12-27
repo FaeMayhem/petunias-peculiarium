@@ -661,6 +661,7 @@
   function pirate(target) {
     var PR = window.PirateRadio;
     if (!PR) { note('The dial sticks. Try again later.', target); return; }
+    if (window.Wireless) { radio.classList.add('on'); Wireless.open(); PR.listen(function (now, on) { radio.classList.toggle('on', !!on); }); return; }   // 27 Dec: the full set
     if (PR.isOn()) { PR.off(); radio.classList.remove('on'); staticNoise(0.5, false); return; }
     PR.setVolume(1); PR.on(); radio.classList.add('on');
     var shown = false;
@@ -708,7 +709,7 @@
     stTimer = setTimeout(function () {
       // Petunia's Pirate Radio (27 Dec): her own crate of pre-1926 78s, assets/pirate.js; the same station the house wireless plays
       var PR = window.PirateRadio, pon = PR && PR.isOn();
-      note('Turn the dial: <span class="st-dials"><button type="button" data-ch="music">&#9835; Music</button><button type="button" data-ch="story">Story hour</button><button type="button" data-ch="pirate">' + (pon ? '&#9632; Pirate radio off' : '&#9835; Pirate radio') + '</button></span>', target, true);
+      note('Turn the dial: <span class="st-dials"><button type="button" data-ch="music">&#9835; Music</button><button type="button" data-ch="story">Story hour</button><button type="button" data-ch="pirate">' + (pon ? '&#9835; The wireless (playing)' : '&#9835; The wireless') + '</button></span>', target, true);
       document.querySelectorAll('.st-dials button').forEach(function (bt) {
         bt.addEventListener('click', function (ev) {
           ev.stopPropagation(); staticNoise(0.7, true);

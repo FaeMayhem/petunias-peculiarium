@@ -1484,6 +1484,8 @@
     PR().listen(function (now, on) { if (!done && (now || !on)) { done = true; clearTimeout(tmo); if (then) then(!!now); } });
   }
   function wireCard(title) {
+    // 27 Dec: the full-screen set (assets/wireless.js) replaces the text card wherever it has loaded; the card stays as the fallback
+    if (window.Wireless) { if (penAudio) { try { penAudio.pause(); } catch (e) {} penAudio = null; } if (wire.au) { try { wire.au.pause(); } catch (e) {} wire.au.src = ''; wire.au = null; } wire.on = true; Wireless.open(); return null; }
     var pir = PR() && PR().isOn(), live = wire.on && !pir;
     var f = card('<h2 style="color:#2a1a10">' + (title || 'The wireless') + '</h2>' +
       '<p class="rm-small">Two stations on the dial: <b>' + esc(LIVE.name) + '</b>, ' + esc(LIVE.where) + ' · <b>Petunia’s Pirate Radio</b>, her own crate of 78s, all recorded before 1926</p>' +
@@ -1523,7 +1525,7 @@
     function show() {
       if (penAudio) { try { penAudio.pause(); } catch (e) {} penAudio = null; }
       var r = PEN[i], f = card('<h2 style="color:#2a1a10">The wireless</h2><p class="rm-small">Station ' + (i + 1) + ' of ' + PEN.length + ' · ' + esc(r[0]) + ' · ' + esc(r[1]) + '</p>' +
-        '<p class="rm-hand rm-pen" aria-live="polite">' + esc(r[2]) + '</p><div class="rm-btns"><button type="button" class="soc-btn" data-a="prev">◂ Turn the dial back</button><button type="button" class="soc-btn" data-a="next">Turn the dial on ▸</button><button type="button" class="soc-btn" data-a="live">Tune to Svalbard (live)</button><button type="button" class="soc-btn" data-a="pirate">Petunia’s Pirate Radio</button></div>');
+        '<p class="rm-hand rm-pen" aria-live="polite">' + esc(r[2]) + '</p><div class="rm-btns"><button type="button" class="soc-btn" data-a="prev">◂ Turn the dial back</button><button type="button" class="soc-btn" data-a="next">Turn the dial on ▸</button><button type="button" class="soc-btn" data-a="live">The wireless: stations</button><button type="button" class="soc-btn" data-a="pirate">Petunia’s Pirate Radio</button></div>');
       tone(523, .2, 'triangle', .02); noise(.4, 2600, .03);
       if (wire.on) wireOff();
       var au = new Audio('assets/audio/penelope/report-' + (i + 1) + '.mp3'); au.volume = .9;
@@ -1534,7 +1536,8 @@
       f.querySelector('[data-a="live"]').addEventListener('click', function () { if (penAudio) { try { penAudio.pause(); } catch (e) {} penAudio = null; } wireCard('Penelope’s wireless'); });
       f.querySelector('[data-a="pirate"]').addEventListener('click', function () {
         if (penAudio) { try { penAudio.pause(); } catch (e) {} penAudio = null; }
-        var w = wireCard('Penelope’s wireless'); var pb = w.querySelector('[data-a="pirate"]'); if (pb && !(PR() && PR().isOn())) pb.click();
+        var w = wireCard('Penelope’s wireless'); if (!w) { if (PR() && !PR().isOn()) { PR().setVolume(wireVol()); PR().on(); } return; }
+        var pb = w.querySelector('[data-a="pirate"]'); if (pb && !(PR() && PR().isOn())) pb.click();
       });
     }
     show();

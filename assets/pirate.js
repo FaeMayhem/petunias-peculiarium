@@ -6,7 +6,15 @@
    One player for the whole house: any wireless can turn it on or off, and the room code sets its volume. */
 (function () {
   var CRATE = 'https://faemayhem.github.io/roku-link/crate.json';
-  var P = { on: false, au: null, now: null, vol: 1, crate: null, queue: [], listeners: [] };
+  var P = { on: false, au: null, now: null, vol: 1, crate: null, queue: [], listeners: [], mode: null };
+  // the same stations as Roku Link's Radio tab (real broadcasters; nobody here controls what they play)
+  var STATIONS = [
+    { n: 'Arctic Outpost AM1270', d: '78s from Svalbard, 1902–1958', u: 'https://radio.streemlion.com:3475/stream' },
+    { n: 'Radio Dismuke', d: 'pop & jazz, 1925–1935', u: 'https://stream2.early1900s.org:8000/' },
+    { n: 'Swing Street Radio', d: 'big band & swing, 1920s–40s', u: 'https://s1.voscast.com:10413/stream' },
+    { n: 'J-Club Bandstand', d: 'big band, 1930s–40s', u: 'https://cast1.torontocast.com:2060/stream' },
+    { n: 'WALM Old Time Radio', d: 'radio shows of the 30s–50s, from 78s', u: 'https://icecast.walmradio.com:8443/otr' }
+  ];
 
   function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function emit() { P.listeners.forEach(function (f) { try { f(P.now, P.on); } catch (e) {} }); }
@@ -42,8 +50,17 @@
     } catch (e) {}
   }
 
+  function stopAu() { if (P.au) { try { P.au.pause(); } catch (e) {} P.au.src = ''; P.au = null; } }
+  // a live station, or one record on demand, through the same set
+  function single(url, t, live) {
+    stopAu(); P.queue = []; P.on = true; P.mode = live ? 'station' : 'record'; P.now = t; emit();
+    var au = new Audio(url); au.preload = 'auto'; au.volume = P.vol;
+    au.addEventListener('ended', function () { if (P.au === au) { P.au = null; crackle(0.8); P.now = null; P.on = false; P.mode = null; emit(); } });
+    au.addEventListener('error', function () { if (P.au === au) { P.au = null; P.now = null; P.on = false; P.mode = null; emit(); } });
+    P.au = au; au.play().catch(function () { if (P.au === au) { P.au = null; P.on = false; P.now = null; P.mode = null; emit(); } });
+  }
   function next() {
-    if (!P.on) return;
+    if (!P.on || P.mode !== 'crate') return;
     if (!P.queue.length) {
       crate().then(function (c) {
         if (!c.length) { P.on = false; P.now = null; emit(); return; }
@@ -60,7 +77,7 @@
       setTimeout(function () {
         if (!P.on) return;
         var au = new Audio(t.url); au.preload = 'auto'; au.volume = P.vol;
-        au.addEventListener('ended', function () { if (P.au === au) { P.au = null; crackle(0.8); setTimeout(next, 700); } });
+        au.addEventListener('ended', function () { if (P.au === au && P.mode === 'crate') { P.au = null; crackle(0.8); setTimeout(next, 700); } });
         au.addEventListener('error', function () { if (P.au === au) { P.au = null; setTimeout(next, 300); } });
         P.au = au; P.now = t; emit();
         au.play().catch(function () { if (P.au === au) { P.au = null; P.on = false; P.now = null; emit(); } });
@@ -71,10 +88,17 @@
   window.PirateRadio = {
     name: 'Petunia’s Pirate Radio',
     where: 'shellac, static and the century before last',
-    on: function () { if (P.on) return; P.on = true; emit(); next(); },
-    off: function () { P.on = false; P.now = null; if (P.au) { try { P.au.pause(); } catch (e) {} P.au.src = ''; P.au = null; } emit(); },
+    on: function () { if (P.on && P.mode === 'crate') return; stopAu(); P.on = true; P.mode = 'crate'; P.now = null; emit(); next(); },
+    off: function () { P.on = false; P.now = null; P.mode = null; stopAu(); emit(); },
     toggle: function () { P.on ? this.off() : this.on(); return P.on; },
-    skip: function () { if (!P.on) return; if (P.au) { try { P.au.pause(); } catch (e) {} P.au = null; } next(); },
+    skip: function () { if (!P.on || P.mode !== 'crate') return; stopAu(); next(); },
+    tune: function (st) { crackle(0.9); single(st.u, { title: st.n, artist: st.d, year: '', live: true }, true); },
+    play: function (rec) {   // one record from the Archive, on demand (the "dig" box)
+      crackle(1.0); P.on = true; P.mode = 'record'; P.now = { title: 'finding ' + (rec.title || rec.id) + '…', artist: '', year: '' }; emit();
+      resolve(rec).then(function (t) { if (P.mode !== 'record') return; if (!t) { P.on = false; P.now = null; P.mode = null; emit(); return; } single(t.url, t, false); });
+    },
+    mode: function () { return P.mode; },
+    stations: STATIONS,
     setVolume: function (v) { P.vol = Math.max(0, Math.min(1, v)); if (P.au) P.au.volume = P.vol; },
     isOn: function () { return P.on; },
     now: function () { return P.now; },
