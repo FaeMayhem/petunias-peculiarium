@@ -4,7 +4,8 @@
    - Missing things show the ledger's own hint, or the episode they arrive with. Never the exact spot.
    - A game you haven't joined isn't mentioned (Marie, 16 Dec: opted out means invisible).
    - The rules are written once, in GAMES in games.js. The gaming table and this notebook both read them there.
-   Loaded by curios.js, after games.js and subject.js. The lodger's keys will go in the back, once Marie has chosen what each rank opens. */
+   Loaded by curios.js, after games.js and subject.js. On the 3D pages curios.js brings only this.
+   - The keys, one with each rank, lie in a hollow cut in the back pages (Marie, 27 Dec). Which doors: KEYS in keep.js. */
 (function () {
   "use strict";
   if (window.PeculiariumNotebook) return;
@@ -32,10 +33,14 @@
     ".nb-page a{color:#6e2a24}.nb-page ul{list-style:none;margin:0;padding:0}.nb-page li{padding:.45rem 0;border-bottom:1px dotted rgba(120,80,40,.5)}.nb-page li b{font-weight:600}.nb-page li span{display:block;color:#4a3420}.nb-page li em{color:#4a3420}" +
     ".nb-page summary{cursor:pointer;min-height:1.6rem}.nb-page details p{margin:.3rem 0 .2rem}" +
     ".nb-page .nb-go{display:block;width:100%;min-height:48px;margin:.5rem 0;padding:.5rem .8rem;text-align:left;font:inherit;color:inherit;background:rgba(255,255,255,.45);border:1px solid rgba(120,80,40,.55);border-radius:3px;cursor:pointer}.nb-page .nb-go span{display:block;font-size:.95rem;color:#4a3420}" +
+    // the hollow: a hole cut through the last pages, with the keys lying in it
+    ".nb-hollow{margin:.8rem 0;padding:.5rem .9rem;border-radius:5px;background:#24150d;color:#f0e2c0;border:1px solid #8d7648;box-shadow:inset 0 6px 16px #000,inset 0 -2px 6px rgba(0,0,0,.7),0 0 0 3px #e3d5b0,0 0 0 4px #b49a68,0 0 0 7px #e9dcb9,0 0 0 8px #b49a68}" +
+    ".nb-page .nb-hollow li{display:flex;gap:.9rem;align-items:center;min-height:58px;border-color:rgba(201,160,99,.3)}.nb-page .nb-hollow li:last-child{border:0}.nb-page .nb-hollow li span{color:#cdbb94}.nb-hollow svg{flex:none;width:58px;height:22px}.nb-hollow .no svg{opacity:.3}.nb-hollow .no b{font-weight:400;color:#bfae88}" +
     ".nb-book button:focus-visible,.nb-book a:focus-visible,.nb-book summary:focus-visible{outline:2px solid #6e2a24;outline-offset:2px}";
   document.head.appendChild(css);
 
-  var btn = document.createElement("button"); btn.type = "button"; btn.className = "nb-btn"; btn.setAttribute("aria-label", "Your notebook: what you’ve found, what’s still out there, and the rules"); btn.setAttribute("aria-haspopup", "dialog");
+  var place = me && me.getAttribute("data-place");
+  var btn = document.createElement("button"); if (place) btn.style.cssText = "left:auto;bottom:auto;" + place; btn.type = "button"; btn.className = "nb-btn"; btn.setAttribute("aria-label", "Your notebook: what you’ve found, what’s still out there, and the rules"); btn.setAttribute("aria-haspopup", "dialog");
   btn.innerHTML = '<svg viewBox="0 0 26 26" aria-hidden="true"><rect x="5" y="3" width="16" height="20" rx="1.8" fill="#6e2a24" stroke="#c9a063"/><path d="M8.5 3v20" stroke="#3a1210" stroke-width="1.6"/><rect x="11" y="7" width="7.5" height="5" rx=".6" fill="#efe4c9"/><path d="M12.3 9h5M12.3 10.6h3.4" stroke="#6e4a20" stroke-width=".8"/><path d="M16.5 23v-4.5l1.3 1.2 1.3-1.2V23" fill="#c9a063"/></svg>';
 
   /* ---------- the pages ---------- */
@@ -70,7 +75,14 @@
     }
     return { have: have || "<p>Nothing yet. The hints are on the next page.</p>", want: want };
   }
-  var TABS = [["have", "Found"], ["want", "Still to find"], ["rules", "The rules"]], wrap = null, tab = null, book = null, back = null;
+  var TABS = [["have", "Found"], ["want", "To find"], ["rules", "Rules"], ["keys", "Keys"]], wrap = null, tab = null, book = null, back = null;
+  function pocket() {
+    var ks = K.keys(), held = ks.filter(function (k) { return k.held; }).length;
+    return "<p>Somebody has cut a hollow in the last pages. " + (held ? "Your keys are in it." : "It’s empty, for now.") + '</p><div class="nb-hollow"><ul>' + ks.map(function (k) {
+      var c = k.held ? "#d9b36c" : "#8d7648";
+      return '<li class="' + (k.held ? "yes" : "no") + '"><svg viewBox="0 0 64 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="' + c + '" stroke-width="4"/><path d="M21 12h36v5h-5v-3h-4v4h-5v-4h-4" fill="none" stroke="' + c + '" stroke-width="4" stroke-linejoin="round"/></svg>' +
+        (k.held ? "<div><b>" + esc(k.name) + "</b><span>From when you became " + (/^[AEIOU]/.test(k.rank) ? "an " : "a ") + esc(k.rank) + ".</span></div>" : "<div><b>A key-shaped space</b><span>Comes with the rank of " + esc(k.rank) + ".</span></div>") + "</li>"; }).join("") + "</ul></div>";
+  }
   function rules() {
     var g = book && joined().filter(function (x) { return x.id === book; })[0];
     if (g) return '<button type="button" class="nb-go" data-rules="">← All the rules</button><h3>' + esc(g.name) + "</h3>" + g.book.map(function (p) { return "<h3>" + esc(p[0]) + "</h3><p>" + esc(p[1]) + "</p>"; }).join("");
@@ -82,7 +94,7 @@
     var r = K.rank(), page = wrap.querySelector(".nb-page"), at = page.scrollTop, inside = page.contains(document.activeElement);
     wrap.querySelector(".nb-rank").textContent = r.name + (r.more ? ": " + n(r.more, "mark", "marks") + " to " + r.next : r.next ? ": " + r.next + " comes with the finale, April 11" : "");
     wrap.querySelectorAll(".nb-tabs button").forEach(function (b) { var on = b.dataset.tab === tab; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; if (on) page.setAttribute("aria-labelledby", b.id); });
-    page.innerHTML = tab === "rules" ? rules() : lists()[tab]; page.scrollTop = keepPlace ? at : 0;
+    page.innerHTML = tab === "rules" ? rules() : tab === "keys" ? pocket() : lists()[tab]; page.scrollTop = keepPlace ? at : 0;
     if (inside) page.focus({ preventScroll: true });   // whatever had the focus has just been redrawn
   }
   function shut() { if (!wrap) return; wrap.remove(); wrap = null; btn.setAttribute("aria-expanded", "false"); if (back && back.isConnected) back.focus({ preventScroll: true }); }

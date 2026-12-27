@@ -194,9 +194,11 @@
   function curator() { return ls('pec-curator') === '1'; }
   function member() { var So = window.PeculiariumSociety; return !!(So && So.hasRoom && So.hasRoom()); }
   function tester() { var So = window.PeculiariumSociety, m = member() && So.member(); return !!(m && m.tester); }
+  function holds(r) { var K = window.PeculiariumKeep; return !!(K && K.holds && K.holds(r)); }   // a key in the back of the lodger's notebook (keep.js)
   function mayEnter(r) {
     if (curator()) return true;
     if (r === 'private') return false;
+    if (holds(r)) return true;
     if (unreleased(r)) return tester();
     if (r === 'society') return member();
     if (r === 'lab') { var G = window.PeculiariumGames; return member() || !!(G && G.on('works')) || Object.keys(found()).length >= 5; }
@@ -273,7 +275,7 @@
     wireSet(); if (h.roomTone) h.roomTone(name === 'hall' || name === 'kitchen'); outdoors(name === 'glass' || name === 'roof' || name === 'out' || name === 'street' || name === 'gatel' || name === 'gater' || name === 'beyond'); scape(name);
     bar = el('div', 'soc-gbar rm-bar', h.stage, '<span class="soc-r-plate">' + esc(NAMES[name]) + '</span><button type="button" class="soc-btn rm-study">Back to the study</button>');
     bar.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
-    if (unreleased(name)) { var bt = el('button', 'soc-btn rm-beta', null, 'Not released yet'); bt.type = 'button'; bar.insertBefore(bt, bar.querySelector('.rm-study')); bt.addEventListener('click', function () { betaNote(name); }); }
+    if (unreleased(name) && (curator() || tester())) { var bt = el('button', 'soc-btn rm-beta', null, 'Not released yet'); bt.type = 'button'; bar.insertBefore(bt, bar.querySelector('.rm-study')); bt.addEventListener('click', function () { betaNote(name); }); }
     bar.querySelector('.rm-study').addEventListener('click', function () { out(); });
     if (ls('pec-curator') === '1') { var kb = el('button', 'soc-btn rm-keys', null, '<span aria-hidden="true">\u{1F5DD}\uFE0E</span> My keys'); kb.type = 'button'; bar.insertBefore(kb, bar.querySelector('.rm-study')); kb.addEventListener('click', keyRing); }
     ({ refuge1871: refuge1871, refuge: refugeNow, street1871: street1871, celkitchen: celkitchen, hall: hall, parlor: parlor, lab: lab, out: outside, street: street, gatel: gateL, gater: gateR, occult: occult, roof: roof, land: landing, music: music, map: maps, attic: attic, tunnels: tunnels, kitchen: kitchen, bath: bath, library: library, society: society, private: privateRooms, glass: glasshouse, wing: wing, penelope: penelope, astro: astro, beyond: beyond })[name](L);
@@ -688,7 +690,7 @@
     ['front', 'right', 'left', 'back', 'ceiling'].forEach(function (f) { skyAt(L, f, 0, 0, 824, f === 'ceiling' ? 824 : 820, f === 'front' ? [30, 10, 9] : null); });
     T3(L, 'back', 'Walk back along the street', function () { tone(220, .15, 'triangle', .02); go('street', 'door'); });
     T3(L, 'gates', kind === 'grave' ? (COPPS_ALWAYS_OPEN ? 'The gates of the burying ground, open' : 'The gates of the burying ground, chained') : 'The gates of the Medical College, locked', function (b) {
-      if (kind === 'grave' && (COPPS_ALWAYS_OPEN || ls('pec-curator') === '1' || ls('pec-sexton-open') === '1' || coppsOpenHours())) { copps(); return; }
+      if (kind === 'grave' && (COPPS_ALWAYS_OPEN || ls('pec-curator') === '1' || ls('pec-sexton-open') === '1' || holds('copps') || coppsOpenHours())) { copps(); return; }
       if (kind === 'grave') { padlock(); return; }
       b.classList.add('rattle'); setTimeout(function () { b.classList.remove('rattle'); }, 600); tone(120, .3, 'square', .03);
       say(kind === 'grave' ? pick('grv', ['Chained. The sexton has the key, and the sexton is asleep, or something like it.', 'Copp’s Hill. Cotton Mather is in there, and he doesn’t take visitors.', 'Not tonight. Bring a lantern another time, and maybe the gate will remember you.'])

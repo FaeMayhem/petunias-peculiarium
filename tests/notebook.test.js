@@ -66,8 +66,34 @@ test('a new visitor starts at the hints; before 3 January it says what comes nex
 test('it works by keyboard, keeps the focus inside, and gives it back', async () => {
   const v = await T.visitor(house, 'desktop', { 'pec-specimens': some(2) }), p = v.page;
   try {
-    await p.goto('/petunia.html'); await p.locator('.nb-btn').focus(); await p.keyboard.press('Enter'); await p.keyboard.press('ArrowRight'); assert.equal(await p.locator('.nb-tabs [aria-selected="true"]').innerText(), 'Still to find');
+    await p.goto('/petunia.html'); await p.locator('.nb-btn').focus(); await p.keyboard.press('Enter'); await p.keyboard.press('ArrowRight'); assert.equal(await p.locator('.nb-tabs [aria-selected="true"]').innerText(), 'To find');
     for (let i = 0; i < 30; i++) { await p.keyboard.press('Tab'); assert.ok(await p.evaluate(() => !!document.activeElement.closest('.nb-wrap')), 'the focus left the book'); }
     await p.keyboard.press('Escape'); assert.ok(await p.evaluate(() => document.activeElement.classList.contains('nb-btn')));
+  } finally { await v.close(); }
+});
+test('the keys lie in the hollow at the back, one for each rank, and an unearned one doesn’t say what it opens', async () => {
+  for (const [n, held] of [[0, 0], [3, 1], [6, 2]]) {
+    const v = await T.visitor(house, 'phone', { 'pec-specimens': some(n), 'pec-games': { signed: true } }), p = v.page;
+    try {
+      await p.goto('/petunia.html'); await p.locator('.nb-btn').click(); await turn(p, 'keys'); assert.equal(await p.locator('.nb-hollow .yes').count(), held); assert.equal(await p.locator('.nb-hollow li').count(), 5);
+      const t = await page(p); if (held < 2) assert.doesNotMatch(t, /Penelope/); assert.doesNotMatch(t, /Season One|chained case/); assert.match(t, /Mad Scientist/); assert.deepEqual(v.seen.errors, []);
+    } finally { await v.close(); }
+  }
+});
+test('a key opens its door, and only its own; without it the door stays as it was', async () => {
+  const go = async (n, room) => {
+    const v = await T.visitor(house, 'desktop', { 'pec-specimens': some(n), 'pec-housekey': '1', 'pec-games': { signed: true, house: false, works: false }, 'pec-house-turned': '1' }), p = v.page;
+    try { await T.enter(p); await p.evaluate((r) => window.PeculiariumRooms.go(r), room); await p.waitForTimeout(1500); const at = await p.evaluate(() => window.PeculiariumRooms.current()); if (at) assert.equal(await p.locator('.rm-beta').count(), 0, 'a lodger with a key isn’t told the room is unreleased'); assert.deepEqual(v.seen.errors, []); return at; } finally { await v.close(); }
+  };
+  assert.equal(await go(2, 'lab'), null); assert.equal(await go(3, 'lab'), 'lab'); assert.equal(await go(5, 'penelope'), null); assert.equal(await go(6, 'penelope'), 'penelope');
+  for (const shut of ['occult', 'astro', 'beyond', 'private', 'society']) assert.equal(await go(10, shut), null, shut);
+});
+for (const u of ['/experiment.html', '/lab/copps-hill.html', '/lab/marie-room-3d.html', '/lab/board.html']) test(`the notebook comes along to ${u}, and nothing else of the ordinary pages does`, async () => {
+  const v = await T.visitor(house, 'phone', { 'pec-curator': '1', 'pec-specimens': some(4), 'pec-games': { signed: true } }), p = v.page;
+  try {
+    await p.goto(u); await p.locator('.nb-btn').waitFor(); const b = await p.locator('.nb-btn').boundingBox();
+    await p.waitForTimeout(1500); for (const o of await p.locator('body > .bar button, body > .bar a, .steps button, .stepb, .ch-bar button, .ch-out').all()) { const x = await o.boundingBox(); assert.ok(!x || apart(b, x), 'on top of ' + await o.innerText()); }
+    await p.locator('.nb-btn').click(); assert.match(await page(p), /4 of 10 specimens/); await turn(p, 'keys'); assert.equal(await p.locator('.nb-hollow .yes').count(), 1); await p.locator('.nb-x').click();
+    assert.equal(await p.locator('.bell-btn, .companion, .margin-note, .keyhole').count(), 0); assert.deepEqual(v.seen.errors, []);
   } finally { await v.close(); }
 });

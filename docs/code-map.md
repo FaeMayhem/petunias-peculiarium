@@ -126,3 +126,11 @@ Two things look alike and are separate:
 - **A teacup's gilding** (`collector()`): 0 to 3, for the ten specimens only. The worker keeps it as `rank`. It has no names any more; Apprentice, Anatomist and Curator are gone.
 
 The episode finds (`weekly`) are their own kind. They are not pieces of the Subject (`organs`).
+
+## The lodger's keys
+
+`KEYS` in `keep.js`: one with each rank, shown in the hollow at the back of the notebook. `mayEnter()` in `rooms.js` asks `PeculiariumKeep.holds(room)`, so a key opens an unreleased room to whoever has earned it. A key only adds a way in. Two have nothing to turn yet: Copp's Hill stands open to everyone while `COPPS_ALWAYS_OPEN` is true in `rooms.js`, and the attic's Season One case has nothing in it until the season ends.
+
+## The notebook on a 3D page
+
+`<script src="assets/keep.js"></script>` then `<script src="assets/curios.js" data-notebook-only="right:12px;top:64px"></script>` (with version tags), before the page's own scripts. The value says where the book sits. curios.js then brings the notebook and the list of specimens, and nothing else.

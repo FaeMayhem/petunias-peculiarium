@@ -10,6 +10,7 @@
      PeculiariumKeep.finds.has('specimens', 'splinter')     .add('weekly', 'salts')   .all('organs')   .merge('specimens', {...})
                                                             .fromCard(member.jars), the jars that come with a calling card
      PeculiariumKeep.rank()                                 the one rank, for the ledger and pinned notes: { level, name, marks, next, more, opens, waiting, games }
+     PeculiariumKeep.keys()                                 the lodger's keys: [{ room, name, rank, held }]   .holds('lab')
      PeculiariumKeep.collector()                            how far along the ten specimens are, for the gilding on a teacup: { level (0 to 3), n, total }
      PeculiariumKeep.settings.get('calm')                   .set('calm', true)
      PeculiariumKeep.games.all()                            what the tenancy agreement holds: { signed, house, works, later }   .answer({ house, works }, later)
@@ -82,6 +83,17 @@
     { name: "Demonstrator of Anatomy", marks: 16 },
     { name: "Mad Scientist", marks: 22, from: "2027-04-11" }
   ];
+  // the lodger's keys (Marie, 27 Dec 2026): one with each rank, kept in the hollow at the back of the notebook. A key only ever opens
+  // something; every other way in still works, and rank never goes down, so a key is never taken back. room is the name in rooms.js.
+  // Claude's choice of doors, for Marie to check. The keys to the hill and to the case have nothing to turn yet: see docs/code-map.md
+  var KEYS = [
+    { rank: 1, room: "lab", name: "The cellar and laboratory" },
+    { rank: 2, room: "penelope", name: "Penelope’s room" },
+    { rank: 3, room: "copps", name: "Copp’s Hill, after dark" },
+    { rank: 4, room: "occult", name: "The chained case in the library" },
+    { rank: 5, room: "case", name: "The Season One case, in the attic" }
+  ];
+  function keys() { var l = rank().level; return KEYS.map(function (k) { return { room: k.room, name: k.name, rank: LADDER[k.rank].name, held: l >= k.rank }; }); }
   // what feeds it, and how many marks each may add in a week (Sunday to Saturday, Boston). Anything over waits its turn and goes in
   // by itself the next week: nothing is lost, nothing has to be done, and staying away costs nothing.
   // Keeping House adds nothing yet; when it opens to visitors, give it a kind of find above and a line here.
@@ -140,7 +152,7 @@
 
   window.PeculiariumKeep = {
     finds: { all: all, has: has, count: count, add: add, merge: merge, fromCard: fromCard },
-    rank: rank, ladder: function () { return LADDER.map(function (r) { return { name: r.name, marks: r.marks, from: r.from || null }; }); }, collector: collector,
+    rank: rank, keys: keys, holds: function (room) { return keys().some(function (k) { return k.held && k.room === room; }); }, ladder: function () { return LADDER.map(function (r) { return { name: r.name, marks: r.marks, from: r.from || null }; }); }, collector: collector,
     // get answers null when the visitor has never chosen, so each script can go on using its own starting value
     settings: { get: function (id) { return setting(id).get(); }, set: function (id, v) { setting(id).set(v); tell({ setting: id, value: setting(id).get() }); } },
     games: { all: function () { return readMap("pec-games"); }, answer: answer },

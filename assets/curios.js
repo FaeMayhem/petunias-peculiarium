@@ -10,12 +10,16 @@
   "use strict";
   var me = document.currentScript;
   var root = me ? me.src.replace(/assets\/curios\.js.*$/, "") : "/";
+  // a 3D page asks only for the notebook, with data-notebook-only on this script's tag: the list of specimens, and none of the ghosts,
+  // keyholes and hints that belong on ordinary pages. Its value places the notebook, e.g. "right:12px;top:64px"
+  var ONLY = me && me.hasAttribute("data-notebook-only");
   // the Subject (body game): marks on cards, the chart in the ledger
   // the games of the house (which ones you've opted into) load first; the Subject asks them before showing anything
   (function () {
     var gj = document.createElement("script"); gj.src = root + "assets/games.js?v=9"; gj.async = false; document.head.appendChild(gj);
     var sj = document.createElement("script"); sj.src = root + "assets/subject.js?v=6"; sj.async = false; document.head.appendChild(sj);
-    var nj = document.createElement("script"); nj.src = root + "assets/notebook.js?v=1"; nj.async = false; document.head.appendChild(nj);   // the lodger's notebook, on every page
+    var nj = document.createElement("script"); nj.src = root + "assets/notebook.js?v=1"; nj.async = false; if (ONLY) nj.setAttribute("data-place", me.getAttribute("data-notebook-only")); document.head.appendChild(nj);   // the lodger's notebook, on every page
+    if (ONLY) return;
     var bj = document.createElement("script"); bj.src = root + "assets/shelves.js?v=7"; bj.async = false; document.head.appendChild(bj);
     var mj = document.createElement("script"); mj.src = root + "assets/motion.js?v=1"; mj.async = true; document.head.appendChild(mj);
   })();
@@ -95,6 +99,7 @@
   var complete = function () { return count() >= SPECIMENS.length; };
   var save = function () { look(); Keep.finds.merge("specimens", found); };
   window.PeculiariumCurios = { specimens: SPECIMENS, found: found, complete: complete, count: count, root: root };
+  if (ONLY) return;
 
   var calm = function () { return html.classList.contains("calm"); };
   var path = location.pathname.replace(/\/+$/, "/index.html");
