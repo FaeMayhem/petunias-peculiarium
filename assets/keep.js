@@ -8,7 +8,9 @@
    - If something saved can't be read, a copy is set aside (pec-rescue-<name>) before anything new is written over it.
 
      PeculiariumKeep.finds.has('specimens', 'splinter')     .add('weekly', 'salts')   .all('organs')   .merge('specimens', {...})
-     PeculiariumKeep.rank()                                 { level, name, n, total, next, more }
+                                                            .fromCard(member.jars), the jars that come with a calling card
+     PeculiariumKeep.rank()                                 the one rank, shown only in the ledger: { level, name, marks, next, more, opens, waiting, games }
+     PeculiariumKeep.collector()                            the collector's mark on notes and teacups, for the ten specimens: { level, name, n, total }
      PeculiariumKeep.settings.get('calm')                   .set('calm', true)
      PeculiariumKeep.on(function (what) { ... })            told of every change made on this page: { kind, id } or { setting, value }
 
@@ -58,15 +60,65 @@
   }
   function add(kind, id, when) { var m = {}; m[id] = when || Date.now(); return merge(kind, m).length > 0; }
 
-  /* ---------- rank: worked out from the finds each time, never saved, so it can't disagree with them ---------- */
-  // the ladder as it stands on the site (10 Dec). The longer one in the games plan waits for Marie's yes: it would go here, and only here
-  var LADDER = [[0, "Visitor"], [3, "Apprentice"], [6, "Anatomist"], ["all", "Curator"]];
+  // jars that come back with a calling card (the worker's { id: 1 }). Only specimens we know. The card doesn't say when they were
+  // found, so they are saved as 1, "some time ago", and the ladder below counts them all at once
+  function fromCard(jars) {
+    var ids = counted("specimens"), m = {};
+    if (plain(jars)) Object.keys(jars).forEach(function (id) { if (jars[id] && (!ids || ids.indexOf(id) >= 0)) m[id] = 1; });
+    return merge("specimens", m);
+  }
+
+  /* ---------- the one rank ladder (games plan, 16 Dec 2026), shown only in the ledger ----------
+     PROPOSED: the names and the numbers are Marie's to confirm. To change one, change it here; nothing else knows them.
+     Every find is a mark. marks = how many a rank asks for; from = a day before which nobody has it (Boston date).
+     The pace: an episode's find each week from 3 January, plus seven others, is 22 by the finale on 11 April 2027. */
+  var PROPOSED = true;
+  var LADDER = [
+    { name: "Visitor", marks: 0 },
+    { name: "Dresser", marks: 3 },
+    { name: "House Pupil", marks: 6 },
+    { name: "Demonstrator of Anatomy", marks: 11 },
+    { name: "Resurrectionist", marks: 16 },
+    { name: "Mad Scientist", marks: 22, from: "2027-04-11" }
+  ];
+  // what feeds it, and how many marks each may add in a week (Sunday to Saturday, Boston). Anything over waits its turn and goes in
+  // by itself the next week: nothing is lost, nothing has to be done, and staying away costs nothing. Also proposed.
+  // Keeping House adds nothing yet; when it opens to visitors, give it a kind of find above and a line here.
+  var FEEDS = [
+    { id: "jars", name: "The Jar Hunt", kinds: ["specimens", "visitors"], week: 3 },
+    { id: "episodes", name: "From the episodes", kinds: ["weekly"], week: 2 },
+    { id: "works", name: "The Works", kinds: ["organs"], week: 1 }   // the organs only: the frame is the ten specimens, already counted
+  ];
+  function bostonDay(ms) {
+    try { return new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(ms)); }
+    catch (e) { return new Date(ms).toISOString().slice(0, 10); }
+  }
+  function weekOf(ms) { return Math.floor((Date.parse(bostonDay(ms)) / 864e5 + 4) / 7); }   // weeks turn over on Sunday, when the episodes come out
+  // when something was found. The visitors are saved by month, not by time; anything without a real date counts as long ago
+  function foundAt(kind, id, v) { var t = kind === "visitors" ? Date.parse(id + "-01T17:00:00Z") : v; return typeof t === "number" && t > 1e12 ? t : 0; }
+  function feed(f, week) {
+    var weeks = [], at = -1, used = 0, marks = 0;
+    f.kinds.forEach(function (kind) { var m = all(kind), ids = counted(kind) || Object.keys(m); ids.forEach(function (id) { if (m.hasOwnProperty(id) && m[id]) weeks.push(Math.min(week, weekOf(foundAt(kind, id, m[id])))); }); });
+    weeks.sort(function (a, b) { return a - b; }).forEach(function (w) {
+      if (w > at) { at = w; used = 0; } else if (used >= f.week) { at++; used = 0; }
+      used++; if (at <= week) marks++;
+    });
+    return { id: f.id, name: f.name, found: weeks.length, marks: marks, waiting: weeks.length - marks };
+  }
   function rank() {
-    var ids = counted("specimens"), total = ids ? ids.length : 10, n = count("specimens"), level = 0;
-    function need(i) { return LADDER[i][0] === "all" ? total : LADDER[i][0]; }
-    LADDER.forEach(function (r, i) { if (n >= need(i)) level = i; });
-    var up = LADDER[level + 1];
-    return { level: level, name: LADDER[level][1], n: n, total: total, next: up ? up[1] : null, more: up ? need(level + 1) - n : 0 };
+    var today = bostonDay(Date.now()), week = weekOf(Date.now()), games = FEEDS.map(function (f) { return feed(f, week); });
+    var marks = games.reduce(function (n, g) { return n + g.marks; }, 0), level = 0;
+    LADDER.forEach(function (r, i) { if (marks >= r.marks && (!r.from || today >= r.from)) level = i; });
+    var up = LADDER[level + 1] || null;
+    return { level: level, name: LADDER[level].name, marks: marks, next: up ? up.name : null, more: up ? Math.max(0, up.marks - marks) : 0, opens: up && up.from && today < up.from ? up.from : null,
+      waiting: games.reduce(function (n, g) { return n + g.waiting; }, 0), games: games, proposed: PROPOSED };
+  }
+
+  /* ---------- the collector's mark (10 Dec 2026): on notes pinned to the board and on teacups, for the ten specimens only ---------- */
+  var COLLECTOR = ["", "Apprentice", "Anatomist", "Curator"];
+  function collector() {
+    var ids = counted("specimens"), total = ids ? ids.length : 10, n = count("specimens"), level = n >= total ? 3 : n >= 6 ? 2 : n >= 3 ? 1 : 0;
+    return { level: level, name: COLLECTOR[level], n: n, total: total };
   }
 
   /* ---------- settings: where each one lives, and how it is written there ---------- */
@@ -85,8 +137,8 @@
   function setting(id) { if (!SETTINGS.hasOwnProperty(id)) throw new Error("The keep has no setting called " + id); return SETTINGS[id]; }
 
   window.PeculiariumKeep = {
-    finds: { all: all, has: has, count: count, add: add, merge: merge },
-    rank: rank,
+    finds: { all: all, has: has, count: count, add: add, merge: merge, fromCard: fromCard },
+    rank: rank, ladder: function () { return LADDER.map(function (r) { return { name: r.name, marks: r.marks, from: r.from || null }; }); }, collector: collector,
     // get answers null when the visitor has never chosen, so each script can go on using its own starting value
     settings: { get: function (id) { return setting(id).get(); }, set: function (id, v) { setting(id).set(v); tell({ setting: id, value: setting(id).get() }); } },
     on: function (fn) { ears.push(fn); return function () { ears = ears.filter(function (x) { return x !== fn; }); }; }

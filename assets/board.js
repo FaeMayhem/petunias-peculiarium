@@ -32,11 +32,10 @@
     ["wax-seal", "Collector's wax seal", "svg", true], ["drifting-ghost", "The ghost who got out", "svg", true]
   ];
   var SEAL = " \u2766";
-  // collector ranks travel in the name as a small mark: " \u2767" + 1, 2 or 3
+  // the collector's mark travels in the name: " \u2767" + 1, 2 or 3. It goes by the ten specimens alone; the rank in the ledger is another thing
   var RANKS = ["", "Apprentice", "Anatomist", "Curator"];
   var rankFor = function () {
-    var n = window.PeculiariumCurios && window.PeculiariumCurios.count ? window.PeculiariumCurios.count() : 0;
-    return n >= 10 ? 3 : n >= 6 ? 2 : n >= 3 ? 1 : 0;
+    var K = window.PeculiariumKeep; return K && window.PeculiariumCurios ? K.collector().level : 0;
   };
   var isCollector = function () { try { return localStorage.getItem("pec-collector") === "1"; } catch (e) { return false; } };
   var stickerSrc = function (name) {

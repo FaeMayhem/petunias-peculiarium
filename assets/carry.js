@@ -6,16 +6,31 @@
   if (!box) return;
   var C = window.PeculiariumCurios;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-  // Your rank, shown plainly (Marie, 10 Dec): Apprentice at 3, Anatomist at 6, Curator at all ten.
-  (function rankBadge() {
-    var rb = document.getElementById('rank-badge'); if (!rb) return;
-    // worked out by the shared keep (assets/keep.js), the first piece of the site to use it (24 Dec)
-    var r = window.PeculiariumKeep.rank();
-    rb.className = 'rank-badge r' + r.level;
-    rb.innerHTML = '<span class="rb-medal" aria-hidden="true"><b>' + ['·', 'I', 'II', 'III'][r.level] + '</b></span>' +
-      '<span class="rb-text"><span class="rb-kick">You are</span><strong>' + ['A visitor', 'An Apprentice', 'An Anatomist', 'Curator'][r.level] + '</strong>' +
-      '<span class="rb-next">' + r.n + ' of ' + r.total + ' specimens' + (r.next ? ' · ' + r.more + ' more to ' + r.next : ' · the whole collection') + '</span></span>';
-  })();
+  // The one rank (games plan, 16 Dec): worked out by the shared keep from every game you play, and shown here and nowhere else.
+  // One line for each game. A game you haven't joined isn't mentioned.
+  function rankBadge() {
+    var rb = document.getElementById('rank-badge'), K = window.PeculiariumKeep; if (!rb) return;
+    var r = K.rank(), top = !r.next, by = {}, lines = [];
+    r.games.forEach(function (g) { by[g.id] = g; });
+    function n(x, one, many) { return x + ' ' + (x === 1 ? one : many); }
+    rb.className = 'rank-badge r' + (r.level === 0 ? 0 : top ? 3 : 1);
+    rb.innerHTML = '<span class="rb-medal" aria-hidden="true"><b>' + ['·', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII'][r.level] + '</b></span>' +
+      '<span class="rb-text"><span class="rb-kick">You are</span><strong>' + (top ? '' : 'A ') + r.name + '</strong>' +
+      '<span class="rb-next">' + (top ? n(r.marks, 'mark', 'marks') : r.more ? n(r.more, 'mark', 'marks') + ' to ' + r.next : r.next + ' comes with the finale, April 11') + '</span></span>';
+    var c = K.collector(), seen = K.finds.count('visitors');
+    lines.push(['The Jar Hunt', c.n + ' of ' + c.total + ' specimens' + (seen ? ', and ' + n(seen, 'visiting specimen', 'visiting specimens') : '')]);
+    lines.push(['From the episodes', n(by.episodes.found, 'find', 'finds')]);
+    if (K.settings.get('works')) lines.push(['The Works', (c.n + by.works.found) + ' of 23 pieces']);
+    if (K.settings.get('house')) lines.push(['Keeping House', 'the neighbours haven’t moved in yet']);
+    var box = document.getElementById('rank-games'); if (!box) return;
+    box.innerHTML = '<ul>' + lines.map(function (l) { return '<li><b>' + l[0] + '</b> ' + l[1] + '</li>'; }).join('') + '</ul>' +
+      (r.waiting ? '<p class="small rb-wait">' + n(r.waiting, 'more find is', 'more finds are') + ' waiting to be written in. The ledger takes a few from each game every week, and does it by itself.</p>' : '') +
+      (r.proposed && get('pec-curator') === '1' ? '<details class="small rb-mine"><summary>Only you see this: the ladder, for you to confirm</summary><ol>' +
+        K.ladder().map(function (x) { return '<li>' + x.name + ': ' + (x.marks ? n(x.marks, 'mark', 'marks') : 'from the start') + (x.from ? ', and not before April 11' : '') + '</li>'; }).join('') + '</ol></details>' : '');
+    var cm = document.getElementById('collector-mark');
+    if (cm) cm.textContent = 'Notes you pin on the board carry a collector’s mark, for the ten specimens alone: Apprentice at three, Anatomist at six, and Curator with the whole collection and its wax seal.' + (c.level ? ' Yours is ' + c.name + '.' : '');
+  }
+  rankBadge(); window.PeculiariumKeep.on(rankBadge); document.addEventListener('pec-games', rankBadge);
   function set(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
   var info = null; try { info = JSON.parse(get('pec-member-info') || 'null'); } catch (e) {}
   var status = box.querySelector('.carry-status');
@@ -38,12 +53,7 @@
       var ck = get('pec-curator-key') || '';
       if (j.member.curator) { if (!ck || ck.indexOf('member:') === 0) set('pec-curator-key', 'member:' + j.token); set('pec-curator', '1'); }
       else if (ck.indexOf('member:') === 0) { set('pec-curator-key', null); set('pec-curator', null); }
-      var found = {}; try { found = JSON.parse(get('pec-specimens') || '{}') || {}; } catch (er) {}
-      var before = Object.keys(found).length, mj = j.member.jars || {};
-      Object.keys(mj).forEach(function (k) { if (mj[k] && !found[k] && (!C || C.specimens.some(function (s) { return s.id === k; }))) found[k] = Date.now(); });
-      set('pec-specimens', JSON.stringify(found));
-      if (C && C.specimens.every(function (s) { return found[s.id]; })) { set('pec-collector', '1'); set('pec-earned', '1'); }
-      var added = Object.keys(found).length - before;
+      var added = window.PeculiariumKeep.finds.fromCard(j.member.jars).length;
       status.textContent = 'Welcome back' + (j.member.name ? ', ' + j.member.name : '') + '. Your cup is on this device now' + (added ? ', and ' + added + (added === 1 ? ' jar' : ' jars') + ' came with it.' : '. No new jars came with it: this device already had them all.');
       inp.value = '';
       if (added) setTimeout(function () { location.reload(); }, 1600);
