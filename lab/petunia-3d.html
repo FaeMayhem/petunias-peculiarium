@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Petunia in the round (private test) · Petunia’s Peculiarium</title>
+  <base href="../">
+  <style>
+    html, body { margin: 0; height: 100%; background: #120c0d; color: #e9dcc4; font: 16px/1.4 Georgia, serif; overflow: hidden; overscroll-behavior: none; }
+    #p3-stage { position: fixed; inset: 0; touch-action: none; cursor: grab; }
+    #p3-stage canvas { display: block; width: 100%; height: 100%; }
+    .p3-bar { position: fixed; left: 0; right: 0; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; padding: .6rem .8rem; z-index: 4; pointer-events: none; }
+    .p3-bar > * { pointer-events: auto; }
+    .p3-top { top: 0; padding-top: max(.6rem, env(safe-area-inset-top)); background: linear-gradient(rgba(18,12,13,.9), transparent); }
+    .p3-bot { bottom: 0; padding-bottom: max(.7rem, env(safe-area-inset-bottom)); justify-content: space-between; background: linear-gradient(transparent, rgba(18,12,13,.9)); }
+    .p3-bar .t { font-style: italic; margin-right: auto; }
+    .p3-bar a, .p3-bar button { color: #e9dcc4; background: rgba(40,26,22,.9); border: 1px solid #8f6a3a; border-radius: 5px; padding: .55rem .8rem; min-height: 44px; font: inherit; font-size: .95rem; text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; }
+    .p3-bar button[aria-pressed="true"] { background: #8f6a3a; color: #1a0f10; }
+    .p3-bar a:focus-visible, .p3-bar button:focus-visible { outline: 2px solid #ffce86; outline-offset: 2px; }
+    #p3-say { position: fixed; left: 50%; bottom: max(5rem, calc(env(safe-area-inset-bottom) + 4.4rem)); transform: translate(-50%, 8px); width: min(92vw, 30rem); box-sizing: border-box; padding: .7rem 1rem; z-index: 5;
+      background: #f1e6cc; color: #2a1a10; border-radius: 4px; box-shadow: 0 6px 20px rgba(0,0,0,.5); opacity: 0; transition: opacity .3s, transform .3s; pointer-events: none; font-style: italic; }
+    #p3-say.on { opacity: 1; transform: translate(-50%, 0); }
+    #p3-num { position: fixed; left: .8rem; top: max(4.2rem, calc(env(safe-area-inset-top) + 3.8rem)); z-index: 4; font: 12px/1.5 ui-monospace, Menlo, monospace; color: #cbb894; background: rgba(18,12,13,.7); padding: .3rem .5rem; border-radius: 4px; white-space: pre; display: none; }
+    #p3-num.on { display: block; }
+    .p3-wait { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); font-style: italic; text-align: center; max-width: 22rem; padding: 1rem; z-index: 6; }
+    .p3-wait a { color: #ffce86; }
+  </style>
+</head>
+<body>
+  <div id="p3-stage" aria-label="Petunia, in 3D. Drag to walk round her, pinch or scroll to come closer, tap her."></div>
+  <p class="p3-wait" id="p3-wait">Fetching her down from the workroom…</p>
+  <div class="p3-bar p3-top">
+    <span class="t">Petunia in the round · private test</span>
+    <button type="button" id="p3-face" aria-pressed="false">Her face</button>
+    <button type="button" id="p3-all" aria-pressed="true">All of her</button>
+  </div>
+  <div id="p3-num" aria-live="off"></div>
+  <div id="p3-say" aria-live="polite"></div>
+  <div class="p3-bar p3-bot">
+    <a href="index.html">← Back to the house</a>
+    <button type="button" id="p3-nb" aria-pressed="false">Numbers</button>
+  </div>
+  <script type="module" src="assets/petunia3d/room.js?v=1"></script>
+</body>
+</html>
