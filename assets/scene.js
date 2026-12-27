@@ -658,6 +658,18 @@
       playing.onended = function () { staticNoise(1.2, false); setTimeout(function () { radio.classList.remove('on'); }, 1200); playing = null; };
     }, 1300);
   }
+  function pirate(target) {
+    var PR = window.PirateRadio;
+    if (!PR) { note('The dial sticks. Try again later.', target); return; }
+    if (PR.isOn()) { PR.off(); radio.classList.remove('on'); staticNoise(0.5, false); return; }
+    PR.setVolume(1); PR.on(); radio.classList.add('on');
+    var shown = false;
+    PR.listen(function (now, on) {
+      if (!on) { radio.classList.remove('on'); return; }
+      if (now) { shown = true; note('Petunia’s Pirate Radio · ' + PR.nowText() + ' <a href="https://github.com/FaeMayhem/roku-link#readme" target="_blank" rel="noopener">On your TV, too</a>', target, true); }
+    });
+    setTimeout(function () { if (!shown && PR.isOn() && !PR.now()) note('Petunia’s Pirate Radio · winding the gramophone…', target); }, 1500);
+  }
   function music() {
     if (wireless) { wireless.classList.remove('st-w-away'); wireless.querySelector('.st-w-off').focus({ preventScroll: true }); return; }   // still playing: bring the set back
     var w = document.createElement('div'); w.className = 'st-wireless'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', 'The music channel');
@@ -691,13 +703,18 @@
     var target = e.currentTarget;
     if (wireless && wireless.classList.contains('st-w-away')) { music(); return; }
     if (playing) { playing.pause(); playing = null; }
+    if (window.PirateRadio && PirateRadio.isOn()) { PirateRadio.off(); radio.classList.remove('on'); staticNoise(0.5, false); return; }   // one tap on a playing set switches it off
     clearTimeout(stTimer); radio.classList.add('on'); hush(); staticNoise(1.6, true);
     stTimer = setTimeout(function () {
-      note('Turn the dial: <span class="st-dials"><button type="button" data-ch="music">&#9835; Music</button><button type="button" data-ch="story">Story hour</button></span>', target, true);
+      // Petunia's Pirate Radio (27 Dec): her own crate of pre-1926 78s, assets/pirate.js; the same station the house wireless plays
+      var PR = window.PirateRadio, pon = PR && PR.isOn();
+      note('Turn the dial: <span class="st-dials"><button type="button" data-ch="music">&#9835; Music</button><button type="button" data-ch="story">Story hour</button><button type="button" data-ch="pirate">' + (pon ? '&#9632; Pirate radio off' : '&#9835; Pirate radio') + '</button></span>', target, true);
       document.querySelectorAll('.st-dials button').forEach(function (bt) {
         bt.addEventListener('click', function (ev) {
           ev.stopPropagation(); staticNoise(0.7, true);
           document.querySelector('.study .st-note').classList.remove('on');
+          if (bt.dataset.ch === 'pirate') { pirate(target); return; }
+          if (PR && PR.isOn()) PR.off();
           if (bt.dataset.ch === 'music') music(); else story(target);
         });
       });

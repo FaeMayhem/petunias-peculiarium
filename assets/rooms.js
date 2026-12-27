@@ -1455,7 +1455,8 @@
   var LIVE = { name: 'Arctic Outpost AM1270', where: 'live from Longyearbyen, Svalbard', urls: ['https://radio.streemlion.com:3475/stream', 'https://radio.streemlion.com:3715/stream'] };   // 22 Dec: 3475 is the station's main secure stream (3470 is the same without https, which a secure page can't play); 3715 the direct air feed
   var wire = { au: null, on: false, k: 0 };
   function wireVol() { return !wire.on ? 0 : cur === 'penelope' ? .8 : (cur === 'land' || cur === 'wing' || cur === 'private') ? .32 : .16; }
-  function wireSet() { if (wire.au) { wire.au.volume = wireVol(); } }
+  function wireSet() { if (wire.au) { wire.au.volume = wireVol(); } if (wire.on && window.PirateRadio && PirateRadio.isOn()) PirateRadio.setVolume(wireVol()); }
+  var PR = function () { return window.PirateRadio; };
   function wireOn(then) {
     if (penAudio) { try { penAudio.pause(); } catch (e) {} penAudio = null; }
     if (wire.au) { wire.on = true; wireSet(); wire.au.play().catch(function () {}); if (then) then(true); return; }
@@ -1471,21 +1472,48 @@
     };
     tryUrl();
   }
-  function wireOff() { wire.on = false; if (wire.au) { try { wire.au.pause(); } catch (e) {} wire.au.src = ''; wire.au = null; } }
+  function wireOff() { wire.on = false; if (wire.au) { try { wire.au.pause(); } catch (e) {} wire.au.src = ''; wire.au = null; } if (PR()) PR().off(); }
+  /* Petunia's Pirate Radio (27 Dec): Marie's own station of pre-1926 78s, hand-picked (assets/pirate.js). Same rules as Svalbard:
+     plays on through the house, fades with distance from Penelope's room, stops at the door. */
+  function pirateOn(then) {
+    if (penAudio) { try { penAudio.pause(); } catch (e) {} penAudio = null; }
+    if (wire.au) { try { wire.au.pause(); } catch (e) {} wire.au.src = ''; wire.au = null; }
+    if (!PR()) { if (then) then(false); return; }
+    wire.on = true; PR().setVolume(wireVol()); PR().on();
+    var done = false, tmo = setTimeout(function () { if (!done) { done = true; if (then) then(!!PR().now()); } }, 12000);
+    PR().listen(function (now, on) { if (!done && (now || !on)) { done = true; clearTimeout(tmo); if (then) then(!!now); } });
+  }
   function wireCard(title) {
-    var f = card('<h2 style="color:#2a1a10">' + (title || 'The wireless') + '</h2><p class="rm-small">' + esc(LIVE.name) + ' · ' + esc(LIVE.where) + '</p>' +
-      '<p class="rm-hand rm-wire" aria-live="polite">' + (wire.on ? 'Playing. Old 78s, from the top of the world.' : 'The valves warm up with a hum. Turn the dial far enough north and you find Svalbard.') + '</p>' +
-      '<div class="rm-btns"><button type="button" class="soc-btn" data-a="live">' + (wire.on ? 'Switch it off' : 'Tune to Svalbard') + '</button></div>' +
-      '<p class="rm-small">A real station, broadcasting now. It plays on as you go round the house, softer the further you are from Penelope’s room, and stops when you step out.</p>');
-    var b = f.querySelector('[data-a="live"]'), msg = f.querySelector('.rm-wire');
+    var pir = PR() && PR().isOn(), live = wire.on && !pir;
+    var f = card('<h2 style="color:#2a1a10">' + (title || 'The wireless') + '</h2>' +
+      '<p class="rm-small">Two stations on the dial: <b>' + esc(LIVE.name) + '</b>, ' + esc(LIVE.where) + ' · <b>Petunia’s Pirate Radio</b>, her own crate of 78s, all recorded before 1926</p>' +
+      '<p class="rm-hand rm-wire" aria-live="polite">' + (pir ? 'Playing Petunia’s own records. ' + esc(PR().nowText()) : live ? 'Playing. Old 78s, from the top of the world.' : 'The valves warm up with a hum. Turn the dial far enough north and you find Svalbard; turn it the other way and you find Petunia.') + '</p>' +
+      '<div class="rm-btns"><button type="button" class="soc-btn" data-a="live">' + (live ? 'Switch it off' : 'Tune to Svalbard') + '</button>' +
+      '<button type="button" class="soc-btn" data-a="pirate">' + (pir ? 'Switch it off' : 'Petunia’s Pirate Radio') + '</button>' +
+      (pir ? '<button type="button" class="soc-btn" data-a="skip">Next record ▸</button>' : '') + '</div>' +
+      '<p class="rm-small">Both play on as you go round the house, softer the further you are from Penelope’s room, and stop when you step out. ' +
+      'Got a Roku? <a href="https://github.com/FaeMayhem/roku-link#readme" target="_blank" rel="noopener">Put the station on your TV</a>.</p>');
+    var b = f.querySelector('[data-a="live"]'), pb = f.querySelector('[data-a="pirate"]'), sk = f.querySelector('[data-a="skip"]'), msg = f.querySelector('.rm-wire');
     b.addEventListener('click', function () {
-      if (wire.on) { wireOff(); tone(330, .15, 'triangle', .02); msg.textContent = 'Off. The valves tick as they cool.'; b.textContent = 'Tune to Svalbard'; return; }
+      if (wire.on && !(PR() && PR().isOn())) { wireOff(); tone(330, .15, 'triangle', .02); msg.textContent = 'Off. The valves tick as they cool.'; b.textContent = 'Tune to Svalbard'; return; }
+      if (PR()) PR().off(); pb.textContent = 'Petunia’s Pirate Radio'; if (sk) sk.remove();
       noise(.6, 2400, .03); msg.textContent = 'Turning the dial… static… a fiddle, faint… there.';
       wireOn(function (ok) {
         if (ok) { msg.textContent = 'Playing. Old 78s, from the top of the world.'; b.textContent = 'Switch it off'; }
         else { msg.textContent = 'Static. Svalbard isn’t answering tonight. Try again later.'; b.textContent = 'Tune to Svalbard'; }
       });
     });
+    pb.addEventListener('click', function () {
+      if (PR() && PR().isOn()) { wireOff(); tone(330, .15, 'triangle', .02); msg.textContent = 'Off. The valves tick as they cool.'; pb.textContent = 'Petunia’s Pirate Radio'; if (sk) sk.remove(); return; }
+      b.textContent = 'Tune to Svalbard';
+      noise(.6, 2400, .03); msg.textContent = 'Turning the dial the other way… static… a needle drops…';
+      pirateOn(function (ok) {
+        if (ok) { msg.textContent = 'Playing Petunia’s own records. ' + esc(PR().nowText()); pb.textContent = 'Switch it off'; }
+        else { msg.textContent = 'Static. The crate is empty tonight, or the Archive isn’t answering. Try again later.'; pb.textContent = 'Petunia’s Pirate Radio'; }
+      });
+    });
+    if (sk) sk.addEventListener('click', function () { noise(.3, 2400, .03); PR().skip(); });
+    if (PR()) PR().listen(function (now, on) { if (on && now && document.body.contains(msg) && PR().isOn()) msg.textContent = 'Playing Petunia’s own records. ' + esc(PR().nowText()); });
     return f;
   }
   function penCase() { return PEN[Math.floor(Date.now() / 864e5 / 4) % 5]; }       // a new story on the wall every four days
