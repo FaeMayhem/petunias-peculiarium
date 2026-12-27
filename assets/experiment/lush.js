@@ -268,7 +268,7 @@ export function furnish(k) {
     k.bankFire = () => { if (lit) bank(false); }; k.lightFire = () => { if (!lit) bank(true); };
     // what a walker goes round: circles on the floor, [x, z, radius]. Keep these in step with the furniture below
     k.solid = [[-0.2, 0.44, 0.24], [0.14, 0.545, 0.26], [0.5, 0.655, 0.26], [0.84, 0.76, 0.24], [-0.1, -0.36, 0.24], [0.12, -0.36, 0.3], [0.36, -0.36, 0.24], [-0.98, -0.42, 0.24], [0.98, -0.42, 0.24],
-      [-1.35, -0.75, 0.5], [-1.06, 0.42, 0.26], [1.32, 0.2, 0.28], [1.2, -1.66, 0.4], [0.76, -1.36, 0.17], [1.62, -1.22, 0.2], [1.13, -0.79, 0.2], [-1.08, -1.62, 0.27], [-1.84, -0.2, 0.2], [-1.62, 1.0, 0.34], [-1.62, 1.45, 0.34], [-1.62, 1.95, 0.34],
+      [-1.35, -0.75, 0.5], [-1.06, 0.42, 0.26], [1.32, 0.2, 0.28], [1.2, -1.66, 0.4], [0.76, -1.36, 0.17], [1.62, -1.22, 0.2], [1.13, -0.79, 0.2], [-0.1, 1.0, 0.32], [-1.84, -0.2, 0.2], [-1.62, 1.0, 0.34], [-1.62, 1.45, 0.34], [-1.62, 1.95, 0.34],
       [0.72, 1.42, 0.31], [1.72, 1.15, 0.45], [1.72, 1.9, 0.45], [1.02, 1.8, 0.28], [-0.98, 1.95, 0.24], [-1.86, -1.4, 0.35], [-1.78, -1.8, 0.35]];
     k.solidBox = [[-0.8, -2.2, 0.8, -1.42], [1.55, -1.45, 2.2, -0.25]];     // the hearth to its fender; the organ
     hot(0.9, 0.86, 0.3, 0, 0.45, z0 + 0.2, () => { if (!(lit && k.justLit && k.justLit())) bank(!lit); say(lit ? pick(['There. Apple wood. It smells of somebody else’s orchard.', 'Lit. Mind your skirts, or your trouser cuffs, or whatever you’ve come in.'])
@@ -441,20 +441,33 @@ export function furnish(k) {
       'My aunt played hymns on it for the dead. They asked for livelier tunes. She obliged.', 'The piano is in the music room. This is for Sundays, and for calling things up.'])); });
   }
 
-  /* ---------- Petunia herself, by the fire (27 Dec) ----------
-     Marie: "move 3D Petunia into the room... She's a mannequin, so just let it be weird." The 3D Petunia is rendered in Blender
-     (tools/parlor_petunia.py) with her own head and hair, under a dust sheet until her gown is refitted, and stands here as a
-     picture on a card that turns to face you. Only the picture is in this repo. */
+  /* ---------- Petunia herself, on the carpet inside the door (27 Dec) ----------
+     Marie: "why don't we try your suggested model where you have several renderings as you walk around her?" tools/parlor_petunia.py
+     renders her from 36 sides, under a dust sheet until she has clothes; the card always faces the visitor and shows the side they
+     would see from where they stand. Only the sides nearest the visitor are kept in memory, so phones aren't asked to hold all 36. */
   {
-    const hgt = 1.66, asp = 0.4622, px = -1.08, pz = -1.62;
-    const pm = noInk(new THREE.MeshLambertMaterial({ transparent: true, alphaTest: 0.35, side: THREE.DoubleSide, color: '#2a1a14' })); pm.userData.noShadow = true;
-    const fig = own(new THREE.PlaneGeometry(hgt * asp, hgt), pm, px, hgt / 2 + 0.005, pz); fig.castShadow = false; fig.receiveShadow = false; fig.visible = false;
-    new THREE.TextureLoader().load('assets/experiment/petunia-parlor.webp?v=1', t => { t.colorSpace = THREE.SRGBColorSpace; pm.map = t; pm.color.set('#ffffff'); pm.needsUpdate = true; fig.visible = true; req(); });
+    const px = -0.1, pz = 1.0, faces = -0.35, STEP = Math.PI / 18, KEEP = 4, HGT = 1.88;
+    const pm = noInk(new THREE.MeshBasicMaterial({ transparent: true, alphaTest: 0.35, side: THREE.DoubleSide, color: '#ffffff' }));      // her pictures carry their own light: lit again by the parlor she went grey pm.userData.noShadow = true;
+    const fig = own(new THREE.PlaneGeometry(HGT * 600 / 1080, HGT), pm, px, 0.87, pz); fig.castShadow = false; fig.receiveShadow = false; fig.visible = false;
+    const TL = new THREE.TextureLoader(), sides = new Map(); let shown = -1, want = 0;
+    const gap = (a, b) => { const d = Math.abs(a - b) % 36; return Math.min(d, 36 - d); };
+    function wear() {      // the wanted side, or the nearest one that has arrived
+      let best = -1; sides.forEach((t, n) => { if (t.ready && (best < 0 || gap(n, want) < gap(best, want))) best = n; });
+      if (best < 0 || best === shown) return false; const first = shown < 0; shown = best; pm.map = sides.get(best).tex; if (first) { pm.needsUpdate = true; fig.visible = true; } return true;
+    }
+    function fetchSide(n) { if (sides.has(n)) return; const e = { ready: false, tex: null }; sides.set(n, e);
+      e.tex = TL.load('assets/experiment/petunia-turn/' + String(n).padStart(2, '0') + '.webp?v=1', () => { e.ready = true; if (wear()) req(); }, undefined, () => sides.delete(n)); e.tex.colorSpace = THREE.SRGBColorSpace; }
     // a soft round shadow where she stands, since a card casts none
-    const shd = own(new THREE.CircleGeometry(0.34, 24), noInk(new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: 0.32, depthWrite: false })), px, 0.04, pz, [-Math.PI / 2, 0, 0]); shd.castShadow = false;
-    (k.frames || []).push(cam => { fig.rotation.y = Math.atan2(cam.position.x - px, cam.position.z - pz); });
+    const shd = own(new THREE.CircleGeometry(0.36, 28), noInk(new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: 0.32, depthWrite: false })), px, 0.02, pz, [-Math.PI / 2, 0, 0]); shd.castShadow = false;
+    (k.frames || []).push(cam => {
+      pm.color.set(M.bulb.emissiveIntensity > 0 ? '#e6d8cc' : '#8a7f86');      // dimmer when the gasolier is off
+      const a = Math.atan2(cam.position.x - px, cam.position.z - pz); fig.rotation.y = a;
+      const f = (((a - faces) / STEP) % 36 + 36) % 36; if (shown < 0 || Math.min(Math.abs(f - want), 36 - Math.abs(f - want)) > 0.62) want = Math.round(f) % 36;      // a little give, so she doesn't flicker between two sides
+      for (let i = 0; i <= KEEP - 1; i++) { fetchSide((want + i) % 36); fetchSide((want - i + 36) % 36); }
+      wear(); sides.forEach((t, n) => { if (t.ready && n !== shown && gap(n, want) > KEEP + 1) { t.tex.dispose(); sides.delete(n); } });
+    });
     fig.userData.tap = () => say(pick(['Don’t stare. I’m between gowns. The burgundy is at the dressmaker’s, being argued with.', 'A dust sheet. It’s what one wears when one is being altered.',
-      'Yes, I turn to look at you. No, I don’t know how. Sit down, the tea’s getting cold.', 'I’m told I look like a covered birdcage. Caruso agrees. Caruso can mind his own business.'])); tappable.push(fig);
+      'Go on, walk round. Everyone does. The back is just as finished as the front.', 'If one more person says “boo” to me, I shall say it back, and I’ve had more practice.', 'I am not a ghost. The ghosts have complained about it.', 'I’m told I look like a covered birdcage. Caruso agrees. Caruso can mind his own business.'])); tappable.push(fig);
   }
 
   /* ---------- pillows, piled where they fell ---------- */
