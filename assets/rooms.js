@@ -1491,6 +1491,7 @@
       '<div class="rm-btns"><button type="button" class="soc-btn" data-a="live">' + (live ? 'Switch it off' : 'Tune to Svalbard') + '</button>' +
       '<button type="button" class="soc-btn" data-a="pirate">' + (pir ? 'Switch it off' : 'Petunia’s Pirate Radio') + '</button>' +
       (pir ? '<button type="button" class="soc-btn" data-a="skip">Next record ▸</button>' : '') + '</div>' +
+      '<p class="rm-small">Svalbard is a real station and nobody in this house controls what it plays; records and radio dramas of the 1900s–1940s can carry the racism and other prejudices of their time. Petunia’s crate is picked by hand.</p>' +
       '<p class="rm-small">Both play on as you go round the house, softer the further you are from Penelope’s room, and stop when you step out. ' +
       'Got a Roku? <a href="https://github.com/FaeMayhem/roku-link#readme" target="_blank" rel="noopener">Put the station on your TV</a>.</p>');
     var b = f.querySelector('[data-a="live"]'), pb = f.querySelector('[data-a="pirate"]'), sk = f.querySelector('[data-a="skip"]'), msg = f.querySelector('.rm-wire');
