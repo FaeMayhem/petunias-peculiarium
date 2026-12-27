@@ -1523,7 +1523,7 @@
     function show() {
       if (penAudio) { try { penAudio.pause(); } catch (e) {} penAudio = null; }
       var r = PEN[i], f = card('<h2 style="color:#2a1a10">The wireless</h2><p class="rm-small">Station ' + (i + 1) + ' of ' + PEN.length + ' · ' + esc(r[0]) + ' · ' + esc(r[1]) + '</p>' +
-        '<p class="rm-hand rm-pen" aria-live="polite">' + esc(r[2]) + '</p><div class="rm-btns"><button type="button" class="soc-btn" data-a="prev">◂ Turn the dial back</button><button type="button" class="soc-btn" data-a="next">Turn the dial on ▸</button><button type="button" class="soc-btn" data-a="live">Tune to Svalbard (live)</button></div>');
+        '<p class="rm-hand rm-pen" aria-live="polite">' + esc(r[2]) + '</p><div class="rm-btns"><button type="button" class="soc-btn" data-a="prev">◂ Turn the dial back</button><button type="button" class="soc-btn" data-a="next">Turn the dial on ▸</button><button type="button" class="soc-btn" data-a="live">Tune to Svalbard (live)</button><button type="button" class="soc-btn" data-a="pirate">Petunia’s Pirate Radio</button></div>');
       tone(523, .2, 'triangle', .02); noise(.4, 2600, .03);
       if (wire.on) wireOff();
       var au = new Audio('assets/audio/penelope/report-' + (i + 1) + '.mp3'); au.volume = .9;
@@ -1532,6 +1532,10 @@
       f.querySelector('[data-a="prev"]').addEventListener('click', function () { i = (i + PEN.length - 1) % PEN.length; show(); });
       f.querySelector('[data-a="next"]').addEventListener('click', function () { i = (i + 1) % PEN.length; show(); });
       f.querySelector('[data-a="live"]').addEventListener('click', function () { if (penAudio) { try { penAudio.pause(); } catch (e) {} penAudio = null; } wireCard('Penelope’s wireless'); });
+      f.querySelector('[data-a="pirate"]').addEventListener('click', function () {
+        if (penAudio) { try { penAudio.pause(); } catch (e) {} penAudio = null; }
+        var w = wireCard('Penelope’s wireless'); var pb = w.querySelector('[data-a="pirate"]'); if (pb && !(PR() && PR().isOn())) pb.click();
+      });
     }
     show();
   }
