@@ -229,10 +229,13 @@ def tendrils(body, S, mat, seed=11):
     small_locks = []; small_fore = []
     for x, y, z, L, lean in ((-(sw - .002), ey + .03, ez + .03, .028, -.2), (-sw, ey + .085, ez + .014, .03, .15), (-(sw - .012), ey + .112, ez - .02, .034, -.1),
                              (-(sw - .006), ey + .056, ez + .046, .022, .3), (sw - .002, ey + .036, ez + .037, .026, .25), (sw - .008, ey + .1, ez - .008, .032, -.2),
-                             (sw - .002, ey + .076, ez + .03, .024, .1)):
+                             (sw - .002, ey + .076, ez + .03, .024, .1),
+                             # (Marie, 26 Dec evening: "more of those cute little small curls escaping... hair coming loose")
+                             (-(sw - .004), ey + .012, ez + .05, .024, -.3), (-(sw - .02), ey + .13, ez + .02, .026, .2), (-(sw - .03), ey + .15, ez - .04, .03, -.2), (-.03, ey + .02, ez + .1, .02, .2),
+                             (sw - .004, ey + .014, ez + .055, .022, .3), (sw - .018, ey + .128, ez + .03, .028, -.1), (sw - .028, ey + .152, ez - .035, .026, .2), (.035, ey + .05, ez + .11, .02, -.3), (0.0, ey + .17, ez - .03, .028, .1)):
         hit = tree.find_nearest(Vector((x, y, z)))
         if hit[0] is not None: small_locks.append((hit[0] + hit[1] * ((S['pad'](hit[0]) if 'pad' in S else 0.) + .004), hit[1], L, lean, False, -1))
-    for x, L, lean, ns in ((-.044, .04, -.5, 1), (.029, .03, .3, 1), (-.036, .02, -.2, -1), (-.012, .026, .1, -1), (.008, .018, -.1, -1), (.04, .024, .3, -1), (.054, .02, .4, -1)):      # (Marie, 26 Dec evening) small spirals along the hairline, wispy curly bangs, with two of the open wisps kept
+    for x, L, lean, ns in ((-.044, .04, -.5, 1), (.029, .03, .3, 1), (-.036, .02, -.2, -1), (-.012, .026, .1, -1), (.008, .018, -.1, -1), (.04, .024, .3, -1), (.054, .02, .4, -1), (-.052, .03, -.4, -1), (.02, .03, .15, -1)):      # (Marie, 26 Dec evening) small spirals along the hairline, wispy curly bangs, with two of the open wisps kept
       # one wisp each (Marie, 26 Dec: the doubled ones made a rosette)
         for k in range(90):
             z_ = ez + .1 - .001 * k
@@ -402,6 +405,8 @@ def _guides(body, S, rnd, n=420, style='gibson'):
         H = (.0055 + .0245 * f_ ** 1.3 * (1 - .4 * min(1., abs(q.x) / .07) ** 2) + .0075 * (1 - f_)) * hz + .002      # domed: highest at the centre front, easing toward the temples
         # (26 Dec: from the front the roll was one smooth even dome, a mushroom cap) a messy updo is not the same height all
         # the way round: fuller here, flatter there, and not the same on both sides
+        # (Marie, 26 Dec evening) the back of the head under the bun, down toward the nape, rounder and fuller
+        H += .018 * sm((q.y - (ey + .1)) / .05) * sm((q.z - (ez - .055)) / .045)
         az = math.atan2(q.x, -(q.y - cc.y)); H *= 1 + .05 * math.sin(2.3 * az + 1.1) + .04 * math.sin(5.2 * az + 2.6) + .03 * math.sin(9.1 * az + .4)
         # (Marie, 26 Dec evening) the roll rose to full height within two centimetres of the hairline and stood forward of the forehead
         # like a visor: it now rises over twice that, going up and BACK. And it stays fuller over the top in front of the bun,
@@ -411,8 +416,14 @@ def _guides(body, S, rnd, n=420, style='gibson'):
     # the bun: a loose knot sitting a little above and behind the crown; every swept strand arrives at its rim from its own side
     # (so the hair rounds over into it, not to a point) and wraps once or so round it, rising and tucking in
     B = Vector((0, cc.y + .065, top - .03)) if ch else Vector((0, cc.y + .060, top - .035)); bun_axis = (B - cc).normalized()       # (26 Dec, after an outside critique) lower, on the back of the crown: set on the very top it read as a separate pom-pom
+    if not ch:
+        # (Marie, 26 Dec evening: a Gibson bun is pinned close to the skull) seated on the head itself: found on the scalp along
+        # the bun's own direction, a centimetre and a bit proud of it, wide and low, so the hair rounds over into it
+        hB = tree.ray_cast(cc + bun_axis * .3, -bun_axis)
+        if hB[0] is not None: B = hB[0] + bun_axis * float(os.environ.get('PEC_BUN_OFF', '.009'))
+        S['bunB'] = B.copy()
     e1 = bun_axis.orthogonal().normalized(); e2 = bun_axis.cross(e1)
-    Rb = .036 if ch else .041                                               # (25 Dec) a looser, softer coil, low and wide: hair a big hat can perch on
+    Rb = .036 if ch else .037                                               # (25 Dec) a looser, softer coil, low and wide: hair a big hat can perch on
     out = []
     for p, nor in roots:
         hairline = (p.z < ez + .065 and p.y < ey + .06) or (p.y > ey + .03 and p.z < ez + .045) or (p.y > ey + .1 and p.z < ez + .0)
@@ -460,7 +471,7 @@ def _guides(body, S, rnd, n=420, style='gibson'):
         turns = rnd.uniform(1.2, 1.8) if ch else rnd.uniform(1.25, 1.9); sgn = (1 if rnd.random() < .5 else -1) if ch else 1     # one coil, wound one way: strands going both ways round split the hair into flat strips
         for i in range(1, 15):
             t = i / 14; aa = ang0 + sgn * t * turns * 2 * math.pi
-            q = rim(aa, Rb * (1 - (.45 if ch else .93) * t) * rnd.uniform(.86, 1.14)) + bun_axis * (.022 * t if ch else .016 * math.sin(t * 1.57))
+            q = rim(aa, Rb * (1 - (.45 if ch else .93) * t) * rnd.uniform(.86, 1.14)) + bun_axis * (.022 * t if ch else .011 * math.sin(t * 1.57))
             pts.append(q)
         out.append(pts)
     bm.free()
@@ -616,9 +627,9 @@ def gibson(body, seed=19, density=float(os.environ.get('PEC_HAIR_DENSITY', '5600
                 eo.parent = ob.parent; eo.matrix_parent_inverse = eo.parent.matrix_world.inverted()
                 print('escaped curls: %d locks' % (len(ecur) // 3))
         # and a small soft form inside the bun, the same stuff, so the coil has a middle and no scalp shows down its centre
-        cc_ = S['cc']; B_ = Vector((0, cc_.y + .060, S['top'] - .035)); ax = (B_ - cc_).normalized()
+        cc_ = S['cc']; B_ = Vector((0, cc_.y + .060, S['top'] - .035)); ax = (B_ - cc_).normalized(); B_ = S.get('bunB', B_)
         bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=12, radius=1., location=B_ - ax * .004)
-        bf = bpy.context.active_object; bf.name = 'hair-bun-form'; bf.scale = (.036, .036, .016)
+        bf = bpy.context.active_object; bf.name = 'hair-bun-form'; bf.scale = (.032, .032, .010)
         bf.rotation_euler = ax.to_track_quat('Z', 'Y').to_euler(); bf.data.materials.append(rm)
         for pl in bf.data.polygons: pl.use_smooth = True
         bf.parent = ob.parent; bf.matrix_parent_inverse = bf.parent.matrix_world.inverted()
