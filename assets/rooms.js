@@ -804,7 +804,7 @@
   function gateEnd(L, kind) {
     ['front', 'right', 'left', 'back', 'ceiling'].forEach(function (f) { skyAt(L, f, 0, 0, 824, f === 'ceiling' ? 824 : 820, f === 'front' ? [30, 10, 9] : null); });
     T3(L, 'back', 'Walk back along the street', function () { tone(220, .15, 'triangle', .02); go('street', 'door'); });
-    T3(L, 'gates', kind === 'grave' ? (COPPS_ALWAYS_OPEN ? 'The gates of the burying ground, open' : 'The gates of the burying ground, chained') : 'The gates of the Medical College, locked', function (b) {
+    T3(L, 'gates', kind === 'grave' ? (COPPS_ALWAYS_OPEN || coppsOpenHours() || holds('copps') || ls('pec-curator') === '1' || ls('pec-sexton-open') === '1' ? 'The gates of the burying ground, open' : 'The gates of the burying ground, chained for the night') : 'The gates of the Medical College, locked', function (b) {
       if (kind === 'grave' && (COPPS_ALWAYS_OPEN || ls('pec-curator') === '1' || ls('pec-sexton-open') === '1' || holds('copps') || coppsOpenHours())) { copps(); return; }
       if (kind === 'grave') { padlock(); return; }
       b.classList.add('rattle'); setTimeout(function () { b.classList.remove('rattle'); }, 600); tone(120, .3, 'square', .03);
@@ -816,7 +816,7 @@
   /* Copp's Hill keeps the real ground's hours, about 9 to 4 Boston time; after dark the gates are chained with a padlock.
      The padlock's code is invented (never a real combination). Petunia's sexton gives it in trade; until that favour is
      built, the dials can be tried by anyone and the code is held in pec-sexton-code once learned. */
-  var COPPS_ALWAYS_OPEN = true;   // Marie, 22 Dec: open day and night for now, while coworkers visit; false brings back the night padlock
+  var COPPS_ALWAYS_OPEN = false;   // Marie, 22 Dec: open day and night while coworkers visited; 27 Dec: the night padlock is back, so the Resurrectionist's key has something to open
   function coppsOpenHours() { var h = +new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', hourCycle: 'h23' }).format(new Date()); return h >= 9 && h < 16; }
   var COPPS_CODE = '1659'.split('').reverse().join('');   // stored backwards, so it isn't read off at a glance
   function padlock() {
@@ -1871,7 +1871,17 @@
     });
     hotTaps(L, 'attic', {
       roofhatch: ['A hatch in the roof, with a short ladder: up to the widow’s walk', function () { creak(); fade('Up through the hatch…', function () { build('roof'); }); }],
-      case: ['A glass case, locked: Season One', function () { say('The season museum. Season One goes in here when it’s over, in April. Locked till then; I have the only key, and I’ve put it somewhere clever.'); }],
+      case: ['A glass case, locked: Season One', function () {
+        // the Mad Scientist's key (keep.js KEYS) opens it, and Marie's: what this visitor has of the season so far, laid out as the museum it becomes in April
+        if (!(holds('case') || ls('pec-curator') === '1')) { say('The season museum. Season One goes in here when it’s over, in April. Locked till then; I have the only key, and I’ve put it somewhere clever.'); return; }
+        var Kp = window.PeculiariumKeep, S = window.PeculiariumSubject, f = Kp.finds.all('specimens'), w = Kp.finds.all('weekly'), o = Kp.finds.all('organs'), vis = Kp.finds.all('visitors');
+        var rows = [];
+        rows.push('<li><b>The ten specimens:</b> ' + Object.keys(f).length + ' of 10</li>');
+        rows.push('<li><b>From the episodes:</b> ' + Object.keys(w).length + '</li>');
+        if (S && S.on()) rows.push('<li><b>The Works:</b> ' + Object.keys(o).length + ' of 12 jars, and the frame ' + Object.keys(f).length + ' of 10</li>');
+        rows.push('<li><b>Visiting specimens:</b> ' + Object.keys(vis).length + '</li>');
+        card('<h2>Season One</h2><p class="rm-hand">Your key fits. The case is empty but for the labels; the season goes in on April 11, and what you found goes in with it.</p><ul class="rm-book">' + rows.join('') + '</ul><p class="rm-small">Petunia: “Don’t breathe on the glass. Nothing in here is finished, and neither are you.”</p>');
+      }],
       window: ['A round window', function () { say('The only window up here. The pigeons think it’s theirs.'); }],
       raven: ['A stuffed raven on the case', function () { tone(300, .2, 'sawtooth', .02, 200); say(pick('rav', ['Nevermore, says nobody. He was a gift from a Mr. Poe’s admirer. He came stuffed. I checked.', 'His eye follows you. It’s glass. It still follows you.'])); }],
       lamb: ['A two-headed lamb under a glass dome', function () { say(pick('lamb', ['A two-headed lamb, stuffed and mounted under glass. Born in Vermont in 1858, lived a day. The left head was the clever one.', 'Taxidermy oddities are a weakness of mine. So are lambs. Don’t tell the butcher.'])); }],

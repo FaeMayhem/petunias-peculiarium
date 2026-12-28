@@ -232,7 +232,8 @@
   /* ---------- Marie's view of it ---------- */
   if (typeof document === "undefined") return;
   function mine() { try { return localStorage.getItem("pec-curator") === "1"; } catch (e) { return false; } }
-  if (!mine()) return;
+  function playing() { var K = window.PeculiariumKeep; return mine() || !!(K && K.settings.get("house")); }   // opened to visitors 27 Dec (Marie)
+  if (!playing()) return;
   var css = document.createElement("style");
   css.textContent = "#keeping-house{border:1px solid var(--brass-dim,#7a5a2a);border-radius:4px;padding:.7rem .9rem .8rem;margin:.6rem 0 1rem}#keeping-house h3{margin:0 0 .3rem}#keeping-house p{margin:.2rem 0}" +
     "#keeping-house .kh-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:.4rem 1.6rem;margin:.5rem 0}#keeping-house .kh-need{display:grid;grid-template-columns:6rem 1fr;gap:.6rem;align-items:center;font-size:.9rem;margin:.15rem 0}" +
@@ -350,9 +351,30 @@
     draw(); setInterval(function () { if (!document.hidden && shown === null) draw(); }, 20000);
   }
   // in the house: a plain note in the corner, for Marie, once Keeping House is ticked at the gaming table
+  // her potion bottle on the desk, when the question has her at her desk in the study (step 2). The study is the front page's own
+  // picture, so the bottle goes in it the way the weekly finds do, and shows on the front page and inside the walk-in alike
+  function studyBottle(now) {
+    var st = document.querySelector(".study"), b = st && st.querySelector(".kh-bottle"), want = now.spell && now.spell.room === "study";
+    if (!st) return;
+    if (!want) { if (b) b.remove(); return; }
+    if (b) return;
+    b = document.createElement("button"); b.type = "button"; b.className = "kh-bottle"; b.setAttribute("aria-label", "Her potion bottle, full, the cork in");
+    b.innerHTML = '<img src="assets/house/vial-prussian.png?v=3d1" alt="">'; b.style.cssText = "position:absolute;left:" + ((296 - 11) / 824 * 100) + "%;bottom:" + ((820 - 650) / 820 * 100) + "%;width:" + (22 / 824 * 100) + "%;background:none;border:0;padding:0;cursor:pointer;z-index:9";
+    b.addEventListener("click", function (e) { e.stopPropagation(); var t = coax("potion"); if (t && window.PeculiariumHouse && window.PeculiariumHouse.ui) window.PeculiariumHouse.ui.say(t); else if (t) alert(t); if (t && !at(null, settle()).spell) b.remove(); });
+    st.appendChild(b);
+  }
+  // the study's lamp: a tap on anything called a lamp in the study, while she is at her desk, trims it (rooms.js does the same in its rooms)
+  document.addEventListener("click", function (e) {
+    var b = e.target && e.target.closest ? e.target.closest("button") : null; if (!b || !/lamp/i.test(b.getAttribute("aria-label") || "")) return;
+    if (window.PeculiariumRooms && window.PeculiariumRooms.current()) return;
+    var now = at(null, settle()); if (!now.spell || now.spell.room !== "study") return;
+    var t = coax("lamp"); if (t) { e.stopImmediatePropagation(); e.stopPropagation(); if (window.PeculiariumHouse && window.PeculiariumHouse.ui) window.PeculiariumHouse.ui.say(t); }
+  }, true);
   function inHouse() {
     var K = window.PeculiariumKeep, stage = document.querySelector(".house"), n = stage && stage.querySelector(".kh-inhouse");
-    if (!stage || document.hidden) return;
+    if (document.hidden) return;
+    studyBottle(at(null, settle()));
+    if (!stage) return;
     if (!K.settings.get("house")) { if (n) n.remove(); return; }
     if (!n) { n = document.createElement("div"); n.className = "kh-inhouse"; stage.appendChild(n); }
     var here = (window.PeculiariumRooms && window.PeculiariumRooms.current()) || "study", s = settle(), now = at(null, s);
@@ -361,7 +383,7 @@
     if (n.innerHTML !== words) n.innerHTML = words;
   }
   function start() {
-    var box = document.getElementById("keeping-house"); if (box) backstage(box);
+    var box = document.getElementById("keeping-house"); if (box && mine()) backstage(box);   // the panel stays Marie's
     if (document.querySelector(".study")) { setInterval(inHouse, 1500); document.addEventListener("pec-games", inHouse); document.addEventListener("pec-house-built", inHouse); }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
