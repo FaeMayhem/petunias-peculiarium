@@ -17,7 +17,7 @@
   // the games of the house (which ones you've opted into) load first; the Subject asks them before showing anything
   (function () {
     var gj = document.createElement("script"); gj.src = root + "assets/games.js?v=10"; gj.async = false; document.head.appendChild(gj);
-    var sj = document.createElement("script"); sj.src = root + "assets/subject.js?v=6"; sj.async = false; document.head.appendChild(sj);
+    var sj = document.createElement("script"); sj.src = root + "assets/subject.js?v=7"; sj.async = false; document.head.appendChild(sj);
     var nj = document.createElement("script"); nj.src = root + "assets/notebook.js?v=2"; nj.async = false; if (ONLY) nj.setAttribute("data-place", me.getAttribute("data-notebook-only")); document.head.appendChild(nj);   // the lodger's notebook, on every page
     if (ONLY) return;
     var bj = document.createElement("script"); bj.src = root + "assets/shelves.js?v=7"; bj.async = false; document.head.appendChild(bj);
