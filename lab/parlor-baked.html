@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
-  <title>The front parlor, baked light (private test) · Petunia’s Peculiarium</title>
+  <title>The front parlor (private test) · Petunia’s Peculiarium</title>
   <base href="../">
   <style>
     html, body { margin: 0; height: 100%; background: #0c0908; color: #e9dcc4; font: 16px/1.4 Georgia, serif; overflow: hidden; overscroll-behavior: none; }
@@ -26,24 +26,37 @@
     #pb-num.on { display: block; }
     .pb-wait { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); font-style: italic; text-align: center; max-width: 22rem; padding: 1rem; z-index: 6; }
     .pb-wait a { color: #ffce86; }
+    .say { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); box-sizing: border-box; width: min(92vw, 520px); background: #efe4cc; color: #2a1810; border-radius: 4px; padding: 12px 16px; font: italic 17px/1.4 'IM Fell English', Georgia, serif; box-shadow: 0 6px 20px rgba(0,0,0,.5); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .3s; z-index: 7; }
+    .say.on { opacity: 1; visibility: visible; }
+    .say b { font: 400 14px/1.4 Georgia, serif; }
+    #pb-dark { position: fixed; inset: 0; background: #0c0908; opacity: 0; pointer-events: none; transition: opacity .35s; z-index: 40; }
+    #pb-dark.on { opacity: 1; }
+    #pb-list button { position: fixed; left: .8rem; top: .8rem; z-index: 8; opacity: 0; pointer-events: none; color: #1a0f10; background: #ffce86; border: 0; border-radius: 5px; min-height: 44px; padding: 0 .9rem; font: inherit; }
+    #pb-list button:focus-visible { opacity: 1; outline: 2px solid #2a1810; outline-offset: -5px; }
+    @media (prefers-reduced-motion: reduce) { .say, #pb-dark { transition: none; } }
   </style>
 </head>
 <body>
   <div id="pb-sky" aria-hidden="true"></div>
-  <div id="pb-stage" aria-label="The front parlor’s fireplace wall and street window, in 3D. Drag to look round; pinch or scroll to look closer."></div>
+  <div id="pb-stage" aria-label="The front parlor, in 3D. Drag to look round, tap the floor to walk there, tap things to hear about them; pinch or scroll to look closer."></div>
   <p class="pb-wait" id="pb-wait">Laying the fire…</p>
   <div class="pb-bar pb-top">
-    <span class="t">The front parlor, baked light · private test</span>
+    <span class="t">The front parlor · private test</span>
     <button type="button" id="pb-gas" aria-pressed="true">Gasolier</button>
     <button type="button" id="pb-fire" aria-pressed="true">Fire</button>
     <button type="button" id="pb-lamp" aria-pressed="true">Lamp</button>
+    <button type="button" id="pb-sconce" aria-pressed="true">Gas brackets</button>
   </div>
   <div id="pb-num" aria-live="off"></div>
+  <div class="say" id="pb-say" role="status"></div>
+  <nav id="pb-list" aria-label="Things in the room"></nav>
+  <button type="button" id="pb-straight" data-straighten hidden>Straighten up</button>
+  <div id="pb-dark" aria-hidden="true"></div>
   <div class="pb-bar pb-bot">
     <a data-out href="index.html?room=hall">← The hall</a>
     <a href="index.html?room=hall&amp;keys=1">My keys</a>
     <button type="button" id="pb-fwd">Step forward</button>
-    <button type="button" id="pb-back" disabled>Step back</button>
+    <button type="button" id="pb-back">Step back</button>
     <button type="button" id="pb-nb" class="gap" aria-pressed="false">Numbers</button>
   </div>
   <script src="assets/sky-stars.js?v=1"></script>
@@ -51,7 +64,7 @@
   <script src="assets/keep.js?v=3"></script>
   <script src="assets/curios.js?v=63" data-notebook-only="right:12px;top:64px"></script>
   <script src="assets/fullscreen.js?v=1" data-at="right:12px;top:64px"></script>
-  <script type="module" src="assets/parlor-baked/room.js?v=8"></script>
+  <script type="module" src="assets/parlor-baked/room.js?v=9"></script>
   <script src="assets/bar.js?v=1"></script>
 </body>
 </html>

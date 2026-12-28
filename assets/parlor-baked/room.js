@@ -1,8 +1,8 @@
-/* The front parlor with baked light: a test corner (27 Dec 2026).
+/* The front parlor with baked light (27 Dec 2026; the whole room, 28 Dec).
    Marie, after a post on making browser 3D look like a real place: "I want the realistic version."
    The room was built and lit in Blender (tools/parlor_bake.py). Cycles worked out how the light really falls, and that
-   light is painted onto the surfaces as pictures. This page has no lamps of its own. It adds up three baked lights
-   (the gasolier, the fire, the oil lamp), each of which can be switched, and works out only three things live: the
+   light is painted onto the surfaces as pictures. This page has no lamps of its own. It adds up four baked lights
+   (the gasolier, the fire, the oil lamp, the gas brackets) and the sky's, each of which can be switched, and works out only three things live: the
    flames, the mirror, and the shine on polished wood, brass and marble (taken from a small all-round picture of the room
    itself, made again whenever a light changes).
    Nothing runs when nobody is here: the page draws only when the view moves or the fire flickers (20 times a second, and
@@ -13,7 +13,7 @@ import { Reflector } from '../vendor/three/Reflector.js';
 import { MeshoptDecoder } from '../vendor/three/meshopt_decoder.module.js';
 
 const $ = id => document.getElementById(id);
-const D = 'assets/parlor-baked/', V = '?v=4', SRC = ['gas', 'fire', 'lamp'];
+const D = 'assets/parlor-baked/', V = '?v=5', SRC = ['gas', 'fire', 'lamp', 'sconce'], NS = SRC.length + 2;   // NS: pictures per mesh, its colour and one for each light and the sky
 let curator = false; try { curator = localStorage.getItem('pec-curator') === '1'; } catch (e) {}
 if (!curator) {
   $('pb-wait').innerHTML = 'This room isn’t ready for company.<br><a href="index.html">Back to the house</a>';
@@ -50,10 +50,10 @@ async function main() {
     fetch(D + 'room.json' + V).then(r => r.json()), new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(D + 'room.glb' + V),
     ...GR.flatMap(g => [tex('alb-' + g + '.webp', true), ...SRC.concat('sky').map(s => tex('lm-' + g + '-' + s + '.webp', false))])]);
   const Y = p => new THREE.Vector3(p[0], p[2], -p[1]);                       // Blender's axes to the page's
-  const T = {}; GR.forEach((g, i) => { T[g] = { alb: maps[i * 5], lm: maps.slice(i * 5 + 1, i * 5 + 5), w: { value: new THREE.Vector3() }, sky: { value: new THREE.Vector3() } }; });
+  const T = {}; GR.forEach((g, i) => { T[g] = { alb: maps[i * NS], lm: maps.slice(i * NS + 1, i * NS + NS), w: { value: new THREE.Vector4() }, sky: { value: new THREE.Vector3() } }; });
 
   /* ---------- the lights: how much of each baked light is added in ---------- */
-  const on = { gas: true, fire: true, lamp: true }; let flick = 1, banked = false;
+  const on = { gas: true, fire: true, lamp: true, sconce: true }; let flick = 1, banked = false;
   const level = s => !on[s] ? 0 : s === 'fire' ? (banked ? 0.2 : flick) : 1;
   const glowMats = [];
   /* ---------- the daylight: Boston's real sun and weather, as the rest of the house has them ---------- */
@@ -95,18 +95,18 @@ async function main() {
   const lampP = LN.map(n => { const l = info.lights[n], v = Y(l.at); return new THREE.Vector4(v.x, v.y, v.z, l.watts); });
   const lampC = LN.map(n => { const l = info.lights[n]; return new THREE.Vector4(l.col[0], l.col[1], l.col[2], SRC.indexOf(n.slice(2).replace(/\d+$/, ''))); });
   const lampR = LN.map(n => info.lights[n].r);
-  const srcOf = n => 'xyz'[SRC.indexOf(n.slice(2).replace(/\d+$/, ''))];
-  const chunk = C.replace(A, `vec3 pbA = texture2D( lightMap, vLightMapUv ).rgb, pbB = texture2D( pbLmB, vLightMapUv ).rgb, pbC = texture2D( pbLmC, vLightMapUv ).rgb, pbD = texture2D( pbLmD, vLightMapUv ).rgb;
-      pbA *= pbA * pbA * pbW.x; pbB *= pbB * pbB * pbW.y; pbC *= pbC * pbC * pbW.z;
-      vec3 pbIrr = ( pbA + pbB + pbC + pbD * pbD * pbD * pbSky ) * pbDim;
+  const srcOf = n => 'xyzw'[SRC.indexOf(n.slice(2).replace(/\d+$/, ''))];
+  const chunk = C.replace(A, `vec3 pbA = texture2D( lightMap, vLightMapUv ).rgb, pbB = texture2D( pbLmB, vLightMapUv ).rgb, pbC = texture2D( pbLmC, vLightMapUv ).rgb, pbE = texture2D( pbLmE, vLightMapUv ).rgb, pbD = texture2D( pbLmD, vLightMapUv ).rgb;
+      pbA *= pbA * pbA * pbW.x; pbB *= pbB * pbB * pbW.y; pbC *= pbC * pbC * pbW.z; pbE *= pbE * pbE * pbW.w;
+      vec3 pbIrr = ( pbA + pbB + pbC + pbE + pbD * pbD * pbD * pbSky ) * pbDim;
       float pbSO = clamp( dot( pbIrr, vec3( 0.3, 0.6, 0.1 ) ) / ${(+q.get('so') || 0.14).toFixed(3)}, 0.0, 1.0 );
       // Written out plainly for phones: no list is looked up by a worked-out number and no material is copied (both can go wrong on
       // phone graphics chips), and nothing that isn't a real number is let through. Marie's phone drew every surface black, 27 Dec.
-      vec3 pbGot = vec3( dot( pbA, vec3( 0.3, 0.6, 0.1 ) ), dot( pbB, vec3( 0.3, 0.6, 0.1 ) ), dot( pbC, vec3( 0.3, 0.6, 0.1 ) ) ), pbDue = vec3( 1e-4 );
+      vec4 pbGot = vec4( dot( pbA, vec3( 0.3, 0.6, 0.1 ) ), dot( pbB, vec3( 0.3, 0.6, 0.1 ) ), dot( pbC, vec3( 0.3, 0.6, 0.1 ) ), dot( pbE, vec3( 0.3, 0.6, 0.1 ) ) ), pbDue = vec4( 1e-4 );
       vec3 pbTo; float pbD2; float pbEi;
       ${LN.map((n, i) => `pbTo = ( viewMatrix * vec4( pbLp[ ${i} ].xyz, 1.0 ) ).xyz - geometryPosition; pbD2 = max( dot( pbTo, pbTo ), 0.01 );
       pbDue.${srcOf(n)} += pbLp[ ${i} ].w / ( 4.0 * PI * PI * pbD2 ) * saturate( dot( geometryNormal, pbTo ) * inversesqrt( pbD2 ) ) * dot( pbLc[ ${i} ].rgb, vec3( 0.3, 0.6, 0.1 ) );`).join('\n      ')}
-      vec3 pbVis = clamp( pbGot / pbDue, 0.0, 1.0 ); pbVis *= pbVis;
+      vec4 pbVis = clamp( pbGot / pbDue, 0.0, 1.0 ); pbVis *= pbVis;
       float pbR0 = material.roughness; vec3 pbSp = vec3( 0.0 );
       #ifdef USE_CLEARCOAT
         vec3 pbCo = vec3( 0.0 );
@@ -135,11 +135,11 @@ async function main() {
     const m = new (coat || nap ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial)({ map: T[g].alb, lightMap: T[g].lm[0], roughness: d.rough, metalness: d.metal });
     if (coat) { m.clearcoat = d.coat * 0.6; m.clearcoatRoughness = 0.16; }
     if (nap) { m.sheen = d.sheen * (+q.get('nap') || 0.4); m.sheenRoughness = 0.5; m.sheenColor = new THREE.Color(1, 1, 1); }   // the nap of velvet and flock paper: a soft light at the edges
-    if (name.includes('glass')) { m.transparent = true; m.opacity = 0.35; }
+    if (name.includes('glass')) { m.transparent = true; m.depthWrite = false; m.opacity = name.includes('decanter') ? 0.28 : 0.35; }
     m.onBeforeCompile = sh => {
-      sh.uniforms.pbLmB = { value: T[g].lm[1] }; sh.uniforms.pbLmC = { value: T[g].lm[2] }; sh.uniforms.pbW = T[g].w; sh.uniforms.pbLmD = { value: T[g].lm[3] }; sh.uniforms.pbSky = T[g].sky; sh.uniforms.pbDim = { value: d.dim || 1 };
+      sh.uniforms.pbLmB = { value: T[g].lm[1] }; sh.uniforms.pbLmC = { value: T[g].lm[2] }; sh.uniforms.pbW = T[g].w; sh.uniforms.pbLmE = { value: T[g].lm[3] }; sh.uniforms.pbLmD = { value: T[g].lm[4] }; sh.uniforms.pbSky = T[g].sky; sh.uniforms.pbDim = { value: d.dim || 1 };
       sh.uniforms.pbLp = { value: lampP }; sh.uniforms.pbLc = { value: lampC }; sh.uniforms.pbLr = { value: lampR }; sh.uniforms.pbShine = shineU;
-      sh.fragmentShader = sh.fragmentShader.replace('#include <lightmap_pars_fragment>', `#include <lightmap_pars_fragment>\nuniform sampler2D pbLmB, pbLmC, pbLmD; uniform vec3 pbW; uniform vec3 pbSky; uniform float pbDim; uniform vec4 pbLp[ ${NL} ]; uniform vec4 pbLc[ ${NL} ]; uniform float pbLr[ ${NL} ]; uniform float pbShine;\nvec3 pbReal( vec3 v ) { return vec3( v.r > 0.0 ? min( v.r, 60.0 ) : 0.0, v.g > 0.0 ? min( v.g, 60.0 ) : 0.0, v.b > 0.0 ? min( v.b, 60.0 ) : 0.0 ); }`)
+      sh.fragmentShader = sh.fragmentShader.replace('#include <lightmap_pars_fragment>', `#include <lightmap_pars_fragment>\nuniform sampler2D pbLmB, pbLmC, pbLmD, pbLmE; uniform vec4 pbW; uniform vec3 pbSky; uniform float pbDim; uniform vec4 pbLp[ ${NL} ]; uniform vec4 pbLc[ ${NL} ]; uniform float pbLr[ ${NL} ]; uniform float pbShine;\nvec3 pbReal( vec3 v ) { return vec3( v.r > 0.0 ? min( v.r, 60.0 ) : 0.0, v.g > 0.0 ? min( v.g, 60.0 ) : 0.0, v.b > 0.0 ? min( v.b, 60.0 ) : 0.0 ); }`)
         .replace('#include <lights_fragment_maps>', chunk);
     };
     m.customProgramCacheKey = () => 'pb' + (coat ? 'c' : nap ? 'n' : 's');   // (the dimming is a setting each material carries, not a different program)
@@ -149,11 +149,11 @@ async function main() {
   const plainMade = {};
   function plain(name, g) {
     const key = g + '|' + name; if (plainMade[key]) return plainMade[key]; const d = info.mats[name] || {}, L = T[g];
-    return (plainMade[key] = new THREE.ShaderMaterial({ transparent: name.includes('glass'), uniforms: { map: { value: L.alb }, a: { value: L.lm[0] }, b: { value: L.lm[1] }, c: { value: L.lm[2] }, s: { value: L.lm[3] }, w: L.w, sky: L.sky, k: { value: (d.dim || 1) * (d.metal > 0.5 ? 0.8 : 1) }, o: { value: name.includes('glass') ? 0.35 : 1 } },
+    return (plainMade[key] = new THREE.ShaderMaterial({ transparent: name.includes('glass'), depthWrite: !name.includes('glass'), uniforms: { map: { value: L.alb }, a: { value: L.lm[0] }, b: { value: L.lm[1] }, c: { value: L.lm[2] }, e: { value: L.lm[3] }, s: { value: L.lm[4] }, w: L.w, sky: L.sky, k: { value: (d.dim || 1) * (d.metal > 0.5 ? 0.8 : 1) }, o: { value: name.includes('glass') ? 0.35 : 1 } },
       vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
-      fragmentShader: `uniform sampler2D map; uniform sampler2D a; uniform sampler2D b; uniform sampler2D c; uniform sampler2D s; uniform vec3 w; uniform vec3 sky; uniform float k; uniform float o; varying vec2 vUv;
-        void main() { vec3 A = texture2D( a, vUv ).rgb, B = texture2D( b, vUv ).rgb, C = texture2D( c, vUv ).rgb, S = texture2D( s, vUv ).rgb;
-          gl_FragColor = vec4( texture2D( map, vUv ).rgb * ( A * A * A * w.x + B * B * B * w.y + C * C * C * w.z + S * S * S * sky ) * k, o );
+      fragmentShader: `uniform sampler2D map; uniform sampler2D a; uniform sampler2D b; uniform sampler2D c; uniform sampler2D e; uniform sampler2D s; uniform vec4 w; uniform vec3 sky; uniform float k; uniform float o; varying vec2 vUv;
+        void main() { vec3 A = texture2D( a, vUv ).rgb, B = texture2D( b, vUv ).rgb, C = texture2D( c, vUv ).rgb, E = texture2D( e, vUv ).rgb, S = texture2D( s, vUv ).rgb;
+          gl_FragColor = vec4( texture2D( map, vUv ).rgb * ( A * A * A * w.x + B * B * B * w.y + C * C * C * w.z + E * E * E * w.w + S * S * S * sky ) * k, o );
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }` }));
@@ -326,9 +326,9 @@ async function main() {
     const hide = o => { if (o && o.visible) { hid.push(o); o.visible = false; } };
     flames.forEach(hide); outside.forEach(hide); hide(mirror); room.traverse(o => { if (o.isMesh && glowMats.includes(o.material)) hide(o); });
     eye2.position.copy(Y(info.stand)); eye2.lookAt(Y(info.look)); eye2.updateMatrixWorld();
-    const was = [on.gas, on.fire, on.lamp]; on.gas = on.fire = on.lamp = true; weights();
+    const was = { ...on }; SRC.forEach(s => { on[s] = true; }); weights();
     renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, eye2); renderer.readRenderTargetPixels(rt, 0, 0, 32, 32, px); renderer.setRenderTarget(null);
-    [on.gas, on.fire, on.lamp] = was; weights(); hid.forEach(o => { o.visible = true; }); rt.dispose();
+    Object.assign(on, was); weights(); hid.forEach(o => { o.visible = true; }); rt.dispose();
     if (way < +q.get('fail')) return 0; let sum = 0; for (let i = 0; i < px.length; i += 4) sum += Math.max(px[i], px[i + 1], px[i + 2]); return sum / 1024;
   }
   function setWay(n) {
@@ -341,8 +341,8 @@ async function main() {
   }
 
   /* ---------- where you stand and where you look ---------- */
-  const stops = [info.stand, [0, -0.35, 1.5], [0, 0.75, 1.42]].map(Y); let stop = 0; const pos = stops[0].clone();
-  const look0 = Y(info.look).sub(stops[0]); let yaw = Math.atan2(-look0.x, -look0.z), pitch = Math.atan2(look0.y, Math.hypot(look0.x, look0.z)), zoom = 1;
+  const RX = info.size[0] / 2, RZ = info.size[1] / 2, home = Y(info.stand), pos = home.clone();
+  const look0 = Y(info.look).sub(home), yaw0 = Math.atan2(-look0.x, -look0.z), pitch0 = Math.atan2(look0.y, Math.hypot(look0.x, look0.z)); let yaw = yaw0, pitch = pitch0, zoom = 1;
   function lens() {
     const a = innerWidth / innerHeight; camera.aspect = a;
     const base = a >= 1.2 ? info.fov : Math.min(70, 2 * THREE.MathUtils.radToDeg(Math.atan(Math.tan(THREE.MathUtils.degToRad(30)) / a)));
@@ -353,18 +353,48 @@ async function main() {
   const draw = () => { dirty = true; if (!raf) raf = requestAnimationFrame(frame); };
   function frame(now) {
     raf = 0; if (!dirty) return; dirty = false; place(); skyPanels(); renderer.render(scene, camera); frames++;
-    if (moving) step(now);
+    if (walk) stride(now); if (turn) turning(now);
   }
-  let moving = null;
-  function step(now) {
-    const k = Math.min(1, (now - moving.t0) / 700), e = k * k * (3 - 2 * k); pos.lerpVectors(moving.a, moving.b, e);
-    if (k >= 1) moving = null; draw();
+  /* ---------- walking: tap the floor to go there, or step with the bar's Closer and Farther or the up and down arrows. The way goes round
+     the furniture (its footprints are in room.json, `solid`); the picture is redrawn only while somebody walks. ---------- */
+  const GS = 0.1, GI = Math.round(RX * 2 / GS), GJ = Math.round(RZ * 2 / GS), X = i => -RX + (i + 0.5) * GS, Z = j => -RZ + (j + 0.5) * GS; let walk = null, turn = null;
+  const grid = (() => {
+    const g = new Uint8Array(GI * GJ), seen = new Uint8Array(GI * GJ);
+    for (let j = 0; j < GJ; j++) for (let i = 0; i < GI; i++) { const x = X(i), y = -Z(j);
+      g[j * GI + i] = Math.abs(x) < RX - 0.3 && Math.abs(y) < RZ - 0.3 && !info.solid.round.some(c => Math.hypot(x - c[0], y - c[1]) < c[2]) && !info.solid.box.some(b => x > b[0] && x < b[1] && y > b[2] && y < b[3]) ? 1 : 0; }
+    const q = [near(g, home.x, home.z)]; seen[q[0]] = 1;                       // only what can be reached on foot from the door
+    while (q.length) { const c = q.pop(), i = c % GI, j = (c - i) / GI; [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([a, b]) => { const u = i + a, v = j + b, n = v * GI + u; if (u >= 0 && v >= 0 && u < GI && v < GJ && g[n] && !seen[n]) { seen[n] = 1; q.push(n); } }); }
+    return seen; })();
+  function near(g, x, z) { let best = 0, bd = 1e9; for (let n = 0; n < g.length; n++) if (g[n]) { const d = Math.hypot(X(n % GI) - x, Z(Math.floor(n / GI)) - z); if (d < bd) { bd = d; best = n; } } return best; }
+  function route(x, z) {
+    const a = near(grid, pos.x, pos.z), b = near(grid, x, z), from = new Int32Array(GI * GJ).fill(-1), cost = new Float32Array(GI * GJ).fill(1e9), open = [a]; cost[a] = 0;
+    while (open.length) { let k = 0; for (let i = 1; i < open.length; i++) if (cost[open[i]] < cost[open[k]]) k = i; const c = open.splice(k, 1)[0]; if (c === b) break; const i = c % GI, j = (c - i) / GI;
+      for (let v = -1; v <= 1; v++) for (let u = -1; u <= 1; u++) { const ii = i + u, jj = j + v, n = jj * GI + ii; if ((!u && !v) || ii < 0 || jj < 0 || ii >= GI || jj >= GJ || !grid[n] || !grid[j * GI + ii] || !grid[jj * GI + i]) continue;
+        const d = cost[c] + Math.hypot(u, v); if (d < cost[n] - 1e-4) { cost[n] = d; from[n] = c; open.push(n); } } }
+    const p = []; for (let c = b; c !== -1 && c !== a; c = from[c]) p.unshift([X(c % GI), Z(Math.floor(c / GI))]); return p;
   }
-  function go(d) {
-    const n = Math.max(0, Math.min(stops.length - 1, stop + d)); if (n === stop) return; stop = n;
-    $('pb-back').disabled = stop === 0; $('pb-fwd').disabled = stop === stops.length - 1;
-    if (calm) { pos.copy(stops[stop]); draw(); } else { moving = { a: pos.clone(), b: stops[stop], t0: performance.now() }; draw(); }
+  function goTo(x, z) {
+    const p = route(x, z); if (!p.length) return false; turn = null;
+    if (calm) { [pos.x, pos.z] = p[p.length - 1]; walk = null; } else walk = { p, t: 0 }; draw(); return true;
   }
+  function stride(t) {
+    const dt = walk.t ? Math.min(0.06, (t - walk.t) / 1000) : 0.016; walk.t = t; let left = 1.5 * dt;
+    while (walk.p.length && left > 0) { const [x, z] = walk.p[0], d = Math.hypot(x - pos.x, z - pos.z); if (d <= left) { pos.x = x; pos.z = z; left -= d; walk.p.shift(); } else { pos.x += (x - pos.x) / d * left; pos.z += (z - pos.z) / d * left; left = 0; } }
+    if (!walk.p.length) walk = null; draw();
+  }
+  function go(dir) {        // a pace forward or back: the first place to stand that way, round whatever is in between
+    const dx = -Math.sin(yaw) * dir, dz = -Math.cos(yaw) * dir, at = (x, z) => { const i = Math.floor((x + RX) / GS), j = Math.floor((z + RZ) / GS); return i >= 0 && j >= 0 && i < GI && j < GJ && grid[j * GI + i]; };
+    for (let d = 0.6; d < 4; d += 0.1) { const x = pos.x + dx * d, z = pos.z + dz * d; if (Math.abs(x) > RX || Math.abs(z) > RZ) break; if (at(x, z)) { goTo(x, z); return; } }
+    let best = -1, bs = 0.12; for (let n = 0; n < grid.length; n++) if (grid[n]) { const x = X(n % GI) - pos.x, z = Z(Math.floor(n / GI)) - pos.z, v = x * dx + z * dz - 0.6 * Math.abs(x * dz - z * dx); if (v > bs) { bs = v; best = n; } }
+    if (best >= 0) goTo(X(best % GI), Z(Math.floor(best / GI))); else say('That’s as far as the furniture allows.');
+  }
+  function face(p) {        // turn to look at a spot
+    const d = p.clone().sub(pos), y1 = Math.atan2(-d.x, -d.z), p1 = Math.max(-1.1, Math.min(1.1, Math.atan2(d.y, Math.hypot(d.x, d.z))));
+    const dy = Math.atan2(Math.sin(y1 - yaw), Math.cos(y1 - yaw)); if (calm || still) { yaw += dy; pitch = p1; draw(); return; }
+    turn = { t0: performance.now(), y: yaw, p: pitch, dy, dp: p1 - pitch }; draw();
+  }
+  function turning(now) { const k = Math.max(0, Math.min(1, (now - turn.t0) / 600)), e = k * k * (3 - 2 * k); yaw = turn.y + turn.dy * e; pitch = turn.p + turn.dp * e; if (k >= 1) turn = null; draw(); }
+  function straighten() { walk = turn = null; pos.copy(home); yaw = yaw0; pitch = pitch0; zoom = 1; lens(); draw(); }
 
   /* ---------- the fire's own clock: it flickers while someone is here, and banks itself when nobody is ---------- */
   let clock = 0, timer = 0, idleAt = performance.now() + IDLE_MS;
@@ -376,11 +406,12 @@ async function main() {
   }
   function run() { clearInterval(timer); timer = 0; if (!calm && !still && on.fire && !banked) timer = setInterval(tick, 50); }
   function bank(b) { banked = b; flames.forEach(m => { m.visible = on.fire && !banked; }); flick = 1; shine(); eye(); run(); draw(); }
-  function touched() { idleAt = performance.now() + IDLE_MS; if (banked) bank(false); }
+  let justWoke = false;
+  function touched() { idleAt = performance.now() + IDLE_MS; justWoke = banked; if (banked) bank(false); }
   // the eye opens up when the room goes dim: with the gasolier out, the picture is exposed for the firelight or the lamp instead
   const EXPO = renderer.toneMappingExposure; let eyeTo = EXPO, eyeRaf = 0;
   function eye(now) {
-    const budget = (on.gas ? 1 : 0) + (on.fire ? (banked ? 0.06 : 0.22) : 0) + (on.lamp ? 0.14 : 0) + day.level * 2.2;      // daylight counts too: the eye closes down at noon
+    const budget = (on.gas ? 1 : 0) + (on.fire ? (banked ? 0.06 : 0.22) : 0) + (on.lamp ? 0.14 : 0) + (on.sconce ? 0.3 : 0) + day.level * 2.2;      // daylight counts too: the eye closes down at noon
     eyeTo = EXPO * Math.min(3.4, Math.max(0.62, Math.pow(Math.max(budget, 0.02), -0.62)));
     if (calm || still || now === true) { renderer.toneMappingExposure = eyeTo; return; }
     cancelAnimationFrame(eyeRaf);
@@ -393,23 +424,80 @@ async function main() {
     shine(); eye(); run(); draw();
   }
   SRC.forEach(s => $('pb-' + s).addEventListener('click', () => { touched(); set(s, !on[s]); }));
-  $('pb-fwd').addEventListener('click', () => { touched(); go(1); }); $('pb-back').addEventListener('click', () => { touched(); go(-1); });
-  addEventListener('keydown', e => { if (e.key === 'ArrowUp') { touched(); go(1); } else if (e.key === 'ArrowDown') { touched(); go(-1); }
+  $('pb-fwd').addEventListener('click', () => { touched(); go(1); }); $('pb-back').addEventListener('click', () => { touched(); go(-1); }); $('pb-straight').addEventListener('click', () => { touched(); straighten(); });
+  addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input,select,textarea,[role=slider]')) return; if (/^Arrow/.test(e.key)) e.preventDefault(); if (e.key === 'ArrowUp') { touched(); go(1); } else if (e.key === 'ArrowDown') { touched(); go(-1); }
     else if (e.key === 'ArrowLeft') { touched(); yaw += 0.12; draw(); } else if (e.key === 'ArrowRight') { touched(); yaw -= 0.12; draw(); } });
 
   /* ---------- looking round: drag, and pinch or scroll to look closer ---------- */
-  const pts = new Map(); let pinch = 0;
-  stage.addEventListener('pointerdown', e => { touched(); stage.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); pinch = 0; stage.style.cursor = 'grabbing'; });
+  const pts = new Map(); let pinch = 0, tapAt = null;
+  stage.addEventListener('pointerdown', e => { touched(); stage.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); pinch = 0; turn = null; tapAt = pts.size === 1 ? [e.clientX, e.clientY, performance.now()] : null; stage.style.cursor = 'grabbing'; });
   stage.addEventListener('pointermove', e => {
-    const p = pts.get(e.pointerId); if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; pts.set(e.pointerId, [e.clientX, e.clientY]);
+    const p = pts.get(e.pointerId); if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; pts.set(e.pointerId, [e.clientX, e.clientY]); if (tapAt && Math.hypot(e.clientX - tapAt[0], e.clientY - tapAt[1]) > 9) tapAt = null;
     if (pts.size === 1) { const k = THREE.MathUtils.degToRad(camera.fov) / innerHeight; yaw += dx * k; pitch = Math.max(-1.1, Math.min(1.1, pitch + dy * k)); draw(); }
     else if (pts.size === 2) { const [a, b] = [...pts.values()], dist = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) { zoom = Math.max(1, Math.min(3, zoom * dist / pinch)); lens(); draw(); } pinch = dist; }
   });
   const up = e => { pts.delete(e.pointerId); pinch = 0; stage.style.cursor = 'grab'; };
-  stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
+  stage.addEventListener('pointerup', e => { up(e); if (tapAt && performance.now() - tapAt[2] < 600) tap(e.clientX, e.clientY); tapAt = null; }); stage.addEventListener('pointercancel', up);
   stage.addEventListener('wheel', e => { e.preventDefault(); touched(); zoom = Math.max(1, Math.min(3, zoom * Math.exp(-e.deltaY * 0.0012))); lens(); draw(); }, { passive: false });
   addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); lens(); draw(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { touched(); draw(); } });
+
+  /* ---------- the things you can tap, and what Petunia says about them ----------
+     Each is a box in room.json (`taps`, in metres, from tools/parlor_bake.py). The nearest box under the finger answers, so a chair in
+     front of the organ is the chair. Every one is also a button for a keyboard or a screen reader (#pb-list), which turns you to face it. */
+  let sayT = 0; const said = {};
+  function say(t, title) {
+    const el = $('pb-say'); el.textContent = ''; if (title) { const b = document.createElement('b'); b.textContent = title; el.append(b, document.createElement('br')); }
+    el.append(t); el.classList.add('on'); clearTimeout(sayT); sayT = setTimeout(() => el.classList.remove('on'), 3200 + 45 * t.length); }
+  function pick(k, list) { let i; do { i = Math.floor(Math.random() * list.length); } while (list.length > 1 && i === said[k]); said[k] = i; return list[i]; }
+  let ac = null;
+  function chord() {        // the reed organ: three wheezy notes with a slow swell
+    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); const t = ac.currentTime;
+      pick('chord', [[174.6, 220, 261.6], [146.8, 174.6, 220], [130.8, 196, 246.9], [164.8, 196, 246.9]]).forEach((f, i) => [-3, 4].forEach(ct => {
+        const o = ac.createOscillator(), l = ac.createBiquadFilter(), g = ac.createGain(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = ct; l.type = 'lowpass'; l.frequency.value = 900;
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.022, t + 0.25 + i * 0.04); g.gain.setValueAtTime(0.022, t + 1.3); g.gain.linearRampToValueAtTime(0.0001, t + 2.1);
+        o.connect(l); l.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 2.2); })); } catch (e) {}
+  }
+  const lamp = (s, lit, out) => () => { set(s, !on[s]); say(on[s] ? lit : out); };
+  const SAY = {
+    parlordoor: ['The door to the hall', () => { const a = document.querySelector('a[data-out]'); if (!a) { say('The door to the hall. In the finished house it opens.'); return; } $('pb-dark').classList.add('on'); setTimeout(() => a.click(), calm ? 0 : 350); }],
+    fire: ['The fire', () => { if (woke) { say('There. It only wanted company.'); return; } if (!on.fire) set('fire', true); else set('fire', false);
+      say(on.fire ? pick('fire', ['There. Apple wood. It smells of somebody else’s orchard.', 'Lit. Mind your skirts, or your trouser cuffs, or whatever you’ve come in.']) : 'Banked. It will keep till I want it.'); }],
+    organ: ['The parlor organ', ['A parlor organ. You pump with your feet and pray with your hands, and it wheezes either way.', 'Eleven stops. Vox Humana is the one that sounds like someone crying in the next room.', 'My aunt played hymns on it for the dead. They asked for livelier tunes. She obliged.', 'The piano is in the music room. This is for Sundays, and for calling things up.'], chord],
+    stool: ['The organ stool', ['It creaks on the left. Sit on the right, or commit to the creak.']],
+    chinacase: ['The china cabinet', ['The good china. It was my grandmother’s, and it has outlived everyone who was told not to touch it.', 'Count the cups if you like. I do, after company.']],
+    settee: ['The settee', ['Callers get twenty minutes and one cup. Friends get the settee and whatever’s in the decanter.', 'Horsehair, under the velvet. It keeps callers from settling in.']],
+    chair: ['The caller’s chair', ['That one is for people I haven’t made up my mind about.']],
+    teatable: ['The tea table', ['It’s only tea. I’d tell you if it weren’t. Probably afterwards.', 'Two cups. I was expecting somebody. You’ll do.']],
+    decanter: ['The decanter', ['Sherry. The other decanter is in the laboratory, and that one isn’t.', 'For guests, and for me when I’ve had guests.']],
+    picture_flight: ['Goya’s Witches’ Flight', ['The man under the sheet thinks if he can’t see them, they can’t see him.'], null, 'Francisco Goya, Witches’ Flight, 1798'],
+    picture_isle: ['Böcklin’s Isle of the Dead', ['He painted it five times. I like to think he was trying to get it right for someone.'], null, 'Arnold Böcklin, Isle of the Dead, 1880'],
+    picture_nightmare: ['Fuseli’s Nightmare', ['I sleep on my back on purpose. Let him try.'], null, 'Henry Fuseli, The Nightmare, 1781'],
+    mirror: ['The overmantel mirror', ['The overmantel glass. It makes the room twice the size and the fire twice as warm.', 'You’re in it. Good. Not everyone is.', 'My aunt covered it on certain nights. I’ve never found out which ones.']],
+    clock: ['The mantel clock', ['Nine minutes past ten. It has been for years, and twice a day it’s quite right.', 'It stopped. Nobody died. I checked.']],
+    vase: ['The blue vases', ['A pair. One of them holds matches. The other one holds somebody’s uncle.']],
+    wingchair: ['A wing chair', ['The wings keep the draught off your neck. They also keep you from seeing who’s come in.', 'Sit. The springs only complain for the first minute.']],
+    footstool: ['The footstool', ['Vesalius considers that his. Put your feet on it and see how you get on.']],
+    window: ['The street window', ['The street. They look in, I look out. I’m told it’s the neighbours who complain.', 'North light. Kind to paintings, and to me.']],
+    curtain: ['The curtains', ['Velvet. It holds the warm in, and the daylight out, when I ask it to.']],
+    gasolier: ['The gasolier', lamp('gas', 'Three globes, one tap. Don’t blow them out. People have, and that was that for them.', 'Out. Give your eyes a minute. The fire does most of the work.')],
+    lamp: ['The oil lamp', lamp('lamp', 'Lit. Whale oil, once. It’s kerosene now, and smells of progress.', 'Out. The wick will smoke a little. So would you.')],
+    sconce: ['The gas brackets', lamp('sconce', 'Both at once. They’re on the one pipe.', 'Down they go. The organ prefers the dark.')]
+  };
+  const boxes = Object.entries(info.taps).map(([k, b]) => ({ k, id: SAY[k] ? k : k.replace(/\d+$/, ''), box: new THREE.Box3(new THREE.Vector3(b[0], b[4], -b[3]), new THREE.Vector3(b[1], b[5], -b[2])) }));
+  let woke = false;
+  function use(id) { woke = false; const [, what, also, title] = SAY[id]; if (typeof what === 'function') what(); else { if (also) also(); say(pick(id, what), title); } }
+  const ray = new THREE.Raycaster(), nd = new THREE.Vector2(), hit = new THREE.Vector3(), FLOOR = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  function under(x, y) {      // the nearest thing under a finger, or null
+    place(); camera.updateMatrixWorld(); nd.set(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2); ray.setFromCamera(nd, camera); let best = null, bd = 1e9;
+    boxes.forEach(o => { if (o.box.containsPoint(camera.position)) return; const h = ray.ray.intersectBox(o.box, hit); if (h) { const d = h.distanceTo(camera.position); if (d < bd) { bd = d; best = o; } } }); return best;
+  }
+  function tap(x, y) {
+    const o = under(x, y); if (o) { if (o.id === 'fire' && justWoke) { woke = true; SAY.fire[1](); woke = false; } else use(o.id); return; }
+    if (ray.ray.intersectPlane(FLOOR, hit) && Math.abs(hit.x) < RX && Math.abs(hit.z) < RZ) goTo(hit.x, hit.z);
+  }
+  { const seen = {}; boxes.forEach(o => { if (seen[o.id]) return; seen[o.id] = 1; const b = document.createElement('button'); b.type = 'button'; b.textContent = SAY[o.id][0];
+      b.addEventListener('focus', () => { touched(); face(o.box.getCenter(new THREE.Vector3())); }); b.addEventListener('click', () => { touched(); use(o.id); }); $('pb-list').append(b); }); }
 
   /* ---------- numbers: what the room weighs, and how fast this device draws it ---------- */
   let testing = false;
@@ -433,5 +521,5 @@ async function main() {
   setInterval(() => { if (!document.hidden) hour(); }, 60000);
   lens(); place(); flames.forEach(m => { m.visible = true; }); daylight(); shine(); check(); if (way) shine(); flameCheck(); eye(true); run(); draw();
   $('pb-wait').remove();
-  window.__pb = { seen, flameSaw, flames, painted: () => { if (flameWay === 'drawn') { paintedFlames(); draw(); } }, way: () => way, look: lookAt, on, set, go, bank, shine, draw, state: () => ({ on: { ...on }, banked, stop, frames, running: !!timer, tris, day: { level: +day.level.toFixed(3), alt: +day.alt.toFixed(1), cloud: day.cloud }, panels: panels.map(p => p.el.style.visibility) }), view: (y, p) => { yaw = y; pitch = p; draw(); }, renderer, scene, camera };
+  window.__pb = { seen, flameSaw, flames, painted: () => { if (flameWay === 'drawn') { paintedFlames(); draw(); } }, way: () => way, look: lookAt, on, set, go, bank, shine, draw, tap, under, boxes, SAY, use, straighten, grid, goTo, walking: () => !!walk, state: () => ({ on: { ...on }, banked, at: [+pos.x.toFixed(2), +pos.z.toFixed(2)], yaw, frames, running: !!timer, tris, day: { level: +day.level.toFixed(3), alt: +day.alt.toFixed(1), cloud: day.cloud }, panels: panels.map(p => p.el.style.visibility) }), stand: (x, y, z, yw, p) => { pos.set(x, z, -y); yaw = yw; pitch = p; draw(); }, view: (y, p) => { yaw = y; pitch = p; draw(); }, renderer, scene, camera };
 }

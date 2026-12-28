@@ -33,7 +33,7 @@ SOURCES = ('gas', 'fire', 'lamp', 'sky', 'sconce')
 DIM = {'bark': .1}                                  # the logs sit inside the fire's own light, which bleached them pale; the page takes their light down so they read as charred wood
 WIN = (-.1, 1.15, 1.0, 1.65)                        # the street window, in the left wall: its middle along the wall, width, sill height, height
 GROUPS = {'shell': 4096, 'things': 4096}           # the size of each mesh's colour map
-STAND = ((0, -1.7, 1.5), (0, 2.5, 1.15), 52)       # where the visitor first stands, what they look at, and the lens (degrees, up and down)
+STAND = ((.35, -1.9, 1.5), (0, 2.5, 1.15), 52)       # where the visitor first stands, what they look at, and the lens (degrees, up and down)
 # THE WHOLE ROOM (28 Dec 2026, segment 1 of the rebuild). Which way is which: the house fronts north, and the street window is in the
 # left wall (-x), so -x is north, the fireplace wall (+y) is west, +x is south, and the wall behind the visitor (-y) is the wall the
 # front hall is on the other side of. In the hall's plan (room3d_hall.py) the parlor door is on the hall's left wall, 3.05 m back from
@@ -43,7 +43,13 @@ DOOR = (-W / 2 + 3.05, .95, 2.2)                    # along the back wall, width
 TAPS = {'parlordoor': [DOOR[0] - .5, DOOR[0] + .5, -D / 2 - .1, -D / 2 + .15, 0, DOOR[2]], 'organ': [W / 2 - .65, W / 2, -.95, .35, 0, 2.15],
         'chinacase': [W / 2 - .45, W / 2, -2.5, -1.4, 0, 2.1], 'settee': [-2.5, -1.7, -2.15, -.55, 0, 1.2], 'teatable': [-1.65, -.75, -1.45, -.55, .6, .95],
         'decanter': [-1.75, -1.15, -2.5, -2.0, .8, 1.15], 'picture_flight': [-1.8, -1.1, -2.5, -2.4, 1.3, 2.3], 'picture_isle': [1.45, 2.45, 2.3, 2.5, 1.3, 2.15],
-        'picture_nightmare': [-2.45, -1.45, 2.3, 2.5, 1.3, 2.15], 'sconce0': [2.3, 2.7, -1.35, -1.05, 1.65, 2.0], 'sconce1': [2.3, 2.7, .85, 1.15, 1.65, 2.0]}
+        'picture_nightmare': [-2.45, -1.45, 2.3, 2.5, 1.3, 2.15], 'sconce0': [2.3, 2.7, -1.35, -1.05, 1.65, 2.0], 'sconce1': [2.3, 2.7, .85, 1.15, 1.65, 2.0],
+        'fire': [-.42, .42, 1.75, 2.45, .05, .8], 'mirror': [-.66, .66, 2.09, 2.16, 1.38, 2.55], 'clock': [-.16, .16, 1.85, 2.08, 1.28, 1.68], 'vase0': [-.48, -.32, 1.88, 2.06, 1.28, 1.6], 'vase1': [.32, .48, 1.88, 2.06, 1.28, 1.6],
+        'lamp': [2.02, 2.38, 1.7, 2.06, .68, 1.25], 'gasolier': [-.5, .5, -.5, .5, 2.2, 3.1], 'window': [-2.8, -2.56, -.7, .5, .95, 2.7], 'curtain0': [-2.7, -2.42, -1.2, -.7, .05, 2.9], 'curtain1': [-2.7, -2.42, .5, 1.0, .05, 2.9],
+        'wingchair0': [-1.92, -1.08, .68, 1.52, 0, 1.28], 'wingchair1': [1.08, 1.92, .68, 1.52, 0, 1.28], 'footstool': [-1.3, -.84, 1.3, 1.74, 0, .34], 'chair': [-1.2, -.7, -2.22, -1.68, 0, 1.15], 'stool': [1.36, 1.8, -.56, -.04, 0, .58]}
+# where nobody can stand: rounds (x, y, radius) and boxes (x0, x1, y0, y1), for walking about in the page
+SOLID = {'round': [[-1.5, 1.1, .56], [1.5, 1.1, .56], [-1.2, -1.0, .5], [-.95, -1.95, .36], [-1.07, 1.52, .32], [2.2, 1.88, .42], [1.58, -.3, .34]],
+         'box': [[-1.2, 1.2, 1.35, 2.5], [-2.7, -1.6, -2.25, -.45], [-2.05, -.85, -2.5, -1.95], [1.95, 2.7, -1.05, .45], [2.1, 2.7, -2.5, -1.35], [-2.7, -2.35, -1.2, 1.0]]}
 STANDS = {'door': ((DOOR[0], -1.9, 1.5), (0, 2.5, 1.15), 52),              # just inside the door, looking at the fire (the first stand)
           'fire': ((.3, 1.0, 1.5), (DOOR[0], -2.5, 1.1), 60),              # by the hearth, looking back at the door
           'window': ((-1.6, -1.2, 1.5), (2.7, .3, 1.2), 60)}               # by the window, looking at the organ wall
@@ -538,7 +544,7 @@ def encode(name, src, mask):
 
 def export():
     os.makedirs(DEST, exist_ok=True); s = opened(); info = {'stand': STAND[0], 'look': STAND[1], 'fov': STAND[2], 'size': [W, D, Hh], 'win': list(WIN), 'mats': {}, 'tops': {}, 'lights': {},
-                                                           'stands': {k: {'at': v[0], 'look': v[1], 'fov': v[2]} for k, v in STANDS.items()}, 'door': list(DOOR), 'taps': TAPS, 'sources': list(SOURCES)}
+                                                           'stands': {k: {'at': v[0], 'look': v[1], 'fov': v[2]} for k, v in STANDS.items()}, 'door': list(DOOR), 'taps': TAPS, 'solid': SOLID, 'sources': list(SOURCES)}
     for o in bpy.data.objects:
         if o.type == 'LIGHT': info['lights'][o.name] = {'at': [round(v, 4) for v in o.location], 'watts': o.data.energy, 'col': [round(v, 3) for v in o.data.color], 'r': round(o.data.shadow_soft_size, 4)}
     for m in bpy.data.materials:
