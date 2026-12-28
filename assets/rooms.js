@@ -1492,22 +1492,24 @@
     });
   }
 
-  /* ---------- straight into a room from a link: index.html?room=kitchen (used by the backstage house plan) ---------- */
+  /* ---------- straight into a room from a link: index.html?room=kitchen (used by the backstage house plan) ----------
+     ?room=study stops in the walk-in study; &keys=1 also opens Marie's key ring, for the 3D rooms, which are pages of their own (Marie, 27 Dec: "it brings you back to home page, not even in the house") */
   (function () {
     var re = false; try { re = sessionStorage.getItem('pec-reenter') === '1'; sessionStorage.removeItem('pec-reenter'); } catch (e) {}
     if (re) { var t0 = 0; (function back() { var k = document.querySelector('.study .st-key'); if (k && !H()) { k.click(); return; } if (t0++ < 40) setTimeout(back, 200); })(); return; }   // back into the walk-in after a change that needed a reload
-    var m = /[?&]room=([a-z0-9-]+)/.exec(location.search); if (!m || !(NAMES[m[1]] || m[1] === 'mine' || /^peek-/.test(m[1]))) return;
+    var m = /[?&]room=([a-z0-9-]+)/.exec(location.search); if (!m || !(NAMES[m[1]] || m[1] === 'study' || m[1] === 'mine' || /^peek-/.test(m[1]))) return;
     var want = m[1], tries = 0;
     (function wait() {
       var key = document.querySelector('.study .st-key');
       if (!key) { if (tries++ < 60) setTimeout(wait, 200); return; }
       if (!H()) { key.click(); setTimeout(wait, 900); return; }
+      if (want === 'study') return;
       var So = window.PeculiariumSociety;
       if (!(So && So.hasRoom && So.hasRoom()) && ls('pec-housekey') !== '1' && ls('pec-curator') !== '1') { say('The house key hangs on the hook beside the study door. Take it, and the house is yours to look around.'); return; }
       if (NAMES[want] && !mayEnter(want)) { shut(want); return; }
       if (want === 'mine') { if (So && So.hasRoom && So.hasRoom()) So.enterRoom(); else say('Your own room comes with a Society cup. Find yours first.'); return; }
       if (/^peek-/.test(want)) { if (ls('pec-curator') === '1' && So.peek) So.peek(want.slice(5)); return; }
-      fade(NAMES[want], function () { build(want); });
+      fade(NAMES[want], function () { build(want); if (/[?&]keys=1/.test(location.search) && ls('pec-curator') === '1') setTimeout(keyRing, 900); });
     })();
   })();
 

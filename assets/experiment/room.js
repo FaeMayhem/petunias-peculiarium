@@ -449,7 +449,7 @@ function main() {
   $('tShadow').onchange = e => { renderer.shadowMap.enabled = e.target.checked; ceilingLight.castShadow = e.target.checked; renderer.shadowMap.needsUpdate = true; scene.traverse(o => { if (o.material) o.material.needsUpdate = true; }); req(); };
   $('tSharp').onchange = e => { sharp = +e.target.value; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, sharp)); renderer.setSize(innerWidth, innerHeight); req(); };
   /* ---------- who sees what ---------- */
-  const back = $('back'); back.href = backTo; back.innerHTML = from === 'private' ? '&larr; My rooms' : from === 'wing' ? '&larr; The corridor' : '&larr; The hall';
+  $('keys').hidden = !curator; const back = $('back'); back.href = backTo; back.innerHTML = from === 'private' ? '&larr; My rooms' : from === 'wing' ? '&larr; The corridor' : '&larr; The hall';
   // the note to Marie is for every visitor now (16 Dec, Marie: if something misbehaves in here, tell her)
   if (!(curator || tester)) { $('bPics').hidden = true; $('bTest').hidden = true; }
   if (curator && !tester) $('bNote').hidden = true;

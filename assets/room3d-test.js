@@ -165,7 +165,7 @@ function keepInside(o, pad = .03) {
   // a real door, modelled (21 Dec 2026, Marie: the painted door's grain was blurry): six panels in mahogany, its frame and transom, brass
   // with patina; it stands over the painted one, and opens back to the study
   const door = await place('door-six-panel', 0, 0, 1.5, R, { against: 'back' });
-  tappable(door, () => { say('Back to the study…'); setTimeout(() => { location.href = 'index.html'; }, 500); });
+  tappable(door, () => { say('Back to the study…'); setTimeout(() => { location.href = 'index.html?room=study'; }, 500); });
   const ivy = await place('ivyplant', 1.4, 0, .1, -R / 2);
   tappable(ivy, () => say('Ivy. It’s been trying to reach the window for a year.'));
   // a second door, on the left wall: into the sandbox (21 Dec 2026, Marie: "a series of experiment rooms")

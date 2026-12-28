@@ -95,33 +95,38 @@ async function main() {
   const lampP = LN.map(n => { const l = info.lights[n], v = Y(l.at); return new THREE.Vector4(v.x, v.y, v.z, l.watts); });
   const lampC = LN.map(n => { const l = info.lights[n]; return new THREE.Vector4(l.col[0], l.col[1], l.col[2], SRC.indexOf(n.slice(2).replace(/\d+$/, ''))); });
   const lampR = LN.map(n => info.lights[n].r);
+  const srcOf = n => 'xyz'[SRC.indexOf(n.slice(2).replace(/\d+$/, ''))];
   const chunk = C.replace(A, `vec3 pbA = texture2D( lightMap, vLightMapUv ).rgb, pbB = texture2D( pbLmB, vLightMapUv ).rgb, pbC = texture2D( pbLmC, vLightMapUv ).rgb, pbD = texture2D( pbLmD, vLightMapUv ).rgb;
       pbA *= pbA * pbA * pbW.x; pbB *= pbB * pbB * pbW.y; pbC *= pbC * pbC * pbW.z;
       vec3 pbIrr = ( pbA + pbB + pbC + pbD * pbD * pbD * pbSky ) * pbDim;
       float pbSO = clamp( dot( pbIrr, vec3( 0.3, 0.6, 0.1 ) ) / ${(+q.get('so') || 0.14).toFixed(3)}, 0.0, 1.0 );
-      vec3 pbGot = vec3( dot( pbA, vec3( 0.3, 0.6, 0.1 ) ), dot( pbB, vec3( 0.3, 0.6, 0.1 ) ), dot( pbC, vec3( 0.3, 0.6, 0.1 ) ) ), pbDue = vec3( 1e-5 );
-      vec3 pbL[ ${NL} ]; float pbE[ ${NL} ];
-      for ( int i = 0; i < ${NL}; i ++ ) {
-        vec3 lv = ( viewMatrix * vec4( pbLp[ i ].xyz, 1.0 ) ).xyz - geometryPosition; float d2 = max( dot( lv, lv ), 0.01 );
-        pbL[ i ] = lv * inversesqrt( d2 ); pbE[ i ] = pbLp[ i ].w / ( 4.0 * PI * d2 ) * saturate( dot( geometryNormal, pbL[ i ] ) );
-        pbDue[ int( pbLc[ i ].w ) ] += pbE[ i ] / PI * dot( pbLc[ i ].rgb, vec3( 0.3, 0.6, 0.1 ) );
-      }
+      // Written out plainly for phones: no list is looked up by a worked-out number and no material is copied (both can go wrong on
+      // phone graphics chips), and nothing that isn't a real number is let through. Marie's phone drew every surface black, 27 Dec.
+      vec3 pbGot = vec3( dot( pbA, vec3( 0.3, 0.6, 0.1 ) ), dot( pbB, vec3( 0.3, 0.6, 0.1 ) ), dot( pbC, vec3( 0.3, 0.6, 0.1 ) ) ), pbDue = vec3( 1e-4 );
+      vec3 pbTo; float pbD2; float pbEi;
+      ${LN.map((n, i) => `pbTo = ( viewMatrix * vec4( pbLp[ ${i} ].xyz, 1.0 ) ).xyz - geometryPosition; pbD2 = max( dot( pbTo, pbTo ), 0.01 );
+      pbDue.${srcOf(n)} += pbLp[ ${i} ].w / ( 4.0 * PI * PI * pbD2 ) * saturate( dot( geometryNormal, pbTo ) * inversesqrt( pbD2 ) ) * dot( pbLc[ ${i} ].rgb, vec3( 0.3, 0.6, 0.1 ) );`).join('\n      ')}
       vec3 pbVis = clamp( pbGot / pbDue, 0.0, 1.0 ); pbVis *= pbVis;
-      for ( int i = 0; i < ${NL}; i ++ ) {
-        vec3 e = pbLc[ i ].rgb * pbE[ i ] * pbVis[ int( pbLc[ i ].w ) ] * pbShine;
-        PhysicalMaterial pm = material; pm.roughness = clamp( material.roughness + pbLr[ i ] * 0.6 * inversesqrt( max( dot( ( viewMatrix * vec4( pbLp[ i ].xyz, 1.0 ) ).xyz - geometryPosition, ( viewMatrix * vec4( pbLp[ i ].xyz, 1.0 ) ).xyz - geometryPosition ), 0.01 ) ), 0.04, 1.0 );
-        reflectedLight.directSpecular += e * BRDF_GGX( pbL[ i ], geometryViewDir, geometryNormal, pm );
-        #ifdef USE_CLEARCOAT
-          clearcoatSpecularDirect += pbLc[ i ].rgb * pbLp[ i ].w / ( 4.0 * PI ) * pbVis[ int( pbLc[ i ].w ) ] * pbShine * saturate( dot( geometryClearcoatNormal, pbL[ i ] ) )
-            / max( dot( ( viewMatrix * vec4( pbLp[ i ].xyz, 1.0 ) ).xyz - geometryPosition, ( viewMatrix * vec4( pbLp[ i ].xyz, 1.0 ) ).xyz - geometryPosition ), 0.01 )
-            * BRDF_GGX_Clearcoat( pbL[ i ], geometryViewDir, geometryClearcoatNormal, pm );
-        #endif
-      }
+      float pbR0 = material.roughness; vec3 pbSp = vec3( 0.0 );
+      #ifdef USE_CLEARCOAT
+        vec3 pbCo = vec3( 0.0 );
+      #endif
+      ${LN.map((n, i) => `pbTo = ( viewMatrix * vec4( pbLp[ ${i} ].xyz, 1.0 ) ).xyz - geometryPosition; pbD2 = max( dot( pbTo, pbTo ), 0.01 ); pbTo *= inversesqrt( pbD2 );
+      pbEi = pbLp[ ${i} ].w / ( 4.0 * PI * pbD2 ) * pbVis.${srcOf(n)} * pbShine; material.roughness = clamp( pbR0 + pbLr[ ${i} ] * 0.6 * inversesqrt( pbD2 ), 0.06, 1.0 );
+      pbSp += pbLc[ ${i} ].rgb * pbEi * saturate( dot( geometryNormal, pbTo ) ) * BRDF_GGX( pbTo, geometryViewDir, geometryNormal, material );
+      #ifdef USE_CLEARCOAT
+        pbCo += pbLc[ ${i} ].rgb * pbEi * saturate( dot( geometryClearcoatNormal, pbTo ) ) * BRDF_GGX_Clearcoat( pbTo, geometryViewDir, geometryClearcoatNormal, material );
+      #endif`).join('\n      ')}
+      material.roughness = pbR0;
+      reflectedLight.directSpecular += pbReal( pbSp );
+      #ifdef USE_CLEARCOAT
+        clearcoatSpecularDirect += pbReal( pbCo );
+      #endif
       #ifdef USE_SHEEN
         reflectedLight.indirectDiffuse += pbIrr * material.sheenColor * pow( 1.0 - saturate( dot( geometryNormal, geometryViewDir ) ), 2.5 ) * ${(+q.get('rim') || 0.4).toFixed(2)};   // the nap catching light edge-on
       #endif
       vec4 lightMapTexel = vec4( pbIrr * PI, 1.0 );`)
-    .replace(B, '').replace(R1, R1.replace(';', ' * pbSO;')).replace(R2, R2.replace(';', ' * pbSO;'));
+    .replace(B, '').replace(R1, 'radiance += pbReal( getIBLRadiance( geometryViewDir, geometryNormal, material.roughness ) ) * pbSO;').replace(R2, 'clearcoatRadiance += pbReal( getIBLRadiance( geometryViewDir, geometryClearcoatNormal, material.clearcoatRoughness ) ) * pbSO;');
   const shineU = { value: q.get('shine') === null ? 1 : +q.get('shine') };
   const made = {};
   function material(name, g) {
@@ -134,12 +139,26 @@ async function main() {
     m.onBeforeCompile = sh => {
       sh.uniforms.pbLmB = { value: T[g].lm[1] }; sh.uniforms.pbLmC = { value: T[g].lm[2] }; sh.uniforms.pbW = T[g].w; sh.uniforms.pbLmD = { value: T[g].lm[3] }; sh.uniforms.pbSky = T[g].sky; sh.uniforms.pbDim = { value: d.dim || 1 };
       sh.uniforms.pbLp = { value: lampP }; sh.uniforms.pbLc = { value: lampC }; sh.uniforms.pbLr = { value: lampR }; sh.uniforms.pbShine = shineU;
-      sh.fragmentShader = sh.fragmentShader.replace('#include <lightmap_pars_fragment>', `#include <lightmap_pars_fragment>\nuniform sampler2D pbLmB, pbLmC, pbLmD; uniform vec3 pbW; uniform vec3 pbSky; uniform float pbDim; uniform vec4 pbLp[ ${NL} ]; uniform vec4 pbLc[ ${NL} ]; uniform float pbLr[ ${NL} ]; uniform float pbShine;`)
+      sh.fragmentShader = sh.fragmentShader.replace('#include <lightmap_pars_fragment>', `#include <lightmap_pars_fragment>\nuniform sampler2D pbLmB, pbLmC, pbLmD; uniform vec3 pbW; uniform vec3 pbSky; uniform float pbDim; uniform vec4 pbLp[ ${NL} ]; uniform vec4 pbLc[ ${NL} ]; uniform float pbLr[ ${NL} ]; uniform float pbShine;\nvec3 pbReal( vec3 v ) { return vec3( v.r > 0.0 ? min( v.r, 60.0 ) : 0.0, v.g > 0.0 ? min( v.g, 60.0 ) : 0.0, v.b > 0.0 ? min( v.b, 60.0 ) : 0.0 ); }`)
         .replace('#include <lights_fragment_maps>', chunk);
     };
     m.customProgramCacheKey = () => 'pb' + (coat ? 'c' : nap ? 'n' : 's');   // (the dimming is a setting each material carries, not a different program)
     return (made[key] = m);
   }
+  // The plain way of lighting the room, for a phone that can't manage the other: the same baked colour and the same baked lights, no live shine
+  const plainMade = {};
+  function plain(name, g) {
+    const key = g + '|' + name; if (plainMade[key]) return plainMade[key]; const d = info.mats[name] || {}, L = T[g];
+    return (plainMade[key] = new THREE.ShaderMaterial({ transparent: name.includes('glass'), uniforms: { map: { value: L.alb }, a: { value: L.lm[0] }, b: { value: L.lm[1] }, c: { value: L.lm[2] }, s: { value: L.lm[3] }, w: L.w, sky: L.sky, k: { value: (d.dim || 1) * (d.metal > 0.5 ? 0.8 : 1) }, o: { value: name.includes('glass') ? 0.35 : 1 } },
+      vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
+      fragmentShader: `uniform sampler2D map; uniform sampler2D a; uniform sampler2D b; uniform sampler2D c; uniform sampler2D s; uniform vec3 w; uniform vec3 sky; uniform float k; uniform float o; varying vec2 vUv;
+        void main() { vec3 A = texture2D( a, vUv ).rgb, B = texture2D( b, vUv ).rgb, C = texture2D( c, vUv ).rgb, S = texture2D( s, vUv ).rgb;
+          gl_FragColor = vec4( texture2D( map, vUv ).rgb * ( A * A * A * w.x + B * B * B * w.y + C * C * C * w.z + S * S * S * sky ) * k, o );
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }` }));
+  }
+  const painted = [];
   const room = gltf.scene; scene.add(room); room.updateMatrixWorld(true); let mirrorSrc = null, tris = 0;
   room.traverse(o => {
     if (!o.isMesh) return;
@@ -148,7 +167,7 @@ async function main() {
     if (g === 'mirror') { mirrorSrc = o; return; }
     if (g === 'glows') {
       const d = info.mats[o.material.name] || {}; const m = new THREE.MeshBasicMaterial(); m.userData = { glow: d.glow || 'gas', emit: d.emit || [1, 0.8, 0.5, 2] }; glowMats.push(m); o.material = m; return; }
-    o.material = material(o.material.name, g || 'things');
+    painted.push([o, o.material.name, g || 'things']); o.material = material(o.material.name, g || 'things');
   });
 
   /* ---------- the overmantel mirror: a true reflection, drawn afresh with each frame ---------- */
@@ -247,8 +266,29 @@ async function main() {
   function shine() {
     weights(); if (mirror) mirror.visible = false; backdrop.visible = true;
     cube.update(renderer, scene); backdrop.visible = false; const next = pm.fromCubemap(cubeRT.texture);
-    Object.values(made).forEach(m => { m.envMap = next.texture; m.envMapIntensity = +q.get('env') || 1; m.needsUpdate = !envRT; });
+    Object.values(made).forEach(m => { m.envMap = way ? null : next.texture; m.envMapIntensity = +q.get('env') || 1; m.needsUpdate = !envRT; });
     if (envRT) envRT.dispose(); envRT = next; if (mirror) mirror.visible = true;
+  }
+
+  /* ---------- does it really show? The page looks at its own picture, and if the walls came out black it tries a simpler way ---------- */
+  let way = 0, seen = []; const WAYS = ['full', 'no reflections', 'plain'];
+  function lookAt() {       // how bright the painted surfaces are, out of 255, without the lamps' own globes, the flames, the mirror or the street
+    const rt = new THREE.WebGLRenderTarget(32, 32), px = new Uint8Array(32 * 32 * 4), eye2 = new THREE.PerspectiveCamera(60, 1, 0.05, 30), hid = [];
+    const hide = o => { if (o && o.visible) { hid.push(o); o.visible = false; } };
+    flames.forEach(hide); outside.forEach(hide); hide(mirror); room.traverse(o => { if (o.isMesh && glowMats.includes(o.material)) hide(o); });
+    eye2.position.copy(Y(info.stand)); eye2.lookAt(Y(info.look)); eye2.updateMatrixWorld();
+    const was = [on.gas, on.fire, on.lamp]; on.gas = on.fire = on.lamp = true; weights();
+    renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, eye2); renderer.readRenderTargetPixels(rt, 0, 0, 32, 32, px); renderer.setRenderTarget(null);
+    [on.gas, on.fire, on.lamp] = was; weights(); hid.forEach(o => { o.visible = true; }); rt.dispose();
+    if (way < +q.get('fail')) return 0; let sum = 0; for (let i = 0; i < px.length; i += 4) sum += Math.max(px[i], px[i + 1], px[i + 2]); return sum / 1024;
+  }
+  function setWay(n) {
+    way = n; painted.forEach(([o, name, g]) => { o.material = n === 2 ? plain(name, g) : material(name, g); });
+    Object.values(made).forEach(m => { m.envMap = n ? null : envRT && envRT.texture; m.needsUpdate = true; });
+  }
+  function check() {
+    const from = Math.min(2, +q.get('way') || 0); if (from) setWay(from);
+    for (let n = from; n < 3; n++) { if (n > way) setWay(n); let b = 0; try { b = lookAt(); } catch (e) {} seen.push(WAYS[n] + ' ' + b.toFixed(1)); if (b > 2) return; }
   }
 
   /* ---------- where you stand and where you look ---------- */
@@ -324,6 +364,7 @@ async function main() {
 
   /* ---------- numbers: what the room weighs, and how fast this device draws it ---------- */
   let testing = false;
+  function chip() { try { const g = renderer.getContext(), x = g.getExtension('WEBGL_debug_renderer_info'); return String(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER)).slice(0, 60) + ', ' + g.getParameter(g.MAX_TEXTURE_IMAGE_UNITS) + ' pictures at once'; } catch (e) { return ''; } }
   $('pb-nb').addEventListener('click', () => {
     const el = $('pb-num'), show = !el.classList.contains('on'); el.classList.toggle('on', show); $('pb-nb').setAttribute('aria-pressed', show ? 'true' : 'false');
     if (!show || testing) return; testing = true; touched(); el.textContent = 'measuring…';
@@ -333,7 +374,7 @@ async function main() {
       if (now - t0 < 2000) requestAnimationFrame(spin);
       else { yaw = y0; testing = false; const i = renderer.info;
         el.textContent = Math.round(n / ((now - t0) / 1000)) + ' frames a second\n' + Math.round(tris / 1000) + ' thousand triangles, ' + i.render.calls + ' draws\n' +
-          renderer.domElement.width + ' × ' + renderer.domElement.height + ' pixels'; draw(); }
+          renderer.domElement.width + ' × ' + renderer.domElement.height + ' pixels\nlight: ' + seen.join(', ') + '\n' + chip(); draw(); }
     })(t0);
   });
 
@@ -341,7 +382,7 @@ async function main() {
   function hour(first) { const was = day.level; daylight(); if (first || Math.abs(day.level - was) > 0.004) { shine(); eye(first === true ? true : undefined); draw(); } }
   if (window.PecSky) window.PecSky.wx(c => { wxNow = c; hour(true); });
   setInterval(() => { if (!document.hidden) hour(); }, 60000);
-  lens(); place(); flames.forEach(m => { m.visible = true; }); daylight(); shine(); eye(true); run(); draw();
+  lens(); place(); flames.forEach(m => { m.visible = true; }); daylight(); shine(); check(); if (way) shine(); eye(true); run(); draw();
   $('pb-wait').remove();
-  window.__pb = { on, set, go, bank, shine, draw, state: () => ({ on: { ...on }, banked, stop, frames, running: !!timer, tris, day: { level: +day.level.toFixed(3), alt: +day.alt.toFixed(1), cloud: day.cloud }, panels: panels.map(p => p.el.style.visibility) }), view: (y, p) => { yaw = y; pitch = p; draw(); }, renderer, scene, camera };
+  window.__pb = { seen, way: () => way, look: lookAt, on, set, go, bank, shine, draw, state: () => ({ on: { ...on }, banked, stop, frames, running: !!timer, tris, day: { level: +day.level.toFixed(3), alt: +day.alt.toFixed(1), cloud: day.cloud }, panels: panels.map(p => p.el.style.visibility) }), view: (y, p) => { yaw = y; pitch = p; draw(); }, renderer, scene, camera };
 }
