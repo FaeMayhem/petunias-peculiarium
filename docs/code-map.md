@@ -40,7 +40,7 @@ A room is drawn inside the study's own box: `rooms.js` puts a layer over each fa
 |---|---|---|
 | `curios.js` | The ten specimens and their keyholes, whispers, the ledger's jars, ghosts, messages, the theme | `PeculiariumCurios` (`specimens`, `found`, `count`, `complete`) |
 | `weekly.js` | One find with each episode, from Episode 9 | |
-| `subject.js` | The Works: the skull marks and the Subject's chart | `PeculiariumSubject` |
+| `subject.js` | The Works: the skull marks, the Subject's chart, and the schedule of organs (`WORKS`: one with each episode that gives one, from its Sunday, with the ledger's hint). Where each jar stands in the house is `ORGANS` in `rooms.js` (`organHere()` places it; tap it and it goes down to the laboratory). `tests/organs.test.js` | `PeculiariumSubject` (`collectOrgan`, `waiting`) |
 | `games.js` | The tenancy agreement, the gaming table, and "View as visitor" | `PeculiariumGames` |
 | `wonders.js` | Seasonal outfits, the visiting specimen, the locked drawer, weather on the jar | `PeculiariumWonders` |
 | `carry.js` | The ledger's rank, with a line for each game, and "Bring your collection" | |
