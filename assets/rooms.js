@@ -381,7 +381,7 @@
         t.style.left = (cx * 100 / 8) + '%'; t.style.top = (cy * 100 / 8) + '%';
         t.style.backgroundImage = 'url(' + A + faceFile(name, n) + '.webp?v=61)'; t.style.backgroundPosition = (cx / 7 * 100) + '% ' + (cy / 7 * 100) + '%'; }
     });
-    h.stage.classList.add('rm-' + name); h.guest(true); cur = name;
+    h.stage.classList.add('rm-' + name); h.guest(true); cur = name; window.dispatchEvent(new CustomEvent('pec-room', { detail: NAMES[name] }));
     if (window.PeculiariumAtmos) window.PeculiariumAtmos.set(name, h.stage);
     wireSet(); if (h.roomTone) h.roomTone(name === 'hall' || name === 'kitchen'); outdoors(name === 'glass' || name === 'roof' || name === 'out' || name === 'street' || name === 'gatel' || name === 'gater' || name === 'beyond'); scape(name);
     bar = el('div', 'soc-gbar rm-bar', h.stage, '<span class="soc-r-plate">' + esc(NAMES[name]) + '</span><button type="button" class="soc-btn rm-study">Back to the study</button>');

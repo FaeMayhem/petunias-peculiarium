@@ -569,7 +569,7 @@ async function main(firstRoom) {
   }
   async function enter(id, arriveKey) {
     const was = R; unloadRoom(); $('pb-wait').hidden = false; $('pb-wait').textContent = (house.rooms[id] && house.rooms[id].wait) || 'Through the door…';
-    const r = await loadRoom(id, arriveKey); $('pb-title').textContent = r.spec.name || r.info.name || id;
+    const r = await loadRoom(id, arriveKey); $('pb-title').textContent = r.spec.name || r.info.name || id; window.dispatchEvent(new CustomEvent('pec-room', { detail: $('pb-title').textContent }));
     r.flames.forEach(m => { m.visible = r.on.fire > 0; }); daylight(); shine(r); check(r); if (r.way) shine(r); if (r.flameCheck) r.flameCheck(); eye(true); if (r.run) r.run(); draw();
     $('pb-wait').hidden = true; $('pb-dark').classList.remove('on'); darkness(r); try { history.replaceState(null, '', '?room=' + id + (q.get('skyt') ? '&skyt=' + q.get('skyt') : '')); } catch (e) {}
     return r;

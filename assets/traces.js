@@ -35,6 +35,8 @@
     var n = nameOf(el); if (!n) return;
     bump(taps, n); bump(all, n); last = n;
   }, true);
+  // every room gone into, the picture rooms and the 3D ones (Marie, 28 Dec: "no accounting for who's been where"); sent among the taps as "room: the kitchen"
+  window.addEventListener('pec-room', function (e) { var r = String(e.detail || '').normalize('NFD').replace(/[\u0300-\u036f]/g, ''); if (!r) return; entered = true; bump(taps, 'room: ' + r); last = 'room: ' + r.toLowerCase(); });
   // stepping in, the walls you turn to, and things you saw
   new MutationObserver(function () { if (document.body.classList.contains('in-house')) entered = true; }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   window.addEventListener('pec-facing', function (e) { bump(walls, e.detail); });

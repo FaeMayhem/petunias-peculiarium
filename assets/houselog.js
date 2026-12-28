@@ -24,18 +24,21 @@
   }
   function paint(j) {
     var d = j.days || [], tot = d.reduce(function (a, x) { a.v += x.visits; a.e += x.entered || 0; return a; }, { v: 0, e: 0 });
-    var html = '';
-    html += '<h3>Letters through the slot</h3>' + ((j.letters || []).length ? j.letters.map(letterHtml).join('') : '<p class="small">No letters yet.</p>');
-    html += '<h3>The last 30 days</h3><p class="small">' + tot.v + ' visits; ' + tot.e + ' stepped into the study.</p>';
-    html += d.length ? '<table class="small ledger-days"><tr><th>Day</th><th>Visits</th><th>People</th><th>Stepped in</th><th>Avg stay</th></tr>' +
-      d.map(function (x) { return '<tr><td>' + esc(x.day) + '</td><td>' + x.visits + '</td><td>' + x.people + '</td><td>' + (x.entered || 0) + '</td><td>' + mins(x.avg_seconds) + '</td></tr>'; }).join('') + '</table>' : '';
-    html += '<h3>Most tapped</h3>' + list(top(j.taps, 25));
-    html += '<h3>Walls people turned to</h3>' + list(top(j.walls, 4), ' visits');
-    html += '<h3>The last thing tapped before leaving</h3><p class="small">Where people stop. A thing near the top here may be a dead end, or just the best ending.</p>' + list(top(j.lastTaps, 10));
-    html += '<h3>Recent visits</h3>' + ((j.recent || []).length ? '<ul class="small">' + j.recent.slice(0, 30).map(function (r) {
-      var t = top(JSON.parse(r.taps || '{}'), 6).map(function (p) { return p[0] + (p[1] > 1 ? ' ×' + p[1] : ''); }).join(', ');
-      return '<li>' + esc(when(r.created_at)) + (r.who ? ' · <b>' + esc(r.who) + '</b>' : '') + ' · ' + esc(r.device) + ' · ' + mins(r.seconds) + (r.entered ? ' · stepped in' : '') + (t ? '<br>' + esc(t) : '') + '</li>';
+    // rooms are sent among the taps, as "room: the kitchen": pulled out here, so where people went comes before what they tapped
+    var rooms = {}, things = {}; Object.keys(j.taps || {}).forEach(function (k) { if (k.indexOf('room: ') === 0) rooms[k.slice(6)] = j.taps[k]; else things[k] = j.taps[k]; });
+    var stops = {}; Object.keys(j.lastTaps || {}).forEach(function (k) { stops[k.replace(/^room: /, '')] = j.lastTaps[k]; });
+    var html = '<h3>The last 30 days</h3><p class="ledger-total"><b>' + tot.v + '</b> visits. <b>' + tot.e + '</b> of them stepped into the house.</p>';
+    html += '<h3>Rooms people went into</h3>' + (Object.keys(rooms).length ? list(top(rooms, 40), '') : '<p class="small">Nothing yet. Rooms have only been counted since 28 December.</p>');
+    html += '<h3>Who has been, newest first</h3><p class="small">Only your testers have names here. Everyone else is anonymous.</p>' + ((j.recent || []).length ? '<ul class="small ledger-who">' + j.recent.slice(0, 40).map(function (r) {
+      var all = top(JSON.parse(r.taps || '{}'), 60), where = all.filter(function (p) { return p[0].indexOf('room: ') === 0; }).map(function (p) { return p[0].slice(6); }), t = all.filter(function (p) { return p[0].indexOf('room: ') !== 0; }).slice(0, 6).map(function (p) { return p[0] + (p[1] > 1 ? ' ×' + p[1] : ''); }).join(', ');
+      return '<li>' + esc(when(r.created_at)) + ' · <b>' + esc(r.who || 'a visitor') + '</b> · ' + esc(r.device) + ' · ' + mins(r.seconds) + (r.entered ? ' · stepped in' : ' · front page only') + (where.length ? '<br>Went to: ' + esc(where.join(', ')) : '') + (t ? '<br>Tapped: ' + esc(t) : '') + '</li>';
     }).join('') + '</ul>' : '<p class="small">Nobody yet.</p>');
+    html += '<h3>Day by day</h3>' + (d.length ? '<table class="small ledger-days"><tr><th>Day</th><th>Visits</th><th>People</th><th>Stepped in</th><th>Avg stay</th></tr>' +
+      d.map(function (x) { return '<tr><td>' + esc(x.day) + '</td><td>' + x.visits + '</td><td>' + x.people + '</td><td>' + (x.entered || 0) + '</td><td>' + mins(x.avg_seconds) + '</td></tr>'; }).join('') + '</table>' : '');
+    html += '<h3>Most tapped</h3>' + list(top(things, 25));
+    html += '<h3>Walls people turned to</h3>' + list(top(j.walls, 4), ' visits');
+    html += '<h3>The last thing tapped before leaving</h3><p class="small">Where people stop. A thing near the top here may be a dead end, or just the best ending.</p>' + list(top(stops, 10));
+    html += '<h3>Letters through the slot</h3>' + ((j.letters || []).length ? j.letters.map(letterHtml).join('') : '<p class="small">No letters yet.</p>');
     html += '<p class="small">Counted from the last ' + (j.sample || 0) + ' visits. Your own devices aren’t counted once you’ve marked them "mine".</p>';
     box.innerHTML = html;
   }
@@ -46,6 +49,8 @@
       if (b.getAttribute('data-mark') === 'binned') card.remove(); else card.classList.remove('is-new');
     }).catch(function () {});
   });
+  if (location.hash === '#visitor-count') setTimeout(function () { btn.click(); }, 0);   // the link at the top of the page opens it too
+  window.addEventListener('hashchange', function () { if (location.hash === '#visitor-count') btn.click(); });
   btn.addEventListener('click', function () {
     try { key = localStorage.getItem('pec-curator-key') || ''; } catch (e) {}
     var mem = ''; try { mem = localStorage.getItem('pec-member') || ''; } catch (e) {}
