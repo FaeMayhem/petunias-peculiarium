@@ -89,14 +89,14 @@
    "coat": 0.0,
    "sheen": 0.0
   },
-  "etchedglass": {
-   "rough": 0.35,
+  "etched-m": {
+   "rough": 0.28,
    "metal": 0.0,
    "coat": 0.0,
    "sheen": 0.0
   },
-  "etchedglass.001": {
-   "rough": 0.35,
+  "etched-m.001": {
+   "rough": 0.28,
    "metal": 0.0,
    "coat": 0.0,
    "sheen": 0.0
@@ -115,9 +115,9 @@
    "glow": "gas",
    "emit": [
     1.0,
-    0.78,
-    0.5,
-    2.6
+    0.72,
+    0.42,
+    1.7
    ]
   },
   "glow_sconce_shade": {
@@ -315,19 +315,25 @@
    "coat": 0.0,
    "sheen": 0.0
   },
-  "label-map-m": {
-   "rough": 0.6,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "label-music-m": {
-   "rough": 0.6,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
   "label-parlor-m": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "label-room-m": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "label-room-m.001": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "label-room-m.002": {
    "rough": 0.6,
    "metal": 0.0,
    "coat": 0.0,
@@ -390,6 +396,42 @@
   "plate-m": {
    "rough": 0.6,
    "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "platebrass": {
+   "rough": 0.35,
+   "metal": 1.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "platebrass.001": {
+   "rough": 0.35,
+   "metal": 1.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "platebrass.002": {
+   "rough": 0.35,
+   "metal": 1.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "platebrass.003": {
+   "rough": 0.35,
+   "metal": 1.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "platebrass.004": {
+   "rough": 0.35,
+   "metal": 1.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "platebrass.005": {
+   "rough": 0.35,
+   "metal": 1.0,
    "coat": 0.0,
    "sheen": 0.0
   },
@@ -474,16 +516,16 @@
  },
  "tops": {
   "shell": {
-   "gas": 0.54345,
-   "sconce": 3.09979,
-   "stair": 0.12084,
-   "sky": 3.78568
+   "gas": 0.77129,
+   "sconce": 3.40887,
+   "stair": 0.11677,
+   "sky": 3.76602
   },
   "things": {
-   "gas": 1.27391,
-   "sconce": 1.22266,
-   "stair": 4.3521,
-   "sky": 2.61679
+   "gas": 10.89884,
+   "sconce": 1.50295,
+   "stair": 4.21246,
+   "sky": 2.23242
   }
  },
  "lights": {
@@ -532,7 +574,7 @@
   "L_sconce2": {
    "at": [
     -1.694,
-    -1.5,
+    -2.25,
     2.15
    ],
    "watts": 16.0,
@@ -627,6 +669,19 @@
    ],
    "fov": 60
   },
+  "musicdoor": {
+   "at": [
+    0.95,
+    -2.9,
+    1.5
+   ],
+   "look": [
+    -1.2,
+    4.5,
+    1.15
+   ],
+   "fov": 60
+  },
   "stairs": {
    "at": [
     -0.75,
@@ -692,6 +747,14 @@
    -1.75,
    -3.575,
    -2.425,
+   0,
+   2.3000000000000003
+  ],
+  "diningdoor": [
+   -2.0,
+   -1.75,
+   -2.125,
+   -0.9750000000000002,
    0,
    2.3000000000000003
   ],
@@ -818,8 +881,8 @@
   "sconce2": [
    -1.9,
    -1.5999999999999999,
-   -1.65,
-   -1.35,
+   -2.4,
+   -2.1,
    1.9,
    2.25
   ]

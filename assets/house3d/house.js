@@ -25,6 +25,7 @@ fetch('assets/house3d/house.json' + HV).then(r => r.json()).then(j => {
   if (q.get('flat') || !canDo3D()) { flatRoom(id); return; }
   return main(id).catch(e => { console.warn('house3d:', e); flatRoom(id, 'The room wouldn’t open in 3D, so here it is in pictures.'); });
 }).catch(e => { $('pb-wait').hidden = false; $('pb-wait').innerHTML = 'The house wouldn’t open just now.<br><a href="index.html?room=hall">Back to the hall</a>'; console.warn('house3d:', e); });
+const script = src => document.querySelector('script[src="' + src + '"]') ? null : new Promise((ok, no) => { const e = document.createElement('script'); e.src = src; e.onload = ok; e.onerror = no; document.head.append(e); });   // what one room alone needs
 function canDo3D() { try { const g = document.createElement('canvas').getContext('webgl2'); if (!g) return false; const x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); return true; } catch (e) { return false; } }
 
 async function main(firstRoom) {
@@ -93,10 +94,11 @@ async function main(firstRoom) {
   const hoursNow = () => { try { return window.PecHours.at(new Date(q.get('hourt') ? q.get('hourt') + ':00-05:00' : Date.now())); } catch (e) { return null; } };
   function saved(room) { try { return JSON.parse(localStorage.getItem('pec-lights3-' + room) || 'null'); } catch (e) { return null; } }
   function keep(room, on) { try { const h = hoursNow(); localStorage.setItem('pec-lights3-' + room, JSON.stringify({ on, key: h ? h.key : '' })); } catch (e) {} }
+  // the fire is lit all the time she is up, afternoons too; the lamps wait for the dusk
   function startLevels(room, SRC) {                                       // how Petunia left this room's lamps, unless the visitor's own choice still holds
     const h = hoursNow(), s = saved(room); if (s && h && s.key === h.key && s.on) return s.on;
     const lv = h ? (h.rooms[room] == null ? 0 : h.rooms[room]) : 1, on = {};
-    SRC.forEach(src => { on[src] = src === 'fire' || src === 'lamp' ? (lv >= 0.5 ? 1 : 0) : src === 'stair' ? (h ? Math.max(0.3, h.rooms.land || 0) : 1) : lv; });
+    SRC.forEach(src => { on[src] = src === 'fire' && h && h.phase === 'afternoon' ? 1 : src === 'fire' || src === 'lamp' || src === 'candle' ? (lv >= 0.5 ? 1 : 0) : src === 'stair' ? (h ? Math.max(0.3, h.rooms.land || 0) : 1) : lv; });
     return on;
   }
 
@@ -106,11 +108,12 @@ async function main(firstRoom) {
     const D = spec.dir, V = spec.v || '', tex = (f, srgb) => new THREE.TextureLoader().loadAsync(D + f + V).then(t => {
       t.flipY = false; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.channel = 0;
       if (srgb) t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); return t; });
+    await Promise.all((spec.scripts || []).map(script));
     const info = await fetch(D + 'room.json' + V).then(r => r.json());
-    const SRC = info.sources.filter(s => s !== 'sky').slice(0, MAXL), GR = ['shell', 'things'];
+    const SRC = info.sources.filter(s => s !== 'sky').slice(0, MAXL), GR = ['shell', 'things'], SKY = info.sources.includes('sky') ? ['sky'] : [];   // a room with no window has no sky maps
     const [gltf, ...maps] = await Promise.all([new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(D + 'room.glb' + V),
-      ...GR.flatMap(g => [tex('alb-' + g + '.webp', true), ...SRC.concat('sky').map(s => tex('lm-' + g + '-' + s + '.webp', false))])]);
-    const NS = SRC.length + 2, T = {}; GR.forEach((g, i) => { const lm = maps.slice(i * NS + 1, i * NS + NS); T[g] = { alb: maps[i * NS], lm: lm.slice(0, SRC.length), sky: lm[SRC.length], w: { value: new THREE.Vector4() }, skyw: { value: new THREE.Vector3() } }; });
+      ...GR.flatMap(g => [tex('alb-' + g + '.webp', true), ...SRC.concat(SKY).map(s => tex('lm-' + g + '-' + s + '.webp', false))])]);
+    const NS = SRC.length + 1 + SKY.length, T = {}; GR.forEach((g, i) => { const lm = maps.slice(i * NS + 1, i * NS + NS); T[g] = { alb: maps[i * NS], lm: lm.slice(0, SRC.length), sky: lm[SRC.length], w: { value: new THREE.Vector4() }, skyw: { value: new THREE.Vector3() } }; });
     const r = { id, spec, info, SRC, GR, T, on: startLevels(id, SRC), flick: 1, banked: false, glowMats: [], made: {}, plainMade: {}, painted: [], outside: [], lits: [], flames: [], panels: [], boxes: [], disposables: [], fov: info.fov, way: 0, seen: [], flameSaw: [] };
     maps.forEach(t => r.disposables.push(t));
     const level = s => s === 'sky' ? 0 : (r.on[s] || 0) * (s === 'fire' ? (r.banked ? 0.2 : r.flick) : 1);
@@ -220,7 +223,7 @@ async function main(firstRoom) {
     return r.info.stands[r.spec.first || 'door'] || { at: r.info.stand, look: r.info.look, fov: r.info.fov };
   }
   function unloadRoom() {
-    const r = R; if (!r) return; R = null; r.walk = r.turn = null; clearInterval(r.timer);
+    const r = R; if (!r) return; R = null; HOUSEHOLD.hush(); r.walk = r.turn = null; clearInterval(r.timer);
     scene.remove(r.root); if (r.mirror) { scene.remove(r.mirror); r.mirror.getRenderTarget().dispose(); r.mirror.material.dispose(); r.mirror.geometry.dispose(); }
     r.outside.forEach(o => { scene.remove(o); o.geometry.dispose(); o.material.dispose(); }); r.flames.forEach(m => { scene.remove(m); m.geometry.dispose(); m.material.dispose(); });
     r.panels.forEach(p => p.el.remove()); r.disposables.forEach(d => { try { d.dispose(); } catch (e) {} });
@@ -449,7 +452,7 @@ async function main(firstRoom) {
   let eyeTo = EXPO, eyeRaf = 0;
   function eye(now) {
     const r = R; if (!r) return;
-    const budget = r.SRC.reduce((s, src) => s + (r.on[src] || 0) * ({ gas: 1, fire: r.banked ? 0.06 : 0.22, lamp: 0.14, sconce: 0.3, stair: 0.12 }[src] || 0.5), 0) + day.level * (r.info.win ? 2.2 : 0.6);
+    const budget = r.SRC.reduce((s, src) => s + (r.on[src] || 0) * ({ gas: 1, fire: r.banked ? 0.06 : 0.22, lamp: 0.14, sconce: 0.3, stair: 0.12, candle: 0.05 }[src] || 0.5), 0) + day.level * (r.info.win ? 2.2 : r.info.sources.includes('sky') ? 0.6 : 0);
     eyeTo = EXPO * Math.min(3.4, Math.max(0.62, Math.pow(Math.max(budget, 0.02), -0.62)));
     if (calm || still || now === true) { renderer.toneMappingExposure = eyeTo; return; }
     cancelAnimationFrame(eyeRaf);
@@ -483,7 +486,7 @@ async function main(firstRoom) {
   /* "It's dark": judged by the light really in the room (daylight through its windows plus the lamps), not by the clock.
      Bright: nothing. Dim: a quiet switch. Dark: the message and the switch. */
   function darkness(r, quiet) {
-    const lamps = r.SRC.reduce((s, src) => s + (r.on[src] || 0), 0), sun = day.level * (r.info.win ? 1 : 0.25), lit = lamps + sun * 3;
+    const lamps = r.SRC.reduce((s, src) => s + (r.on[src] || 0), 0), sun = day.level * (r.info.win ? 1 : r.info.sources.includes('sky') ? 0.25 : 0), lit = lamps + sun * 3;
     const dark = lit < 0.08, dim = lit < 0.45; $('pb-lampsbtn').classList.toggle('dim', dim && !dark); $('pb-lampsbtn').classList.toggle('dark', dark);
     if (dark && !quiet) say('It’s dark. The lamps are by the door.', null, () => { $('pb-lampsbtn').click(); });
     else if (!dark && !dim) $('pb-lampsbox').classList.remove('on');
@@ -617,7 +620,7 @@ const RULES = ['Rent is due Fridays, in coin or in curiosities.', 'No specimens 
   'Gentlemen callers leave their hats in the hall. Ladies may keep theirs, and their hatpins.', 'Anything left on the slab overnight is considered donated.',
   'Keep the lid down. Whatever comes up the pipes, do not feed it.'];
 function linesFor(h) {
-  const { R, set, say, pick, chord, chirp, lampLine, woke } = h;
+  const { R, set, say, pick, chord, chirp, lampLine, woke } = h, note = (type, m, dur, vol, o) => { const P = window.PeculiariumMusic; P.voice(type, P.mtof(m), dur, vol, o); };
   return {
     parlor: {
       fire: ['The fire', () => { const r = R(); if (woke()) { say('There. It only wanted company.'); return; } set('fire', r.on.fire > 0 ? 0 : 1);
@@ -651,6 +654,30 @@ function linesFor(h) {
       gasolier: ['The gasolier', lampLine('gas', 'Three globes, one tap. Don’t blow them out. People have, and that was that for them.', 'Out. Give your eyes a minute. The fire does most of the work.')],
       lamp: ['The oil lamp', lampLine('lamp', 'Lit. Whale oil, once. It’s kerosene now, and smells of progress.', 'Out. The wick will smoke a little. So would you.')],
       sconce: ['The gas brackets', lampLine('sconce', 'Both at once. They’re on the one pipe.', 'Down they go. The organ prefers the dark.')]
+    },
+    music: {                                                                // word for word from rooms.js, with the same sounds (assets/instruments.js)
+      piano: ['The player piano. Tap to choose a roll', () => { const P = window.PeculiariumMusic; h.card('The player piano', P.rolls.map(r => [r[0] + ' (' + r[1] + ')', () => { h.theme(false); P.play(r); say('“' + r[0] + '.” The roll turns, and the keys go down on their own.'); }]).concat([['Stop the roll', () => P.stop()]]), { list: 'ul', head: 'Pick a roll, pump the pedals, and the keys go down by themselves. Atticus finds this restful. Nobody else does.' }); }],
+      sheet: ['Sheet music on the piano', ['“Rocked in the Cradle of the Deep.” Atticus sings the low part, very low, very badly.']],
+      stool: ['The piano stool', ['It winds up and it winds down. Atticus winds it down. He thinks I haven’t noticed.']],
+      gramophone: ['A gramophone on the record cabinet. Tap to play the theme.', () => say(h.theme() ? 'The theme. Wind it up, put the needle down, and stand back.' : 'There. Silence. It has its own tune.')],
+      records: ['The record cabinet', () => h.frame('The record cabinet', 'music.html?embed=1')],
+      harp: ['A pedal harp. Tap to run your hand across the strings', ['Nobody plays it. It plays itself, on wet nights.', 'Forty-seven strings. The red ones are the Cs. The one that’s missing, I needed for something.'], () => { const P = window.PeculiariumMusic, t = P.now(); [48, 52, 55, 60, 64, 67, 72, 76, 79, 84].forEach((m, i) => P.pluck(P.mtof(m), t + i * 0.07, 0.22, 0.997)); }],
+      'por-pp': ['A portrait: P.P.', ['Me, in my best hat. The painter asked me to smile. I declined.', 'P.P. The frame cost more than the painter.']],
+      'por-an': ['A portrait: A.N.', ['Atticus, tipping his hat to the painter. He was doing it to annoy me.', 'A.N. He sat for it for eleven hours and never once blinked. He doesn’t need to.']],
+      'por-cp': ['A portrait: C.P.', ['Great-Aunt Celandine. She played the glass harmonica until it drove her out of her mind, or she said it did.', 'C.P. Asleep, as usual. She taught me my scales, and my poisons.']],
+      violin: ['A violin', ['A fiddle. Every family has one. Ours plays at night with no one holding it.', 'Gut strings. Sheep, not people. I checked.'], () => note('sawtooth', 76, 1.2, 0.05, { lp: 3200, vib: 6, depth: 0.01 })],
+      flute: ['A wooden flute', ['Boxwood. It plays one tune, and I don’t know where it learned it.'], () => note('sine', 84, 1.3, 0.07, { breath: 1, vib: 5, depth: 0.006 })],
+      horn: ['A French horn', ['Atticus played it at a funeral once. Not his own. The guests thought he was the ghost of someone.'], () => note('sawtooth', 53, 1.6, 0.07, { lp: 900, att: 0.2, vib: 4 })],
+      concertina: ['A concertina', ['A concertina off a whaling ship. It wheezes like the man who sold it to me.'], () => [57, 61, 64].forEach(m => note('square', m, 1.1, 0.025, { lp: 1600 }))],
+      banjo: ['A banjo', ['The banjo was a lodger’s. He left in a hurry. He left the banjo.'], () => { const P = window.PeculiariumMusic, t = P.now(); [62, 67, 71, 74, 79].forEach((m, i) => P.pluck(P.mtof(m), t + i * 0.11, 0.2, 0.99)); }],
+      tambourine: ['A tambourine', ['For séances. The spirits like a bit of rhythm.'], () => { for (let k = 0; k < 6; k++) setTimeout(() => window.PeculiariumMusic.noise(0.12, 6500, 0.08), k * 90); }],
+      saw: ['A musical saw', ['A carpenter’s saw, played with a bow. It sounds exactly like the house at three in the morning.'], () => note('sine', 72, 2.4, 0.08, { glide: 783.99, vib: 6.5, depth: 0.02, att: 0.3 })],
+      ocarina: ['An ocarina', ['A clay ocarina. Little sweet potato, the Italians call it. Hollow, like me.'], () => window.PeculiariumMusic.phrase([79, 76, 72], 280, f => window.PeculiariumMusic.voice('sine', f, 0.4, 0.07, { vib: 4 }))],
+      cello: ['A cello, leaning on the wall', ['The cello. Atticus’s, though he says he only holds it for a friend.', 'Low enough to rattle the jars in the cellar.'], () => note('sawtooth', 43, 2.2, 0.07, { lp: 700, vib: 4.5, depth: 0.006, att: 0.3 })],
+      stand: ['A music stand', ['A song Marie hums. I wrote it down. Don’t tell her.']],
+      candle: ['The candles on the piano', lampLine('candle', 'Two candles. The piano sounds older by them.', 'Pinched out. Mind your fingers.')],
+      gasolier: ['The gasolier', lampLine('gas', 'Up it goes. Now you can see who’s flat.', 'Out. He plays better in the dark. So he says.')],
+      sconce: ['The gas brackets', lampLine('sconce', 'Both lit. The gramophone likes an audience.', 'Down, for the slow movement.')]
     },
     hall: {                                                                 // the hall's own lines, as they are in rooms.js; dining's are new (drafts for Marie, in house.json)
       coats: ['The hall stand: a black coat, an opera cape and a tall hat', ['My second-best coat. The best one is at the cleaner’s, for reasons.', 'The cape is for the opera, and for nights when I want to be looked at. Most nights.', 'Don’t touch the hat. There’s a hatpin in it, and the hatpin has opinions.']],
@@ -710,7 +737,7 @@ function flatRoom(id, why) {
 const HOUSEHOLD = (() => {
   const K = () => window.PeculiariumKeep, ls = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const found = () => { try { return Object.keys(JSON.parse(ls('pec-specimens') || '{}') || {}).length; } catch (e) { return 0; } }, member = () => !!(ls('pec-member') && ls('pec-member-info') && ls('pec-member-info') !== 'null'), on = id => { try { return !!K().settings.get(id); } catch (e) { return false; } };
-  let ac = null, shelf = null;
+  let ac = null, shelf = null, theme = null;
   const tone = (f, dur, type, vol, to, at = 0) => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.linearRampToValueAtTime(to, t + dur); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dur + 0.02); } catch (e) {} };
   // Keeping House comes along only for people who ticked it (the speaking tube brings Atticus)
   if (on('house') && !window.PeculiariumKeeping) { const s = document.createElement('script'); s.src = 'assets/keeping.js?v=4'; document.head.appendChild(s); }
@@ -720,12 +747,15 @@ const HOUSEHOLD = (() => {
     members: () => shelf || (shelf = fetch('data/notes.json', { cache: 'no-store' }).then(r => r.json()).then(c => fetch(String(c.api_url || '').replace(/\/$/, '') + '/society/shelf', { cache: 'no-store' })).then(r => r.json()).then(j => (j && j.cups) || []).catch(() => { shelf = null; return []; })),
     tube: () => { try { return on('house') ? window.PeculiariumKeeping.tube() : null; } catch (e) { return null; } },
     chime: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 1.6, 'sine', 0.045, 0, i * 0.42)), ring: () => { for (let i = 0; i < 6; i++) { tone(1250, 0.05, 'square', 0.02, 0, i * 0.07); tone(1500, 0.05, 'square', 0.02, 0, i * 0.07); } }, whistle: () => tone(1800, 0.6, 'sine', 0.03, 2200),
+    theme: on => { if (!theme && on === false) return false; theme = theme || new Audio('assets/audio/theme-soft.mp3'); if (on === false || !theme.paused) { theme.pause(); return false; } if (window.PeculiariumMusic) window.PeculiariumMusic.stop(); theme.volume = 0.6; theme.currentTime = 0; theme.play().catch(() => {}); return true; },
+    hush: () => { if (theme) theme.pause(); if (window.PeculiariumMusic) window.PeculiariumMusic.stop(); },
+    frame: (title, src) => { HOUSEHOLD.card(title, [], { list: 'ul' }); const c = document.querySelector('.pb-card > div'), f = document.createElement('iframe'); f.title = title; f.src = src; c.classList.add('wide'); c.append(f); },
     card: (title, rows, o) => {
       const was = document.activeElement, c = document.createElement('div'); c.className = 'pb-card'; c.setAttribute('role', 'dialog'); c.setAttribute('aria-modal', 'true'); c.setAttribute('aria-label', title);
       const inn = document.createElement('div'), t = (tag, x, cls) => { const e = document.createElement(tag); e.textContent = x; if (cls) e.className = cls; return e; }, x = t('button', '×', 'x'); x.type = 'button'; x.setAttribute('aria-label', 'Close');
       const close = () => { c.remove(); removeEventListener('keydown', esc, true); if (was && was.focus) was.focus(); }, esc = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
       x.addEventListener('click', close); c.addEventListener('click', e => { if (e.target === c) close(); }); addEventListener('keydown', esc, true);
-      inn.append(x, t('h2', title)); if (o.head) inn.append(t('p', o.head)); const l = document.createElement(o.list); rows.forEach(r => l.append(t('li', r[0]))); if (rows.length) inn.append(l); if (o.foot) inn.append(t('p', o.foot, 'foot')); c.append(inn); document.body.append(c); x.focus();
+      inn.append(x, t('h2', title)); if (o.head) inn.append(t('p', o.head)); const l = document.createElement(o.list); rows.forEach(r => { const li = document.createElement('li'); if (r[1]) { const b = t('button', r[0]); b.type = 'button'; b.addEventListener('click', () => { close(); r[1](); }); li.append(b); } else li.textContent = r[0]; l.append(li); }); if (rows.some(r => r[1])) l.className = 'pick'; if (rows.length) inn.append(l); if (o.foot) inn.append(t('p', o.foot, 'foot')); c.append(inn); document.body.append(c); x.focus();
     }
   };
 })();

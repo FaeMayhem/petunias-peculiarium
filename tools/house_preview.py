@@ -3,7 +3,7 @@
 import os, re, shutil
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'; O = '/home/claude/scratch/preview/'
 shutil.rmtree(O, ignore_errors=True); os.makedirs(O + 'assets/vendor')
-for d in ('parlor-baked', 'hall-baked', 'house3d'): shutil.copytree(R + 'assets/' + d, O + 'assets/' + d)
+for d in ('parlor-baked', 'hall-baked', 'music-baked', 'house3d'): shutil.copytree(R + 'assets/' + d, O + 'assets/' + d)
 shutil.copytree(R + 'assets/vendor/three', O + 'assets/vendor/three')
 for f in ('sky.js', 'sky-stars.js', 'hours.js'): shutil.copy(R + 'assets/' + f, O + 'assets/' + f)
 h = open(R + 'lab/house.html').read()

@@ -1,0 +1,887 @@
+{
+ "room": "music",
+ "stand": [
+  0,
+  -1.75,
+  1.5
+ ],
+ "look": [
+  0,
+  2.4,
+  1.05
+ ],
+ "fov": 54,
+ "size": [
+  4.8,
+  4.8,
+  3.3
+ ],
+ "mats": {
+  "black": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.6,
+   "sheen": 0.0
+  },
+  "brass": {
+   "rough": 0.25,
+   "metal": 1.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "brassrivet": {
+   "rough": 0.3,
+   "metal": 1.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "brassrivet.001": {
+   "rough": 0.3,
+   "metal": 1.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "brassrivet.002": {
+   "rough": 0.3,
+   "metal": 1.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "bridge": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "bridge.001": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "carpet-m": {
+   "rough": 0.95,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "casebrass": {
+   "rough": 0.3,
+   "metal": 1.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "casebrass.001": {
+   "rough": 0.3,
+   "metal": 1.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "casebrass.002": {
+   "rough": 0.3,
+   "metal": 1.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "ceil": {
+   "rough": 0.9,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "cpaper": {
+   "rough": 0.55,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "ebony": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.6,
+   "sheen": 0.0
+  },
+  "ebonyf": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.6,
+   "sheen": 0.0
+  },
+  "fhole": {
+   "rough": 0.9,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "fhole.001": {
+   "rough": 0.9,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "floor": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.6,
+   "sheen": 0.0
+  },
+  "gilt": {
+   "rough": 0.3,
+   "metal": 0.9,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "glow_candle_flame": {
+   "rough": 0.35,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0,
+   "glow": "candle",
+   "emit": [
+    1.0,
+    0.6,
+    0.2,
+    3.0
+   ]
+  },
+  "glow_gas_globe": {
+   "rough": 0.35,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0,
+   "glow": "gas",
+   "emit": [
+    1.0,
+    0.78,
+    0.5,
+    2.5
+   ]
+  },
+  "glow_sconce_shade": {
+   "rough": 0.35,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0,
+   "glow": "sconce",
+   "emit": [
+    1.0,
+    0.78,
+    0.5,
+    2.2
+   ]
+  },
+  "gold": {
+   "rough": 0.22,
+   "metal": 1.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "gripdark": {
+   "rough": 0.5,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "gut": {
+   "rough": 0.35,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "gut.001": {
+   "rough": 0.3,
+   "metal": 0.3,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "hair": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "hole": {
+   "rough": 0.5,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "hole.001": {
+   "rough": 0.5,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "hole.002": {
+   "rough": 0.5,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "hole.003": {
+   "rough": 0.5,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "hole.004": {
+   "rough": 0.5,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "hornlacquer": {
+   "rough": 0.32,
+   "metal": 1.0,
+   "coat": 0.4,
+   "sheen": 0.0
+  },
+  "hornlacquer.001": {
+   "rough": 0.32,
+   "metal": 1.0,
+   "coat": 0.4,
+   "sheen": 0.0
+  },
+  "ivory": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.4,
+   "sheen": 0.0
+  },
+  "leather": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "nickel": {
+   "rough": 0.22,
+   "metal": 1.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "pearl": {
+   "rough": 0.15,
+   "metal": 0.0,
+   "coat": 0.8,
+   "sheen": 0.0
+  },
+  "pic-m": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "pic-m.001": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "pic-m.002": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "rollglass": {
+   "rough": 0.1,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "rose": {
+   "rough": 0.85,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "rug": {
+   "rough": 0.95,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.5
+  },
+  "sblue": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "score": {
+   "rough": 0.9,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "score-m": {
+   "rough": 0.9,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "score-m.001": {
+   "rough": 0.9,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "sheetm": {
+   "rough": 0.9,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "silver": {
+   "rough": 0.15,
+   "metal": 1.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "slotdark": {
+   "rough": 0.5,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "slotdark.001": {
+   "rough": 0.5,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "slotdark.002": {
+   "rough": 0.5,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "slotdark.003": {
+   "rough": 0.5,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "slotdark.004": {
+   "rough": 0.5,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "spruce": {
+   "rough": 0.25,
+   "metal": 0.0,
+   "coat": 0.8,
+   "sheen": 0.0
+  },
+  "sred": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "steel": {
+   "rough": 0.2,
+   "metal": 1.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "stoolbutton": {
+   "rough": 0.5,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.6
+  },
+  "stoolv": {
+   "rough": 0.85,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.8
+  },
+  "string": {
+   "rough": 0.3,
+   "metal": 1.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "string.001": {
+   "rough": 0.3,
+   "metal": 1.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "string.002": {
+   "rough": 0.3,
+   "metal": 1.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "string.003": {
+   "rough": 0.3,
+   "metal": 1.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "string.004": {
+   "rough": 0.3,
+   "metal": 1.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "string.005": {
+   "rough": 0.3,
+   "metal": 1.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "string.006": {
+   "rough": 0.3,
+   "metal": 1.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "string.007": {
+   "rough": 0.3,
+   "metal": 1.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "terracotta": {
+   "rough": 0.5,
+   "metal": 0.0,
+   "coat": 0.3,
+   "sheen": 0.0
+  },
+  "trim": {
+   "rough": 0.35,
+   "metal": 0.0,
+   "coat": 0.5,
+   "sheen": 0.0
+  },
+  "vellum": {
+   "rough": 0.7,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "wall": {
+   "rough": 0.8,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.35
+  },
+  "wax": {
+   "rough": 0.5,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "wood": {
+   "rough": 0.35,
+   "metal": 0.0,
+   "coat": 0.5,
+   "sheen": 0.0
+  }
+ },
+ "tops": {
+  "shell": {
+   "gas": 2.40893,
+   "sconce": 2.78125,
+   "candle": 1.32506
+  },
+  "things": {
+   "gas": 5.52586,
+   "sconce": 1.07525,
+   "candle": 1.00586
+  }
+ },
+ "lights": {
+  "L_candle0": {
+   "at": [
+    -0.6,
+    2.08,
+    1.78
+   ],
+   "watts": 9.0,
+   "col": [
+    1.0,
+    0.6,
+    0.28
+   ],
+   "r": 0.02
+  },
+  "L_candle1": {
+   "at": [
+    0.6,
+    2.08,
+    1.78
+   ],
+   "watts": 9.0,
+   "col": [
+    1.0,
+    0.6,
+    0.28
+   ],
+   "r": 0.02
+  },
+  "L_gas0": {
+   "at": [
+    0.0,
+    0.4,
+    2.46
+   ],
+   "watts": 32.0,
+   "col": [
+    1.0,
+    0.78,
+    0.5
+   ],
+   "r": 0.075
+  },
+  "L_gas1": {
+   "at": [
+    -0.3464,
+    -0.2,
+    2.46
+   ],
+   "watts": 32.0,
+   "col": [
+    1.0,
+    0.78,
+    0.5
+   ],
+   "r": 0.075
+  },
+  "L_gas2": {
+   "at": [
+    0.3464,
+    -0.2,
+    2.46
+   ],
+   "watts": 32.0,
+   "col": [
+    1.0,
+    0.78,
+    0.5
+   ],
+   "r": 0.075
+  },
+  "L_sconce0": {
+   "at": [
+    2.194,
+    1.3,
+    2.2
+   ],
+   "watts": 16.0,
+   "col": [
+    1.0,
+    0.78,
+    0.5
+   ],
+   "r": 0.05
+  },
+  "L_sconce1": {
+   "at": [
+    2.194,
+    -1.5,
+    2.2
+   ],
+   "watts": 16.0,
+   "col": [
+    1.0,
+    0.78,
+    0.5
+   ],
+   "r": 0.05
+  }
+ },
+ "stands": {
+  "door": {
+   "at": [
+    0,
+    -1.75,
+    1.5
+   ],
+   "look": [
+    0,
+    2.4,
+    1.05
+   ],
+   "fov": 54
+  },
+  "piano": {
+   "at": [
+    0.35,
+    0.75,
+    1.5
+   ],
+   "look": [
+    -0.6,
+    -2.4,
+    1.1
+   ],
+   "fov": 60
+  },
+  "wall": {
+   "at": [
+    1.2,
+    0.2,
+    1.5
+   ],
+   "look": [
+    -2.4,
+    -0.1,
+    1.45
+   ],
+   "fov": 60
+  }
+ },
+ "taps": {
+  "piano": [
+   -0.82,
+   0.82,
+   1.46,
+   2.43,
+   -0.02,
+   1.365
+  ],
+  "sheet": [
+   -0.245,
+   0.245,
+   1.758,
+   1.879,
+   1.281,
+   1.619
+  ],
+  "candle1": [
+   -0.67,
+   -0.53,
+   2.03,
+   2.17,
+   1.325,
+   1.8
+  ],
+  "candle2": [
+   0.53,
+   0.67,
+   2.03,
+   2.17,
+   1.325,
+   1.8
+  ],
+  "stool": [
+   -0.227,
+   0.227,
+   1.002,
+   1.477,
+   -0.012,
+   0.614
+  ],
+  "records": [
+   1.805,
+   2.395,
+   -0.67,
+   0.27,
+   -0.015,
+   0.875
+  ],
+  "gramophone": [
+   1.228,
+   2.402,
+   -0.959,
+   0.198,
+   0.85,
+   2.057
+  ],
+  "harp": [
+   -2.8,
+   -0.04,
+   -2.87,
+   -0.83,
+   -0.02,
+   2.68
+  ],
+  "por-pp": [
+   -2.39,
+   -2.3,
+   -1.58,
+   -1.02,
+   2.115,
+   2.785
+  ],
+  "por-an": [
+   -2.39,
+   -2.3,
+   -0.28,
+   0.28,
+   2.115,
+   2.785
+  ],
+  "por-cp": [
+   -2.39,
+   -2.3,
+   1.02,
+   1.58,
+   2.115,
+   2.785
+  ],
+  "violin": [
+   -2.282,
+   -2.169,
+   -1.175,
+   -0.925,
+   1.6,
+   2.22
+  ],
+  "flute": [
+   -2.42,
+   -2.33,
+   -0.8,
+   -0.1,
+   1.689,
+   1.764
+  ],
+  "horn": [
+   -4.639,
+   -0.065,
+   -1.923,
+   2.689,
+   -0.517,
+   4.058
+  ],
+  "concertina": [
+   -2.347,
+   -2.113,
+   0.83,
+   1.07,
+   1.595,
+   1.809
+  ],
+  "banjo": [
+   -3.346,
+   -1.296,
+   -2.895,
+   0.03,
+   0.254,
+   2.326
+  ],
+  "tambourine": [
+   -2.42,
+   -2.329,
+   -0.764,
+   -0.455,
+   1.152,
+   1.468
+  ],
+  "saw": [
+   -3.34,
+   -1.274,
+   -0.63,
+   1.434,
+   0.05,
+   2.585
+  ],
+  "ocarina": [
+   -2.288,
+   -2.172,
+   0.862,
+   1.09,
+   1.045,
+   1.156
+  ],
+  "cello": [
+   -2.256,
+   -1.957,
+   -0.572,
+   -0.028,
+   0.094,
+   1.535
+  ],
+  "stand": [
+   -1.87,
+   -1.53,
+   1.655,
+   2.145,
+   -0.02,
+   1.476
+  ],
+  "sconce0": [
+   2.099,
+   2.42,
+   1.205,
+   1.395,
+   1.93,
+   2.305
+  ],
+  "sconce1": [
+   2.099,
+   2.42,
+   -1.595,
+   -1.405,
+   1.93,
+   2.305
+  ],
+  "door": [
+   -0.6,
+   0.6,
+   -2.5,
+   -2.25,
+   0,
+   2.3
+  ],
+  "gasolier": [
+   -0.5,
+   0.5,
+   -0.5,
+   0.5,
+   2.25,
+   3.2
+  ]
+ },
+ "solid": {
+  "round": [
+   [
+    0,
+    1.25,
+    0.36
+   ],
+   [
+    -1.7,
+    1.9,
+    0.3
+   ]
+  ],
+  "box": [
+   [
+    -1.0,
+    1.0,
+    1.35,
+    2.4
+   ],
+   [
+    1.7,
+    2.4,
+    -0.8,
+    0.4
+   ],
+   [
+    -2.2,
+    -0.85,
+    -2.4,
+    -1.45
+   ],
+   [
+    -2.4,
+    -1.85,
+    -1.4,
+    1.4
+   ]
+  ]
+ },
+ "sources": [
+  "gas",
+  "sconce",
+  "candle"
+ ],
+ "name": "The music room"
+}

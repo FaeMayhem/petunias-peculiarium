@@ -29,6 +29,7 @@ DOORS = {'frontdoor': ('front', 0, 1.15, 2.45), 'musicdoor': ('right', -2.9, .95
 ARCH = (-1.6, .1, 2.62)                                                  # the stair arch in the back wall: from, to, top
 STANDS = {'door': ((0, 3.5, 1.5), (0, -4.5, 1.1), 52),                   # just inside the front door, looking down the hall (the first stand)
           'parlordoor': ((LX + .95, 1.45, 1.5), (1.0, 4.5, 1.15), 60),    # just inside the parlor's door, looking up the hall to the front door
+          'musicdoor': ((RX - .95, -2.9, 1.5), (-1.2, 4.5, 1.15), 60),    # just inside the music room's door, looking up the hall
           'stairs': ((-.75, -3.5, 1.5), (0, 4.5, 1.2), 52),              # at the foot of the stairs, looking to the front door
           'middle': ((.4, -.5, 1.5), (-1.9, 1.3, 1.3), 60)}              # by the cupboard, looking at the parlor door and the clock
 def dbox(k, depth=.15):
@@ -44,9 +45,29 @@ TAPS.update({'stairs': [ARCH[0] - .1, ARCH[1] + .1, BY - 1.2, BY + .1, 0, ARCH[2
              'sconce0': [RX - .3, RX, -1.65, -1.35, 1.9, 2.25], 'sconce1': [RX - .3, RX, 1.35, 1.65, 1.9, 2.25], 'sconce2': [LX, LX + .3, -2.4, -2.1, 1.9, 2.25]})
 SOLID = {'round': [[.78, FY - .3, .18], [1.15, FY - .45, .22]],          # the umbrella stand, the book's stand
          'box': [[-1.75, -.95, FY - .55, FY], [RX - .55, RX, -.95, .95], [LX, LX + .45, 2.25, 2.85], [LX, LX + .35, 3.15, 3.65]]}   # the hall stand, the cupboard, the clock, the telephone's shelf
-FINER = (('rules', 2.5), ('pic', 2.5), ('dial', 3.), ('tiles', 1.3), ('china', 1.8), ('label', 2.), ('plate', 2.))
+FINER = (('rules', 2.5), ('pic', 2.5), ('dial', 3.), ('tiles', 1.3), ('china', 1.8), ('label', 2.), ('plate', 2.), ('etched', 1.6))
 setup('hall', (W, D, Hh), SOURCES, STANDS, TAPS, SOLID, finer=FINER, first='door',
       extra={'name': 'The front hall', 'eyes': [(x, FY - .4, z) for x in (-.4, 0, .4) for z in (1.2, 1.6)] + [(-.75, BY + .3, 1.5)]})
+
+
+def etched_png():
+    """etched glass with a dark library behind it: a frosted field with a clear border, corner stars and a tall urn of ferns, drawn in code"""
+    import numpy as np, cv2
+    w, h = 500, 1500; im = np.full((h, w), 118, np.uint8); clear, frost = 46, 118; A = cv2.LINE_AA
+    cv2.rectangle(im, (0, 0), (w, h), clear, 34); cv2.rectangle(im, (44, 44), (w - 45, h - 45), clear, 5); cv2.rectangle(im, (62, 62), (w - 63, h - 63), 150, 2)
+    for (x, y) in ((95, 95), (w - 95, 95), (95, h - 95), (w - 95, h - 95)):
+        for k in range(8): a = k * math.pi / 4; cv2.line(im, (x, y), (int(x + 26 * math.cos(a)), int(y + 26 * math.sin(a))), clear, 4, A)
+    cx = w // 2
+    def frond(x, y, a, L):                                                              # a fern: a bent stem with leaflets either side
+        for i in range(26):
+            t = i / 25; aa = a + t * t * (.9 if a > -math.pi / 2 else -.9); x += math.cos(aa) * L / 26; y += math.sin(aa) * L / 26; r = 30 * math.sin(math.pi * min(1, t * 1.05)) ** .7 + 3
+            for sd in (-1, 1): b = aa + sd * 1.05; cv2.ellipse(im, (int(x + math.cos(b) * r / 2), int(y + math.sin(b) * r / 2)), (int(r / 2), 4), math.degrees(b), 0, 360, 176 if (i + (sd > 0)) % 2 else 156, -1, A)
+    for (a, L) in ((-1.57, 560), (-1.25, 520), (-1.89, 520), (-.95, 430), (-2.19, 430), (-.6, 330), (-2.54, 330)): frond(cx, 960, a, L)
+    prof = [(70, 960), (86, 975), (60, 1000), (92, 1060), (88, 1120), (48, 1190), (26, 1220), (26, 1260), (74, 1290), (74, 1310)]
+    P = np.array([(cx - r, y) for r, y in prof] + [(cx + r, y) for r, y in reversed(prof)], np.int32); cv2.fillPoly(im, [P], 168, A); cv2.polylines(im, [P], True, clear, 4, A)
+    for y in (1040, 1100): cv2.line(im, (cx - 84, y), (cx + 84, y), clear, 3, A)
+    im = cv2.GaussianBlur(im, (0, 0), 1.2).astype(np.float32) * (1 + np.random.default_rng(3).normal(0, .03, (h, w))); g = im * np.linspace(1.08, .86, h)[:, None]
+    out = np.clip(np.stack([g * .8, g * .92, g], -1), 0, 255).astype(np.uint8); p = os.path.join(TEX, 'hall-etched.png'); cv2.imwrite(p, out); return p
 
 
 def build():
@@ -109,10 +130,15 @@ def build():
     cyl(.012, .9, (.74, FY - .3, .7), mat('cane', (.05, .03, .02)), rot=(.1, -.08, 0)); cyl(.015, .85, (.82, FY - .32, .68), mat('ub', (.02, .02, .02)), rot=(-.08, .1, 0))
     # ---------------------------------------------------------------- right (east): music room, the china cupboard, map room
     door(RX, 'y', -2.9, .95, 2.2, wood, trim, brass, 'musicdoor')
-    plane_img(label_png('MUSIC ROOM', bg=(176, 136, 64), fg=(50, 30, 10), w=300, h=60), .4, .08, (RX - .05, -2.9, 2.42), (math.pi / 2, 0, -math.pi / 2), name='label-music')
+    door_plate('MUSIC ROOM', 'right', -2.9)
     door(RX, 'y', 2.9, .95, 2.2, wood, trim, brass, 'mapdoor')
-    plane_img(label_png('MAP ROOM', bg=(176, 136, 64), fg=(50, 30, 10), w=300, h=60), .4, .08, (RX - .05, 2.9, 2.42), (math.pi / 2, 0, -math.pi / 2), name='label-map')
-    box((.45, 1.7, 2.3), (RX - .23, 0, 1.15), wood, .015); box((.5, 1.8, .12), (RX - .25, 0, 2.36), trim, .02)
+    door_plate('MAP ROOM', 'right', 2.9)
+    box((.45, 1.7, .84), (RX - .23, 0, .42), wood, .015)                                                          # the cupboard is hollow above, so the cups show (it had been one solid block)
+    for sy in (-1, 1): box((.45, .05, 1.48), (RX - .23, sy * .825, 1.57), wood, .006)
+    box((.03, 1.62, 1.46), (RX - .02, 0, 1.57), wood, 0); box((.43, 1.62, .03), (RX - .23, 0, 2.29), wood, 0)
+    for (dy, dz, a_, b_) in ((0, .885, 1.7, .07), (0, 2.265, 1.7, .07)): box((.03, a_, b_), (RX - .46, dy, dz), wood, .006)
+    for sy in (-.82, .82): box((.03, .06, 1.42), (RX - .46, sy, 1.57), wood, .006)
+    box((.5, 1.8, .12), (RX - .25, 0, 2.36), trim, .02)
     cream = mat('cupback', (.8, .74, .58), rough=.8, tex=T['plaster'], scale=.5, amt=.2)                      # the cupboard is lined cream inside, so the cups show through the glass
     box((.02, 1.6, 1.4), (RX - .06, 0, 1.6), cream, 0)
     for k, z in enumerate((1.05, 1.5, 1.95)): box((.4, 1.6, .025), (RX - .24, 0, z), cream if k else wood, .004)
@@ -144,18 +170,21 @@ def build():
     box((sw + .3, .16, .16), (scx, BY + .04, 2.7), trim, .02)
     door(BY, 'x', 1.15, .8, 1.9, mat('cellardoor', (.12, .08, .06), rough=.5, tex=T['woodv'], scale=1, amt=.5), trim, brass, 'cellar')
     box((.6, .02, .05), (1.15, BY + .1, 1.0), iron, .004); box((.6, .02, .05), (1.15, BY + .1, .5), iron, .004)
-    plane_img(label_png('CELLAR', bg=(176, 136, 64), fg=(50, 30, 10), w=300, h=60), .3, .06, (1.15, BY + .06, 2.05), (math.pi / 2, 0, math.pi), name='label-cellar')
+    door_plate('CELLAR', 'back', 1.15, z=2.1, w=.3)
     # ---------------------------------------------------------------- left (west): baize door, library doors, the parlor door, the clock, the telephone
     door(LX, 'y', -3.0, .95, 2.2, baize, trim, brass, 'baize')
     for zz in (.6, 1.1, 1.6, 2.0):
         for yy in (-3.38, -3.0, -2.62): sph(.012, (LX + .085, yy, zz), brass)
     door(LX, 'y', -1.55, .95, 2.2, wood, trim, brass, 'diningdoor')                                                  # the dining room (Marie, 28 Dec): locked until the room is built
-    plane_img(label_png('DINING ROOM', bg=(176, 136, 64), fg=(50, 30, 10), w=300, h=60), .4, .08, (LX + .05, -1.55, 2.42), (math.pi / 2, 0, math.pi / 2), name='label-dining')
+    door_plate('DINING ROOM', 'left', -1.55)
     door(LX, 'y', 0, 1.5, 2.5, mat('libdoor', (.15, .07, .035), rough=.35, tex=T['woodv'], scale=1, amt=.4, coat=.5), trim, brass, 'libdoors')
-    for sy in (-.37, .37): box((.012, .5, .9), (LX + .09, sy, 1.75), mat('etchedglass', (.85, .87, .85), rough=.35, transmission=.6), .004)
-    plane_img(label_png('THE LIBRARY', 'and the séance parlor beyond', bg=(176, 136, 64), fg=(50, 30, 10), w=420, h=100), .7, .17, (LX + .05, 0, 2.8), (math.pi / 2, 0, math.pi / 2), name='label-library')
+    for sy in (-.34, .34):                                                                                         # tall etched panes in moulded frames, one to a door
+        plane_img(etched_png(), .5, 1.5, (LX + .112, sy, 1.48), (math.pi / 2, 0, math.pi / 2), name='etched', rough=.28)
+        box((.02, .52, 1.52), (LX + .1, sy, 1.48), wood, 0)
+        for (dy, dz, a_, b_) in ((-.27, 0, .05, 1.6), (.27, 0, .05, 1.6), (0, -.775, .59, .05), (0, .775, .59, .05)): box((.045, a_, b_), (LX + .1, sy + dy, 1.48 + dz), wood, .012)
+    door_plate('THE LIBRARY', 'left', 0, z=2.8, w=.7, sub='and the séance parlor beyond', px=420, h=100)
     door(LX, 'y', 1.45, .95, 2.2, mat('parlordoor', (.13, .06, .03), rough=.35, tex=T['woodv'], scale=1, amt=.4, coat=.5), trim, brass, 'parlordoor')   # the parlor's own door material, so both sides agree
-    plane_img(label_png('FRONT PARLOR', bg=(176, 136, 64), fg=(50, 30, 10), w=300, h=60), .4, .08, (LX + .05, 1.45, 2.42), (math.pi / 2, 0, math.pi / 2), name='label-parlor')
+    door_plate('FRONT PARLOR', 'left', 1.45)
     cy_ = 2.55                                                                                                      # the longcase clock
     box((.3, .5, .5), (LX + .2, cy_, .25), wood, .015); box((.24, .38, 1.1), (LX + .17, cy_, 1.05), wood, .01); box((.32, .5, .55), (LX + .2, cy_, 1.88), wood, .015)
     cyl(.18, .01, (LX + .37, cy_, 1.88), mat('dial', (.92, .88, .78), rough=.4), rot=(0, math.pi / 2, 0))
@@ -173,11 +202,14 @@ def build():
     plane_img(label_png('TUNNELS', bg=(176, 136, 64), fg=(50, 30, 10), w=240, h=60), .14, .035, (LX + .03, 3.9, 1.42), (math.pi / 2, 0, math.pi / 2), name='label-tube')
     # ---------------------------------------------------------------- the light: the hall lantern (gas), three gas brackets, the sky and the landing's lamp above
     cyl(.01, .9, (0, 0, Hh - .45), brass)
-    langlass = glow('glow_gas_lantern', (.95, .9, .75), (1, .78, .5), 2.6, rough=.15)
+    langlass = glow('glow_gas_lantern', (.95, .9, .75), (1, .72, .42), 1.7, rough=.15)
     box((.32, .32, .45), (0, 0, Hh - 1.15), langlass, .01).visible_shadow = False
     for sx in (-1, 1):
         for sy in (-1, 1): box((.03, .03, .5), (sx * .16, sy * .16, Hh - 1.15), brass, .004)
-    lathe([(.22, 0), (.0, .15)], (0, 0, Hh - .92), brass)
+    for (a_, b_, dx, dy) in ((.35, .02, 0, .165), (.35, .02, 0, -.165), (.02, .35, .165, 0), (.02, .35, -.165, 0)):                            # glazing bars round it, and an upright in the middle of each pane
+        for zz in (Hh - 1.38, Hh - 1.24, Hh - .93): box((a_, b_, .018), (dx, dy, zz), brass, .003)
+        box((min(a_, .014), min(b_, .014), .45), (dx, dy, Hh - 1.15), brass, .002)
+    lathe([(.0, 0), (.03, .02), (.05, .05), (.19, .08)], (0, 0, Hh - 1.47), brass); lathe([(.22, 0), (.12, .06), (.06, .13), (.0, .15)], (0, 0, Hh - .92), brass)
     light('L_gas', (0, 0, Hh - 1.15), 48, (1, .76, .48), .1)
     sshade = glow('glow_sconce_shade', (.95, .9, .78), (1, .78, .5), 2.2)
     sconce((RX - .006, -1.5, 1.95), (-1, 0), brass, sshade, 'L_sconce0'); sconce((RX - .006, 1.5, 1.95), (-1, 0), brass, sshade, 'L_sconce1'); sconce((LX + .006, -2.25, 1.95), (1, 0), brass, sshade, 'L_sconce2')

@@ -46,7 +46,7 @@
   },
   "hall": {
    "dir": "assets/hall-baked/",
-   "v": "?v=1",
+   "v": "?v=2",
    "name": "The front hall",
    "first": "door",
    "wait": "Through the door…",
@@ -66,7 +66,8 @@
      "label": "The front door, out to the street"
     },
     "musicdoor": {
-     "page": "music",
+     "to": "music",
+     "at": "door",
      "label": "The music room door"
     },
     "mapdoor": {
@@ -100,9 +101,36 @@
    "arrive": {
     "parlordoor": "parlordoor",
     "stairs": "stairs",
-    "frontdoor": "door"
+    "frontdoor": "door",
+    "musicdoor": "musicdoor"
    },
    "page": "hall"
+  },
+  "music": {
+   "dir": "assets/music-baked/",
+   "v": "?v=1",
+   "name": "The music room",
+   "first": "door",
+   "page": "music",
+   "wait": "Into the music room…",
+   "scripts": [
+    "assets/instruments.js?v=1"
+   ],
+   "lamps": {
+    "gas": "Gasolier",
+    "sconce": "Gas brackets",
+    "candle": "Candles"
+   },
+   "doors": {
+    "door": {
+     "to": "hall",
+     "at": "musicdoor",
+     "label": "The door, back to the hall"
+    }
+   },
+   "arrive": {
+    "door": "door"
+   }
   }
  }
 }

@@ -60,11 +60,14 @@ def room_shell_gaps(W, D, Hh, wall, wains, floor, ceil, trim, dado=1.0, rail=2.3
             box(sz(l, .03, dado), at(c, .015, dado / 2), wains, .004)
             box(sz(l, .05, .18), at(c, .025, .09), trim, .006)
             box(sz(l, .06, .05), at(c, .03, dado), trim, .01)
-            box(sz(l, .035, .035), at(c, .018, rail), trim, .008)
             n = max(1, int(l / .62))
             for k in range(n):
                 tt = t0 + (k + .5) * l / n
                 box(sz(l / n - .12, .02, dado - .38), at(tt, .035, dado / 2 + .04), wains, .012)
+        cuts = [(g[0], g[1]) for g in gs if g[2] > rail - .02]; t = -L / 2                    # the picture rail runs on over a door lower than itself (it used to stop at every door)
+        for (c0, c1) in cuts + [(L / 2, L / 2)]:
+            if c0 - t > .01: box(sz(c0 - t, .035, .035), at((t + c0) / 2, .018, rail), trim, .008)
+            t = c1
         for g in gs:
             if Hh - g[2] > .01: box(sz(g[1] - g[0], .1, Hh - g[2]), at((g[0] + g[1]) / 2, -.05, (Hh + g[2]) / 2), wall, 0)
         box(sz(L, .16, .12), at(0, .06, Hh - .06), trim, .02)
@@ -83,6 +86,16 @@ def sconce(loc, ax, brass, shade_m, name, watts=16):
     g = lathe([(.03, 0), (.062, .03), (.075, .075), (.068, .12), (.058, .15), (.066, .17)], (x + dx * .2, y + dy * .2, z + .115), shade_m, segs=32); g.visible_shadow = False; parts.append(g)
     light(name, (x + dx * .2, y + dy * .2, z + .2), watts, (1, .78, .5), .05)
     return parts
+
+
+def door_plate(words, wall, along, z=2.43, w=.4, sub=None, back=None, px=300, h=60, high=None):
+    """a brass name plate over a door, standing just proud of the door's frame so the frame never hides it. wall: 'left' | 'right' | 'front' | 'back'"""
+    from room3d import label_png
+    high = high or w * h / px; W2, D2 = R.W / 2, R.D / 2; o = .068
+    at, rz = {'left': ((-W2 + o, along, z), math.pi / 2), 'right': ((W2 - o, along, z), -math.pi / 2), 'front': ((along, D2 - o, z), 0), 'back': ((along, -D2 + o, z), math.pi)}[wall]
+    bk = back or mat('platebrass', (.5, .36, .14), metal=1, rough=.35); n = Vector((math.sin(rz), -math.cos(rz), 0)); c = Vector(at) - n * .034
+    box((w + .03, .064, high + .03), tuple(c), bk, .006, rot=(0, 0, rz))
+    return plane_img(label_png(words, sub, bg=(176, 136, 64), fg=(50, 30, 10), w=px, h=h), w, high, tuple(Vector(at) + n * .001), (math.pi / 2, 0, rz), name='label-' + words.split()[-1].lower())
 
 
 def check_maps(o, N=4096):
@@ -207,6 +220,54 @@ def finish(shell, glass, bounds=None):
     bpy.ops.wm.save_as_mainfile(filepath=R.BLEND); print('saved', R.BLEND)
 
 
+# -------------------------------------------------------------------------------------------------------------- a room that is already modelled
+def gasolier(loc, brass, globe_m, top, arms=3, reach=.4, watts=32, src='gas'):
+    """a gasolier hanging from the ceiling (the parlor's): a rod, a turned body, an arm and a globe for each light. loc is the middle, at the arms' height"""
+    x, y, gz = loc; cyl(.014, top - gz + .12, (x, y, (top + gz - .12) / 2), brass, verts=14)
+    lathe([(.0, 0), (.03, .01), (.05, .05), (.03, .09), (.045, .13), (.02, .17), (.014, .2)], (x, y, gz - .14), brass, segs=28)
+    for k in range(arms):
+        a = math.radians(90 + 360 / arms * k); ax, ay = math.cos(a), math.sin(a)
+        cyl(.011, reach, (x + ax * reach / 2, y + ay * reach / 2, gz - .08), brass, rot=(0, math.pi / 2, a), verts=10)
+        lathe([(.012, 0), (.03, .02), (.04, .05), (.012, .06)], (x + ax * reach, y + ay * reach, gz - .09), brass, segs=20)
+        sph(.075, (x + ax * reach, y + ay * reach, gz + .04), globe_m, (1, 1, .95)).visible_shadow = False
+        light('L_%s%d' % (src, k), (x + ax * reach, y + ay * reach, gz + .04), watts, (1, .78, .5), .075)
+
+def adopt(M, gaps, dado=1.0, rail=2.35, candle=3., look=None):
+    """use a picture room's own script (tools/room3d_<room>.py, imported as M) instead of modelling the room again (segment 4, the music room). Its
+    build() is run as it is, with four of its helpers swapped for this file's: the shell gets a real opening for every door (`gaps`, as in room_shell_gaps) and is
+    remembered; every candle's point light joins the source `candle`; gas brackets become `sconce`s; the big soft light the pictures were lit with is left out, so the room
+    needs lamps of its own (add them after: gasolier(), sconce()). Flames become glowing things. `look` = {material name: settings} changes a material as it is made (the
+    house's woodwork, say). Returns (shell, brass)."""
+    st = {'shell': None, 'n': 0, 'k': 0, 'brass': None}; mat0 = M.mat
+    def shell_(W_, D_, H_, wall, wains, floor, ceil, trim, **kw):
+        before = set(bpy.data.objects); room_shell_gaps(W_, D_, H_, wall, wains, floor, ceil, trim, dado=dado, rail=rail, gaps=gaps)
+        lathe([(.0, -.06), (.05, -.06), (.12, -.045), (.2, -.02), (.26, -.03), (.34, -.015), (.36, 0)], (0, 0, H_ - .005), mat0('rose', (.6, .55, .46), rough=.85), segs=48)
+        st['shell'] = [o for o in bpy.data.objects if o not in before and o.type == 'MESH']
+    def mat_(name, col, *a, **kw):
+        kw = {**kw, **((look or {}).get(name) or {})}
+        if name == 'flame': return glow('glow_candle_flame', col, (1, .6, .2), 3.)
+        if 'col' in kw: col = kw.pop('col')
+        m = mat0(name, col, *a, **kw)
+        if name.startswith('brass') and st['brass'] is None: st['brass'] = m
+        return m
+    def point_(loc, energy, col=(1, .72, .42), radius=.03, name='lamp'): st['k'] += 1; return light('L_candle%d' % (st['k'] - 1), loc, energy * candle, col, max(radius, .02))
+    def sconce_(loc, axis, brass, glass, name=None):
+        sh = bpy.data.materials.get('glow_sconce_shade') or glow('glow_sconce_shade', (.95, .9, .78), (1, .78, .5), 2.2); x, y, z = loc; W2, D2 = R.W / 2, R.D / 2
+        p = (math.copysign(W2 - .006, x), y, z) if axis[0] else (x, math.copysign(D2 - .006, y), z); st['n'] += 1; o = sconce(p, axis, brass, sh, 'L_sconce%d' % (st['n'] - 1)); M.hot('sconce%d' % (st['n'] - 1), *o); return o
+    M.room_shell = shell_; M.mat = mat_; M.point = point_; M.gas_sconce = sconce_; M.area = lambda *a, **k: None; M.lamp_at = lambda *a, **k: None
+    M.build(); return st['shell'], st['brass']
+
+def boxes_from_hot(M, pad=.02, skip=()):
+    """the tap boxes, from what the picture room's script marked with hot(): the room in metres that each thing fills. Call before finish(); kept in the scene for the export"""
+    bpy.context.view_layer.update(); out = {}
+    dg = bpy.context.evaluated_depsgraph_get()
+    for k, objs in M.HOT.items():
+        if k in skip or k.startswith('a-'): continue
+        P = [o.matrix_world @ Vector(c) for o in objs if o and o.type != 'EMPTY' for c in o.evaluated_get(dg).bound_box]
+        if P: out[k] = [round(v, 3) for i in range(3) for v in (min(q[i] for q in P) - pad, max(q[i] for q in P) + pad)]
+    bpy.context.scene['taps'] = json.dumps(out); return out
+
+
 # -------------------------------------------------------------------------------------------------------------- baking
 def opened():
     bpy.ops.wm.open_mainfile(filepath=R.BLEND); return bpy.context.scene
@@ -298,7 +359,7 @@ def encode(name, src, mask):
 def export():
     os.makedirs(R.DEST, exist_ok=True); s = opened(); a0, b0, f0 = R.STANDS[R.FIRST]
     info = {'room': R.room, 'stand': a0, 'look': b0, 'fov': f0, 'size': [R.W, R.D, R.Hh], 'mats': {}, 'tops': {}, 'lights': {},
-            'stands': {k: {'at': v[0], 'look': v[1], 'fov': v[2]} for k, v in R.STANDS.items()}, 'taps': R.TAPS, 'solid': R.SOLID, 'sources': list(R.SOURCES)}
+            'stands': {k: {'at': v[0], 'look': v[1], 'fov': v[2]} for k, v in R.STANDS.items()}, 'taps': {**json.loads(s.get('taps', '{}')), **R.TAPS}, 'solid': R.SOLID, 'sources': list(R.SOURCES)}
     if R.WIN: info['win'] = list(R.WIN)
     if R.DOOR: info['door'] = list(R.DOOR)
     info.update({k: v for k, v in R.EXTRA.items() if k in ('doors', 'arrive', 'name', 'heading')})
