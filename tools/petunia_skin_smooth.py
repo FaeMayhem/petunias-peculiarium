@@ -48,6 +48,37 @@ base = cv2.GaussianBlur(f32, (0, 0), 7)               # the colour and the broad
 level = cv2.GaussianBlur(f32, (0, 0), 26)             # the local skin tone, wider than any blotch
 detail = f32 - base
 smooth = (base * .35 + level * .65) + detail * .2     # most of the blotch gone, a fifth of the grain kept so it is still skin
-out = np.clip(f32 * (1 - soft) + smooth * soft, 0, 255).astype(np.uint8)
+out = f32 * (1 - soft) + smooth * soft
+
+# ---- 4. the step along her jaw: the photo-based face island meets the painted cheek and neck in a different tone, and
+# the texture's islands are cut where the seam shows. The colour is made continuous across the seams on the head itself:
+# each vertex reads its broad local tone off the texture, that tone is diffused over the mesh (which crosses every UV seam),
+# and the difference between the diffused tone and the texture's own broad tone is painted back as a correction. Detail
+# is untouched; only the slow colour moves. Done over the cheeks, jaw, chin and the front of the neck; the lips, nostrils
+# and eye sockets keep their own colour, and the correction fades out at the edge of the region.
+lab = cv2.cvtColor(np.clip(out, 0, 255).astype(np.uint8), cv2.COLOR_BGR2LAB).astype(np.float32)
+broad = cv2.GaussianBlur(lab, (0, 0), 10)
+px = np.stack([np.clip(uv[:, 0] * (W - 1), 0, W - 1), np.clip((1 - uv[:, 1]) * (H - 1), 0, H - 1)], 1).astype(int)
+vc = broad[px[:, 1], px[:, 0]]                                                                   # each vertex's broad tone
+reg = (V[:, 1] < tip[1] + .005) & (V[:, 1] > tip[1] - .17) & (V[:, 2] > -.03)                 # below the eyes, down the neck, front half
+keep = (lips[px[:, 1], px[:, 0]] > 0) | (lab[px[:, 1], px[:, 0], 0] < 95)                      # lips and the dark hollows anchor nothing
+E = np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]); E = np.concatenate([E, E[:, ::-1]])
+E = E[reg[E[:, 0]] & reg[E[:, 1]] & ~keep[E[:, 1]]]                                            # diffuse within the region, never from the lips
+d = vc.copy(); n = len(V)
+for _ in range(70):                                                                               # about two centimetres of blur over the surface
+    acc = np.zeros_like(d); cnt = np.zeros(n)
+    np.add.at(acc, E[:, 0], d[E[:, 1]]); np.add.at(cnt, E[:, 0], 1)
+    ok = cnt > 0; d[ok] = acc[ok] / cnt[ok][:, None]
+corr = d - vc; corr[~reg | keep] = 0
+corr[:, 0] *= 0.9                                                                                 # lightness nearly all the way, colour fully
+# paint the per-vertex correction into the texture, flat per triangle but blurred, and fade it at the region's edge
+cmap = np.zeros((H, W, 3), np.float32); cm = np.zeros((H, W), np.uint8)
+for f in F[reg[F].all(1)]:
+    tri = np.stack([uv[f, 0] * (W - 1), (1 - uv[f, 1]) * (H - 1)], 1).astype(np.int32)
+    cv2.fillConvexPoly(cmap, tri, corr[f].mean(0).tolist()); cv2.fillConvexPoly(cm, tri, 255)
+cmap = cv2.GaussianBlur(cmap, (0, 0), 5); fade = cv2.GaussianBlur(cv2.erode(cm, np.ones((9, 9), np.uint8)).astype(np.float32) / 255, (0, 0), 8)
+fade[lips > 0] = 0
+lab += cmap * fade[..., None]
+out = cv2.cvtColor(np.clip(lab, 0, 255).astype(np.uint8), cv2.COLOR_LAB2BGR)
 cv2.imwrite(SKIN, out, [cv2.IMWRITE_WEBP_QUALITY, 92])
-print('smoothed %d%% of the texture; wrote %s' % (round(100 * (soft[..., 0] > .5).mean()), SKIN))
+print('smoothed %d%% of the texture, levelled %d%%; wrote %s' % (round(100 * (soft[..., 0] > .5).mean()), round(100 * (fade > .5).mean()), SKIN))
