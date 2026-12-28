@@ -9,7 +9,7 @@ import * as THREE from '../vendor/three/three.module.min.js';
 import { GLTFLoader } from '../vendor/three/GLTFLoader.js';
 
 const $ = id => document.getElementById(id);
-const D = 'assets/petunia3d/', V = '?v=4';
+const D = 'assets/petunia3d/', V = '?v=5';
 let curator = false; try { curator = localStorage.getItem('pec-curator') === '1'; } catch (e) {}
 if (!curator) {
   $('p3-wait').innerHTML = 'This room is Petunia’s own, and she isn’t receiving.<br><a href="index.html">Back to the house</a>';
