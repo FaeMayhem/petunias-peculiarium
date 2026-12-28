@@ -6,7 +6,7 @@
 import * as THREE from './three.module.min.js';
 import { GLTFLoader } from './GLTFLoader.js';
 import { OutlineEffect } from './OutlineEffect.js';
-import { furnish } from './lush.js?v=11';
+import { furnish } from './lush.js?v=12';
 
 const $ = id => document.getElementById(id);
 // Open to anyone who wanders in (Marie, 11 Dec). Testers and Petunia also get the test bench and a note to Marie.

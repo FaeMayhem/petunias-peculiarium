@@ -22,7 +22,7 @@
     .pb-bar button[aria-pressed="true"] { background: #8f6a3a; color: #1a0f10; }
     .pb-bar button:disabled { opacity: .45; cursor: default; }
     .pb-bar a:focus-visible, .pb-bar button:focus-visible { outline: 2px solid #ffce86; outline-offset: 2px; }
-    #pb-num { position: fixed; left: .8rem; bottom: max(5rem, calc(env(safe-area-inset-bottom) + 4.6rem)); z-index: 4; font: 12px/1.5 ui-monospace, Menlo, monospace; color: #cbb894; background: rgba(12,9,8,.75); padding: .3rem .5rem; border-radius: 4px; white-space: pre; display: none; }
+    #pb-num { position: fixed; left: .8rem; bottom: max(5rem, calc(env(safe-area-inset-bottom) + 4.6rem)); z-index: 4; font: 12px/1.5 ui-monospace, Menlo, monospace; color: #cbb894; background: rgba(12,9,8,.75); padding: .3rem .5rem; border-radius: 4px; white-space: pre-wrap; overflow-wrap: anywhere; right: .8rem; display: none; }
     #pb-num.on { display: block; }
     .pb-wait { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); font-style: italic; text-align: center; max-width: 22rem; padding: 1rem; z-index: 6; }
     .pb-wait a { color: #ffce86; }
@@ -48,6 +48,7 @@
   </div>
   <script src="assets/sky-stars.js?v=1"></script>
   <script src="assets/sky.js?v=4"></script>
-  <script type="module" src="assets/parlor-baked/room.js?v=6"></script>
+  <script src="assets/fullscreen.js?v=1" data-at="right:12px;top:64px"></script>
+  <script type="module" src="assets/parlor-baked/room.js?v=7"></script>
 </body>
 </html>

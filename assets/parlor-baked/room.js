@@ -231,12 +231,13 @@ async function main() {
     });
   }
 
-  /* ---------- the fire: three sheets of flame, each drawn afresh from moving noise (the same flame as the live parlor's) ---------- */
+  /* ---------- the fire: three sheets of flame, each drawn afresh from moving noise (the same flame as the live parlor's) ----------
+     highp, not mediump: a phone chip that takes mediump at its word loses the noise, and most of the flame with it (Marie's phone, 27 Dec) */
   const fp = Y(info.lights.L_fire.at);
   const flameSrc = {
     transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false,   // laid over the bricks, not added to them: added light vanished against the bright firebox (Marie, 27 Dec: "it needs more visible flame")
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: `precision mediump float; varying vec2 vUv; uniform float t; uniform float seed; uniform float lit;
+    fragmentShader: `precision highp float; varying vec2 vUv; uniform float t; uniform float seed; uniform float lit;
       float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1.0, 0.0)), f.x), mix(h(i + vec2(0.0, 1.0)), h(i + vec2(1.0, 1.0)), f.x), f.y); }
       float fbm(vec2 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++){ s += a * n(p); p = p * 2.03 + 7.1; a *= 0.5; } return s; }
@@ -373,7 +374,7 @@ async function main() {
       yaw = y0 + 0.25 * Math.sin((now - t0) / 320); place(); renderer.render(scene, camera); n++;
       if (now - t0 < 2000) requestAnimationFrame(spin);
       else { yaw = y0; testing = false; const i = renderer.info;
-        el.textContent = Math.round(n / ((now - t0) / 1000)) + ' frames a second\n' + Math.round(tris / 1000) + ' thousand triangles, ' + i.render.calls + ' draws\n' +
+        el.style.bottom = document.querySelector('.pb-bot').offsetHeight + 6 + 'px'; el.textContent = Math.round(n / ((now - t0) / 1000)) + ' frames a second\n' + Math.round(tris / 1000) + ' thousand triangles, ' + i.render.calls + ' draws\n' +
           renderer.domElement.width + ' × ' + renderer.domElement.height + ' pixels\nlight: ' + seen.join(', ') + '\n' + chip(); draw(); }
     })(t0);
   });
