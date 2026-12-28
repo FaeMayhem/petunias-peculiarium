@@ -1,0 +1,1 @@
+{"room": "private", "n": 206, "wins": [{"axis": "x", "at": -2.61, "in": 1, "u": [-0.6, 0.6], "z": [0.75, 2.75]}], "lo": [-3.0, -4.0, -0.2], "hi": [3.0, 4.0, 3.6], "faces": ["front", "right", "back", "left", "floor", "ceiling"], "vox": {"n": [75, 100, 48], "size": 0.08}}

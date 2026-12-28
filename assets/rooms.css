@@ -340,3 +340,6 @@ html.calm .house .h-glayer .rm-smoke { animation: none; opacity: .25; }
 
 /* a room that isn't out yet: the tag in the bar, for Marie's devices and beta testers (24 Dec 2026) */
 .rm-bar .rm-beta { background: #4a1f28; color: #f3e2c2; border-color: #c9a24f; }
+
+/* ---------- daylight through the windows (27 Dec 2026): one small picture over each wall, added to it as light ---------- */
+.house .h-glayer .rm-day { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; mix-blend-mode: screen; image-rendering: auto; }
