@@ -263,7 +263,10 @@ def boxes_from_hot(M, pad=.02, skip=()):
     dg = bpy.context.evaluated_depsgraph_get()
     for k, objs in M.HOT.items():
         if k in skip or k.startswith('a-'): continue
-        P = [o.matrix_world @ Vector(c) for o in objs if o and o.type != 'EMPTY' for c in o.evaluated_get(dg).bound_box]
+        P = []                                                                             # every real point of it. (Blender's own boxes of turned or curved things are far too big: the harp's filled half the room, 28 Dec)
+        for o in objs:
+            if not o or o.type == 'EMPTY': continue
+            e = o.evaluated_get(dg); me = e.to_mesh(); P += [e.matrix_world @ v.co for v in me.vertices] if me else []; e.to_mesh_clear()
         if P: out[k] = [round(v, 3) for i in range(3) for v in (min(q[i] for q in P) - pad, max(q[i] for q in P) + pad)]
     bpy.context.scene['taps'] = json.dumps(out); return out
 

@@ -13,8 +13,8 @@ for (const room of Object.keys(HOUSE.rooms)) test(`${room}: everything tappable 
   const missed = await p.evaluate(() => {
     const P = window.__pb, V = P.camera.position.constructor, left = new Set(P.boxes().map((b) => b.k)), spots = []; const S = P.size(), GI = Math.round(S[0] / 0.1);
     P.grid().forEach((g, n) => { if (g && n % 7 === 0) spots.push([-S[0] / 2 + (n % GI + 0.5) * 0.1, -S[1] / 2 + (Math.floor(n / GI) + 0.5) * 0.1]); });
-    for (const [x, z] of spots) for (const b of P.boxes()) { if (!left.has(b.k)) continue; const c = b.box.getCenter(new V()), d = c.clone().sub(new V(x, 1.5, z));
-      P.stand(x, -z, 1.5, Math.atan2(-d.x, -d.z), Math.max(-1.1, Math.min(1.1, Math.atan2(d.y, Math.hypot(d.x, d.z))))); const s = c.project((P.under(0, 0), P.camera)), o = P.under((s.x + 1) / 2 * innerWidth, (1 - s.y) / 2 * innerHeight); if (o && o.k === b.k) left.delete(b.k); }
+    for (const [x, z] of spots) for (const b of P.boxes()) { if (!left.has(b.k)) continue; for (const [u, w] of [[0, 0], [0.3, 0], [-0.3, 0], [0, 0.3], [0, -0.3]]) { const e = b.box.getSize(new V()), c = b.box.getCenter(new V()).add(new V(e.x * u, e.y * w, e.z * u)), d = c.clone().sub(new V(x, 1.5, z));
+      P.stand(x, -z, 1.5, Math.atan2(-d.x, -d.z), Math.max(-1.1, Math.min(1.1, Math.atan2(d.y, Math.hypot(d.x, d.z))))); const s = c.project((P.under(0, 0), P.camera)), o = P.under((s.x + 1) / 2 * innerWidth, (1 - s.y) / 2 * innerHeight); if (o && o.k === b.k) { left.delete(b.k); break; } } }
     return [...left]; });
   assert.deepEqual(missed, []);
   const doors = Object.keys(HOUSE.rooms[room].doors).filter((k) => !HOUSE.rooms[room].doors[k].locked).concat(['plate', 'book', 'cupboard']);   // the last three ask the Society's shelf, or lead away: they have a test of their own
@@ -35,6 +35,15 @@ test('each lamp switches from the panel and from the lamp itself, gas slides, an
   await p.evaluate(() => { const i = document.querySelector('#pb-lamp-gas input'); i.value = 30; i.dispatchEvent(new Event('input')); window.__pb.set('lamp', 0); });
   await open(); assert.deepEqual(await p.evaluate(() => { const o = window.__pb.on(); return [o.gas, o.lamp, o.fire]; }), [0.3, 0, 1], 'kept over a reload');
   await open('parlor', '&hourt=2026-12-29T21:00'); assert.deepEqual(await p.evaluate(() => { const o = window.__pb.on(); return [o.gas, o.lamp]; }), [1, 1], 'until Petunia next does her rounds');
+});
+test('a tap goes to the thing you see, not to a big empty box in front of it, and each instrument has its own sound', async () => {
+  await open('music');
+  const got = await p.evaluate(() => { const P = window.__pb, V = P.camera.position.constructor, out = {}; for (const k of ['violin', 'horn', 'banjo', 'concertina', 'saw', 'ocarina', 'cello', 'por-an', 'harp']) {      // from just inside the door, a finger all over each one
+      const b = P.boxes().find((b) => b.k === k).box, c = b.getCenter(new V()), d = c.clone().sub(new V(-0.1, 1.5, 1.6)), z = b.getSize(new V()), hits = {}; P.stand(-0.1, -1.6, 1.5, Math.atan2(-d.x, -d.z), Math.atan2(d.y, Math.hypot(d.x, d.z)));
+      for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) { P.under(0, 0); const s = c.clone().add(new V(k === 'harp' ? i * z.x / 8 : 0, j * z.y / 8, k === 'harp' ? 0 : i * z.z / 8)).project(P.camera), o = P.under((s.x + 1) / 2 * innerWidth, (1 - s.y) / 2 * innerHeight); if (o) hits[o.k] = (hits[o.k] || 0) + 1; } out[k] = hits; } return out; });
+  for (const k in got) { assert.ok(got[k][k] >= 8, k + ' ' + JSON.stringify(got[k])); if (k !== 'harp') assert.ok((got[k].harp || 0) * 3 < got[k][k], k + ' ' + JSON.stringify(got[k])); }
+  const heard = await p.evaluate(() => { const M = window.PeculiariumMusic, log = []; ['pluck', 'voice', 'noise'].forEach((n) => { M[n] = (...a) => log.push([n, Math.round(n === 'voice' ? a[1] : a[0])].join(' ')); }); const r = {}; for (const k of ['harp', 'violin', 'flute', 'horn', 'concertina', 'banjo', 'saw', 'cello']) { log.length = 0; window.__pb.use(k); r[k] = log.join(); } return r; });
+  assert.equal(new Set(Object.values(heard)).size, 8, JSON.stringify(heard)); assert.equal(fs.existsSync(path.join(ROOT, 'assets/audio/theme-soft.mp3')), true);
 });
 test('Petunia’s hours: lit in the evening, out a room at a time before sunrise, dark while she sleeps, and the hall and study never quite', async () => {
   await open(); const h = await p.evaluate(() => ['2026-12-28T21:00', '2026-12-29T02:00', '2026-12-29T06:50', '2026-12-29T09:00', '2026-12-29T14:00'].map((t) => { const a = window.PecHours.at(new Date(t + ':00-05:00')); return [a.phase, a.rooms.parlor, a.rooms.music, a.rooms.hall, a.rooms.study, a.rooms.attic]; }));

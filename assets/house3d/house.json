@@ -46,7 +46,7 @@
   },
   "hall": {
    "dir": "assets/hall-baked/",
-   "v": "?v=2",
+   "v": "?v=3",
    "name": "The front hall",
    "first": "door",
    "wait": "Through the door…",
@@ -108,7 +108,7 @@
   },
   "music": {
    "dir": "assets/music-baked/",
-   "v": "?v=1",
+   "v": "?v=2",
    "name": "The music room",
    "first": "door",
    "page": "music",

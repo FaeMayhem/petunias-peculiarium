@@ -97,17 +97,33 @@ def build():
     # ---------------------------------------------------------------- ahead (north): the front door, fanlight and side lights
     frontdoor = mat('frontdoor', (.08, .05, .04), rough=.3, tex=T['woodv'], scale=1, amt=.4, coat=.7)
     door(FY, 'x', 0, 1.15, 2.45, frontdoor, trim, brass, 'frontdoor')
-    box((1.5, .1, .55), (0, FY - .03, 2.85), trim, .01)
-    for k in range(7):                                                    # the fanlight's glazing bars, like a sunrise
-        a = math.pi * (k + .5) / 7; box((.02, .02, .45), (math.cos(a) * .2, FY - .09, 2.65 + math.sin(a) * .2), brass, .002, rot=(0, math.pi / 2 - a, 0))
-    fanlite = glow('glow_sky_fanlite', (.9, .85, .7), (1, .93, .8), 1.6, rough=.2)                  # daylight comes through the fanlight: it glows with the sky source
-    box((1.3, .02, .4), (0, FY - .07, 2.85), fanlite, 0).visible_shadow = False
-    sidelite = glow('glow_sky_sidelite', (.5, .33, .16), (1, .72, .4), 1.1, rough=.2)              # the leaded amber side lights
+    # the fanlight and the side lights: open frames with panes of coloured glass set back in them (28 Dec, Marie's phone: the pane and the solid board behind it
+    # were in the same plane, and the two fought; nothing may share a plane). Each colour is its own glowing material, lit by the sky source.
+    panes = [glow('glow_sky_' + n, c, c, e, rough=.2) for (n, c, e) in (('amber', (1, .66, .3), 1.05), ('straw', (1, .86, .58), 1.2), ('rose', (.95, .42, .36), .8), ('sea', (.5, .78, .7), .85), ('clear', (.95, .95, .92), 1.35))]
+    def pane(pts, m, y):
+        me = bpy.data.meshes.new('pane'); me.from_pydata([(x, y, z) for (x, z) in pts], [], [tuple(range(len(pts)))]); me.update()
+        if me.polygons[0].normal.y > 0: me.flip_normals()
+        me.materials.append(m); o = bpy.data.objects.new('pane', me); bpy.context.collection.objects.link(o); o.visible_shadow = False
+    fz, fw, fh = 2.655, .65, .4                                               # the fan springs from (0, fz) and fills a frame 2 fw wide, fh high
+    for (dx, dz, a_, b_) in ((0, -.0375, 1.5, .075), (0, fh + .0375, 1.5, .075), (-fw - .0375, fh / 2, .075, fh), (fw + .0375, fh / 2, .075, fh)): box((a_, .1, b_), (dx, FY - .03, fz + dz), trim, .008)
+    def edge(a): t = min(fw / max(1e-6, abs(math.cos(a))), fh / max(1e-6, math.sin(a))) if math.sin(a) > 1e-6 else fw; return (math.cos(a) * t, fz + max(0, math.sin(a)) * t)
+    corner = math.atan2(fh, fw); rays = [math.pi * k / 8 for k in range(9)]
+    for k in range(8):
+        a0, a1 = rays[k], rays[k + 1]; mid = [c for c in (corner, math.pi - corner) if a0 < c < a1]
+        pane([(0, fz)] + [edge(a) for a in [a0] + mid + [a1]], panes[(1, 0, 4, 1, 1, 4, 0, 1)[k]], FY - .035)
+        if k:
+            x, z = edge(a0); L_ = math.hypot(x, z - fz); box((L_, .018, .016), (x / 2, FY - .05, (z + fz) / 2), brass, .002, rot=(0, -a0, 0))
+    for (r_, y_) in ((.07, FY - .056),): lathe([(0, 0), (r_, .0), (r_ * .8, .014), (0, .02)], (0, y_, fz + .002), brass, segs=28, rot=(math.pi / 2, 0, 0))   # the boss at the springing
     for sx in (-1, 1):
-        box((.3, .04, 2.2), (sx * .82, FY - .06, 1.2), sidelite, .004).visible_shadow = False
-        for z in (.35, .75, 1.15, 1.55, 1.95): box((.3, .05, .015), (sx * .82, FY - .08, z), brass, .002)
-        box((.015, .05, 2.2), (sx * .82, FY - .08, 1.2), brass, .002)
-        for k in range(5): box((.04, .05, .04), (sx * .82, FY - .085, .55 + .4 * k), mat('jewel%d' % (k % 2), (.6, .05, .08) if k % 2 else (.1, .2, .5), rough=.1, coat=1), .01, rot=(0, math.pi / 4, 0))
+        cx = sx * .83; w2 = .13                                              # a side light: ten leaded panes, two by five, with a jewel at each crossing
+        for (dx, dz, a_, b_) in ((-w2 - .02, 0, .04, 2.24), (w2 + .02, 0, .04, 2.24), (0, 1.1, .26, .04), (0, -1.1, .26, .04)): box((a_, .1, b_), (cx + dx, FY - .05, 1.2 + dz), trim, .006)
+        for r in range(5):
+            for c in range(2):
+                x0, z0 = cx - w2 + c * w2, .12 + r * .432; pane([(x0, z0), (x0 + w2, z0), (x0 + w2, z0 + .432), (x0, z0 + .432)], panes[(1, 0, 1, 3, 1, 2, 0, 1, 3, 1)[(r * 2 + c + (sx > 0)) % 10]], FY - .066)
+        box((.012, .02, 2.16), (cx, FY - .076, 1.2), iron, .002)
+        for r in range(1, 5):
+            z = .12 + r * .432; box((.26, .02, .012), (cx, FY - .076, z), iron, .002)
+            box((.036, .026, .036), (cx, FY - .08, z), mat('jewel%d' % (r % 2), (.6, .05, .08) if r % 2 else (.1, .2, .5), rough=.1, coat=1), .01, rot=(0, math.pi / 4, 0))
     sky_light((0, FY - .16, 2.72), (-math.pi / 2, 0, 0), 1.3, .42, 90, 'L_sky0')                  # the sky's light, just inside each pane, facing down the hall
     for (i, sx) in enumerate((-1, 1)): sky_light((sx * .82, FY - .16, 1.2), (-math.pi / 2, 0, 0), .3, 2.2, 45, 'L_sky%d' % (i + 1))
     # the hall stand: a mirror, hooks, a seat; Petunia's coat and her opera cape, hung by their loops; her hat on the peg
@@ -117,7 +133,9 @@ def build():
     for sx in (-.25, .25): sph(.03, (hx + sx, FY - .16, 1.98), brass)
     hung_coat((hx - .25, FY - .3, 1.98), (.012, .01, .014), length=1.15, sheen=.12)
     hung_coat((hx + .25, FY - .3, 1.98), (.18, .03, .12), length=.95, flare=.3, sleeves=False, lining=(.7, .6, .4))
-    lathe([(.0, 0), (.17, .01), (.17, .09), (.05, .12), (.02, .13)], (hx + .25, FY - .3, 2.0), mat('hat', (.02, .02, .02), rough=.6))
+    hatm = mat('hat', (.02, .02, .022), rough=.55, sheen=.5, tex=T['nap'], scale=6, amt=.3)
+    lathe([(.0, 0), (.165, .012), (.172, .02), (.165, .026), (.098, .03), (.09, .06), (.088, .13), (.096, .185), (.092, .192), (.0, .194)], (hx + .25, FY - .3, 2.0), hatm, segs=48)     # a tall crown and a curled brim
+    lathe([(.0935, 0), (.0935, .034)], (hx + .25, FY - .3, 2.034), mat('hatband', (.2, .02, .04), rough=.5, sheen=.6), segs=48)
     for k, (a_, t_) in enumerate(((.5, .1), (-.7, -.15))):
         cyl(.0015, .26, (hx + .25, FY - .3, 2.07 + .01 * k), brass, rot=(math.pi / 2 + t_, 0, a_), verts=8)
         sph(.009, (hx + .25 - .12 * math.sin(a_), FY - .3 + .12 * math.cos(a_), 2.07 + .01 * k + .12 * math.sin(t_)), mat('pinhead%d' % k, (.02, .02, .02) if k else (.85, .8, .7), rough=.1, coat=1))

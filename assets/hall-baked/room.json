@@ -59,13 +59,13 @@
    "coat": 0.6,
    "sheen": 0.0
   },
-  "coat27": {
+  "coat28": {
    "rough": 0.85,
    "metal": 0.0,
    "coat": 0.0,
    "sheen": 0.12
   },
-  "coat29": {
+  "coat30": {
    "rough": 0.85,
    "metal": 0.0,
    "coat": 0.0,
@@ -133,7 +133,7 @@
     2.2
    ]
   },
-  "glow_sky_fanlite": {
+  "glow_sky_amber": {
    "rough": 0.2,
    "metal": 0.0,
    "coat": 0.0,
@@ -141,12 +141,51 @@
    "glow": "sky",
    "emit": [
     1.0,
-    0.93,
-    0.8,
-    1.6
+    0.66,
+    0.3,
+    1.05
    ]
   },
-  "glow_sky_sidelite": {
+  "glow_sky_clear": {
+   "rough": 0.2,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0,
+   "glow": "sky",
+   "emit": [
+    0.95,
+    0.95,
+    0.92,
+    1.35
+   ]
+  },
+  "glow_sky_rose": {
+   "rough": 0.2,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0,
+   "glow": "sky",
+   "emit": [
+    0.95,
+    0.42,
+    0.36,
+    0.8
+   ]
+  },
+  "glow_sky_sea": {
+   "rough": 0.2,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0,
+   "glow": "sky",
+   "emit": [
+    0.5,
+    0.78,
+    0.7,
+    0.85
+   ]
+  },
+  "glow_sky_straw": {
    "rough": 0.2,
    "metal": 0.0,
    "coat": 0.0,
@@ -154,16 +193,22 @@
    "glow": "sky",
    "emit": [
     1.0,
-    0.72,
-    0.4,
-    1.1
+    0.86,
+    0.58,
+    1.2
    ]
   },
   "hat": {
-   "rough": 0.6,
+   "rough": 0.55,
    "metal": 0.0,
    "coat": 0.0,
-   "sheen": 0.0
+   "sheen": 0.5
+  },
+  "hatband": {
+   "rough": 0.5,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.6
   },
   "ink": {
    "rough": 0.5,
@@ -267,18 +312,6 @@
    "coat": 1.0,
    "sheen": 0.0
   },
-  "jewel0.004": {
-   "rough": 0.1,
-   "metal": 0.0,
-   "coat": 1.0,
-   "sheen": 0.0
-  },
-  "jewel0.005": {
-   "rough": 0.1,
-   "metal": 0.0,
-   "coat": 1.0,
-   "sheen": 0.0
-  },
   "jewel1": {
    "rough": 0.1,
    "metal": 0.0,
@@ -351,13 +384,13 @@
    "coat": 0.5,
    "sheen": 0.0
   },
-  "lin28": {
+  "lin29": {
    "rough": 0.4,
    "metal": 0.0,
    "coat": 0.0,
    "sheen": 0.3
   },
-  "lin30": {
+  "lin31": {
    "rough": 0.4,
    "metal": 0.0,
    "coat": 0.0,
@@ -519,13 +552,13 @@
    "gas": 0.77129,
    "sconce": 3.40887,
    "stair": 0.11677,
-   "sky": 3.76602
+   "sky": 3.78906
   },
   "things": {
-   "gas": 10.89884,
-   "sconce": 1.50295,
-   "stair": 4.21246,
-   "sky": 2.23242
+   "gas": 11.74536,
+   "sconce": 1.53,
+   "stair": 4.23315,
+   "sky": 2.9149
   }
  },
  "lights": {

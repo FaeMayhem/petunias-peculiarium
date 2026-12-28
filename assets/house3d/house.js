@@ -15,12 +15,13 @@ import { Reflector } from '../vendor/three/Reflector.js';
 import { MeshoptDecoder } from '../vendor/three/meshopt_decoder.module.js';
 
 const $ = id => document.getElementById(id);
-const HV = '?v=2', MAXL = 4;                                             // MAXL: baked lights a room may add up besides the sky (the shader's vec4); group lamps in the bake if a room has more
+const HV = '?v=3', MAXL = 4;                                             // MAXL: baked lights a room may add up besides the sky (the shader's vec4); group lamps in the bake if a room has more
 let curator = false; try { curator = localStorage.getItem('pec-curator') === '1'; } catch (e) {}
 const mine = curator || !!window.__pbOpen;
 let house = null, flatNow = false;
 fetch('assets/house3d/house.json' + HV).then(r => r.json()).then(j => {
   house = j; const q = new URLSearchParams(location.search), ask = q.get('room'), id = ask && house.rooms[ask] ? ask : house.first;
+  if (ask && !house.rooms[ask] && /^[a-z0-9]+$/.test(ask) && !window.__pbOpen) { location.replace('index.html?room=' + ask); return; }   // a room not rebuilt yet: its picture room, never the wrong room
   if (!mine && !house.rooms[id].open) { location.replace('index.html?room=' + (house.rooms[id].page || 'hall')); return; }
   if (q.get('flat') || !canDo3D()) { flatRoom(id); return; }
   return main(id).catch(e => { console.warn('house3d:', e); flatRoom(id, 'The room wouldn’t open in 3D, so here it is in pictures.'); });
@@ -114,7 +115,7 @@ async function main(firstRoom) {
     const [gltf, ...maps] = await Promise.all([new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(D + 'room.glb' + V),
       ...GR.flatMap(g => [tex('alb-' + g + '.webp', true), ...SRC.concat(SKY).map(s => tex('lm-' + g + '-' + s + '.webp', false))])]);
     const NS = SRC.length + 1 + SKY.length, T = {}; GR.forEach((g, i) => { const lm = maps.slice(i * NS + 1, i * NS + NS); T[g] = { alb: maps[i * NS], lm: lm.slice(0, SRC.length), sky: lm[SRC.length], w: { value: new THREE.Vector4() }, skyw: { value: new THREE.Vector3() } }; });
-    const r = { id, spec, info, SRC, GR, T, on: startLevels(id, SRC), flick: 1, banked: false, glowMats: [], made: {}, plainMade: {}, painted: [], outside: [], lits: [], flames: [], panels: [], boxes: [], disposables: [], fov: info.fov, way: 0, seen: [], flameSaw: [] };
+    const r = { id, spec, info, SRC, GR, T, on: startLevels(id, SRC), flick: 1, banked: false, glowMats: [], made: {}, plainMade: {}, painted: [], solids: [], outside: [], lits: [], flames: [], panels: [], boxes: [], disposables: [], fov: info.fov, way: 0, seen: [], flameSaw: [] };
     maps.forEach(t => r.disposables.push(t));
     const level = s => s === 'sky' ? 0 : (r.on[s] || 0) * (s === 'fire' ? (r.banked ? 0.2 : r.flick) : 1);
     r.level = level;
@@ -195,6 +196,7 @@ async function main(firstRoom) {
       if (!o.isMesh) return;
       let g = null; for (let n = o; n && !g; n = n.parent) { const k = (n.name || '').split(/[_.]/)[0]; if (k === 'shell' || k === 'things' || k === 'glows' || k === 'mirror') g = k; }
       r.tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; r.disposables.push(o.geometry);
+      o.userData.stuff = o.material.name; r.solids.push(o);
       if (g === 'mirror') { mirrorSrc = o; return; }
       if (g === 'glows') {
         const d = info.mats[o.material.name] || {}; const m = new THREE.MeshBasicMaterial(); m.userData = { glow: d.glow || 'gas', emit: d.emit || [1, 0.8, 0.5, 2] }; r.glowMats.push(m); o.material = m; r.disposables.push(m); return; }
@@ -528,9 +530,16 @@ async function main(firstRoom) {
         b.addEventListener('focus', () => { touched(); face(o.box.getCenter(new THREE.Vector3())); }); b.addEventListener('click', () => { touched(); r.use(o.id); }); list.append(b); }); }
   }
   const ray = new THREE.Raycaster(), nd = new THREE.Vector2(), hit = new THREE.Vector3(), FLOOR = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  /* what is under the finger: the thing you can see there. The ray is stopped by the first real surface it meets; of the tap boxes that hold that spot the smallest wins.
+     (28 Dec, Marie: every instrument made the harp's noise, because the harp's box, mostly empty air, stood between her and the wall.) A small thing you can see through
+     (the birdcage, a glass) counts if the ray crosses it first; and where no box holds the spot (the open window) the nearest box on the way does. */
   function under(x, y) {
-    place(); camera.updateMatrixWorld(); nd.set(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2); ray.setFromCamera(nd, camera); let best = null, bd = 1e9;
-    R.boxes.forEach(o => { if (o.box.containsPoint(camera.position)) return; const h = ray.ray.intersectBox(o.box, hit); if (h) { const d = h.distanceTo(camera.position); if (d < bd) { bd = d; best = o; } } }); return best;
+    place(); camera.updateMatrixWorld(); nd.set(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2); ray.setFromCamera(nd, camera);
+    const seen = ray.intersectObjects(R.solids, false).find(h => !/glass/.test(h.object.userData.stuff || '')), far = seen ? seen.distance : 1e9, crossed = [];
+    R.boxes.forEach(o => { if (o.box.containsPoint(camera.position)) return; const h = ray.ray.intersectBox(o.box, hit); if (h) { const d = h.distanceTo(camera.position); if (d < far + 0.03) crossed.push([o, d]); } });
+    const size = o => { const v = o.box.getSize(new THREE.Vector3()); return v.x * v.y * v.z; }, small = crossed.filter(([o]) => size(o) < 0.07).sort((a, b) => a[1] - b[1])[0]; if (small) return small[0];
+    if (seen) { const on = crossed.filter(([o]) => o.box.distanceToPoint(seen.point) < 0.03).sort((a, b) => size(a[0]) - size(b[0]))[0]; if (on) return on[0]; }
+    const near = crossed.sort((a, b) => a[1] - b[1])[0]; return near ? near[0] : null;
   }
   function tap(x, y) {
     const r = R; if (!r || busy) return; const o = under(x, y); if (o) { if (o.id === 'fire' && justWoke) { woke = true; r.SAY.fire[1](); woke = false; } else r.use(o.id); return; }
@@ -547,6 +556,7 @@ async function main(firstRoom) {
       creak(); $('pb-dark').classList.add('on');
       const after = () => {
         const next = d.to && house.rooms[d.to];
+        if (d.page && window.__pbOpen) { busy = false; $('pb-dark').classList.remove('on'); say('(Test copy) In the real house this leads on: ' + (d.label || k).toLowerCase() + '. That room isn’t in the test copy.'); return; }
         if (d.page || (next && !mine && !next.open)) { location.href = 'index.html?room=' + (d.page || next.page || 'hall'); return; }
         if (!d.to) { busy = false; $('pb-dark').classList.remove('on'); say('The door is stuck. In the finished house it opens.'); return; }
         say(DOORWORDS[d.to] || 'Through the door…');
