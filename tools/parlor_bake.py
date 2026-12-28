@@ -30,6 +30,7 @@ DEST = os.path.join(ROOT, 'assets', 'parlor-baked')
 BLEND = os.path.join(WORK, 'scene.blend')
 W, D, Hh = 5.4, 5.0, 3.2
 SOURCES = ('gas', 'fire', 'lamp', 'sky')
+DIM = {'bark': .1}                                  # the logs sit inside the fire's own light, which bleached them pale; the page takes their light down so they read as charred wood
 WIN = (-.1, 1.15, 1.0, 1.65)                        # the street window, in the left wall: its middle along the wall, width, sill height, height
 GROUPS = {'shell': 4096, 'things': 4096}           # the size of each mesh's colour map
 STAND = ((0, -1.7, 1.5), (0, 2.5, 1.15), 52)       # where the visitor first stands, what they look at, and the lens (degrees, up and down)
@@ -310,6 +311,7 @@ def export():
         if not m.use_nodes or 'Principled BSDF' not in m.node_tree.nodes: continue
         b = m.node_tree.nodes['Principled BSDF']; nt = m.node_tree
         d = {'rough': round(b.inputs['Roughness'].default_value, 3), 'metal': round(b.inputs['Metallic'].default_value, 3), 'coat': round(b.inputs['Coat Weight'].default_value, 3), 'sheen': round(b.inputs['Sheen Weight'].default_value, 3)}
+        if m.name in DIM: d['dim'] = DIM[m.name]
         if m.name.startswith('glow_'): d['glow'] = m.name.split('_')[1]; d['emit'] = [round(v, 3) for v in b.inputs['Emission Color'].default_value[:3]] + [m['emit']]
         info['mats'][m.name] = d
         for n in list(nt.nodes):                                                          # plain materials for the file: the page lays the baked maps on

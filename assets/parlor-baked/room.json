@@ -26,7 +26,8 @@
    "rough": 1.0,
    "metal": 0.0,
    "coat": 0.0,
-   "sheen": 0.0
+   "sheen": 0.0,
+   "dim": 0.1
   },
   "brass-polish": {
    "rough": 0.26,

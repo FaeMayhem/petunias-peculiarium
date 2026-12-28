@@ -111,7 +111,7 @@
      real sun passes out through the panes. So the patch of sun slides across the floor through the afternoon, turns orange as
      it sinks, and is not there at all when the sun is on the other side of the house. Rooms face real directions: front is
      north, so a window in the left wall looks west. Worked out on entering and once a minute; nothing is fetched at night. */
-  var DAYROOMS = { library: 1, land: 1, penelope: 1, private: 1, bath: 1, celkitchen: 1, kitchen: 1, astro: 1 }, DAYV = 2, dayTimer = 0, dayData = {};
+  var DAYROOMS = { library: 1, land: 1, penelope: 1, private: 1, bath: 1, celkitchen: 1, kitchen: 1, astro: 1 }, DAYV = 3, dayTimer = 0, dayData = {};
   function sunNow() {
     var S = window.PecSky; if (!S) return null;
     var k = S.sky(), alt = k.sun.alt, az = k.sun.az, r = Math.PI / 180, wxc = null;
@@ -152,14 +152,22 @@
         var W = d.wins.map(function (w) { var ax = w.axis === 'x' ? 0 : 1, outward = -w.in * S[ax], facing = Math.max(0, outward / Math.max(0.05, Math.hypot(S[0], S[1])));
           return { w: w, ax: ax, ot: 1 - ax, um: (w.u[0] + w.u[1]) / 2, zh: w.z[1] - w.z[0], skyK: s.sky * (0.8 + 0.5 * facing) * 0.45 + (outward > 0 ? s.sun * 0.2 * facing : 0), sunK: outward > 0.02 ? s.sun * 2.0 : 0 }; });
         var anySun = W.some(function (q) { return q.sunK > 0; });
-        function shadowed(P, t) {                                   // is there furniture on the line from this spot to the window?
-          if (!vx) return false;
-          for (var a = 0.14; a < t - 0.28; a += vs * 0.85) {
-            var x = Math.floor((P[0] + S[0] * a - lo[0]) / vs), y = Math.floor((P[1] + S[1] * a - lo[1]) / vs), z = Math.floor((P[2] + S[2] * a - lo[2]) / vs);
-            if (x < 0 || y < 0 || z < 0 || x >= vn[0] || y >= vn[1] || z >= vn[2]) continue;
-            if (vx[((z * vn[1] + y) * vn[0] + x) * 4] > 128) return true;
+        // how much of the sun reaches this spot past the furniture: four lines toward the window, a little apart, so a shadow's edge is soft
+        var e1 = [S[1], -S[0], 0], el = Math.hypot(e1[0], e1[1]) || 1; e1 = [e1[0] / el, e1[1] / el, 0];
+        var e2 = [S[1] * e1[2] - S[2] * e1[1], S[2] * e1[0] - S[0] * e1[2], S[0] * e1[1] - S[1] * e1[0]], OFF = [[0, 0], [0.045, 0.02], [-0.045, -0.02], [0.02, -0.045]];
+        function clear(P, t) {
+          if (!vx) return 1;
+          var open = 0;
+          for (var r4 = 0; r4 < 4; r4++) {
+            var ox = e1[0] * OFF[r4][0] + e2[0] * OFF[r4][1], oy = e1[1] * OFF[r4][0] + e2[1] * OFF[r4][1], oz = e2[2] * OFF[r4][1], hit = false;
+            for (var a = 0.14; a < t - 0.28; a += vs * 0.85) {
+              var x = Math.floor((P[0] + ox + S[0] * a - lo[0]) / vs), y = Math.floor((P[1] + oy + S[1] * a - lo[1]) / vs), z = Math.floor((P[2] + oz + S[2] * a - lo[2]) / vs);
+              if (x < 0 || y < 0 || z < 0 || x >= vn[0] || y >= vn[1] || z >= vn[2]) continue;
+              if (vx[((z * vn[1] + y) * vn[0] + x) * 4] > 128) { hit = true; break; }
+            }
+            if (!hit) open++;
           }
-          return false;
+          return open / 4;
         }
         faces.forEach(function (f) {
           var F = d.f[f]; if (!F.sky[0] || !F.pos) { show(f, ''); return; }
@@ -178,8 +186,9 @@
                   // the light has travelled (the sun is a disc, not a point)
                   var soft = 0.03 + 0.012 * t, m = Math.min(u - w.u[0], w.u[1] - u, z - w.z[0], w.z[1] - z, Math.abs(u - q.um) - 0.025,
                     Math.abs(z - w.z[0] - q.zh * 0.5) - 0.03, Math.abs(z - w.z[0] - q.zh * 0.25) - 0.02, Math.abs(z - w.z[0] - q.zh * 0.75) - 0.02) / soft + 0.5;
-                  if (m > 0 && !shadowed(P, t)) {
-                    var k2 = q.sunK * nl * Math.min(1, m), B = F.base || F.sky[0];             // the sun brightens what is there, by its own colour
+                  var cl = m > 0 ? clear(P, t) : 0;
+                  if (cl > 0) {
+                    var k2 = q.sunK * nl * Math.min(1, m) * cl, B = F.base || F.sky[0];             // the sun brightens what is there, by its own colour
                     r += (B[i] * 0.85 + 12) * k2 * s.sunTint[0]; gg += (B[i + 1] * 0.85 + 12) * k2 * s.sunTint[1]; b += (B[i + 2] * 0.85 + 12) * k2 * s.sunTint[2]; break; }
                 }
               }

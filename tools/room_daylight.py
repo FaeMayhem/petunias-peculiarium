@@ -46,9 +46,9 @@ def main(room, maps_only):
         geo.append((lo, hi, axis, other, mid, inward))
     blo = (-mod.W / 2 - .4, -mod.D / 2 - .4, -.2); bhi = (mod.W / 2 + .4, mod.D / 2 + .4, mod.Hh + .2)
     info = {'room': room, 'n': N, 'wins': wins, 'lo': blo, 'hi': bhi, 'faces': list(room3d.FACES)}
-    # ---------------------------------------------------------------- what stands in the room, as a block of small cubes (8 cm): the page
+    # ---------------------------------------------------------------- what stands in the room, as a block of small cubes (5 cm): the page
     # walks a line from each sunlit spot toward the window through it, so furniture throws its shadow into the patch of sun
-    VOX = .08; dims = [int(math.ceil((bhi[k] - blo[k]) / VOX)) for k in range(3)]; occ = np.zeros(dims, np.uint8); lo3 = np.array(blo)
+    VOX = .05; dims = [int(math.ceil((bhi[k] - blo[k]) / VOX)) for k in range(3)]; occ = np.zeros(dims, np.uint8); lo3 = np.array(blo)
     def mark(P):
         I = np.floor((P - lo3) / VOX).astype(int); ok = np.all((I >= 0) & (I < np.array(dims)), axis=1); I = I[ok]; occ[I[:, 0], I[:, 1], I[:, 2]] = 255
     for ob in dg.objects:

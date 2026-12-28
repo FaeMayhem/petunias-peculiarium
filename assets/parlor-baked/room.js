@@ -13,7 +13,7 @@ import { Reflector } from '../vendor/three/Reflector.js';
 import { MeshoptDecoder } from '../vendor/three/meshopt_decoder.module.js';
 
 const $ = id => document.getElementById(id);
-const D = 'assets/parlor-baked/', V = '?v=3', SRC = ['gas', 'fire', 'lamp'];
+const D = 'assets/parlor-baked/', V = '?v=4', SRC = ['gas', 'fire', 'lamp'];
 let curator = false; try { curator = localStorage.getItem('pec-curator') === '1'; } catch (e) {}
 if (!curator) {
   $('pb-wait').innerHTML = 'This room isn’t ready for company.<br><a href="index.html">Back to the house</a>';
@@ -95,7 +95,7 @@ async function main() {
   const lampR = LN.map(n => info.lights[n].r);
   const chunk = C.replace(A, `vec3 pbA = texture2D( lightMap, vLightMapUv ).rgb, pbB = texture2D( pbLmB, vLightMapUv ).rgb, pbC = texture2D( pbLmC, vLightMapUv ).rgb, pbD = texture2D( pbLmD, vLightMapUv ).rgb;
       pbA *= pbA * pbA * pbW.x; pbB *= pbB * pbB * pbW.y; pbC *= pbC * pbC * pbW.z;
-      vec3 pbIrr = pbA + pbB + pbC + pbD * pbD * pbD * pbSky;
+      vec3 pbIrr = ( pbA + pbB + pbC + pbD * pbD * pbD * pbSky ) * pbDim;
       float pbSO = clamp( dot( pbIrr, vec3( 0.3, 0.6, 0.1 ) ) / ${(+q.get('so') || 0.14).toFixed(3)}, 0.0, 1.0 );
       vec3 pbGot = vec3( dot( pbA, vec3( 0.3, 0.6, 0.1 ) ), dot( pbB, vec3( 0.3, 0.6, 0.1 ) ), dot( pbC, vec3( 0.3, 0.6, 0.1 ) ) ), pbDue = vec3( 1e-5 );
       vec3 pbL[ ${NL} ]; float pbE[ ${NL} ];
@@ -130,12 +130,12 @@ async function main() {
     if (nap) { m.sheen = d.sheen * (+q.get('nap') || 0.4); m.sheenRoughness = 0.5; m.sheenColor = new THREE.Color(1, 1, 1); }   // the nap of velvet and flock paper: a soft light at the edges
     if (name.includes('glass')) { m.transparent = true; m.opacity = 0.35; }
     m.onBeforeCompile = sh => {
-      sh.uniforms.pbLmB = { value: T[g].lm[1] }; sh.uniforms.pbLmC = { value: T[g].lm[2] }; sh.uniforms.pbW = T[g].w; sh.uniforms.pbLmD = { value: T[g].lm[3] }; sh.uniforms.pbSky = T[g].sky;
+      sh.uniforms.pbLmB = { value: T[g].lm[1] }; sh.uniforms.pbLmC = { value: T[g].lm[2] }; sh.uniforms.pbW = T[g].w; sh.uniforms.pbLmD = { value: T[g].lm[3] }; sh.uniforms.pbSky = T[g].sky; sh.uniforms.pbDim = { value: d.dim || 1 };
       sh.uniforms.pbLp = { value: lampP }; sh.uniforms.pbLc = { value: lampC }; sh.uniforms.pbLr = { value: lampR }; sh.uniforms.pbShine = shineU;
-      sh.fragmentShader = sh.fragmentShader.replace('#include <lightmap_pars_fragment>', `#include <lightmap_pars_fragment>\nuniform sampler2D pbLmB, pbLmC, pbLmD; uniform vec3 pbW; uniform vec3 pbSky; uniform vec4 pbLp[ ${NL} ]; uniform vec4 pbLc[ ${NL} ]; uniform float pbLr[ ${NL} ]; uniform float pbShine;`)
+      sh.fragmentShader = sh.fragmentShader.replace('#include <lightmap_pars_fragment>', `#include <lightmap_pars_fragment>\nuniform sampler2D pbLmB, pbLmC, pbLmD; uniform vec3 pbW; uniform vec3 pbSky; uniform float pbDim; uniform vec4 pbLp[ ${NL} ]; uniform vec4 pbLc[ ${NL} ]; uniform float pbLr[ ${NL} ]; uniform float pbShine;`)
         .replace('#include <lights_fragment_maps>', chunk);
     };
-    m.customProgramCacheKey = () => 'pb' + (coat ? 'c' : nap ? 'n' : 's');
+    m.customProgramCacheKey = () => 'pb' + (coat ? 'c' : nap ? 'n' : 's');   // (the dimming is a setting each material carries, not a different program)
     return (made[key] = m);
   }
   const room = gltf.scene; scene.add(room); room.updateMatrixWorld(true); let mirrorSrc = null, tris = 0;
