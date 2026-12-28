@@ -3,8 +3,8 @@
 'use strict';
 const { test, before, after } = require('node:test'), assert = require('node:assert/strict'), { execFileSync } = require('child_process');
 const T = require('./lib/house'), { ROOT } = require('./lib/server');
-const SKIP = ['episodes/_template.html'];   // the blank form a new episode page is copied from
-const pages = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '*.html'], { cwd: ROOT, encoding: 'utf8' }).trim().split('\n').filter((p) => !SKIP.includes(p));
+const SKIP = ['episodes/_template.html'];   // the blank form a new episode page is copied from; nothing under tools/ is a page visitors see
+const pages = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '*.html'], { cwd: ROOT, encoding: 'utf8' }).trim().split('\n').filter((p) => !SKIP.includes(p) && !p.startsWith('tools/'));
 
 let house; before(async () => { house = await T.open(); }); after(() => house.close());
 for (const size of Object.keys(T.SIZES)) for (const p of pages) {

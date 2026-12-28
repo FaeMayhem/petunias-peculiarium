@@ -28,7 +28,7 @@ test('tapping the floor walks there, round the furniture, and Straight puts you 
   assert.ok(Math.hypot(r.to[0] - r.from[0], r.to[1] - r.from[1]) > 1.2, JSON.stringify(r)); assert.equal(r.off, 0); assert.deepEqual(r.back, r.from);
 });
 test('each lamp switches from the panel and from the lamp itself, gas slides, and the visitor’s own choice is remembered', async () => {
-  await open();
+  await open(); await p.evaluate(() => localStorage.removeItem('pec-lights3-parlor')); await open();
   for (const [s, id] of [['gas', 'gasolier'], ['lamp', 'lamp'], ['sconce', 'sconce'], ['fire', 'fire']]) {
     const r = await p.evaluate(([s, id]) => { const P = window.__pb, b = document.querySelector('#pb-lamp-' + s + ' button'), a = [P.on()[s]]; b.click(); a.push(P.on()[s], b.getAttribute('aria-pressed')); P.use(id); a.push(P.on()[s], b.getAttribute('aria-pressed')); return a; }, [s, id]);
     assert.deepEqual(r, [1, 0, 'false', 1, 'true'], s); }

@@ -19,7 +19,7 @@
   var prefs = {};
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   // the house's own Settings panel keeps "calm motion" here too, so look again before showing or changing anything (24 Dec)
-  // Saved through the shared keep (assets/keep.js). A page that hasn't loaded it (experiment.html) reads and writes the same place directly.
+  // Saved through the shared keep (assets/keep.js). A page that hasn't loaded it reads and writes the same place directly.
   var Keep = window.PeculiariumKeep;
   function load() {
     if (Keep) { prefs = {}; OPTIONS.forEach(function (o) { var v = Keep.settings.get(o.id); if (v !== null) prefs[o.id] = v; }); }
