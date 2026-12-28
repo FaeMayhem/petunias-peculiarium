@@ -92,15 +92,31 @@ def tea_table(loc, wood, r=.42, h=.7):
         a = k * 2 * math.pi / 3 + .5
         parts.append(box((.3, .05, .05), (x + math.cos(a) * .15, y + math.sin(a) * .15, z + .03), wood, .012, rot=(0, 0, a)))
         parts.append(sph(.035, (x + math.cos(a) * .29, y + math.sin(a) * .29, z + .03), wood, (1, .8, .8)))
-    silver = mat('silver', (.85, .85, .8), metal=1, rough=.2); china = mat('china', (.93, .92, .88), rough=.2, coat=.6)
+    silver = mat('silver', (.85, .85, .8), metal=1, rough=.2)
+    # the tea service: white china with a blue pattern and gilt bands (the pattern is the house's damask, printed small and blue)
+    china = mat('teachina', (.94, .93, .9), rough=.18, coat=.7, tex=gen_textures()['damask'], scale=12, amt=.0)
+    blueprint = mat('tea-print', (.4, .52, .88), rough=.18, coat=.7, tex=gen_textures()['damask'], scale=10, amt=.8)
+    gilt = mat('tea-gilt', (.85, .66, .28), metal=1, rough=.25)
     parts.append(cyl(.26, .012, (x, y, z + h + .006), silver, verts=48, bevel=.004))                   # the tray
-    parts.append(lathe([(.03, 0), (.07, .02), (.085, .07), (.07, .13), (.035, .15), (.04, .16), (.012, .17), (.016, .185)], (x - .06, y + .05, z + h + .012), china, segs=28))   # the teapot, lid and knob
-    parts.append(cyl(.011, .13, (x + .02, y + .05, z + h + .1), china, rot=(0, .5, 0), verts=10, bevel=0))                                        # its spout
-    parts.append(bpy.context.active_object if not bpy.ops.mesh.primitive_torus_add(major_radius=.045, minor_radius=.008, location=(x - .14, y + .05, z + h + .09), rotation=(math.pi / 2, 0, 0)) else None)
-    bpy.context.active_object.data.materials.append(china); parts[-1] = bpy.context.active_object                                                  # its handle
-    for (cx, cy) in ((.12, -.1), (-.12, -.12)):
-        parts.append(lathe([(.03, 0), (.028, .005), (.04, .05), (.042, .06)], (x + cx, y + cy, z + h + .012), china, segs=20))
-        parts.append(cyl(.055, .006, (x + cx, y + cy, z + h + .014), china, verts=24, bevel=.002))
+    px, py, pz = x - .07, y + .05, z + h + .012
+    parts.append(lathe([(.035, 0), (.055, .005), (.082, .03), (.095, .07), (.09, .105), (.07, .13), (.052, .14)], (px, py, pz), blueprint, segs=36))   # the pot's squat body
+    parts.append(lathe([(.052, 0), (.054, .008), (.045, .015), (.03, .03), (.012, .038), (.0, .04)], (px, py, pz + .14), china, segs=28))            # the domed lid
+    parts.append(sph(.011, (px, py, pz + .183), gilt))                                                                                              # its knob
+    for (r, zz) in ((.095, .07), (.056, .138)): bpy.ops.mesh.primitive_torus_add(major_radius=r, minor_radius=.003, location=(px, py, pz + zz)); bpy.context.active_object.data.materials.append(gilt); parts.append(bpy.context.active_object)
+    cu = bpy.data.curves.new('spout', 'CURVE'); cu.dimensions = '3D'; sp = cu.splines.new('NURBS'); sp.points.add(3)                                # a curved spout, fatter at the body
+    for (k, (dx, dz)) in enumerate(((.07, .05), (.12, .07), (.15, .11), (.165, .145))): sp.points[k].co = (px + dx, py, pz + dz, 1)
+    sp.use_endpoint_u = True; cu.bevel_depth = .011; cu.bevel_resolution = 4; cu.use_fill_caps = True
+    so = bpy.data.objects.new('spout', cu); bpy.context.collection.objects.link(so); so.data.materials.append(china); parts.append(so)
+    cu = bpy.data.curves.new('handle', 'CURVE'); cu.dimensions = '3D'; sp = cu.splines.new('NURBS'); sp.points.add(4)                               # the loop handle
+    for (k, (dx, dz)) in enumerate(((-.075, .11), (-.13, .13), (-.15, .09), (-.13, .04), (-.085, .03))): sp.points[k].co = (px + dx, py, pz + dz, 1)
+    sp.use_endpoint_u = True; cu.bevel_depth = .008; cu.bevel_resolution = 4; cu.use_fill_caps = True
+    ho = bpy.data.objects.new('handle', cu); bpy.context.collection.objects.link(ho); ho.data.materials.append(china); parts.append(ho)
+    for (cx, cy) in ((.12, -.09), (-.1, -.13)):                                                                                                    # two cups on saucers, gilt rims
+        parts.append(cyl(.058, .006, (x + cx, y + cy, z + h + .015), china, verts=32, bevel=.002))
+        parts.append(lathe([(.025, 0), (.028, .004), (.04, .04), (.045, .062)], (x + cx, y + cy, z + h + .018), blueprint, segs=24))
+        bpy.ops.mesh.primitive_torus_add(major_radius=.045, minor_radius=.0025, location=(x + cx, y + cy, z + h + .08)); bpy.context.active_object.data.materials.append(gilt); parts.append(bpy.context.active_object)
+        bpy.ops.mesh.primitive_torus_add(major_radius=.016, minor_radius=.004, location=(x + cx + .052, y + cy, z + h + .05), rotation=(math.pi / 2, 0, 0)); bpy.context.active_object.data.materials.append(china); parts.append(bpy.context.active_object)
+    parts.append(lathe([(.04, 0), (.045, .004), (.038, .01), (.045, .06), (.05, .075), (.056, .08)], (x + .02, y - .15, z + h + .012), blueprint, segs=24))   # the sugar bowl
     return parts
 
 def china_case(loc, ang, wood, size=(1.0, .42, 2.05)):
@@ -135,14 +151,15 @@ def organ(loc, ang, wood, brass, keys_w, keys_b):
     nk = 49; kw = (w - .2) / nk
     for k in range(nk):
         u = -w / 2 + .1 + (k + .5) * kw
-        parts.append(box((kw - .0015, .13, .012), P(u, -.2, .91), keys_w, 0, rot=rz))
-        if k % 7 in (1, 2, 4, 5, 6) and k < nk - 1:
-            parts.append(box((kw * .55, .08, .014), P(u + kw / 2, -.17, .922), keys_b, 0, rot=rz))
+        parts.append(box((kw - .002, .135, .014), P(u, -.2, .912), keys_w, .0025, rot=rz))
+        if k % 7 in (0, 1, 3, 4, 5) and k < nk - 1: parts.append(box((kw * .58, .085, .012), P(u + kw / 2, -.173, .93), keys_b, .002, rot=rz))
+    parts.append(box((w - .2, .012, .022), P(0, -.273, .9), wood, .003, rot=rz))                        # the key slip below the key fronts
+    parts.append(box((w - .2, .03, .04), P(0, -.12, .95), mat('feltrail', (.4, .06, .05), rough=.95), .004, rot=rz))   # the name board, red felt
     for sx in (-1, 1): parts.append(box((.1, .3, .08), P(sx * (w / 2 - .05), -.14, .94), wood, .006, rot=rz))   # the key cheeks
     parts.append(box((w - .2, .05, .05), P(0, -.05, 1.0), wood, .004, rot=rz))                           # the stop rail
     for k in range(11):
         u = -w / 2 + .14 + (k + .5) * (w - .28) / 11
-        parts.append(lathe([(.012, 0), (.014, .02), (.01, .05), (.015, .06)], P(u, -.08, .985), mat('stopknob', (.08, .05, .035), rough=.3, coat=.6), segs=12, rot=(math.pi / 2, 0, ang)))
+        parts.append(lathe([(.012, 0), (.014, .02), (.01, .05), (.015, .06)], P(u, -.1, 1.005), mat('stopknob', (.08, .05, .035), rough=.3, coat=.6), segs=12, rot=(math.pi / 2, 0, ang)))
     parts.append(box((w, .25, .95), P(0, .17, 1.37), wood, .006, rot=rz))                                # the upper case
     parts.append(box((w - .3, .02, .5), P(0, .03, 1.37), wood, .004, rot=rz))                            # the music rack's panel
     for k in range(-2, 3):                                                                               # its fretwork
@@ -166,8 +183,9 @@ def pier_table(loc, ang, wood, brass):
     parts = PF.turned_table(loc, ang, wood, w=1.0, d=.42, h=.8, drawer=False)
     x, y, z = loc; P = PF._placer(loc, ang)
     parts.append(box((.5, .32, .01), P(0, 0, .805), brass, .003, rot=(0, 0, ang)))
-    glass = mat('decanter', (.7, .6, .35), rough=.05, coat=1, alpha=.55)
-    parts.append(lathe([(.03, 0), (.07, .02), (.075, .12), (.05, .18), (.02, .22), (.022, .29), (.035, .31), (.02, .33), (.0, .34)], P(-.1, 0, .81), glass, segs=24))
+    glass = mat('decanter', (.95, .95, .93), rough=.04, transmission=.95); sherry = mat('sherry', (.55, .22, .04), rough=.1, transmission=.9)
+    parts.append(lathe([(.03, 0), (.07, .02), (.075, .12), (.05, .18), (.02, .22), (.022, .29), (.035, .31), (.02, .33), (.0, .34)], P(-.1, 0, .81), glass, segs=28))
+    parts.append(lathe([(.025, 0), (.062, .02), (.067, .11), (.0, .13)], P(-.1, 0, .815), sherry, segs=28))                                        # the sherry in it
     for dx in (.08, .18): parts.append(lathe([(.02, 0), (.022, .005), (.012, .02), (.012, .08), (.03, .1), (.038, .16), (.035, .18)], P(dx, .04 * (1 if dx > .1 else -1), .81), glass, segs=20))
     return parts
 
