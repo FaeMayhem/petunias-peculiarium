@@ -460,11 +460,15 @@
   var KEYS = [['out', 'The front door', '#c49a48'], ['street', 'The front gate, to the street', '#3a3a40'], ['gatel', 'Up the hill, to the burying ground gates', '#3a3a40'], ['copps', 'Copp’s Hill burying ground', '#6a7a5a'], ['gater', 'Down the hill, to the wharf', '#4a6a80'], ['hall', 'The hall', '#c49a48'], ['frontparlor', 'The front parlor', '#c49a48'], ['library', 'The library', '#b07a3a'], ['occult', 'Behind the chained case', '#5a2a6a'], ['astro', 'Celandine’s astrology room', '#2a3a6a'], ['beyond', 'Behind the linen cupboard', '#c8d4e8'], ['parlor', 'The séance parlor', '#b07a3a'],
     ['music', 'The music room', '#c49a48'], ['map', 'The map room', '#c49a48'], ['kitchen', 'The kitchen', '#8a8a90'], ['glass', 'The glasshouse', '#6a9a70'],
     ['land', 'The landing', '#c49a48'], ['bath', 'The bathroom', '#8a8a90'], ['attic', 'The attic', '#7a6a5a'], ['roof', 'The roof', '#4a5a8a'], ['lab', 'The cellar: the laboratory', '#5a5a60'],
-    ['tunnels', 'Atticus’s tunnels', '#4a4a50'], ['society', 'The Society room', '#a03040'], ['private', 'Petunia’s rooms', '#2a2a30'], ['mine', 'Marie’s room', '#8a5aa0'], ['theatre', 'The theatre: a phantasmagoria', '#7a1a28'], ['room3d', 'Your room in 3D (test run)', '#8a5aa0'], ['sandbox', 'The sandbox (Claude’s experiments)', '#7a7a6a'], ['archive', 'The experiments archive', '#2c3d33'], ['petunia3d', 'Petunia in the round (private 3D test)', '#b8431a'], ['board', 'The board (behind the wardrobe)', '#a02020'], ['plan', 'The house plan, to scale', '#c49a48'], ['refuge', 'My office under Archway Street', '#6a5a4a'], ['refuge1871', 'The same office, 1871', '#6a5a4a'], ['street1871', 'The street, 1871', '#4a6a80'], ['celkitchen', 'Celandine’s kitchen, 1871', '#2a3a6a'], ['wing', 'The Lodger Wing', '#c49a48'],  ['penelope', 'Penelope’s room', '#9a2a2a']];
+    ['tunnels', 'Atticus’s tunnels', '#4a4a50'], ['society', 'The Society room', '#a03040'], ['private', 'Petunia’s rooms', '#2a2a30'], ['mine', 'Marie’s room', '#8a5aa0'], ['max', 'Max’s room', '#5a2a6a'], ['cassidy', 'Cassidy’s room', '#a03040'], ['theatre', 'The theatre: a phantasmagoria', '#7a1a28'], ['hall3d', 'The new hall in 3D (being built)', '#7a7a6a'], ['music3d', 'The new music room in 3D (being built)', '#7a7a6a'], ['room3d', 'Your room in 3D (test run)', '#8a5aa0'], ['sandbox', 'The sandbox (Claude’s experiments)', '#7a7a6a'], ['archive', 'The experiments archive', '#2c3d33'], ['petunia3d', 'Petunia in the round (private 3D test)', '#b8431a'], ['board', 'The board (behind the wardrobe)', '#a02020'], ['plan', 'The house plan, to scale', '#c49a48'], ['refuge', 'My office under Archway Street', '#6a5a4a'], ['refuge1871', 'The same office, 1871', '#6a5a4a'], ['street1871', 'The street, 1871', '#4a6a80'], ['celkitchen', 'Celandine’s kitchen, 1871', '#2a3a6a'], ['wing', 'The Lodger Wing', '#c49a48'],  ['penelope', 'Penelope’s room', '#9a2a2a']];
   // Copp's Hill is its own real-3D page and still being built: only Petunia's own devices have the key for now (Marie, 21 Dec 2026)
   function copps() { creak();
     // after hours the chain is still on, but somebody didn't snap the padlock shut (Marie, 22 Dec: let them feel they're getting away with it)
     say(coppsOpenHours() ? 'The gate’s open. Mind the slates.' : pick('sneak', ['Huh. The padlock’s hanging open. Somebody didn’t lock up properly. Quick, in you go.', 'The chain’s on, but the lock never clicked shut. Don’t tell the sexton.', 'Oops. Someone forgot to snap the padlock. Well. It would be rude not to.'])); setTimeout(function () { location.href = 'lab/copps-hill.html'; }, 2200); }
+  /* the lodgers' rooms Marie has made ready: she owns the house and has their keys; everyone else can only knock, except the lodger, whose own
+     door opens for them (Marie, 28 Dec) */
+  var LODGERS = { max: 'Max', cassidy: 'Cassidy' };
+  function lodger(id) { var So = window.PeculiariumSociety; if (!So || !So.peek || !curator()) return; creak(); fade(LODGERS[id] + '’s room…', function () { if (So.inRoom && So.inRoom()) So.closeRoom(); out(true); So.peek(id); }); }
   function keySVG(c) { return '<svg viewBox="0 0 64 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="' + c + '" stroke-width="4"/><circle cx="12" cy="12" r="3" fill="' + c + '"/><path d="M21 12h36v5h-5v-3h-4v4h-5v-4h-4" fill="none" stroke="' + c + '" stroke-width="4" stroke-linejoin="round"/></svg>'; }
   function keyRing() {
     var f = card('<h2 style="color:#2a1a10">My keys</h2><p class="rm-hand">Every door in the house, on one ring. Two of them are mine alone.</p><div class="rm-keyring">' +
@@ -476,8 +480,9 @@
         if (r === cur) { closeFrame(); return; }
         if (r === 'copps') { closeFrame(); copps(); return; }
         if (r === 'frontparlor') { closeFrame(); frontParlor(); return; }
-        var LAB = { theatre: 'lab/theatre.html', room3d: 'lab/marie-room-3d.html', sandbox: 'lab/sandbox.html', archive: 'lab/archive.html', board: 'lab/board.html', petunia3d: 'lab/petunia-3d.html', plan: 'lab/house-plan.html' };   // the board on the ring too (Marie, 23 Dec)   // 22 Dec 2026 (Marie: add the second experiment room to the keys)
+        var LAB = { theatre: 'lab/theatre.html', room3d: 'lab/marie-room-3d.html', sandbox: 'lab/sandbox.html', archive: 'lab/archive.html', board: 'lab/board.html', petunia3d: 'lab/petunia-3d.html', plan: 'lab/house-plan.html', hall3d: 'lab/house.html?room=hall', music3d: 'lab/house.html?room=music' };   // the board on the ring too (Marie, 23 Dec)   // 22 Dec 2026 (Marie: add the second experiment room to the keys)
         if (LAB[r]) { closeFrame(); creak(); fade('…', function () { location.href = LAB[r]; }); return; }
+        if (LODGERS[r]) { closeFrame(); lodger(r); return; }
         if (r === 'mine') {                                   // 16 Dec (Marie): her own guest room, the one with her name card in the Lodger Wing
           closeFrame(); var S2 = window.PeculiariumSociety;
           if (S2 && S2.hasRoom && S2.hasRoom()) { creak(); fade('Marie’s room…', function () { out(true); S2.enterRoom(); }); }
@@ -1532,11 +1537,13 @@
       var b = B(d[0], d[1], [80 + (i % 2) * 440, 200, 290 + (i % 2) * 440, 800]), c = B(d[0], d[2], [b[0] + 52, 158, b[2] - 52, 188]); return [d[0], b, c]; }), cards = [];
     doors.forEach(function (dd) { var c = at(L, dd[0], 'soc-namecard rm-namecard', dd[2][0] - 10, dd[2][1] - 4, dd[2][2] + 10, dd[2][3] + 4); cards.push(c); });
     function fill(names) {
+      if (curator()) Object.keys(LODGERS).forEach(function (id) { if (names.length < 4 && names.indexOf(LODGERS[id]) < 0) names.push(LODGERS[id]); });   // on her devices their doors have their names up already
       doors.forEach(function (dd, i) {
         var nm = names[i] || '';
         cards[i].textContent = nm || (i === 0 && me ? '' : 'Vacant');
         tap(L, dd[0], i === 0 && me ? 'Your door' : nm ? 'A lodger’s door: ' + nm : 'An empty room, being aired', dd[1][0], dd[1][1], dd[1][2], dd[1][3], function (b) {
           if (i === 0 && So && So.hasRoom && So.hasRoom()) { creak(); fade('Your room…', function () { out(true); So.enterRoom(); }); return; }
+          var hers = curator() && Object.keys(LODGERS).filter(function (id) { return LODGERS[id] === nm; })[0]; if (hers) { lodger(hers); return; }
           if (nm) { tone(140, .12, 'square', .04); setTimeout(function () { tone(140, .12, 'square', .04); }, 220); say(pick('knock', [nm + '’s room. You knock. Somewhere inside, something stops moving.', 'Their cup is on the shelf, so they’re about. Not answering, though.', 'A note on the door: back after the next episode.'])); return; }
           say(pick('vac', ['Aired and waiting. Whoever’s next gets fresh sheets and the good candle.', 'Empty. The bed’s made. The house is patient.']));
         });

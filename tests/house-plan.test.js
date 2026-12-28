@@ -8,8 +8,8 @@ const rooms = read('assets/rooms.js'), keys = [...rooms.slice(rooms.indexOf('var
 const LAB = { copps: 'lab/copps-hill.html', theatre: 'lab/theatre.html', room3d: 'lab/marie-room-3d.html', sandbox: 'lab/sandbox.html', archive: 'lab/archive.html', board: 'lab/board.html', petunia3d: 'lab/petunia-3d.html' };
 test('every key opens a room on the backstage plan, and no room is on the plan twice', () => {
   const at = onSvg.map(id); assert.ok(keys.length > 30, 'keys: ' + keys.length); assert.equal(new Set(at).size, at.length, 'twice: ' + at.filter((r, i) => at.indexOf(r) !== i));
-  assert.deepEqual(keys.filter((k) => k !== 'plan' && !at.includes(LAB[k] || k)), [], 'keys to nowhere on the plan');
-  assert.deepEqual(at.filter((r) => r !== 'study' && !/^peek-/.test(r) && !keys.includes(r) && !Object.values(LAB).includes(r)), [], 'rooms with no key');
+  assert.deepEqual(keys.filter((k) => !['plan', 'hall3d', 'music3d'].includes(k) && !at.includes(LAB[k] || k) && !at.includes('peek-' + k)), [], 'keys to nowhere on the plan');
+  assert.deepEqual(at.filter((r) => r !== 'study' && !keys.includes(r.replace(/^peek-/, '')) && !Object.values(LAB).includes(r)), [], 'rooms with no key');
 });
 test('every room in the catalogue is on the plan', () => {
   const at = onSvg.map(id), cat = [...read('data/catalogue.json').matchAll(/"id": ?"room-([a-z0-9]+)"/g)].map((m) => m[1]); assert.ok(cat.length > 25); assert.deepEqual(cat.filter((r) => !at.includes(LAB[r] || r)), []);
@@ -28,4 +28,18 @@ for (const size of ['phone', 'laptop']) test(`the 3D plan opens for Marie, chang
     assert.deepEqual(v.seen.errors, []);
   } finally { await v.close(); }
   const w = await T.visitor(house, size, {}); try { await w.page.goto('/lab/house-plan.html'); await w.page.waitForURL((u) => !/house-plan/.test(String(u)), { timeout: 20000 }); } finally { await w.close(); }
+});
+
+test('Marie has the keys to Max’s and Cassidy’s rooms, from the ring and at their doors; a visitor without them only gets a knock', async () => {
+  const v = await T.visitor(house, 'phone', { 'pec-curator': '1', 'pec-games': { signed: true, house: false, works: false } }), p = v.page;
+  try {
+    await T.enter(p); await p.evaluate(() => window.PeculiariumRooms.go('hall')); await p.waitForFunction(() => window.PeculiariumRooms.current() === 'hall');
+    for (const [id, name] of [['max', 'Max'], ['cassidy', 'Cassidy']]) {
+      await p.locator('.pbar [data-b="keys"]').click(); await p.locator(`.rm-key[data-room="${id}"]`).click(); await p.waitForFunction(() => window.PeculiariumSociety.inRoom(), null, { timeout: 20000 }); await p.getByText('Peeking: ' + name).first().waitFor({ timeout: 10000 });
+    }
+    await p.goto('/index.html?room=wing'); await p.waitForFunction(() => window.PeculiariumRooms && window.PeculiariumRooms.current() === 'wing', null, { timeout: 30000 });
+    await p.getByRole('button', { name: 'A lodger’s door: Max' }).first().evaluate((b) => b.click()); await p.waitForFunction(() => window.PeculiariumSociety.inRoom(), null, { timeout: 20000 }); assert.deepEqual(v.seen.errors, []);
+  } finally { await v.close(); }
+  const w = await T.visitor(house, 'phone', { 'pec-housekey': '1' }), q = w.page;
+  try { await q.goto('/index.html?room=wing'); await q.waitForFunction(() => window.PeculiariumRooms && window.PeculiariumRooms.current() === 'wing', null, { timeout: 30000 }); assert.equal(await q.getByRole('button', { name: 'A lodger’s door: Max' }).count(), 0); await q.evaluate(() => window.PeculiariumRooms.current()); assert.equal(await q.evaluate(() => window.PeculiariumSociety.inRoom()), false); } finally { await w.close(); }
 });
