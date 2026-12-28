@@ -485,14 +485,14 @@
  },
  "tops": {
   "shell": {
-   "gas": 2.40893,
-   "sconce": 2.78125,
-   "candle": 1.32506
+   "gas": 2.33594,
+   "sconce": 2.96035,
+   "candle": 1.34931
   },
   "things": {
-   "gas": 5.49406,
-   "sconce": 1.07525,
-   "candle": 1.00586
+   "gas": 4.89453,
+   "sconce": 0.62435,
+   "candle": 1.03711
   }
  },
  "lights": {

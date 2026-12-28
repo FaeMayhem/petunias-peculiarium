@@ -23,7 +23,7 @@ for (const size of Object.keys(T.SIZES)) test(`the same buttons in the same plac
 test('each button does its job in the house', async () => {
   const v = await T.visitor(house, 'phone', HERS), p = v.page, b = (n) => p.locator(`.pbar [data-b="${n}"]`), scale = () => p.evaluate(() => document.querySelector('.h-world').style.transform + document.querySelector('.h-cube').style.transform + document.querySelector('.house').style.cssText);
   try {
-    await T.enter(p); await go(p, 'kitchen'); const was = await scale(); await b('closer').click(); await p.waitForTimeout(900); assert.notEqual(await scale(), was); await b('straighten').click(); await p.waitForTimeout(1200); assert.equal(await scale(), was);
+    await T.enter(p); await go(p, 'kitchen'); const was = await scale(); await b('closer').click(); await p.waitForTimeout(900); assert.notEqual(await scale(), was); await b('straighten').click(); for (let k = 0; k < 40 && await scale() !== was; k++) await p.waitForTimeout(250); assert.equal(await scale(), was);
     await b('keys').click(); await p.locator('.rm-keyring').waitFor(); await p.locator('.rm-key.here').click();
     await b('more').click(); assert.equal(await b('more').getAttribute('aria-expanded'), 'true'); await p.locator('.pbar-s').getByRole('button', { name: 'Settings' }).click(); assert.equal(await p.locator('.h-gearpanel').isVisible(), true); await p.locator('.hg-done').click();
     await b('out').click(); await p.waitForFunction(() => !window.PeculiariumRooms.current()); await p.waitForTimeout(700); await b('out').click(); await p.waitForFunction(() => !document.body.classList.contains('in-house')); assert.deepEqual(v.seen.errors, []);
