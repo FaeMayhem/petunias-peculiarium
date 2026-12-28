@@ -1,0 +1,80 @@
+{
+ "first": "parlor",
+ "rooms": {
+  "parlor": {
+   "dir": "assets/parlor-baked/",
+   "v": "?v=5",
+   "name": "The front parlor",
+   "first": "door",
+   "wait": "Into the parlor…",
+   "lamps": {
+    "gas": "Gasolier",
+    "fire": "Fire",
+    "lamp": "Oil lamp",
+    "sconce": "Gas brackets"
+   },
+   "doors": {
+    "parlordoor": {
+     "to": "hall",
+     "at": "parlordoor",
+     "label": "The door to the hall"
+    }
+   },
+   "arrive": {
+    "parlordoor": "door"
+   }
+  },
+  "hall": {
+   "dir": "assets/hall-baked/",
+   "v": "?v=1",
+   "name": "The front hall",
+   "first": "door",
+   "wait": "Through the door…",
+   "lamps": {
+    "gas": "Hall lantern",
+    "sconce": "Gas brackets",
+    "stair": "The landing’s light"
+   },
+   "doors": {
+    "parlordoor": {
+     "to": "parlor",
+     "at": "parlordoor",
+     "label": "The front parlor door"
+    },
+    "frontdoor": {
+     "page": "out",
+     "label": "The front door, out to the street"
+    },
+    "musicdoor": {
+     "page": "music",
+     "label": "The music room door"
+    },
+    "mapdoor": {
+     "page": "map",
+     "label": "The map room door"
+    },
+    "baize": {
+     "page": "kitchen",
+     "label": "A green baize door to the kitchen"
+    },
+    "libdoors": {
+     "page": "library",
+     "label": "The double doors to the library, and the séance parlor beyond it"
+    },
+    "stairs": {
+     "page": "land",
+     "label": "The stairs, up to the landing"
+    },
+    "cellar": {
+     "page": "lab",
+     "label": "The cellar door, beside the stairs"
+    }
+   },
+   "arrive": {
+    "parlordoor": "parlordoor",
+    "stairs": "stairs",
+    "frontdoor": "door"
+   }
+  }
+ }
+}

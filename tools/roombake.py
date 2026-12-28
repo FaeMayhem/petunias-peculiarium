@@ -1,0 +1,343 @@
+"""The shared machinery for a room in the realistic style (28 Dec 2026, segment 3 of the rebuild).
+
+The parlor (tools/parlor_bake.py) was the worked example and still carries its own copy of this. Every room after it uses this
+module instead: one script per room (tools/hall_bake.py is the first) that builds the furniture and the lights, then hands the
+joining, the map layout, the bakes and the export to here. The steps and their names are the parlor's:
+
+    python3 tools/<room>_bake.py build              the scene, joined into two meshes with one map layout each
+    python3 tools/<room>_bake.py albedo             the colour of every surface
+    python3 tools/<room>_bake.py light <src> <shell|things>     one light, one mesh   (PEC_LM_PX, PEC_LM_SAMPLES)
+    python3 tools/<room>_bake.py ref                a Cycles picture from a stand (PEC_STAND, PEC_CAM, PEC_REF, PEC_SAMPLES, PEC_PX, PEC_TAG)
+    python3 tools/<room>_bake.py export             assets/<room>-baked/: room.glb, the maps as WebP, room.json
+
+A room script calls `setup(...)` with its sizes, sources, stands, taps and solids, defines `build()` that makes the scene and
+returns (shell_objects, mirror_object_or_None), and ends with `main(build)`.
+Building again lays the maps out differently (the packing is not repeatable), so after `build` every bake must be run again.
+"""
+import sys, os, math, json
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from room3d import *                       # noqa
+from PIL import Image
+
+R = type('Room', (), {})()                  # the room's settings, filled by setup()
+
+def setup(room, size, sources, stands, taps, solid, dim=None, finer=(), groups=None, win=None, door=None, first='door', extra=None):
+    R.room = room; R.W, R.D, R.Hh = size; R.SOURCES = tuple(sources); R.STANDS = stands; R.TAPS = taps; R.SOLID = solid; R.DIM = dim or {}
+    R.FINER = tuple(finer); R.GROUPS = groups or {'shell': 4096, 'things': 4096}; R.WIN = win; R.DOOR = door; R.FIRST = first; R.EXTRA = extra or {}
+    R.WORK = os.environ.get('PEC_BAKE_DIR', '/home/claude/scratch/%s-bake' % room); os.makedirs(R.WORK, exist_ok=True)
+    R.DEST = os.path.join(ROOT, 'assets', '%s-baked' % room); R.BLEND = os.path.join(R.WORK, 'scene.blend')
+    return R
+
+def light(name, loc, energy, col, radius):
+    return point(loc, energy, col, radius, name=name)
+
+def glow(name, col, emit_col, strength, rough=.35):
+    """a material for a thing that gives light (a globe, a shade, embers): glow_<source>_<what>, switched with its source"""
+    m = mat(name, col, rough=rough, emit=(emit_col, strength)); m['emit'] = strength; return m
+
+def sky_light(loc, rot, w, h, energy=220, name='L_sky'):
+    """the sky's light through an opening: a white area light, which the page tints and dims by the hour and the weather"""
+    ld = bpy.data.lights.new(name, 'AREA'); ld.shape = 'RECTANGLE'; ld.size = h; ld.size_y = w; ld.energy = energy; ld.color = (1, 1, 1)
+    lo = bpy.data.objects.new(name, ld); bpy.context.collection.objects.link(lo); lo.location = loc; lo.rotation_euler = rot; lo.visible_camera = False; return lo
+
+
+def room_shell_gaps(W, D, Hh, wall, wains, floor, ceil, trim, dado=1.0, rail=2.35, gaps=None):
+    """room3d's room_shell, but any number of openings in a wall: gaps = {'left': [(t0, t1, top), ...], ...}. Skirting, dado and
+    panels stop at every door and window frame, and the wall above each opening is filled in."""
+    gaps = gaps or {}
+    box((W, D, .1), (0, 0, -.05), floor, 0); box((W, D, .1), (0, 0, Hh + .05), ceil, 0)
+    for (nm, sx, sy, along) in (('front', 0, D / 2, 'x'), ('back', 0, -D / 2, 'x'), ('right', W / 2, 0, 'y'), ('left', -W / 2, 0, 'y')):
+        L = W if along == 'x' else D; inward = Vector((-sx, -sy, 0)).normalized()
+        def at(t, off, z): return (t, sy + inward.y * off, z) if along == 'x' else (sx + inward.x * off, t, z)
+        def sz(l, th, h): return (l, th, h) if along == 'x' else (th, l, h)
+        gs = sorted(gaps.get(nm, [])); segs = []; t = -L / 2
+        for g in gs: segs.append((t, g[0])); t = g[1]
+        segs.append((t, L / 2))
+        for (t0, t1) in segs:
+            l = t1 - t0; c = (t0 + t1) / 2
+            if l <= .01: continue
+            box(sz(l, .1, Hh), at(c, -.05, Hh / 2), wall, 0)
+            box(sz(l, .03, dado), at(c, .015, dado / 2), wains, .004)
+            box(sz(l, .05, .18), at(c, .025, .09), trim, .006)
+            box(sz(l, .06, .05), at(c, .03, dado), trim, .01)
+            box(sz(l, .035, .035), at(c, .018, rail), trim, .008)
+            n = max(1, int(l / .62))
+            for k in range(n):
+                tt = t0 + (k + .5) * l / n
+                box(sz(l / n - .12, .02, dado - .38), at(tt, .035, dado / 2 + .04), wains, .012)
+        for g in gs:
+            if Hh - g[2] > .01: box(sz(g[1] - g[0], .1, Hh - g[2]), at((g[0] + g[1]) / 2, -.05, (Hh + g[2]) / 2), wall, 0)
+        box(sz(L, .16, .12), at(0, .06, Hh - .06), trim, .02)
+        box(sz(L, .09, .08), at(0, .03, Hh - .16), trim, .015)
+
+
+def sconce(loc, ax, brass, shade_m, name, watts=16):
+    """a gas bracket on a wall (the parlor's): a round back plate, an arm out into the room, a tap, a gallery and a tulip shade, with its
+    light inside. ax is (dx, dy): which way the arm points, one of them 0. shade_m is a glow_sconce_... material."""
+    x, y, z = loc; dx, dy = ax; rot = (0, math.pi / 2, 0) if dx else (math.pi / 2, 0, 0)
+    parts = [cyl(.05, .012, (x, y, z), brass, rot=rot, verts=24), cyl(.03, .03, (x + dx * .015, y + dy * .015, z), brass, rot=rot, verts=16)]
+    parts.append(cyl(.009, .2, (x + dx * .1, y + dy * .1, z + .01), brass, rot=rot, verts=10, bevel=0))
+    parts.append(cyl(.009, .09, (x + dx * .2, y + dy * .2, z + .05), brass, verts=10, bevel=0))
+    parts.append(box((.012 + abs(dy) * .03, .012 + abs(dx) * .03, .008), (x + dx * .1, y + dy * .1, z - .02), brass, .002))
+    parts.append(lathe([(.012, 0), (.02, .012), (.045, .02), (.047, .03), (.02, .034)], (x + dx * .2, y + dy * .2, z + .09), brass, segs=24))
+    g = lathe([(.03, 0), (.062, .03), (.075, .075), (.068, .12), (.058, .15), (.066, .17)], (x + dx * .2, y + dy * .2, z + .115), shade_m, segs=32); g.visible_shadow = False; parts.append(g)
+    light(name, (x + dx * .2, y + dy * .2, z + .2), watts, (1, .78, .5), .05)
+    return parts
+
+
+def check_maps(o, N=4096):
+    """no piece may share its place on the map with another: count the dots that two islands both claim, and stop if there are more than a few edge ones"""
+    me = o.data; n = len(me.uv_layers['atlas'].data) * 2; u = np.empty(n, np.float32); me.uv_layers['atlas'].data.foreach_get('uv', u); u = u.reshape(-1, 2); own = np.zeros((N, N), np.int32); par = list(range(len(me.polygons)))
+    def root(a):
+        while par[a] != a: par[a] = par[par[a]]; a = par[a]
+        return a
+    at = {}
+    for p in me.polygons:
+        for l in p.loop_indices:
+            k = (me.loops[l].vertex_index, round(float(u[l, 0]), 6), round(float(u[l, 1]), 6))
+            if k in at: par[root(p.index)] = root(at[k])
+            else: at[k] = p.index
+    bad = {}
+    for p in me.polygons:
+        q = u[p.loop_start:p.loop_start + p.loop_total] * N; q = np.c_[q[:, 0], N - q[:, 1]]; c = q.mean(0); q = c + (q - c) * .96 - .5
+        x0, y0 = np.maximum(np.floor(q.min(0)).astype(int), 0); x1, y1 = np.ceil(q.max(0)).astype(int) + 1; r = own[y0:y1, x0:x1]
+        if not r.size: continue
+        m = np.zeros(r.shape, np.uint8); cv2.fillPoly(m, [np.round(q - [x0, y0]).astype(np.int32)], 1); g = root(p.index) + 1; m = m > 0; b = m & (r != 0) & (r != g)
+        if b.any(): bad[me.materials[p.material_index].name] = bad.get(me.materials[p.material_index].name, 0) + int(b.sum())
+        r[m] = g
+    print(o.name, 'map: %.0f%% used, %d dots claimed twice' % (100 * (own > 0).mean(), sum(bad.values())), bad)
+    if sum(bad.values()) > 1500: raise SystemExit('the map of %s has pieces on top of each other: pack it again' % o.name)
+
+
+def hide_unseen(shell, things, eyes_n=170):
+    """take out of `things` every face no visitor can ever see (backs, undersides, joints): rays from a spread of places a head could be.
+    They become 'hidden': there for the shadows, never baked, never exported."""
+    import random
+    from mathutils.bvhtree import BVHTree
+    me = things.data; see = {i for i, m in enumerate(me.materials) if 'glass' in m.name}; vs = [v.co.copy() for v in me.vertices]; n0 = len(vs); vs += [v.co.copy() for v in shell.data.vertices]
+    tree = BVHTree.FromPolygons(vs, [tuple(p.vertices) for p in me.polygons if p.material_index not in see] + [tuple(v + n0 for v in p.vertices) for p in shell.data.polygons])
+    rnd = random.Random(4); eyes = [Vector(v[0]) for v in R.STANDS.values()]
+    W, D = R.W, R.D
+    while len(eyes) < eyes_n:
+        e = Vector((rnd.uniform(-W / 2 + .3, W / 2 - .3), rnd.uniform(-D / 2 + .3, D / 2 - .3), rnd.choice((.95, 1.25, 1.5, 1.65))))
+        if tree.find_nearest(e)[3] > .16: eyes.append(e)
+    for e in R.EXTRA.get('eyes', ()): eyes.append(Vector(e))
+    seen = bytearray(len(me.polygons))
+    for p in me.polygons:
+        c = p.center; n = p.normal; pts = [c] + ([c.lerp(vs[v], .8) for v in p.vertices] if p.area > 4e-4 else [])
+        for q in pts:
+            q = q + n * .0015
+            for e in eyes:
+                d = e - q
+                if d.dot(n) <= 0: continue
+                if tree.ray_cast(q, d.normalized(), d.length)[0] is None: seen[p.index] = 1; break
+            if seen[p.index]: break
+    touch = bytearray(n0)
+    for p in me.polygons:
+        if seen[p.index]:
+            for v in p.vertices: touch[v] = 1
+    bpy.ops.object.select_all(action='DESELECT'); things.select_set(True); bpy.context.view_layer.objects.active = things
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='DESELECT'); bpy.ops.mesh.select_mode(type='FACE'); bpy.ops.object.mode_set(mode='OBJECT')
+    k = 0
+    for p in me.polygons: p.select = not any(touch[v] for v in p.vertices); k += p.select
+    print('things: %d of %d faces never seen' % (k, len(me.polygons)))
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.separate(type='SELECTED'); bpy.ops.object.mode_set(mode='OBJECT')
+    next(o for o in bpy.context.selected_objects if o is not things and o.name != things.name).name = 'hidden'
+
+
+def finish(shell, glass, bounds=None):
+    """after the room script has made everything: join into shell, things, glows (and keep the mirror), lay the maps out, save the scene.
+    `shell` is the list of the room's own boxes (walls, floor, ceiling, breast); `glass` the mirror object or None; `bounds` a list of
+    (lo, hi) boxes for the buried-face test (the shell's own boxes by default)."""
+    s = bpy.context.scene; W, D, Hh = R.W, R.D, R.Hh
+    helpers = [o for o in bpy.data.objects if o.type == 'MESH' and o.hide_render and o not in shell]   # collision shapes, ghost boxes: never joined in (removed after the cloth is settled)
+    glows = [o for o in bpy.data.objects if o.type == 'MESH' and o.data.materials and o.data.materials[0].name.startswith('glow_')]
+    for c in [o for o in bpy.data.objects if o.type == 'CURVE']:                            # curves must be meshes, or they are left behind
+        bpy.ops.object.select_all(action='DESELECT'); c.select_set(True); bpy.context.view_layer.objects.active = c; bpy.ops.object.convert(target='MESH')
+    things = [o for o in bpy.data.objects if o.type == 'MESH' and o not in shell and o not in glows and o is not glass and o not in helpers]
+    def join(objs, name):
+        bpy.ops.object.select_all(action='DESELECT')
+        for o in objs: o.hide_render = False; o.select_set(True)
+        bpy.context.view_layer.objects.active = objs[0]
+        bpy.ops.object.make_single_user(object=True, obdata=True)
+        bpy.ops.object.convert(target='MESH'); bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+        bpy.ops.object.join(); o = bpy.context.active_object; o.name = name; return o
+    if bounds is None:
+        bounds = [(Vector([min(c[i] for c in bb) for i in range(3)]), Vector([max(c[i] for c in bb) for i in range(3)])) for bb in
+                  ([o.matrix_world @ Vector(c) for c in o.bound_box] for o in shell if len(o.data.vertices) == 8)]
+    sh_o = join(shell, 'shell'); th_o = join(things, 'things')
+    for o in helpers: bpy.data.objects.remove(o)
+    if glows: join(glows, 'glows').visible_shadow = False
+    else: bpy.data.objects.new('glows', bpy.data.meshes.new('glows')); bpy.context.collection.objects.link(bpy.data.objects['glows'])
+    if glass is None: bpy.data.objects.new('mirror', bpy.data.meshes.new('mirror')); bpy.context.collection.objects.link(bpy.data.objects['mirror'])
+    bm = bmesh.new(); bm.from_mesh(sh_o.data); bm.faces.ensure_lookup_table()
+    def inside(p): return any(lo.x < p.x < hi.x and lo.y < p.y < hi.y and lo.z < p.z < hi.z for (lo, hi) in bounds)
+    keep = R.EXTRA.get('keep_outside', False)
+    def buried(f):
+        c = f.calc_center_median()
+        if not keep and (abs(c.x) > W / 2 + .001 or abs(c.y) > D / 2 + .001 or c.z < -.001 or c.z > Hh + .001): return True
+        return all(inside(q_ + f.normal * .002) for q_ in [c] + [c + (v.co - c) * .85 for v in f.verts])
+    gone = [f for f in bm.faces if buried(f)]
+    print('shell: %d of %d faces buried or outside' % (len(gone), len(bm.faces)))
+    bmesh.ops.delete(bm, geom=gone, context='FACES'); bm.to_mesh(sh_o.data); bm.free()
+    hide_unseen(sh_o, th_o)
+    for o in (sh_o, th_o):
+        if not o.data.uv_layers: o.data.uv_layers.new(name='UVMap')
+        uv = o.data.uv_layers.new(name='atlas'); o.data.uv_layers.active = uv
+        bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
+        bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
+        bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0., area_weight=0., correct_aspect=True, scale_to_bounds=False)
+        bpy.ops.object.mode_set(mode='OBJECT')
+        if o is th_o and R.FINER:
+            k_ = np.array([next((k for (n, k) in R.FINER if m.name.startswith(n)), 1.) for m in o.data.materials]); np_ = len(o.data.polygons)
+            mi = np.empty(np_, np.int32); o.data.polygons.foreach_get('material_index', mi); tot = np.empty(np_, np.int32); o.data.polygons.foreach_get('loop_total', tot)
+            uv = o.data.uv_layers['atlas']; u_ = np.empty(len(uv.data) * 2, np.float32); uv.data.foreach_get('uv', u_); uv.data.foreach_set('uv', (u_.reshape(-1, 2) * np.repeat(k_[mi], tot)[:, None]).ravel())
+        bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT')
+        bpy.ops.uv.pack_islands(margin=.0011, margin_method='ADD', shape_method='CONCAVE')
+        bpy.ops.object.mode_set(mode='OBJECT'); check_maps(o)
+        for m in o.data.materials:
+            nt = m.node_tree; u = nt.nodes.new('ShaderNodeUVMap'); u.uv_map = 'atlas'; n = nt.nodes.new('ShaderNodeTexImage'); n.name = 'BAKE'
+            nt.links.new(u.outputs['UV'], n.inputs['Vector'])
+        print(o.name, len(o.data.polygons), 'faces,', len(o.data.materials), 'materials')
+    s.cycles.diffuse_bounces = 4; s.cycles.sample_clamp_indirect = 8.
+    a, b, f = R.STANDS[R.FIRST]
+    cam = bpy.data.cameras.new('cam'); co = bpy.data.objects.new('cam', cam); bpy.context.collection.objects.link(co); s.camera = co
+    co.location = a; co.rotation_euler = (Vector(b) - Vector(a)).to_track_quat('-Z', 'Y').to_euler()
+    cam.sensor_fit = 'VERTICAL'; cam.angle_y = math.radians(f); cam.clip_start = .05
+    bpy.ops.wm.save_as_mainfile(filepath=R.BLEND); print('saved', R.BLEND)
+
+
+# -------------------------------------------------------------------------------------------------------------- baking
+def opened():
+    bpy.ops.wm.open_mainfile(filepath=R.BLEND); return bpy.context.scene
+
+def only(o):
+    bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
+
+def aim(o, img):
+    for m in o.data.materials:
+        n = m.node_tree.nodes['BAKE']; n.image = img; m.node_tree.nodes.active = n
+        for x in m.node_tree.nodes: x.select = x.name == 'BAKE'
+
+def sources(s, on):
+    """switch the lights: on is the set of sources that are lit"""
+    s.world.node_tree.nodes['Background'].inputs[1].default_value = 0.
+    for o in bpy.data.objects:
+        if o.type == 'LIGHT': o.hide_render = not any(o.name.startswith('L_' + k) for k in on)
+    for m in bpy.data.materials:
+        if m.name.startswith('glow_'):
+            m.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = m['emit'] if any(m.name.startswith('glow_' + k) for k in on) else 0.
+
+def pixels(img):
+    a = np.empty(img.size[0] * img.size[1] * 4, np.float32); img.pixels.foreach_get(a); return a.reshape(img.size[1], img.size[0], 4)[::-1]
+
+def albedo():
+    s = opened(); s.cycles.samples = 4; s.cycles.use_denoising = False
+    for m in bpy.data.materials:
+        if not m.use_nodes or 'BAKE' not in m.node_tree.nodes: continue
+        nt = m.node_tree; b = nt.nodes['Principled BSDF']; out = next(n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL')
+        e = nt.nodes.new('ShaderNodeEmission'); src = b.inputs['Base Color']
+        if src.is_linked: nt.links.new(src.links[0].from_socket, e.inputs['Color'])
+        else: e.inputs['Color'].default_value = src.default_value
+        nt.links.new(e.outputs[0], out.inputs['Surface'])
+    for name, px in R.GROUPS.items():
+        px = int(os.environ.get('PEC_ALB_PX', px))
+        o = bpy.data.objects[name]; img = bpy.data.images.new('alb-' + name, px, px, alpha=True); img.generated_color = (0, 0, 0, 0)
+        aim(o, img); only(o)
+        bpy.ops.object.bake(type='EMIT', margin=max(4, px // 256), use_clear=True)
+        a = pixels(img); cv2.imwrite(os.path.join(R.WORK, 'alb-%s.png' % name), cv2.cvtColor((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8), cv2.COLOR_RGBA2BGRA))
+        print('albedo', name, px, 'covered %.0f%%' % (100 * (a[..., 3] > .5).mean()))
+
+def bake_light(src, name):
+    px = int(os.environ.get('PEC_LM_PX', 1024)); smp = int(os.environ.get('PEC_LM_SAMPLES', 96))
+    s = opened(); s.cycles.samples = smp; s.cycles.use_denoising = False; s.cycles.use_adaptive_sampling = False; sources(s, (src,))
+    for m in bpy.data.materials:                                                          # every material is treated as matt for the light bakes
+        if m.use_nodes and 'Principled BSDF' in m.node_tree.nodes:
+            i = m.node_tree.nodes['Principled BSDF'].inputs['Metallic']
+            for l in list(i.links): m.node_tree.links.remove(l)
+            i.default_value = 0.
+            m.node_tree.nodes['Principled BSDF'].inputs['Transmission Weight'].default_value = 0.
+            if 'glass' in m.name:
+                nt = m.node_tree; b = nt.nodes['Principled BSDF']; b.inputs['Alpha'].default_value = 1.; out = next(n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL')
+                lp = nt.nodes.new('ShaderNodeLightPath'); tr = nt.nodes.new('ShaderNodeBsdfTransparent'); mx = nt.nodes.new('ShaderNodeMixShader')
+                nt.links.new(lp.outputs['Is Camera Ray'], mx.inputs[0]); nt.links.new(tr.outputs[0], mx.inputs[1]); nt.links.new(b.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], out.inputs['Surface'])
+    o = bpy.data.objects[name]; img = bpy.data.images.new('lm', px, px, alpha=False, float_buffer=True); img.colorspace_settings.name = 'Non-Color'
+    aim(o, img); only(o)
+    bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'}, margin=8, use_clear=True)
+    a = pixels(img)[..., :3]; np.save(os.path.join(R.WORK, 'lm-%s-%s.npy' % (name, src)), a.astype(np.float16))
+    print('light', src, name, px, smp, 'mean %.4f max %.2f' % (a.mean(), a.max()))
+
+def ref():
+    s = opened(); on = tuple(x for x in os.environ.get('PEC_REF', ','.join(k for k in R.SOURCES if k != 'sky')).split(',') if x); sources(s, on)
+    if 'hidden' in bpy.data.objects: bpy.data.objects['hidden'].visible_camera = False
+    s.cycles.samples = int(os.environ.get('PEC_SAMPLES', 64)); s.cycles.use_denoising = True
+    s.render.resolution_x, s.render.resolution_y = 1200, 750; s.render.filepath = os.path.join(R.WORK, 'ref-%s%s.png' % ('-'.join(on), os.environ.get('PEC_TAG', '')))
+    if os.environ.get('PEC_STAND'):
+        a, b, f = R.STANDS[os.environ['PEC_STAND']]; a = Vector(a); b = Vector(b)
+        s.camera.location = a; s.camera.rotation_euler = (b - a).to_track_quat('-Z', 'Y').to_euler(); s.camera.data.angle_y = math.radians(f)
+    if os.environ.get('PEC_CAM'):
+        a, b, f = os.environ['PEC_CAM'].split(';'); a = Vector([float(v) for v in a.split(',')]); b = Vector([float(v) for v in b.split(',')])
+        s.camera.location = a; s.camera.rotation_euler = (b - a).to_track_quat('-Z', 'Y').to_euler(); s.camera.data.angle_y = math.radians(float(f))
+    if os.environ.get('PEC_PX'): s.render.resolution_x, s.render.resolution_y = [int(v) for v in os.environ['PEC_PX'].split('x')]
+    s.render.image_settings.file_format = 'PNG'; bpy.ops.render.render(write_still=True); print('ref', s.render.filepath)
+
+
+# -------------------------------------------------------------------------------------------------------------- export
+def encode(name, src, mask):
+    f = os.path.join(R.WORK, 'lm-%s-%s.npy' % (name, src))
+    if not os.path.exists(f): print('NOT BAKED YET:', name, src); Image.new('RGB', (8, 8)).save(os.path.join(R.DEST, 'lm-%s-%s.webp' % (name, src))); return 1.
+    a = np.load(f).astype(np.float32); a = np.nan_to_num(a, nan=0., posinf=0., neginf=0.)
+    px = a.shape[0]; mk = cv2.resize(mask, (px, px), interpolation=cv2.INTER_AREA) > 0
+    lum = a.max(axis=2); top = float(np.percentile(lum[mk], 99.8)) if mk.any() else 1.
+    e = cv2.medianBlur(np.cbrt(np.clip(a / top, 0, 1)), 3)
+    e = cv2.bilateralFilter(e, 7, .05, 2.2); e = cv2.bilateralFilter(e, 5, .035, 1.6)
+    rng = np.random.default_rng(5); q = np.clip(e * 255 + rng.uniform(-.5, .5, e.shape), 0, 255).astype(np.uint8)
+    Image.fromarray(q).save(os.path.join(R.DEST, 'lm-%s-%s.webp' % (name, src)), quality=int(os.environ.get('PEC_LM_Q', 90)), method=6)
+    return top
+
+def export():
+    os.makedirs(R.DEST, exist_ok=True); s = opened(); a0, b0, f0 = R.STANDS[R.FIRST]
+    info = {'room': R.room, 'stand': a0, 'look': b0, 'fov': f0, 'size': [R.W, R.D, R.Hh], 'mats': {}, 'tops': {}, 'lights': {},
+            'stands': {k: {'at': v[0], 'look': v[1], 'fov': v[2]} for k, v in R.STANDS.items()}, 'taps': R.TAPS, 'solid': R.SOLID, 'sources': list(R.SOURCES)}
+    if R.WIN: info['win'] = list(R.WIN)
+    if R.DOOR: info['door'] = list(R.DOOR)
+    info.update({k: v for k, v in R.EXTRA.items() if k in ('doors', 'arrive', 'name', 'heading')})
+    for o in bpy.data.objects:
+        if o.type == 'LIGHT': info['lights'][o.name] = {'at': [round(v, 4) for v in o.location], 'watts': o.data.energy, 'col': [round(v, 3) for v in o.data.color], 'r': round(o.data.shadow_soft_size, 4)}
+    for m in bpy.data.materials:
+        if not m.use_nodes or 'Principled BSDF' not in m.node_tree.nodes: continue
+        b = m.node_tree.nodes['Principled BSDF']; nt = m.node_tree
+        d = {'rough': round(b.inputs['Roughness'].default_value, 3), 'metal': round(b.inputs['Metallic'].default_value, 3), 'coat': round(b.inputs['Coat Weight'].default_value, 3), 'sheen': round(b.inputs['Sheen Weight'].default_value, 3)}
+        if m.name in R.DIM: d['dim'] = R.DIM[m.name]
+        if m.name.startswith('glow_'): d['glow'] = m.name.split('_')[1]; d['emit'] = [round(v, 3) for v in b.inputs['Emission Color'].default_value[:3]] + [m['emit']]
+        info['mats'][m.name] = d
+        for n in list(nt.nodes):
+            if n.type not in ('BSDF_PRINCIPLED', 'OUTPUT_MATERIAL'): nt.nodes.remove(n)
+    for name in R.GROUPS:
+        o = bpy.data.objects[name]
+        for l in [l.name for l in o.data.uv_layers if l.name != 'atlas']: o.data.uv_layers.remove(o.data.uv_layers[l])
+        al = cv2.imread(os.path.join(R.WORK, 'alb-%s.png' % name), cv2.IMREAD_UNCHANGED)
+        Image.fromarray(cv2.cvtColor(al[..., :3], cv2.COLOR_BGR2RGB)).save(os.path.join(R.DEST, 'alb-%s.webp' % name), quality=86, method=6)
+        info['tops'][name] = {src: round(encode(name, src, al[..., 3]), 5) for src in R.SOURCES}
+    bpy.ops.object.select_all(action='DESELECT')
+    for n in ('shell', 'things', 'mirror', 'glows'):
+        if n in bpy.data.objects and len(bpy.data.objects[n].data.vertices): bpy.data.objects[n].select_set(True)
+    raw = os.path.join(R.WORK, 'room-raw.glb')
+    bpy.ops.export_scene.gltf(filepath=raw, export_format='GLB', use_selection=True, export_apply=True, export_yup=True,
+                              export_cameras=False, export_lights=False, export_tangents=False, export_animations=False)
+    import subprocess, shutil
+    gp = os.environ.get('PEC_GLTFPACK', '/home/claude/scratch/three170/node_modules/.bin/gltfpack')
+    if os.path.exists(gp): subprocess.run([gp, '-i', raw, '-o', os.path.join(R.DEST, 'room.glb'), '-cc', '-kn', '-km', '-kv', '-vtf', '-vp', '15'], check=True)
+    else: print('gltfpack not found: the mesh is left unpacked'); shutil.copy(raw, os.path.join(R.DEST, 'room.glb'))
+    json.dump(info, open(os.path.join(R.DEST, 'room.json'), 'w'), indent=1)
+    for f in sorted(os.listdir(R.DEST)): print('%8d  %s' % (os.path.getsize(os.path.join(R.DEST, f)), f))
+
+
+def main(build, doc=''):
+    step = sys.argv[1] if len(sys.argv) > 1 else ''
+    if step == 'build': build()
+    elif step == 'albedo': albedo()
+    elif step == 'light': bake_light(sys.argv[2], sys.argv[3])
+    elif step == 'ref': ref()
+    elif step == 'export': export()
+    else: print(doc or __doc__)

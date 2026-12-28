@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>The house in 3D (private test) · Petunia’s Peculiarium</title>
+  <base href="../">
+  <style>
+    html, body { margin: 0; height: 100%; background: #0c0908; color: #e9dcc4; font: 16px/1.4 Georgia, serif; overflow: hidden; overscroll-behavior: none; }
+    #pb-sky { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+    #pb-sky > div { left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+    #pb-stage { position: fixed; inset: 0; touch-action: none; cursor: grab; }
+    #pb-stage canvas { display: block; width: 100%; height: 100%; }
+    .pb-bar { position: fixed; left: 0; right: 0; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; padding: .6rem .8rem; z-index: 4; pointer-events: none; }
+    .pb-bar > * { pointer-events: auto; }
+    .pb-top { top: 0; padding-top: max(.6rem, env(safe-area-inset-top)); background: linear-gradient(rgba(12,9,8,.85), transparent); }
+    .pb-bot { bottom: 0; padding-bottom: max(.7rem, env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgba(12,9,8,.85)); }
+    .pb-bar .t { font-style: italic; flex: 1 1 100%; }
+    .pb-bar .gap { margin-left: auto; }
+    .pb-bar a, .pb-bar button { color: #e9dcc4; background: rgba(40,26,22,.9); border: 1px solid #8f6a3a; border-radius: 5px; padding: .55rem .8rem; min-height: 44px; font: inherit; font-size: .95rem; text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; }
+    .pb-bar button[aria-pressed="true"] { background: #8f6a3a; color: #1a0f10; }
+    .pb-bar button:disabled { opacity: .45; cursor: default; }
+    .pb-bar a:focus-visible, .pb-bar button:focus-visible { outline: 2px solid #ffce86; outline-offset: 2px; }
+    #pb-num { position: fixed; left: .8rem; bottom: max(5rem, calc(env(safe-area-inset-bottom) + 4.6rem)); z-index: 4; font: 12px/1.5 ui-monospace, Menlo, monospace; color: #cbb894; background: rgba(12,9,8,.75); padding: .3rem .5rem; border-radius: 4px; white-space: pre-wrap; overflow-wrap: anywhere; right: .8rem; display: none; }
+    #pb-num.on { display: block; }
+    .pb-wait { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); font-style: italic; text-align: center; max-width: 22rem; padding: 1rem; z-index: 6; }
+    .pb-wait a { color: #ffce86; }
+    .say { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); box-sizing: border-box; width: min(92vw, 520px); background: #efe4cc; color: #2a1810; border-radius: 4px; padding: 12px 16px; font: italic 17px/1.4 'IM Fell English', Georgia, serif; box-shadow: 0 6px 20px rgba(0,0,0,.5); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .3s; z-index: 7; }
+    .say.on { opacity: 1; visibility: visible; }
+    .say b { font: 400 14px/1.4 Georgia, serif; }
+    #pb-dark { position: fixed; inset: 0; background: #0c0908; opacity: 0; pointer-events: none; transition: opacity .35s; z-index: 40; }
+    #pb-dark.on { opacity: 1; }
+    #pb-list button { position: fixed; left: .8rem; top: .8rem; z-index: 8; opacity: 0; pointer-events: none; color: #1a0f10; background: #ffce86; border: 0; border-radius: 5px; min-height: 44px; padding: 0 .9rem; font: inherit; }
+    #pb-list button:focus-visible { opacity: 1; outline: 2px solid #2a1810; outline-offset: -5px; }
+    #pb-lampsbox { position: fixed; right: .8rem; top: max(4rem, calc(env(safe-area-inset-top) + 3.6rem)); z-index: 5; background: rgba(28,18,16,.94); border: 1px solid #8f6a3a; border-radius: 6px; padding: .5rem .6rem; display: none; min-width: 12rem; }
+    #pb-lampsbox.on { display: block; }
+    .pb-lamp { display: flex; align-items: center; gap: .5rem; margin: .3rem 0; }
+    .pb-lamp button { color: #e9dcc4; background: rgba(40,26,22,.9); border: 1px solid #8f6a3a; border-radius: 5px; padding: .45rem .7rem; min-height: 40px; min-width: 7.5rem; font: inherit; font-size: .9rem; cursor: pointer; text-align: left; }
+    .pb-lamp button[aria-pressed="true"] { background: #8f6a3a; color: #1a0f10; }
+    .pb-lamp input[type=range] { width: 6rem; accent-color: #ffce86; }
+    #pb-lampsbtn.dim { box-shadow: 0 0 0 2px rgba(255,206,134,.45); }
+    #pb-lampsbtn.dark { box-shadow: 0 0 0 3px #ffce86; }
+    .say[style*="auto"] { cursor: pointer; }
+    @media (prefers-reduced-motion: reduce) { .say, #pb-dark { transition: none; } }
+  </style>
+</head>
+<body>
+  <div id="pb-sky" aria-hidden="true"></div>
+  <div id="pb-stage" aria-label="The house, in 3D. Drag to look round, tap the floor to walk there, tap things to hear about them; pinch or scroll to look closer."></div>
+  <p class="pb-wait" id="pb-wait">Opening the house…</p>
+  <div class="pb-bar pb-top">
+    <span class="t" id="pb-title">The house · private test</span>
+    <button type="button" id="pb-lampsbtn" aria-expanded="false">Lamps</button>
+  </div>
+  <div id="pb-lampsbox" aria-label="The lamps in this room"><div id="pb-lamps"></div></div>
+  <div id="pb-num" aria-live="off"></div>
+  <div class="say" id="pb-say" role="status"></div>
+  <nav id="pb-list" aria-label="Things in the room"></nav>
+  <button type="button" id="pb-straight" data-straighten hidden>Straighten up</button>
+  <div id="pb-dark" aria-hidden="true"></div>
+  <div class="pb-bar pb-bot">
+    <a data-out href="index.html?room=hall">← The picture house</a>
+    <a href="index.html?room=hall&amp;keys=1">My keys</a>
+    <button type="button" id="pb-fwd">Step forward</button>
+    <button type="button" id="pb-back">Step back</button>
+    <button type="button" id="pb-nb" class="gap" aria-pressed="false">Numbers</button>
+  </div>
+  <script src="assets/sky-stars.js?v=1"></script>
+  <script src="assets/sky.js?v=4"></script>
+  <script src="assets/hours.js?v=1"></script>
+  <script src="assets/keep.js?v=3"></script>
+  <script src="assets/curios.js?v=63" data-notebook-only="right:12px;top:64px"></script>
+  <script src="assets/fullscreen.js?v=1" data-at="right:12px;top:64px"></script>
+  <script type="module" src="assets/house3d/house.js?v=1"></script>
+  <script src="assets/bar.js?v=1"></script>
+</body>
+</html>
