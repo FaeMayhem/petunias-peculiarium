@@ -73,6 +73,9 @@
       want += "<h3>The Works</h3>" + list([].concat(bones.length < 10 ? ["<li><b>" + n(10 - bones.length, "bone", "bones") + "</b><span>Behind the brass keyholes above.</span></li>"] : [],
         ["<li><b>The organs</b><span>They arrive with the episodes, a jar at a time.</span></li>", "<li><b>The coat</b><span>Arrives with the finale, April 11.</span></li>"]));
     }
+    // Atticus's notes, kept so you can look back at them. Marie's devices only, like the rest of Keeping House for now (keeping.js)
+    var kept = null; try { if (localStorage.getItem("pec-curator") === "1" && K.settings.get("house")) kept = (JSON.parse(localStorage.getItem("pec-keeping") || "{}") || {}).notes; } catch (e) {}
+    if (kept) have += "<h3>Keeping House</h3>" + list(Object.keys(kept).map(function (k) { return "<li><b>A note from Atticus</b><span>“" + esc(String(kept[k])) + "”</span></li>"; }));
     return { have: have || "<p>Nothing yet. The hints are on the next page.</p>", want: want };
   }
   var TABS = [["have", "Found"], ["want", "To find"], ["rules", "Rules"], ["keys", "Keys"]], wrap = null, tab = null, book = null, back = null;
@@ -85,7 +88,7 @@
   }
   function rules() {
     var g = book && joined().filter(function (x) { return x.id === book; })[0];
-    if (g) return '<button type="button" class="nb-go" data-rules="">← All the rules</button><h3>' + esc(g.name) + "</h3>" + g.book.map(function (p) { return "<h3>" + esc(p[0]) + "</h3><p>" + esc(p[1]) + "</p>"; }).join("");
+    if (g) return '<button type="button" class="nb-go" data-rules="">← All the rules</button><h3>' + esc(g.name) + "</h3>" + window.PeculiariumGames.pages(g).map(function (p) { return "<h3>" + esc(p[0]) + "</h3><p>" + esc(p[1]) + "</p>"; }).join("");
     return "<p>One page for each game you’re playing.</p>" + joined().map(function (x) { return '<button type="button" class="nb-go" data-rules="' + x.id + '"><b>' + esc(x.name) + "</b><span>" + esc(x.short) + "</span></button>"; }).join("") +
       '<h3>Change your games</h3><button type="button" class="nb-go" data-table="1"><b>Games of the House</b><span>Join or leave a game. Nothing you’ve found is ever lost.</span></button>';
   }

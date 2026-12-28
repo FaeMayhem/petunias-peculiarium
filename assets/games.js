@@ -8,6 +8,7 @@
   "use strict";
   var Keep = window.PeculiariumKeep;   // the choices are saved through the shared keep (assets/keep.js), under pec-games
   function get() { return Keep.games.all(); }
+  function pages(x) { var mine = false; try { mine = localStorage.getItem("pec-curator") === "1"; } catch (e) {} return x.book.filter(function (p) { return !p[2] || mine; }); }
   function on(game) { if (game === "jars") return true; return !!get()[game]; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 
@@ -26,7 +27,9 @@
         ["The two of them", "When they meet in a room, they talk: sometimes they get on, sometimes they bicker. How they feel about each other, and about you, changes with how the house is kept."],
         ["What you get", "Two neighbours who know you. They’ll greet you, thank you, and now and then argue in front of you. Nobody can starve, and nothing goes wrong while you’re away."],
         ["Who it’s for", "Anyone who would rather potter than puzzle. Leave it off and the house still works and still talks to you; you just won’t meet the neighbours or see what they need."],
-        ["Still being built", "The bathroom and kitchen work now. The neighbours move in next."]] },
+        ["Still being built", "The bathroom and kitchen work now. The neighbours move in next."],
+        // a third item of true: a draft page, shown on Marie's devices only until it goes out
+        ["When a question takes hold", "Now and then Petunia gets hold of a question, or it gets hold of her. She’ll work for hours without food, rest or her potions, and you’ll see it on her. Telling her to stop does no good. But Vesalius wants his supper, and she has never once let him go without. Let him get on with it, and don’t feed him yourself.", true]] },
     { id: "works", name: "The Works", short: "Help Petunia assemble the Subject, one piece at a time, as the season goes on. Anatomical, and a little gruesome.",
       book: [
         ["What it is", "Petunia is building someone. Every specimen you find is also a numbered piece of him, marked with a little pencil skull. A crate in the study waits for the parts."],
@@ -139,7 +142,7 @@
     var x = GAMES.filter(function (y) { return y.id === id; })[0]; if (!x) return;
     var g = get();
     var w = show("<h2>" + esc(x.name) + "</h2><p class=\"pg-sub\">" + esc(x.short) + "</p>" +
-      x.book.map(function (p) { return "<h3>" + esc(p[0]) + "</h3><p>" + esc(p[1]) + "</p>"; }).join("") +
+      pages(x).map(function (p) { return "<h3>" + esc(p[0]) + "</h3><p>" + esc(p[1]) + "</p>"; }).join("") +
       (x.always ? '<p class="pg-toggle">Always in play. Nothing to sign.</p>'
                 : '<label class="pg-toggle"><input type="checkbox"' + (g[id] ? " checked" : "") + "> Count me in for " + esc(x.name) + "</label>") +
       '<div class="pg-btns"><button type="button" class="pg-btn ghost" data-a="back">Back to the table</button></div>', x.name);
@@ -214,7 +217,7 @@
   function neighbours() {
     var mine = false; try { mine = localStorage.getItem("pec-curator") === "1"; } catch (e) {}
     if (!mine || !(document.getElementById("keeping-house") || document.querySelector(".study"))) return;
-    var k = document.createElement("script"); k.src = rootUrl("assets/keeping.js?v=1"); document.head.appendChild(k);
+    var k = document.createElement("script"); k.src = rootUrl("assets/keeping.js?v=2"); document.head.appendChild(k);
   }
   function boot() {
     neighbours();
@@ -223,5 +226,5 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 
-  window.PeculiariumGames = { books: GAMES, on: on, get: get, signed: function () { return !!get().signed; }, agreement: agreement, table: table, book: book, close: close, show: show, esc: esc };
+  window.PeculiariumGames = { books: GAMES, pages: pages, on: on, get: get, signed: function () { return !!get().signed; }, agreement: agreement, table: table, book: book, close: close, show: show, esc: esc };
 })();
