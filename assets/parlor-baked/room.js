@@ -89,7 +89,9 @@ async function main() {
   // you stand, so it slides over brass, marble and varnish as you look round; a lamp's highlight is let through only as far as
   // that lamp's own baked light reaches the spot, so things in its shadow do not glint. And polished things reflect a small
   // all-round picture of the room, held back where little light falls, so the dark under a chair does not gleam.
-  const LN = Object.keys(info.lights).sort(), NL = LN.length;
+  // (Only the sources that have a place in SRC. The sky has none: counted as a lamp it was number -1, which reads and writes outside
+  // pbDue and pbVis. A computer lets that pass; a phone may draw the whole room black, as Marie's did, 27 Dec.)
+  const LN = Object.keys(info.lights).filter(n => SRC.includes(n.slice(2).replace(/\d+$/, ''))).sort(), NL = LN.length;
   const lampP = LN.map(n => { const l = info.lights[n], v = Y(l.at); return new THREE.Vector4(v.x, v.y, v.z, l.watts); });
   const lampC = LN.map(n => { const l = info.lights[n]; return new THREE.Vector4(l.col[0], l.col[1], l.col[2], SRC.indexOf(n.slice(2).replace(/\d+$/, ''))); });
   const lampR = LN.map(n => info.lights[n].r);
