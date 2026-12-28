@@ -100,7 +100,7 @@
   var save = function () { look(); Keep.finds.merge("specimens", found); };
   window.PeculiariumCurios = { specimens: SPECIMENS, found: found, complete: complete, count: count, root: root };
   // leavings (28 Dec): what a ghost leaves on the floor after it has gone; lives in its own file
-  (function () { var sc = document.createElement("script"); sc.src = root + "assets/leavings.js?v=1"; sc.defer = true; document.head.appendChild(sc); })();
+  (function () { var sc = document.createElement("script"); sc.src = root + "assets/leavings.js?v=2"; sc.defer = true; document.head.appendChild(sc); })();
   function leaveBehind(kind, x, y, dir) { try { if (window.PeculiariumLeavings) window.PeculiariumLeavings.leave(kind, x, y, dir); } catch (e) {} }
   if (ONLY) return;
 

@@ -2,9 +2,12 @@
    Petunia, a nip-sized potion bottle; Atticus, a scrap of a letter; Celandine, a pressed celandine flower;
    the ghost cat, a run of paw prints with the mouse's tiny prints just ahead of them.
    A leaving stays about six hours (Marie: "at least the afternoon"), fading over its last hour,
-   and survives page loads so it is still there when someone comes back. */
+   and survives page loads so it is still there when someone comes back.
+   One per room (Marie, 28 Dec): each leaving belongs to the page it was dropped on, and a new one there
+   replaces the old, so with several ghosts about the leavings are spread through the house. */
 (function () {
-  var KEY = "pec-leavings", HOURS = 6, FADE_H = 1, MAX = 10;
+  var KEY = "pec-leavings", HOURS = 6, FADE_H = 1, MAX = 12;
+  var ROOM = location.pathname.replace(/\/index\.html$/, "/");
   var root = (window.PeculiariumCurios && window.PeculiariumCurios.root) || "";
   function load() { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { return []; } }
   function save(list) { try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {} }
@@ -61,16 +64,18 @@
     var now = Date.now(), keep = load().filter(function (it) { return now - it.t < HOURS * 36e5; });
     save(keep);
     document.querySelectorAll(".leaving").forEach(function (e) { e.remove(); });
-    keep.forEach(draw);
+    keep.filter(function (it) { return it.p === ROOM; }).forEach(draw);
   }
   // kind: a ghost kind or parade id; x, y in pixels where it was when it left
   function leave(kind, x, y, dir) {
     var a = FOR[kind]; if (!a) return;
     var W = window.innerWidth, H = window.innerHeight;
     var item = { a: a, x: Math.max(2, Math.min(92, x / W * 100)), y: Math.max(8, Math.min(90, y / H * 100)),
-                 r: Math.round((Math.random() - 0.5) * 30), flip: dir < 0, t: Date.now() };
-    var list = load().concat([item]).slice(-MAX);
+                 r: Math.round((Math.random() - 0.5) * 30), flip: dir < 0, t: Date.now(), p: ROOM };
+    // one per room: the new leaving takes the place of whatever was on this page's floor
+    var list = load().filter(function (it) { return it.p !== ROOM; }).concat([item]).slice(-MAX);
     save(list);
+    document.querySelectorAll(".leaving").forEach(function (e) { e.remove(); });
     draw(item);
     var el = document.querySelector(".leaving:last-of-type"); if (el) el.classList.add("fresh");
   }
