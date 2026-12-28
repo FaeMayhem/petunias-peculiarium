@@ -390,6 +390,7 @@
     bar.querySelector('.rm-study').addEventListener('click', function () { out(); });
     if (ls('pec-curator') === '1') { var kb = el('button', 'soc-btn rm-keys', null, '<span aria-hidden="true">\u{1F5DD}\uFE0E</span> My keys'); kb.type = 'button'; bar.insertBefore(kb, bar.querySelector('.rm-study')); kb.addEventListener('click', keyRing); }
     ({ refuge1871: refuge1871, refuge: refugeNow, street1871: street1871, celkitchen: celkitchen, hall: hall, parlor: parlor, lab: lab, out: outside, street: street, gatel: gateL, gater: gateR, occult: occult, roof: roof, land: landing, music: music, map: maps, attic: attic, tunnels: tunnels, kitchen: kitchen, bath: bath, library: library, society: society, private: privateRooms, glass: glasshouse, wing: wing, penelope: penelope, astro: astro, beyond: beyond })[name](L);
+    organHere(L, name);
     lightsFor(name, L); daylightFor(name, L);
     var k = 'pec-rm-seen-' + name, kb2 = 'pec-beta-told-' + name, hello = !ls(k) && function () { say(FIRST[name]); };
     if (hello) ls(k, '1');
@@ -2054,6 +2055,48 @@
     ['stomach', 'Stomach', 'stomach.png'], ['kidneys', 'Kidneys', 'kidneys.png'], ['guts', 'Guts', 'guts.png'], ['pineal', 'Pineal gland', null]];
   function found() { var f = {}; try { f = JSON.parse(localStorage.getItem('pec-specimens') || '{}') || {}; } catch (e) {} return f; }
   function organs() { var o = {}; try { o = JSON.parse(localStorage.getItem('pec-organs') || '{}') || {}; } catch (e) {} return o; }
+  /* ---------- THE WORKS, out in the house (27 Dec 2026, Marie's yes to the organ list in "Pickman House – organs, keys and Keeping House
+     phase 3"). From its episode's Sunday each organ waits in a jar in the room its story points to (the schedule and the ledger's hints are
+     WORKS in assets/subject.js; only where each jar stands is here). Tap it and it goes down to the laboratory, where its shelf jar fills.
+     Only for people who chose The Works. Boxes are on the 824 x 820 face, standing on the surface named; a face re-rendered with that
+     surface moved needs its box moved too (tests/taps.test.js looks). The lines are drafts for Marie. ---------- */
+  var ORGANS = {
+    liver:   ['gater', 'front', [520, 403, 550, 448], 'A jar on the crates, labelled: the liver (disputed)',
+      'The liver. It came up with the salvage, and two parties still dispute who had the first of it. I have written disputed on the label and left it at that.'],
+    eyes:    ['library', 'right', [512, 529, 538, 568], 'A jar on the bar cart: a pair of eyes',
+      'A pair of eyes. Wood alcohol goes for the eyes first; these two never saw the new year. Mind the bottle beside them. It isn’t labelled either.'],
+    tongue:  ['parlor', 'right', [388, 655, 418, 700], 'A jar on the whatnot: a tongue',
+      'The tongue. It belonged to a lady who lent it to the dead at a dollar a sitting. Hold it to the light and you’ll see it still wants to say something.'],
+    stomach: ['kitchen', 'right', [440, 500, 470, 545], 'A jar on the dresser, by the cups: a stomach',
+      'The stomach. Found full. It has sat on the dresser all these years with a spoon of molasses for company, and the molasses has not let go.'],
+    larynx:  ['attic', 'right', [452, 509, 478, 548], 'A jar by the jewel box: a larynx',
+      'The larynx. She hung all night from an oak and walked home in the morning, hoarse. The rope’s mark is still on it. The oak was less lucky.'],
+    lungs:   ['wing', 'right', [342, 490, 366, 526], 'A jar on the console table: a pair of lungs',
+      'The lungs, from a lodger who went the way of the Browns of Exeter. Her people dug her up to be sure. I’d have told them what they’d find for a shilling and saved them the shovel.'],
+    heart:   ['music', 'front', [318, 408, 346, 450], 'A jar on the piano: a heart',
+      'The heart, on a day for hearts. Dr. Hunt kept hers thirty years in practice and the medical men never once let her sit beside them. It’s a good strong one.'],
+    guts:    ['map', 'left', [330, 561, 358, 603], 'A jar on the plan chest: the guts',
+      'The guts. Not a sea serpent’s. Something that saw a sea serpent and never got over it. The longest thing I own, and I am obliged to coil it.'],
+    brain:   ['library', 'left', [695, 193, 725, 238], 'A jar on top of the chained case: a brain',
+      'The brain. An iron bar once went clean through one very like it, and the man got up and asked after his dinner. This one hasn’t asked for anything.'],
+    spleen:  ['tunnels', 'right', [332, 485, 362, 530], 'A jar on the bench: a spleen',
+      'The spleen. The man who gave it dug eleven years on a ghost’s say-so and found clay. Vent it, the doctors said. He did, at length, and look where it got him.'],
+    kidneys: ['glass', 'left', [455, 518, 483, 560], 'A jar by the potions: a pair of kidneys',
+      'The kidneys. Poison leaves by way of them, which is how the nurse was caught, and how I know these two were in good order. Until they weren’t.']
+  };
+  function organHere(L, room) {
+    var S = window.PeculiariumSubject; if (!S || !S.on() || !S.waiting) return;
+    S.waiting().forEach(function (w) {
+      var o = ORGANS[w.organ]; if (!o || o[0] !== room) return;
+      var face = o[1], b = o[2], art = w.organ === 'eyes' ? 'eyeball' : w.organ;
+      var jar = at(L, face, 'rm-jar rm-works', b[0], b[1], b[2], b[3], '<img alt="" src="' + A + 'lab-jar.png?v=3d1"><img class="rm-organ" alt="" src="' + A + 'organ-' + art + '.png?v=3d2">');
+      var t = tap(L, face, o[3], b[0], b[1], b[2], b[3], function () {
+        if (!S.collectOrgan(w.organ)) return;
+        say(o[4]); jar.classList.add('gone'); t.remove();
+        setTimeout(function () { if (cur === room) say('Down to the laboratory with it. No. ' + w.n + ' of twenty-three. Your ledger has the chart.'); }, 6500);
+      });
+    });
+  }
   /* ================= THE LABORATORY, built in 3D (16 Dec 2026: tools/room3d_lab.py). The game pieces (the bones on the slab,
      the chalk tally, the lever, the twelve jars) are the site's own, laid over the render where Blender says things are. ================= */
   function lab(L) {
@@ -2125,7 +2168,10 @@
         var cw = (r[2] - r[0]) / 4, x0 = r[0] + (i % 4) * cw + cw * .12, x1 = x0 + cw * .76, h = Math.min((r[3] - r[1]) * 1.1, (x1 - x0) * 1.5), got = og[w[0]];
         at(L, 'right', 'rm-jar' + (got ? ' got' : ''), x0, r[3] - h, x1, r[3], '<img alt="" src="' + A + 'lab-jar.png?v=3d1">' + (got && w[2] ? '<img class="rm-organ" alt="" src="' + A + 'organ-' + w[2] + '?v=3d2">' : '') + '<span>' + esc(w[1]) + '</span>');
         tap(L, 'right', 'A specimen jar labelled ' + w[1], x0, r[3] - h, x1, r[3], function () {
-          say(got ? 'The ' + w[1].toLowerCase() + '. Yours, safe in spirits.' : w[0] === 'pineal' ? 'Misfiled. Somebody wrote “seat of the s…” on the label and I crossed it out. It arrives last.' : 'Empty. The ' + w[1].toLowerCase() + ' arrives with the season, with one of the episodes.');
+          var S = window.PeculiariumSubject, ww = S && S.works ? S.works.filter(function (x) { return x.organ === w[0]; })[0] : null, outNow = ww && S.waiting().indexOf(ww) >= 0;
+          say(got ? 'The ' + w[1].toLowerCase() + '. Yours, safe in spirits.' : w[0] === 'pineal' ? 'Misfiled. Somebody wrote “seat of the s…” on the label and I crossed it out. It arrives last.'
+            : outNow ? 'Empty. The ' + w[1].toLowerCase() + ' came with ' + ww.ep + ' and it’s somewhere upstairs still. ' + ww.hint
+            : ww ? 'Empty. The ' + w[1].toLowerCase() + ' arrives with ' + ww.ep + '.' : 'Empty. The ' + w[1].toLowerCase() + ' arrives with the season, with one of the episodes.');
         });
       });
     });
@@ -2139,6 +2185,6 @@
   }
 
   // the style sheet for the rooms, alongside the house's
-  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=41'; document.head.appendChild(l); })();
+  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=42'; document.head.appendChild(l); })();
   window.PeculiariumRooms = { go: go, out: out, current: function () { return cur; }, keys: keyRing };
 })();

@@ -40,12 +40,12 @@ A room is drawn inside the study's own box: `rooms.js` puts a layer over each fa
 |---|---|---|
 | `curios.js` | The ten specimens and their keyholes, whispers, the ledger's jars, ghosts, messages, the theme | `PeculiariumCurios` (`specimens`, `found`, `count`, `complete`) |
 | `weekly.js` | One find with each episode, from Episode 9 | |
-| `subject.js` | The Works: the skull marks and the Subject's chart | `PeculiariumSubject` |
+| `subject.js` | The Works: the skull marks, the Subject's chart, and the schedule of organs (`WORKS`: one with each episode that gives one, from its Sunday, with the ledger's hint). Where each jar stands in the house is `ORGANS` in `rooms.js` (`organHere()` places it; tap it and it goes down to the laboratory). `tests/organs.test.js` | `PeculiariumSubject` (`collectOrgan`, `waiting`) |
 | `games.js` | The tenancy agreement, the gaming table, and "View as visitor" | `PeculiariumGames` |
 | `wonders.js` | Seasonal outfits, the visiting specimen, the locked drawer, weather on the jar | `PeculiariumWonders` |
 | `carry.js` | The ledger's rank, with a line for each game, and "Bring your collection" | |
 | `notebook.js` | The lodger's notebook, on every page and in every room: found, still to find, the rules. Reads the keep, `games.js` (the rule books), `weekly.js`, `subject.js`, `wonders.js`. Saves nothing | `PeculiariumNotebook` (`open`, `close`) |
-| `keeping.js` | Keeping House, phase 2: where Petunia and Atticus are and what they are doing, worked out from the date and Boston's clock. Saves nothing. Loaded by `games.js` on Marie's devices only | `PeculiariumKeeping` (`at(date)`) |
+| `keeping.js` | Keeping House: where Petunia and Atticus are and what they are doing, worked out from the date and Boston's clock. Once a fortnight a question takes hold of her for six days (`QUESTIONS`, `LOOKS`, `CAT`, `NOTES`; the days are `STAGES`): she gets worse by the calendar, the same for everyone, and on the sixth evening Atticus sees to her. Loaded by `games.js` on Marie's devices only | `PeculiariumKeeping` (`at(date)`) |
 | **`keep.js`** | **The shared keep: finds, rank and settings in one place ** | `PeculiariumKeep` |
 | `reanimate.js` | The reanimation scene | `PeculiariumReanimate` |
 
@@ -79,6 +79,7 @@ All in `localStorage`. **Renaming or reshaping any of these would lose people's 
 | `pec-visitors` | `{ "2026-12": name }`, visiting specimens | wonders | keep |
 | `pec-collector`, `pec-earned` | `1` once all ten are found | curios, carry, society, keep | board, backstage, society |
 | `pec-messages`, `pec-waiting` | messages from beyond: read, and still waiting | curios | |
+| `pec-keeping` | how bad you have seen Petunia in this spell, and which of Atticus's notes you have had | keeping | notebook |
 | `pec-ghosts-seen`, `pec-companions` | the parade; the ghosts keeping you company | curios | curator |
 | `pec-extras-open`, `pec-been-board`, `pec-been-seance`, `pec-been-ep3`, `pec-seen-planchette` | which Extras drawers have opened, and why | curios, scene | curios |
 

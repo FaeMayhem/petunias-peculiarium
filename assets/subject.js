@@ -29,11 +29,29 @@
   // where the number tag sits beside each piece of the frame (stage coords)
   var TAGS = { 1: [250, 262], 2: [40, 300], 3: [40, 222], 4: [40, 128], 5: [250, 140], 6: [250, 330], 7: [228, 52], 8: [196, 214], 9: [250, 520], 10: [250, 430] };
 
-  // the works. Only those already arranged carry an episode; the rest arrive over the season.
-  // organ: the jar it fills (a sticker in assets/stickers), or null until Marie chooses. placed: hidden on the site yet?
+  // the works: one organ with each episode that gives one (Marie's yes, 27 Dec 2026, to the list in "Pickman House – organs, keys and
+  // Keeping House phase 3"). The organ fits something that happened in the story; stories about a murdered woman or the Tewksbury dead give
+  // none (Eps 8, 10, 14, 18, 20, 22). From its episode's day the jar sits in a room of the house (where: ORGANS in rooms.js) until somebody
+  // takes it down to the laboratory. date is the episode's Sunday, Boston's. Eps 16 to 22 aren't confirmed: if a story moves, its organ moves.
+  // hint: the ledger's clue once the jar is out. The pineal gland (No. 22) comes last by the séance table; the coat (No. 23) with the finale.
   var WORKS = [
-    { n: 11, ep: "Episode 6, Boon Appétit", date: "2026-12-13", organ: null, placed: false }
+    { n: 11, ep: "Episode 6, Boon Appétit", date: "2026-12-13", organ: "liver", hint: "Down the hill, with the salvage." },
+    { n: 12, ep: "Episode 7, A Long Winter’s Nap", date: "2026-12-20", organ: "eyes", hint: "On the cart, among the bottles." },
+    { n: 13, ep: "Episode 9", date: "2027-01-03", organ: "tongue", hint: "Where the dead take their calls." },
+    { n: 14, ep: "Episode 11", date: "2027-01-17", organ: "stomach", hint: "On the dresser, by the cups." },
+    { n: 15, ep: "Episode 12", date: "2027-01-24", organ: "larynx", hint: "Where the seasons go when they’re over." },
+    { n: 16, ep: "Episode 13", date: "2027-01-31", organ: "lungs", hint: "Among the lodgers." },
+    { n: 17, ep: "Episode 15", date: "2027-02-14", organ: "heart", hint: "Beside the music." },
+    { n: 18, ep: "Episode 16", date: "2027-02-21", organ: "guts", hint: "On a chest, under the charts." },
+    { n: 19, ep: "Episode 17", date: "2027-02-28", organ: "brain", hint: "On top of the case you can’t open." },
+    { n: 20, ep: "Episode 19", date: "2027-03-14", organ: "spleen", hint: "On his bench, below." },
+    { n: 21, ep: "Episode 21", date: "2027-03-28", organ: "kidneys", hint: "Under glass, with the potions." }
   ];
+  function today() {
+    try { return new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()); }
+    catch (e) { return new Date().toISOString().slice(0, 10); }
+  }
+  function out(w) { return !!w.organ && w.date <= today(); }   // its episode is out, so the jar is somewhere in the house
   var ORGAN_ART = { brain: "brain.png", eyes: "eyeball.png", tongue: "tongue.png", larynx: "larynx.png", lungs: "lungs.png", heart: "heart.png",
     liver: "liver.png", spleen: "spleen.png", stomach: "stomach.png", kidneys: "kidneys.png", guts: "guts.png" };
   var ORGAN_NAMES = { brain: "the brain", eyes: "the eyes", tongue: "the tongue", larynx: "the larynx", lungs: "the lungs", heart: "the heart",
@@ -145,7 +163,7 @@
       var got = w.organ && o[w.organ];
       list += '<li class="' + (got ? "got" : "") + '">' + mark(w.n) +
         (got ? '<img alt="" src="' + ST + ORGAN_ART[w.organ] + '?v=2"><span>' + ORGAN_NAMES[w.organ].charAt(0).toUpperCase() + ORGAN_NAMES[w.organ].slice(1) + "</span>"
-          : '<span class="crate" aria-hidden="true"></span><span>Arrives with ' + w.ep + (w.placed ? ". Out there somewhere." : ". Still being packed.") + "</span>") + "</li>";
+          : '<span class="crate" aria-hidden="true"></span><span>' + (out(w) ? "Came with " + w.ep + ". Somewhere in the house. <i>" + w.hint + "</i>" : "Arrives with " + w.ep + ". Still being packed.") + "</span>") + "</li>";
     });
     var lastW = WORKS.length ? WORKS[WORKS.length - 1].n : 10;
     if (lastW < 21) list += '<li>' + mark((lastW + 1) + "–21") + '<span class="crate" aria-hidden="true"></span><span>The rest of the works arrive with the episodes, a jar at a time.</span></li>';
@@ -168,8 +186,10 @@
   }
 
   function collectOrgan(id) { return Keep.finds.add("organs", id); }
+  // the jars out in the house today: their episode is out and nobody on this device has taken them down yet
+  function waiting() { var o = organs(); return WORKS.filter(function (w) { return out(w) && !o[w.organ]; }); }
 
-  window.PeculiariumSubject = { on: worksOn, cardMark: cardMark, mark: mark, skull: skull, total: total, collectOrgan: collectOrgan, frame: FRAME, works: WORKS, names: ORGAN_NAMES };
+  window.PeculiariumSubject = { on: worksOn, cardMark: cardMark, mark: mark, skull: skull, total: total, collectOrgan: collectOrgan, waiting: waiting, frame: FRAME, works: WORKS, names: ORGAN_NAMES };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ledger); else ledger();
   document.addEventListener("pec-games", function () { var sec = document.getElementById("subject"); if (worksOn()) ledger(); else if (sec) sec.remove(); });
 })();
