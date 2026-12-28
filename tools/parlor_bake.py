@@ -23,6 +23,7 @@ import sys, os, math, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from room3d import *                       # noqa
 import props_furniture as PF
+import props_cosy as COSY
 from PIL import Image, ImageDraw
 
 WORK = os.environ.get('PEC_BAKE_DIR', '/home/claude/scratch/parlor-bake'); os.makedirs(WORK, exist_ok=True)
@@ -41,18 +42,31 @@ STAND = ((.35, -1.9, 1.5), (0, 2.5, 1.15), 52)       # where the visitor first s
 DOOR = (-W / 2 + 3.05, .95, 2.2)                    # along the back wall, width, height
 # the tappable things and where they are, for the page (segment 2): a box each in room metres, x0 x1 y0 y1 z0 z1
 TAPS = {'parlordoor': [DOOR[0] - .5, DOOR[0] + .5, -D / 2 - .1, -D / 2 + .15, 0, DOOR[2]], 'organ': [W / 2 - .65, W / 2, -.95, .35, 0, 2.15],
-        'chinacase': [W / 2 - .45, W / 2, -2.5, -1.4, 0, 2.1], 'settee': [-2.5, -1.7, -2.15, -.55, 0, 1.2], 'teatable': [-1.65, -.75, -1.45, -.55, .6, .95],
-        'decanter': [-1.75, -1.15, -2.5, -2.0, .8, 1.15], 'picture_flight': [-1.8, -1.1, -2.5, -2.4, 1.3, 2.3], 'picture_isle': [1.45, 2.45, 2.3, 2.5, 1.3, 2.15],
+        'chinacase': [W / 2 - .45, W / 2, -2.5, -1.4, 0, 2.1], 'divan': [-2.7, -1.72, -2.5, -1.18, 0, 1.0], 'canopy': [-2.7, -1.5, -2.5, -1.12, 1.95, 3.0], 'teatable': [-1.6, -.72, -1.44, -.56, .6, .95],
+        'caruso': [-2.4, -2.06, .4, .74, 1.15, 1.68],
+        'decanter': [-1.2, -.62, -2.5, -2.0, .8, 1.15], 'picture_flight': [-1.29, -.57, -2.5, -2.4, 1.3, 2.3],
+        'picture_gravedigger': [1.0, 1.58, -2.5, -2.4, 1.38, 2.14], 'picture_vangogh': [1.63, 2.23, -2.5, -2.4, 1.38, 2.14], 'picture_rosine': [2.6, 2.7, 1.54, 2.2, 1.5, 2.34],
+        'picture_burial': [-2.7, -2.6, 1.62, 2.42, 1.2, 1.84], 'picture_sabbath': [-2.7, -2.6, 1.62, 2.42, 1.9, 2.34], 'picture_vesalius': [-2.7, -2.6, 1.08, 1.56, 1.12, 1.82], 'picture_fiddle': [-2.7, -2.6, 1.1, 1.54, 1.88, 2.36], 'picture_isle': [1.45, 2.45, 2.3, 2.5, 1.3, 2.15],
         'picture_nightmare': [-2.45, -1.45, 2.3, 2.5, 1.3, 2.15], 'sconce0': [2.3, 2.7, -1.35, -1.05, 1.65, 2.0], 'sconce1': [2.3, 2.7, .85, 1.15, 1.65, 2.0],
         'fire': [-.42, .42, 1.75, 2.45, .05, .8], 'mirror': [-.66, .66, 2.09, 2.16, 1.38, 2.55], 'clock': [-.16, .16, 1.85, 2.08, 1.28, 1.68], 'vase0': [-.48, -.32, 1.88, 2.06, 1.28, 1.6], 'vase1': [.32, .48, 1.88, 2.06, 1.28, 1.6],
         'lamp': [2.02, 2.38, 1.7, 2.06, .68, 1.25], 'gasolier': [-.5, .5, -.5, .5, 2.2, 3.1], 'window': [-2.8, -2.56, -.7, .5, .95, 2.7], 'curtain0': [-2.7, -2.42, -1.2, -.7, .05, 2.9], 'curtain1': [-2.7, -2.42, .5, 1.0, .05, 2.9],
-        'wingchair0': [-1.92, -1.08, .68, 1.52, 0, 1.28], 'wingchair1': [1.08, 1.92, .68, 1.52, 0, 1.28], 'footstool': [-1.3, -.84, 1.3, 1.74, 0, .34], 'chair': [-1.2, -.7, -2.22, -1.68, 0, 1.15], 'stool': [1.36, 1.8, -.56, -.04, 0, .58]}
+        'wingchair0': [-1.92, -1.08, .68, 1.52, 0, 1.28], 'wingchair1': [1.08, 1.92, .68, 1.52, 0, 1.28], 'footstool': [-1.3, -.84, 1.3, 1.74, 0, .34], 'chair': [-2.3, -1.76, -.68, -.12, 0, 1.15], 'stool': [1.36, 1.8, -.56, -.04, 0, .58]}
 # where nobody can stand: rounds (x, y, radius) and boxes (x0, x1, y0, y1), for walking about in the page
-SOLID = {'round': [[-1.5, 1.1, .56], [1.5, 1.1, .56], [-1.2, -1.0, .5], [-.95, -1.95, .36], [-1.07, 1.52, .32], [2.2, 1.88, .42], [1.58, -.3, .34]],
-         'box': [[-1.2, 1.2, 1.35, 2.5], [-2.7, -1.6, -2.25, -.45], [-2.05, -.85, -2.5, -1.95], [1.95, 2.7, -1.05, .45], [2.1, 2.7, -2.5, -1.35], [-2.7, -2.35, -1.2, 1.0]]}
+SOLID = {'round': [[-1.5, 1.1, .56], [1.5, 1.1, .56], [-1.16, -1.0, .5], [-2.02, -.4, .36], [-2.23, .57, .3], [-1.07, 1.52, .32], [2.2, 1.88, .42], [1.58, -.3, .34]],
+         'box': [[-1.2, 1.2, 1.35, 2.5], [-2.7, -1.6, -2.5, -1.05], [-1.7, -.3, -2.5, -1.95], [1.95, 2.7, -1.05, .45], [2.1, 2.7, -2.5, -1.35], [-2.7, -2.35, -1.2, 1.0]]}
 STANDS = {'door': ((DOOR[0], -1.9, 1.5), (0, 2.5, 1.15), 52),              # just inside the door, looking at the fire (the first stand)
           'fire': ((.3, 1.0, 1.5), (DOOR[0], -2.5, 1.1), 60),              # by the hearth, looking back at the door
           'window': ((-1.6, -1.2, 1.5), (2.7, .3, 1.2), 60)}               # by the window, looking at the organ wall
+
+# THE COMPASS (segment 4). Drawn as above, with the window on the visitor's left as they come in, the parlor would have to lie on the EAST
+# of the hall; the hall's plan has it on the WEST, where walking in from the hall puts the street on your right. FLIP turns the whole room
+# over left for right (furniture and all) as it is built, so everything above and below is written the old way round and comes out agreeing with the
+# hall. The pictures, the clock's face and the organ's keys are turned back so they read the right way.
+FLIP = os.environ.get('PEC_FLIP', '1') == '1'
+if FLIP:
+    TAPS = {k: [-b[1], -b[0]] + b[2:] for k, b in TAPS.items()}
+    SOLID = {'round': [[-c[0]] + c[1:] for c in SOLID['round']], 'box': [[-b[1], -b[0]] + b[2:] for b in SOLID['box']]}
+    STANDS = {k: ((-a[0],) + a[1:], (-b[0],) + b[1:], f) for k, (a, b, f) in STANDS.items()}; STAND = STANDS['door']
 
 
 def dial_png():
@@ -158,9 +172,9 @@ def organ(loc, ang, wood, brass, keys_w, keys_b):
     parts.append(box((w, .3, .08), P(0, -.14, .86), wood, .006, rot=rz))                                 # the key bed
     nk = 49; kw = (w - .2) / nk
     for k in range(nk):
-        u = -w / 2 + .1 + (k + .5) * kw
+        u = (-w / 2 + .1 + (k + .5) * kw) * (-1 if FLIP else 1)
         parts.append(box((kw - .002, .135, .014), P(u, -.2, .912), keys_w, .0025, rot=rz))
-        if k % 7 in (0, 1, 3, 4, 5) and k < nk - 1: parts.append(box((kw * .58, .085, .012), P(u + kw / 2, -.173, .93), keys_b, .002, rot=rz))
+        if k % 7 in (0, 1, 3, 4, 5) and k < nk - 1: parts.append(box((kw * .58, .085, .012), P(u + kw / 2 * (-1 if FLIP else 1), -.173, .93), keys_b, .002, rot=rz))
     parts.append(box((w - .2, .012, .022), P(0, -.273, .9), wood, .003, rot=rz))                        # the key slip below the key fronts
     parts.append(box((w - .2, .03, .04), P(0, -.12, .95), mat('feltrail', (.4, .06, .05), rough=.95), .004, rot=rz))   # the name board, red felt
     for sx in (-1, 1): parts.append(box((.1, .3, .08), P(sx * (w / 2 - .05), -.14, .94), wood, .006, rot=rz))   # the key cheeks
@@ -217,7 +231,7 @@ def footstool(loc, ang, wood, uph):
     return parts
 
 
-FINER = (('tea-', 4.), ('teachina', 3.), ('sugar', 3.), ('dial', 3.), ('pic', 2.8), ('china', 1.8), ('bluechina', 1.8), ('ivory', 1.5), ('tiles', 1.4), ('carpet', 1.3), ('redv', .8), ('wains', .9))
+FINER = (('canary', 3.), ('beadeye', 3.), ('beak', 3.), ('tea-', 4.), ('teachina', 3.), ('sugar', 3.), ('dial', 3.), ('pic', 2.8), ('china', 1.8), ('bluechina', 1.8), ('ivory', 1.5), ('tiles', 1.4), ('carpet', 1.3), ('redv', .8), ('wains', .9))
 
 def check_maps(o, N=4096):
     """no piece may share its place on the map with another: count the dots that two islands both claim, and stop if there are more than a few edge ones"""
@@ -272,10 +286,29 @@ def hide_unseen(shell, things, eyes_n=170):
     bpy.ops.object.select_all(action='DESELECT'); things.select_set(True); bpy.context.view_layer.objects.active = things
     bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='DESELECT'); bpy.ops.mesh.select_mode(type='FACE'); bpy.ops.object.mode_set(mode='OBJECT')
     k = 0
-    for p in me.polygons: p.select = not any(touch[v] for v in p.vertices); k += p.select
+    small = {i for i, m in enumerate(me.materials) if m.name.startswith(('canary', 'beak', 'beadeye', 'birdleg'))}     # Caruso is seen between bars, which the rays mostly hit
+    for p in me.polygons: p.select = p.material_index not in small and not any(touch[v] for v in p.vertices); k += p.select
     print('things: %d of %d faces never seen' % (k, len(me.polygons)))
     bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.separate(type='SELECTED'); bpy.ops.object.mode_set(mode='OBJECT')
     next(o for o in bpy.context.selected_objects if o is not things and o.name != things.name).name = 'hidden'
+
+
+def turn_over(boxes):
+    """the whole room, left for right: every mesh in its own place, every lamp, and the shell's boxes. Pictures and the clock's face are turned
+    back on their own surfaces, so they aren't seen in a looking-glass."""
+    S = Matrix.Scale(-1, 4, (1, 0, 0)); bpy.context.view_layer.update()
+    for c in [o for o in bpy.data.objects if o.type == 'CURVE']:
+        bpy.ops.object.select_all(action='DESELECT'); c.select_set(True); bpy.context.view_layer.objects.active = c; bpy.ops.object.convert(target='MESH')
+    for o in list(bpy.data.objects):
+        if o.type == 'MESH':
+            if o.data.users > 1: o.data = o.data.copy()
+            M = S @ o.matrix_world; o.data.transform(M); o.matrix_world = Matrix.Identity(4); o.data.flip_normals()
+            if o.data.materials and o.data.materials[0] and o.data.materials[0].name.split('-')[0].split('.')[0] in ('pic', 'dial') and o.data.uv_layers:
+                for d in o.data.uv_layers[0].data: d.uv = (1 - d.uv[0], d.uv[1])
+        elif o.type == 'LIGHT':
+            o.location.x *= -1
+            if o.data.type == 'AREA': o.rotation_euler.y *= -1
+    for (lo, hi) in boxes: lo.x, hi.x = -hi.x, -lo.x
 
 
 def build():
@@ -408,14 +441,26 @@ def build():
     # hall, the hall's own six-panel door (so the two sides agree), and a pier table with the decanter under a picture
     BY = -D / 2
     doorwood = mat('parlordoor', (.13, .06, .03), rough=.35, tex=T['woodv'], scale=1, amt=.4, coat=.5)
-    door(BY, 'x', dt, dwid, dhgt, doorwood, trim, brass, 'parlordoor')
-    pier_table((-1.45, BY + .24, 0), 0, wains, brass)
-    frame_pic(os.path.join(ROOT, 'assets', 'house', 'paintings', 'flight.png'), .58, .8, (-1.45, BY + .06, 1.78), (math.pi / 2, 0, math.pi), gilt, border=.07)
-    # ---------------------------------------------------------------- the window wall (x = -W/2, north): a settee in the window's light,
-    # a tea table laid for callers, a chair drawn up to it
-    settee((-2.05, -1.35, 0), math.pi / 2, wains, redv)
-    tea_table((-1.2, -1.0, 0), wains)
-    chair((-.95, -1.95, 0), math.atan2(-1.0 - -1.95, -1.2 - -.95) - math.pi / 2, wains, redv)
+    dp = door(BY, 'x', dt, dwid, dhgt, doorwood, trim, brass, 'parlordoor')
+    if FLIP: dp[-1].location.x = 2 * dt - dp[-1].location.x                                    # the knob on the edge the hall's side has it (south)
+    hang = lambda f, w, h, at, rot, b=.06: frame_pic(os.path.join(ROOT, 'assets', 'house', 'paintings', f + '.png'), w, h, at, rot, gilt, border=b)
+    BACKW, LEFTW, RIGHTW = (math.pi / 2, 0, math.pi), (math.pi / 2, 0, math.pi / 2), (math.pi / 2, 0, -math.pi / 2)
+    pier_table((-.93, BY + .24, 0), 0, wains, brass)
+    hang('flight', .58, .8, (-.93, BY + .06, 1.78), BACKW, .07)
+    # the seven paintings from the old parlor (Marie, 28 Dec: "the paintings move"), hung in groups the way the house hangs them: Wiertz's
+    # two and a half by the window, the gravedigger and the smoking skeleton as a pair by the door, Rosine by herself over the oil lamp
+    hang('gravedigger', .45, .612, (1.29, BY + .06, 1.76), BACKW); hang('vangogh', .476, .612, (1.93, BY + .06, 1.76), BACKW)
+    LW = -W / 2 + .06
+    hang('burial', .68, .492, (LW, 2.02, 1.52), LEFTW); hang('sabbath', .68, .272, (LW, 2.02, 2.12), LEFTW)
+    hang('vesalius', .345, .566, (LW, 1.32, 1.47), LEFTW); hang('fiddle', .3, .363, (LW, 1.32, 2.12), LEFTW)
+    hang('rosine', .52, .7025, (W / 2 - .06, 1.87, 1.92), RIGHTW, .07)
+    # ---------------------------------------------------------------- the window corner: the divan under its canopy (Marie: "The divan is
+    # nice"), the tea table drawn up to it, the caller's chair across from it, and Caruso against the window
+    COSY.textures(T); gold = mat('bullion', (.56, .38, .12), rough=.6, sheen=.4)
+    COSY.corner_divan((-W / 2 + .035, BY + .035), 1, 1, wains, brass, gold, w=1.28, d=.94, top=Hh - .16)
+    tea_table((-1.16, -1.0, 0), wains)
+    chair((-2.02, -.4, 0), math.atan2(-.6, .86) - math.pi / 2, wains, redv)
+    COSY.canary_cage((-2.23, .57, 0), brass, wains, facing=.9)
     footstool((-1.07, 1.52, 0), math.pi - .8, wains, redv)
     # ---------------------------------------------------------------- the fourth wall (x = +W/2, south, no window): the parlor organ, the
     # china cabinet, and a gas bracket either side so the wall has light of its own when the gasolier is out
@@ -426,6 +471,7 @@ def build():
     for (sy, nm) in ((-1.2, 'L_sconce0'), (1.0, 'L_sconce1')): sconce((RX - .006, sy, 1.75), -1, brass, sshade, nm)
 
     # ================================================================ two meshes, each with one map layout
+    if FLIP: turn_over(boxes)
     # the glowing things (globes, lamp shade, embers) stay a mesh of their own: they must not shadow the lights inside them, and the page
     # draws them as plain light, so they need no maps
     glows = [o for o in bpy.data.objects if o.type == 'MESH' and o.data.materials and o.data.materials[0].name.startswith('glow_')]
@@ -569,8 +615,8 @@ def encode(name, src, mask):
     return top
 
 def export():
-    os.makedirs(DEST, exist_ok=True); s = opened(); info = {'stand': STAND[0], 'look': STAND[1], 'fov': STAND[2], 'size': [W, D, Hh], 'win': list(WIN), 'mats': {}, 'tops': {}, 'lights': {},
-                                                           'stands': {k: {'at': v[0], 'look': v[1], 'fov': v[2]} for k, v in STANDS.items()}, 'door': list(DOOR), 'taps': TAPS, 'solid': SOLID, 'sources': list(SOURCES)}
+    os.makedirs(DEST, exist_ok=True); s = opened(); info = {'stand': STAND[0], 'look': STAND[1], 'fov': STAND[2], 'size': [W, D, Hh], 'win': [WIN[0]] + list(WIN[1:]), 'winwall': 'right' if FLIP else 'left', 'mats': {}, 'tops': {}, 'lights': {},
+                                                           'stands': {k: {'at': v[0], 'look': v[1], 'fov': v[2]} for k, v in STANDS.items()}, 'door': [-DOOR[0] if FLIP else DOOR[0]] + list(DOOR[1:]), 'taps': TAPS, 'solid': SOLID, 'sources': list(SOURCES)}
     for o in bpy.data.objects:
         if o.type == 'LIGHT': info['lights'][o.name] = {'at': [round(v, 4) for v in o.location], 'watts': o.data.energy, 'col': [round(v, 3) for v in o.data.color], 'r': round(o.data.shadow_soft_size, 4)}
     for m in bpy.data.materials:
