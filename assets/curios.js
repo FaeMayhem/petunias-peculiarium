@@ -321,8 +321,9 @@
       if (link) timer = setTimeout(function () { location.href = link.href; }, 650);
     }, true);
   }
-  var GHOSTS = { plain: "drifting-ghost", petunia: "ghost-petunia", atticus: "ghost-atticus" };
-  function pickKind() { var r = Math.random(); return r < 0.5 ? "plain" : r < 0.75 ? "petunia" : "atticus"; }
+  var GHOSTS = { plain: "drifting-ghost", petunia: "ghost-petunia", atticus: "ghost-atticus", celandine: "ghost-celandine" };
+  // Celandine Cunning, Petunia's aunt from the witchy side (28 Dec): she drifts through now and then, rarer than the other two
+  function pickKind() { var r = Math.random(); return r < 0.48 ? "plain" : r < 0.72 ? "petunia" : r < 0.9 ? "atticus" : "celandine"; }
   function makeGhost(scale, kind) {
     kind = kind || "plain";
     var g = document.createElement("div");
@@ -340,6 +341,10 @@
     if (kind === "petunia") {
       // her little folding fan, fluttering
       g.insertAdjacentHTML("beforeend", '<span class="fan-hold"><img class="fan" src="' + root + 'assets/stickers/fan.svg" alt=""></span>');
+    }
+    if (kind === "celandine") {
+      // a few celandine petals shed behind her as she goes
+      g.insertAdjacentHTML("beforeend", '<span class="petal-trail" aria-hidden="true"><i></i><i></i><i></i></span>');
     }
     if (scale) g.style.width = (80 * scale) + "px";
     document.body.appendChild(g);
@@ -438,7 +443,7 @@
     var dir = Math.random() < 0.5 ? 1 : -1;
     var plan = ESCAPES[name](W, H, dir);
     var kind = forceKind || pickKind();
-    if (!forceName && kind !== "plain" && comps.length && !calm()) { paradox([kind]); return; }
+    if (!forceName && (kind === "petunia" || kind === "atticus") && comps.length && !calm()) { paradox([kind]); return; }
     run(makeGhost(0, kind), plan.dur, plan.fn);
     // now and then a little one follows
     if (Math.random() < 0.12 && name !== "peekaboo") {

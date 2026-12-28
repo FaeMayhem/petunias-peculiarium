@@ -1179,6 +1179,12 @@ main figure img[src*="/ep04/"] { filter: sepia(0.45) brightness(0.82) contrast(1
 .drifting-ghost img { display: block; width: 100%; height: auto; }
 .drifting-ghost.ghost-atticus { width: 86px; }
 .drifting-ghost.ghost-petunia { width: 104px; }
+.drifting-ghost.ghost-celandine { width: 94px; filter: drop-shadow(0 0 16px rgba(226, 200, 120, 0.55)); }
+.petal-trail { position: absolute; left: 50%; top: 40%; width: 0; height: 0; pointer-events: none; }
+.petal-trail i { position: absolute; width: 7px; height: 10px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: #e8c23a; opacity: 0; animation: petalfall 2.4s ease-in infinite; }
+.petal-trail i:nth-child(2) { animation-delay: 0.8s; left: -14px; }
+.petal-trail i:nth-child(3) { animation-delay: 1.6s; left: 10px; }
+@keyframes petalfall { 0% { opacity: 0; transform: translate(0, 0) rotate(0deg); } 15% { opacity: 0.9; } 100% { opacity: 0; transform: translate(-18px, 70px) rotate(200deg); } }
 .cane-orbit { position: absolute; left: 50%; top: 58%; width: 0; height: 0; animation: caneorbit 2.6s linear infinite; }
 .cane-orbit .cane { position: absolute; left: 40px; top: -26px; width: 11px; height: 52px; animation: canetwirl 0.9s linear infinite; }
 @keyframes caneorbit { to { transform: rotate(360deg); } }
