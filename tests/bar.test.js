@@ -1,0 +1,43 @@
+/* One bar, the same in every room (Marie, 27 Dec 2026): assets/bar.js */
+'use strict';
+const { test, before, after } = require('node:test'), assert = require('node:assert/strict');
+const T = require('./lib/house');
+let house; before(async () => { house = await T.open(); }); after(() => house.close());
+const HERS = { 'pec-curator': '1', 'pec-housekey': '1', 'pec-house-turned': '1', 'pec-games': { signed: true, house: false, works: false } }, SAME = ['out', 'notebook', 'keys', 'closer', 'straighten', 'farther', 'full', 'more'];
+const PAGES = ['experiment.html', 'lab/theatre.html', 'lab/copps-hill.html', 'lab/board.html', 'lab/marie-room-3d.html', 'lab/parlor-baked.html', 'lab/petunia-3d.html'];
+const look = (p) => p.evaluate(() => { const r = (e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].map(Math.round); };
+  return { at: [...document.querySelectorAll('.pbar-b button')].filter((b) => b.offsetWidth).map((b) => [b.dataset.b, ...r(b)]), name: document.querySelector('.pbar-n').textContent, wide: document.documentElement.scrollWidth <= innerWidth + 1,
+    old: [...document.querySelectorAll('.h-out,.h-hush,.nb-btn,.pec-full,.stepb,.steps,.r3-bar,.r3-out,.ch-bar,.ch-out,.pb-bar,.p3-bar,.soc-gbar,body > .bar')].filter((e) => e.offsetWidth).map((e) => e.className) }; });
+const go = async (p, r) => { await p.evaluate((r) => window.PeculiariumRooms.go(r), r); await p.waitForFunction((r) => window.PeculiariumRooms.current() === r && !document.querySelector('.rm-fade'), r); await p.waitForTimeout(700); };
+
+for (const size of Object.keys(T.SIZES)) test(`the same buttons in the same places, in the study, the rooms and every 3D page, and none of the old ones (${size})`, async () => {
+  const v = await T.visitor(house, size, HERS), p = v.page;
+  try {
+    await T.enter(p); await p.locator('.pbar').waitFor(); await p.waitForTimeout(700); const first = await look(p); assert.deepEqual(first.at.map((b) => b[0]), SAME); assert.equal(first.name, 'Petunia’s study'); assert.deepEqual(first.old, []);
+    first.at.forEach((b) => assert.ok(b[3] >= 44 && b[4] >= 44, b[0] + ' is too small to press'));
+    for (const r of ['hall', 'kitchen', 'glass']) { await go(p, r); const l = await look(p); assert.deepEqual(l.at, first.at, r); assert.deepEqual(l.old, []); assert.ok(l.name && l.name !== first.name); }
+    for (const u of PAGES) { await p.goto('/' + u, { waitUntil: 'domcontentloaded' }); await p.locator('.pbar').waitFor(); await p.waitForTimeout(1500); const l = await look(p); assert.deepEqual(l.at, first.at, u); assert.deepEqual(l.old, [], u); assert.ok(l.wide && l.name, u); }
+    assert.deepEqual(v.seen.errors, []);
+  } finally { await v.close(); }
+});
+test('each button does its job in the house', async () => {
+  const v = await T.visitor(house, 'phone', HERS), p = v.page, b = (n) => p.locator(`.pbar [data-b="${n}"]`), scale = () => p.evaluate(() => document.querySelector('.h-world').style.transform + document.querySelector('.h-cube').style.transform + document.querySelector('.house').style.cssText);
+  try {
+    await T.enter(p); await go(p, 'kitchen'); const was = await scale(); await b('closer').click(); await p.waitForTimeout(900); assert.notEqual(await scale(), was); await b('straighten').click(); await p.waitForTimeout(1200); assert.equal(await scale(), was);
+    await b('keys').click(); await p.locator('.rm-keyring').waitFor(); await p.locator('.rm-key.here').click();
+    await b('more').click(); assert.equal(await b('more').getAttribute('aria-expanded'), 'true'); await p.locator('.pbar-s').getByRole('button', { name: 'Settings' }).click(); assert.equal(await p.locator('.h-gearpanel').isVisible(), true); await p.locator('.hg-done').click();
+    await b('out').click(); await p.waitForFunction(() => !window.PeculiariumRooms.current()); await p.waitForTimeout(700); await b('out').click(); await p.waitForFunction(() => !document.body.classList.contains('in-house')); assert.deepEqual(v.seen.errors, []);
+  } finally { await v.close(); }
+});
+test('on a 3D page Out leads into the house, Keys finds the ring, and More holds what is that room’s own', async () => {
+  const v = await T.visitor(house, 'phone', HERS), p = v.page;
+  try {
+    await p.goto('/lab/petunia-3d.html', { waitUntil: 'domcontentloaded' }); await p.locator('.pbar [data-b="more"]').click(); assert.deepEqual(await p.locator('.pbar-s button').allInnerTexts(), ['Her face', 'All of her', 'Numbers']);
+    await p.locator('.pbar [data-b="keys"]').click(); await p.locator('.rm-keyring').waitFor({ timeout: 25000 });
+    await p.goto('/lab/copps-hill.html', { waitUntil: 'domcontentloaded' }); await p.locator('.pbar [data-b="out"]').click(); await p.waitForFunction(() => window.PeculiariumRooms && window.PeculiariumRooms.current() === 'gatel', null, { timeout: 25000 });
+  } finally { await v.close(); }
+});
+test('a visitor’s Keys open their own notebook at the keys, and never Marie’s ring', async () => {
+  const v = await T.visitor(house, 'phone', { 'pec-housekey': '1', 'pec-house-turned': '1', 'pec-games': { signed: true } }), p = v.page;
+  try { await T.enter(p); await p.locator('.pbar [data-b="keys"]').click(); await p.locator('.nb-hollow').waitFor(); assert.equal(await p.locator('.rm-keyring').count(), 0); assert.deepEqual(v.seen.errors, []); } finally { await v.close(); }
+});

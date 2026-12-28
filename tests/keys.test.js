@@ -13,7 +13,7 @@ test('Copp’s Hill: open by day, chained at night for a visitor without the key
   const v = await T.visitor(house, 'phone', VISITOR), p = v.page;
   try {
     await p.clock.setFixedTime(DAY); await T.enter(p); await go(p, 'gatel'); assert.match(await label(p), /open$/);
-    await p.locator('.rm-study').click(); await p.clock.setFixedTime(NIGHT); await go(p, 'gatel'); assert.match(await label(p), /chained for the night$/);
+    await p.locator('.pbar [data-b="out"]').click(); await p.clock.setFixedTime(NIGHT); await go(p, 'gatel'); assert.match(await label(p), /chained for the night$/);
     await p.evaluate(() => document.querySelector('.h-glayer button[aria-label^="The gates of the burying ground"]').click()); await p.waitForTimeout(600);
     assert.equal(await p.evaluate(() => window.PeculiariumRooms.current()), 'gatel', 'a visitor should still be outside the gates');
     assert.ok(!(await p.locator('.rm-frame iframe[src*="copps"]').count()), 'the ground should not have opened');

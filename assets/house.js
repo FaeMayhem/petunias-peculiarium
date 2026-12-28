@@ -621,6 +621,7 @@
       // keep the browser itself from magnifying the page while you're inside (two fingers zoom the view instead)
       document.addEventListener('touchmove', function (e) { if (inside && !formEl && e.touches.length > 1 && !magnified()) e.preventDefault(); }, { passive: false });
       document.addEventListener('gesturestart', function (e) { if (inside && !magnified()) e.preventDefault(); });
+      window.PeculiariumHouse && (window.PeculiariumHouse.zoomBy = function (f) { tZoom = Math.max(ZMIN, Math.min(ZMAX, tZoom * f)); });
       window.PeculiariumHouse && (window.PeculiariumHouse.zoom = function (z) { tZoom = Math.max(ZMIN, Math.min(ZMAX, z)); });
     }
     // turning the phone: where the back of the phone points, relative to where it pointed when you came in

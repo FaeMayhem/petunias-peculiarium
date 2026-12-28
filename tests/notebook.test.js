@@ -18,15 +18,13 @@ for (const size of Object.keys(T.SIZES)) {
       assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)); await p.keyboard.press('Escape'); assert.equal(await p.locator('.nb-wrap').count(), 0); assert.deepEqual(v.seen.errors, []);
     } finally { await v.close(); }
   });
-  test(`it is there in every room, covers no other button, and closing it leaves you where you were (${size})`, async () => {
+  test(`it is on the bar in every room, and closing it leaves you where you were (${size})`, async () => {
     const v = await T.visitor(house, size, { 'pec-curator': '1', 'pec-games': { signed: true, house: true, works: false }, 'pec-house-turned': '1' }), p = v.page;
     try {
       await T.enter(p); await p.waitForTimeout(700);
       for (const room of [null, 'kitchen', 'library']) {
         if (room) { await p.evaluate((r) => window.PeculiariumRooms.go(r), room); await p.waitForFunction((r) => window.PeculiariumRooms.current() === r && !document.querySelector('.rm-fade'), room); }
-        const b = await p.locator('.nb-btn').boundingBox();
-        for (const other of ['.h-out', '.h-gear', '.h-hush:not(.h-gear)', '.kh-inhouse']) { const o = await p.locator(other).first().boundingBox(); assert.ok(!o || apart(b, o), 'on top of ' + other); }
-        const way = await p.evaluate(() => window.PeculiariumHouse.ui.facing()); await p.locator('.nb-btn').click(); await p.locator('.nb-page').waitFor();
+        const way = await p.evaluate(() => window.PeculiariumHouse.ui.facing()); await p.locator('.pbar [data-b="notebook"]').click(); await p.locator('.nb-page').waitFor();
         await p.keyboard.press('ArrowRight'); await p.locator('.nb-x').click(); await p.waitForTimeout(300);
         assert.equal(await p.evaluate(() => window.PeculiariumRooms.current()), room); assert.equal(await p.evaluate(() => window.PeculiariumHouse.ui.facing()), way, 'the room turned');
       }
@@ -91,9 +89,7 @@ test('a key opens its door, and only its own; without it the door stays as it wa
 for (const u of ['/experiment.html', '/lab/copps-hill.html', '/lab/marie-room-3d.html', '/lab/board.html', '/lab/theatre.html']) test(`the notebook comes along to ${u}, and nothing else of the ordinary pages does`, async () => {
   const v = await T.visitor(house, 'phone', { 'pec-curator': '1', 'pec-specimens': some(4), 'pec-games': { signed: true } }), p = v.page;
   try {
-    await p.goto(u); await p.locator('.nb-btn').waitFor(); const b = await p.locator('.nb-btn').boundingBox();
-    await p.waitForTimeout(1500); for (const o of await p.locator('body > .bar button, body > .bar a, .steps button, .stepb, .ch-bar button, .ch-out, .r3-bar button, .r3-bar a, .r3-out').all()) { const x = await o.boundingBox(); assert.ok(!x || apart(b, x), 'on top of ' + await o.innerText()); }
-    await p.locator('.nb-btn').click(); assert.match(await page(p), /4 of 10 specimens/); await turn(p, 'keys'); assert.equal(await p.locator('.nb-hollow .yes').count(), 1); await p.locator('.nb-x').click();
+    await p.goto(u); await p.locator('.nb-btn').waitFor({ state: 'attached' }); await p.waitForTimeout(1500); await p.locator('.pbar [data-b="notebook"]').click(); assert.match(await page(p), /4 of 10 specimens/); await turn(p, 'keys'); assert.equal(await p.locator('.nb-hollow .yes').count(), 1); await p.locator('.nb-x').click();
     assert.equal(await p.locator('.bell-btn, .companion, .margin-note, .keyhole').count(), 0); assert.deepEqual(v.seen.errors, []);
   } finally { await v.close(); }
 });

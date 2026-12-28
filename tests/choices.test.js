@@ -39,8 +39,8 @@ test('the house’s Settings and the Aa panel don’t undo each other', async ()
   const v = await T.visitor(house, 'desktop', { 'pec-games': { signed: true }, 'pec-house-turned': '1' }, { reducedMotion: 'no-preference' }), p = v.page;
   try {
     await T.enter(p); await p.waitForTimeout(1500);
-    await p.locator('.h-gear').click(); await p.locator('.h-gearpanel [data-k="calm"]').check(); await p.locator('.h-gearpanel .hg-done').click();
-    await p.locator('.h-out').click(); await p.waitForFunction(() => !document.body.classList.contains('in-house'));
+    await T.more(p, 'Settings'); await p.locator('.h-gearpanel [data-k="calm"]').check(); await p.locator('.h-gearpanel .hg-done').click();
+    await p.locator('.pbar [data-b="out"]').click(); await p.waitForFunction(() => !document.body.classList.contains('in-house'));
     await p.locator('.access-btn').click(); assert.equal(await p.locator('.access-toggle[data-opt="calm"]').getAttribute('aria-pressed'), 'true', 'the Aa panel should show what the house was told');
     await p.locator('.access-toggle[data-opt="big"]').click();
     assert.deepEqual(await T.saved(p, 'pec-access'), { calm: true, big: true });
@@ -50,7 +50,7 @@ test('the house’s Settings and the Aa panel don’t undo each other', async ()
 test('a device set to reduce motion shows “Calm motion” ticked in the house, and it can be turned off', async () => {
   const v = await T.visitor(house, 'phone', { 'pec-games': { signed: true } }), p = v.page;
   try {
-    await T.enter(p); await p.waitForTimeout(500); await p.locator('.h-gear').click(); const calm = p.locator('.h-gearpanel [data-k="calm"]');
+    await T.enter(p); await p.waitForTimeout(500); await T.more(p, 'Settings'); const calm = p.locator('.h-gearpanel [data-k="calm"]');
     assert.equal(await calm.isChecked(), true); await calm.uncheck(); assert.deepEqual(await T.saved(p, 'pec-access'), { calm: false });
   } finally { await v.close(); }
 });
@@ -69,8 +69,8 @@ test('settings saved before today still apply, on every kind of page, and changi
   const big = () => p.evaluate(() => [document.documentElement.classList.contains('big'), document.documentElement.classList.contains('calm')]);
   try {
     for (const page of ['/petunia.html', '/credits.html', '/experiment.html']) { await p.goto(page); assert.deepEqual(await big(), [true, false], page); }
-    await T.enter(p); await p.waitForTimeout(500); assert.match(await p.locator('.h-hush').first().innerText(), /off/);
-    await p.locator('.h-gear').click(); assert.equal(await p.locator('.h-gearpanel output').innerText(), '30%'); assert.equal(await p.locator('.h-gearpanel [data-k="clock"]').isChecked(), false);
+    await T.enter(p); await p.waitForTimeout(500); assert.match(await p.locator('.h-hush').first().textContent(), /off/);
+    await T.more(p, 'Settings'); assert.equal(await p.locator('.h-gearpanel output').innerText(), '30%'); assert.equal(await p.locator('.h-gearpanel [data-k="clock"]').isChecked(), false);
     await p.locator('.h-gearpanel [data-k="clock"]').check(); await p.locator('.h-gearpanel [data-k="air"]').fill('60');
     assert.equal(await p.evaluate(() => localStorage.getItem('pec-clock-off')), '0'); assert.equal(await p.evaluate(() => localStorage.getItem('pec-air')), '0.6');
     assert.deepEqual(await T.saved(p, 'pec-access'), { big: true, contrast: false, calm: false }); assert.deepEqual(await T.saved(p, 'pec-games'), { signed: true, house: true, works: false }); assert.deepEqual(v.seen.errors, []);

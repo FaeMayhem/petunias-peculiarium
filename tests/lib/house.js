@@ -55,4 +55,6 @@ async function enter(page, address) {
   await page.locator('.house.open').waitFor();
   await page.waitForFunction(() => window.PeculiariumHouse.ui && window.PeculiariumRooms && window.PeculiariumGames && window.PeculiariumSociety);
 }
-module.exports = { SIZES, open, visitor, saved, enter };
+/* A button under More on the bar (assets/bar.js), by its words. */
+async function more(page, words) { await page.locator('.pbar [data-b="more"]').click(); await page.locator('.pbar-s').getByRole('button', { name: words }).click(); }
+module.exports = { more, SIZES, open, visitor, saved, enter };

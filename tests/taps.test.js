@@ -11,7 +11,7 @@ test('everything in every room can be tapped without an error', async (t) => {
     // taps that would leave for another page are answered with "nothing here, stay where you are"
     await v.ctx.route((u) => u.origin === house.site.url, (r) => (r.request().isNavigationRequest() && r.request().frame() === p.mainFrame() ? r.fulfill({ status: 204 }) : r.fallback()));
     const go = async (r) => { await p.evaluate((x) => window.PeculiariumRooms.go(x), r); await p.waitForFunction((x) => window.PeculiariumRooms.current() === x && document.querySelectorAll('.h-glayer .h-gwall').length === 4 && !document.querySelector('.rm-fade'), r, { timeout: 20000 }); };
-    await go('hall'); await p.locator('.rm-keys').click();
+    await go('hall'); await p.locator('.pbar [data-b="keys"]').click();
     const rooms = (await p.locator('.rm-key').evaluateAll((k) => k.map((b) => b.dataset.room))).filter((r) => !['copps', 'mine', 'experiment', 'room3d', 'sandbox', 'archive', 'petunia3d', 'parlorbaked', 'theatre', 'board'].includes(r));
     await p.locator('.rm-frame .rm-x').click();
     for (const r of rooms) await t.test(r, async () => {

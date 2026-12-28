@@ -1,0 +1,86 @@
+/* One bar, the same in every room (Marie, 27 Dec 2026: "a singular bar with everything on the same bar no matter what room they're in without
+   changing"). Eight buttons, always these, always in this order, in the house and on the 3D pages:
+     Out · Notebook · Keys · Closer · Straighten · Farther · Full screen · More
+   - It does nothing itself: each button presses the control that already did the job, wherever it lives (JOBS). The old controls are still
+     there, only not shown (HIDE), so nothing that listens to them had to change. More holds whatever belongs to one room alone.
+   - A new 3D page needs only this script's tag, after its other scripts, and a way out it can find (a[data-out], .r3-out, .ch-out, #back).
+   Load it in the house with data-house. Not for the sandbox and night shift rooms. */
+(function () {
+  'use strict';
+  var d = document, house = d.currentScript && d.currentScript.hasAttribute('data-house'), root = /\/lab\//.test(location.pathname) ? '../' : '';
+  if (d.documentElement.classList.contains('embed')) return;
+  function $(s) { return d.querySelector(s); }
+  function press(s) { var b = typeof s === 'string' ? $(s) : s; if (b) { b.click(); return true; } return false; }
+  function mine() { try { return localStorage.getItem('pec-curator') === '1'; } catch (e) { return false; } }
+  function inRoom() { return $('.house .soc-gbar'); }
+  function track(key, n) { var t = $('.stepb-t'); if (!t) return false; for (var i = 0; i < n; i++) t.dispatchEvent(new KeyboardEvent('keydown', { key: key, bubbles: false })); return true; }
+  function wheel(dy) { var c = $('canvas'); if (c) c.dispatchEvent(new WheelEvent('wheel', { deltaY: dy, bubbles: true, cancelable: true })); }
+  function zoom(f) { var H = window.PeculiariumHouse; if (H && H.zoomBy) H.zoomBy(f); }
+  var JOBS = {
+    out: function () { if (house) { var g = inRoom(); if (!(g && press(g.querySelector('.rm-study, .soc-g-out')))) press('.house .h-out'); } else { var a = $('a[data-out], .r3-out, .ch-out, #back'); if (a) location.href = a.href; } },
+    notebook: function () { press('.nb-btn'); },
+    keys: function () {
+      if (mine()) { if (house && window.PeculiariumRooms && window.PeculiariumRooms.keys) window.PeculiariumRooms.keys(); else location.href = root + 'index.html?room=hall&keys=1'; return; }
+      if (window.PeculiariumNotebook) window.PeculiariumNotebook.open('keys');
+    },
+    closer: function () { if (house) zoom(1.25); else if (!press('#pb-fwd:not(:disabled)')) track('ArrowUp', 2) || wheel(-200); },
+    straighten: function () { if (house) press('.house .h-unzoom'); else press('.stepb button') || press('[data-straighten]'); },
+    farther: function () { if (house) zoom(.8); else if (!press('#pb-back:not(:disabled)')) track('ArrowDown', 2) || wheel(200); },
+    full: function () { press('.pec-full'); },
+    more: function () { sheet(); }
+  };
+  var P = {   // drawn with one pen, 24 by 24
+    out: 'M14 4h5v16h-5M10 8l-4 4 4 4M6 12h9', notebook: 'M6 4h12v16H6zM9 4v16M12 8h4', keys: 'M7.500 7.500a4.500 4.500 0 1 0 .1 0M12 12h9.500v4M17.500 12v3.500',
+    closer: 'M10.500 4a6.500 6.500 0 1 0 .1 0M15.500 15.500L20 20M10.500 7.500v6M7.500 10.500h6', farther: 'M10.500 4a6.500 6.500 0 1 0 .1 0M15.500 15.500L20 20M7.500 10.500h6',
+    straighten: 'M3 12h4M17 12h4M12 9a3 3 0 1 0 .1 0M12 3v3M12 18v3', full: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5', more: 'M5 7h14M5 12h14M5 17h14'
+  };
+  var BUTTONS = [['out', 'Out', 'Out: back to the house, or out of the study'], ['notebook', 'Notebook', 'Your notebook'], ['keys', 'Keys', 'Keys'], ['closer', 'Closer', 'Closer'],
+    ['straighten', 'Straight', 'Straighten up: stand as you came in'], ['farther', 'Farther', 'Farther back'], ['full', 'Full', 'Full screen'], ['more', 'More', 'More: settings, and what belongs to this room']];
+  var HIDE = house ? ['.h-out', '.h-hush', '.h-unzoom', '.soc-gbar', '.pec-full'].map(function (s) { return '.house ' + s; }).join(',') + ',body.in-house .nb-btn'
+    : '.nb-btn,.pec-full,.stepb,.steps,.r3-bar,.r3-out,.ch-bar,.ch-out,body>.bar,.pb-bar,.p3-bar';
+  var css = d.createElement('style');
+  css.textContent = HIDE + '{display:none!important}' +
+    '.pbar{position:fixed;left:0;right:0;bottom:0;z-index:36;box-sizing:border-box;padding:0 max(2px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(2px,env(safe-area-inset-left));background:linear-gradient(rgba(24,15,11,.86),rgba(18,11,8,.97));border-top:1px solid #8a6a3a;color:#f0e2c0;font-family:"IM Fell English",Georgia,serif}' +
+    '.house .pbar{position:absolute;opacity:0;transition:opacity .5s}.house.lit .pbar{opacity:1}' +
+    '.pbar-n{margin:0;padding:4px 10px 0;text-align:center;font:italic 15px/1.2 "IM Fell English",Georgia,serif;color:#f0e2c0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '.pbar-b{display:flex;justify-content:center;max-width:760px;margin:0 auto}.pbar-b button{flex:1 1 0;min-width:0;min-height:50px;padding:3px 0 2px;border:0;border-radius:6px;background:none;color:inherit;font:12px/1.1 Georgia,serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}' +
+    '.pbar-b svg{width:22px;height:22px;fill:none;stroke:#e0b868;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.pbar-b button:active,.pbar-b button[aria-expanded="true"]{background:rgba(224,184,104,.18)}.pbar button:focus-visible{outline:2px dashed #e0b868;outline-offset:-3px}' +
+    '.pbar-s{max-width:420px;margin:0 auto;padding:8px 12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.pbar-s[hidden]{display:none}.pbar-s button{min-height:44px;padding:0 14px;border:1px solid #8a6a3a;border-radius:6px;background:#2a1820;color:#f0e2c0;font:16px Georgia,serif;cursor:pointer}.pbar-s button[aria-pressed="true"]{background:#8a6a3a;color:#1a0f10}' +
+    '.house .h-note{bottom:calc(84px + env(safe-area-inset-bottom))!important}.house .h-turn{top:66%}.house .kh-inhouse{top:12px!important}' +
+    'body>.say,#r3-say,#ch-say,#p3-say{bottom:calc(92px + env(safe-area-inset-bottom))!important}#pb-num,#p3-num{bottom:calc(88px + env(safe-area-inset-bottom))!important}body>.panel{bottom:92px!important}';
+  d.head.appendChild(css);
+  var box = d.createElement('nav'); box.className = 'pbar'; box.setAttribute('aria-label', 'The house bar');
+  box.innerHTML = '<p class="pbar-n"></p><div class="pbar-s" hidden></div><div class="pbar-b">' + BUTTONS.map(function (b) { return '<button type="button" data-b="' + b[0] + '" aria-label="' + b[2] + '"' + (b[0] === 'more' ? ' aria-expanded="false"' : '') + '><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + P[b[0]] + '"/></svg><span>' + b[1] + '</span></button>'; }).join('') + '</div>';
+  var name = box.querySelector('.pbar-n'), extra = box.querySelector('.pbar-s'), moreBtn = box.querySelector('[data-b="more"]');
+  // what belongs to one room alone: its own old buttons, less the ones the bar already has
+  function extras() {
+    var had = '.rm-study,.soc-g-out,.rm-keys,.soc-g-keys,#keys,[data-out],#back,.nb-btn,.pec-full,#pb-fwd,#pb-back';
+    var from = house ? '.house .h-gear, .house .h-hush:not(.h-gear), .house .soc-gbar button' : '.r3-bar button, .ch-bar button, body > .bar button, .steps button, .pb-bar button, .p3-bar button, .p3-bar a, .pb-bar a';
+    return [].filter.call(d.querySelectorAll(from), function (b) { return !b.matches(had) && !b.hidden && b.style.display !== 'none' && !/keys=1/.test(b.getAttribute('href') || ''); });
+  }
+  function fold() { extra.hidden = true; moreBtn.setAttribute('aria-expanded', 'false'); }
+  function sheet() {
+    if (!extra.hidden) return fold();
+    extra.innerHTML = '';
+    extras().forEach(function (b) {
+      var n = d.createElement('button'); n.type = 'button'; n.textContent = b.textContent.replace(/^[^A-Za-z]+/, '').trim(); if (b.disabled) n.disabled = true;
+      if (b.hasAttribute('aria-pressed') && !b.classList.contains('h-hush')) n.setAttribute('aria-pressed', b.getAttribute('aria-pressed'));
+      n.addEventListener('click', function () { b.click(); var stays = b.hasAttribute('aria-pressed'); fold(); if (stays) { sheet(); } });
+      extra.appendChild(n);
+    });
+    if (!extra.children.length) extra.innerHTML = '<span>Nothing more in here.</span>';
+    extra.hidden = false; moreBtn.setAttribute('aria-expanded', 'true');
+  }
+  function title() {
+    var t; if (house) { var pl = $('.house .soc-gbar .soc-r-plate'); t = pl ? pl.textContent : 'Petunia’s study'; } else { var h = $('.r3-bar .t, .ch-bar .t, body > .bar h1, .pb-bar .t, .p3-bar .t'); t = h ? h.textContent.split(' · ')[0] : d.title.split(/ [·|] /)[0]; }
+    if (name.textContent !== t) { name.textContent = t; fold(); }
+    var f = box.querySelector('[data-b="full"]'), pf = $('.pec-full'); f.style.display = pf ? '' : 'none'; if (pf) f.setAttribute('aria-label', pf.getAttribute('aria-label') || 'Full screen');
+  }
+  ['pointerdown', 'wheel', 'touchstart'].forEach(function (ev) { box.addEventListener(ev, function (e) { e.stopPropagation(); }, { passive: true }); });
+  box.addEventListener('click', function (e) { var b = e.target.closest('[data-b]'); e.stopPropagation(); if (!b) return; var w = b.getAttribute('data-b'); if (w !== 'more') fold(); JOBS[w](); });
+  box.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !extra.hidden) { e.stopPropagation(); fold(); moreBtn.focus(); } });
+  (function into() {
+    var at = house ? $('.house') : d.body; if (!at) { setTimeout(into, 300); return; }
+    at.appendChild(box); title(); setInterval(title, 500);
+  })();
+})();

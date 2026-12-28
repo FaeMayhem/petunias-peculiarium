@@ -17,12 +17,12 @@ for (const size of Object.keys(T.SIZES)) {
       await p.locator('.pg-card [data-a="later"]').click(); await p.locator('.pg-wrap').waitFor({ state: 'detached' });
       await p.locator('.h-turn-r').click(); await p.locator('.h-turn-r').click();   // turn round to the door
       await p.waitForFunction(() => window.PeculiariumHouse.ui.facing() === 'back'); await p.waitForTimeout(800);
-      const door = { click: async () => { const b = await p.locator('.h-door').boundingBox(); await p.mouse.click(b.x + b.width / 2, b.y + b.height * .75); } }, ring = p.locator('.h-keyring');
+      const door = { click: async () => { const b = await p.locator('.h-door').boundingBox(); await p.mouse.click(b.x + b.width / 2, b.y + b.height * .62); } }, ring = p.locator('.h-keyring');
       await door.click(); assert.equal(await room(p), null, 'the door should be locked until the key is taken');
       await ring.click(); assert.equal(await p.evaluate(() => localStorage.getItem('pec-housekey')), '1');
       await door.click(); await inRoom(p, 'hall');
-      await p.locator('.rm-study').click(); assert.equal(await room(p), null);
-      await p.locator('.h-out').click(); await p.waitForFunction(() => !document.body.classList.contains('in-house'));
+      await p.locator('.pbar [data-b="out"]').click(); assert.equal(await room(p), null);
+      await p.locator('.pbar [data-b="out"]').click(); await p.waitForFunction(() => !document.body.classList.contains('in-house'));
       assert.ok(await p.locator('header.site .study .st-key').isVisible(), 'the study is back on the front page');
       assert.deepEqual(v.seen.errors, []);
     } finally { await v.close(); }
@@ -32,20 +32,20 @@ for (const size of Object.keys(T.SIZES)) {
     const v = await T.visitor(house, size, { 'pec-curator': '1', 'pec-games': SIGNED }), p = v.page;
     try {
       await T.enter(p); await p.evaluate(() => window.PeculiariumRooms.go('hall')); await inRoom(p, 'hall');
-      await p.locator('.rm-keys').click();
+      await p.locator('.pbar [data-b="keys"]').click();
       const rooms = (await p.locator('.rm-key').evaluateAll((k) => k.map((b) => b.dataset.room))).filter((r) => !ELSEWHERE.includes(r));
       await p.locator('.rm-frame .rm-x').click();
       assert.ok(rooms.length >= 24, 'rooms on the ring: ' + rooms.length);
       for (const r of rooms) await t.test(r, async () => {
         const e = v.seen.errors.length, m = v.seen.missing.length;
-        if (await room(p) !== r) { await p.locator('.rm-keys').click(); await p.locator(`.rm-key[data-room="${r}"]`).click(); }
+        if (await room(p) !== r) { await p.locator('.pbar [data-b="keys"]').click(); await p.locator(`.rm-key[data-room="${r}"]`).click(); }
         await inRoom(p, r); await p.waitForTimeout(350);
         const at = await p.evaluate(async () => {
           const imgs = [...document.querySelectorAll('.h-glayer img')].filter((i) => i.getAttribute('src')); await Promise.all(imgs.map((i) => i.decode().catch(() => {})));
           return { taps: document.querySelectorAll('.h-glayer button').length, broken: imgs.filter((i) => !i.naturalWidth).map((i) => i.src), unnamed: [...document.querySelectorAll('.h-glayer button')].filter((b) => !b.getAttribute('aria-label') && !b.textContent.trim()).length };
         });
         assert.ok(at.taps > 0, 'nothing to tap'); assert.deepEqual(at.broken, [], 'pictures that did not load'); assert.equal(at.unnamed, 0, 'buttons a screen reader could not name');
-        await p.locator('.rm-study').click(); assert.equal(await room(p), null, 'still in the room');
+        await p.locator('.pbar [data-b="out"]').click(); assert.equal(await room(p), null, 'still in the room');
         assert.deepEqual(v.seen.errors.slice(e), []); assert.deepEqual(v.seen.missing.slice(m), []);
         await p.evaluate(() => window.PeculiariumRooms.go('hall')); await inRoom(p, 'hall');   // back to where the keys are
       });
@@ -105,7 +105,7 @@ test('a tester is shown the note once, can read it again from the tag, and the w
     const out = p.locator('.rm-exit[data-exit="Out to the street"]'); assert.equal(await out.count(), 1);
     await out.evaluate((b) => b.click()); await inRoom(p, 'street1871'); await p.locator('.rm-ok').click();
     await p.evaluate(() => window.PeculiariumRooms.go('celkitchen')); await inRoom(p, 'celkitchen'); await p.waitForTimeout(1200); assert.equal(await p.locator('.rm-paper').count(), 0, 'the note came up twice');
-    await p.locator('.rm-beta').click(); assert.match(await p.locator('.rm-paper').innerText(), /beta testers/); assert.deepEqual(v.seen.errors, []);
+    await T.more(p, 'Not released yet'); assert.match(await p.locator('.rm-paper').innerText(), /beta testers/); assert.deepEqual(v.seen.errors, []);
   } finally { await v.close(); }
 });
 test('the 1871 round is signed at every way out: street, office, and back to the clearing', async () => {

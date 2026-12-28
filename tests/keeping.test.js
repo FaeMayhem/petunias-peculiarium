@@ -75,11 +75,11 @@ for (const size of Object.keys(T.SIZES)) {
       assert.ok(await p.evaluate(() => Math.max(innerWidth, document.documentElement.scrollWidth) <= screen.width + 1), 'wider than the screen'); assert.deepEqual(v.seen.errors, []);
     } finally { await v.close(); }
   });
-  test(`in the house the note is there for Marie, clear of “Step out”, and goes when Keeping House is off (${size})`, async () => {
+  test(`in the house the note is there for Marie, clear of the bar, and goes when Keeping House is off (${size})`, async () => {
     const v = await T.visitor(house, size, HERS), p = v.page;
     try {
       await T.enter(p); const n = p.locator('.kh-inhouse'); await n.waitFor(); assert.match(await n.innerText(), /Petunia/); assert.match(await n.innerText(), /Atticus/);
-      const a = await n.boundingBox(); for (const other of ['.h-out', '.h-gear']) { const b = await p.locator(other).first().boundingBox(); assert.ok(a.y >= b.y + b.height || a.x >= b.x + b.width || a.x + a.width <= b.x || a.y + a.height <= b.y, 'on top of ' + other); }
+      const a = await n.boundingBox(); for (const other of ['.pbar']) { const b = await p.locator(other).first().boundingBox(); assert.ok(a.y >= b.y + b.height || a.x >= b.x + b.width || a.x + a.width <= b.x || a.y + a.height <= b.y, 'on top of ' + other); }
       await p.evaluate(() => { window.PeculiariumKeep.settings.set('house', false); document.dispatchEvent(new CustomEvent('pec-games')); }); await n.waitFor({ state: 'detached' }); assert.deepEqual(v.seen.errors, []);
     } finally { await v.close(); }
   });
@@ -199,7 +199,7 @@ test('the speaking tube: Atticus won’t come for nothing, but comes when she’
     await p.clock.setFixedTime(boston(plus(BEGIN, 1), 700)); await T.enter(p); await go(p, 'hall');
     const tube = { click: () => p.evaluate(() => document.querySelector('.h-glayer button[aria-label^="A speaking tube"]').click()) }; await tube.click(); await p.waitForFunction(() => /leave her be/.test((document.querySelector('.h-note') || {}).textContent || ''));
     assert.equal((await kept(p) || {}).over, undefined);
-    await p.clock.setFixedTime(boston(plus(BEGIN, 3), 700)); await p.locator('.rm-study').click(); await go(p, 'hall'); await p.locator('.kh-inhouse').waitFor(); await p.waitForTimeout(2000);
+    await p.clock.setFixedTime(boston(plus(BEGIN, 3), 700)); await p.locator('.pbar [data-b="out"]').click(); await go(p, 'hall'); await p.locator('.kh-inhouse').waitFor(); await p.waitForTimeout(2000);
     await tube.click(); await p.waitForFunction(() => /cellar door/.test((document.querySelector('.h-note') || {}).textContent || ''));
     const k = await kept(p); assert.equal(k.over.begin, BEGIN); assert.equal(k.hat, plus(BEGIN, 3)); assert.equal(k.eased, undefined);
     await p.clock.setFixedTime(boston(plus(BEGIN, 3), 760)); assert.match(await reopen(p), /she’d eaten/); assert.match(await said(p), /hat is on the hall stand/);
