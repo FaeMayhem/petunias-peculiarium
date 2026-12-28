@@ -344,3 +344,10 @@ html.calm .house .h-glayer .rm-smoke { animation: none; opacity: .25; }
 
 /* ---------- daylight through the windows (27 Dec 2026): one small picture over each wall, added to it as light ---------- */
 .house .h-glayer .rm-day { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; mix-blend-mode: screen; image-rendering: auto; }
+
+/* Keeping House, step 2 (27 Dec): her potion bottle in the room she's in, and Vesalius's dish by the range */
+.house .h-glayer .rm-potion img { filter: drop-shadow(0 2px 2px rgba(0,0,0,.5)); }
+.house .h-glayer .rm-potion.gone { transition: opacity 1s; opacity: 0; }
+.house .h-glayer .rm-dish { position: absolute; pointer-events: none; }
+.house .h-glayer .rm-dish i { position: absolute; left: 10%; right: 10%; top: 35%; bottom: 10%; border-radius: 50%; background: radial-gradient(ellipse at 50% 40%, #d9cfb8, #8a7a60 70%, #4a3a28); box-shadow: 0 2px 3px rgba(0,0,0,.5); }
+.house .h-glayer .rm-dish.full i { background: radial-gradient(ellipse at 50% 45%, #6a3a2a 30%, #d9cfb8 36%, #8a7a60 70%, #4a3a28); }

@@ -217,7 +217,7 @@
   function neighbours() {
     var mine = false; try { mine = localStorage.getItem("pec-curator") === "1"; } catch (e) {}
     if (!mine || !(document.getElementById("keeping-house") || document.querySelector(".study"))) return;
-    var k = document.createElement("script"); k.src = rootUrl("assets/keeping.js?v=2"); document.head.appendChild(k);
+    var k = document.createElement("script"); k.src = rootUrl("assets/keeping.js?v=3"); document.head.appendChild(k);
   }
   function boot() {
     neighbours();

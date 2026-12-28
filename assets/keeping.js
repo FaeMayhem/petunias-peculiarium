@@ -9,6 +9,14 @@
      minute is worked out from the date and the clock, so every device agrees and nothing can go wrong while you're away.
    - Each thing in THINGS says which needs it answers, a little a minute. Each takes the lowest need and the best thing for it.
      To add a thing, add a line. `thing` is how the room's own label for it begins (tests/keeping.test.js checks it is really there).
+   - Step 2 (27 Dec, Marie's yes to the drafted lines): bringing her back is the game. In the room she's in, the visitor finds it in objects
+     (SIGNS, no figure): cold tea, ink, her potion bottle full on the sill, the lamp burning down, the cat on the page and then under the chair.
+     Four sideways things (COAX): trim the lamp, move her potion to her hand, Vesalius's empty dish in the kitchen (fill it yourself and
+     he has no reason to bother her; not after midnight), and the speaking tube in the hall, which brings Atticus when she's fraying or
+     worse. Which of the first three works changes by the day (dice on the spell and the day, the same for everyone). Telling her to stop
+     never works. Brought back, she goes to the kitchen with the cat and sleeps; what she found (PAGES) goes in the visitor's notebook,
+     unless she was far gone; each gentle success is counted (eased) and she grows blunter with that visitor (RETURN). The calendar still
+     ends it on the sixth evening for everyone: nobody is punished for staying away. rooms.js places the taps; notebook.js shows the pages.
    - No figures yet: the notes are plain text, in nobody's voice, on the backstage house plan and, with Keeping House ticked, in the house.
    games.js loads this, and only on Marie's devices, so visitors never download it. Needs and numbers are proposed (games plan). */
 (function () {
@@ -59,19 +67,37 @@
   /* ---------- a question takes hold ---------- */
   // Each is about something from an episode that is already out. `at` is the thing in THINGS she sits down to
   var QUESTIONS = [
-    { at: "sources", what: "how long a body keeps in a winter vault" },
-    { at: "scales", what: "what wood alcohol does to an eye" },
-    { at: "planchest", what: "how near to shore the Nottingham Galley struck" },
-    { at: "desk", what: "how much ether is one breath too much" }
+    { at: "sources", what: "how long a body keeps in a winter vault", page: "Nine weeks in the Receiving Tomb, by the sexton’s book, and the ground never thawed. The telephone in the tomb was not for the dead to call out. It was for the sexton to listen." },
+    { at: "scales", what: "what wood alcohol does to an eye", page: "Blind by the second night, five grains to the eye. The bottle at Chicopee had no label. Neither has mine. Keep them apart." },
+    { at: "planchest", what: "how near to shore the Nottingham Galley struck", page: "Struck within a hundred yards of the shore, in the dark, the eleventh of December. A hundred yards. Dean could have thrown the cheese to Maine." },
+    { at: "desk", what: "how much ether is one breath too much", page: "One breath more than the patient can count. Morton counted for them. Ask Atticus what he counted to. He changes the subject." }
   ];
+  // what a visitor finds in the room, in objects, with no figure (step 2, 27 Dec)
+  var SIGNS = [
+    ["A cup of tea by the book, gone cold, with the skin on it.", "Ink on the blotter, and on the arm of the chair.", "Her potion bottle on the sill, full, the cork in."],
+    ["Two cups now, both cold.", "The lamp is burning low and nobody has trimmed it.", "The potion bottle hasn’t moved."],
+    ["The lamp has gone out. She hasn’t lit it.", "The potion bottle is where it was. The dust on the cork hasn’t been touched."]
+  ];
+  // the sideways things, and what each does when it is the one that works today, and when it isn't
+  var COAX = {
+    lamp: { yes: "She looks up at the light the way you’d look up at a knock. Then she sees the clock.", no: "She moves the page nearer the light and goes on." },
+    potion: { yes: "Her hand goes out for the pen and finds the bottle. She drinks it without looking, the way you’d drink water, and only then notices the hour.", no: "She moves it to the far edge of the table, where it can’t reach the ink." },
+    cat: { dish: "Empty. He knows it’s empty. He’s gone to tell her about it.", yes: "He has her by the cuff, and she’s up, swearing at him in Latin, and halfway to the kitchen before she knows it.",
+      no: "He sits on the page and looks at her. She writes round him.", fed: "He eats it, and he’s grateful, and he goes to sleep on the warm range. She goes on writing.",
+      late: "He’s asleep on her shawl. Even he has given up for tonight.", gone: "He’s not asking any more. That’s the sign. Use the tube." }
+  };
+  var TUBE = { early: "He answers. “Is she eating? Then leave her be. She’ll come out of it by Thursday, and she’ll be unbearable if you fetch me for nothing.”", comes: "He answers, and then he doesn’t, and then you hear the cellar door." };
+  var HAT = "Atticus’s hat is on the hall stand.";
+  // what she says when she comes back, by how often this visitor has managed it gently before
+  var RETURN = ["Well. It appears to be Wednesday. Thank you. Do not make a habit of it.", "You again. I was nearly somewhere with it. Put the kettle on, since you’re here.", "I was far gone, wasn’t I. Don’t answer. Sit down, I’ll tell you what I found."];
+  var AFTER = "She’s gone down to the kitchen with the cat. ";
+  function tier(n) { return n <= 0 ? 0 : n < 3 ? 1 : 2; }
+  // which sideways thing brings her back on this day of this spell: the same for everyone, and different tomorrow
+  function coaxOf(begin, day) { var r = dice("coax " + begin + " " + day); return ["lamp", "potion", "cat"][Math.floor(r() * 3)]; }
   // the days of it: two absorbed, two fraying, two far gone, and Atticus on the sixth evening. One in every fortnight, never on its first day
   var STAGES = [0, 0, 1, 1, 2, 2], LONG = STAGES.length, FORTNIGHT = 14, FIRST = "2026-12-28";
   // what a visitor would see. The same signs as her unwell skin (tools/face_build.py), so the pictures can take over from the words
-  var LOOKS = [
-    "Her hair is coming down and there’s ink on her cuffs. Her tea has gone cold.",
-    "Her lips have gone bluish and the skin under her eyes is dark. She hasn’t touched her potion.",
-    "Blue veins show in her face and neck, and her eyes have gone nearly black. She doesn’t seem to hear anything."
-  ];
+  var LOOKS = SIGNS.map(function (x) { return x.join(" "); });   // in objects, not on her (Marie, 27 Dec): the four looks come with the dressed 3D Petunia
   var CAT = [
     "Vesalius is sitting on the page. She writes round him.",
     "Vesalius wants his supper. He has pushed her pen off the table twice, and now he’s shouting.",
@@ -90,7 +116,7 @@
     r = dice("question from " + begin); start = Math.round(420 + 600 * r()); end = Math.round(840 + 240 * r()); q = QUESTIONS[Math.abs(block) % QUESTIONS.length]; if (f) start = f.start;
     var to = n === LONG - 1 ? end : DAY, over = o.over;
     if (over && over.begin === begin) { if (day > over.day) return null; if (day === over.day) to = Math.min(to, over.minute); }
-    return { begin: begin, n: n, stage: STAGES[n], from: n ? 0 : start, to: to, start: start, q: q, thing: THINGS.filter(function (t) { return t.id === q.at; })[0] };
+    return { begin: begin, n: n, stage: STAGES[n], from: n ? 0 : start, to: to, start: start, q: q, thing: THINGS.filter(function (t) { return t.id === q.at; })[0], coax: coaxOf(begin, day) };
   }
 
   /* ---------- Boston's clock ---------- */
@@ -196,12 +222,12 @@
     function one(x) { var n = {}; Object.keys(x.needs).forEach(function (k) { n[k] = Math.round(x.needs[k]); }); return { room: x.room, to: x.path.length ? x.path[x.path.length - 1] : null, use: x.use && !x.path.length ? x.use.id : null, over: x === d.atticus ? !(x.home && x.room === HIS) : undefined, needs: n, lowest: lowest(x), note: inWords(x, d, minute) }; }
     var r = { day: day, minute: minute, clock: clock(minute), petunia: one(d.petunia), atticus: one(d.atticus), spell: null };
     if (S) {
-      var g = S.stage; r.spell = { begin: S.begin, stage: g, question: S.q.what, looks: LOOKS[g], cat: CAT[g] };
+      var g = S.stage; r.spell = { begin: S.begin, stage: g, question: S.q.what, looks: LOOKS[g], signs: SIGNS[g], cat: CAT[g], room: d.petunia.room, coax: S.coax, page: g < 2 ? S.q.page : null };
       r.petunia.note = "Petunia is " + inside(d.petunia.room) + ", and has been since " + (S.n ? weekday(S.begin) + "." : clock(S.start)) + " She wants to know " + S.q.what + ".";
     }
     return r;
   }
-  window.PeculiariumKeeping = { at: at, boston: boston, clock: clock, rooms: ROOMS, doors: DOORS, things: THINGS, needs: NEEDS, way: way, spellOf: spellOf, looks: LOOKS, cat: CAT, notes: NOTES, stages: STAGES };
+  window.PeculiariumKeeping = { at: at, boston: boston, clock: clock, rooms: ROOMS, doors: DOORS, things: THINGS, needs: NEEDS, way: way, spellOf: spellOf, coaxOf: coaxOf, looks: LOOKS, signs: SIGNS, cat: CAT, notes: NOTES, stages: STAGES, questions: QUESTIONS, coax: COAX, tube: TUBE, back: RETURN };
 
   /* ---------- Marie's view of it ---------- */
   if (typeof document === "undefined") return;
@@ -218,7 +244,9 @@
 
   /* ---------- what this visitor has seen of it: the only thing saved (pec-keeping) ---------- */
   // { seen: { begin, stage }, the worst they have seen her in this spell; left: { which, day }, a note waiting on the hall stand; notes: { fraying, gone }, in his words,
-  //   so the notebook can show them on any page; force and over, from the backstage buttons }
+  //   so the notebook can show them on any page; force and over, from the backstage buttons or from bringing her back;
+  //   eased: how many times this visitor has brought her back gently; pages: { question: her page }, what she found, for the notebook;
+  //   spoilt: the day the cat was fed by hand; hat: the day Atticus came by the tube, so his hat is on the stand }
   var KEY = "pec-keeping";
   function state() { var s = null; try { s = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {} return s && typeof s === "object" ? s : {}; }
   function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
@@ -226,10 +254,12 @@
   function settle() {
     var s = state(), b = boston(new Date()), was = JSON.stringify(s), now = look(b.day, b.minute, s);
     if (s.seen && !(now.spell && now.spell.begin === s.seen.begin)) {
-      if (s.seen.stage) { var which = s.seen.stage === 2 ? "gone" : "fraying"; s.notes = s.notes || {}; s.notes[which] = NOTES[which]; s.left = { which: which, day: b.day }; }
+      if (s.seen.stage) { var which = s.seen.stage === 2 ? "gone" : "fraying"; s.notes = s.notes || {}; s.notes[which] = NOTES[which]; s.left = { which: which, day: b.day }; s.hat = b.day; }
       delete s.seen;
     }
     if (s.left && days(s.left.day, b.day) > 1) delete s.left;
+    if (s.spoilt && s.spoilt !== b.day) delete s.spoilt;
+    if (s.hat && days(s.hat, b.day) > 1) delete s.hat;
     if (s.force && days(s.force.begin, b.day) >= LONG) delete s.force;
     if (s.over && days(s.over.day, b.day) > FORTNIGHT) delete s.over;
     if (JSON.stringify(s) !== was) save(s);
@@ -241,8 +271,44 @@
   }
   function lines(now, s) {
     var l = [now.petunia.note]; if (now.spell) l.push(now.spell.looks, now.spell.cat); l.push(now.atticus.note);
+    if (s.hat && !now.spell) l.push(HAT);
     if (s.left && !now.spell) l.push("Atticus has left a note on the hall stand: “" + NOTES[s.left.which] + "”"); return l;
   }
+
+  /* ---------- step 2: bringing her back. Called from the taps in rooms.js. Each returns the words to say ---------- */
+  function spellNow() { var s = settle(), b = boston(new Date()), now = look(b.day, b.minute, s); return { s: s, b: b, now: now, S: now.spell ? spellOf(b.day, s) : null }; }
+  // she comes back: the spell ends on this device, she goes to the kitchen with the cat, her page goes in the notebook, and she is a little blunter next time
+  function eased(c) {
+    var s = c.s, S = c.S, t = tier(s.eased || 0);
+    s.over = { begin: S.begin, day: c.b.day, minute: c.b.minute }; s.eased = (s.eased || 0) + 1; delete s.seen;   // no note from Atticus: he never had to come
+    if (S.stage < 2) { s.pages = s.pages || {}; s.pages[S.q.what] = S.q.page; }
+    save(s);
+    return RETURN[t] + " " + AFTER + (S.stage < 2 ? "A page of her notes is in your notebook." : "She found nothing she could use. Neither did you, and that’s as it should be.");
+  }
+  function coax(kind) {   // 'lamp' or 'potion', tapped in the room she's in
+    var c = spellNow(); if (!c.S || !COAX[kind]) return null;
+    if (c.S.coax !== kind) return COAX[kind].no;
+    return COAX[kind].yes + " " + eased(c);
+  }
+  function dish(fill) {   // Vesalius's dish in the kitchen. fill: the visitor put something in it themselves
+    var c = spellNow(); if (!c.S) return null;
+    var hour = ((c.b.minute + 240) % DAY) / 60;
+    if (c.S.stage === 2) return COAX.cat.gone;
+    if (hour < 4 || hour >= 24) return COAX.cat.late;   // after midnight, by the house's clock (its day starts at four)
+    if (fill) { c.s.spoilt = c.b.day; save(c.s); return COAX.cat.fed; }
+    if (c.s.spoilt === c.b.day) return COAX.cat.fed;
+    if (c.S.coax !== "cat") return COAX.cat.dish + " " + COAX.cat.no;
+    return COAX.cat.dish + " " + COAX.cat.yes + " " + eased(c);
+  }
+  function tube() {   // the speaking tube in the hall: Atticus answers, and comes if she's fraying or worse
+    var c = spellNow(); if (!c.S) return null;
+    if (c.S.stage === 0) return TUBE.early;
+    c.s.over = { begin: c.S.begin, day: c.b.day, minute: c.b.minute }; c.s.hat = c.b.day; save(c.s);   // he comes: seen stays, so his note follows
+    return TUBE.comes + " " + HAT;
+  }
+  function here(room) { var c = spellNow(); return c.S && c.now.spell.room === room ? c.now.spell : null; }   // the spell, if she is in this room now
+  window.PeculiariumKeeping.coax = coax; window.PeculiariumKeeping.dish = dish; window.PeculiariumKeeping.tube = tube; window.PeculiariumKeeping.here = here;
+  window.PeculiariumKeeping.state = settle;
 
   function onPlan(now) {
     var svg = document.querySelector("svg.house-map"); if (!svg) return;
@@ -269,7 +335,7 @@
       var s = settle(), b = boston(new Date()), now = look(b.day, shown === null ? b.minute : shown, s);
       far.value = now.spell ? now.spell.stage : 0; far.disabled = go.disabled = !now.spell;
       var S = spellOf(b.day, s), n = 1, N; while (!S && n < 30 && !(N = spellOf(plus(b.day, n), s))) n++;
-      next.textContent = S ? "This one began on " + weekday(S.begin) + "." : N ? "The next begins on " + new Date(N.begin + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" }) + "." : "";
+      next.textContent = S ? "This one began on " + weekday(S.begin) + ". What would bring her back today: " + { lamp: "the lamp", potion: "her potion", cat: "the cat" }[S.coax] + "." : N ? "The next begins on " + new Date(N.begin + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" }) + "." : "";
       var words = lines(now, s).map(function (x) { return "<p>" + x + "</p>"; }).join(""); if (say.innerHTML !== words) say.innerHTML = words;
       two.innerHTML = ["petunia", "atticus"].map(function (w) { return "<div><b>" + NAME[w] + "</b>" + Object.keys(now[w].needs).map(function (k) { var v = now[w].needs[k]; return '<div class="kh-need"><span>' + k.charAt(0).toUpperCase() + k.slice(1) + '</span><meter min="0" max="100" value="' + v + '" aria-label="' + NAME[w] + ", " + k + '">' + v + "</meter></div>"; }).join("") + "</div>"; }).join("");
       out.textContent = now.clock; if (shown === null) slide.value = b.minute; onPlan(now);

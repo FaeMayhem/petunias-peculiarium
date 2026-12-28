@@ -392,6 +392,7 @@
     ({ refuge1871: refuge1871, refuge: refugeNow, street1871: street1871, celkitchen: celkitchen, hall: hall, parlor: parlor, lab: lab, out: outside, street: street, gatel: gateL, gater: gateR, occult: occult, roof: roof, land: landing, music: music, map: maps, attic: attic, tunnels: tunnels, kitchen: kitchen, bath: bath, library: library, society: society, private: privateRooms, glass: glasshouse, wing: wing, penelope: penelope, astro: astro, beyond: beyond })[name](L);
     organHere(L, name);
     lightsFor(name, L); daylightFor(name, L);
+    keepingHere(L, name);   // after the lamps, so it finds their buttons
     var k = 'pec-rm-seen-' + name, kb2 = 'pec-beta-told-' + name, hello = !ls(k) && function () { say(FIRST[name]); };
     if (hello) ls(k, '1');
     if (unreleased(name) && tester() && !ls(kb2)) { ls(kb2, '1'); setTimeout(function () { if (cur === name) betaNote(name, hello); }, 700); }
@@ -2084,6 +2085,43 @@
     kidneys: ['glass', 'left', [455, 518, 483, 560], 'A jar by the potions: a pair of kidneys',
       'The kidneys. Poison leaves by way of them, which is how the nurse was caught, and how I know these two were in good order. Until they weren’t.']
   };
+  /* ---------- KEEPING HOUSE, step 2: bringing her back (27 Dec 2026, Marie's yes to the lines). Marie's devices only, with Keeping House
+     ticked, while a question has hold of Petunia (assets/keeping.js). In the room she's in: her potion bottle on the sill (tap: move it to
+     her hand) and the room's lamp (tap: trim it). In the kitchen: Vesalius's dish by the range (one tap leaves it empty for him, a second
+     fills it yourself, which spoils it for today). In the hall: the speaking tube brings Atticus when she's fraying or worse. Which of the
+     three works changes by the day; keeping.js decides and says the words. Nobody is drawn: the room shows it in things. ---------- */
+  var BOTTLE = { library: ['right', [352, 526, 374, 568]], lab: ['left', [485, 452, 507, 496]], map: ['back', [120, 476, 142, 520]] };
+  function keepingHere(L, room) {
+    var K = window.PeculiariumKeeping, Kp = window.PeculiariumKeep; if (!K || !K.here || !Kp || !Kp.settings.get('house')) return;
+    var spell = K.here(room), hall = room === 'hall', kit = room === 'kitchen';
+    function tell(t) { if (t) say(t); }
+    if (spell && BOTTLE[room]) {
+      var bf = BOTTLE[room][0], bb = BOTTLE[room][1];
+      var bt = img(L, bf, '../house/vial-prussian.png?v=3d1', bb[0], bb[1], bb[2], bb[3], 'rm-potion');
+      var btn = tap(L, bf, 'Her potion bottle, full, the cork in', bb[0], bb[1], bb[2], bb[3], function () { var t = K.coax('potion'); tell(t); if (t && !K.here(room)) { bt.classList.add('gone'); btn.remove(); } });
+    }
+    if (spell) {   // the lamp: the room's own lamp buttons, whichever face they are on
+      ['front', 'right', 'back', 'left'].forEach(function (f) {
+        Array.prototype.forEach.call(L[f].querySelectorAll('.rm-hot'), function (e) {
+          if (!/lamp|gasolier|candle|lantern/i.test(e.getAttribute('aria-label') || '')) return;
+          e.addEventListener('click', function (ev) { var t = K.coax('lamp'); if (t) { ev.stopImmediatePropagation(); ev.stopPropagation(); tell(t); } }, true);
+        });
+      });
+    }
+    if (kit) {
+      var d = at(L, 'front', 'rm-dish', 260, 765, 335, 800, '<i></i>'), filled = false;
+      tap(L, 'front', 'Vesalius’s dish, by the range', 260, 760, 335, 802, function () {
+        var t = K.dish(filled); if (!t) { say(pick('dish', ['His dish. Empty, which is the natural state of a cat’s dish.', 'Vesalius eats at six and at ten, and at any other time he can arrange.'])); return; }
+        tell(t); filled = true; d.classList.add('full');
+      });
+    }
+    if (hall) {
+      Array.prototype.forEach.call(L.front.querySelectorAll('.rm-hot'), function (e) {
+        if (!/speaking tube/i.test(e.getAttribute('aria-label') || '')) return;
+        e.addEventListener('click', function (ev) { var t = K.tube(); if (t) { ev.stopImmediatePropagation(); ev.stopPropagation(); tell(t); } }, true);
+      });
+    }
+  }
   function organHere(L, room) {
     var S = window.PeculiariumSubject; if (!S || !S.on() || !S.waiting) return;
     S.waiting().forEach(function (w) {
@@ -2185,6 +2223,6 @@
   }
 
   // the style sheet for the rooms, alongside the house's
-  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=42'; document.head.appendChild(l); })();
+  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=43'; document.head.appendChild(l); })();
   window.PeculiariumRooms = { go: go, out: out, current: function () { return cur; }, keys: keyRing };
 })();
