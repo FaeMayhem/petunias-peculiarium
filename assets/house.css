@@ -244,7 +244,7 @@ html.calm .house .h-vial img, html.calm .house .h-vial svg { animation: none; }
    on large screens / desktop-mode phones the depth test flickered and the study showed through (Marie, 11 Dec). */
 .house.guest .h-face:has(> .h-glayer) > :not(.h-glayer) { visibility: hidden !important; }
 /* the jar's ghosts come out in the walk-in too (11 Dec): above the room, not behind it */
-body.in-house .drifting-ghost, body.in-house .parade-ghost, body.in-house .companion, body.in-house .flung-cane, body.in-house .paradox-puff, body.in-house .g-fx, body.in-house .scream-waves { z-index: 9600; }
+body.in-house .leaving, body.in-house .drifting-ghost, body.in-house .parade-ghost, body.in-house .companion, body.in-house .flung-cane, body.in-house .paradox-puff, body.in-house .g-fx, body.in-house .scream-waves { z-index: 9600; }
 /* pop-ups opened from inside the walk-in sit above it (12 Dec: the radio's music channel was opening behind the walls) */
 body.in-house .st-wireless, body.in-house .specimen-card-wrap, body.in-house .beyond-wrap, body.in-house .ra-wrap { z-index: 9700; }
 .house .h-crate svg { width: 100%; height: 100%; display: block; }

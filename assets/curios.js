@@ -99,6 +99,9 @@
   var complete = function () { return count() >= SPECIMENS.length; };
   var save = function () { look(); Keep.finds.merge("specimens", found); };
   window.PeculiariumCurios = { specimens: SPECIMENS, found: found, complete: complete, count: count, root: root };
+  // leavings (28 Dec): what a ghost leaves on the floor after it has gone; lives in its own file
+  (function () { var sc = document.createElement("script"); sc.src = root + "assets/leavings.js?v=1"; sc.defer = true; document.head.appendChild(sc); })();
+  function leaveBehind(kind, x, y, dir) { try { if (window.PeculiariumLeavings) window.PeculiariumLeavings.leave(kind, x, y, dir); } catch (e) {} }
   if (ONLY) return;
 
   var calm = function () { return html.classList.contains("calm"); };
@@ -356,8 +359,13 @@
     var frame = function (t) {
       if (!t0) t0 = t;
       var p = (t - t0) / dur;
-      if (p >= 1) { g.remove(); return; }
+      if (p >= 1) {
+        // on the way out, the companions leave something where they passed the middle of the screen
+        if (g._mid && !g.classList.contains("double")) leaveBehind(g.dataset.kind, g._mid.x + g.offsetWidth * 0.5, g._mid.y + g.offsetHeight * 0.95, g._mid.flip ? -1 : 1);
+        g.remove(); return;
+      }
       var f = fn(p);
+      if (!g._mid && p >= 0.5) g._mid = { x: f.x, y: f.y, flip: f.flip };
       if (g.dataset.kind === "plain" && !!f.wave !== waving) {
         waving = !!f.wave;
         g.img.src = root + "assets/stickers/drifting-ghost" + (waving ? "-wave" : "") + ".svg";
@@ -631,7 +639,10 @@
     var frame = function (t) {
       if (!t0) t0 = t;
       var p = (t - t0) / dur;
-      if (p >= 1) { els.forEach(function (e) { e.remove(); }); parading = false; return; }
+      if (p >= 1) {
+        if (cast.indexOf("ghost-cat") > -1) leaveBehind("ghost-cat", W * (0.3 + Math.random() * 0.4), base + size * 1.1, dir);
+        els.forEach(function (e) { e.remove(); }); parading = false; return;
+      }
       els.forEach(function (e, i) {
         var q = p, x, y, r = 0, flip = dir > 0 ? 1 : -1;
         if (kind === "march") {
