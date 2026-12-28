@@ -69,13 +69,13 @@ async function main() {
     const blue = [0.42, 0.52, 1.0], north = [0.8, 0.89, 1.0], grey = [0.93, 0.95, 0.97], k = sm(-3, 14, alt);
     let t = blue.map((b, i) => b + (north[i] - b) * k).map((c, i) => c + (grey[i] - c) * cloud * 0.85);
     if (lv < 0.012) { lv = 0.012 * (1 - 0.5 * cloud); t = [0.5, 0.62, 1.0]; }           // night: a little moon and street light, enough to find the window by
+    { const u = up, mixc = [[9, 14, 38], [150, 188, 226], [168, 176, 186]]; $('pb-sky').style.background = `rgb(${[0, 1, 2].map(i => { const d = mixc[1][i] + (mixc[2][i] - mixc[1][i]) * cloud; return Math.round(mixc[0][i] + (d - mixc[0][i]) * u); })})`; }   // behind the sky panels, for a sliver none of them reaches
     day.level = lv; day.tint = t; day.alt = alt; day.cloud = cloud;
   }
   const SKYGAIN = +q.get('skygain') || 2.4, outside = [];
   function weights() {
     GR.forEach(g => { T[g].w.value.set(...SRC.map(s => level(s) * info.tops[g][s])); T[g].sky.value.set(...day.tint.map(c => c * day.level * SKYGAIN * info.tops[g].sky)); });
-    lits.forEach(o => { o.visible = day.level < 0.1; });
-    outside.forEach(o => o.material.color.setRGB(...o.userData.col.map((c, i) => c * (o.userData.self ? 1 : day.tint[i] * (day.level * o.userData.k + 0.004)))));
+    outside.forEach(o => o.material.color.setRGB(...o.userData.col.map((c, i) => (o.userData.self && day.level >= 0.1 ? 0.05 : c) * (o.userData.self && day.level < 0.1 ? 1 : day.tint[i] * (day.level * o.userData.k + 0.004)))));
     glowMats.forEach(m => { const e = m.userData.emit, k = e[3] * level(m.userData.glow) * (m.userData.glow === 'fire' ? 0.14 : 1.4); m.color.setRGB(e[0] * k + 0.02, e[1] * k + 0.02, e[2] * k + 0.02); });
   }
 
@@ -123,7 +123,7 @@ async function main() {
         clearcoatSpecularDirect += pbReal( pbCo );
       #endif
       #ifdef USE_SHEEN
-        reflectedLight.indirectDiffuse += pbIrr * material.sheenColor * pow( 1.0 - saturate( dot( geometryNormal, geometryViewDir ) ), 2.5 ) * ${(+q.get('rim') || 0.4).toFixed(2)};   // the nap catching light edge-on
+        reflectedLight.indirectDiffuse += pbIrr / ( 1.0 + pbIrr * 2.5 ) * material.sheenColor * pow( 1.0 - saturate( dot( geometryNormal, geometryViewDir ) ), 2.5 ) * ${(+q.get('rim') || 0.4).toFixed(2)};   // the nap catching light edge-on
       #endif
       vec4 lightMapTexel = vec4( pbIrr * PI, 1.0 );`)
     .replace(B, '').replace(R1, 'radiance += pbReal( getIBLRadiance( geometryViewDir, geometryNormal, material.roughness ) ) * pbSO;').replace(R2, 'clearcoatRadiance += pbReal( getIBLRadiance( geometryViewDir, geometryClearcoatNormal, material.clearcoatRoughness ) ) * pbSO;');
@@ -135,7 +135,7 @@ async function main() {
     const m = new (coat || nap ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial)({ map: T[g].alb, lightMap: T[g].lm[0], roughness: d.rough, metalness: d.metal });
     if (coat) { m.clearcoat = d.coat * 0.6; m.clearcoatRoughness = 0.16; }
     if (nap) { m.sheen = d.sheen * (+q.get('nap') || 0.4); m.sheenRoughness = 0.5; m.sheenColor = new THREE.Color(1, 1, 1); }   // the nap of velvet and flock paper: a soft light at the edges
-    if (name.includes('glass')) { m.transparent = true; m.depthWrite = false; m.opacity = name.includes('decanter') ? 0.28 : 0.35; }
+    if (name.includes('glass')) { m.transparent = true; m.depthWrite = false; m.opacity = name.includes('decanter') ? 0.18 : 0.35; }
     m.onBeforeCompile = sh => {
       sh.uniforms.pbLmB = { value: T[g].lm[1] }; sh.uniforms.pbLmC = { value: T[g].lm[2] }; sh.uniforms.pbW = T[g].w; sh.uniforms.pbLmE = { value: T[g].lm[3] }; sh.uniforms.pbLmD = { value: T[g].lm[4] }; sh.uniforms.pbSky = T[g].sky; sh.uniforms.pbDim = { value: d.dim || 1 };
       sh.uniforms.pbLp = { value: lampP }; sh.uniforms.pbLc = { value: lampC }; sh.uniforms.pbLr = { value: lampR }; sh.uniforms.pbShine = shineU;
@@ -186,7 +186,12 @@ async function main() {
     for (let r = 0; r < 32; r++) for (let b = 0; b < 9; b++) { const v = 150 + rnd() * 90 | 0; g.fillStyle = `rgb(${v},${v - 8 - rnd() * 14 | 0},${v - 14 - rnd() * 16 | 0})`; g.fillRect(b * 32 - (r % 2) * 16, r * 8, 31, 7); }
     g.globalAlpha = 0.5; g.fillStyle = '#8a857c'; for (let r = 0; r < 32; r++) g.fillRect(0, r * 8 + 7, 256, 1);
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t; })();
-  const out = (geo, col, k, at, self, brick) => { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial(brick ? { map: brickTex } : {})); m.userData = { col, k, self }; m.position.copy(Y(at)); outside.push(m); scene.add(m); return m; };
+  const paneTex = (() => {                                        // a sash window seen from across the street: drawn curtains, a blind half down, the bars
+    const c = document.createElement('canvas'); c.width = 64; c.height = 112; const g = c.getContext('2d'), l = g.createRadialGradient(32, 66, 4, 32, 60, 62); l.addColorStop(0, '#fff'); l.addColorStop(1, '#8a8a8a'); g.fillStyle = l; g.fillRect(0, 0, 64, 112);
+    g.fillStyle = 'rgba(60,50,45,.55)'; g.fillRect(0, 0, 64, 26); [0, 1].forEach(r => { g.beginPath(); g.moveTo(r * 64, 0); g.lineTo(r ? 44 : 20, 0); g.quadraticCurveTo(r ? 48 : 16, 60, r ? 57 : 7, 112); g.lineTo(r * 64, 112); g.fill(); });
+    g.fillStyle = '#17120f'; g.fillRect(0, 0, 64, 4); g.fillRect(0, 108, 64, 4); g.fillRect(0, 0, 4, 112); g.fillRect(60, 0, 4, 112); g.fillRect(0, 54, 64, 5); g.fillRect(30.5, 0, 3, 112);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+  const out = (geo, col, k, at, self, brick) => { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial(brick ? { map: brick === true ? brickTex : brick } : {})); m.userData = { col, k, self }; m.position.copy(Y(at)); outside.push(m); scene.add(m); return m; };
   // plain shapes for now: brick fronts, slate roofs, chimneys, and a few windows that light after dark
   [[-11, 6.5, 6.6], [-4.2, 6, 5.6], [2.6, 7, 7.0], [10, 7, 6.0]].forEach(([y, w, h], i) => {
     const front = new THREE.BoxGeometry(6, h, w - 0.08), uv = front.attributes.uv; for (let n = 0; n < uv.count; n++) uv.setXY(n, uv.getX(n) * w * 0.55, uv.getY(n) * h * 0.55);
@@ -194,11 +199,12 @@ async function main() {
     out(new THREE.BoxGeometry(6.4, 0.5, w + 0.1), [0.07, 0.075, 0.09], 0.9, [WXb - 21, y, h - 1.05]);
     out(new THREE.BoxGeometry(0.7, 1.5, 0.9), [0.3, 0.16, 0.12], 0.5, [WXb - 21.5, y + (i % 2 ? 1.6 : -1.9), h - 0.2], false, true);
     for (let f = 0; f < 2; f++) for (let c = -1; c <= 1; c++) {
-      const litNow = (i * 7 + f * 3 + c + 5) % 4 === 0, win = out(new THREE.PlaneGeometry(0.85, 1.5), litNow ? [0.9, 0.55, 0.22] : [0.03, 0.035, 0.05], 0.5, [WXb - 17.98, y + c * 1.9, 0.9 + f * 2.5], litNow);
+      const litNow = (i * 7 + f * 3 + c + 5) % 4 === 0, win = out(new THREE.PlaneGeometry(0.85, 1.5), litNow ? [0.62, 0.34, 0.12] : [0.05, 0.055, 0.075], 0.5, [WXb - 17.98, y + c * 1.9, 0.9 + f * 2.5], litNow, paneTex);
       out(new THREE.BoxGeometry(0.12, 0.14, 1.05), [0.5, 0.48, 0.44], 0.6, [WXb - 17.95, y + c * 1.9, 0.08 + f * 2.5]);           // its stone sill
       win.rotation.y = Math.PI / 2; if (litNow) lits.push(win); }
   });
-  out(new THREE.BoxGeometry(40, 0.3, 60), [0.1, 0.1, 0.11], 0.9, [WXb - 12, 0, -1.45]);                      // the street
+  const paved = (w, l, sc, col, at) => { const g = new THREE.BoxGeometry(w, 0.3, l), uv = g.attributes.uv; for (let n = 0; n < uv.count; n++) uv.setXY(n, uv.getX(n) * w * sc, uv.getY(n) * l * sc); out(g, col, 0.55, at, false, true); };
+  paved(9, 60, 0.5, [0.27, 0.26, 0.27], [WXb - 9, 0, -1.55]); paved(4.6, 60, 0.28, [0.42, 0.33, 0.28], [WXb - 2.3, 0, -1.42]); paved(4.6, 60, 0.28, [0.42, 0.33, 0.28], [WXb - 15.8, 0, -1.42]);     // the setts, and a brick pavement each side
   // a sheet of sky, only for the mirror and for what polished things reflect (the page itself shows the real sky, drawn behind the picture)
   const backdrop = out(new THREE.PlaneGeometry(90, 60), [1, 1, 1], 5, [WXb - 40, 0, 12]); backdrop.rotation.y = Math.PI / 2; backdrop.visible = false;
   if (mirror) { const draw0 = mirror.onBeforeRender; mirror.onBeforeRender = function () { backdrop.visible = true; draw0.apply(this, arguments); backdrop.visible = false; }; }
@@ -222,7 +228,7 @@ async function main() {
   function skyPanels() {
     camera.updateMatrixWorld(); camera.getWorldDirection(fwd); const W = innerWidth, H = innerHeight;
     panels.forEach(p => {
-      if (p.dirs.some(d => d.dot(fwd) < 0.06)) { p.el.style.visibility = 'hidden'; return; }
+      if (p.dirs.some(d => d.dot(fwd) < 0.015)) { p.el.style.visibility = 'hidden'; return; }
       const dst = p.dirs.map(d => { pt.copy(camera.position).addScaledVector(d, 200).project(camera); return [(pt.x + 1) / 2 * W, (1 - pt.y) / 2 * H]; });
       const src = [[0, 0], [PW, 0], [PW, PH], [0, PH]], A = [], b = [];
       src.forEach(([x, y], i) => { const [X, Yp] = dst[i]; A.push([x, y, 1, 0, 0, 0, -x * X, -y * X]); b.push(X); A.push([0, 0, 0, x, y, 1, -x * Yp, -y * Yp]); b.push(Yp); });

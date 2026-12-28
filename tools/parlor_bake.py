@@ -30,7 +30,7 @@ DEST = os.path.join(ROOT, 'assets', 'parlor-baked')
 BLEND = os.path.join(WORK, 'scene.blend')
 W, D, Hh = 5.4, 5.0, 3.2
 SOURCES = ('gas', 'fire', 'lamp', 'sky', 'sconce')
-DIM = {'bark': .1}                                  # the logs sit inside the fire's own light, which bleached them pale; the page takes their light down so they read as charred wood
+DIM = {'bark': .1, 'sherry': .3}                                  # the logs sit inside the fire's own light, which bleached them pale; the page takes their light down so they read as charred wood
 WIN = (-.1, 1.15, 1.0, 1.65)                        # the street window, in the left wall: its middle along the wall, width, sill height, height
 GROUPS = {'shell': 4096, 'things': 4096}           # the size of each mesh's colour map
 STAND = ((.35, -1.9, 1.5), (0, 2.5, 1.15), 52)       # where the visitor first stands, what they look at, and the lens (degrees, up and down)
@@ -79,8 +79,8 @@ def settee(loc, ang, wood, uph, w=1.5):
     parts += PF.cushion((w, .62, .22), P(0, 0, .35), ang, uph, .3)                                      # the seat
     parts += PF.cushion((w - .1, .5, .12), P(0, -.04, .52), ang, uph, .7)                               # the loose cushion
     parts += PF.cushion((w - .02, .18, .62), P(0, .26, .78), ang, uph, .35, tufts=7, tuft_m=wood)       # the buttoned back
-    parts.append(cyl(.09, w * .7, P(0, .3, 1.1), wood, rot=(0, math.pi / 2, ang), verts=20, bevel=.004))   # the crest rail
-    parts.append(sph(.11, P(0, .3, 1.14), wood, (.9, .6, .7)))                                        # its carved middle
+    parts.append(cyl(.06, w * .8, P(0, .29, 1.085), wood, rot=(0, math.pi / 2, ang), verts=20, bevel=.004))   # the crest rail
+    parts.append(sph(.1, P(0, .28, 1.11), wood, (1.1, .6, .7)))                                        # its carved middle
     for sx in (-1, 1):
         parts.append(cyl(.075, .55, P(sx * (w / 2 - .06), .0, .64), uph, rot=(math.pi / 2, 0, ang), verts=20))   # the rolled arm
         parts += PF.cushion((.12, .55, .3), P(sx * (w / 2 - .06), 0, .5), ang, uph, .3)
@@ -98,7 +98,7 @@ def tea_table(loc, wood, r=.42, h=.7):
         a = k * 2 * math.pi / 3 + .5
         parts.append(box((.3, .05, .05), (x + math.cos(a) * .15, y + math.sin(a) * .15, z + .03), wood, .012, rot=(0, 0, a)))
         parts.append(sph(.035, (x + math.cos(a) * .29, y + math.sin(a) * .29, z + .03), wood, (1, .8, .8)))
-    silver = mat('silver', (.85, .85, .8), metal=1, rough=.2)
+    silver = mat('silver', (.85, .85, .8), metal=.75, rough=.28)
     # the tea service: white china with a blue pattern and gilt bands (the pattern is the house's damask, printed small and blue)
     china = mat('teachina', (.94, .93, .9), rough=.18, coat=.7, tex=gen_textures()['damask'], scale=12, amt=.0)
     blueprint = mat('tea-print', (.4, .52, .88), rough=.18, coat=.7, tex=gen_textures()['damask'], scale=10, amt=.8)
@@ -219,6 +219,30 @@ def footstool(loc, ang, wood, uph):
 
 FINER = (('tea-', 4.), ('teachina', 3.), ('sugar', 3.), ('dial', 3.), ('pic', 2.8), ('china', 1.8), ('bluechina', 1.8), ('ivory', 1.5), ('tiles', 1.4), ('carpet', 1.3), ('redv', .8), ('wains', .9))
 
+def check_maps(o, N=4096):
+    """no piece may share its place on the map with another: count the dots that two islands both claim, and stop if there are more than a few edge ones"""
+    me = o.data; n = len(me.uv_layers['atlas'].data) * 2; u = np.empty(n, np.float32); me.uv_layers['atlas'].data.foreach_get('uv', u); u = u.reshape(-1, 2); own = np.zeros((N, N), np.int32); par = list(range(len(me.polygons)))
+    def root(a):
+        while par[a] != a: par[a] = par[par[a]]; a = par[a]
+        return a
+    at = {}
+    for p in me.polygons:
+        for l in p.loop_indices:
+            k = (me.loops[l].vertex_index, round(float(u[l, 0]), 6), round(float(u[l, 1]), 6))
+            if k in at: par[root(p.index)] = root(at[k])
+            else: at[k] = p.index
+    bad = {}
+    for p in me.polygons:
+        q = u[p.loop_start:p.loop_start + p.loop_total] * N; q = np.c_[q[:, 0], N - q[:, 1]]; c = q.mean(0); q = c + (q - c) * .96 - .5
+        x0, y0 = np.maximum(np.floor(q.min(0)).astype(int), 0); x1, y1 = np.ceil(q.max(0)).astype(int) + 1; r = own[y0:y1, x0:x1]
+        if not r.size: continue
+        m = np.zeros(r.shape, np.uint8); cv2.fillPoly(m, [np.round(q - [x0, y0]).astype(np.int32)], 1); g = root(p.index) + 1; m = m > 0; b = m & (r != 0) & (r != g)
+        if b.any(): bad[me.materials[p.material_index].name] = bad.get(me.materials[p.material_index].name, 0) + int(b.sum())
+        r[m] = g
+    print(o.name, 'map: %.0f%% used, %d dots claimed twice' % (100 * (own > 0).mean(), sum(bad.values())), bad)
+    if sum(bad.values()) > 1500: raise SystemExit('the map of %s has pieces on top of each other: pack it again' % o.name)
+
+
 def hide_unseen(shell, things, eyes_n=170):
     """take out of `things` every face no visitor can ever see (backs, undersides, joints): rays from a spread of places a head could be,
     and from the mirror. They become 'hidden': there for the shadows, never baked, never exported."""
@@ -279,7 +303,7 @@ def build():
     box((.1, ww, wsill), (LX - .05, wt, wsill / 2), wall, 0); box((.03, ww, .95), (LX + .015, wt, .475), wains, .004)
     box((.05, ww, .18), (LX + .025, wt, .09), trim, .006); box((.06, ww, .05), (LX + .03, wt, .95), trim, .01)
     box((.02, ww - .12, .57), (LX + .035, wt, .515), wains, .012)
-    lathe([(.46, 0), (.44, -.02), (.33, -.04), (.24, -.03), (.13, -.06), (.05, -.08), (.0, -.08)], (0, 0, Hh - .005), mat('rose', (.6, .55, .46), rough=.85), segs=48)
+    lathe([(.0, -.08), (.05, -.08), (.13, -.06), (.24, -.03), (.33, -.04), (.44, -.02), (.46, 0)], (0, 0, Hh - .005), mat('rose', (.6, .55, .46), rough=.85), segs=48)
     bw, bd, ow, oh = 2.3, .35, .8, .78; mw, mh, md = 1.8, 1.25, .34; by = FY - bd; my = by - md * .5
     pier = (bw - ow) / 2
     for sx in (-1, 1):
@@ -405,6 +429,8 @@ def build():
     # the glowing things (globes, lamp shade, embers) stay a mesh of their own: they must not shadow the lights inside them, and the page
     # draws them as plain light, so they need no maps
     glows = [o for o in bpy.data.objects if o.type == 'MESH' and o.data.materials and o.data.materials[0].name.startswith('glow_')]
+    for c in [o for o in bpy.data.objects if o.type == 'CURVE']:                            # curves (the teapot's spout and handle) must be meshes, or they are left behind
+        bpy.ops.object.select_all(action='DESELECT'); c.select_set(True); bpy.context.view_layer.objects.active = c; bpy.ops.object.convert(target='MESH')
     things = [o for o in bpy.data.objects if o.type == 'MESH' and o not in shell and o not in glows and o is not glass]
     def join(objs, name):
         bpy.ops.object.select_all(action='DESELECT')
@@ -439,8 +465,8 @@ def build():
             mi = np.empty(np_, np.int32); o.data.polygons.foreach_get('material_index', mi); tot = np.empty(np_, np.int32); o.data.polygons.foreach_get('loop_total', tot)
             uv = o.data.uv_layers['atlas']; u_ = np.empty(len(uv.data) * 2, np.float32); uv.data.foreach_get('uv', u_); uv.data.foreach_set('uv', (u_.reshape(-1, 2) * np.repeat(k_[mi], tot)[:, None]).ravel())
         bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT')
-        bpy.ops.uv.pack_islands(margin=.0018 if o is sh_o else .0014, margin_method='FRACTION', shape_method='AABB')
-        bpy.ops.object.mode_set(mode='OBJECT')
+        bpy.ops.uv.pack_islands(margin=.0011, margin_method='ADD', shape_method='CONCAVE')          # 'ADD': 'FRACTION' laid pieces on top of each other (a black strip on a picture frame, 28 Dec)
+        bpy.ops.object.mode_set(mode='OBJECT'); check_maps(o)
         for m in o.data.materials:                                                        # every material gets the node the bake writes to
             nt = m.node_tree; u = nt.nodes.new('ShaderNodeUVMap'); u.uv_map = 'atlas'; n = nt.nodes.new('ShaderNodeTexImage'); n.name = 'BAKE'
             nt.links.new(u.outputs['UV'], n.inputs['Vector'])
