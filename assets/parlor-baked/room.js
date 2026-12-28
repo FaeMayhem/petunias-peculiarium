@@ -231,35 +231,83 @@ async function main() {
     });
   }
 
-  /* ---------- the fire: three sheets of flame, each drawn afresh from moving noise (the same flame as the live parlor's) ----------
-     highp, not mediump: a phone chip that takes mediump at its word loses the noise, and most of the flame with it (Marie's phone, 27 Dec) */
-  const fp = Y(info.lights.L_fire.at);
+  /* ---------- the fire: sheets of flame, drawn afresh from moving noise ----------
+     Marie's phone (PowerVR) showed the firelight flickering and no flames, with the noise worked out in the shader, twice over. So nothing
+     here asks a phone for clever arithmetic: the noise is a small picture made once in the page, every smoothstep runs from low to high
+     (the other way round is undefined and chips differ), and the colour is held to real numbers. flameCheck() then looks whether the
+     flames change the picture; if not, painted flames take over, drawn with three.js's plain material, as the lamp globes are. */
+  const fp = Y(info.lights.L_fire.at), NZ = 256, nz = new Float32Array(NZ * NZ);
+  (() => {                                                      // four octaves of smooth noise that tiles; one unit of noise is 32 dots
+    let sd = 11; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    for (let o = 0, cells = 8, amp = 0.5; o < 4; o++, cells *= 2, amp *= 0.5) {
+      const g = Float32Array.from({ length: cells * cells }, rnd), st = NZ / cells;
+      for (let y = 0; y < NZ; y++) for (let x = 0; x < NZ; x++) {
+        const X = x / st, Yy = y / st, i = X | 0, j = Yy | 0, e = t => t * t * (3 - 2 * t), u = e(X - i), v = e(Yy - j), i1 = (i + 1) % cells, j1 = (j + 1) % cells;
+        nz[y * NZ + x] += amp * ((g[j * cells + i] * (1 - u) + g[j * cells + i1] * u) * (1 - v) + (g[j1 * cells + i] * (1 - u) + g[j1 * cells + i1] * u) * v);
+      }
+    }
+  })();
+  const nzPx = new Uint8Array(NZ * NZ * 4); nz.forEach((v, i) => { nzPx[i * 4] = nzPx[i * 4 + 1] = nzPx[i * 4 + 2] = Math.min(255, v * 255); nzPx[i * 4 + 3] = 255; });
+  const nzTex = new THREE.DataTexture(nzPx, NZ, NZ); nzTex.wrapS = nzTex.wrapT = THREE.RepeatWrapping; nzTex.magFilter = nzTex.minFilter = THREE.LinearFilter; nzTex.needsUpdate = true;
   const flameSrc = {
     transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false,   // laid over the bricks, not added to them: added light vanished against the bright firebox (Marie, 27 Dec: "it needs more visible flame")
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: `precision highp float; varying vec2 vUv; uniform float t; uniform float seed; uniform float lit;
-      float h(vec2 p){ vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }   // no sine: phones round a sine's far digits away, and the flame with them
-      float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1.0, 0.0)), f.x), mix(h(i + vec2(0.0, 1.0)), h(i + vec2(1.0, 1.0)), f.x), f.y); }
-      float fbm(vec2 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++){ s += a * n(p); p = p * 2.03 + 7.1; a *= 0.5; } return s; }
+    fragmentShader: `precision highp float; varying vec2 vUv; uniform sampler2D nz; uniform float t; uniform float seed; uniform float lit;
+      float fbm(vec2 p){ return texture2D(nz, p * 0.125).r; }
       void main(){
-        float x = (vUv.x - 0.5) * 2.0, y = vUv.y;
+        float x = (vUv.x - 0.5) * 2.0, y = clamp(vUv.y, 0.0, 1.0);
         float sway = (fbm(vec2(y * 1.5 + seed, t * 0.7)) - 0.5) * 0.55 * y;
         float q = fbm(vec2((x + sway) * 2.2 + seed * 3.0, y * 2.6 - t * 1.9));
         float q2 = fbm(vec2((x + sway) * 5.0 - seed, y * 5.0 - t * 3.1));
         float shape = 1.0 - abs(x + sway) * 1.25;
-        float ht = shape * (0.5 + 0.8 * q) - y * (1.05 - 0.3 * q2);
-        float f = smoothstep(0.0, 0.3, ht) * lit;
+        float ht = clamp(shape * (0.5 + 0.8 * q) - y * (1.05 - 0.3 * q2), -1.0, 2.0);
         vec3 c = mix(vec3(0.8, 0.1, 0.02), vec3(1.0, 0.42, 0.05), smoothstep(0.0, 0.35, ht));
         c = mix(c, vec3(1.0, 0.8, 0.32), smoothstep(0.25, 0.7, ht));
         c = mix(c, vec3(1.0, 0.96, 0.78), smoothstep(0.65, 1.0, ht) * (1.0 - y));
-        c = mix(c, vec3(0.3, 0.4, 1.0), smoothstep(0.1, 0.0, y) * 0.3);
-        float a = f * smoothstep(0.0, 0.05, y) * (0.78 + 0.22 * q2);
-        gl_FragColor = vec4(c * 1.12, a);
+        c = mix(c, vec3(0.3, 0.4, 1.0), (1.0 - smoothstep(0.0, 0.1, y)) * 0.3);
+        float a = smoothstep(0.0, 0.3, ht) * lit * smoothstep(0.0, 0.05, y) * (0.78 + 0.22 * q2);
+        gl_FragColor = vec4(clamp(c * 1.12, 0.0, 1.0), clamp(a, 0.0, 1.0));
       }` };
   const flames = q.get('flames') === '0' ? [] : [[0, 0.66, 0.6, 0], [-0.14, 0.5, 0.5, 0.5], [0.15, 0.48, 0.46, -0.6], [0.02, 0.4, 0.4, 1.3]].map(([x, w, hgt, ry], i) => {
     const g = new THREE.PlaneGeometry(w, hgt); g.translate(0, hgt / 2, 0);
-    const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ ...flameSrc, uniforms: { t: { value: i * 3.7 }, seed: { value: i * 1.9 + 0.3 }, lit: { value: 1 } } }));
+    const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ ...flameSrc, uniforms: { nz: { value: nzTex }, t: { value: i * 3.7 }, seed: { value: i * 1.9 + 0.3 }, lit: { value: 1 } } }));
     m.position.set(fp.x + x, 0.19, fp.z - 0.09 + i * 0.014); m.rotation.y = ry; m.renderOrder = 5; scene.add(m); return m; });
+
+  // the painted flames: the same flame worked out here instead of on the graphics chip, 24 pictures of it on one sheet, shown in turn
+  const FC = 6, FR = 4, FW = 64, FH = 80; let flameWay = 'drawn', flameSaw = [];
+  function paintedFlames() {
+    const c = document.createElement('canvas'); c.width = FC * FW; c.height = FR * FH; const g = c.getContext('2d'), im = g.createImageData(c.width, c.height);
+    const wrap = v => ((Math.floor(v) % NZ) + NZ) % NZ, N = (x, y) => nz[wrap(y * 32) * NZ + wrap(x * 32)], ss = (a, b, v) => { v = Math.max(0, Math.min(1, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
+    for (let f = 0; f < FC * FR; f++) for (let j = 0; j < FH; j++) for (let i = 0; i < FW; i++) {
+      const x = (i + 0.5) / FW * 2 - 1, y = 1 - (j + 0.5) / FH, t = f * 0.05, sway = (N(y * 1.5 + 0.3, t * 0.7) - 0.5) * 0.55 * y, n1 = N((x + sway) * 2.2 + 0.9, y * 2.6 - t * 1.9), n2 = N((x + sway) * 5 - 0.3, y * 5 - t * 3.1);
+      const ht = (1 - Math.abs(x + sway) * 1.25) * (0.5 + 0.8 * n1) - y * (1.05 - 0.3 * n2), k1 = ss(0, 0.35, ht), k2 = ss(0.25, 0.7, ht), k3 = ss(0.65, 1, ht) * (1 - y);
+      const col = [[0.8, 1, 1, 1], [0.1, 0.42, 0.8, 0.96], [0.02, 0.05, 0.32, 0.78]].map(v => { let r = v[0] + (v[1] - v[0]) * k1; r += (v[2] - r) * k2; return r + (v[3] - r) * k3; });
+      const o = (((f / FC | 0) * FH + j) * c.width + (f % FC) * FW + i) * 4, edge = i < 1 || i > FW - 2 || j < 1 ? 0 : 1;
+      col.forEach((v, n) => { im.data[o + n] = Math.min(255, v * 285); }); im.data[o + 3] = edge * 255 * ss(0, 0.3, ht) * ss(0, 0.05, y) * (0.78 + 0.22 * n2);
+    }
+    g.putImageData(im, 0, 0);
+    flames.forEach((m, i) => {
+      const tx = new THREE.CanvasTexture(c); tx.repeat.set(1 / FC, 1 / FR); tx.generateMipmaps = false; tx.minFilter = THREE.LinearFilter;
+      m.material = new THREE.MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }); m.userData.at = i * 7; });
+    flameWay = 'painted'; flameStep(0);
+  }
+  function flameStep(d) {
+    flames.forEach(m => {
+      if (flameWay === 'drawn') { m.material.uniforms.t.value = (m.material.uniforms.t.value + d) % 80; return; }      // 80: every scroll is back where it started, so nothing jumps
+      m.userData.at = (m.userData.at + d / 0.05) % (FC * FR); const f = Math.floor(m.userData.at); m.material.map.offset.set((f % FC) / FC, 1 - (1 + (f / FC | 0)) / FR); });
+  }
+  function flameLook() {       // how much the flames change a small picture of the hearth: with them, less without them
+    const rt = new THREE.WebGLRenderTarget(48, 48), e = new THREE.PerspectiveCamera(40, 1, 0.05, 30), px = [new Uint8Array(9216), new Uint8Array(9216)];
+    e.position.set(fp.x, 0.75, fp.z + 1.3); e.lookAt(fp.x, 0.42, fp.z); e.updateMatrixWorld(); const was = flames.map(m => m.visible), mv = mirror && mirror.visible; if (mirror) mirror.visible = false;
+    try { [true, false].forEach((v, i) => { flames.forEach(m => { m.visible = v; }); renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, e); renderer.readRenderTargetPixels(rt, 0, 0, 48, 48, px[i]); }); }
+    finally { renderer.setRenderTarget(null); flames.forEach((m, i) => { m.visible = was[i]; }); if (mirror) mirror.visible = mv; rt.dispose(); }
+    let n = 0; for (let i = 0; i < 9216; i += 4) if (Math.max(Math.abs(px[0][i] - px[1][i]), Math.abs(px[0][i + 1] - px[1][i + 1])) > 14) n++; return n / 2304 * 100;
+  }
+  function flameCheck() {
+    if (!flames.length) return; const look = () => { let n = 0; try { n = flameLook(); } catch (e) {} flameSaw.push(flameWay + ' ' + n.toFixed(1) + '%'); return n; };
+    if (q.get('flame') === 'painted') { paintedFlames(); look(); return; }
+    if (look() < 2 || q.get('failflame')) { paintedFlames(); look(); }
+  }
 
   /* ---------- the shine: an all-round picture of the room as it is lit now, for polished things to reflect ---------- */
   const cubeRT = new THREE.WebGLCubeRenderTarget(128, { type: THREE.HalfFloatType }), cube = new THREE.CubeCamera(0.1, 20, cubeRT);
@@ -323,7 +371,7 @@ async function main() {
   function tick() {
     if (document.hidden || !on.fire || banked) return;
     if (performance.now() > idleAt) { bank(true); return; }
-    clock += 0.05; flames.forEach(m => { m.material.uniforms.t.value += 0.05; });
+    clock += 0.05; flameStep(0.05);
     flick = 0.86 + 0.1 * Math.sin(clock * 11.3) * Math.sin(clock * 3.1) + 0.06 * Math.sin(clock * 23.7); weights(); draw();
   }
   function run() { clearInterval(timer); timer = 0; if (!calm && !still && on.fire && !banked) timer = setInterval(tick, 50); }
@@ -375,7 +423,7 @@ async function main() {
       if (now - t0 < 2000) requestAnimationFrame(spin);
       else { yaw = y0; testing = false; const i = renderer.info;
         el.style.bottom = document.querySelector('.pb-bot').offsetHeight + 6 + 'px'; el.textContent = Math.round(n / ((now - t0) / 1000)) + ' frames a second\n' + Math.round(tris / 1000) + ' thousand triangles, ' + i.render.calls + ' draws\n' +
-          renderer.domElement.width + ' × ' + renderer.domElement.height + ' pixels\nlight: ' + seen.join(', ') + '\n' + chip(); draw(); }
+          renderer.domElement.width + ' × ' + renderer.domElement.height + ' pixels\nlight: ' + seen.join(', ') + '\nflames: ' + (flameSaw.join(', then ') || 'none') + '\n' + chip(); draw(); }
     })(t0);
   });
 
@@ -383,7 +431,7 @@ async function main() {
   function hour(first) { const was = day.level; daylight(); if (first || Math.abs(day.level - was) > 0.004) { shine(); eye(first === true ? true : undefined); draw(); } }
   if (window.PecSky) window.PecSky.wx(c => { wxNow = c; hour(true); });
   setInterval(() => { if (!document.hidden) hour(); }, 60000);
-  lens(); place(); flames.forEach(m => { m.visible = true; }); daylight(); shine(); check(); if (way) shine(); eye(true); run(); draw();
+  lens(); place(); flames.forEach(m => { m.visible = true; }); daylight(); shine(); check(); if (way) shine(); flameCheck(); eye(true); run(); draw();
   $('pb-wait').remove();
-  window.__pb = { seen, way: () => way, look: lookAt, on, set, go, bank, shine, draw, state: () => ({ on: { ...on }, banked, stop, frames, running: !!timer, tris, day: { level: +day.level.toFixed(3), alt: +day.alt.toFixed(1), cloud: day.cloud }, panels: panels.map(p => p.el.style.visibility) }), view: (y, p) => { yaw = y; pitch = p; draw(); }, renderer, scene, camera };
+  window.__pb = { seen, flameSaw, flames, painted: () => { if (flameWay === 'drawn') { paintedFlames(); draw(); } }, way: () => way, look: lookAt, on, set, go, bank, shine, draw, state: () => ({ on: { ...on }, banked, stop, frames, running: !!timer, tris, day: { level: +day.level.toFixed(3), alt: +day.alt.toFixed(1), cloud: day.cloud }, panels: panels.map(p => p.el.style.visibility) }), view: (y, p) => { yaw = y; pitch = p; draw(); }, renderer, scene, camera };
 }
