@@ -29,11 +29,24 @@ WORK = os.environ.get('PEC_BAKE_DIR', '/home/claude/scratch/parlor-bake'); os.ma
 DEST = os.path.join(ROOT, 'assets', 'parlor-baked')
 BLEND = os.path.join(WORK, 'scene.blend')
 W, D, Hh = 5.4, 5.0, 3.2
-SOURCES = ('gas', 'fire', 'lamp', 'sky')
+SOURCES = ('gas', 'fire', 'lamp', 'sky', 'sconce')
 DIM = {'bark': .1}                                  # the logs sit inside the fire's own light, which bleached them pale; the page takes their light down so they read as charred wood
 WIN = (-.1, 1.15, 1.0, 1.65)                        # the street window, in the left wall: its middle along the wall, width, sill height, height
 GROUPS = {'shell': 4096, 'things': 4096}           # the size of each mesh's colour map
 STAND = ((0, -1.7, 1.5), (0, 2.5, 1.15), 52)       # where the visitor first stands, what they look at, and the lens (degrees, up and down)
+# THE WHOLE ROOM (28 Dec 2026, segment 1 of the rebuild). Which way is which: the house fronts north, and the street window is in the
+# left wall (-x), so -x is north, the fireplace wall (+y) is west, +x is south, and the wall behind the visitor (-y) is the wall the
+# front hall is on the other side of. In the hall's plan (room3d_hall.py) the parlor door is on the hall's left wall, 3.05 m back from
+# the front of the house; with the parlor's north wall flush with the front of the house, that puts the door at x = -W/2 + 3.05.
+DOOR = (-W / 2 + 3.05, .95, 2.2)                    # along the back wall, width, height
+# the tappable things and where they are, for the page (segment 2): a box each in room metres, x0 x1 y0 y1 z0 z1
+TAPS = {'parlordoor': [DOOR[0] - .5, DOOR[0] + .5, -D / 2 - .1, -D / 2 + .15, 0, DOOR[2]], 'organ': [W / 2 - .65, W / 2, -.95, .35, 0, 2.15],
+        'chinacase': [W / 2 - .45, W / 2, -2.5, -1.4, 0, 2.1], 'settee': [-2.5, -1.7, -2.15, -.55, 0, 1.2], 'teatable': [-1.65, -.75, -1.45, -.55, .6, .95],
+        'decanter': [-1.75, -1.15, -2.5, -2.0, .8, 1.15], 'picture_flight': [-1.8, -1.1, -2.5, -2.4, 1.3, 2.3], 'picture_isle': [1.45, 2.45, 2.3, 2.5, 1.3, 2.15],
+        'picture_nightmare': [-2.45, -1.45, 2.3, 2.5, 1.3, 2.15], 'sconce0': [2.3, 2.7, -1.35, -1.05, 1.65, 2.0], 'sconce1': [2.3, 2.7, .85, 1.15, 1.65, 2.0]}
+STANDS = {'door': ((DOOR[0], -1.9, 1.5), (0, 2.5, 1.15), 52),              # just inside the door, looking at the fire (the first stand)
+          'fire': ((.3, 1.0, 1.5), (DOOR[0], -2.5, 1.1), 60),              # by the hearth, looking back at the door
+          'window': ((-1.6, -1.2, 1.5), (2.7, .3, 1.2), 60)}               # by the window, looking at the organ wall
 
 
 def dial_png():
@@ -50,6 +63,132 @@ def dial_png():
 
 def light(name, loc, energy, col, radius):
     o = point(loc, energy, col, radius, name=name); return o
+
+
+# -------------------------------------------------------------------------------------------------------------- the furniture for the
+# other three walls (28 Dec). Each piece is built from the house's own helpers so it matches the chairs and the chimneypiece.
+def settee(loc, ang, wood, uph, w=1.5):
+    """a Victorian settee: a buttoned back with a serpentine crest, rolled arms, a deep seat on turned legs. Faces -y in its own frame."""
+    P = PF._placer(loc, ang); rz = (0, 0, ang); parts = []
+    parts += PF.cushion((w, .62, .22), P(0, 0, .35), ang, uph, .3)                                      # the seat
+    parts += PF.cushion((w - .1, .5, .12), P(0, -.04, .52), ang, uph, .7)                               # the loose cushion
+    parts += PF.cushion((w - .02, .18, .62), P(0, .26, .78), ang, uph, .35, tufts=7, tuft_m=wood)       # the buttoned back
+    parts.append(cyl(.09, w * .7, P(0, .3, 1.1), wood, rot=(0, math.pi / 2, ang), verts=20, bevel=.004))   # the crest rail
+    parts.append(sph(.11, P(0, .3, 1.14), wood, (.9, .6, .7)))                                        # its carved middle
+    for sx in (-1, 1):
+        parts.append(cyl(.075, .55, P(sx * (w / 2 - .06), .0, .64), uph, rot=(math.pi / 2, 0, ang), verts=20))   # the rolled arm
+        parts += PF.cushion((.12, .55, .3), P(sx * (w / 2 - .06), 0, .5), ang, uph, .3)
+        parts.append(cyl(.065, .05, P(sx * (w / 2 - .06), -.3, .64), wood, rot=(math.pi / 2, 0, ang), verts=20))  # the arm's roundel
+        for sy in (-.26, .24):
+            parts.append(lathe([(.025, 0), (.035, .02), (.025, .06), (.038, .1), (.042, .17), (.03, .23)], P(sx * (w / 2 - .12), sy, .0), wood, segs=16))
+    parts.append(box((w - .1, .03, .05), P(0, -.3, .24), wood, .01, rot=rz))                           # the show-wood front rail
+    return parts
+
+def tea_table(loc, wood, r=.42, h=.7):
+    """a round tilt-top tea table on a turned pillar with three cabriole-ish feet, with a tray, a teapot and two cups"""
+    x, y, z = loc; parts = [cyl(r, .025, (x, y, z + h - .012), wood, verts=48, bevel=.006)]
+    parts.append(lathe([(.03, 0), (.05, .02), (.035, .06), (.06, .12), (.045, .2), (.07, .3), (.04, .4), (.055, .5), (.03, .58), (.09, .62), (.1, h - .03)], (x, y, z), wood, segs=24))
+    for k in range(3):
+        a = k * 2 * math.pi / 3 + .5
+        parts.append(box((.3, .05, .05), (x + math.cos(a) * .15, y + math.sin(a) * .15, z + .03), wood, .012, rot=(0, 0, a)))
+        parts.append(sph(.035, (x + math.cos(a) * .29, y + math.sin(a) * .29, z + .03), wood, (1, .8, .8)))
+    silver = mat('silver', (.85, .85, .8), metal=1, rough=.2); china = mat('china', (.93, .92, .88), rough=.2, coat=.6)
+    parts.append(cyl(.26, .012, (x, y, z + h + .006), silver, verts=48, bevel=.004))                   # the tray
+    parts.append(lathe([(.03, 0), (.07, .02), (.085, .07), (.07, .13), (.035, .15), (.04, .16), (.012, .17), (.016, .185)], (x - .06, y + .05, z + h + .012), china, segs=28))   # the teapot, lid and knob
+    parts.append(cyl(.011, .13, (x + .02, y + .05, z + h + .1), china, rot=(0, .5, 0), verts=10, bevel=0))                                        # its spout
+    parts.append(bpy.context.active_object if not bpy.ops.mesh.primitive_torus_add(major_radius=.045, minor_radius=.008, location=(x - .14, y + .05, z + h + .09), rotation=(math.pi / 2, 0, 0)) else None)
+    bpy.context.active_object.data.materials.append(china); parts[-1] = bpy.context.active_object                                                  # its handle
+    for (cx, cy) in ((.12, -.1), (-.12, -.12)):
+        parts.append(lathe([(.03, 0), (.028, .005), (.04, .05), (.042, .06)], (x + cx, y + cy, z + h + .012), china, segs=20))
+        parts.append(cyl(.055, .006, (x + cx, y + cy, z + h + .014), china, verts=24, bevel=.002))
+    return parts
+
+def china_case(loc, ang, wood, size=(1.0, .42, 2.05)):
+    """a cabinet: panelled doors below, open shelves of china above, a moulded cornice. The front is at -y in its own frame."""
+    w, d, h = size; P = PF._placer(loc, ang); rz = (0, 0, ang)
+    parts = PF.panel_case((w, d, .88), loc, ang, wood, cols=2, rows=1, kind='doors', cornice=0, plinth=.1)
+    parts.append(box((w + .04, d + .03, .04), P(0, -.01, .9), wood, .008, rot=rz))                      # the waist moulding
+    parts.append(box((w, .03, h - .92), P(0, d / 2 - .03, .92 + (h - .92) / 2), wood, .004, rot=rz))      # the back board of the upper part, open at the front
+    for sx in (-1, 1): parts.append(box((.05, d - .04, h - .92), P(sx * (w / 2 - .025), .0, .92 + (h - .92) / 2), wood, .004, rot=rz))
+    shelves = [.92 + k * (h - .98) / 3 for k in range(1, 3)] + [h - .06]
+    for zs in shelves: parts.append(box((w - .1, d - .02, .025), P(0, 0, zs), wood, .004, rot=rz))
+    parts.append(box((w + .06, d + .05, .05), P(0, -.015, h - .025), wood, .01, rot=rz))                # the cornice
+    china = mat('china', (.93, .92, .88), rough=.2, coat=.6); blue = mat('bluechina', (.2, .3, .55), rough=.2, coat=.6)
+    rng = __import__('random').Random(11)
+    for (i, zs) in enumerate([.92] + shelves[:-1]):
+        n = 3 if i != 1 else 4
+        for k in range(n):
+            u = -w / 2 + .12 + (k + .5) * (w - .24) / n; m_ = china if (i + k) % 2 else blue
+            prof = [[(.045, 0), (.05, .02), (.035, .1), (.06, .18), (.05, .24), (.04, .26)], [(.07, 0), (.075, .01), (.04, .03), (.035, .09), (.055, .13), (.06, .14)],
+                    [(.06, 0), (.062, .004), (.02, .006), (.0, .006)]][rng.randrange(3)]
+            parts.append(lathe(prof, P(u, -.05 + rng.uniform(-.04, .04), zs + .013), m_, segs=24))
+    return parts
+
+def organ(loc, ang, wood, brass, keys_w, keys_b):
+    """a parlor reed organ: a tall case with a music rack and a shelf gallery, a fall of keys, a row of stop knobs, two carpet-covered
+    pedals. The player sits at -y in its own frame."""
+    P = PF._placer(loc, ang); rz = (0, 0, ang); parts = []; w, d = 1.22, .6
+    parts.append(box((w, d, .72), P(0, .02, .46), wood, .006, rot=rz))                                   # the lower case
+    parts.append(box((w + .04, d + .02, .1), P(0, .01, .05), wood, .01, rot=rz))
+    for sx in (-1, 1): parts.append(box((w / 2 - .12, .015, .5), P(sx * (w / 4 - .01), -.285, .43), wood, .01, rot=rz))      # raised panels on the front
+    parts.append(box((w, .3, .08), P(0, -.14, .86), wood, .006, rot=rz))                                 # the key bed
+    nk = 49; kw = (w - .2) / nk
+    for k in range(nk):
+        u = -w / 2 + .1 + (k + .5) * kw
+        parts.append(box((kw - .0015, .13, .012), P(u, -.2, .91), keys_w, 0, rot=rz))
+        if k % 7 in (1, 2, 4, 5, 6) and k < nk - 1:
+            parts.append(box((kw * .55, .08, .014), P(u + kw / 2, -.17, .922), keys_b, 0, rot=rz))
+    for sx in (-1, 1): parts.append(box((.1, .3, .08), P(sx * (w / 2 - .05), -.14, .94), wood, .006, rot=rz))   # the key cheeks
+    parts.append(box((w - .2, .05, .05), P(0, -.05, 1.0), wood, .004, rot=rz))                           # the stop rail
+    for k in range(11):
+        u = -w / 2 + .14 + (k + .5) * (w - .28) / 11
+        parts.append(lathe([(.012, 0), (.014, .02), (.01, .05), (.015, .06)], P(u, -.08, .985), mat('stopknob', (.08, .05, .035), rough=.3, coat=.6), segs=12, rot=(math.pi / 2, 0, ang)))
+    parts.append(box((w, .25, .95), P(0, .17, 1.37), wood, .006, rot=rz))                                # the upper case
+    parts.append(box((w - .3, .02, .5), P(0, .03, 1.37), wood, .004, rot=rz))                            # the music rack's panel
+    for k in range(-2, 3):                                                                               # its fretwork
+        parts.append(box((.025, .02, .44), P(k * .11, .015, 1.37), wood, .004, rot=rz)); parts.append(cyl(.03, .02, P(k * .11, .015, 1.37), wood, rot=(math.pi / 2, 0, ang), verts=16, bevel=.003))
+    parts.append(box((w - .26, .06, .03), P(0, .0, 1.12), wood, .004, rot=rz))                           # the music ledge
+    parts.append(box((w + .06, d + .04, .04), P(0, .02, 1.86), wood, .01, rot=rz))                       # the top shelf
+    parts.append(box((w - .1, .04, .22), P(0, .28, 1.99), wood, .006, rot=rz))                           # the gallery back
+    for sx in (-1, 1):
+        parts.append(lathe([(.02, 0), (.028, .02), (.016, .1), (.024, .2), (.018, .24)], P(sx * (w / 2 - .04), .04, 1.88), wood, segs=12))
+        parts.append(lathe([(.03, 0), (.04, .02), (.02, .08), (.035, .14), (.025, .18)], P(sx * .45, -.08, 1.88), brass, segs=20))   # a pair of candle sconces on the top
+        parts.append(cyl(.01, .1, P(sx * .45, -.08, 2.1), mat('wax', (.9, .86, .74), rough=.5), verts=12, bevel=0))
+        parts.append(box((.24, .14, .03), P(sx * .25, -.5, .06), mat('pedalcarpet', (.3, .08, .06), rough=.95), .004, rot=(.35, 0, ang)))   # the pedals
+    parts.append(box((.5, .32, .05), P(0, -.78, .47), wood, .008, rot=rz))                               # the stool
+    parts += PF.cushion((.46, .28, .07), P(0, -.78, .52), ang, mat('stooluph', (.3, .08, .06), rough=.9, sheen=1), .4)
+    for sx in (-1, 1):
+        for sy in (-1, 1): parts.append(lathe([(.025, 0), (.03, .02), (.02, .1), (.03, .25), (.025, .35), (.035, .44)], P(sx * .2, -.78 + sy * .12, 0), wood, segs=12))
+    return parts
+
+def pier_table(loc, ang, wood, brass):
+    """a narrow table against the wall, with a tray, a decanter and two glasses on it"""
+    parts = PF.turned_table(loc, ang, wood, w=1.0, d=.42, h=.8, drawer=False)
+    x, y, z = loc; P = PF._placer(loc, ang)
+    parts.append(box((.5, .32, .01), P(0, 0, .805), brass, .003, rot=(0, 0, ang)))
+    glass = mat('decanter', (.7, .6, .35), rough=.05, coat=1, alpha=.55)
+    parts.append(lathe([(.03, 0), (.07, .02), (.075, .12), (.05, .18), (.02, .22), (.022, .29), (.035, .31), (.02, .33), (.0, .34)], P(-.1, 0, .81), glass, segs=24))
+    for dx in (.08, .18): parts.append(lathe([(.02, 0), (.022, .005), (.012, .02), (.012, .08), (.03, .1), (.038, .16), (.035, .18)], P(dx, .04 * (1 if dx > .1 else -1), .81), glass, segs=20))
+    return parts
+
+def sconce(loc, ax, brass, shade_m, name):
+    """a gas bracket on a wall: a round back plate, an arm out into the room, a tap, a gallery and a tulip shade, with its light
+    inside. ax is -1 or 1: which way the arm points along x."""
+    x, y, z = loc; parts = [cyl(.05, .012, (x, y, z), brass, rot=(0, math.pi / 2, 0), verts=24), cyl(.03, .03, (x + ax * .015, y, z), brass, rot=(0, math.pi / 2, 0), verts=16)]
+    parts.append(cyl(.009, .2, (x + ax * .1, y, z + .01), brass, rot=(0, math.pi / 2, 0), verts=10, bevel=0))
+    parts.append(cyl(.009, .09, (x + ax * .2, y, z + .05), brass, verts=10, bevel=0))
+    parts.append(box((.012, .04, .008), (x + ax * .1, y, z - .02), brass, .002))
+    parts.append(lathe([(.012, 0), (.02, .012), (.045, .02), (.047, .03), (.02, .034)], (x + ax * .2, y, z + .09), brass, segs=24))
+    g = lathe([(.03, 0), (.062, .03), (.075, .075), (.068, .12), (.058, .15), (.066, .17)], (x + ax * .2, y, z + .115), shade_m, segs=32); g.visible_shadow = False; parts.append(g)
+    light(name, (x + ax * .2, y, z + .2), 16, (1, .78, .5), .05)
+    return parts
+
+def footstool(loc, ang, wood, uph):
+    parts = PF.cushion((.44, .32, .12), loc[:2] + (loc[2] + .24,), ang, uph, .5)
+    P = PF._placer(loc, ang)
+    for sx in (-1, 1):
+        for sy in (-1, 1): parts.append(lathe([(.02, 0), (.028, .015), (.018, .06), (.026, .12), (.02, .18)], P(sx * .17, sy * .11, 0), wood, segs=12))
+    return parts
 
 
 def build():
@@ -70,8 +209,8 @@ def build():
     iron = mat('grateiron', (.02, .02, .022), metal=.7, rough=.45)
     FY = D / 2
     # ---------------------------------------------------------------- the shell, and the chimney breast with a real firebox in it
-    wt, ww, wsill, wh = WIN
-    room_shell(W, D, Hh, wall, wains, floor, ceil, trim, dado=.95, rail=2.4, gaps={'left': (wt - ww / 2, wt + ww / 2, wsill + wh)})
+    wt, ww, wsill, wh = WIN; dt, dwid, dhgt = DOOR
+    room_shell(W, D, Hh, wall, wains, floor, ceil, trim, dado=.95, rail=2.4, gaps={'left': (wt - ww / 2, wt + ww / 2, wsill + wh), 'back': (dt - dwid / 2 - .1, dt + dwid / 2 + .1, dhgt + .12)})
     # the wall under the window, with its wainscot, skirting and rail carried across (the shell's opening runs to the floor, like a door's)
     LX = -W / 2
     box((.1, ww, wsill), (LX - .05, wt, wsill / 2), wall, 0); box((.03, ww, .95), (LX + .015, wt, .475), wains, .004)
@@ -174,8 +313,30 @@ def build():
         me.materials.append(redv); so_ = co_.modifiers.new('s', 'SOLIDIFY'); so_.thickness = .008
     ld = bpy.data.lights.new('L_sky', 'AREA'); ld.shape = 'RECTANGLE'; ld.size = wh; ld.size_y = ww; ld.energy = 220; ld.color = (1, 1, 1)
     lo = bpy.data.objects.new('L_sky', ld); bpy.context.collection.objects.link(lo); lo.location = (LX - .2, wt, wsill + wh / 2); lo.rotation_euler = (0, -math.pi / 2, 0); lo.visible_camera = False
-    # ---------------------------------------------------------------- a picture either side of the breast
+    # ---------------------------------------------------------------- a picture either side of the breast: Fuseli's Nightmare and Böcklin's Isle
     frame_pic(os.path.join(ROOT, 'assets', 'house', 'paintings', 'nightmare.png'), .92, .76, (-1.95, FY - .06, 1.72), (math.pi / 2, 0, 0), gilt, border=.08)
+    frame_pic(os.path.join(ROOT, 'assets', 'house', 'paintings', 'isle.png'), .92, .69, (1.95, FY - .06, 1.72), (math.pi / 2, 0, 0), gilt, border=.08)
+    # ================================================================ THE OTHER THREE WALLS (28 Dec, segment 1 of the rebuild)
+    # ---------------------------------------------------------------- behind the visitor (y = -D/2, the hall's wall): the real door to the
+    # hall, the hall's own six-panel door (so the two sides agree), and a pier table with the decanter under a picture
+    BY = -D / 2
+    doorwood = mat('parlordoor', (.13, .06, .03), rough=.35, tex=T['woodv'], scale=1, amt=.4, coat=.5)
+    door(BY, 'x', dt, dwid, dhgt, doorwood, trim, brass, 'parlordoor')
+    pier_table((-1.45, BY + .24, 0), 0, wains, brass)
+    frame_pic(os.path.join(ROOT, 'assets', 'house', 'paintings', 'flight.png'), .58, .8, (-1.45, BY + .06, 1.78), (math.pi / 2, 0, math.pi), gilt, border=.07)
+    # ---------------------------------------------------------------- the window wall (x = -W/2, north): a settee in the window's light,
+    # a tea table laid for callers, a chair drawn up to it
+    settee((-2.05, -1.35, 0), math.pi / 2, wains, redv)
+    tea_table((-1.2, -1.0, 0), wains)
+    chair((-.95, -1.95, 0), math.atan2(-1.0 - -1.95, -1.2 - -.95) - math.pi / 2, wains, redv)
+    footstool((-1.07, 1.52, 0), math.pi - .8, wains, redv)
+    # ---------------------------------------------------------------- the fourth wall (x = +W/2, south, no window): the parlor organ, the
+    # china cabinet, and a gas bracket either side so the wall has light of its own when the gasolier is out
+    RX = W / 2
+    organ((RX - .34, -.3, 0), -math.pi / 2, wains, brass, mat('ivory', (.9, .86, .74), rough=.35, coat=.3), ebony)
+    china_case((RX - .22, -1.95, 0), -math.pi / 2, wains)
+    sshade = mat('glow_sconce_shade', (.95, .9, .78), rough=.35, emit=((1, .78, .5), 2.2)); sshade['emit'] = 2.2
+    for (sy, nm) in ((-1.2, 'L_sconce0'), (1.0, 'L_sconce1')): sconce((RX - .006, sy, 1.75), -1, brass, sshade, nm)
 
     # ================================================================ two meshes, each with one map layout
     # the glowing things (globes, lamp shade, embers) stay a mesh of their own: they must not shadow the lights inside them, and the page
@@ -281,6 +442,9 @@ def ref():
     s = opened(); on = tuple(x for x in os.environ.get('PEC_REF', 'gas,fire,lamp').split(',') if x); sources(s, on)
     s.cycles.samples = int(os.environ.get('PEC_SAMPLES', 64)); s.cycles.use_denoising = True
     s.render.resolution_x, s.render.resolution_y = 1200, 750; s.render.filepath = os.path.join(WORK, 'ref-%s%s.png' % ('-'.join(on), os.environ.get('PEC_TAG', '')))
+    if os.environ.get('PEC_STAND'):                                                       # one of the named stands
+        a, b, f = STANDS[os.environ['PEC_STAND']]; a = Vector(a); b = Vector(b)
+        s.camera.location = a; s.camera.rotation_euler = (b - a).to_track_quat('-Z', 'Y').to_euler(); s.camera.data.angle_y = math.radians(f)
     if os.environ.get('PEC_CAM'):                                                         # another view: "x,y,z;x,y,z;lens" (stand, look at, degrees)
         a, b, f = os.environ['PEC_CAM'].split(';'); a = Vector([float(v) for v in a.split(',')]); b = Vector([float(v) for v in b.split(',')])
         s.camera.location = a; s.camera.rotation_euler = (b - a).to_track_quat('-Z', 'Y').to_euler(); s.camera.data.angle_y = math.radians(float(f))
@@ -304,7 +468,8 @@ def encode(name, src, mask):
     return top
 
 def export():
-    os.makedirs(DEST, exist_ok=True); s = opened(); info = {'stand': STAND[0], 'look': STAND[1], 'fov': STAND[2], 'size': [W, D, Hh], 'win': list(WIN), 'mats': {}, 'tops': {}, 'lights': {}}
+    os.makedirs(DEST, exist_ok=True); s = opened(); info = {'stand': STAND[0], 'look': STAND[1], 'fov': STAND[2], 'size': [W, D, Hh], 'win': list(WIN), 'mats': {}, 'tops': {}, 'lights': {},
+                                                           'stands': {k: {'at': v[0], 'look': v[1], 'fov': v[2]} for k, v in STANDS.items()}, 'door': list(DOOR), 'taps': TAPS, 'sources': list(SOURCES)}
     for o in bpy.data.objects:
         if o.type == 'LIGHT': info['lights'][o.name] = {'at': [round(v, 4) for v in o.location], 'watts': o.data.energy, 'col': [round(v, 3) for v in o.data.color], 'r': round(o.data.shadow_soft_size, 4)}
     for m in bpy.data.materials:
