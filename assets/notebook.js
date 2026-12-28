@@ -73,9 +73,9 @@
       want += "<h3>The Works</h3>" + list([].concat(bones.length < 10 ? ["<li><b>" + n(10 - bones.length, "bone", "bones") + "</b><span>Behind the brass keyholes above.</span></li>"] : [],
         ["<li><b>The organs</b><span>They arrive with the episodes, a jar at a time.</span></li>", "<li><b>The coat</b><span>Arrives with the finale, April 11.</span></li>"]));
     }
-    // Atticus's notes, kept so you can look back at them. Marie's devices only, like the rest of Keeping House for now (keeping.js)
+    // Atticus's notes, kept so you can look back at them (keeping.js; open to everyone who plays since 27 Dec)
     // and her pages: what she found while a question had her, if you brought her back (27 Dec)
-    var kept = null, pages = null; try { if (localStorage.getItem("pec-curator") === "1" && K.settings.get("house")) { var kh = JSON.parse(localStorage.getItem("pec-keeping") || "{}") || {}; kept = kh.notes; pages = kh.pages; } } catch (e) {}
+    var kept = null, pages = null; try { if (K.settings.get("house")) { var kh = JSON.parse(localStorage.getItem("pec-keeping") || "{}") || {}; kept = kh.notes; pages = kh.pages; } } catch (e) {}
     if (kept || pages) have += "<h3>Keeping House</h3>" + list(Object.keys(pages || {}).map(function (q) { return "<li><b>A page of Petunia’s notes</b><span>On " + esc(q) + ": “" + esc(String(pages[q])) + "”</span></li>"; })
       .concat(Object.keys(kept || {}).map(function (k) { return "<li><b>A note from Atticus</b><span>“" + esc(String(kept[k])) + "”</span></li>"; })));
     return { have: have || "<p>Nothing yet. The hints are on the next page.</p>", want: want };

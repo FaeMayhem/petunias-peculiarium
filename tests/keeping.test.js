@@ -84,12 +84,16 @@ for (const size of Object.keys(T.SIZES)) {
     } finally { await v.close(); }
   });
 }
-test('a visitor who has joined Keeping House sees nothing of it yet, and never downloads it', async () => {
+test('a visitor who has joined Keeping House sees the neighbours in the house (opened 27 Dec); the backstage panel stays Marie’s; one who hasn’t joined downloads nothing', async () => {
   const v = await T.visitor(house, 'phone', { 'pec-games': { signed: true, house: true, works: false }, 'pec-member-backstage': '1' }), p = v.page, asked = []; p.on('request', (r) => asked.push(r.url()));
   try {
-    await T.enter(p); await p.waitForTimeout(2500); assert.equal(await p.locator('.kh-inhouse').count(), 0); await p.goto('/backstage-7q2x.html'); await p.waitForTimeout(900);
-    assert.equal(await p.locator('#keeping-house').isVisible(), false); assert.equal(asked.filter((u) => /keeping\.js/.test(u)).length, 0); assert.deepEqual(v.seen.errors, []);
+    await T.enter(p); await p.locator('.kh-inhouse').waitFor(); assert.match(await p.locator('.kh-inhouse').innerText(), /Petunia is|Atticus/); await p.goto('/backstage-7q2x.html'); await p.waitForTimeout(900);
+    assert.equal(await p.locator('#keeping-house').isVisible(), false); assert.ok(asked.some((u) => /keeping\.js/.test(u))); assert.deepEqual(v.seen.errors, []);
   } finally { await v.close(); }
+  const w = await T.visitor(house, 'phone', { 'pec-games': { signed: true, house: false, works: false } }), q = w.page, got = []; q.on('request', (r) => got.push(r.url()));
+  try {
+    await T.enter(q); await q.waitForTimeout(2500); assert.equal(await q.locator('.kh-inhouse').count(), 0); assert.equal(got.filter((u) => /keeping\.js/.test(u)).length, 0); assert.deepEqual(w.seen.errors, []);
+  } finally { await w.close(); }
 });
 test('watching the neighbours on an ordinary day saves nothing', async () => {
   const v = await T.visitor(house, 'desktop', HERS), p = v.page;
@@ -141,7 +145,7 @@ test('backstage, Marie can start one, skip ahead, and send for Atticus', async (
   } finally { await v.close(); }
 });
 test('the page about it is in the rule book on Marie’s devices, and nowhere for a visitor', async () => {
-  for (const [who, store, want] of [['Marie', HERS, true], ['a visitor', { 'pec-games': HERS['pec-games'] }, false]]) {
+  for (const [who, store, want] of [['Marie', HERS, true], ['a visitor', { 'pec-games': HERS['pec-games'] }, true]]) {   // open to everyone since 27 Dec
     const v = await T.visitor(house, 'phone', store), p = v.page;
     try { await p.goto('/ledger.html'); await p.waitForFunction(() => window.PeculiariumGames); const has = await p.evaluate(() => window.PeculiariumGames.pages(window.PeculiariumGames.books.find((b) => b.id === 'house')).some((x) => /takes hold/.test(x[0]))); assert.equal(has, want, who); } finally { await v.close(); }
   }
@@ -201,4 +205,20 @@ test('the speaking tube: Atticus won’t come for nothing, but comes when she’
     await p.clock.setFixedTime(boston(plus(BEGIN, 3), 760)); assert.match(await reopen(p), /she’d eaten/); assert.match(await said(p), /hat is on the hall stand/);
     assert.deepEqual(v.seen.errors, []);
   } finally { await v.close(); }
+});
+test('at her desk in the study, her bottle is on the desk and the study’s lamp can be trimmed; nowhere else', async () => {
+  const day = ALL.find((d) => { const s = K.spellOf(d); return s && s.n === 1 && s.thing.room === 'study'; }), S = K.spellOf(day);
+  const v = await T.visitor(house, 'phone', HERS), p = v.page;
+  try {
+    await p.clock.setFixedTime(boston(day, 700)); await p.goto('/'); await p.locator('.study .kh-bottle').waitFor();
+    await T.enter(p, false); await p.waitForTimeout(1600); assert.equal(await p.locator('.study .kh-bottle').count(), 1, 'the bottle should still be on the desk inside');
+    const r = await p.evaluate((k) => window.PeculiariumKeeping.coax(k), S.coax === 'potion' ? 'lamp' : 'potion'); assert.doesNotMatch(r, /Wednesday/);
+    if (S.coax === 'potion') await p.evaluate(() => document.querySelector('.study .kh-bottle').click());
+    else if (S.coax === 'lamp') await p.evaluate(() => window.PeculiariumKeeping.coax('lamp'));
+    else await p.evaluate(() => window.PeculiariumKeeping.dish(false));
+    assert.ok((await kept(p)).over); await p.waitForTimeout(1800); assert.equal(await p.locator('.study .kh-bottle').count(), 0, 'gone with her');
+    assert.deepEqual(v.seen.errors, []);
+  } finally { await v.close(); }
+  const w = await T.visitor(house, 'phone', HERS), q = w.page;   // an ordinary day: no bottle
+  try { await q.clock.setFixedTime(boston(plus(BEGIN, 8), 700)); await q.goto('/'); await q.waitForTimeout(1800); assert.equal(await q.locator('.study .kh-bottle').count(), 0); assert.deepEqual(w.seen.errors, []); } finally { await w.close(); }
 });

@@ -28,8 +28,8 @@
         ["What you get", "Two neighbours who know you. They’ll greet you, thank you, and now and then argue in front of you. Nobody can starve, and nothing goes wrong while you’re away."],
         ["Who it’s for", "Anyone who would rather potter than puzzle. Leave it off and the house still works and still talks to you; you just won’t meet the neighbours or see what they need."],
         ["Still being built", "The bathroom and kitchen work now. The neighbours move in next."],
-        // a third item of true: a draft page, shown on Marie's devices only until it goes out
-        ["When a question takes hold", "Now and then Petunia gets hold of a question, or it gets hold of her. She’ll work for hours without food, rest or her potions, and you’ll see it on her. Telling her to stop does no good. But Vesalius wants his supper, and she has never once let him go without. Let him get on with it, and don’t feed him yourself.", true]] },
+        // (a third item of true would keep a page to Marie's devices; this one went out to everyone on 27 Dec)
+        ["When a question takes hold", "Now and then Petunia gets hold of a question, or it gets hold of her. She’ll work for hours without food, rest or her potions, and you’ll see it on her. Telling her to stop does no good. But Vesalius wants his supper, and she has never once let him go without. Let him get on with it, and don’t feed him yourself. If he gives up asking, use the speaking tube in the hall."]] },
     { id: "works", name: "The Works", short: "Help Petunia assemble the Subject, one piece at a time, as the season goes on. Anatomical, and a little gruesome.",
       book: [
         ["What it is", "Petunia is building someone. Every specimen you find is also a numbered piece of him, marked with a little pencil skull. A crate in the study waits for the parts."],
@@ -213,12 +213,15 @@
     "background:rgba(30,18,10,.92);color:#f0e2c0;border:1px solid #c9a24f;border-radius:999px;padding:.35rem .5rem .35rem .9rem;font:italic .9rem/1.2 'IM Fell English',Georgia,serif;box-shadow:0 4px 14px rgba(0,0,0,.5)}" +
     "#pg-preview button{font:inherit;font-style:normal;cursor:pointer;border:1px solid #c9a24f;background:#3a2514;color:#f0e2c0;border-radius:999px;padding:.25rem .7rem}" +
     "#pg-preview button[data-a=back]{background:linear-gradient(#d9b46a,#b08a3c);color:#2b1a08}";
-  // Keeping House, phase 2 (27 Dec): the neighbours move about, in Marie's curator view only. Nobody else's browser fetches it
+  // Keeping House (27 Dec): the neighbours move about. Opened to visitors 27 Dec (Marie): anyone who ticked Keeping House fetches it;
+  // on Marie's devices always, for the backstage panel. Ticking it later loads it then
+  var fetched = false;
   function neighbours() {
     var mine = false; try { mine = localStorage.getItem("pec-curator") === "1"; } catch (e) {}
-    if (!mine || !(document.getElementById("keeping-house") || document.querySelector(".study"))) return;
-    var k = document.createElement("script"); k.src = rootUrl("assets/keeping.js?v=3"); document.head.appendChild(k);
+    if (fetched || !(mine || on("house")) || !(document.getElementById("keeping-house") || document.querySelector(".study"))) return;
+    fetched = true; var k = document.createElement("script"); k.src = rootUrl("assets/keeping.js?v=4"); document.head.appendChild(k);
   }
+  document.addEventListener("pec-games", neighbours);
   function boot() {
     neighbours();
     ledgerLink(); setTimeout(movedNote, 2500); previewTab();
