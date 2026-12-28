@@ -476,7 +476,7 @@
   var G = null;      // the open guest room
   // Marie (curator) can look into the rooms she has made ready for her guests, as they'll first see them. Nothing is saved while peeking.
   var PEEKS = { max: { name: 'Max', room: { wall: 'dragon', quilt: 'scales', lamp: 'candle', gifts: ['bedshelf', 'dragons', 'egg', 'records', 'map', 'desk', 'tunnel', 'note'], note: '(Your pillow note to Max goes here.)' } },
-                cassidy: { name: 'Cassidy', room: { wall: 'lace', quilt: 'roses', lamp: 'candle', rug: 'moth', gifts: ['tv', 'studio', 'candelabra', 'roses', 'raven', 'cameo', 'note'], note: '(Your pillow note to Cassidy goes here.)' } } };
+                cassidy: { name: 'Cassidy', room: { wall: 'lace', quilt: 'roses', lamp: 'candle', rug: 'moth', gifts: ['tv', 'studio', 'candelabra', 'roses', 'raven', 'cameo', 'note'], note: 'Cassidy,\nThe lace is black because the white had moths in it, and I grew fond of the moths. The raven bites. Offer him the crust and never the finger.\nThe little television plays your show. I stand out in the hall in my stocking feet and listen at the door, so do sing out.\nThe sheets are clean. The tea is mostly tea. Stay as long as you like.\nP. Pickman' } } };
   var PEEK = null;
   function buildRoom() {
     var H = window.PeculiariumHouse && window.PeculiariumHouse.ui; if (!H) return;
