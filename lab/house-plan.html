@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>The house, to scale · Petunia’s Peculiarium</title>
+  <base href="../">
+  <style>
+    [hidden] { display: none !important; }
+    html, body { margin: 0; height: 100%; background: #17120f; color: #e9dcc4; font: 16px Georgia, serif; overflow: hidden; }
+    #hp-stage { position: fixed; inset: 0; touch-action: none; cursor: grab; } #hp-stage canvas { display: block; }
+    #hp-labels { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+    .hp-l { position: absolute; left: 0; top: 0; text-align: center; line-height: 1.1; color: #1d120a; text-decoration: none; width: max-content; }
+    .hp-l b, .hp-l i, .hp-l u { display: block; text-shadow: 0 0 3px #fff6e0, 0 0 3px #fff6e0, 0 0 5px #fff6e0; } .hp-l b { font-weight: 600; }
+    .hp-l i, .hp-l u { font-size: .8em; text-decoration: none; } .hp-l u { font-style: normal; opacity: .8; }
+    .hp-idea { color: #dbe9f5; } .hp-idea b, .hp-idea i, .hp-idea u { text-shadow: 0 0 4px #10161c; }
+    .hp-street { color: #cbb893; font-style: italic; font-size: 15px; letter-spacing: .2em; }
+    .hp-top { position: fixed; left: 0; right: 0; top: 0; padding: max(.6rem, env(safe-area-inset-top)) 1rem .5rem; pointer-events: none; text-align: center; background: linear-gradient(rgba(23,18,15,.95), rgba(23,18,15,0)); }
+    .hp-top h1 { margin: 0; font-size: 1.15rem; font-weight: 600; } .hp-top p { margin: .15rem 0 0; font-size: .85rem; opacity: .85; }
+    #hp-floors { position: fixed; left: 0; right: 0; bottom: 0; display: flex; flex-wrap: wrap; gap: .4rem; justify-content: center; padding: .6rem .6rem max(.7rem, env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgba(23,18,15,.95)); }
+    #hp-floors button, #hp-floors a { min-height: 44px; padding: 0 .8rem; font: inherit; font-size: .95rem; color: #e9dcc4; background: #2a1c14; border: 1px solid #8f6a3a; border-radius: 4px; text-decoration: none; display: inline-flex; align-items: center; }
+    #hp-floors [aria-pressed="true"] { background: #c49a48; color: #1d120a; } #hp-floors :focus-visible { outline: 3px solid #fff3d6; }
+    .hp-far .hp-l u { display: none; }
+    .hp-shot #hp-floors, .hp-shot .hp-top p { display: none; } .hp-shot .hp-top h1 { font-size: 1.8rem; }
+  </style>
+</head>
+<body>
+  <div id="hp-stage" aria-label="The house to scale, in 3D. Drag to turn it, pinch to look closer, tap a room to go there."></div>
+  <div id="hp-labels"></div>
+  <header class="hp-top"><h1 id="hp-title">The house, to scale</h1><p>Drag to turn it, pinch to look closer, tap a room to go in. The street is nearest you.</p></header>
+  <nav id="hp-floors" aria-label="Floors"><a href="backstage-7q2x.html">← Backstage</a></nav>
+  <script>
+    // backstage only: it shows every hidden way in
+    (function () { var c = false; try { c = localStorage.getItem('pec-curator') === '1'; } catch (e) {} if (!c) location.replace('./'); })();
+  </script>
+  <script type="module" src="assets/house-plan/plan.js?v=2"></script>
+</body>
+</html>

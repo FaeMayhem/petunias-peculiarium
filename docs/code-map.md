@@ -31,6 +31,7 @@ The site is plain HTML, CSS and JavaScript with no build step. Each script is on
 | `traces.js` | The anonymous visit log | `PeculiariumTraces` | the worker |
 | `stepback.js` | The Closer/Farther slider and the Reset button in every 3D room (Marie's room, sandbox, archive, board, Copp's Hill, night shift, bells). A new 3D room should load it too: how is at the top of the file | `StepBack` | |
 | `house3d/house.js`, `house3d/house.json` | **The house in real 3D, one page** (`lab/house.html?room=...`): fetches one room at a time from `assets/<room>-baked/`, doors, lamps, taps and lines, pictures for devices without 3D. house.json says which rooms exist, which are `open` to visitors and where each door leads | `__pb` (tests) | `hours.js`, `sky.js`, three.js |
+| `house-plan/plan.js`, `house-plan/plan.json` | **The house to scale, floor by floor, in 3D** (`lab/house-plan.html`, backstage only). plan.json is written by `tools/house_plan.py`; add or move a room there, on the backstage plan and in `KEYS` together (`tests/house-plan.test.js` checks) | `__plan` (tests) | three.js |
 | `hours.js` | Petunia's hours: which rooms she keeps lit at any Boston time | `PecHours` | |
 | `turntable.js` | Turning a 3D thing in your hand (the icebox) | `spin`, `stop` | three.js |
 

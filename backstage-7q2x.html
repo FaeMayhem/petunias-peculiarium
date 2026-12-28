@@ -93,59 +93,60 @@
     </script>
 
     <h2>The house plan</h2>
-    <p class="small">Tap a room to walk straight into it. Petunia's rooms open only on your devices.</p>
+    <p class="small">Tap a room to walk straight into it. The street is at the bottom, so left and right are as you find them walking in. Petunia's rooms open only on your devices.</p>
     <div id="keeping-house" hidden></div>
-    <svg class="house-map" viewBox="0 0 420 948" role="group" aria-label="A plan of Pickman House: tap a room to go there">
+    <p><a class="hm-3d" href="lab/house-plan.html">See the house to scale, in 3D</a></p>
+    <svg class="house-map" viewBox="0 0 420 930" role="group" aria-label="A plan of Pickman House, seen from the street: tap a room to go there">
       <path class="hm-roof" d="M18 122 L210 22 L402 122 Z"/>
       <a href="./?room=roof" class="hm-room hm-roofwalk"><rect x="176" y="2" width="68" height="24"/><text x="210" y="19">Roof</text></a>
       <a href="./?room=attic" class="hm-room hm-attic"><path d="M120 116 L210 52 L300 116 Z"/><text x="210" y="102">Attic</text></a>
-      <rect class="hm-walls" x="26" y="116" width="368" height="240"/>
-      <rect class="hm-ground" x="0" y="388" width="420" height="112"/>
-      <a href="./?room=bath" class="hm-room "><rect x="30" y="120" width="72" height="80"/><text x="66.0" y="164.0">Bath</text></a>
-      <a href="./" class="hm-room"><rect x="102" y="120" width="72" height="80"/><text x="138" y="164">Study</text></a>
-      <a href="./?room=land" class="hm-room "><rect x="174" y="120" width="72" height="80"/><text x="210.0" y="164.0">Landing</text></a>
-      <a href="./?room=mine" class="hm-room hm-mine"><rect x="246" y="120" width="72" height="80"/><text x="282.0" y="164.0">Marie</text></a>
-      <a href="./?room=private" class="hm-room hm-lock"><rect x="318" y="120" width="72" height="80"/><text x="354.0" y="164.0">Petunia&#8217;s</text></a>
-      <a href="./?room=parlor" class="hm-room "><rect x="30" y="200" width="72" height="80"/><text x="66.0" y="244.0">Parlor</text></a>
-      <a href="./?room=library" class="hm-room "><rect x="102" y="200" width="72" height="80"/><text x="138.0" y="244.0">Library</text></a>
-      <a href="./?room=hall" class="hm-room "><rect x="174" y="200" width="72" height="80"/><text x="210.0" y="244.0">Hall</text></a>
-      <a href="./?room=music" class="hm-room "><rect x="246" y="200" width="72" height="80"/><text x="282.0" y="244.0">Music</text></a>
-      <a href="./?room=map" class="hm-room "><rect x="318" y="200" width="72" height="80"/><text x="354.0" y="244.0">Maps</text></a>
-      <a href="./?room=kitchen" class="hm-room "><rect x="30" y="280" width="108" height="72"/><text x="84.0" y="320.0">Kitchen</text></a>
-      <a href="./?room=glass" class="hm-room hm-glass"><rect x="138" y="280" width="108" height="72"/><text x="192.0" y="320.0">Glasshouse</text></a>
-      <a href="./?room=society" class="hm-room hm-secret"><rect x="246" y="280" width="144" height="72"/><text x="318.0" y="314.0">Society room</text><text x="318" y="332" style="font-size:10px">(the cupboard in the hall)</text></a>
-      <a href="./?room=out" class="hm-room hm-out"><rect x="30" y="356" width="360" height="30"/><text x="210.0" y="375.0">Out on the front steps</text></a>
-      <a href="./?room=lab" class="hm-room hm-cellar"><rect x="30" y="396" width="180" height="70"/><text x="120.0" y="435.0">Laboratory</text></a>
-      <a href="./?room=tunnels" class="hm-room hm-cellar"><rect x="210" y="396" width="180" height="70"/><text x="300.0" y="428.0">Atticus&#8217;s tunnels</text><text x="300" y="446" style="font-size:10px">opens 3 Jan, with Ep 9</text></a>
-      <text x="210" y="492" style="font-size:12px;text-anchor:middle;fill:#c49a48">Upstairs, off the landing: the Lodger Wing</text>
-      <a href="./?room=wing" class="hm-room"><rect x="30" y="500" width="72" height="72"/><text x="66" y="540">Corridor</text></a>
-      <a href="./?room=penelope" class="hm-room"><rect x="102" y="500" width="72" height="72"/><text x="138" y="540">Penelope</text></a>
-      <a href="./?room=peek-max" class="hm-room"><rect x="174" y="500" width="72" height="72"/><text x="210" y="535">Max</text><text x="210" y="552" style="font-size:10px">(peek)</text></a>
-      <a href="./?room=peek-cassidy" class="hm-room"><rect x="246" y="500" width="72" height="72"/><text x="282" y="535">Cassidy</text><text x="282" y="552" style="font-size:10px">(peek)</text></a>
-      <a href="./?room=mine" class="hm-room hm-mine"><rect x="318" y="500" width="72" height="72"/><text x="354" y="540">Marie</text></a>
-      <a href="lab/house.html?room=parlor" class="hm-room hm-experiment"><rect x="30" y="580" width="360" height="44"/><text x="210" y="607">The front parlor (off the front hall)</text></a>
-      <text x="210" y="646" style="font-size:12px;text-anchor:middle;fill:#c49a48">Outside: through the front gate</text>
-      <a href="./?room=out" class="hm-room hm-out"><rect x="30" y="654" width="72" height="52"/><text x="66" y="684">Front yard</text></a>
-      <a href="./?room=street" class="hm-room hm-out"><rect x="102" y="654" width="72" height="52"/><text x="138" y="684">The street</text></a>
-      <a href="./?room=gatel" class="hm-room hm-out"><rect x="174" y="654" width="72" height="52"/><text x="210" y="678">Up the hill</text><text x="210" y="694" style="font-size:10px">the gates</text></a>
-      <a href="lab/copps-hill.html" class="hm-room hm-out"><rect x="246" y="654" width="72" height="52"/><text x="282" y="678">Copp&#8217;s Hill</text><text x="282" y="694" style="font-size:10px">in 3D</text></a>
-      <a href="./?room=gater" class="hm-room hm-out"><rect x="318" y="654" width="72" height="52"/><text x="354" y="678">Down the hill</text><text x="354" y="694" style="font-size:10px">the wharf</text></a>
-      <text x="210" y="728" style="font-size:12px;text-anchor:middle;fill:#c49a48">Hidden ways in (open on your devices; &#8216;not yet&#8217; for visitors)</text>
-      <a href="./?room=occult" class="hm-room hm-secret"><rect x="30" y="736" width="90" height="56"/><text x="75" y="760">Chained case</text><text x="75" y="778" style="font-size:10px">from the library</text></a>
-      <a href="./?room=astro" class="hm-room hm-secret"><rect x="120" y="736" width="90" height="56"/><text x="165" y="760">Astrology</text><text x="165" y="778" style="font-size:10px">from the parlor</text></a>
-      <a href="./?room=beyond" class="hm-room hm-secret"><rect x="210" y="736" width="90" height="56"/><text x="255" y="756">The clearing</text><text x="255" y="772" style="font-size:10px">behind the linen</text><text x="255" y="785" style="font-size:10px">cupboard</text></a>
-      <a href="./?room=celkitchen" class="hm-room hm-secret"><rect x="300" y="736" width="90" height="56"/><text x="345" y="756">Kitchen, 1871</text><text x="345" y="772" style="font-size:10px">the door in</text><text x="345" y="785" style="font-size:10px">the snow</text></a>
-      <text x="210" y="814" style="font-size:12px;text-anchor:middle;fill:#c49a48">The 3D test run, and Claude&#8217;s sandbox</text>
-      <a href="lab/marie-room-3d.html" class="hm-room hm-mine"><rect x="30" y="822" width="120" height="56"/><text x="90" y="846">Your room in 3D</text><text x="90" y="864" style="font-size:10px">door on the left &#8594;</text></a>
-      <a href="lab/sandbox.html" class="hm-room hm-experiment"><rect x="150" y="822" width="120" height="56"/><text x="210" y="846">The sandbox</text><text x="210" y="864" style="font-size:10px">door on the right &#8594;</text></a>
-      <a href="lab/archive.html" class="hm-room hm-experiment"><rect x="270" y="822" width="120" height="56"/><text x="330" y="846">The archive</text><text x="330" y="864" style="font-size:10px">every experiment</text></a>
-      <a href="lab/theatre.html" class="hm-room hm-mine"><rect x="30" y="880" width="360" height="22"/><text x="210" y="895" style="font-size:11px">The theatre: a phantasmagoria (Petunia&#8217;s reels, in 3D)</text></a>
-      <text x="210" y="900" style="font-size:12px;text-anchor:middle;fill:#c49a48">In the house but not part of it</text>
-      <a href="lab/board.html" class="hm-room hm-lock"><rect x="30" y="908" width="360" height="36"/><text x="210" y="931">The board: whiteboard, red string, your desk (behind Petunia&#8217;s wardrobe)</text></a>
-      <path class="hm-tunnel" d="M390 431 L414 431"/><text class="hm-note" x="352" y="482">vault: 27 Dec</text>
-      <text class="hm-floor" x="8" y="166" transform="rotate(-90 8 166)">upstairs</text>
-      <text class="hm-floor" x="8" y="282" transform="rotate(-90 8 282)">ground</text>
-      <text class="hm-floor" x="8" y="440" transform="rotate(-90 8 440)">below</text>
+      <a href="./?room=astro" class="hm-room hm-secret"><rect x="318" y="58" width="72" height="62"/><text x="354" y="80">Astrology</text><text x="354" y="95" style="font-size:10px">the tower, up</text><text x="354" y="108" style="font-size:10px">from the s&#233;ance</text></a>
+      <a href="./?room=peek-cassidy" class="hm-room"><rect x="30" y="124" width="72" height="72"/><text x="66" y="150">Cassidy</text><text x="66" y="165" style="font-size:10px">(peek)</text></a>
+      <a href="./?room=wing" class="hm-room"><rect x="102" y="124" width="72" height="72"/><text x="138" y="149">Lodger</text><text x="138" y="165">Wing</text></a>
+      <a href="./?room=land" class="hm-room"><rect x="174" y="124" width="72" height="72"/><text x="210" y="157">Landing</text></a>
+      <a href="./?room=penelope" class="hm-room"><rect x="246" y="124" width="72" height="72"/><text x="282" y="150">Penelope</text><text x="282" y="165" style="font-size:10px">not open yet</text></a>
+      <a href="./?room=parlor" class="hm-room"><rect x="318" y="124" width="72" height="144"/><text x="354" y="171">S&#233;ance</text><text x="354" y="187">parlor</text><text x="354" y="202" style="font-size:10px">behind the</text><text x="354" y="215" style="font-size:10px">library books</text></a>
+      <a href="./?room=peek-max" class="hm-room"><rect x="30" y="196" width="72" height="72"/><text x="66" y="222">Max</text><text x="66" y="237" style="font-size:10px">(peek)</text></a>
+      <a href="./?room=mine" class="hm-room hm-mine"><rect x="102" y="196" width="72" height="72"/><text x="138" y="229">Marie</text></a>
+      <a href="./?room=bath" class="hm-room"><rect x="174" y="196" width="72" height="72"/><text x="210" y="229">Bath</text></a>
+      <a href="./" class="hm-room"><rect x="246" y="196" width="72" height="72"/><text x="282" y="229">Study</text></a>
+      <text class="hm-floor" x="14" y="196" transform="rotate(-90 14 196)">upstairs</text>
+      <a href="./?room=private" class="hm-room hm-lock"><rect x="30" y="276" width="72" height="72"/><text x="66" y="295">Petunia&#8217;s</text><text x="66" y="310" style="font-size:10px">from the</text><text x="66" y="323" style="font-size:10px">Society room</text></a>
+      <a href="./?room=kitchen" class="hm-room"><rect x="102" y="276" width="144" height="72"/><text x="174" y="302">Kitchen</text><text x="174" y="317" style="font-size:10px">through the baize door</text></a>
+      <a href="./?room=glass" class="hm-room hm-glass"><rect x="246" y="276" width="72" height="72"/><text x="282" y="309">Glasshouse</text></a>
+      <a href="./?room=occult" class="hm-room hm-secret"><rect x="318" y="276" width="72" height="72"/><text x="354" y="294">Chained</text><text x="354" y="310">case</text><text x="354" y="325" style="font-size:10px">from the library</text></a>
+      <a href="./?room=society" class="hm-room hm-secret"><rect x="30" y="348" width="72" height="144"/><text x="66" y="395">Society</text><text x="66" y="411">room</text><text x="66" y="426" style="font-size:10px">china cupboard</text><text x="66" y="439" style="font-size:10px">in the hall</text></a>
+      <a href="./?room=music" class="hm-room"><rect x="102" y="348" width="72" height="72"/><text x="138" y="381">Music</text></a>
+      <a href="./?room=hall" class="hm-room"><rect x="174" y="348" width="72" height="144"/><text x="210" y="417">Hall</text></a>
+      <g class="hm-room hm-planned"><rect x="246" y="348" width="72" height="72"/><text x="282" y="366">Dining</text><text x="282" y="382">room</text><text x="282" y="397" style="font-size:10px">to be built</text></g>
+      <a href="./?room=library" class="hm-room"><rect x="318" y="348" width="72" height="144"/><text x="354" y="417">Library</text></a>
+      <a href="./?room=map" class="hm-room"><rect x="102" y="420" width="72" height="72"/><text x="138" y="453">Maps</text></a>
+      <a href="lab/house.html?room=parlor" class="hm-room"><rect x="246" y="420" width="72" height="72"/><text x="282" y="445">Front</text><text x="282" y="461">parlor</text></a>
+      <rect class="hm-walls" x="26" y="120" width="368" height="376"/>
+      <text class="hm-floor" x="14" y="384" transform="rotate(-90 14 384)">ground</text>
+      <a href="./?room=out" class="hm-room hm-out"><rect x="30" y="498" width="360" height="28"/><text x="210" y="517">Front yard and steps</text></a>
+      <rect class="hm-ground" x="0" y="530" width="420" height="92"/>
+      <a href="./?room=refuge" class="hm-room hm-lock"><rect x="30" y="540" width="108" height="72"/><text x="84" y="559">Archway Street</text><text x="84" y="574" style="font-size:10px">my office, under</text><text x="84" y="587" style="font-size:10px">the pavement</text></a>
+      <a href="./?room=lab" class="hm-room hm-cellar"><rect x="138" y="540" width="126" height="72"/><text x="201" y="566">Laboratory</text><text x="201" y="581" style="font-size:10px">the cellar door in the hall</text></a>
+      <a href="./?room=tunnels" class="hm-room hm-cellar"><rect x="264" y="540" width="126" height="72"/><text x="327" y="566">Atticus&#8217;s tunnels</text><text x="327" y="581" style="font-size:10px">opens 3 Jan, with Ep 9</text></a>
+      <text class="hm-floor" x="14" y="576" transform="rotate(-90 14 576)">below</text>
+      <text x="210" y="642" style="font-size:12px;text-anchor:middle;fill:#c49a48">Outside: through the front gate</text>
+      <a href="./?room=gatel" class="hm-room hm-out"><rect x="30" y="650" width="90" height="52"/><text x="75" y="674">Up the hill</text><text x="75" y="689" style="font-size:10px">the gates</text></a>
+      <a href="lab/copps-hill.html" class="hm-room hm-out"><rect x="120" y="650" width="90" height="52"/><text x="165" y="674">Copp&#8217;s Hill</text><text x="165" y="689" style="font-size:10px">in 3D</text></a>
+      <a href="./?room=street" class="hm-room hm-out"><rect x="210" y="650" width="90" height="52"/><text x="255" y="681">The street</text></a>
+      <a href="./?room=gater" class="hm-room hm-out"><rect x="300" y="650" width="90" height="52"/><text x="345" y="674">Down the hill</text><text x="345" y="689" style="font-size:10px">the wharf</text></a>
+      <text x="210" y="724" style="font-size:12px;text-anchor:middle;fill:#c49a48">Through the linen cupboard on the landing</text>
+      <a href="./?room=beyond" class="hm-room hm-secret"><rect x="30" y="732" width="90" height="56"/><text x="75" y="758">The clearing</text><text x="75" y="773" style="font-size:10px">in the snow</text></a>
+      <a href="./?room=refuge1871" class="hm-room hm-secret"><rect x="120" y="732" width="90" height="56"/><text x="165" y="758">The office</text><text x="165" y="773" style="font-size:10px">1871</text></a>
+      <a href="./?room=street1871" class="hm-room hm-secret"><rect x="210" y="732" width="90" height="56"/><text x="255" y="758">The street</text><text x="255" y="773" style="font-size:10px">1871</text></a>
+      <a href="./?room=celkitchen" class="hm-room hm-secret"><rect x="300" y="732" width="90" height="56"/><text x="345" y="758">Her kitchen</text><text x="345" y="773" style="font-size:10px">Celandine, 1871</text></a>
+      <text x="210" y="810" style="font-size:12px;text-anchor:middle;fill:#c49a48">Workrooms: 3D tests, and Claude&#8217;s sandbox</text>
+      <a href="lab/marie-room-3d.html" class="hm-room hm-mine"><rect x="30" y="818" width="90" height="56"/><text x="75" y="844">Your room</text><text x="75" y="859" style="font-size:10px">in 3D</text></a>
+      <a href="lab/petunia-3d.html" class="hm-room hm-lock"><rect x="120" y="818" width="90" height="56"/><text x="165" y="844">Petunia</text><text x="165" y="859" style="font-size:10px">in the round</text></a>
+      <a href="lab/sandbox.html" class="hm-room hm-experiment"><rect x="210" y="818" width="90" height="56"/><text x="255" y="851">The sandbox</text></a>
+      <a href="lab/archive.html" class="hm-room hm-experiment"><rect x="300" y="818" width="90" height="56"/><text x="345" y="844">The archive</text><text x="345" y="859" style="font-size:10px">every experiment</text></a>
+      <a href="lab/theatre.html" class="hm-room hm-mine"><rect x="30" y="878" width="180" height="44"/><text x="120" y="898">The theatre</text><text x="120" y="913" style="font-size:10px">a phantasmagoria</text></a>
+      <a href="lab/board.html" class="hm-room hm-lock"><rect x="210" y="878" width="180" height="44"/><text x="300" y="898">The board</text><text x="300" y="913" style="font-size:10px">behind Petunia&#8217;s wardrobe</text></a>
     </svg>
     <style>
       .house-map { display: block; width: 100%; max-width: 560px; margin: .4rem auto 1.4rem; font-family: "IM Fell English", Georgia, serif; }
@@ -156,6 +157,7 @@
       .house-map .hm-room text { font-size: 13px; text-anchor: middle; fill: #2a1a10; pointer-events: none; }
       .house-map .hm-room:hover rect, .house-map .hm-room:focus rect, .house-map .hm-room:hover path, .house-map .hm-room:focus path { fill: #fff3d6; }
       .house-map .hm-room:focus { outline: none; } .house-map .hm-room:focus-visible rect { stroke: #c49a48; stroke-width: 4; }
+      .house-map .hm-planned rect { fill: #d9b266; stroke-dasharray: 3 4; } .hm-3d { display: inline-block; min-height: 44px; line-height: 44px; }
       .house-map .hm-attic path { fill: #e2d4b2; }
       .house-map .hm-mine rect { fill: #dfe8d2; }
       .house-map .hm-lock rect { fill: #3a1a2a; } .house-map .hm-lock text { fill: #f0d8e0; }
