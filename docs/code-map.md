@@ -8,7 +8,7 @@ The site is plain HTML, CSS and JavaScript with no build step. Each script is on
 
 | Where | Scripts, in order |
 |---|---|
-| `<head>` of nearly every page | `keep.js`, then `access.js` (so larger text and calm motion apply before the page draws). `experiment.html` has only `access.js`, which manages without |
+| `<head>` of nearly every page | `keep.js`, then `access.js` (so larger text and calm motion apply before the page draws). A 3D page (`lab/`) loads the two itself if visitors use it |
 | Most pages | `cabinet.js`, `curios.js`, `wonders.js` |
 | Front page | `board`, `cabinet`, `curios`, `sky-stars`, `sky`, `wonders`, `scene`, `weekly`, `house`, `society`, `rooms`, `atmos`, `potions`, `traces` |
 | Ledger | `cabinet`, `curios`, `weekly`, `carry`, `wonders` |
@@ -29,7 +29,9 @@ The site is plain HTML, CSS and JavaScript with no build step. Each script is on
 | `shelves.js` | What is on each bookcase; potions and sips | `PeculiariumShelves`, `PeculiariumPotion` | Games |
 | `potions.js` | The pipe, the tins and the haze | `PeculiariumHaze` | Scene |
 | `traces.js` | The anonymous visit log | `PeculiariumTraces` | the worker |
-| `stepback.js` | The Closer/Farther slider and the Reset button in every 3D room (experiment, Marie's room, sandbox, archive, board, Copp's Hill, night shift, bells). A new 3D room should load it too: how is at the top of the file | `StepBack` | |
+| `stepback.js` | The Closer/Farther slider and the Reset button in every 3D room (Marie's room, sandbox, archive, board, Copp's Hill, night shift, bells). A new 3D room should load it too: how is at the top of the file | `StepBack` | |
+| `house3d/house.js`, `house3d/house.json` | **The house in real 3D, one page** (`lab/house.html?room=...`): fetches one room at a time from `assets/<room>-baked/`, doors, lamps, taps and lines, pictures for devices without 3D. house.json says which rooms exist, which are `open` to visitors and where each door leads | `__pb` (tests) | `hours.js`, `sky.js`, three.js |
+| `hours.js` | Petunia's hours: which rooms she keeps lit at any Boston time | `PecHours` | |
 | `turntable.js` | Turning a 3D thing in your hand (the icebox) | `spin`, `stop` | three.js |
 
 A room is drawn inside the study's own box: `rooms.js` puts a layer over each face and turns it on with `ui.guest(true)`. Where things sit in a room comes from `assets/rooms/<room>-hot.json`, written by Blender.

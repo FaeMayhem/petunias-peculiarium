@@ -457,10 +457,10 @@
   }
 
   /* ---------- Petunia's keys (Marie's devices only, 11 Dec): every door in the house, on one ring ---------- */
-  var KEYS = [['out', 'The front door', '#c49a48'], ['street', 'The front gate, to the street', '#3a3a40'], ['gatel', 'Up the hill, to the burying ground gates', '#3a3a40'], ['copps', 'Copp’s Hill burying ground', '#6a7a5a'], ['gater', 'Down the hill, to the wharf', '#4a6a80'], ['hall', 'The hall', '#c49a48'], ['experiment', 'The front parlor', '#c49a48'], ['library', 'The library', '#b07a3a'], ['occult', 'Behind the chained case', '#5a2a6a'], ['astro', 'Celandine’s astrology room', '#2a3a6a'], ['beyond', 'Behind the linen cupboard', '#c8d4e8'], ['parlor', 'The séance parlor', '#b07a3a'],
+  var KEYS = [['out', 'The front door', '#c49a48'], ['street', 'The front gate, to the street', '#3a3a40'], ['gatel', 'Up the hill, to the burying ground gates', '#3a3a40'], ['copps', 'Copp’s Hill burying ground', '#6a7a5a'], ['gater', 'Down the hill, to the wharf', '#4a6a80'], ['hall', 'The hall', '#c49a48'], ['frontparlor', 'The front parlor', '#c49a48'], ['library', 'The library', '#b07a3a'], ['occult', 'Behind the chained case', '#5a2a6a'], ['astro', 'Celandine’s astrology room', '#2a3a6a'], ['beyond', 'Behind the linen cupboard', '#c8d4e8'], ['parlor', 'The séance parlor', '#b07a3a'],
     ['music', 'The music room', '#c49a48'], ['map', 'The map room', '#c49a48'], ['kitchen', 'The kitchen', '#8a8a90'], ['glass', 'The glasshouse', '#6a9a70'],
     ['land', 'The landing', '#c49a48'], ['bath', 'The bathroom', '#8a8a90'], ['attic', 'The attic', '#7a6a5a'], ['roof', 'The roof', '#4a5a8a'], ['lab', 'The cellar: the laboratory', '#5a5a60'],
-    ['tunnels', 'Atticus’s tunnels', '#4a4a50'], ['society', 'The Society room', '#a03040'], ['private', 'Petunia’s rooms', '#2a2a30'], ['mine', 'Marie’s room', '#8a5aa0'], ['theatre', 'The theatre: a phantasmagoria', '#7a1a28'], ['room3d', 'Your room in 3D (test run)', '#8a5aa0'], ['sandbox', 'The sandbox (Claude’s experiments)', '#7a7a6a'], ['archive', 'The experiments archive', '#2c3d33'], ['petunia3d', 'Petunia in the round (private 3D test)', '#b8431a'], ['parlorbaked', 'The front parlor, baked light (private test)', '#6a7a3a'], ['board', 'The board (behind the wardrobe)', '#a02020'], ['refuge', 'My office under Archway Street', '#6a5a4a'], ['wing', 'The Lodger Wing', '#c49a48'],  ['penelope', 'Penelope’s room', '#9a2a2a']];
+    ['tunnels', 'Atticus’s tunnels', '#4a4a50'], ['society', 'The Society room', '#a03040'], ['private', 'Petunia’s rooms', '#2a2a30'], ['mine', 'Marie’s room', '#8a5aa0'], ['theatre', 'The theatre: a phantasmagoria', '#7a1a28'], ['room3d', 'Your room in 3D (test run)', '#8a5aa0'], ['sandbox', 'The sandbox (Claude’s experiments)', '#7a7a6a'], ['archive', 'The experiments archive', '#2c3d33'], ['petunia3d', 'Petunia in the round (private 3D test)', '#b8431a'], ['board', 'The board (behind the wardrobe)', '#a02020'], ['refuge', 'My office under Archway Street', '#6a5a4a'], ['wing', 'The Lodger Wing', '#c49a48'],  ['penelope', 'Penelope’s room', '#9a2a2a']];
   // Copp's Hill is its own real-3D page and still being built: only Petunia's own devices have the key for now (Marie, 21 Dec 2026)
   function copps() { creak();
     // after hours the chain is still on, but somebody didn't snap the padlock shut (Marie, 22 Dec: let them feel they're getting away with it)
@@ -475,8 +475,8 @@
         for (var j = 0; j < 7; j++) (function (j) { setTimeout(function () { tone(2600 + Math.random() * 2600, .2, 'triangle', .035); }, j * 45 + Math.random() * 30); })(j);
         if (r === cur) { closeFrame(); return; }
         if (r === 'copps') { closeFrame(); copps(); return; }
-        if (r === 'experiment') { closeFrame(); expNotice('hall'); return; }
-        var LAB = { theatre: 'lab/theatre.html', room3d: 'lab/marie-room-3d.html', sandbox: 'lab/sandbox.html', archive: 'lab/archive.html', board: 'lab/board.html', petunia3d: 'lab/petunia-3d.html', parlorbaked: 'lab/parlor-baked.html' };   // the board on the ring too (Marie, 23 Dec)   // 22 Dec 2026 (Marie: add the second experiment room to the keys)
+        if (r === 'frontparlor') { closeFrame(); frontParlor(); return; }
+        var LAB = { theatre: 'lab/theatre.html', room3d: 'lab/marie-room-3d.html', sandbox: 'lab/sandbox.html', archive: 'lab/archive.html', board: 'lab/board.html', petunia3d: 'lab/petunia-3d.html' };   // the board on the ring too (Marie, 23 Dec)   // 22 Dec 2026 (Marie: add the second experiment room to the keys)
         if (LAB[r]) { closeFrame(); creak(); fade('…', function () { location.href = LAB[r]; }); return; }
         if (r === 'mine') {                                   // 16 Dec (Marie): her own guest room, the one with her name card in the Lodger Wing
           closeFrame(); var S2 = window.PeculiariumSociety;
@@ -513,7 +513,7 @@
       musicdoor: ['The music room door', function () { creak(); go('music', 'door'); }],
       mapdoor: ['The map room door', function () { creak(); go('map', 'door'); }],
       // (Marie, 26 Dec) the front parlor, brought to the front of the house: its door is in the hall now
-      parlordoor: ['The front parlor door', function () { creak(); expNotice('hall'); }],
+      parlordoor: ['The front parlor door', frontParlor],
       cupboard: ['The china cupboard', function () { say(pick('china', ['Every member’s cup comes down here when they’re not using it. The good china, and the Society.', 'Glass doors, so everyone can see who’s in the house.'])); }],
       plate: ['A brass plate: Lantern & Lancet', function (b) {
         if (So && So.hasRoom && So.hasRoom()) { tone(90, 1.4, 'sawtooth', .02, 60); fade('The cupboard swings out from the wall…', function () { build('society'); }); return; }
@@ -1320,7 +1320,23 @@
       window: ['A window, curtains half drawn', function () { say('Across the way, a window that’s always lit and never has anyone in it. I watch it as much as it watches me.'); }]
     };
     POTS.forEach(function (id, i) { defs['potion' + (i + 1)] = ['Her potions', function () { if (window.PeculiariumPotion) window.PeculiariumPotion(id, 'Her restoratives. One to wake, one to sleep, one to forget she needs the other two. This is the ' + NTH[i] + '.'); }]; });
+    sheeted(L);
     hotTaps(L, 'private', defs, function (j) { var w = (j.faces.left || {}).window; if (w) skyAt(L, 'left', w[0], w[1], w[2], w[3], [20, 12, 12]); });
+  }
+
+  /* Petunia herself, under a dust sheet until she has clothes (Marie, 28 Dec: out of the front parlor and into her own rooms for now). She stands beside the
+     birdcage: 36 pictures of her from all round (tools/parlor_petunia.py); a tap has her say something and turn a little further round. */
+  function sheeted(L) {
+    var D = A + 'petunia-turn/', n = 0, v = visit, turning = 0, src = function (i) { return D + ('0' + i % 36).slice(-2) + '.webp?v=2'; };
+    at(L, 'left', 'rm-img rm-sheet-sh', 78, 704, 252, 736);
+    var fig = at(L, 'left', 'rm-img rm-sheeted', 62, 352, 267, 721, '<img alt="" src="' + src(0) + '">'), im = fig.querySelector('img');
+    tap(L, 'left', 'Petunia, under a dust sheet', 104, 380, 225, 716, function () {
+      say(pick('sheet', ['Don’t stare. I’m between gowns. The burgundy is at the dressmaker’s, being argued with.', 'A dust sheet. It’s what one wears when one is being altered.', 'Go on, walk round. Everyone does. The back is just as finished as the front.',
+        'If one more person says “boo” to me, I shall say it back, and I’ve had more practice.', 'I am not a ghost. The ghosts have complained about it.', 'I’m told I look like a covered birdcage. Caruso agrees. Caruso can mind his own business.']));
+      if (turning) return; var to = n + 6, left = 6;
+      if (calm()) { n = to; im.src = src(n); return; }
+      turning = 1; (function step() { if (v !== visit || !document.body.contains(im)) return; if (!left--) { turning = 0; return; } var i = new Image(); i.onload = i.onerror = function () { n++; im.src = i.src; setTimeout(step, 90); }; i.src = src(n + 1); })();
+    });
   }
 
   /* ================= THE GLASSHOUSE (off the kitchen) ================= */
@@ -1461,14 +1477,9 @@
     new MutationObserver(function (m, o) { if (!document.body.contains(f)) { stopSpin(); o.disconnect(); } }).observe(document.body, { childList: true, subtree: true });
   }
 
-  /* ---------- the notice on the front parlor's door (it was the experiment room until 26 Dec; Marie, 16 Dec) ---------- */
-  function expNotice(from) {
-    var f = card('<h2>Notice</h2><p class="rm-hand" style="font-size:1.1em">THE FRONT PARLOR</p>' +
-      '<p>The visiting parlor, where I receive callers. It is built differently from the rest of the house, and it is still where the house tries new things: the fire in there is a real one, more or less. It may glitch or load slowly.</p>' +
-      '<p class="rm-sig">P. Pickman, proprietor</p><div class="rm-btns"><button type="button" class="soc-btn" data-a="in">Go in anyway</button><button type="button" class="soc-btn" data-a="no">Not now</button></div>');
-    f.querySelector('[data-a="in"]').addEventListener('click', function () { closeFrame(); creak(); fade('The front parlor…', function () { location.href = 'experiment.html?from=' + from; }); });
-    f.querySelector('[data-a="no"]').addEventListener('click', closeFrame);
-  }
+  /* ---------- the front parlor (28 Dec 2026): the first room rebuilt in real 3D, on the one-house page (lab/house.html, assets/house3d/). It took over from
+     the cartoon parlor, which had been the experiment room; there is no notice on the door any more. ---------- */
+  function frontParlor() { creak(); fade('The front parlor…', function () { location.href = 'lab/house.html?room=parlor&from=parlordoor'; }); }
 
   function dumbwaiter() {
     tone(160, .7, 'sawtooth', .015, 120);
@@ -1548,7 +1559,7 @@
         tap(L, face, 'A silhouette: ' + f[0], b[0], b[1], b[2], b[3], function () { say(f[1]); });
       }); });
     });
-    // the corridor ran on to the experiment room until 26 Dec; that room is the front parlor now, with its door in the hall
+    // the corridor ran on to the experiment room until 26 Dec; that room became the front parlor, with its door in the hall
     tap(L, 'front', 'The corridor, running on', ...B('front', 'corridor', [250, 160, 574, 760]), function () {
       say(pick('cor', ['It goes on further than the house is wide. There was a door at the end, for a while. I’ve moved it to the front hall, where a parlor belongs.', 'More rooms down there, for the lodgers to come.']));
     });
@@ -2235,6 +2246,6 @@
   }
 
   // the style sheet for the rooms, alongside the house's
-  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=43'; document.head.appendChild(l); })();
+  (function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/rooms.css?v=44'; document.head.appendChild(l); })();
   window.PeculiariumRooms = { go: go, out: out, current: function () { return cur; }, keys: keyRing };
 })();

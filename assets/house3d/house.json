@@ -3,7 +3,7 @@
  "rooms": {
   "parlor": {
    "dir": "assets/parlor-baked/",
-   "v": "?v=5",
+   "v": "?v=6",
    "name": "The front parlor",
    "first": "door",
    "wait": "Into the parlor…",
@@ -22,7 +22,27 @@
    },
    "arrive": {
     "parlordoor": "door"
-   }
+   },
+   "open": true,
+   "page": "hall",
+   "flat": [
+    [
+     "door",
+     "By the door, facing the fire"
+    ],
+    [
+     "window",
+     "The window and the divan"
+    ],
+    [
+     "organ",
+     "The organ wall"
+    ],
+    [
+     "fire",
+     "By the fire, facing the door"
+    ]
+   ]
   },
   "hall": {
    "dir": "assets/hall-baked/",
@@ -57,6 +77,13 @@
      "page": "kitchen",
      "label": "A green baize door to the kitchen"
     },
+    "diningdoor": {
+     "label": "The dining room door",
+     "locked": [
+      "Locked. That’s the dining room. The men have the table in there on its side, and they’ve asked me to stop offering advice.",
+      "Not yet. The plaster’s still wet, and it takes fingerprints."
+     ]
+    },
     "libdoors": {
      "page": "library",
      "label": "The double doors to the library, and the séance parlor beyond it"
@@ -74,7 +101,8 @@
     "parlordoor": "parlordoor",
     "stairs": "stairs",
     "frontdoor": "door"
-   }
+   },
+   "page": "hall"
   }
  }
 }

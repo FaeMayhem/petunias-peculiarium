@@ -68,7 +68,7 @@ test('settings saved before today still apply, on every kind of page, and changi
   const v = await T.visitor(house, 'desktop', { 'pec-access': { big: true, contrast: false, calm: false }, 'pec-clock-off': '1', 'pec-air': '0.3', 'pec-games': { signed: true, house: true, works: false }, 'pec-house-turned': '1' }, { reducedMotion: 'no-preference' }), p = v.page;
   const big = () => p.evaluate(() => [document.documentElement.classList.contains('big'), document.documentElement.classList.contains('calm')]);
   try {
-    for (const page of ['/petunia.html', '/credits.html', '/experiment.html']) { await p.goto(page); assert.deepEqual(await big(), [true, false], page); }
+    for (const page of ['/petunia.html', '/credits.html', '/lab/house.html']) { await p.goto(page); assert.deepEqual(await big(), [true, false], page); }
     await T.enter(p); await p.waitForTimeout(500); assert.match(await p.locator('.h-hush').first().textContent(), /off/);
     await T.more(p, 'Settings'); assert.equal(await p.locator('.h-gearpanel output').innerText(), '30%'); assert.equal(await p.locator('.h-gearpanel [data-k="clock"]').isChecked(), false);
     await p.locator('.h-gearpanel [data-k="clock"]').check(); await p.locator('.h-gearpanel [data-k="air"]').fill('60');
@@ -76,8 +76,8 @@ test('settings saved before today still apply, on every kind of page, and changi
     assert.deepEqual(await T.saved(p, 'pec-access'), { big: true, contrast: false, calm: false }); assert.deepEqual(await T.saved(p, 'pec-games'), { signed: true, house: true, works: false }); assert.deepEqual(v.seen.errors, []);
   } finally { await v.close(); }
 });
-test('the front parlor, which doesn’t load the keep yet, still saves reading options in the same place', async () => {
+test('the front parlor saves reading options in the same place as every other page', async () => {
   const v = await T.visitor(house, 'desktop', { 'pec-access': { big: true } }, { reducedMotion: 'no-preference' }), p = v.page;
-  try { await p.goto('/experiment.html'); await p.locator('.access-btn').waitFor({ state: 'attached' }); await p.evaluate(() => { document.querySelector('.access-btn').click(); document.querySelector('.access-toggle[data-opt="contrast"]').click(); });
+  try { await p.goto('/lab/house.html'); await p.locator('.access-btn').waitFor({ state: 'attached' }); await p.evaluate(() => { document.querySelector('.access-btn').click(); document.querySelector('.access-toggle[data-opt="contrast"]').click(); });
     assert.deepEqual(await T.saved(p, 'pec-access'), { big: true, contrast: true }); } finally { await v.close(); }
 });

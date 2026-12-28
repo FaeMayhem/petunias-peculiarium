@@ -4,7 +4,7 @@ const { test, before, after } = require('node:test'), assert = require('node:ass
 const T = require('./lib/house');
 let house; before(async () => { house = await T.open(); }); after(() => house.close());
 const HERS = { 'pec-curator': '1', 'pec-housekey': '1', 'pec-house-turned': '1', 'pec-games': { signed: true, house: false, works: false } }, SAME = ['out', 'notebook', 'keys', 'closer', 'straighten', 'farther', 'full', 'more'];
-const PAGES = ['experiment.html', 'lab/theatre.html', 'lab/copps-hill.html', 'lab/board.html', 'lab/marie-room-3d.html', 'lab/parlor-baked.html', 'lab/petunia-3d.html'];
+const PAGES = ['lab/house.html', 'lab/theatre.html', 'lab/copps-hill.html', 'lab/board.html', 'lab/marie-room-3d.html', 'lab/petunia-3d.html'];
 const look = (p) => p.evaluate(() => { const r = (e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].map(Math.round); };
   return { at: [...document.querySelectorAll('.pbar-b button')].filter((b) => b.offsetWidth).map((b) => [b.dataset.b, ...r(b)]), name: document.querySelector('.pbar-n').textContent, wide: document.documentElement.scrollWidth <= innerWidth + 1,
     old: [...document.querySelectorAll('.h-out,.h-hush,.nb-btn,.pec-full,.stepb,.steps,.r3-bar,.r3-out,.ch-bar,.ch-out,.pb-bar,.p3-bar,.soc-gbar,body > .bar')].filter((e) => e.offsetWidth).map((e) => e.className) }; });

@@ -5,11 +5,11 @@ She's a mannequin, so just let it be weird." Her gown is not fitted to the new h
 sheet tied at the throat with a black ribbon, the way a dress form waits between gowns.
 
 Her body, head and Gibson hair are built as in face_build.py and costume_tour.py; the sheet is lofted round her posed body,
-slice by slice, so it clears her everywhere. The picture goes to assets/experiment/petunia-parlor.webp and stands in the
+slice by slice, so it clears her everywhere. The picture went to assets/experiment/petunia-parlor.webp (gone since 28 Dec) and stands in the
 parlor as a card (lush.js).
 
 27 Dec 2026, Marie: "why don't we try your suggested model where you have several renderings as you walk around her?" She is
-now rendered from 36 sides, ten degrees apart, into assets/experiment/petunia-turn/00.webp to 35.webp; the parlor shows the
+now rendered from 36 sides, ten degrees apart, into assets/rooms/petunia-turn/00.webp to 35.webp; the parlor shows the
 one that matches where the visitor stands. 00 is her front; the numbers go round toward her left hand. Her photos and the
 fitting files stay in the private face kit. (Marie, same day: she doesn't mind her face MODEL being public, and a full 3D,
 animated Petunia is wanted later, in one of the private rooms.)
@@ -30,7 +30,7 @@ import char_mh as CM
 import body_fit as BF
 import cv2
 
-OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'assets', 'experiment', 'petunia-parlor')
+OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'assets', 'rooms', 'petunia-parlor')
 STANCE = None
 
 def targets():

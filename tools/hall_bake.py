@@ -25,7 +25,7 @@ FY, BY, RX, LX = D / 2, -D / 2, W / 2, -W / 2
 SOURCES = ('gas', 'sconce', 'stair', 'sky')
 # the doors, by the plan: (wall, along, width, height). The parlor's door is 3.05 m back from the front: FY - 3.05 = 1.45
 DOORS = {'frontdoor': ('front', 0, 1.15, 2.45), 'musicdoor': ('right', -2.9, .95, 2.2), 'mapdoor': ('right', 2.9, .95, 2.2), 'cellar': ('back', 1.15, .8, 1.9),
-         'baize': ('left', -3.0, .95, 2.2), 'libdoors': ('left', 0, 1.5, 2.5), 'parlordoor': ('left', 1.45, .95, 2.2)}
+         'baize': ('left', -3.0, .95, 2.2), 'diningdoor': ('left', -1.55, .95, 2.2), 'libdoors': ('left', 0, 1.5, 2.5), 'parlordoor': ('left', 1.45, .95, 2.2)}
 ARCH = (-1.6, .1, 2.62)                                                  # the stair arch in the back wall: from, to, top
 STANDS = {'door': ((0, 3.5, 1.5), (0, -4.5, 1.1), 52),                   # just inside the front door, looking down the hall (the first stand)
           'parlordoor': ((LX + .95, 1.45, 1.5), (1.0, 4.5, 1.15), 60),    # just inside the parlor's door, looking up the hall to the front door
@@ -41,7 +41,7 @@ TAPS = {k: dbox(k) for k in DOORS}
 TAPS.update({'stairs': [ARCH[0] - .1, ARCH[1] + .1, BY - 1.2, BY + .1, 0, ARCH[2]], 'coats': [-1.75, -.95, FY - .55, FY, 0, 2.25], 'rules': [.95, 1.55, FY - .12, FY, 1.35, 2.15],
              'book': [.85, 1.45, FY - .75, FY - .15, 0, 1.15], 'umbrella': [.6, .98, FY - .5, FY - .1, 0, .95], 'cupboard': [RX - .5, RX, -.9, .9, 0, 2.42], 'plate': [RX - .55, RX - .45, -.36, .36, 2.44, 2.56],
              'clock': [LX, LX + .42, 2.28, 2.82, 0, 2.3], 'phone': [LX, LX + .3, 3.15, 3.65, 1.05, 1.7], 'tube': [LX, LX + .16, 3.8, 4.0, 1.2, 2.75], 'lantern': [-.2, .2, -.2, .2, Hh - 1.45, Hh - .4],
-             'sconce0': [RX - .3, RX, -1.65, -1.35, 1.9, 2.25], 'sconce1': [RX - .3, RX, 1.35, 1.65, 1.9, 2.25], 'sconce2': [LX, LX + .3, -1.65, -1.35, 1.9, 2.25]})
+             'sconce0': [RX - .3, RX, -1.65, -1.35, 1.9, 2.25], 'sconce1': [RX - .3, RX, 1.35, 1.65, 1.9, 2.25], 'sconce2': [LX, LX + .3, -2.4, -2.1, 1.9, 2.25]})
 SOLID = {'round': [[.78, FY - .3, .18], [1.15, FY - .45, .22]],          # the umbrella stand, the book's stand
          'box': [[-1.75, -.95, FY - .55, FY], [RX - .55, RX, -.95, .95], [LX, LX + .45, 2.25, 2.85], [LX, LX + .35, 3.15, 3.65]]}   # the hall stand, the cupboard, the clock, the telephone's shelf
 FINER = (('rules', 2.5), ('pic', 2.5), ('dial', 3.), ('tiles', 1.3), ('china', 1.8), ('label', 2.), ('plate', 2.))
@@ -149,6 +149,8 @@ def build():
     door(LX, 'y', -3.0, .95, 2.2, baize, trim, brass, 'baize')
     for zz in (.6, 1.1, 1.6, 2.0):
         for yy in (-3.38, -3.0, -2.62): sph(.012, (LX + .085, yy, zz), brass)
+    door(LX, 'y', -1.55, .95, 2.2, wood, trim, brass, 'diningdoor')                                                  # the dining room (Marie, 28 Dec): locked until the room is built
+    plane_img(label_png('DINING ROOM', bg=(176, 136, 64), fg=(50, 30, 10), w=300, h=60), .4, .08, (LX + .05, -1.55, 2.42), (math.pi / 2, 0, math.pi / 2), name='label-dining')
     door(LX, 'y', 0, 1.5, 2.5, mat('libdoor', (.15, .07, .035), rough=.35, tex=T['woodv'], scale=1, amt=.4, coat=.5), trim, brass, 'libdoors')
     for sy in (-.37, .37): box((.012, .5, .9), (LX + .09, sy, 1.75), mat('etchedglass', (.85, .87, .85), rough=.35, transmission=.6), .004)
     plane_img(label_png('THE LIBRARY', 'and the séance parlor beyond', bg=(176, 136, 64), fg=(50, 30, 10), w=420, h=100), .7, .17, (LX + .05, 0, 2.8), (math.pi / 2, 0, math.pi / 2), name='label-library')
@@ -178,7 +180,7 @@ def build():
     lathe([(.22, 0), (.0, .15)], (0, 0, Hh - .92), brass)
     light('L_gas', (0, 0, Hh - 1.15), 48, (1, .76, .48), .1)
     sshade = glow('glow_sconce_shade', (.95, .9, .78), (1, .78, .5), 2.2)
-    sconce((RX - .006, -1.5, 1.95), (-1, 0), brass, sshade, 'L_sconce0'); sconce((RX - .006, 1.5, 1.95), (-1, 0), brass, sshade, 'L_sconce1'); sconce((LX + .006, -1.5, 1.95), (1, 0), brass, sshade, 'L_sconce2')
+    sconce((RX - .006, -1.5, 1.95), (-1, 0), brass, sshade, 'L_sconce0'); sconce((RX - .006, 1.5, 1.95), (-1, 0), brass, sshade, 'L_sconce1'); sconce((LX + .006, -2.25, 1.95), (1, 0), brass, sshade, 'L_sconce2')
     settle_cloth(70)
     s.render.use_freestyle = False
     finish(shell, None)

@@ -86,7 +86,7 @@ test('a key opens its door, and only its own; without it the door stays as it wa
   assert.equal(await go(2, 'lab'), null); assert.equal(await go(3, 'lab'), 'lab'); assert.equal(await go(5, 'penelope'), null); assert.equal(await go(6, 'penelope'), 'penelope');
   for (const shut of ['occult', 'astro', 'beyond', 'private', 'society']) assert.equal(await go(10, shut), null, shut);
 });
-for (const u of ['/experiment.html', '/lab/copps-hill.html', '/lab/marie-room-3d.html', '/lab/board.html', '/lab/theatre.html']) test(`the notebook comes along to ${u}, and nothing else of the ordinary pages does`, async () => {
+for (const u of ['/lab/house.html', '/lab/copps-hill.html', '/lab/marie-room-3d.html', '/lab/board.html', '/lab/theatre.html']) test(`the notebook comes along to ${u}, and nothing else of the ordinary pages does`, async () => {
   const v = await T.visitor(house, 'phone', { 'pec-curator': '1', 'pec-specimens': some(4), 'pec-games': { signed: true } }), p = v.page;
   try {
     await p.goto(u); await p.locator('.nb-btn').waitFor({ state: 'attached' }); await p.waitForTimeout(1500); await p.locator('.pbar [data-b="notebook"]').click(); assert.match(await page(p), /4 of 10 specimens/); await turn(p, 'keys'); assert.equal(await p.locator('.nb-hollow .yes').count(), 1); await p.locator('.nb-x').click();

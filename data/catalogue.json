@@ -313,13 +313,13 @@
 "curator": true
 },
 {
-"id": "room-experiment",
+"id": "room-frontparlor",
 "kind": "place",
-"title": "The experiment room",
-"link": "experiment.html?from=wing",
+"title": "The front parlor",
+"link": "lab/house.html?room=parlor",
 "things": [],
 "ways": [],
-"text": "At the end of the Lodger Wing corridor, a door that wasn’t there yesterday.",
+"text": "Off the front hall, between the library doors and the clock. The fire is lit when Petunia is up, the tea is poured, and Caruso is by the window, not singing.",
 "curator": false
 },
 {
@@ -1763,7 +1763,7 @@
 "id": "thing-a-glass-case-locked-season-one",
 "kind": "thing",
 "title": "A glass case, locked: Season One",
-"text": "",
+"text": "s key (keep.js KEYS) opens it, and Marie",
 "where": [
 "attic"
 ],
@@ -5003,7 +5003,7 @@
 "id": "thing-walk-back-along-the-street",
 "kind": "thing",
 "title": "Walk back along the street",
-"text": "The gates of the burying ground, chained",
+"text": "? (COPPS_ALWAYS_OPEN || coppsOpenHours() || holds(",
 "where": [
 "street"
 ],

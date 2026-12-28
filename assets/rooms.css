@@ -351,3 +351,7 @@ html.calm .house .h-glayer .rm-smoke { animation: none; opacity: .25; }
 .house .h-glayer .rm-dish { position: absolute; pointer-events: none; }
 .house .h-glayer .rm-dish i { position: absolute; left: 10%; right: 10%; top: 35%; bottom: 10%; border-radius: 50%; background: radial-gradient(ellipse at 50% 40%, #d9cfb8, #8a7a60 70%, #4a3a28); box-shadow: 0 2px 3px rgba(0,0,0,.5); }
 .house .h-glayer .rm-dish.full i { background: radial-gradient(ellipse at 50% 45%, #6a3a2a 30%, #d9cfb8 36%, #8a7a60 70%, #4a3a28); }
+/* Petunia under her dust sheet, beside the birdcage in her own rooms (28 Dec 2026): her pictures carry their own bright light, so they are taken down to the room's */
+.house .h-glayer .rm-sheeted { pointer-events: none; }
+.house .h-glayer .rm-sheeted img { width: 100%; height: 100%; object-fit: fill; filter: brightness(.5) saturate(.85) sepia(.12); }
+.house .h-glayer .rm-sheet-sh { pointer-events: none; border-radius: 50%; background: radial-gradient(ellipse, rgba(0,0,0,.6), transparent 68%); }

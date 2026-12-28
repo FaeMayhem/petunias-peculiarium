@@ -6,7 +6,7 @@ let house; before(async () => { house = await T.open(); }); after(() => house.cl
 const inside = (p, room) => p.waitForFunction((r) => document.body.classList.contains('in-house') && (r === 'study' ? !(window.PeculiariumRooms.current()) : window.PeculiariumRooms.current() === r), room, { timeout: 25000 });
 
 test('no 3D room’s way out goes to the bare front page', () => {
-  for (const f of ['experiment.html', 'lab/parlor-baked.html', 'lab/petunia-3d.html', 'lab/theatre.html', 'lab/marie-room-3d.html', 'lab/board.html', 'lab/copps-hill.html'])
+  for (const f of ['lab/house.html', 'lab/petunia-3d.html', 'lab/theatre.html', 'lab/marie-room-3d.html', 'lab/board.html', 'lab/copps-hill.html'])
     assert.doesNotMatch(fs.readFileSync(path.join(ROOT, f), 'utf8'), /href="(\.\.\/)?index\.html"/, f);
 });
 test('back to the hall puts you in the hall, and My keys opens the ring', async () => {
