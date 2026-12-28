@@ -113,10 +113,12 @@ def tea_table(loc, wood, r=.42, h=.7):
     ho = bpy.data.objects.new('handle', cu); bpy.context.collection.objects.link(ho); ho.data.materials.append(china); parts.append(ho)
     for (cx, cy) in ((.12, -.09), (-.1, -.13)):                                                                                                    # two cups on saucers, gilt rims
         parts.append(cyl(.058, .006, (x + cx, y + cy, z + h + .015), china, verts=32, bevel=.002))
-        parts.append(lathe([(.025, 0), (.028, .004), (.04, .04), (.045, .062)], (x + cx, y + cy, z + h + .018), blueprint, segs=24))
+        parts.append(lathe([(.025, 0), (.028, .004), (.04, .04), (.045, .062), (.042, .062), (.037, .04), (.03, .012)], (x + cx, y + cy, z + h + .018), blueprint, segs=24))   # hollow
+        parts.append(cyl(.0385, .002, (x + cx, y + cy, z + h + .066), mat('tea', (.2, .07, .02), rough=.08, coat=.8), verts=24, bevel=0))                      # with tea in it
         bpy.ops.mesh.primitive_torus_add(major_radius=.045, minor_radius=.0025, location=(x + cx, y + cy, z + h + .08)); bpy.context.active_object.data.materials.append(gilt); parts.append(bpy.context.active_object)
         bpy.ops.mesh.primitive_torus_add(major_radius=.016, minor_radius=.004, location=(x + cx + .052, y + cy, z + h + .05), rotation=(math.pi / 2, 0, 0)); bpy.context.active_object.data.materials.append(china); parts.append(bpy.context.active_object)
-    parts.append(lathe([(.04, 0), (.045, .004), (.038, .01), (.045, .06), (.05, .075), (.056, .08)], (x + .02, y - .15, z + h + .012), blueprint, segs=24))   # the sugar bowl
+    parts.append(lathe([(.04, 0), (.045, .004), (.038, .01), (.045, .06), (.05, .075), (.056, .08), (.053, .08), (.046, .07), (.041, .05)], (x + .02, y - .15, z + h + .012), blueprint, segs=24))   # the sugar bowl, hollow
+    for k in range(7): parts.append(box((.015, .015, .015), (x + .02 + .021 * math.cos(k * 1.05) * (k > 0), y - .15 + .021 * math.sin(k * 1.05) * (k > 0), z + h + .07 + .004 * (k % 2)), mat('sugar', (.95, .94, .9), rough=.8), .002, rot=(.2 * k, .3 * k, k)))
     return parts
 
 def china_case(loc, ang, wood, size=(1.0, .42, 2.05)):
@@ -183,7 +185,7 @@ def pier_table(loc, ang, wood, brass):
     parts = PF.turned_table(loc, ang, wood, w=1.0, d=.42, h=.8, drawer=False)
     x, y, z = loc; P = PF._placer(loc, ang)
     parts.append(box((.5, .32, .01), P(0, 0, .805), brass, .003, rot=(0, 0, ang)))
-    glass = mat('decanter', (.95, .95, .93), rough=.04, transmission=.95); sherry = mat('sherry', (.55, .22, .04), rough=.1, transmission=.9)
+    glass = mat('decanterglass', (.95, .95, .93), rough=.04, coat=.8, transmission=.95); sherry = mat('sherry', (.42, .13, .025), rough=.1, coat=.6)
     parts.append(lathe([(.03, 0), (.07, .02), (.075, .12), (.05, .18), (.02, .22), (.022, .29), (.035, .31), (.02, .33), (.0, .34)], P(-.1, 0, .81), glass, segs=28))
     parts.append(lathe([(.025, 0), (.062, .02), (.067, .11), (.0, .13)], P(-.1, 0, .815), sherry, segs=28))                                        # the sherry in it
     for dx in (.08, .18): parts.append(lathe([(.02, 0), (.022, .005), (.012, .02), (.012, .08), (.03, .1), (.038, .16), (.035, .18)], P(dx, .04 * (1 if dx > .1 else -1), .81), glass, segs=20))
@@ -207,6 +209,43 @@ def footstool(loc, ang, wood, uph):
     for sx in (-1, 1):
         for sy in (-1, 1): parts.append(lathe([(.02, 0), (.028, .015), (.018, .06), (.026, .12), (.02, .18)], P(sx * .17, sy * .11, 0), wood, segs=12))
     return parts
+
+
+FINER = (('tea-', 4.), ('teachina', 3.), ('sugar', 3.), ('dial', 3.), ('pic', 2.8), ('china', 1.8), ('bluechina', 1.8), ('ivory', 1.5), ('tiles', 1.4), ('carpet', 1.3), ('redv', .8), ('wains', .9))
+
+def hide_unseen(shell, things, eyes_n=170):
+    """take out of `things` every face no visitor can ever see (backs, undersides, joints): rays from a spread of places a head could be,
+    and from the mirror. They become 'hidden': there for the shadows, never baked, never exported."""
+    import random
+    from mathutils.bvhtree import BVHTree
+    me = things.data; see = {i for i, m in enumerate(me.materials) if 'glass' in m.name}; vs = [v.co.copy() for v in me.vertices]; n0 = len(vs); vs += [v.co.copy() for v in shell.data.vertices]
+    tree = BVHTree.FromPolygons(vs, [tuple(p.vertices) for p in me.polygons if p.material_index not in see] + [tuple(v + n0 for v in p.vertices) for p in shell.data.polygons])
+    rnd = random.Random(4); eyes = [Vector(v[0]) for v in STANDS.values()]
+    while len(eyes) < eyes_n:
+        e = Vector((rnd.uniform(-W / 2 + .3, W / 2 - .3), rnd.uniform(-D / 2 + .3, D / 2 - .7), rnd.choice((.95, 1.25, 1.5, 1.65))))
+        if tree.find_nearest(e)[3] > .16: eyes.append(e)
+    eyes += [Vector((x, D / 2 - .37, z)) for x in (-.5, 0, .5) for z in (1.5, 1.9, 2.3)]
+    seen = bytearray(len(me.polygons))
+    for p in me.polygons:
+        c = p.center; n = p.normal; pts = [c] + ([c.lerp(vs[v], .8) for v in p.vertices] if p.area > 4e-4 else [])
+        for q in pts:
+            q = q + n * .0015
+            for e in eyes:
+                d = e - q
+                if d.dot(n) <= 0: continue
+                if tree.ray_cast(q, d.normalized(), d.length)[0] is None: seen[p.index] = 1; break
+            if seen[p.index]: break
+    touch = bytearray(n0)                                                                  # and a ring of neighbours, so no hole can open at an edge
+    for p in me.polygons:
+        if seen[p.index]:
+            for v in p.vertices: touch[v] = 1
+    bpy.ops.object.select_all(action='DESELECT'); things.select_set(True); bpy.context.view_layer.objects.active = things
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='DESELECT'); bpy.ops.mesh.select_mode(type='FACE'); bpy.ops.object.mode_set(mode='OBJECT')
+    k = 0
+    for p in me.polygons: p.select = not any(touch[v] for v in p.vertices); k += p.select
+    print('things: %d of %d faces never seen' % (k, len(me.polygons)))
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.separate(type='SELECTED'); bpy.ops.object.mode_set(mode='OBJECT')
+    next(o for o in bpy.context.selected_objects if o is not things and o.name != things.name).name = 'hidden'
 
 
 def build():
@@ -381,13 +420,20 @@ def build():
     gone = [f for f in bm.faces if buried(f)]
     print('shell: %d of %d faces buried or outside' % (len(gone), len(bm.faces)))
     bmesh.ops.delete(bm, geom=gone, context='FACES'); bm.to_mesh(sh_o.data); bm.free()
+    hide_unseen(sh_o, th_o)
     for o in (sh_o, th_o):
         if not o.data.uv_layers: o.data.uv_layers.new(name='UVMap')
         uv = o.data.uv_layers.new(name='atlas'); o.data.uv_layers.active = uv
         bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
         bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
         bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0., area_weight=0., correct_aspect=True, scale_to_bounds=False)
-        bpy.ops.uv.pack_islands(margin=.0018 if o is sh_o else .0028)
+        bpy.ops.object.mode_set(mode='OBJECT')
+        if o is th_o:                                                                     # more of the map for what is looked at closely, less for plain cloth and wood
+            k_ = np.array([next((k for (n, k) in FINER if m.name.startswith(n)), 1.) for m in o.data.materials]); np_ = len(o.data.polygons)
+            mi = np.empty(np_, np.int32); o.data.polygons.foreach_get('material_index', mi); tot = np.empty(np_, np.int32); o.data.polygons.foreach_get('loop_total', tot)
+            uv = o.data.uv_layers['atlas']; u_ = np.empty(len(uv.data) * 2, np.float32); uv.data.foreach_get('uv', u_); uv.data.foreach_set('uv', (u_.reshape(-1, 2) * np.repeat(k_[mi], tot)[:, None]).ravel())
+        bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT')
+        bpy.ops.uv.pack_islands(margin=.0018 if o is sh_o else .0014, margin_method='FRACTION', shape_method='AABB')
         bpy.ops.object.mode_set(mode='OBJECT')
         for m in o.data.materials:                                                        # every material gets the node the bake writes to
             nt = m.node_tree; u = nt.nodes.new('ShaderNodeUVMap'); u.uv_map = 'atlas'; n = nt.nodes.new('ShaderNodeTexImage'); n.name = 'BAKE'
@@ -450,6 +496,11 @@ def bake_light(src, name):
             i = m.node_tree.nodes['Principled BSDF'].inputs['Metallic']
             for l in list(i.links): m.node_tree.links.remove(l)
             i.default_value = 0.
+            m.node_tree.nodes['Principled BSDF'].inputs['Transmission Weight'].default_value = 0.
+            if 'glass' in m.name:                                                          # the light on the glass itself is baked; every other ray goes through it
+                nt = m.node_tree; b = nt.nodes['Principled BSDF']; b.inputs['Alpha'].default_value = 1.; out = next(n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL')
+                lp = nt.nodes.new('ShaderNodeLightPath'); tr = nt.nodes.new('ShaderNodeBsdfTransparent'); mx = nt.nodes.new('ShaderNodeMixShader')
+                nt.links.new(lp.outputs['Is Camera Ray'], mx.inputs[0]); nt.links.new(tr.outputs[0], mx.inputs[1]); nt.links.new(b.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], out.inputs['Surface'])
     o = bpy.data.objects[name]; img = bpy.data.images.new('lm', px, px, alpha=False, float_buffer=True); img.colorspace_settings.name = 'Non-Color'
     aim(o, img); only(o)
     bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'}, margin=8, use_clear=True)
@@ -457,7 +508,7 @@ def bake_light(src, name):
     print('light', src, name, px, smp, 'mean %.4f max %.2f' % (a.mean(), a.max()))
 
 def ref():
-    s = opened(); on = tuple(x for x in os.environ.get('PEC_REF', 'gas,fire,lamp').split(',') if x); sources(s, on)
+    s = opened(); on = tuple(x for x in os.environ.get('PEC_REF', 'gas,fire,lamp,sconce').split(',') if x); sources(s, on); bpy.data.objects['hidden'].visible_camera = False    # as the page will have it
     s.cycles.samples = int(os.environ.get('PEC_SAMPLES', 64)); s.cycles.use_denoising = True
     s.render.resolution_x, s.render.resolution_y = 1200, 750; s.render.filepath = os.path.join(WORK, 'ref-%s%s.png' % ('-'.join(on), os.environ.get('PEC_TAG', '')))
     if os.environ.get('PEC_STAND'):                                                       # one of the named stands
