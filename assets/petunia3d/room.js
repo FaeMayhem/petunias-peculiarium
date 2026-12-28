@@ -2,14 +2,14 @@
    Marie: "I do eventually want something animated... put it in one of the private rooms for experiments."
    What is here: her fitted head with her baked skin, a lighter hair made for phones (strand centre lines from the render,
    drawn as ribbons over a solid pad), eyes that look at you, a blink, a breath, and a head that turns to follow. She wears
-   the dust sheet until she has clothes. Made by tools/petunia_glb.py.
+   the dust sheet until she has clothes. Made by tools/petunia_glb.py; her skin then smoothed below the nose by tools/petunia_skin_smooth.py.
    Nothing runs when nobody is here: she is only drawn while she moves, and after two minutes untouched she shuts her eyes
    and the page stops drawing until the next touch. */
 import * as THREE from '../vendor/three/three.module.min.js';
 import { GLTFLoader } from '../vendor/three/GLTFLoader.js';
 
 const $ = id => document.getElementById(id);
-const D = 'assets/petunia3d/', V = '?v=2';
+const D = 'assets/petunia3d/', V = '?v=3';
 let curator = false; try { curator = localStorage.getItem('pec-curator') === '1'; } catch (e) {}
 if (!curator) {
   $('p3-wait').innerHTML = 'This room is Petunia’s own, and she isn’t receiving.<br><a href="index.html">Back to the house</a>';
