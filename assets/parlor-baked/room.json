@@ -216,10 +216,10 @@
    "coat": 0.0,
    "sheen": 1.0
   },
-  "decanterglass": {
-   "rough": 0.04,
-   "metal": 0.0,
-   "coat": 0.8,
+  "decantergilt": {
+   "rough": 0.25,
+   "metal": 1.0,
+   "coat": 0.0,
    "sheen": 0.0
   },
   "dial-m": {
@@ -332,6 +332,18 @@
    "rough": 0.35,
    "metal": 0.0,
    "coat": 0.3,
+   "sheen": 0.0
+  },
+  "label-ticket-sherry": {
+   "rough": 0.35,
+   "metal": 0.0,
+   "coat": 0.6,
+   "sheen": 0.0
+  },
+  "liq-sherry": {
+   "rough": 0.12,
+   "metal": 0.0,
+   "coat": 0.6,
    "sheen": 0.0
   },
   "lustre-1": {
@@ -502,14 +514,13 @@
    "coat": 1.0,
    "sheen": 0.0
   },
-  "sherry": {
-   "rough": 0.1,
-   "metal": 0.0,
-   "coat": 0.6,
-   "sheen": 0.0,
-   "dim": 0.3
-  },
   "silver": {
+   "rough": 0.2,
+   "metal": 1.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "silver.001": {
    "rough": 0.28,
    "metal": 0.75,
    "coat": 0.0,
@@ -712,16 +723,16 @@
   "shell": {
    "gas": 2.88454,
    "fire": 5.47656,
-   "lamp": 0.97998,
+   "lamp": 0.98096,
    "sky": 1.54395,
    "sconce": 1.98524
   },
   "things": {
-   "gas": 1.96537,
-   "fire": 5.26448,
-   "lamp": 1.06612,
-   "sky": 16.12044,
-   "sconce": 1.64648
+   "gas": 2.01539,
+   "fire": 5.16016,
+   "lamp": 0.99167,
+   "sky": 18.15625,
+   "sconce": 1.85145
   }
  },
  "lights": {
