@@ -107,6 +107,18 @@
    "coat": 0.0,
    "sheen": 0.0
   },
+  "etched-m": {
+   "rough": 0.28,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "etched-m.001": {
+   "rough": 0.28,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
   "floor": {
    "rough": 0.5,
    "metal": 0.0,
@@ -524,16 +536,16 @@
  },
  "tops": {
   "shell": {
-   "gas": 2.26953,
+   "gas": 2.26758,
    "sconce": 2.06445,
    "lamp": 0.53125,
    "sky": 1.28613
   },
   "things": {
-   "gas": 4.10632,
-   "sconce": 1.26172,
-   "lamp": 1.68381,
-   "sky": 8.89062
+   "gas": 4.28908,
+   "sconce": 1.2627,
+   "lamp": 1.61524,
+   "sky": 9.26562
   }
  },
  "lights": {
