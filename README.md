@@ -1,0 +1,8 @@
+# Baked scenes
+
+`library-scene-baked.blend` is the exact Blender scene (textures packed in) that the library's maps in `assets/library-baked/` were baked from on 28 Dec 2026. Building the room again lays its map out differently, so an extra light (the sun) must be baked from this file, not from a new build. To use it:
+
+    git fetch origin scenes && mkdir -p /home/claude/scratch/library-bake
+    git show origin/scenes:library-scene-baked.blend > /home/claude/scratch/library-bake/scene.blend
+
+Nothing on the site uses this branch.
