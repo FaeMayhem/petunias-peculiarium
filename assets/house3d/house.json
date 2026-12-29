@@ -248,7 +248,7 @@
   },
   "library": {
    "dir": "assets/library-baked/",
-   "v": "?v=5",
+   "v": "?v=6",
    "name": "The library",
    "first": "doors",
    "page": "library",
@@ -632,7 +632,25 @@
    },
    "bright": 1.2,
    "open": "society",
-   "out": "door"
+   "out": "door",
+   "flat": [
+    [
+     "door",
+     "From the cupboard door"
+    ],
+    [
+     "pp",
+     "The dissection table, the instruments and the robes"
+    ],
+    [
+     "head",
+     "From the head of the table"
+    ],
+    [
+     "minutes",
+     "The minute book and Petunia’s door"
+    ]
+   ]
   },
   "attic": {
    "dir": "assets/attic-baked/",
@@ -670,7 +688,25 @@
    },
    "bright": 1.3,
    "open": true,
-   "out": "hatchdown"
+   "out": "hatchdown",
+   "flat": [
+    [
+     "hatch",
+     "From the hatch"
+    ],
+    [
+     "left",
+     "Mr. Bones, the mannequin and the rocking horse"
+    ],
+    [
+     "right",
+     "The trunks and the dress form"
+    ],
+    [
+     "roofhatch",
+     "The phonograph, the boxes and the hatch"
+    ]
+   ]
   },
   "penelope": {
    "dir": "assets/penelope-baked/",
@@ -716,7 +752,25 @@
    },
    "early": true,
    "open": "penelope",
-   "out": "door"
+   "out": "door",
+   "flat": [
+    [
+     "door",
+     "From the red door"
+    ],
+    [
+     "desk",
+     "Her desk and the case wall"
+    ],
+    [
+     "window",
+     "The daybed and the wireless"
+    ],
+    [
+     "bed",
+     "The window"
+    ]
+   ]
   }
  }
 }
