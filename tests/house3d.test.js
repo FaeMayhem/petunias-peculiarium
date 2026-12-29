@@ -68,7 +68,7 @@ test('the library’s sun: a patch where the real sun puts it, shadowed by the w
   await open('library', NOON + '&wx=2,50'); const half = await sun(); assert.ok(half.k > 0.1 && half.k < s.k * 0.5, 'half cloud dims it: ' + JSON.stringify(half));
   await open('library', NOON + '&wx=3,100'); s = await sun(); assert.equal(s.k, 0, 'overcast: no patch'); assert.equal(await at(0, -1.8, 0.005), null);
   await open('library', NOON + '&wx=63,60'); assert.equal((await sun()).k, 0, 'rain: no patch');
-  await open('library', NIGHT + '&wx=0,0'); assert.equal((await sun()).k, 0, 'night');
+  await open('library', NIGHT + '&skyt=2026-12-28T22:00&wx=0,0'); assert.equal((await sun()).k, 0, 'night');
   await open('library', NOON + '&wx=0,0&fail=2'); assert.equal(await p.evaluate(() => window.__pb.way()), 2); assert.ok((await sun()).k > 0.5, 'the simpler drawing has the sun too');
   await open('parlor', NOON + '&wx=0,0'); assert.equal(await sun(), null, 'the parlor is as it was'); assert.deepEqual(her.seen.errors, []); assert.deepEqual(her.seen.missing, []);
 });

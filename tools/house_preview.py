@@ -7,7 +7,7 @@ for d in ('parlor-baked', 'hall-baked', 'music-baked', 'library-baked', 'map-bak
 shutil.copytree(R + 'assets/vendor/three', O + 'assets/vendor/three')
 for f in ('sky.js', 'sky-stars.js', 'hours.js', 'instruments.js', 'shelves.js'): shutil.copy(R + 'assets/' + f, O + 'assets/' + f)
 os.makedirs(O + 'assets/audio'); shutil.copy(R + 'assets/audio/theme-soft.mp3', O + 'assets/audio/theme-soft.mp3')
-os.makedirs(O + 'assets/rooms'); [shutil.copy(R + 'assets/rooms/' + f, O + 'assets/rooms/') for f in ('linen-open.webp', 'bath-jar.png', 'bath-snake.png', 'kitchen-tentacle.png')]; [shutil.copy(R + 'assets/rooms/souv-%d.png' % k, O + 'assets/rooms/') for k in range(99) if os.path.exists(R + 'assets/rooms/souv-%d.png' % k)]      # the map room's souvenirs, and the plan chest's maps
+os.makedirs(O + 'assets/rooms'); [shutil.copy(R + 'assets/rooms/' + f, O + 'assets/rooms/') for f in ('bone-skull.png', 'linen-open.webp', 'bath-jar.png', 'bath-snake.png', 'kitchen-tentacle.png')]; [shutil.copy(R + 'assets/rooms/souv-%d.png' % k, O + 'assets/rooms/') for k in range(99) if os.path.exists(R + 'assets/rooms/souv-%d.png' % k)]      # the map room's souvenirs, and the plan chest's maps
 shutil.copytree(R + 'images/maps', O + 'images/maps')
 h = open(R + 'lab/house.html').read()
 h = re.sub(r'<title>.*?</title>', '<title>The house in 3D, test copy</title>\n  <meta name="claude:search" content="A private test copy of a Victorian house in 3D: the front parlor, the front hall, the music room, the library, the map room, the landing, the bathroom and the Lodger Wing, joined by real doors. Drag to look round, tap the floor to walk, tap things to hear about them, switch the lamps and slide the gas. A Numbers button measures how fast the device draws it.">', h)

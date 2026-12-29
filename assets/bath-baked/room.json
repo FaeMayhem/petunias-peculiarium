@@ -29,24 +29,6 @@
    "coat": 0.0,
    "sheen": 0.0
   },
-  "brassfoot.001": {
-   "rough": 0.25,
-   "metal": 1.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "brassfoot.002": {
-   "rough": 0.25,
-   "metal": 1.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "brassfoot.003": {
-   "rough": 0.25,
-   "metal": 1.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
   "brownglass": {
    "rough": 0.03,
    "metal": 0.0,
@@ -87,7 +69,7 @@
    "rough": 0.85,
    "metal": 0.0,
    "coat": 0.0,
-   "sheen": 0.9
+   "sheen": 0.35
   },
   "copper": {
    "rough": 0.22,
@@ -100,12 +82,6 @@
    "metal": 0.0,
    "coat": 0.0,
    "sheen": 0.0
-  },
-  "curtain.001": {
-   "rough": 0.55,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.5
   },
   "door": {
    "rough": 0.4,
@@ -131,42 +107,6 @@
    "coat": 0.6,
    "sheen": 0.0
   },
-  "fl0": {
-   "rough": 0.8,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "fl1": {
-   "rough": 0.8,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "fl2": {
-   "rough": 0.8,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "fl3": {
-   "rough": 0.8,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "fl4": {
-   "rough": 0.8,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "fl5": {
-   "rough": 0.8,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
   "fold0": {
    "rough": 0.96,
    "metal": 0.0,
@@ -185,80 +125,11 @@
    "coat": 0.0,
    "sheen": 0.5
   },
-  "frost": {
-   "rough": 0.6,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "ft0": {
-   "rough": 0.95,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.5
-  },
-  "ft1": {
-   "rough": 0.95,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.5
-  },
-  "ft2": {
-   "rough": 0.95,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.5
-  },
-  "gilt": {
-   "rough": 0.3,
-   "metal": 0.9,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
   "gilt.001": {
    "rough": 0.3,
    "metal": 0.9,
    "coat": 0.0,
    "sheen": 0.0
-  },
-  "glow_candle_flame": {
-   "rough": 0.35,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0,
-   "glow": "candle",
-   "emit": [
-    1.0,
-    0.6,
-    0.2,
-    3.0
-   ]
-  },
-  "glow_candle_flame.001": {
-   "rough": 0.35,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0,
-   "glow": "candle",
-   "emit": [
-    1.0,
-    0.6,
-    0.2,
-    3.0
-   ]
-  },
-  "glow_candle_flame.002": {
-   "rough": 0.35,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0,
-   "glow": "candle",
-   "emit": [
-    1.0,
-    0.6,
-    0.2,
-    3.0
-   ]
   },
   "glow_candle_flame.003": {
    "rough": 0.35,
@@ -358,12 +229,6 @@
    "coat": 0.0,
    "sheen": 0.0
   },
-  "laud": {
-   "rough": 0.05,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
   "lin56": {
    "rough": 0.4,
    "metal": 0.0,
@@ -424,12 +289,6 @@
    "coat": 0.0,
    "sheen": 0.0
   },
-  "mirror": {
-   "rough": 0.02,
-   "metal": 1.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
   "mirrorglass": {
    "rough": 0.02,
    "metal": 1.0,
@@ -439,48 +298,6 @@
   "nickel": {
    "rough": 0.12,
    "metal": 1.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "og0": {
-   "rough": 0.03,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "og1": {
-   "rough": 0.03,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "og2": {
-   "rough": 0.03,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "og3": {
-   "rough": 0.03,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "og4": {
-   "rough": 0.03,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "og5": {
-   "rough": 0.03,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "opal": {
-   "rough": 0.3,
-   "metal": 0.0,
    "coat": 0.0,
    "sheen": 0.0
   },
@@ -495,30 +312,6 @@
    "metal": 0.0,
    "coat": 0.0,
    "sheen": 0.4
-  },
-  "pic-m": {
-   "rough": 0.6,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "pic-m.001": {
-   "rough": 0.6,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "pic-m.002": {
-   "rough": 0.6,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "pic-m.003": {
-   "rough": 0.6,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
   },
   "pic-m.004": {
    "rough": 0.6,
@@ -586,12 +379,6 @@
    "coat": 0.0,
    "sheen": 0.0
   },
-  "soap": {
-   "rough": 0.5,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
   "soap.001": {
    "rough": 0.5,
    "metal": 0.0,
@@ -646,38 +433,8 @@
    "coat": 0.0,
    "sheen": 0.0
   },
-  "tubinside": {
-   "rough": 0.1,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
   "upper": {
    "rough": 0.8,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "vase": {
-   "rough": 0.05,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "wax": {
-   "rough": 0.5,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "wax.001": {
-   "rough": 0.5,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "wax.002": {
-   "rough": 0.5,
    "metal": 0.0,
    "coat": 0.0,
    "sheen": 0.0
@@ -690,12 +447,6 @@
   },
   "wframe": {
    "rough": 0.4,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "wicker": {
-   "rough": 0.9,
    "metal": 0.0,
    "coat": 0.0,
    "sheen": 0.0
@@ -721,10 +472,10 @@
  },
  "tops": {
   "shell": {
-   "gas": 3.16406,
-   "candle": 0.69443,
-   "geyser": 0.19519,
-   "sky": 0.49927
+   "gas": 3.15039,
+   "candle": 0.65203,
+   "geyser": 0.19218,
+   "sky": 0.49609
   },
   "things": {
    "gas": 1.34082,

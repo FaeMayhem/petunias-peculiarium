@@ -351,7 +351,7 @@
   },
   "bath": {
    "dir": "assets/bath-baked/",
-   "v": "?v=1",
+   "v": "?v=2",
    "name": "The bathroom",
    "first": "door",
    "page": "bath",
@@ -379,7 +379,7 @@
     ],
     "tops": {
      "things": 0.05651,
-     "shell": 0.01111
+     "shell": 0.01002
     }
    }
   },
