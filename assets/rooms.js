@@ -370,9 +370,14 @@
      lab/house.html, for everybody. IN3D is the `open` rooms of assets/house3d/house.json (a test compares them). The picture rooms' code below stays until the whole
      house is rebuilt: the tests of what hasn't been moved use it (pec-old-rooms), and nothing on the site leads there. FROM3D: which door you come in by. */
   var IN3D = { hall: 1, music: 1, library: 1, map: 1, land: 1, bath: 1, wing: 1 };
-  var FROM3D = { hall: { kitchen: 'baize', lab: 'cellar', out: 'frontdoor' }, library: { parlor: 'swing' }, land: { attic: 'ladder', penelope: 'penny' } };
+  var FROM3D = { hall: { kitchen: 'baize', lab: 'cellar', out: 'frontdoor' }, library: { parlor: 'swing' }, land: { attic: 'ladder', penelope: 'penny', study: 'study' } };
   function in3d(name) { return IN3D[name] === 1 && ls('pec-old-rooms') !== '1'; }
-  function url3d(name) { var f = cur && FROM3D[name] && FROM3D[name][cur]; return 'lab/house.html?room=' + name + (f ? '&from=' + f : ''); }
+  function url3d(name) { var f = FROM3D[name] && FROM3D[name][cur || 'study']; return 'lab/house.html?room=' + name + (f ? '&from=' + f : ''); }
+  /* Out leads through the room's own door to the room next to it, not to the study from everywhere (Marie, 29 Dec: "That makes no sense"). The landing's leads to the study, the study's out of the house. */
+  var OUTTO = { hall: 'land', music: 'hall', map: 'hall', library: 'hall', kitchen: 'hall', lab: 'hall', society: 'hall', out: 'hall', bath: 'land', wing: 'land', attic: 'land', penelope: 'land', beyond: 'land', parlor: 'library', occult: 'library',
+    astro: 'parlor', private: 'society', roof: 'attic', glass: 'kitchen', tunnels: 'lab', street: 'out', gatel: 'street', gater: 'street', refuge: 'hall', refuge1871: 'beyond', street1871: 'refuge1871', celkitchen: 'street1871' };
+  var OUTSAY = { hall: 'the hall', land: 'the landing', library: 'the library', society: 'the Society room', parlor: 'the séance parlor', attic: 'the attic', kitchen: 'the kitchen', lab: 'the laboratory', out: 'the yard', street: 'the street', beyond: 'the clearing', refuge1871: 'the office', street1871: 'the street' };
+  function leaveRoom() { var to = OUTTO[cur]; if (!to || !mayEnter(to)) { out(); return; } closeFrame(); creak(); go(to, 'door'); }
   function build(name) {
     if (in3d(name)) { location.href = url3d(name); return; }
     if (R3D[name] && !HOTJ[name]) {
@@ -392,10 +397,10 @@
     h.stage.classList.add('rm-' + name); h.guest(true); cur = name; window.dispatchEvent(new CustomEvent('pec-room', { detail: NAMES[name] }));
     if (window.PeculiariumAtmos) window.PeculiariumAtmos.set(name, h.stage);
     wireSet(); if (h.roomTone) h.roomTone(name === 'hall' || name === 'kitchen'); outdoors(name === 'glass' || name === 'roof' || name === 'out' || name === 'street' || name === 'gatel' || name === 'gater' || name === 'beyond'); scape(name);
-    bar = el('div', 'soc-gbar rm-bar', h.stage, '<span class="soc-r-plate">' + esc(NAMES[name]) + '</span><button type="button" class="soc-btn rm-study">Back to the study</button>');
+    bar = el('div', 'soc-gbar rm-bar', h.stage, '<span class="soc-r-plate">' + esc(NAMES[name]) + '</span><button type="button" class="soc-btn rm-study">Back to ' + (OUTTO[name] ? OUTSAY[OUTTO[name]] : 'the study') + '</button>');
     bar.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
     if (unreleased(name) && (curator() || tester())) { var bt = el('button', 'soc-btn rm-beta', null, 'Not released yet'); bt.type = 'button'; bar.insertBefore(bt, bar.querySelector('.rm-study')); bt.addEventListener('click', function () { betaNote(name); }); }
-    bar.querySelector('.rm-study').addEventListener('click', function () { out(); });
+    bar.querySelector('.rm-study').addEventListener('click', leaveRoom);
     if (ls('pec-curator') === '1') { var kb = el('button', 'soc-btn rm-keys', null, '<span aria-hidden="true">\u{1F5DD}\uFE0E</span> My keys'); kb.type = 'button'; bar.insertBefore(kb, bar.querySelector('.rm-study')); kb.addEventListener('click', keyRing); }
     ({ refuge1871: refuge1871, refuge: refugeNow, street1871: street1871, celkitchen: celkitchen, hall: hall, parlor: parlor, lab: lab, out: outside, street: street, gatel: gateL, gater: gateR, occult: occult, roof: roof, land: landing, music: music, map: maps, attic: attic, tunnels: tunnels, kitchen: kitchen, bath: bath, library: library, society: society, private: privateRooms, glass: glasshouse, wing: wing, penelope: penelope, astro: astro, beyond: beyond })[name](L);
     organHere(L, name);

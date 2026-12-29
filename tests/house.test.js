@@ -7,10 +7,11 @@ const SIGNED = { signed: true, house: false, works: false };
 const room = (page) => page.evaluate(() => window.PeculiariumRooms.current());
 const inRoom = (page, r) => page.waitForFunction((x) => window.PeculiariumRooms.current() === x && document.querySelectorAll('.h-glayer .h-gwall').length === 4 && !document.querySelector('.rm-fade'), r, { timeout: 20000 });
 // not doors on the ring but pages of their own (tests/pages.test.js opens those), or Marie's own guest room, which needs her cup
+const OUTTO = new Function('return ' + require('fs').readFileSync(require('path').join(__dirname, '../assets/rooms.js'), 'utf8').match(/var OUTTO = (\{[\s\S]*?\});\n/)[1])();      // where Out leads from each room
 const ELSEWHERE = ['copps', 'mine', 'frontparlor', 'room3d', 'sandbox', 'archive', 'petunia3d', 'theatre', 'board', 'plan', 'max', 'cassidy'];
 
 for (const size of Object.keys(T.SIZES)) {
-  test(`a new visitor takes the key, goes through the study door to the hall, and steps out again (${size})`, async () => {
+  test(`a new visitor takes the key, goes through the study door to the landing, and steps out again (${size})`, async () => {
     const v = await T.visitor(house, size), p = v.page;
     try {
       await T.enter(p);
@@ -20,7 +21,7 @@ for (const size of Object.keys(T.SIZES)) {
       const door = { click: async () => { const b = await p.locator('.h-door').boundingBox(); await p.mouse.click(b.x + b.width / 2, b.y + b.height * .62); } }, ring = p.locator('.h-keyring');
       await door.click(); assert.equal(await room(p), null, 'the door should be locked until the key is taken');
       await ring.click(); assert.equal(await p.evaluate(() => localStorage.getItem('pec-housekey')), '1');
-      await door.click(); await inRoom(p, 'hall');
+      await door.click(); await inRoom(p, 'land');
       await p.locator('.pbar [data-b="out"]').click(); assert.equal(await room(p), null);
       await p.locator('.pbar [data-b="out"]').click(); await p.waitForFunction(() => !document.body.classList.contains('in-house'));
       assert.ok(await p.locator('header.site .study .st-key').isVisible(), 'the study is back on the front page');
@@ -45,7 +46,7 @@ for (const size of Object.keys(T.SIZES)) {
           return { taps: document.querySelectorAll('.h-glayer button').length, broken: imgs.filter((i) => !i.naturalWidth).map((i) => i.src), unnamed: [...document.querySelectorAll('.h-glayer button')].filter((b) => !b.getAttribute('aria-label') && !b.textContent.trim()).length };
         });
         assert.ok(at.taps > 0, 'nothing to tap'); assert.deepEqual(at.broken, [], 'pictures that did not load'); assert.equal(at.unnamed, 0, 'buttons a screen reader could not name');
-        await p.locator('.pbar [data-b="out"]').click(); assert.equal(await room(p), null, 'still in the room');
+        await p.locator('.pbar [data-b="out"]').click(); if (OUTTO[r]) await inRoom(p, OUTTO[r]); else assert.equal(await room(p), null, 'the landing leads to the study');
         assert.deepEqual(v.seen.errors.slice(e), []); assert.deepEqual(v.seen.missing.slice(m), []);
         await p.evaluate(() => window.PeculiariumRooms.go('hall')); await inRoom(p, 'hall');   // back to where the keys are
       });

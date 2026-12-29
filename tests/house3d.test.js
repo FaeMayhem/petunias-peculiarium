@@ -3,7 +3,7 @@
 'use strict';
 const { test, before, after } = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
 const T = require('./lib/house'), { ROOT } = require('./lib/server');
-let house, her, p; const PAGE = '/lab/house.html?still=1', NIGHT = '&hourt=2026-12-28T21:00', HOUSE = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/house3d/house.json'), 'utf8'));
+let house, her, p; const PAGE = '/lab/house.html?still=1', NIGHT = '&hourt=2026-12-28T21:00&skyt=2026-12-28T21:00', HOUSE = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/house3d/house.json'), 'utf8'));
 const ready = (pg, room) => pg.waitForFunction((r) => window.__pb && window.__pb.current && window.__pb.current() === r && !window.__pb.busy(), room, { timeout: 180000 });
 const open = async (room = 'parlor', q = NIGHT) => { await p.goto(PAGE + '&room=' + room + q); await ready(p, room); };
 before(async () => { house = await T.open(); her = await T.visitor(house, 'phone', { 'pec-curator': '1' }); p = her.page; }); after(async () => { await her.close(); await house.close(); });
@@ -68,7 +68,7 @@ test('the library’s sun: a patch where the real sun puts it, shadowed by the w
   await open('library', NOON + '&wx=2,50'); const half = await sun(); assert.ok(half.k > 0.1 && half.k < s.k * 0.5, 'half cloud dims it: ' + JSON.stringify(half));
   await open('library', NOON + '&wx=3,100'); s = await sun(); assert.equal(s.k, 0, 'overcast: no patch'); assert.equal(await at(0, -1.8, 0.005), null);
   await open('library', NOON + '&wx=63,60'); assert.equal((await sun()).k, 0, 'rain: no patch');
-  await open('library', NIGHT + '&skyt=2026-12-28T22:00&wx=0,0'); assert.equal((await sun()).k, 0, 'night');
+  await open('library', NIGHT + '&wx=0,0'); assert.equal((await sun()).k, 0, 'night');
   await open('library', NOON + '&wx=0,0&fail=2'); assert.equal(await p.evaluate(() => window.__pb.way()), 2); assert.ok((await sun()).k > 0.5, 'the simpler drawing has the sun too');
   await open('parlor', NOON + '&wx=0,0'); assert.equal(await sun(), null, 'the parlor is as it was'); assert.deepEqual(her.seen.errors, []); assert.deepEqual(her.seen.missing, []);
 });
@@ -177,6 +177,12 @@ test('every room open in 3D is one the old house sends people to, each comes in 
   for (const r in FROM) for (const k of Object.values(FROM[r])) assert.ok(HOUSE.rooms[r].arrive[k], r + ' from ' + k);
   const v = await T.visitor(house, 'phone', { 'pec-old-rooms': '' }), q = v.page;
   try { await q.goto('/lab/house.html?room=library'); await q.waitForURL(/index\.html\?room=library/, { timeout: 20000 }); await q.waitForTimeout(4000); assert.match(q.url(), /index\.html/); assert.equal(await q.evaluate(() => window.PeculiariumRooms.current()), null); } finally { await v.close(); }
+});
+test('a visitor sees Occupied, not Vacant and not a name, on Max’s and Cassidy’s doors; a lodger sees their own', async () => {
+  const cards = (q) => q.evaluate(() => [...document.querySelectorAll('#pb-list button')].filter((b) => /^door-/.test(b.dataset.k)).map((b) => b.textContent)), v = await T.visitor(house, 'phone', HOLDER), q = v.page;
+  try { await q.goto('/lab/house.html?room=wing'); await ready(q, 'wing'); const c = await cards(q); assert.equal(c.filter((t) => t === 'A lodger’s door, occupied').length, 2, c.join()); assert.ok(!/Max|Cassidy/.test(await q.locator('#pb-list').textContent())); } finally { await v.close(); }
+  const w = await T.visitor(house, 'phone', Object.assign({}, HOLDER, { 'pec-member': { id: 3, token: 'x' }, 'pec-member-info': { id: 3, name: 'Max', painted: true } })), o = w.page;
+  try { await o.goto('/lab/house.html?room=wing'); await ready(o, 'wing'); const c = await cards(o); assert.equal(c.filter((t) => t === 'Your door').length, 1, c.join()); assert.equal(c.filter((t) => t === 'A lodger’s door, occupied').length, 1, 'Cassidy’s only: ' + c.join()); } finally { await w.close(); }
 });
 test('Keeping House’s note comes along into the 3D rooms, for those who ticked it', async () => {
   const v = await T.visitor(house, 'phone', Object.assign({}, HOLDER, { 'pec-games': { signed: true, house: true, works: false } })), q = v.page;

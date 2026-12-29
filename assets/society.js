@@ -777,10 +777,10 @@
       nt.classList.add('soc-g-img'); nt.innerHTML = '<img alt="" src="' + A + (has('tv') ? 'note-cassidy.png?v=3d1' : 'note-max.png?v=3d1') + '">';
     }
     // the bar: name plate, change the room, back to the study
-    var bar = el('div', 'soc-gbar', H.stage, '<span class="soc-r-plate">' + esc(name) + '</span><button type="button" class="soc-btn soc-g-change">Change the room</button>' + (window.PeculiariumRooms ? '<button type="button" class="soc-btn soc-g-down">The landing</button>' : '') + '<button type="button" class="soc-btn soc-g-out">Back to the study</button>');
+    var bar = el('div', 'soc-gbar', H.stage, '<span class="soc-r-plate">' + esc(name) + '</span><button type="button" class="soc-btn soc-g-change">Change the room</button>' + (window.PeculiariumRooms ? '<button type="button" class="soc-btn soc-g-down">The landing</button>' : '') + '<button type="button" class="soc-btn soc-g-out">Back to ' + (window.PeculiariumRooms ? 'the Lodger Wing' : 'the study') + '</button>');
     bar.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
     bar.querySelector('.soc-g-change').addEventListener('click', function () { chooser(); });
-    bar.querySelector('.soc-g-out').addEventListener('click', function () { out(); });
+    bar.querySelector('.soc-g-out').addEventListener('click', function () { if (window.PeculiariumRooms) { out(true); window.PeculiariumRooms.go('wing', 'door'); } else out(); });   // its door is in the Lodger Wing
     if (lsRaw('pec-curator') === '1' && window.PeculiariumRooms && window.PeculiariumRooms.keys) { var kb = el('button', 'soc-btn soc-g-keys', null, 'My keys'); kb.type = 'button'; bar.insertBefore(kb, bar.querySelector('.soc-g-out')); kb.addEventListener('click', function () { window.PeculiariumRooms.keys(); }); }
     var dn = bar.querySelector('.soc-g-down'); if (dn) dn.addEventListener('click', function () { out(true); window.PeculiariumRooms.go('land', 'door'); });
     var lampOn = true;

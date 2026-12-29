@@ -17,7 +17,7 @@
   function wheel(dy) { var c = $('canvas'); if (c) c.dispatchEvent(new WheelEvent('wheel', { deltaY: dy, bubbles: true, cancelable: true })); }
   function zoom(f) { var H = window.PeculiariumHouse; if (H && H.zoomBy) H.zoomBy(f); }
   var JOBS = {
-    out: function () { if (house) { var g = inRoom(); if (!(g && press(g.querySelector('.rm-study, .soc-g-out')))) press('.house .h-out'); } else { var a = $('a[data-out], .r3-out, .ch-out, #back'); if (a) location.href = a.href; } },
+    out: function () { if (house) { var g = inRoom(); if (!(g && press(g.querySelector('.rm-study, .soc-g-out')))) press('.house .h-out'); } else if (window.__pb && window.__pb.leave) window.__pb.leave(); else { var a = $('a[data-out], .r3-out, .ch-out, #back'); if (a) location.href = a.href; } },
     notebook: function () { press('.nb-btn'); },
     keys: function () {
       if (mine()) { if (house && window.PeculiariumRooms && window.PeculiariumRooms.keys) window.PeculiariumRooms.keys(); else location.href = root + 'index.html?room=study&keys=1'; return; }

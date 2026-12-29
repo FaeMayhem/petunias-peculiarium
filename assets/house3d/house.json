@@ -42,7 +42,8 @@
      "fire",
      "By the fire, facing the door"
     ]
-   ]
+   ],
+   "out": "parlordoor"
   },
   "hall": {
    "dir": "assets/hall-baked/",
@@ -174,7 +175,8 @@
      "middle",
      "The library doors and the clock"
     ]
-   ]
+   ],
+   "out": "stairs"
   },
   "music": {
    "dir": "assets/music-baked/",
@@ -222,7 +224,8 @@
      "wall",
      "The instruments on the wall"
     ]
-   ]
+   ],
+   "out": "door"
   },
   "library": {
    "dir": "assets/library-baked/",
@@ -308,7 +311,8 @@
      "ladder",
      "From the ladder, facing the doors"
     ]
-   ]
+   ],
+   "out": "doors"
   },
   "map": {
    "dir": "assets/map-baked/",
@@ -363,7 +367,8 @@
      "back",
      "The door and the plan chest"
     ]
-   ]
+   ],
+   "out": "door"
   },
   "land": {
    "dir": "assets/land-baked/",
@@ -461,7 +466,8 @@
      "study",
      "The stairs and the attic ladder"
     ]
-   ]
+   ],
+   "out": "study"
   },
   "bath": {
    "dir": "assets/bath-baked/",
@@ -514,7 +520,8 @@
      "back",
      "The door and the dressing gown"
     ]
-   ]
+   ],
+   "out": "door"
   },
   "wing": {
    "dir": "assets/wing-baked/",
@@ -564,7 +571,8 @@
      "corridor",
      "Facing the landing"
     ]
-   ]
+   ],
+   "out": "arch"
   }
  }
 }

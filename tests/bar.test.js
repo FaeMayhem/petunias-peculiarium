@@ -26,7 +26,7 @@ test('each button does its job in the house', async () => {
     await T.enter(p); await go(p, 'kitchen'); const was = await scale(); await b('closer').click(); await p.waitForTimeout(900); assert.notEqual(await scale(), was); await b('straighten').click(); for (let k = 0; k < 40 && await scale() !== was; k++) await p.waitForTimeout(250); assert.equal(await scale(), was);
     await b('keys').click(); await p.locator('.rm-keyring').waitFor(); await p.locator('.rm-key.here').click();
     await b('more').click(); assert.equal(await b('more').getAttribute('aria-expanded'), 'true'); await p.locator('.pbar-s').getByRole('button', { name: 'Settings' }).click(); assert.equal(await p.locator('.h-gearpanel').isVisible(), true); await p.locator('.hg-done').click();
-    await b('out').click(); await p.waitForFunction(() => !window.PeculiariumRooms.current()); await p.waitForTimeout(700); await b('out').click(); await p.waitForFunction(() => !document.body.classList.contains('in-house')); assert.deepEqual(v.seen.errors, []);
+    for (const r of ['hall', 'land']) { await b('out').click(); await p.waitForFunction((r) => window.PeculiariumRooms.current() === r && !document.querySelector('.rm-fade'), r); await p.waitForTimeout(700); } await b('out').click(); await p.waitForFunction(() => !window.PeculiariumRooms.current()); await p.waitForTimeout(700); await b('out').click(); await p.waitForFunction(() => !document.body.classList.contains('in-house')); assert.deepEqual(v.seen.errors, []);
   } finally { await v.close(); }
 });
 test('on a 3D page Out leads into the house, Keys finds the ring, and More holds what is that room’s own', async () => {
@@ -40,4 +40,15 @@ test('on a 3D page Out leads into the house, Keys finds the ring, and More holds
 test('a visitor’s Keys open their own notebook at the keys, and never Marie’s ring', async () => {
   const v = await T.visitor(house, 'phone', { 'pec-housekey': '1', 'pec-house-turned': '1', 'pec-games': { signed: true } }), p = v.page;
   try { await T.enter(p); await p.locator('.pbar [data-b="keys"]').click(); await p.locator('.nb-hollow').waitFor(); assert.equal(await p.locator('.rm-keyring').count(), 0); assert.deepEqual(v.seen.errors, []); } finally { await v.close(); }
+});
+
+test('Out leads to the room next door, never to the study from everywhere, and always ends at the study', () => {
+  const fs = require('fs'), path = require('path'), { ROOT } = require('./lib/server'), src = fs.readFileSync(path.join(ROOT, 'assets/rooms.js'), 'utf8'), get = (n) => new Function('return ' + src.match(new RegExp('var ' + n + ' = (\\{[\\s\\S]*?\\});\\n'))[1])();
+  const TO = get('OUTTO'), SAY = get('OUTSAY'), NAMES = get('NAMES'), H = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/house3d/house.json'), 'utf8')).rooms;
+  for (const r of Object.keys(NAMES)) { let at = r, n = 0; while (at !== 'land') { assert.ok(TO[at], at + ' has a way out'); assert.ok(SAY[TO[at]], TO[at]); at = TO[at]; assert.ok(++n < 9, r + ' goes round in a ring'); } }
+  for (const [k, r] of Object.entries(H)) { const d = r.doors[r.out], to = d.to || d.page; assert.equal(to, k === 'parlor' ? 'hall' : k === 'land' ? 'study' : TO[k], k); }
+});
+test('Out in the 3D rooms walks you next door', async () => {
+  const v = await T.visitor(house, 'phone', { 'pec-old-rooms': '', 'pec-housekey': '1', 'pec-house-turned': '1' }), p = v.page, ready = (r) => p.waitForFunction((r) => window.__pb && window.__pb.current && window.__pb.current() === r && !window.__pb.busy(), r, { timeout: 90000 });
+  try { await p.goto('/lab/house.html?room=map'); await ready('map'); for (const r of ['hall', 'land']) { await p.locator('.pbar [data-b="out"]').click(); await ready(r); } await p.locator('.pbar [data-b="out"]').click(); await p.waitForURL(/index\.html\?room=study/, { timeout: 40000 }); assert.deepEqual(v.seen.errors, []); } finally { await v.close(); }
 });
