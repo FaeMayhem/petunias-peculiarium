@@ -60,12 +60,6 @@
    "coat": 0.0,
    "sheen": 0.0
   },
-  "bluechina": {
-   "rough": 0.2,
-   "metal": 0.0,
-   "coat": 0.6,
-   "sheen": 0.0
-  },
   "brass-polish": {
    "rough": 0.26,
    "metal": 1.0,
@@ -138,10 +132,40 @@
    "coat": 0.6,
    "sheen": 0.0
   },
-  "china.001": {
-   "rough": 0.2,
+  "china-cup": {
+   "rough": 0.16,
    "metal": 0.0,
-   "coat": 0.6,
+   "coat": 0.7,
+   "sheen": 0.0
+  },
+  "china-jar": {
+   "rough": 0.16,
+   "metal": 0.0,
+   "coat": 0.7,
+   "sheen": 0.0
+  },
+  "china-plate": {
+   "rough": 0.16,
+   "metal": 0.0,
+   "coat": 0.7,
+   "sheen": 0.0
+  },
+  "chinagilt": {
+   "rough": 0.25,
+   "metal": 1.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "chinaglaze": {
+   "rough": 0.16,
+   "metal": 0.0,
+   "coat": 0.7,
+   "sheen": 0.0
+  },
+  "clearglass": {
+   "rough": 0.03,
+   "metal": 0.0,
+   "coat": 1.0,
    "sheen": 0.0
   },
   "cosy-brocade": {
@@ -472,6 +496,12 @@
    "coat": 0.0,
    "sheen": 0.0
   },
+  "rubyglass": {
+   "rough": 0.03,
+   "metal": 0.0,
+   "coat": 1.0,
+   "sheen": 0.0
+  },
   "sherry": {
    "rough": 0.1,
    "metal": 0.0,
@@ -680,18 +710,18 @@
  },
  "tops": {
   "shell": {
-   "gas": 2.88477,
+   "gas": 2.88454,
    "fire": 5.47656,
    "lamp": 0.97998,
    "sky": 1.54395,
    "sconce": 1.98524
   },
   "things": {
-   "gas": 2.67969,
-   "fire": 6.08406,
-   "lamp": 1.08156,
-   "sky": 15.6525,
-   "sconce": 1.63965
+   "gas": 1.96537,
+   "fire": 5.26448,
+   "lamp": 1.06612,
+   "sky": 16.12044,
+   "sconce": 1.64648
   }
  },
  "lights": {
