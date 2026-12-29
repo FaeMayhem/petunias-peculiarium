@@ -366,7 +366,15 @@
     if (set && v && set[v] && set[v].indexOf(n) >= 0) return name + '_' + v + '-' + n;
     return name + '-' + n;
   }
+  /* the rooms rebuilt in real 3D (29 Dec 2026, Marie: "everything that's been done to be visible to anyone who has access"): their doors open onto the one-house page,
+     lab/house.html, for everybody. IN3D is the `open` rooms of assets/house3d/house.json (a test compares them). The picture rooms' code below stays until the whole
+     house is rebuilt: the tests of what hasn't been moved use it (pec-old-rooms), and nothing on the site leads there. FROM3D: which door you come in by. */
+  var IN3D = { hall: 1, music: 1, library: 1, map: 1, land: 1, bath: 1, wing: 1 };
+  var FROM3D = { hall: { kitchen: 'baize', lab: 'cellar', out: 'frontdoor' }, library: { parlor: 'swing' }, land: { attic: 'ladder', penelope: 'penny' } };
+  function in3d(name) { return IN3D[name] === 1 && ls('pec-old-rooms') !== '1'; }
+  function url3d(name) { var f = cur && FROM3D[name] && FROM3D[name][cur]; return 'lab/house.html?room=' + name + (f ? '&from=' + f : ''); }
   function build(name) {
+    if (in3d(name)) { location.href = url3d(name); return; }
     if (R3D[name] && !HOTJ[name]) {
       var v = visit;
       fetch(A + name + '-hot.json?v=' + HOTV).then(function (x) { return x.json(); }).then(function (j) { HOTJ[name] = j; if (j.lights) LIGHTS[name] = j.lights.map(function (l) { return [l[0], l[1], l[2], l[3], l[4], null, true]; }); if (v === visit) build(name); })
@@ -460,7 +468,7 @@
   var KEYS = [['out', 'The front door', '#c49a48'], ['street', 'The front gate, to the street', '#3a3a40'], ['gatel', 'Up the hill, to the burying ground gates', '#3a3a40'], ['copps', 'Copp’s Hill burying ground', '#6a7a5a'], ['gater', 'Down the hill, to the wharf', '#4a6a80'], ['hall', 'The hall', '#c49a48'], ['frontparlor', 'The front parlor', '#c49a48'], ['library', 'The library', '#b07a3a'], ['occult', 'Behind the chained case', '#5a2a6a'], ['astro', 'Celandine’s astrology room', '#2a3a6a'], ['beyond', 'Behind the linen cupboard', '#c8d4e8'], ['parlor', 'The séance parlor', '#b07a3a'],
     ['music', 'The music room', '#c49a48'], ['map', 'The map room', '#c49a48'], ['kitchen', 'The kitchen', '#8a8a90'], ['glass', 'The glasshouse', '#6a9a70'],
     ['land', 'The landing', '#c49a48'], ['bath', 'The bathroom', '#8a8a90'], ['attic', 'The attic', '#7a6a5a'], ['roof', 'The roof', '#4a5a8a'], ['lab', 'The cellar: the laboratory', '#5a5a60'],
-    ['tunnels', 'Atticus’s tunnels', '#4a4a50'], ['society', 'The Society room', '#a03040'], ['private', 'Petunia’s rooms', '#2a2a30'], ['mine', 'Marie’s room', '#8a5aa0'], ['max', 'Max’s room', '#5a2a6a'], ['cassidy', 'Cassidy’s room', '#a03040'], ['theatre', 'The theatre: a phantasmagoria', '#7a1a28'], ['hall3d', 'The new hall in 3D (being built)', '#7a7a6a'], ['music3d', 'The new music room in 3D (being built)', '#7a7a6a'], ['room3d', 'Your room in 3D (test run)', '#8a5aa0'], ['sandbox', 'The sandbox (Claude’s experiments)', '#7a7a6a'], ['archive', 'The experiments archive', '#2c3d33'], ['petunia3d', 'Petunia in the round (private 3D test)', '#b8431a'], ['board', 'The board (behind the wardrobe)', '#a02020'], ['plan', 'The house plan, to scale', '#c49a48'], ['refuge', 'My office under Archway Street', '#6a5a4a'], ['refuge1871', 'The same office, 1871', '#6a5a4a'], ['street1871', 'The street, 1871', '#4a6a80'], ['celkitchen', 'Celandine’s kitchen, 1871', '#2a3a6a'], ['wing', 'The Lodger Wing', '#c49a48'],  ['penelope', 'Penelope’s room', '#9a2a2a']];
+    ['tunnels', 'Atticus’s tunnels', '#4a4a50'], ['society', 'The Society room', '#a03040'], ['private', 'Petunia’s rooms', '#2a2a30'], ['mine', 'Marie’s room', '#8a5aa0'], ['max', 'Max’s room', '#5a2a6a'], ['cassidy', 'Cassidy’s room', '#a03040'], ['theatre', 'The theatre: a phantasmagoria', '#7a1a28'], ['room3d', 'Your room in 3D (test run)', '#8a5aa0'], ['sandbox', 'The sandbox (Claude’s experiments)', '#7a7a6a'], ['archive', 'The experiments archive', '#2c3d33'], ['petunia3d', 'Petunia in the round (private 3D test)', '#b8431a'], ['board', 'The board (behind the wardrobe)', '#a02020'], ['plan', 'The house plan, to scale', '#c49a48'], ['refuge', 'My office under Archway Street', '#6a5a4a'], ['refuge1871', 'The same office, 1871', '#6a5a4a'], ['street1871', 'The street, 1871', '#4a6a80'], ['celkitchen', 'Celandine’s kitchen, 1871', '#2a3a6a'], ['wing', 'The Lodger Wing', '#c49a48'],  ['penelope', 'Penelope’s room', '#9a2a2a']];
   // Copp's Hill is its own real-3D page and still being built: only Petunia's own devices have the key for now (Marie, 21 Dec 2026)
   function copps() { creak();
     // after hours the chain is still on, but somebody didn't snap the padlock shut (Marie, 22 Dec: let them feel they're getting away with it)
@@ -480,7 +488,7 @@
         if (r === cur) { closeFrame(); return; }
         if (r === 'copps') { closeFrame(); copps(); return; }
         if (r === 'frontparlor') { closeFrame(); frontParlor(); return; }
-        var LAB = { theatre: 'lab/theatre.html', room3d: 'lab/marie-room-3d.html', sandbox: 'lab/sandbox.html', archive: 'lab/archive.html', board: 'lab/board.html', petunia3d: 'lab/petunia-3d.html', plan: 'lab/house-plan.html', hall3d: 'lab/house.html?room=hall', music3d: 'lab/house.html?room=music' };   // the board on the ring too (Marie, 23 Dec)   // 22 Dec 2026 (Marie: add the second experiment room to the keys)
+        var LAB = { theatre: 'lab/theatre.html', room3d: 'lab/marie-room-3d.html', sandbox: 'lab/sandbox.html', archive: 'lab/archive.html', board: 'lab/board.html', petunia3d: 'lab/petunia-3d.html', plan: 'lab/house-plan.html' };   // the board on the ring too (Marie, 23 Dec)   // 22 Dec 2026 (Marie: add the second experiment room to the keys)
         if (LAB[r]) { closeFrame(); creak(); fade('…', function () { location.href = LAB[r]; }); return; }
         if (LODGERS[r]) { closeFrame(); lodger(r); return; }
         if (r === 'mine') {                                   // 16 Dec (Marie): her own guest room, the one with her name card in the Lodger Wing
@@ -1514,12 +1522,13 @@
     var re = false; try { re = sessionStorage.getItem('pec-reenter') === '1'; sessionStorage.removeItem('pec-reenter'); } catch (e) {}
     if (re) { var t0 = 0; (function back() { var k = document.querySelector('.study .st-key'); if (k && !H()) { k.click(); return; } if (t0++ < 40) setTimeout(back, 200); })(); return; }   // back into the walk-in after a change that needed a reload
     var m = /[?&]room=([a-z0-9-]+)/.exec(location.search); if (!m || !(NAMES[m[1]] || m[1] === 'study' || m[1] === 'mine' || /^peek-/.test(m[1]))) return;
-    var want = m[1], tries = 0;
+    var want = m[1], tries = 0, S0 = window.PeculiariumSociety, ring = /[?&]keys=1/.test(location.search);
+    if (in3d(want) && !ring && ((S0 && S0.hasRoom && S0.hasRoom()) || ls('pec-housekey') === '1' || ls('pec-curator') === '1')) { location.replace(url3d(want)); return; }   // replace, so Back doesn't bounce
     (function wait() {
       var key = document.querySelector('.study .st-key');
       if (!key) { if (tries++ < 60) setTimeout(wait, 200); return; }
       if (!H()) { key.click(); setTimeout(wait, 900); return; }
-      if (want === 'study') return;
+      if (want === 'study') { if (ring && ls('pec-curator') === '1') setTimeout(keyRing, 900); return; }
       var So = window.PeculiariumSociety;
       if (!(So && So.hasRoom && So.hasRoom()) && ls('pec-housekey') !== '1' && ls('pec-curator') !== '1') { say('The house key hangs on the hook beside the study door. Take it, and the house is yours to look around.'); return; }
       if (NAMES[want] && !mayEnter(want)) { shut(want); return; }

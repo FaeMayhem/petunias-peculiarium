@@ -12,9 +12,9 @@ test('no 3D room’s way out goes to the bare front page', () => {
 test('back to the hall puts you in the hall, and My keys opens the ring', async () => {
   const v = await T.visitor(house, 'phone', { 'pec-curator': '1' }), p = v.page;
   try { await p.goto('/index.html?room=hall'); await inside(p, 'hall'); assert.equal(await p.locator('.rm-keyring').count(), 0);
-    await p.goto('/index.html?room=hall&keys=1'); await inside(p, 'hall'); await p.locator('.rm-keyring').waitFor(); assert.deepEqual(v.seen.errors, []); } finally { await v.close(); }
+    await p.goto('/index.html?room=study&keys=1'); await inside(p, 'study'); await p.locator('.rm-keyring').waitFor(); assert.deepEqual(v.seen.errors, []); } finally { await v.close(); }
 });
 test('back to the study puts you in the study, visitors too, and nobody else gets the keys', async () => {
   const v = await T.visitor(house, 'phone', { 'pec-housekey': '1' }), p = v.page;
-  try { await p.goto('/index.html?room=study'); await inside(p, 'study'); await p.goto('/index.html?room=hall&keys=1'); await inside(p, 'hall'); await p.waitForTimeout(2000); assert.equal(await p.locator('.rm-keyring').count(), 0); assert.deepEqual(v.seen.errors, []); } finally { await v.close(); }
+  try { await p.goto('/index.html?room=study'); await inside(p, 'study'); await p.goto('/index.html?room=study&keys=1'); await inside(p, 'study'); await p.waitForTimeout(2000); assert.equal(await p.locator('.rm-keyring').count(), 0); assert.deepEqual(v.seen.errors, []); } finally { await v.close(); }
 });

@@ -158,19 +158,29 @@ test('the lodgers’ doors carry names, the linen cupboard opens, and the way go
 });
 
 /* visitors */
-const HOLDER = { 'pec-housekey': '1', 'pec-house-turned': '1', 'pec-games': { signed: true, house: false, works: false }, 'pec-specimens': { splinter: 5 } };
+const HOLDER = { 'pec-old-rooms': '', 'pec-housekey': '1', 'pec-house-turned': '1', 'pec-games': { signed: true, house: false, works: false }, 'pec-specimens': { splinter: 5 } };
 const picture = (pg, room) => pg.waitForFunction((r) => window.PeculiariumRooms && window.PeculiariumRooms.current() === r, room, { timeout: 40000 });
-test('a visitor walks from the picture hall into the parlor and back out to the picture hall, and keeps what they had', async () => {
+const at3d = async (q, room) => { await q.waitForURL(new RegExp('lab/house\\.html\\?.*room=' + room), { timeout: 40000 }); await ready(q, room); };
+test('the doors of the house open onto the 3D rooms for a visitor with the house key, and lead on to the picture rooms and back', async () => {
   const v = await T.visitor(house, 'phone', HOLDER), q = v.page;
   try {
-    await q.goto('/index.html?room=hall'); await picture(q, 'hall'); await q.locator('.rm-hot[aria-label="The front parlor door"]').first().evaluate((b) => b.click()); await q.waitForURL(/lab\/house\.html\?.*room=parlor/); await ready(q, 'parlor');
-    assert.equal(await q.locator('.pbar-n').textContent(), 'The front parlor'); await q.evaluate(() => window.__pb.use('parlordoor')); await q.waitForURL(/index\.html\?room=hall/, { timeout: 40000 }); await picture(q, 'hall');
+    await q.goto('/index.html?room=hall', { waitUntil: 'commit' }); await at3d(q, 'hall'); await q.evaluate(() => window.__pb.use('parlordoor')); await q.waitForFunction(() => window.__pb.current() === 'parlor' && !window.__pb.busy(), null, { timeout: 60000 });
+    assert.equal(await q.locator('.pbar-n').textContent(), 'The front parlor'); await q.evaluate(() => window.__pb.use('parlordoor')); await q.waitForFunction(() => window.__pb.current() === 'hall' && !window.__pb.busy(), null, { timeout: 60000 });
+    await q.evaluate(() => window.__pb.use('baize')); await q.waitForURL(/index\.html\?room=kitchen/, { timeout: 40000 }); await picture(q, 'kitchen');
+    await q.evaluate(() => window.PeculiariumRooms.go('hall', 'door')); await at3d(q, 'hall'); const s = await q.evaluate(() => window.__pb.state().at); assert.ok(s[1] > 2, 'just inside the baize door: ' + s);
     assert.deepEqual(await T.saved(q, 'pec-specimens'), HOLDER['pec-specimens']); assert.deepEqual(v.seen.errors, []); assert.deepEqual(v.seen.missing, []);
   } finally { await v.close(); }
 });
-test('rooms not open yet send a visitor to their picture room', async () => {
-  const v = await T.visitor(house, 'phone', HOLDER), q = v.page;
-  try { for (const [id, r] of Object.entries(HOUSE.rooms)) if (!r.open) { await q.goto('/lab/house.html?room=' + id); await q.waitForURL(new RegExp('index\\.html\\?room=' + r.page), { timeout: 20000 }); } } finally { await v.close(); }
+test('every room open in 3D is one the old house sends people to, each comes in by its doors, and without the house key nobody gets past the study', async () => {
+  const src = fs.readFileSync(path.join(ROOT, 'assets/rooms.js'), 'utf8'), get = (n) => new Function('return ' + src.match(new RegExp('var ' + n + ' = (\\{.*?\\});\\n'))[1])(), IN = get('IN3D'), FROM = get('FROM3D');
+  assert.deepEqual(Object.keys(IN).sort(), Object.keys(HOUSE.rooms).filter((k) => HOUSE.rooms[k].open && k !== 'parlor').sort());
+  for (const r in FROM) for (const k of Object.values(FROM[r])) assert.ok(HOUSE.rooms[r].arrive[k], r + ' from ' + k);
+  const v = await T.visitor(house, 'phone', { 'pec-old-rooms': '' }), q = v.page;
+  try { await q.goto('/lab/house.html?room=library'); await q.waitForURL(/index\.html\?room=library/, { timeout: 20000 }); await q.waitForTimeout(4000); assert.match(q.url(), /index\.html/); assert.equal(await q.evaluate(() => window.PeculiariumRooms.current()), null); } finally { await v.close(); }
+});
+test('Keeping House’s note comes along into the 3D rooms, for those who ticked it', async () => {
+  const v = await T.visitor(house, 'phone', Object.assign({}, HOLDER, { 'pec-games': { signed: true, house: true, works: false } })), q = v.page;
+  try { await q.goto('/lab/house.html?room=hall'); await ready(q, 'hall'); await q.locator('.kh-inhouse p').first().waitFor({ timeout: 15000 }); assert.deepEqual(v.seen.errors, []); } finally { await v.close(); }
 });
 test('the old parlors’ addresses still arrive at the new one, and nothing in the site points at them', async () => {
   const v = await T.visitor(house, 'phone', HOLDER), q = v.page;
@@ -178,14 +188,14 @@ test('the old parlors’ addresses still arrive at the new one, and nothing in t
   const files = []; (function walk(d) { for (const f of fs.readdirSync(path.join(ROOT, d), { withFileTypes: true })) { if (/^(node_modules|\.git|tools|tests|docs)$/.test(f.name)) continue; const n = path.join(d, f.name); if (f.isDirectory()) walk(n); else if (/\.(html|js|json|css)$/.test(f.name)) files.push(n); } })('');
   assert.deepEqual(files.filter((f) => /experiment\.html|assets\/experiment|parlor-baked\.html|parlorbaked/.test(fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/<!--[\s\S]*?-->/g, ''))), []);
 });
-test('a device that can’t do 3D gets pictures of the parlor, with every line and the way out', async () => {
+for (const room of Object.keys(HOUSE.rooms)) test('a device that can’t do 3D gets pictures of ' + room + ', with every line and the way out', async () => {
   const v = await T.visitor(house, 'phone', HOLDER), q = v.page;
   try {
     await q.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k) { return /webgl/.test(k) ? null : g.apply(this, arguments); }; });
-    await q.goto('/lab/house.html?room=parlor'); await q.locator('#pb-flat img').waitFor(); const views = q.locator('.pb-views button'); assert.equal(await views.count(), HOUSE.rooms.parlor.flat.length);
+    await q.goto('/lab/house.html?room=' + room); await q.locator('#pb-flat img').waitFor(); const views = q.locator('.pb-views button'); assert.equal(await views.count(), HOUSE.rooms[room].flat.length);
     for (let i = 0; i < await views.count(); i++) { await views.nth(i).click(); await q.waitForFunction(() => { const m = document.querySelector('#pb-flat img'); return m.complete && m.naturalWidth > 600; }); }
-    const n = await q.locator('.pb-things button:not(.door)').count(); assert.ok(n >= 28, String(n)); for (let i = 0; i < n; i++) { await q.locator('.pb-things button:not(.door)').nth(i).evaluate((b) => { document.getElementById('pb-say').textContent = ''; b.click(); }); assert.ok((await q.locator('#pb-say').textContent()).length > 10, String(i)); }
-    assert.ok(await q.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)); assert.deepEqual(v.seen.errors, []); await q.locator('.pb-things .door').click(); await q.waitForURL(/index\.html\?room=hall/);
+    const n = await q.locator('.pb-things button:not(.door)').count(); assert.ok(n >= (room === 'parlor' ? 28 : 6), String(n)); const quiet = []; for (let i = 0; i < n; i++) { await q.locator('.pb-things button:not(.door)').nth(i).evaluate((b) => { document.getElementById('pb-say').textContent = ''; b.click(); }); if (!((await q.locator('#pb-say').textContent()).length > 10 || await q.locator('.pb-card, .shelf-card, [role=dialog]').count())) quiet.push(await q.locator('.pb-things button:not(.door)').nth(i).textContent()); await q.evaluate(() => { const x = document.querySelector('.pb-card .x'); if (x) x.click(); }); } assert.deepEqual(quiet, [], 'things that say nothing');
+    assert.ok(await q.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)); assert.deepEqual(v.seen.errors, []); const [, d] = Object.entries(HOUSE.rooms[room].doors).find(([, d]) => d.to); await q.locator('.pb-things .door', { hasText: d.label }).first().evaluate((b) => b.click()); await q.waitForURL(new RegExp('lab/house\\.html\\?room=' + d.to)); await q.locator('#pb-flat img').waitFor();
   } finally { await v.close(); }
 });
 test('if the 3D gives out part way, the pictures take over', async () => {

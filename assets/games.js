@@ -219,7 +219,7 @@
   function neighbours() {
     var mine = false; try { mine = localStorage.getItem("pec-curator") === "1"; } catch (e) {}
     if (fetched || !(mine || on("house")) || !(document.getElementById("keeping-house") || document.querySelector(".study"))) return;
-    fetched = true; var k = document.createElement("script"); k.src = rootUrl("assets/keeping.js?v=4"); document.head.appendChild(k);
+    fetched = true; var k = document.createElement("script"); k.src = rootUrl("assets/keeping.js?v=5"); document.head.appendChild(k);
   }
   document.addEventListener("pec-games", neighbours);
   function boot() {

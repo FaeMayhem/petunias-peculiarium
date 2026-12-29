@@ -131,9 +131,50 @@
       1.15
      ],
      "fov": 60
+    },
+    "baize": {
+     "at": [
+      -0.95,
+      -2.9,
+      1.5
+     ],
+     "look": [
+      1.0,
+      4.5,
+      1.15
+     ],
+     "fov": 60
+    },
+    "cellar": {
+     "at": [
+      1.0,
+      -3.4,
+      1.5
+     ],
+     "look": [
+      -0.6,
+      4.5,
+      1.15
+     ],
+     "fov": 60
     }
    },
-   "page": "hall"
+   "page": "hall",
+   "open": true,
+   "flat": [
+    [
+     "door",
+     "From the front door"
+    ],
+    [
+     "stairs",
+     "By the stairs, facing the street"
+    ],
+    [
+     "middle",
+     "The library doors and the clock"
+    ]
+   ]
   },
   "music": {
    "dir": "assets/music-baked/",
@@ -166,7 +207,22 @@
      2.2,
      1.348
     ]
-   }
+   },
+   "open": true,
+   "flat": [
+    [
+     "door",
+     "The piano"
+    ],
+    [
+     "piano",
+     "The door and the harp"
+    ],
+    [
+     "wall",
+     "The instruments on the wall"
+    ]
+   ]
   },
   "library": {
    "dir": "assets/library-baked/",
@@ -233,7 +289,26 @@
      "things": 0.01406,
      "shell": 0.01315
     }
-   }
+   },
+   "open": true,
+   "flat": [
+    [
+     "doors",
+     "From the doors"
+    ],
+    [
+     "chair",
+     "The bar cart and her chair"
+    ],
+    [
+     "window",
+     "The window"
+    ],
+    [
+     "ladder",
+     "From the ladder, facing the doors"
+    ]
+   ]
   },
   "map": {
    "dir": "assets/map-baked/",
@@ -269,7 +344,26 @@
      0.942
     ]
    },
-   "bright": 1.12
+   "bright": 1.12,
+   "open": true,
+   "flat": [
+    [
+     "door",
+     "The big map"
+    ],
+    [
+     "charts",
+     "The charts"
+    ],
+    [
+     "shelves",
+     "The shelves"
+    ],
+    [
+     "back",
+     "The door and the plan chest"
+    ]
+   ]
   },
   "land": {
    "dir": "assets/land-baked/",
@@ -318,7 +412,8 @@
     "bath": "bath",
     "study": "study",
     "arch": "arch",
-    "penny": "penny"
+    "penny": "penny",
+    "ladder": "door"
    },
    "sun": {
     "at": [
@@ -346,6 +441,25 @@
      -0.86,
      -0.3,
      -0.004
+    ]
+   ],
+   "open": true,
+   "flat": [
+    [
+     "door",
+     "From the top of the stairs"
+    ],
+    [
+     "window",
+     "The archway and the linen cupboard"
+    ],
+    [
+     "bath",
+     "The window and the red door"
+    ],
+    [
+     "study",
+     "The stairs and the attic ladder"
     ]
    ]
   },
@@ -381,7 +495,26 @@
      "things": 0.05651,
      "shell": 0.01002
     }
-   }
+   },
+   "open": true,
+   "flat": [
+    [
+     "door",
+     "The tub"
+    ],
+    [
+     "left",
+     "The window and the geyser"
+    ],
+    [
+     "right",
+     "The washstand"
+    ],
+    [
+     "back",
+     "The door and the dressing gown"
+    ]
+   ]
   },
   "wing": {
    "dir": "assets/wing-baked/",
@@ -412,7 +545,26 @@
      0.822
     ]
    },
-   "bright": 1.3
+   "bright": 1.3,
+   "open": true,
+   "flat": [
+    [
+     "arch",
+     "From the arch, down the corridor"
+    ],
+    [
+     "left",
+     "The doors on the left"
+    ],
+    [
+     "right",
+     "The doors on the right"
+    ],
+    [
+     "corridor",
+     "Facing the landing"
+    ]
+   ]
   }
  }
 }

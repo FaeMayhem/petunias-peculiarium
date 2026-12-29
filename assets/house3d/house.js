@@ -15,16 +15,19 @@ import { Reflector } from '../vendor/three/Reflector.js';
 import { MeshoptDecoder } from '../vendor/three/meshopt_decoder.module.js';
 
 const $ = id => document.getElementById(id);
-const HV = '?v=8', MAXL = 4;                                             // MAXL: baked lights a room may add up besides the sky (the shader's vec4); group lamps in the bake if a room has more
+const HV = '?v=9', MAXL = 4;                                             // MAXL: baked lights a room may add up besides the sky (the shader's vec4); group lamps in the bake if a room has more
 /* how solid a glass is, seen straight on and at its edge, where you look through more of it (tools/props_glass.py names them). A lamp's shine on it is always solid. */
 const GLASS = { clearglass: [0.07, 0.5], spiritglass: [0.16, 0.5], greenglass: [0.6, 0.97], brownglass: [0.62, 0.97], decanterglass: [0.12, 0.5], rubyglass: [0.42, 0.9], bottleglass: [0.12, 0.5], lanternglass: [0.1, 0.45] };
 const glassOf = name => GLASS[name.replace(/[-.].*$/, '')] || (name.includes('glass') ? [0.35, 0.6] : null);
 let curator = false; try { curator = localStorage.getItem('pec-curator') === '1'; } catch (e) {}
 const mine = curator || !!window.__pbOpen;
+const keyed = () => { try { return localStorage.getItem('pec-housekey') === '1' || !!localStorage.getItem('pec-member'); } catch (e) { return false; } };
 let house = null, flatNow = false;
 fetch('assets/house3d/house.json' + HV).then(r => r.json()).then(j => {
   house = j; const q = new URLSearchParams(location.search), ask = q.get('room'), id = ask && house.rooms[ask] ? ask : house.first;
   if (ask && !house.rooms[ask] && /^[a-z0-9]+$/.test(ask) && !window.__pbOpen) { location.replace('index.html?room=' + ask); return; }   // a room not rebuilt yet: its picture room, never the wrong room
+  // the house key (or a Society room) opens the house, here as on the front page; the front parlor is for anyone who finds it
+  if (!mine && id !== 'parlor' && !keyed()) { location.replace('index.html?room=' + (house.rooms[id].page || 'hall')); return; }
   if (!mine && !house.rooms[id].open) { location.replace('index.html?room=' + (house.rooms[id].page || 'hall')); return; }
   if (q.get('flat') || !canDo3D()) { flatRoom(id); return; }
   return main(id).catch(e => { console.warn('house3d:', e); flatRoom(id, 'The room wouldn’t open in 3D, so here it is in pictures.'); });
@@ -764,7 +767,7 @@ async function main(firstRoom) {
         g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.05, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.1); }); } catch (e) {}
   }
   const rattle = () => { creak(); };
-  const lampLine = (s, lit, out) => () => { const K = window.PeculiariumKeeping, t = K && K.here && HOUSEHOLD.keeping() && K.here(R.id) ? K.coax('lamp') : null; if (t) { say(t); return; } set(s, R.on[s] > 0 ? 0 : 1); say(R.on[s] > 0 ? lit : out); };
+  const lampLine = (s, lit, out) => () => { const K = window.PeculiariumKeeping, t = K && K.here && HOUSEHOLD.keeping() && K.here(R.id === 'parlor' ? 'frontparlor' : R.id) ? K.coax('lamp') : null; if (t) { say(t); return; } set(s, R.on[s] > 0 ? 0 : 1); say(R.on[s] > 0 ? lit : out); };
   const LINES = linesFor({ R: () => R, works: k => { const f = R && R.works && R.works[k]; if (f) f(); return !!f; }, set, say, pick, chord, chirp, lampLine, woke: () => woke, ...HOUSEHOLD });
   if (!window.PeculiariumSay) window.PeculiariumSay = t => say(t);          // the bar cart's bottles speak through it
   const DOORWORDS = { bath: 'Into the bathroom…', wing: 'Into the Lodger Wing…', library: 'Into the library…', map: 'Into the map room…', music: 'Into the music room…',  hall: 'Through the door…', parlor: 'Into the parlor…', land: 'Up the stairs…', out: 'Out to the street…', lab: 'Down to the cellar…' };
@@ -1047,7 +1050,7 @@ function linesFor(h) {
       sconce: ['The gas brackets', lampLine('sconce', 'Both lit. You can count the wrecks from here.', 'Down, and the whole coast goes with them.')]
     },
     music: {                                                                // word for word from rooms.js, with the same sounds (assets/instruments.js)
-      piano: ['The player piano. Tap to choose a roll', () => { const P = window.PeculiariumMusic; h.card('The player piano', P.rolls.map(r => [r[0] + ' (' + r[1] + ')', () => { h.theme(false); P.play(r); say('“' + r[0] + '.” The roll turns, and the keys go down on their own.'); }]).concat([['Stop the roll', () => P.stop()]]), { list: 'ul', head: 'Pick a roll, pump the pedals, and the keys go down by themselves. Atticus finds this restful. Nobody else does.' }); }],
+      piano: ['The player piano. Tap to choose a roll', () => { const P = window.PeculiariumMusic; if (!P) { say('The piano’s still finding its place. Give it a moment.'); return; } h.card('The player piano', P.rolls.map(r => [r[0] + ' (' + r[1] + ')', () => { h.theme(false); P.play(r); say('“' + r[0] + '.” The roll turns, and the keys go down on their own.'); }]).concat([['Stop the roll', () => P.stop()]]), { list: 'ul', head: 'Pick a roll, pump the pedals, and the keys go down by themselves. Atticus finds this restful. Nobody else does.' }); }],
       sheet: ['Sheet music on the piano', ['“Rocked in the Cradle of the Deep.” Atticus sings the low part, very low, very badly.']],
       stool: ['The piano stool', ['It winds up and it winds down. Atticus winds it down. He thinks I haven’t noticed.']],
       gramophone: ['A gramophone on the record cabinet. Tap to play the theme.', () => say(h.theme() ? 'The theme. Wind it up, put the needle down, and stand back.' : 'There. Silence. It has its own tune.')],
@@ -1152,9 +1155,10 @@ function flatRoom(id, why) {
   const btn = (label, fn, into) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.addEventListener('click', fn); into.append(b); return b; };
   const show = i => { at = i; pic.src = spec.dir + 'flat-' + spec.flat[i][0] + '.webp' + (spec.v || ''); pic.alt = spec.name + ': ' + spec.flat[i][1]; [...views.children].forEach((b, k) => b.setAttribute('aria-pressed', k === i ? 'true' : 'false')); };
   spec.flat.forEach((f, i) => btn(f[1], () => show(i), views));
-  Object.entries(spec.doors || {}).forEach(([k, d]) => { const b = btn(d.label, () => { if (d.locked) { say(pick(k, d.locked)); return; } location.href = 'index.html?room=' + (d.page || (house.rooms[d.to] || {}).page || 'hall'); }, things); b.className = 'door'; });
+  Object.entries(spec.doors || {}).forEach(([k, d]) => { const b = btn(d.label, () => { if (d.locked) { say(pick(k, d.locked)); return; } const n = house.rooms[d.to]; location.href = n && (n.open || mine) ? 'lab/house.html?room=' + d.to + (d.at ? '&from=' + d.at : '') + (new URLSearchParams(location.search).get('flat') ? '&flat=1' : '') : 'index.html?room=' + (d.page || (n || {}).page || 'hall'); }, things); b.className = 'door'; });
   Object.entries(lines).forEach(([k, l]) => btn(l[0], () => { if (typeof l[1] === 'function') l[1](); else say(pick(k, l[1]), l[3]); }, things));
   box.append(pic, views, things); document.body.append(box); show(0); if (why) say(why);
+  (spec.scripts || []).forEach(u => { if (document.querySelector('script[src="' + u + '"]')) return; const x = document.createElement('script'); x.src = u; document.head.appendChild(x); });      // the room's own sounds and shelves, here too
   if (!window.__pb) window.__pb = {}; window.__pb.flat = id;
 }
 
@@ -1180,7 +1184,7 @@ const HOUSEHOLD = (() => {
   let ac = null, shelf = null, theme = null;
   const tone = (f, dur, type, vol, to, at = 0) => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.linearRampToValueAtTime(to, t + dur); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dur + 0.02); } catch (e) {} };
   // Keeping House comes along only for people who ticked it (the speaking tube brings Atticus)
-  if (on('house') && !window.PeculiariumKeeping) { const s = document.createElement('script'); s.src = 'assets/keeping.js?v=4'; document.head.appendChild(s); }
+  if (on('house') && !window.PeculiariumKeeping) { const s = document.createElement('script'); s.src = 'assets/keeping.js?v=5'; document.head.appendChild(s); }
   const sound = (dur, freq, vol, shape) => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); const n = Math.ceil(ac.sampleRate * dur), b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * shape(i / n); const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; f.type = 'bandpass'; f.frequency.value = freq; g.gain.value = vol; s.connect(f); f.connect(g); g.connect(ac.destination); s.start(); return f; } catch (e) { return null; } };
   return {
     tone, raw: ls, kept: k => { try { return JSON.parse(ls(k) || '{}') || {}; } catch (e) { return {}; } }, keep: (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); } catch (e) {} },

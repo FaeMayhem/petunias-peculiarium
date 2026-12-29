@@ -1,0 +1,11 @@
+/* The pictures of a 3D room for devices that can't do 3D: assets/<room>-baked/flat-<stand>.webp, one for each entry of `flat` in assets/house3d/house.json, taken from the real page at nine in the evening
+   with every lamp lit, and as a visitor, so no lodger's name is in them.   node tools/house_flats.js [room ...]      (needs ImageMagick or Pillow for the WebP: it calls python3) */
+const T = require('../tests/lib/house'), fs = require('fs'), path = require('path'), { execFileSync } = require('child_process'), R = path.join(__dirname, '..'), H = JSON.parse(fs.readFileSync(path.join(R, 'assets/house3d/house.json'))).rooms;
+(async () => { const house = await T.open(), v = await T.visitor(house, 'phone', { 'pec-housekey': '1' }, { viewport: { width: 1200, height: 900 }, deviceScaleFactor: 1, isMobile: false, hasTouch: false }), p = v.page;
+  for (const room of process.argv.length > 2 ? process.argv.slice(2) : Object.keys(H).filter(k => k !== 'parlor' && H[k].flat)) {
+    const st = JSON.parse(fs.readFileSync(path.join(R, H[room].dir, 'room.json'))).stands; await p.goto('/lab/house.html?still=1&room=' + room + '&hourt=2026-12-28T21:00&skyt=2026-12-28T21:00'); await p.waitForFunction(r => window.__pb && __pb.current && __pb.current() === r && !__pb.busy(), room, { timeout: 120000 });
+    await p.addStyleTag({ content: '.pbar,.pb-bar,#pb-title,#pb-say,.say,#pb-dark,.nb-btn,.access-btn,.kh-inhouse,button{visibility:hidden!important}' }); await p.evaluate(L => L.forEach(k => __pb.set(k, 1)), Object.keys(H[room].lamps));
+    for (const [k] of H[room].flat) { const { at: a, look: b } = st[k], yaw = Math.atan2(-(b[0] - a[0]), b[1] - a[1]), pitch = Math.atan2(b[2] - a[2], Math.hypot(b[0] - a[0], b[1] - a[1])); await p.evaluate(q => __pb.stand(...q), [a[0], a[1], a[2], yaw, pitch]); await p.waitForTimeout(700);
+      const png = '/tmp/flat.png'; await p.screenshot({ path: png }); execFileSync('python3', ['-c', 'import sys;from PIL import Image;Image.open(sys.argv[1]).convert("RGB").save(sys.argv[2],quality=80,method=6)', png, path.join(R, H[room].dir, 'flat-' + k + '.webp')]); }
+    console.log(room, H[room].flat.length); }
+  console.log(JSON.stringify(v.seen.errors)); await v.close(); await house.close(); })();

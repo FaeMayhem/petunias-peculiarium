@@ -26,6 +26,8 @@ async function open() {
 async function visitor(house, size, keep, opts) {
   const ctx = await house.browser.newContext(Object.assign({ baseURL: house.site.url, timezoneId: 'America/New_York', locale: 'en-US', reducedMotion: 'reduce' }, SIZES[size], opts || {}));
   const seen = { errors: [], missing: [], outside: [] };
+  // the rooms rebuilt in 3D open on their own page for everybody (rooms.js, IN3D). Tests of the picture rooms' own code ask for those rooms unless they say { 'pec-old-rooms': '' }
+  if (!(keep && 'pec-old-rooms' in keep)) await ctx.addInitScript(() => { try { localStorage.setItem('pec-old-rooms', '1'); } catch (e) {} });
   await ctx.route((u) => u.origin !== house.site.url && /^https?:$/.test(u.protocol), (route) => {
     const u = route.request().url(); seen.outside.push(route.request().method() + ' ' + u);
     const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };

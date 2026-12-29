@@ -8,7 +8,7 @@ const rooms = read('assets/rooms.js'), keys = [...rooms.slice(rooms.indexOf('var
 const LAB = { copps: 'lab/copps-hill.html', theatre: 'lab/theatre.html', room3d: 'lab/marie-room-3d.html', sandbox: 'lab/sandbox.html', archive: 'lab/archive.html', board: 'lab/board.html', petunia3d: 'lab/petunia-3d.html' };
 test('every key opens a room on the backstage plan, and no room is on the plan twice', () => {
   const at = onSvg.map(id); assert.ok(keys.length > 30, 'keys: ' + keys.length); assert.equal(new Set(at).size, at.length, 'twice: ' + at.filter((r, i) => at.indexOf(r) !== i));
-  assert.deepEqual(keys.filter((k) => !['plan', 'hall3d', 'music3d'].includes(k) && !at.includes(LAB[k] || k) && !at.includes('peek-' + k)), [], 'keys to nowhere on the plan');
+  assert.deepEqual(keys.filter((k) => !['plan'].includes(k) && !at.includes(LAB[k] || k) && !at.includes('peek-' + k)), [], 'keys to nowhere on the plan');
   assert.deepEqual(at.filter((r) => r !== 'study' && !keys.includes(r.replace(/^peek-/, '')) && !Object.values(LAB).includes(r)), [], 'rooms with no key');
 });
 test('every room in the catalogue is on the plan', () => {

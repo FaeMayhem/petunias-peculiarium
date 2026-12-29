@@ -239,7 +239,7 @@
     "#keeping-house .kh-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:.4rem 1.6rem;margin:.5rem 0}#keeping-house .kh-need{display:grid;grid-template-columns:6rem 1fr;gap:.6rem;align-items:center;font-size:.9rem;margin:.15rem 0}" +
     "#keeping-house meter{width:100%;height:.8rem}#keeping-house .kh-time{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}#keeping-house .kh-time input{flex:1 1 12rem;min-height:44px}#keeping-house .kh-time button{min-height:44px;padding:0 .9rem}" +
     ".house-map .hm-who{pointer-events:none}.house-map .hm-who rect{fill:#7a1f2c;stroke:#f0e2c0;stroke-width:1}.house-map .hm-who text{font-size:11px;text-anchor:middle;fill:#fff3d6}" +
-    ".house .kh-inhouse{position:absolute;left:12px;top:62px;z-index:30;max-width:min(15.5rem,46vw);padding:.4rem .6rem;border-radius:4px;border:1px solid rgba(201,162,79,.55);background:rgba(30,18,10,.8);color:#f0e2c0;font:italic 13px/1.35 'IM Fell English',Georgia,serif;pointer-events:none}.house .kh-inhouse p{margin:0}.house .kh-inhouse p+p{margin-top:.25rem}";
+    ".kh-inhouse{position:absolute;left:12px;top:62px;z-index:30;max-width:min(15.5rem,46vw);padding:.4rem .6rem;border-radius:4px;border:1px solid rgba(201,162,79,.55);background:rgba(30,18,10,.8);color:#f0e2c0;font:italic 13px/1.35 'IM Fell English',Georgia,serif;pointer-events:none}.kh-inhouse p{margin:0}.kh-inhouse p+p{margin-top:.25rem}";
   document.head.appendChild(css);
   var NAME = { petunia: "Petunia", atticus: "Atticus" };
 
@@ -370,21 +370,23 @@
     var now = at(null, settle()); if (!now.spell || now.spell.room !== "study") return;
     var t = coax("lamp"); if (t) { e.stopImmediatePropagation(); e.stopPropagation(); if (window.PeculiariumHouse && window.PeculiariumHouse.ui) window.PeculiariumHouse.ui.say(t); }
   }, true);
+  // the one-house page in real 3D has its own names: its parlor is the front one, not the séance parlor
+  function room3d() { var r = window.__pb && window.__pb.current && window.__pb.current(); return r === "parlor" ? "frontparlor" : r; }
   function inHouse() {
-    var K = window.PeculiariumKeep, stage = document.querySelector(".house"), n = stage && stage.querySelector(".kh-inhouse");
+    var K = window.PeculiariumKeep, stage = document.querySelector(".house") || (window.__pb && window.__pb.current ? document.body : null), n = stage && stage.querySelector(".kh-inhouse");
     if (document.hidden) return;
     studyBottle(at(null, settle()));
     if (!stage) return;
     if (!K.settings.get("house")) { if (n) n.remove(); return; }
     if (!n) { n = document.createElement("div"); n.className = "kh-inhouse"; stage.appendChild(n); }
-    var here = (window.PeculiariumRooms && window.PeculiariumRooms.current()) || "study", s = settle(), now = at(null, s);
-    if (document.body.classList.contains("in-house")) saw(now);
+    var here = room3d() || (window.PeculiariumRooms && window.PeculiariumRooms.current()) || "study", s = settle(), now = at(null, s);
+    if (document.body.classList.contains("in-house") || room3d()) saw(now);
     var words = lines(now, s).map(function (x) { return "<p>" + ((x === now.petunia.note && now.petunia.room === here) || (x === now.atticus.note && now.atticus.room === here) ? "<b>Here:</b> " : "") + x + "</p>"; }).join("");
     if (n.innerHTML !== words) n.innerHTML = words;
   }
   function start() {
     var box = document.getElementById("keeping-house"); if (box && mine()) backstage(box);   // the panel stays Marie's
-    if (document.querySelector(".study")) { setInterval(inHouse, 1500); document.addEventListener("pec-games", inHouse); document.addEventListener("pec-house-built", inHouse); }
+    if (document.querySelector(".study") || document.getElementById("pb-list")) { setInterval(inHouse, 1500); document.addEventListener("pec-games", inHouse); document.addEventListener("pec-house-built", inHouse); }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();
