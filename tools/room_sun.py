@@ -40,6 +40,13 @@ def matt():
                 lp = nt.nodes.new('ShaderNodeLightPath'); tr = nt.nodes.new('ShaderNodeBsdfTransparent'); mx = nt.nodes.new('ShaderNodeMixShader')
                 nt.links.new(lp.outputs['Is Camera Ray'], mx.inputs[0]); nt.links.new(tr.outputs[0], mx.inputs[1]); nt.links.new(b.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], out.inputs['Surface'])
 
+def smooth(a, g, r):
+    g = np.cbrt(np.clip(np.nan_to_num(g[..., :3]).mean(axis=2), 0, None)); m = (g > 1e-3).astype(np.float32); g = cv2.GaussianBlur(g, (0, 0), 1.); top = float(np.percentile(a[m > 0], 99.5)); a = np.minimum(a, top); out = np.zeros_like(a); w = np.zeros_like(m)
+    for dy in range(-r, r + 1):
+        for dx in range(-r, r + 1):
+            k = math.exp(-(dx * dx + dy * dy) / (r * r * .5)); G = np.roll(g, (dy, dx), (0, 1)); W = k * np.roll(m, (dy, dx), (0, 1)) * np.exp(-((G - g) / (.06 * (g + .05))) ** 2); w += W; out += W[..., None] * np.roll(a, (dy, dx), (0, 1))
+    return out / np.maximum(w, 1e-6)[..., None] * m[..., None]
+
 def bounce(alt=40., off=15.):
     px = int(os.environ.get('PEC_LM_PX', 1024)); smp = int(os.environ.get('PEC_LM_SAMPLES', 128)); tops = {}
     for name in ('things', 'shell'):
@@ -53,6 +60,8 @@ def bounce(alt=40., off=15.):
             a = RB.pixels(img)[..., :3]; np.save(f, a.astype(np.float16)); print('sun bounce', name, px, smp, 'mean %.4f max %.2f' % (a.mean(), a.max()))
         a = np.nan_to_num(np.load(f).astype(np.float32), nan=0., posinf=0., neginf=0.); lum = a.max(axis=2); mk = lum > 0
         top = float(np.percentile(lum[mk], 99.8)) if mk.any() else 1.
+        if int(os.environ.get('PEC_SMOOTH', 0)):      # a small window's bounce comes out blotchy: PEC_SMOOTH=9 (the bathroom) evens it out, guided by the clean sky map so edges stay
+            a = smooth(a, np.load(f.replace('-sun', '-sky')).astype(np.float32), int(os.environ['PEC_SMOOTH'])); lum = a.max(axis=2); mk = lum > 0; top = float(np.percentile(lum[mk], 99.8)) if mk.any() else 1.
         e = cv2.medianBlur(np.cbrt(np.clip(a / top, 0, 1)), 3); e = cv2.bilateralFilter(e, 7, .05, 2.2); e = cv2.bilateralFilter(e, 5, .035, 1.6)
         q = np.clip(e * 255 + np.random.default_rng(5).uniform(-.5, .5, e.shape), 0, 255).astype(np.uint8)
         Image.fromarray(q).save(os.path.join(R.DEST, 'lm-%s-sun.webp' % name), quality=90, method=6); tops[name] = round(top, 5)
