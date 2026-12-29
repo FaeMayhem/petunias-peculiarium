@@ -6,3 +6,5 @@
     git show origin/scenes:library-scene-baked.blend > /home/claude/scratch/library-bake/scene.blend
 
 Nothing on the site uses this branch.
+
+29 Dec 2026: library-scene-baked.blend is now the library with the glass doors (its maps on rebuild/house were baked from this one). Added: land, bath and wing.
