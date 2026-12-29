@@ -56,6 +56,22 @@ test('through the door to the hall and back, again and again, and nothing piles 
   for (let i = 0; i < 3; i++) { await p.evaluate(() => window.__pb.use('parlordoor')); await ready(p, 'hall'); const h = await held(); await p.evaluate(() => window.__pb.use('parlordoor')); await ready(p, 'parlor'); a.push([h, await held()]); }
   assert.deepEqual(a[2], a[0]); assert.match(p.url(), /room=parlor/); assert.deepEqual(her.seen.errors, []);
 });
+test('the library’s sun: a patch where the real sun puts it, shadowed by the window’s bars, moving with the hour, gone under cloud and at night, and let go on leaving', async () => {
+  const NOON = '&hourt=2026-12-29T12:00&skyt=2026-12-29T12:00', at = (...q) => p.evaluate((q) => window.__pb.sunAt(...q), q), sun = () => p.evaluate(() => window.__pb.state().sun);
+  assert.ok(HOUSE.rooms.library.sun && HOUSE.rooms.library.sun.tops, 'the library has its sun in house.json'); for (const g of ['shell', 'things']) assert.ok(fs.existsSync(path.join(ROOT, 'assets/library-baked/lm-' + g + '-sun.webp')), 'the bounce map for ' + g);
+  await open('library', NOON + '&wx=0,0'); let s = await sun(); assert.ok(s.k > 0.5 && s.open === 1 && s.bounce > 10, JSON.stringify(s));                     // a clear winter noon: 24 degrees up, straight in at the south window
+  assert.equal(await at(0, -1.8, 0.005), 1, 'the boards ten feet in from the window are in the sun'); { const row = await p.evaluate(() => { let t = ''; for (let y = -2.3; y < -1.1; y += 0.01) t += window.__pb.sunAt(0, y, 0.02); return t; }); assert.match(row, /1{8,}0{2,7}1{8,}/, 'the upright glazing bar’s shadow down the middle of the patch: ' + row); }
+  assert.equal(await at(0, -2.6, 0.005), 0, 'beside the patch'); assert.equal(await at(1, 0.5, 0.03), 0, 'the carpet by the table is not in it at noon');
+  const held = () => p.evaluate(() => window.__pb.state().held.textures), round = async () => { await p.evaluate(() => window.__pb.enter('hall', 'libdoors')); await ready(p, 'hall'); const h = await p.evaluate(() => window.__pb.state().sun); await p.evaluate(() => window.__pb.enter('library', 'doors')); await ready(p, 'library'); return h; };
+  assert.equal(await round(), null, 'the hall has no sun of its own'); const once = await held(); await round(); await round(); assert.equal(await held(), once, 'the sun’s picture is let go with the room, however often you come back');
+  await open('library', NOON + '&wx=0,0&sunat=20,152'); assert.equal(await at(1, 0.5, 0.03), 1, 'at ten the patch has moved onto the carpet by the table'); assert.equal(await at(0, -1.8, 0.005), 0);
+  await open('library', NOON + '&wx=2,50'); const half = await sun(); assert.ok(half.k > 0.1 && half.k < s.k * 0.5, 'half cloud dims it: ' + JSON.stringify(half));
+  await open('library', NOON + '&wx=3,100'); s = await sun(); assert.equal(s.k, 0, 'overcast: no patch'); assert.equal(await at(0, -1.8, 0.005), null);
+  await open('library', NOON + '&wx=63,60'); assert.equal((await sun()).k, 0, 'rain: no patch');
+  await open('library', NIGHT + '&wx=0,0'); assert.equal((await sun()).k, 0, 'night');
+  await open('library', NOON + '&wx=0,0&fail=2'); assert.equal(await p.evaluate(() => window.__pb.way()), 2); assert.ok((await sun()).k > 0.5, 'the simpler drawing has the sun too');
+  await open('parlor', NOON + '&wx=0,0'); assert.equal(await sun(), null, 'the parlor is as it was'); assert.deepEqual(her.seen.errors, []); assert.deepEqual(her.seen.missing, []);
+});
 test('a keyboard reaches everything', async () => {
   await open(); const names = await p.locator('#pb-list button').allTextContents(); assert.ok(names.length >= 28, String(names.length)); for (const n of ['The door to the hall', 'Caruso, the canary', 'The cosy corner', 'Van Gogh’s smoking skeleton']) assert.ok(names.includes(n), n);
   await p.getByRole('button', { name: 'Caruso' }).focus(); await p.keyboard.press('Enter'); await p.waitForFunction(() => document.querySelector('#pb-say.on'));

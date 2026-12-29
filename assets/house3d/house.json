@@ -169,7 +169,7 @@
   },
   "library": {
    "dir": "assets/library-baked/",
-   "v": "?v=2",
+   "v": "?v=3",
    "name": "The library",
    "first": "doors",
    "page": "library",
@@ -222,7 +222,17 @@
      0.766
     ]
    },
-   "bright": 1.3
+   "bright": 1.3,
+   "sun": {
+    "at": [
+     40.0,
+     15.0
+    ],
+    "tops": {
+     "things": 0.01447,
+     "shell": 0.01315
+    }
+   }
   },
   "map": {
    "dir": "assets/map-baked/",

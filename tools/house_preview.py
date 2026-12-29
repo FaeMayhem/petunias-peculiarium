@@ -18,6 +18,16 @@ h = h.replace('The front parlor</span>', 'Test copy</span>').replace('id="pb-str
 h = re.sub(r'  <link rel="icon"[^\n]*\n', '', h)
 h = re.sub(r'    <button type="button" id="pb-note"[^\n]*\n', '', h)
 h = h.replace('bottom: 84px', 'bottom: 150px').replace('<script type="module" src="assets/house3d/house.js', '<script>window.__pbOpen = true;</script>\n  <script type="module" src="assets/house3d/house.js')
+# the sun, tried at any hour (29 Dec): the test copy alone gets a short list of times, since the real sun only comes in by day. Each is the same page with the clock and the weather set.
+SUN = [('Now, as it really is', ''), ('Winter, 9:30 a.m.', '2026-12-29T09:30'), ('Winter, 10:30 a.m.', '2026-12-29T10:30'), ('Winter, noon', '2026-12-29T12:00'), ('Winter, 1:30 p.m.', '2026-12-29T13:30'), ('Winter, 2:30 p.m.', '2026-12-29T14:30'),
+       ('March, 11 a.m.', '2026-03-20T11:00'), ('March, 3 p.m.', '2026-03-20T15:00'), ('Midsummer, 1 p.m.', '2026-06-21T13:00'), ('Winter noon, half cloud', '2026-12-29T12:00&wx=2,50'), ('Winter noon, overcast', '2026-12-29T12:00&wx=3,100')]
+# A page inside claude.ai can't be given a ?query, so the choice is kept for the tab (sessionStorage) and the page loaded again; the copies of sky.js and house.js read it where they would read the address.
+links = ''.join('<button type="button" data-try="%s">%s</button>' % (('?room=library&skyt=%s&hourt=%s%s' % (t.split('&')[0], t.split('&')[0], '&' + t.split('&')[1] if '&' in t else '&wx=0,0')) if t else '', n) for n, t in SUN)
+h = re.sub(r'<head>', '<head>\n  <script>try { window.__pbQ = sessionStorage.getItem("pec-try") || ""; } catch (e) { window.__pbQ = ""; }</script>', h, 1); assert '__pbQ' in h
+h = h.replace('</body>', '<details id="suntry"><summary>Try the sun</summary><p>The library, at:</p>' + links + '</details>\n<style>#suntry{position:fixed;top:6px;right:8px;z-index:60;background:rgba(20,14,12,.9);color:#eadfc8;border:1px solid #6b5a3c;border-radius:8px;padding:6px 10px;font:15px/1.3 Georgia,serif;max-width:230px;max-height:70vh;overflow:auto}#suntry summary{cursor:pointer;padding:4px 0}#suntry p{margin:6px 0 2px}#suntry button{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid #3a2f22;color:#f1d9a0;padding:9px 0;font:inherit;cursor:pointer}#suntry button.on{color:#fff;font-weight:bold}</style>\n'
+  '<script>document.querySelectorAll("#suntry button").forEach(function (b) { if ((window.__pbQ || "") === b.dataset.try) { b.className = "on"; if (b.dataset.try) document.querySelector("#suntry summary").textContent = "Sun: " + b.textContent; } b.onclick = function () { try { if (b.dataset.try) sessionStorage.setItem("pec-try", b.dataset.try); else sessionStorage.removeItem("pec-try"); } catch (e) {} location.reload(); }; });</script>\n</body>')
+for f in ('assets/sky.js', 'assets/house3d/house.js'):
+    t = open(O + f, encoding='utf-8').read(); assert 'location.search' in t; open(O + f, 'w', encoding='utf-8').write(t.replace('location.search', '(window.__pbQ || location.search)'))
 open(O + 'index.html', 'w').write(h)
 n = 0
 for d, _, fs in os.walk(O):

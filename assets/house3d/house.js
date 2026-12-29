@@ -15,7 +15,7 @@ import { Reflector } from '../vendor/three/Reflector.js';
 import { MeshoptDecoder } from '../vendor/three/meshopt_decoder.module.js';
 
 const $ = id => document.getElementById(id);
-const HV = '?v=5', MAXL = 4;                                             // MAXL: baked lights a room may add up besides the sky (the shader's vec4); group lamps in the bake if a room has more
+const HV = '?v=6', MAXL = 4;                                             // MAXL: baked lights a room may add up besides the sky (the shader's vec4); group lamps in the bake if a room has more
 /* how solid a glass is, seen straight on and at its edge, where you look through more of it (tools/props_glass.py names them). A lamp's shine on it is always solid. */
 const GLASS = { clearglass: [0.07, 0.5], spiritglass: [0.16, 0.5], greenglass: [0.6, 0.97], brownglass: [0.62, 0.97], decanterglass: [0.12, 0.5], rubyglass: [0.42, 0.9], bottleglass: [0.12, 0.5], lanternglass: [0.1, 0.45] };
 const glassOf = name => GLASS[name.replace(/[-.].*$/, '')] || (name.includes('glass') ? [0.35, 0.6] : null);
@@ -77,6 +77,78 @@ async function main(firstRoom) {
   }
   const SKYGAIN = +q.get('skygain') || 2.4;
 
+  /* ---------- the sun: a real patch of it through a window that faces it (29 Dec 2026; the library's south window is the first) ----------
+     Nothing of the patch is baked. Once a minute, and only while the sun can reach the window, the room is drawn once from the sun's side
+     into a small picture (r.sun.map): for every spot of the window's opening, how far into the room the first thing stands that the sun
+     meets there. The picture is laid out on the window itself (sunlight is parallel, so one sheared drawing does it), which puts all its
+     detail where the light comes in: about a tenth of an inch a dot. Every surface then asks of it: does a line from me toward the sun leave by
+     the opening, and am I the first thing on it? The frame, the curtains, the furniture and the houses across the way all answer by being
+     in the picture, so they shadow the patch, and the patch moves as the real sun does. The edge is soft by the sun's own width, wider
+     the farther the light has come. What bounces off the patch into the room is one baked map (tools/room_sun.py), scaled by how much
+     sun is really coming in. Cloud dims and softens it; rain, snow and fog put it out. For Marie's PowerVR chip: no list is looked up by
+     a worked-out number, every division is guarded, and the depth is packed into four plain bytes (no float pictures). */
+  const SUNEYE = q.get('suneye') === null ? 0.5 : +q.get('suneye'), SUNBOUNCE = +q.get('sunbounce') || 100, SUNGAIN = +q.get('sungain') || 8, SUNPX = coarse ? 512 : 768;
+  const SUNF = `uniform sampler2D pbSunMap; uniform vec4 pbSunC; uniform vec3 pbSunL; uniform vec4 pbSunP; uniform vec2 pbSunT; varying vec3 vPbSun;
+    float pbSunTap( vec2 uv, float z ) { return step( z, unpackRGBAToDepth( texture2D( pbSunMap, uv ) ) ); }
+    float pbSunVis( float ndl ) {
+      if ( pbSunC.a <= 0.0 || ndl <= 0.001 ) return 0.0;
+      vec3 s = vPbSun;
+      if ( s.x <= 0.0 || s.x >= 1.0 || s.y <= 0.0 || s.y >= 1.0 || s.z <= 0.0 || s.z >= 1.0 ) return 0.0;
+      float z = s.z - pbSunP.z * ( 1.0 + 1.5 * min( sqrt( max( 1.0 - ndl * ndl, 0.0 ) ) / ndl, 10.0 ) );
+      vec2 r = max( pbSunP.xy * s.z, pbSunT );
+      float n = fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) ) * 6.2831853, c = cos( n ), d = sin( n );
+      vec2 a = vec2( c, d ) * r, b = vec2( -d, c ) * r;
+      float v = pbSunTap( s.xy, z );
+      v += pbSunTap( s.xy + a * 0.31 + b * 0.10, z ) + pbSunTap( s.xy - a * 0.18 + b * 0.36, z ) + pbSunTap( s.xy - a * 0.29 - b * 0.33, z ) + pbSunTap( s.xy + a * 0.22 - b * 0.47, z );
+      v += pbSunTap( s.xy + a * 0.71 + b * 0.24, z ) + pbSunTap( s.xy + a * 0.26 + b * 0.75, z ) + pbSunTap( s.xy - a * 0.42 + b * 0.68, z ) + pbSunTap( s.xy - a * 0.80 + b * 0.12, z );
+      v += pbSunTap( s.xy - a * 0.64 - b * 0.55, z ) + pbSunTap( s.xy - a * 0.05 - b * 0.88, z ) + pbSunTap( s.xy + a * 0.60 - b * 0.62, z ) + pbSunTap( s.xy + a * 0.96 - b * 0.16, z );
+      return v / 13.0;
+    }
+    float pbSunLit( float ndl ) { float n = clamp( ndl, 0.0, 1.0 ); return pbSunVis( n ) * n; }`;
+  const sunMaker = flat => new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { pbSunM: { value: new THREE.Matrix4() }, pbFlat: { value: flat } },
+    vertexShader: 'uniform mat4 pbSunM; uniform float pbFlat; varying float vD; void main() { vec3 s = ( pbSunM * modelMatrix * vec4( position, 1.0 ) ).xyz; vD = pbFlat > 0.5 ? 0.0015 : s.z; gl_Position = vec4( s.xy * 2.0 - 1.0, vD * 2.0 - 1.0, 1.0 ); }',
+    fragmentShader: '#include <packing>\nvarying float vD; void main() { gl_FragColor = packDepthToRGBA( clamp( vD, 0.0, 0.9999 ) ); }' }), sunMat = sunMaker(0), sunFlat = sunMaker(1);          // two made, not one copied (her chip's rule)
+  const sunCam = new THREE.Camera(), sunRay = new THREE.Raycaster();
+  function sunSet(r) {
+    const S = r.sun; if (!S) return; const info = r.info, RAD = Math.PI / 180;
+    let alt = -30, az = 0; try { const s = window.PecSky.sky().sun; alt = s.alt; az = s.az; } catch (e) {}
+    if (q.get('sunat')) [alt, az] = q.get('sunat').split(',').map(Number);                       // ?sunat=alt,az tries any sun
+    const SG = info.winwall === 'right' ? 1 : -1, off = (az - (info.heading || 0)) * RAD, a = alt * RAD;
+    const L = new THREE.Vector3(SG * Math.cos(off) * Math.cos(a), Math.sin(a), SG * Math.sin(off) * Math.cos(a)), c = SG * L.x;   // L: the way to the sun; c: how squarely it faces the window
+    const wet = wxNow && window.PecSky ? window.PecSky.kind(wxNow) : '', clear = wet ? 0 : Math.pow(1 - day.cloud, 1.5);
+    const air = Math.pow(0.7, Math.pow(1 / Math.max(Math.sin(a), 0.03), 0.678)) / 0.7;        // the air's dimming toward the horizon (1 with the sun overhead)
+    const k = sm(-0.4, 2.5, alt) * sm(0.04, 0.16, c) * air * clear;
+    S.k = k; S.alt = alt; S.c = c; S.bounce = 0; S.L.value.copy(L);
+    const warm = [[1, 0.42, 0.16], [1, 0.74, 0.5], [1, 0.93, 0.82]], t1 = sm(0, 12, alt), t2 = sm(10, 42, alt), col = warm[0].map((v, i) => { const m = v + (warm[1][i] - v) * t1; return m + (warm[2][i] - m) * t2; });
+    S.C.value.set(col[0] * k * SUNGAIN, col[1] * k * SUNGAIN, col[2] * k * SUNGAIN, k > 0.003 ? 1 : 0);
+    if (k <= 0.003) return;
+    // the window's opening with a little round it, on the outer face of the wall, in Blender's metres: along the wall, and up
+    const [wt, ww, sill, wh] = info.win, out = r.spec.sun.out || 0.045, pv = 0.06 + out * L.y / c, ph = 0.06 + out * Math.abs(L.z) / c,       // out: how far the frame stands out past the wall's face; the margin grows as the sun slants, so no ray that clears the frame is lost
+      y0 = wt - ww / 2 - ph, dy = ww + 2 * ph, z0 = sill - pv, dz = wh + 2 * pv, x0 = SG * (info.size[0] / 2 + out), SMAX = info.size[0] + 0.4, A = -SG, B = SG * x0;
+    S.M.value.set(-L.z * A / (c * dy), 0, -1 / dy, (-L.z * B / c - y0) / dy,
+                   L.y * A / (c * dz), 1 / dz, 0, (L.y * B / c - z0) / dz,
+                   A / SMAX, 0, 0, B / SMAX,
+                   0, 0, 0, 1);
+    if (!S.rt) {
+      const H = SUNPX * 2, W = Math.max(64, Math.round(H * (ww + 0.12) / (wh + 0.12))); S.rt = new THREE.WebGLRenderTarget(W, H, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: true, generateMipmaps: false });
+      S.map.value = S.rt.texture; S.scene = new THREE.Scene(); S.scene.matrixWorldAutoUpdate = false;
+      const add = (o, m) => { const x = new THREE.Mesh(o.geometry, m); o.updateWorldMatrix(true, false); x.matrixAutoUpdate = false; x.matrixWorld.copy(o.matrixWorld); x.frustumCulled = false; S.scene.add(x); };
+      r.painted.forEach(([o, name]) => { if (!glassOf(name)) add(o, sunMat); });                    // glass lets the sun by
+      r.outside.forEach(o => { if (o.geometry.type === 'BoxGeometry') add(o, sunFlat); });          // the houses across the way stand in the sun's way when it is low
+    }
+    const soft = 1 + 3 * day.cloud, rad = 0.00465 * SMAX / c * soft;                              // the sun's half-width, as a blur on the window, per unit of depth
+    S.P.value.set(rad / dy, rad / dz, 0.011 * c / SMAX, 0); S.T.value.set(0.9 / S.rt.width, 0.9 / S.rt.height);
+    sunMat.uniforms.pbSunM.value.copy(S.M.value); sunFlat.uniforms.pbSunM.value.copy(S.M.value);
+    const was = renderer.getRenderTarget(), ca = renderer.getClearAlpha(), cc = renderer.getClearColor(new THREE.Color());
+    renderer.setRenderTarget(S.rt); renderer.setClearColor(0xffffff, 1); renderer.clear(); renderer.render(S.scene, sunCam); renderer.setRenderTarget(was); renderer.setClearColor(cc, ca);
+    // how much of the window the houses opposite leave open to the sun: nine lines from the opening toward it
+    let open = 0; const boxes = r.outside.filter(o => o.geometry.type === 'BoxGeometry'), p = new THREE.Vector3();
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { p.copy(Y([x0, wt + (i - 1) * ww * 0.35, sill + wh * (0.15 + j * 0.35)])); sunRay.set(p, L); sunRay.far = 80; if (!sunRay.intersectObjects(boxes, false).length) open++; }
+    S.open = open / 9;
+    const at = r.spec.sun.at || [40, 15], c0 = Math.cos(at[1] * RAD) * Math.cos(at[0] * RAD);
+    S.bounce = k * SUNBOUNCE * (col[0] * 0.3 + col[1] * 0.6 + col[2] * 0.1) * c / c0 * S.open;   // far more than the patch on the screen would give: the eye has closed on the patch, and the true sun is that much stronger than a lamp
+  }
+
   /* ---------- the room that is loaded now: everything below belongs to it and is let go when you leave ---------- */
   let R = null;                                                           // the current room
   let dirty = true, raf = 0, frames = 0;
@@ -120,10 +192,13 @@ async function main(firstRoom) {
     const NS = SRC.length + 1 + SKY.length, T = {}; GR.forEach((g, i) => { const lm = maps.slice(i * NS + 1, i * NS + NS); T[g] = { alb: maps[i * NS], lm: lm.slice(0, SRC.length), sky: lm[SRC.length], w: { value: new THREE.Vector4() }, skyw: { value: new THREE.Vector3() } }; });
     const r = { id, spec, info, SRC, GR, T, on: startLevels(id, SRC), flick: 1, banked: false, glowMats: [], made: {}, plainMade: {}, painted: [], solids: [], outside: [], lits: [], flames: [], panels: [], boxes: [], props: [], disposables: [], fov: info.fov, way: 0, seen: [], flameSaw: [] };
     maps.forEach(t => r.disposables.push(t));
+    // the real sun (a room with a window and `sun` in house.json): its patch is worked out live, see sunSet(); what bounces off the patch is one more baked map, in the next free place
+    r.sun = spec.sun && info.win && !q.get('nosun') ? { M: { value: new THREE.Matrix4() }, map: { value: black }, C: { value: new THREE.Vector4() }, L: { value: new THREE.Vector3(0, 1, 0) }, P: { value: new THREE.Vector4() }, T: { value: new THREE.Vector2() }, k: 0, bounce: 0, at: -1, tops: null } : null;
+    if (r.sun && spec.sun.tops && SRC.length < MAXL) { const sm_ = await Promise.all(GR.map(g => tex('lm-' + g + '-sun.webp', false))); GR.forEach((g, i) => { T[g].lm[SRC.length] = sm_[i]; r.disposables.push(sm_[i]); }); r.sun.at = SRC.length; r.sun.tops = spec.sun.tops; }
     const level = s => s === 'sky' ? 0 : (r.on[s] || 0) * (s === 'fire' ? (r.banked ? 0.2 : r.flick) : 1);
     r.level = level;
     function weights() {
-      GR.forEach(g => { const w = [0, 0, 0, 0]; SRC.forEach((s, i) => { w[i] = level(s) * (info.tops[g][s] || 0); }); T[g].w.value.set(...w); T[g].skyw.value.set(...day.tint.map(c => c * day.level * SKYGAIN * (info.tops[g].sky || 0))); });
+      GR.forEach(g => { const w = [0, 0, 0, 0]; SRC.forEach((s, i) => { w[i] = level(s) * (info.tops[g][s] || 0); }); if (r.sun && r.sun.at >= 0) w[r.sun.at] = r.sun.bounce * (r.sun.tops[g] || 0); T[g].w.value.set(...w); T[g].skyw.value.set(...day.tint.map(c => c * day.level * SKYGAIN * (info.tops[g].sky || 0))); });
       r.outside.forEach(o => o.material.color.setRGB(...o.userData.col.map((c, i) => (o.userData.self && day.level >= 0.1 ? 0.05 : c) * (o.userData.self && day.level < 0.1 ? 1 : day.tint[i] * (day.level * o.userData.k + 0.004)))));
       r.glowMats.forEach(m => { const e = m.userData.emit, s = m.userData.glow, k = e[3] * (s === 'sky' ? Math.min(1, day.level * 1.6) : level(s)) * (s === 'fire' ? 0.14 : s === 'sky' ? 0.9 : 1.4), t = s === 'sky' ? day.tint : [1, 1, 1];
         m.color.setRGB(e[0] * k * t[0] + 0.02, e[1] * k * t[1] + 0.02, e[2] * k * t[2] + 0.02); });
@@ -139,6 +214,8 @@ async function main(firstRoom) {
     const chunk = C.replace(A, `vec3 pbA = texture2D( lightMap, vLightMapUv ).rgb, pbB = texture2D( pbLmB, vLightMapUv ).rgb, pbC = texture2D( pbLmC, vLightMapUv ).rgb, pbE = texture2D( pbLmE, vLightMapUv ).rgb, pbD = texture2D( pbLmD, vLightMapUv ).rgb;
       pbA *= pbA * pbA * pbW.x; pbB *= pbB * pbB * pbW.y; pbC *= pbC * pbC * pbW.z; pbE *= pbE * pbE * pbW.w;
       vec3 pbIrr = ( pbA + pbB + pbC + pbE + pbD * pbD * pbD * pbSky ) * pbDim;
+      ${r.sun ? `vec3 pbSl = normalize( ( viewMatrix * vec4( pbSunL, 0.0 ) ).xyz ); float pbSN = saturate( dot( geometryNormal, pbSl ) ), pbSV = pbSunVis( pbSN ) * pbSN;
+      pbIrr += pbSunC.rgb * pbSV * pbDim;` : ''}
       float pbSO = clamp( dot( pbIrr, vec3( 0.3, 0.6, 0.1 ) ) / ${(+q.get('so') || 0.14).toFixed(3)}, 0.0, 1.0 );
       vec4 pbGot = vec4( dot( pbA, vec3( 0.3, 0.6, 0.1 ) ), dot( pbB, vec3( 0.3, 0.6, 0.1 ) ), dot( pbC, vec3( 0.3, 0.6, 0.1 ) ), dot( pbE, vec3( 0.3, 0.6, 0.1 ) ) ), pbDue = vec4( 1e-4 );
       vec3 pbTo; float pbD2; float pbEi;
@@ -155,6 +232,11 @@ async function main(firstRoom) {
       #ifdef USE_CLEARCOAT
         pbCo += pbLc[ ${i} ].rgb * pbEi * saturate( dot( geometryClearcoatNormal, pbTo ) ) * BRDF_GGX_Clearcoat( pbTo, geometryViewDir, geometryClearcoatNormal, material );
       #endif`).join('\n      ')}
+      ${r.sun ? `material.roughness = clamp( pbR0, 0.12, 1.0 );
+      pbSp += pbSunC.rgb * ( PI * pbSV * pbShine ) * BRDF_GGX( pbSl, geometryViewDir, geometryNormal, material );
+      #ifdef USE_CLEARCOAT
+        pbCo += pbSunC.rgb * ( PI * pbSV * pbShine ) * BRDF_GGX_Clearcoat( pbSl, geometryViewDir, geometryClearcoatNormal, material );
+      #endif` : ''}
       material.roughness = pbR0;
       reflectedLight.directSpecular += pbReal( pbSp );
       #ifdef USE_CLEARCOAT
@@ -176,8 +258,10 @@ async function main(firstRoom) {
       if (glass) { m.transparent = true; m.depthWrite = false; m.opacity = glass[0]; }
       m.onBeforeCompile = sh => {
         sh.uniforms.pbLmB = { value: lmOr(g, 1) }; sh.uniforms.pbLmC = { value: lmOr(g, 2) }; sh.uniforms.pbW = T[g].w; sh.uniforms.pbLmE = { value: lmOr(g, 3) }; sh.uniforms.pbLmD = { value: T[g].sky || black }; sh.uniforms.pbSky = T[g].skyw; sh.uniforms.pbDim = { value: d.dim || 1 };
+        if (r.sun) { sh.uniforms.pbSunM = r.sun.M; sh.uniforms.pbSunMap = r.sun.map; sh.uniforms.pbSunC = r.sun.C; sh.uniforms.pbSunL = r.sun.L; sh.uniforms.pbSunP = r.sun.P; sh.uniforms.pbSunT = r.sun.T;
+          sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform mat4 pbSunM; varying vec3 vPbSun;').replace('#include <project_vertex>', '#include <project_vertex>\n  vPbSun = ( pbSunM * modelMatrix * vec4( transformed, 1.0 ) ).xyz;'); }
         sh.uniforms.pbLp = { value: lampP }; sh.uniforms.pbLc = { value: lampC }; sh.uniforms.pbLr = { value: lampR }; sh.uniforms.pbShine = shineU;
-        sh.fragmentShader = sh.fragmentShader.replace('#include <lightmap_pars_fragment>', `#include <lightmap_pars_fragment>\nuniform sampler2D pbLmB, pbLmC, pbLmD, pbLmE; uniform vec4 pbW; uniform vec3 pbSky; uniform float pbDim; uniform vec4 pbLp[ ${Math.max(1, NL)} ]; uniform vec4 pbLc[ ${Math.max(1, NL)} ]; uniform float pbLr[ ${Math.max(1, NL)} ]; uniform float pbShine;\nvec3 pbReal( vec3 v ) { return vec3( v.r > 0.0 ? min( v.r, 60.0 ) : 0.0, v.g > 0.0 ? min( v.g, 60.0 ) : 0.0, v.b > 0.0 ? min( v.b, 60.0 ) : 0.0 ); }`)
+        sh.fragmentShader = sh.fragmentShader.replace('#include <lightmap_pars_fragment>', `#include <lightmap_pars_fragment>\nuniform sampler2D pbLmB, pbLmC, pbLmD, pbLmE; uniform vec4 pbW; uniform vec3 pbSky; uniform float pbDim; uniform vec4 pbLp[ ${Math.max(1, NL)} ]; uniform vec4 pbLc[ ${Math.max(1, NL)} ]; uniform float pbLr[ ${Math.max(1, NL)} ]; uniform float pbShine;\n${r.sun ? SUNF : ''}\nvec3 pbReal( vec3 v ) { return vec3( v.r > 0.0 ? min( v.r, 60.0 ) : 0.0, v.g > 0.0 ? min( v.g, 60.0 ) : 0.0, v.b > 0.0 ? min( v.b, 60.0 ) : 0.0 ); }`)
           .replace('#include <lights_fragment_maps>', chunk + (glass ? `
       { float pbE1 = 1.0 - saturate( dot( geometryNormal, geometryViewDir ) ); pbE1 *= pbE1; vec3 pbHi = reflectedLight.directSpecular;
       #ifdef USE_CLEARCOAT
@@ -186,16 +270,18 @@ async function main(firstRoom) {
       diffuseColor.a = clamp( mix( ${glass[0].toFixed(2)}, ${glass[1].toFixed(2)}, pbE1 ) + max( pbHi.r, max( pbHi.g, pbHi.b ) ), 0.0, 1.0 ); }` : drink ? `
       material.diffuseColor *= mix( 0.55, 1.05, pow( 1.0 - saturate( dot( geometryNormal, geometryViewDir ) ), 3.0 ) );` : ''));
       };
-      m.customProgramCacheKey = () => 'pb' + id + (coat ? 'c' : nap ? 'n' : 's') + (glass ? 'g' + glass.join() : drink ? 'd' : '');
+      m.customProgramCacheKey = () => 'pb' + id + (r.sun ? 'S' : '') + (coat ? 'c' : nap ? 'n' : 's') + (glass ? 'g' + glass.join() : drink ? 'd' : '');
       r.disposables.push(m); return (r.made[key] = m);
     }
     function plain(name, g) {
       const key = g + '|' + name; if (r.plainMade[key]) return r.plainMade[key]; const d = info.mats[name] || {}, L = T[g];
-      const m = new THREE.ShaderMaterial({ transparent: name.includes('glass'), depthWrite: !name.includes('glass'), uniforms: { map: { value: L.alb }, a: { value: lmOr(g, 0) }, b: { value: lmOr(g, 1) }, c: { value: lmOr(g, 2) }, e: { value: lmOr(g, 3) }, s: { value: L.sky || black }, w: L.w, sky: L.skyw, k: { value: (d.dim || 1) * (d.metal > 0.5 ? 0.8 : 1) }, o: { value: glassOf(name) ? Math.max(0.2, glassOf(name)[0]) : 1 } },
-        vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
+      const m = new THREE.ShaderMaterial({ transparent: name.includes('glass'), depthWrite: !name.includes('glass'), uniforms: { map: { value: L.alb }, a: { value: lmOr(g, 0) }, b: { value: lmOr(g, 1) }, c: { value: lmOr(g, 2) }, e: { value: lmOr(g, 3) }, s: { value: L.sky || black }, w: L.w, sky: L.skyw, k: { value: (d.dim || 1) * (d.metal > 0.5 ? 0.8 : 1) }, o: { value: glassOf(name) ? Math.max(0.2, glassOf(name)[0]) : 1 }, ...(r.sun ? { pbSunM: r.sun.M, pbSunMap: r.sun.map, pbSunC: r.sun.C, pbSunL: r.sun.L, pbSunP: r.sun.P, pbSunT: r.sun.T } : {}) },
+        vertexShader: r.sun ? 'uniform mat4 pbSunM; varying vec3 vPbSun; varying vec3 vPbN; varying vec2 vUv; void main() { vUv = uv; vPbN = mat3( modelMatrix ) * normal; vPbSun = ( pbSunM * modelMatrix * vec4( position, 1.0 ) ).xyz; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }'
+          : 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
         fragmentShader: `uniform sampler2D map; uniform sampler2D a; uniform sampler2D b; uniform sampler2D c; uniform sampler2D e; uniform sampler2D s; uniform vec4 w; uniform vec3 sky; uniform float k; uniform float o; varying vec2 vUv;
+          ${r.sun ? '#include <packing>\nvarying vec3 vPbN;\n' + SUNF : ''}
           void main() { vec3 A = texture2D( a, vUv ).rgb, B = texture2D( b, vUv ).rgb, C = texture2D( c, vUv ).rgb, E = texture2D( e, vUv ).rgb, S = texture2D( s, vUv ).rgb;
-            gl_FragColor = vec4( texture2D( map, vUv ).rgb * ( A * A * A * w.x + B * B * B * w.y + C * C * C * w.z + E * E * E * w.w + S * S * S * sky ) * k, o );
+            gl_FragColor = vec4( texture2D( map, vUv ).rgb * ( A * A * A * w.x + B * B * B * w.y + C * C * C * w.z + E * E * E * w.w + S * S * S * sky${r.sun ? ' + pbSunC.rgb * pbSunLit( dot( normalize( vPbN ), pbSunL ) )' : ''} ) * k, o );
             #include <tonemapping_fragment>
             #include <colorspace_fragment>
           }` });
@@ -240,7 +326,7 @@ async function main(firstRoom) {
     scene.remove(r.root); if (r.mirror) { scene.remove(r.mirror); r.mirror.getRenderTarget().dispose(); r.mirror.material.dispose(); r.mirror.geometry.dispose(); }
     r.outside.forEach(o => { scene.remove(o); o.geometry.dispose(); o.material.dispose(); }); r.flames.forEach(m => { scene.remove(m); m.geometry.dispose(); m.material.dispose(); });
     r.props.forEach(p => scene.remove(p.mesh)); r.panels.forEach(p => p.el.remove()); r.disposables.forEach(d => { try { d.dispose(); } catch (e) {} });
-    if (r.envRT) r.envRT.dispose(); if (r.cubeRT) r.cubeRT.dispose(); if (r.nzTex) r.nzTex.dispose(); if (r.pm) r.pm.dispose();
+    if (r.sun && r.sun.rt) { r.sun.rt.dispose(); r.sun.scene.clear(); } if (r.envRT) r.envRT.dispose(); if (r.cubeRT) r.cubeRT.dispose(); if (r.nzTex) r.nzTex.dispose(); if (r.pm) r.pm.dispose();
     $('pb-list').textContent = ''; $('pb-lamps').textContent = ''; r.disposed = true;
   }
 
@@ -465,7 +551,7 @@ async function main(firstRoom) {
   let eyeTo = EXPO, eyeRaf = 0;
   function eye(now) {
     const r = R; if (!r) return;
-    const budget = r.SRC.reduce((s, src) => s + (r.on[src] || 0) * ({ gas: 1, fire: r.banked ? 0.06 : 0.22, lamp: 0.14, sconce: 0.3, stair: 0.12, candle: 0.05 }[src] || 0.5), 0) + day.level * (r.info.win ? 2.2 : r.info.sources.includes('sky') ? 0.6 : 0);
+    const budget = r.SRC.reduce((s, src) => s + (r.on[src] || 0) * ({ gas: 1, fire: r.banked ? 0.06 : 0.22, lamp: 0.14, sconce: 0.3, stair: 0.12, candle: 0.05 }[src] || 0.5), 0) + day.level * (r.info.win ? 2.2 : r.info.sources.includes('sky') ? 0.6 : 0) + (r.sun ? r.sun.k * (r.sun.open || 0) * SUNEYE : 0);
     eyeTo = EXPO * (r.spec.bright || 1) * Math.min(3.4, Math.max(0.62, Math.pow(Math.max(budget, 0.02), -0.62)));
     if (calm || still || now === true) { renderer.toneMappingExposure = eyeTo; return; }
     cancelAnimationFrame(eyeRaf);
@@ -623,7 +709,7 @@ async function main(firstRoom) {
   async function enter(id, arriveKey) {
     const was = R; unloadRoom(); $('pb-wait').hidden = false; $('pb-wait').textContent = (house.rooms[id] && house.rooms[id].wait) || 'Through the door…';
     const r = await loadRoom(id, arriveKey); $('pb-title').textContent = r.spec.name || r.info.name || id; window.dispatchEvent(new CustomEvent('pec-room', { detail: $('pb-title').textContent }));
-    r.flames.forEach(m => { m.visible = r.on.fire > 0; }); daylight(); shine(r); check(r); if (r.way) shine(r); if (r.flameCheck) r.flameCheck(); eye(true); if (r.run) r.run(); draw();
+    r.flames.forEach(m => { m.visible = r.on.fire > 0; }); daylight(); sunSet(r); shine(r); check(r); if (r.way) shine(r); if (r.flameCheck) r.flameCheck(); eye(true); if (r.run) r.run(); draw();
     $('pb-wait').hidden = true; $('pb-dark').classList.remove('on'); darkness(r); try { history.replaceState(null, '', '?room=' + id + (q.get('skyt') ? '&skyt=' + q.get('skyt') : '')); } catch (e) {}
     return r;
   }
@@ -658,18 +744,23 @@ async function main(firstRoom) {
       if (now - t0 < 2000) requestAnimationFrame(spin);
       else { yaw = y0; testing = false; const i = renderer.info, mem = performance.memory ? ', ' + Math.round(performance.memory.usedJSHeapSize / 1048576) + ' MB script' : '';
         el.style.bottom = document.querySelector('.pb-bot').offsetHeight + 6 + 'px'; el.textContent = r.id + ': ' + Math.round(n / ((now - t0) / 1000)) + ' frames a second\n' + Math.round(r.tris / 1000) + ' thousand triangles, ' + i.render.calls + ' draws, ' + i.memory.geometries + ' shapes, ' + i.memory.textures + ' pictures held' + mem + '\n' +
-          renderer.domElement.width + ' × ' + renderer.domElement.height + ' pixels\nlight: ' + r.seen.join(', ') + '\nflames: ' + (r.flameSaw.join(', then ') || 'none') + '\nhours: ' + (hoursNow() ? hoursNow().phase : 'unknown') + '\n' + chip(); draw(); }
+          renderer.domElement.width + ' × ' + renderer.domElement.height + ' pixels\nlight: ' + r.seen.join(', ') + '\nflames: ' + (r.flameSaw.join(', then ') || 'none') + '\nhours: ' + (hoursNow() ? hoursNow().phase : 'unknown') + (r.sun ? '\nsun: ' + (r.sun.k > 0.003 ? (r.sun.open ? 'in' : 'behind the houses') + ', ' + Math.round(r.sun.alt) + '° up, strength ' + r.sun.k.toFixed(2) : 'not in') : '') + '\n' + chip(); draw(); }
     })(t0);
   });
 
   // the hour and the weather: looked at once a minute while the page is in view, and whenever the weather report comes in
-  function hour(first) { const was = day.level; daylight(); if (R && (first || Math.abs(day.level - was) > 0.004)) { shine(R); eye(first === true ? true : undefined); draw(); } }
+  function hour(first) { const was = day.level, sunWas = R && R.sun ? R.sun.k : 0; daylight(); if (R) sunSet(R);
+    if (R && (first || Math.abs(day.level - was) > 0.004 || (R.sun && Math.abs(R.sun.k - sunWas) > 0.02))) { shine(R); eye(first === true ? true : undefined); draw(); }
+    else if (R && R.sun && (R.sun.k > 0.003 || sunWas > 0.003)) { R.weights(); draw(); } }                        // the patch creeps along: one new picture a minute, and only while the sun is in
   if (window.PecSky) window.PecSky.wx(c => { wxNow = c; hour(true); });
   setInterval(() => { if (!document.hidden) hour(); }, 60000);
   lens();
   const r0 = await enter(firstRoom, q.get('from'));
-  window.__pb = { enter, through, rooms: () => Object.keys(house.rooms), current: () => R && R.id, seen: () => R.seen, flameSaw: () => R.flameSaw, way: () => R && R.way, look: () => lookAt(R), on: () => R.on, set, go: d => R.go(d), bank: b => bank(R, b), shine: () => shine(R), draw, tap, under, boxes: () => R.boxes, SAY: () => R.SAY, size: () => R.info.size, use: id => R.use(id), straighten, grid: () => R.grid, goTo: (x, z) => R.goTo(x, z), walking: () => !!(R && R.walk), busy: () => busy,
-    state: () => ({ room: R && R.id, on: { ...R.on }, banked: R.banked, at: [+pos.x.toFixed(2), +pos.z.toFixed(2)], yaw, frames, running: !!R.timer, tris: R.tris, day: { level: +day.level.toFixed(3), alt: +day.alt.toFixed(1), cloud: day.cloud }, panels: R.panels.map(p => p.el.style.visibility), held: { geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures } }),
+  // for the tests: is a spot (in the room's own metres) in the sun? 1 lit, 0 shadowed or outside the beam, null if there is no sun to ask
+  function sunAt(x, y, z) { const S = R && R.sun; if (!S || !S.rt || S.k <= 0.003) return null; const v = Y([x, y, z]).applyMatrix4(S.M.value); if (v.x <= 0 || v.x >= 1 || v.y <= 0 || v.y >= 1 || v.z <= 0) return 0;
+    const b = new Uint8Array(4); renderer.readRenderTargetPixels(S.rt, Math.floor(v.x * S.rt.width), Math.floor(v.y * S.rt.height), 1, 1, b); const d = b[0] / 256 + b[1] / 65536 + b[2] / 16777216; return v.z - S.P.value.z * 2 <= d ? 1 : 0; }
+  window.__pb = { sunAt, enter, through, rooms: () => Object.keys(house.rooms), current: () => R && R.id, seen: () => R.seen, flameSaw: () => R.flameSaw, way: () => R && R.way, look: () => lookAt(R), on: () => R.on, set, go: d => R.go(d), bank: b => bank(R, b), shine: () => shine(R), draw, tap, under, boxes: () => R.boxes, SAY: () => R.SAY, size: () => R.info.size, use: id => R.use(id), straighten, grid: () => R.grid, goTo: (x, z) => R.goTo(x, z), walking: () => !!(R && R.walk), busy: () => busy,
+    state: () => ({ room: R && R.id, on: { ...R.on }, banked: R.banked, at: [+pos.x.toFixed(2), +pos.z.toFixed(2)], yaw, frames, running: !!R.timer, tris: R.tris, day: { level: +day.level.toFixed(3), alt: +day.alt.toFixed(1), cloud: day.cloud }, sun: R.sun ? { k: +R.sun.k.toFixed(3), alt: +(R.sun.alt || 0).toFixed(1), facing: +(R.sun.c || 0).toFixed(2), open: R.sun.open, bounce: +R.sun.bounce.toFixed(2) } : null, panels: R.panels.map(p => p.el.style.visibility), held: { geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures } }),
     stand: (x, y, z, yw, p) => { pos.set(x, z, -y); yaw = yw; pitch = p; draw(); }, view: (y, p) => { yaw = y; pitch = p; draw(); }, hours: hoursNow, renderer, scene, camera };
   void r0;
 }
