@@ -380,7 +380,12 @@ def bake_light(src, name):
     print('light', src, name, px, smp, 'mean %.4f max %.2f' % (a.mean(), a.max()))
 
 def ref():
-    s = opened(); on = tuple(x for x in os.environ.get('PEC_REF', ','.join(k for k in R.SOURCES if k != 'sky')).split(',') if x); sources(s, on)
+    s = opened()
+    for m in bpy.data.materials:                                                          # a pane lets the lamps through, as it does in the light bakes (28 Dec: the hall's cupboard came out black in the test picture)
+        if m.name.endswith('glass-pane'):
+            nt = m.node_tree; b = nt.nodes['Principled BSDF']; out = next(n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL'); lp = nt.nodes.new('ShaderNodeLightPath'); tr = nt.nodes.new('ShaderNodeBsdfTransparent'); mx = nt.nodes.new('ShaderNodeMixShader')
+            nt.links.new(lp.outputs['Is Camera Ray'], mx.inputs[0]); nt.links.new(tr.outputs[0], mx.inputs[1]); nt.links.new(b.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], out.inputs['Surface'])
+    on = tuple(x for x in os.environ.get('PEC_REF', ','.join(k for k in R.SOURCES if k != 'sky')).split(',') if x); sources(s, on)
     if 'hidden' in bpy.data.objects: bpy.data.objects['hidden'].visible_camera = False
     s.cycles.samples = int(os.environ.get('PEC_SAMPLES', 64)); s.cycles.use_denoising = True
     s.render.resolution_x, s.render.resolution_y = 1200, 750; s.render.filepath = os.path.join(R.WORK, 'ref-%s%s.png' % ('-'.join(on), os.environ.get('PEC_TAG', '')))

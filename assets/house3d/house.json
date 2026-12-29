@@ -71,7 +71,8 @@
      "label": "The music room door"
     },
     "mapdoor": {
-     "page": "map",
+     "to": "map",
+     "at": "door",
      "label": "The map room door"
     },
     "baize": {
@@ -86,7 +87,8 @@
      ]
     },
     "libdoors": {
-     "page": "library",
+     "to": "library",
+     "at": "doors",
      "label": "The double doors to the library, and the séance parlor beyond it"
     },
     "stairs": {
@@ -102,7 +104,33 @@
     "parlordoor": "parlordoor",
     "stairs": "stairs",
     "frontdoor": "door",
-    "musicdoor": "musicdoor"
+    "musicdoor": "musicdoor",
+    "libdoors": {
+     "at": [
+      -1.0,
+      -0.2,
+      1.5
+     ],
+     "look": [
+      1.4,
+      4.5,
+      1.15
+     ],
+     "fov": 60
+    },
+    "mapdoor": {
+     "at": [
+      0.95,
+      2.9,
+      1.5
+     ],
+     "look": [
+      -1.2,
+      -4.5,
+      1.15
+     ],
+     "fov": 60
+    }
    },
    "page": "hall"
   },
@@ -130,6 +158,104 @@
    },
    "arrive": {
     "door": "door"
+   },
+   "spots": {
+    "heart": [
+     0.36,
+     2.2,
+     1.348
+    ]
+   }
+  },
+  "library": {
+   "dir": "assets/library-baked/",
+   "v": "?v=1",
+   "name": "The library",
+   "first": "doors",
+   "page": "library",
+   "wait": "Into the library…",
+   "scripts": [
+    "assets/shelves.js?v=7"
+   ],
+   "lamps": {
+    "gas": "Gasolier",
+    "sconce": "Gas brackets",
+    "lamp": "Reading lamps"
+   },
+   "doors": {
+    "doors": {
+     "to": "hall",
+     "at": "libdoors",
+     "label": "The doors, back to the hall"
+    },
+    "swing": {
+     "page": "parlor",
+     "label": "A bookcase that swings: through to the séance parlor"
+    },
+    "dungeon": {
+     "label": "A section of the shelves with a dark crack round it",
+     "locked": [
+      "The Castle of Otranto. It has a keyhole in its spine, and I have the key.",
+      "Feel along the edge. There’s a draught. I’ve complained to myself about it twice.",
+      "That shelf is spoken for. Try the other two thousand books."
+     ]
+    }
+   },
+   "arrive": {
+    "doors": "doors",
+    "swing": "swing"
+   },
+   "spots": {
+    "eyes": [
+     1.85,
+     -0.16,
+     0.797
+    ],
+    "brain": [
+     -2.62,
+     1.25,
+     2.8
+    ],
+    "bottle": [
+     0.42,
+     0.56,
+     0.766
+    ]
+   }
+  },
+  "map": {
+   "dir": "assets/map-baked/",
+   "v": "?v=1",
+   "name": "The map room",
+   "first": "door",
+   "page": "map",
+   "wait": "Into the map room…",
+   "lamps": {
+    "gas": "Gasolier",
+    "sconce": "Gas brackets",
+    "lamp": "Ship’s lantern"
+   },
+   "doors": {
+    "door": {
+     "to": "hall",
+     "at": "mapdoor",
+     "label": "The door, back to the hall"
+    }
+   },
+   "arrive": {
+    "door": "door"
+   },
+   "spots": {
+    "guts": [
+     1.62,
+     -2.3,
+     0.942
+    ],
+    "bottle": [
+     1.02,
+     -1.86,
+     0.942
+    ]
    }
   }
  }

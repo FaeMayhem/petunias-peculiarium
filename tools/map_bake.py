@@ -26,9 +26,10 @@ STANDS = {'door': ((0, -1.85, 1.55), (0, 2.5, 1.55), 60),                # just 
 CH = (0, 2.1, 2.9, 1.876)                                               # the great chart: middle along the wall, height of its middle, width, height
 SH = (-.6, 1.7, (1.12, 1.52, 1.92))                                      # the souvenir cabinet: middle along the wall, width, its shelves' tops
 TAPS = {'door': [-.6, .6, -D / 2 - .1, -D / 2 + .15, 0, 2.3], 'gasolier': [-.45, .45, -.45, .45, 2.1, 3.2]}
+PLQ = (-2.03, 1.66, .42, .27)                                             # the plaque for the ceiling: middle along the great chart's wall, height, width, height
 SOLID = {'round': [[1.8, 1.45, .55], [-1.35, 1.35, .5], [-2.0, -1.95, .45]],                                # the globe, the telescope, the barrel
          'box': [[.85, 2.5, -2.5, -1.5], [2.0, 2.5, -1.6, .4], [-2.5, -1.75, -1.3, .1], [-1.7, 1.7, 2.3, 2.5]]}      # the plan chest, the cabinet, the sea chest
-FINER = (('pic-chart', 3.), ('pic-tides', 2.6), ('pic-sea', 2.6), ('sky', 1.5), ('compass', 1.5), ('globemap', 2.2), ('label', 2.5), ('drawerlabel', 2.), ('cpaper', 1.5))
+FINER = (('pic-chart', 3.), ('pic-tides', 2.6), ('pic-sea', 2.6), ('sky', 1.5), ('plaque', 4.), ('compass', 1.5), ('globemap', 2.2), ('label', 2.5), ('drawerlabel', 2.), ('cpaper', 1.5))
 P = json.load(open(os.path.join(ART, 'chart-pins.json')))
 setup('map', (W, D, Hh), SOURCES, STANDS, TAPS, SOLID, finer=FINER, first='door', extra={'name': 'The map room', 'strict': True, 'eyes': [(1.75, y, z) for y in (-1.6, -1.1, -.6, -.1, .4) for z in (1.35, 1.65)] + [(x, -1.35, 1.6) for x in (1., 1.5, 1.9)] + [(-1.6, y, z) for y in (-1.6, -.6, .4, 1.6) for z in (1.35, 1.65)]})
 WOOD = {'col': (.11, .055, .035), 'rough': .35, 'amt': .45, 'coat': .5}; TRIM = {'col': (.09, .045, .03), 'rough': .35, 'amt': .4, 'coat': .5}
@@ -42,6 +43,19 @@ def picture(name, path, w, h, at, wall, frame_m, border=.07, mount=None):
         for s in (-1, 1):
             out.append(box((w + 2 * b1, t, b1 - b0), tuple(c + n * t / 2 + Vector((0, 0, s * (h / 2 + (b0 + b1) / 2)))), frame_m, .004, rot=(0, 0, rz))); out.append(box((b1 - b0, t * .985, h + 2 * b0 + .002), tuple(c + al * s * (w / 2 + (b0 + b1) / 2) + n * t / 2), frame_m, .004, rot=(0, 0, rz)))
     pl = plane_img(path, w, h, tuple(c + n * .0235), (math.pi / 2, 0, rz), name='pic-' + name, rough=.75); pl.data.materials[0].name = 'pic-' + name; out.append(pl); M.hot(name, *out); return out
+
+def plaque_png(w=1260, h=810):
+    """the brass plaque that says what the ceiling is (Marie, 28 Dec). Engraved and filled with black; the wording is a draft for her"""
+    from PIL import ImageDraw, ImageFont
+    im = Image.new('RGB', (w, h), (168, 122, 52)); a = np.asarray(im).astype(np.float32); rng = np.random.default_rng(6); br = cv2.GaussianBlur(rng.normal(0, 1, (h, w)).astype(np.float32), (0, 0), sigmaX=60, sigmaY=.8); bl = cv2.GaussianBlur(rng.normal(0, 1, (h, w)).astype(np.float32), (0, 0), 70)
+    y, x = np.mgrid[0:h, 0:w]; e = np.minimum(np.minimum(x, w - x), np.minimum(y, h - y)); a *= (1 + br / br.std() * .035 + bl / bl.std() * .05)[..., None]; a *= 1 - np.exp(-e / 26.)[..., None] * np.array([.35, .42, .5]); im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)); d = ImageDraw.Draw(im); ink = (34, 22, 10); F = lambda k, s: ImageFont.truetype(os.path.join(ART, 'IMFeEN%s28P.ttf' % k), s)
+    d.rounded_rectangle((34, 34, w - 35, h - 35), 26, outline=ink, width=6); d.rounded_rectangle((50, 50, w - 51, h - 51), 18, outline=ink, width=2)
+    def star(cx, cy, r, n=8):
+        p = [(cx + (r if k % 2 == 0 else r * .36) * math.cos(math.pi * k / n - math.pi / 2), cy + (r if k % 2 == 0 else r * .36) * math.sin(math.pi * k / n - math.pi / 2)) for k in range(2 * n)]; d.polygon(p, fill=ink)
+    star(w / 2, 124, 44); [(star(w / 2 + s * 110, 124, 20), star(w / 2 + s * 180, 124, 12)) for s in (-1, 1)]
+    for (t, k, s, y_) in (('THE SKY OVER BOSTON', 'rm', 86, 202), ('at midnight, as the first of November began,', 'it', 60, 336), ('2026', 'rm', 118, 414), ('The night of the first story', 'it', 74, 590)):
+        f = F(k, s); x_ = w / 2 - f.getlength(t) / 2; d.text((x_ + 2, y_ + 3), t, font=f, fill=(214, 170, 96)); d.text((x_, y_), t, font=f, fill=ink)
+    p = os.path.join(TEX, 'map-plaque.png'); im.save(p); return p
 
 def scroll(r, L, at, rot, m, seed):
     """a rolled chart: a loose coil of paper, open down the middle"""
@@ -74,8 +88,10 @@ def build():
     for o in [o for o in shell if abs(mid(o).z - 2.86) < .002 and mid(o).y > FY - .05]: shell.remove(o); bpy.data.objects.remove(o)                 # the picture rail stops at the chart's frame
     for s in (-1, 1): shell.append(box((W / 2 - w / 2 - .098, .035, .035), (s * (W / 2 + w / 2 + .098) / 2, FY - .018, 2.86), trim, .008))
     picture('chart', os.path.join(ART, 'chart-newengland.png'), w, h, (x, FY, z), 'front', gilt, border=.1)
+    px_, pz, pw, ph = PLQ; plate = mat('plaquebrass', (.5, .34, .12), metal=.6, rough=.35); pq = [box((pw + .05, .018, ph + .05), (px_, FY - .0095, pz), wood, .006), box((pw + .004, .006, ph + .004), (px_, FY - .0215, pz), plate, .0015)]; f_ = plane_img(plaque_png(), pw, ph, (px_, FY - .0252, pz), (math.pi / 2, 0, 0), name='plaque', rough=.4); f_.data.materials[0].name = 'plaque'; pq.append(f_)
+    pq += [sph(.0055, (px_ + sx * (pw / 2 - .008), FY - .025, pz + sz * (ph / 2 - .008)), brass, (1, .6, 1)) for sx in (-1, 1) for sz in (-1, 1)]; M.hot('plaque', *pq)
     # ---------------------------------------------------------------- left (north): three sea charts, gas between them; the chest, the barrel, the telescope
-    for (n, f, y, w) in (('charts0', 'chart-islands', -1.52, .9), ('charts1', 'chart-harbour', 0, 1.27), ('charts2', 'chart-capeann', 1.52, .9)): picture(n, os.path.join(ART, f + '.png'), w, w / (1.5 if n == 'charts1' else 1.06), (LX, y, 1.98), 'left', wood, border=.06); bpy.data.materials['pic-' + n].name = 'pic-sea' + n[-1]
+    for (n, f, y, w) in (('charts0', 'chart-islands.png', -1.52, .9), ('charts1', 'chart-desbarres-1775.jpg', 0, 1.27), ('charts2', 'chart-capeann.png', 1.52, .9)): picture(n, os.path.join(ART, f), w, w / (1.482 if n == 'charts1' else 1.06), (LX, y, 1.98), 'left', wood, border=.06); bpy.data.materials['pic-' + n].name = 'pic-sea' + n[-1]
     shade = glow('glow_sconce_shade', (.95, .9, .78), (1, .78, .5), 2.2)
     for k, y in enumerate((-.86, .86)): M.hot('sconce%d' % k, *sconce((LX + .006, y, 1.86), (1, 0), brass, shade, 'L_sconce%d' % k))
     leather = mat('strap', (.12, .06, .03), rough=.6, tex=T['nap'], scale=3, amt=.3); plank = mat('chestwood', (.16, .085, .045), rough=.6, tex=T['woodv'], scale=1.4, amt=.6, coat=.1, bump=.2); ironm = mat('iron', (.07, .065, .06), metal=.8, rough=.5, tex=T['stone'], scale=4, amt=.4)

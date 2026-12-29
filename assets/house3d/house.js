@@ -15,7 +15,10 @@ import { Reflector } from '../vendor/three/Reflector.js';
 import { MeshoptDecoder } from '../vendor/three/meshopt_decoder.module.js';
 
 const $ = id => document.getElementById(id);
-const HV = '?v=3', MAXL = 4;                                             // MAXL: baked lights a room may add up besides the sky (the shader's vec4); group lamps in the bake if a room has more
+const HV = '?v=4', MAXL = 4;                                             // MAXL: baked lights a room may add up besides the sky (the shader's vec4); group lamps in the bake if a room has more
+/* how solid a glass is, seen straight on and at its edge, where you look through more of it (tools/props_glass.py names them). A lamp's shine on it is always solid. */
+const GLASS = { clearglass: [0.07, 0.5], spiritglass: [0.16, 0.5], greenglass: [0.6, 0.97], brownglass: [0.62, 0.97], decanterglass: [0.12, 0.5], rubyglass: [0.42, 0.9] };
+const glassOf = name => GLASS[name.replace(/[-.].*$/, '')] || (name.includes('glass') ? [0.35, 0.6] : null);
 let curator = false; try { curator = localStorage.getItem('pec-curator') === '1'; } catch (e) {}
 const mine = curator || !!window.__pbOpen;
 let house = null, flatNow = false;
@@ -88,7 +91,7 @@ async function main(firstRoom) {
     const base = a >= 1.2 ? (R ? R.fov : 52) : Math.min(70, 2 * THREE.MathUtils.radToDeg(Math.atan(Math.tan(THREE.MathUtils.degToRad(30)) / a)));
     camera.fov = base / zoom; camera.updateProjectionMatrix();
   }
-  function place() { camera.position.copy(pos); camera.rotation.set(pitch, yaw, 0, 'YXZ'); }
+  function place() { camera.position.copy(pos); camera.rotation.set(pitch, yaw, 0, 'YXZ'); if (R) R.props.forEach(p => { if (p.turn) p.mesh.rotation.y = Math.atan2(pos.x - p.mesh.position.x, pos.z - p.mesh.position.z); }); }
   function standAt(st) { home = Y(st.at); pos.copy(home); const l = Y(st.look).sub(home); yaw0 = yaw = Math.atan2(-l.x, -l.z); pitch0 = pitch = Math.atan2(l.y, Math.hypot(l.x, l.z)); zoom = 1; if (R) R.fov = st.fov || R.info.fov; lens(); }
 
   /* ---------- the lamps: each baked source has a level, 0 to 1; gas slides, the rest switch ---------- */
@@ -115,7 +118,7 @@ async function main(firstRoom) {
     const [gltf, ...maps] = await Promise.all([new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(D + 'room.glb' + V),
       ...GR.flatMap(g => [tex('alb-' + g + '.webp', true), ...SRC.concat(SKY).map(s => tex('lm-' + g + '-' + s + '.webp', false))])]);
     const NS = SRC.length + 1 + SKY.length, T = {}; GR.forEach((g, i) => { const lm = maps.slice(i * NS + 1, i * NS + NS); T[g] = { alb: maps[i * NS], lm: lm.slice(0, SRC.length), sky: lm[SRC.length], w: { value: new THREE.Vector4() }, skyw: { value: new THREE.Vector3() } }; });
-    const r = { id, spec, info, SRC, GR, T, on: startLevels(id, SRC), flick: 1, banked: false, glowMats: [], made: {}, plainMade: {}, painted: [], solids: [], outside: [], lits: [], flames: [], panels: [], boxes: [], disposables: [], fov: info.fov, way: 0, seen: [], flameSaw: [] };
+    const r = { id, spec, info, SRC, GR, T, on: startLevels(id, SRC), flick: 1, banked: false, glowMats: [], made: {}, plainMade: {}, painted: [], solids: [], outside: [], lits: [], flames: [], panels: [], boxes: [], props: [], disposables: [], fov: info.fov, way: 0, seen: [], flameSaw: [] };
     maps.forEach(t => r.disposables.push(t));
     const level = s => s === 'sky' ? 0 : (r.on[s] || 0) * (s === 'fire' ? (r.banked ? 0.2 : r.flick) : 1);
     r.level = level;
@@ -124,6 +127,7 @@ async function main(firstRoom) {
       r.outside.forEach(o => o.material.color.setRGB(...o.userData.col.map((c, i) => (o.userData.self && day.level >= 0.1 ? 0.05 : c) * (o.userData.self && day.level < 0.1 ? 1 : day.tint[i] * (day.level * o.userData.k + 0.004)))));
       r.glowMats.forEach(m => { const e = m.userData.emit, s = m.userData.glow, k = e[3] * (s === 'sky' ? Math.min(1, day.level * 1.6) : level(s)) * (s === 'fire' ? 0.14 : s === 'sky' ? 0.9 : 1.4), t = s === 'sky' ? day.tint : [1, 1, 1];
         m.color.setRGB(e[0] * k * t[0] + 0.02, e[1] * k * t[1] + 0.02, e[2] * k * t[2] + 0.02); });
+      r.props.forEach(p => p.mesh.material.color.setRGB(...lightAt(r, p.at)));
     }
     r.weights = weights;
     // the lamps the shader works out a live highlight for: only sources with a place in SRC (the sky has none)
@@ -168,19 +172,26 @@ async function main(firstRoom) {
       const m = new (coat || nap ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial)({ map: T[g].alb, lightMap: lmOr(g, 0), roughness: d.rough, metalness: d.metal });
       if (coat) { m.clearcoat = d.coat * 0.6; m.clearcoatRoughness = 0.16; }
       if (nap) { m.sheen = d.sheen * (+q.get('nap') || 0.4); m.sheenRoughness = 0.5; m.sheenColor = new THREE.Color(1, 1, 1); }
-      if (name.includes('glass')) { m.transparent = true; m.depthWrite = false; m.opacity = name.includes('decanter') ? 0.18 : 0.35; }
+      const glass = glassOf(name), drink = name.startsWith('liq');
+      if (glass) { m.transparent = true; m.depthWrite = false; m.opacity = glass[0]; }
       m.onBeforeCompile = sh => {
         sh.uniforms.pbLmB = { value: lmOr(g, 1) }; sh.uniforms.pbLmC = { value: lmOr(g, 2) }; sh.uniforms.pbW = T[g].w; sh.uniforms.pbLmE = { value: lmOr(g, 3) }; sh.uniforms.pbLmD = { value: T[g].sky || black }; sh.uniforms.pbSky = T[g].skyw; sh.uniforms.pbDim = { value: d.dim || 1 };
         sh.uniforms.pbLp = { value: lampP }; sh.uniforms.pbLc = { value: lampC }; sh.uniforms.pbLr = { value: lampR }; sh.uniforms.pbShine = shineU;
         sh.fragmentShader = sh.fragmentShader.replace('#include <lightmap_pars_fragment>', `#include <lightmap_pars_fragment>\nuniform sampler2D pbLmB, pbLmC, pbLmD, pbLmE; uniform vec4 pbW; uniform vec3 pbSky; uniform float pbDim; uniform vec4 pbLp[ ${Math.max(1, NL)} ]; uniform vec4 pbLc[ ${Math.max(1, NL)} ]; uniform float pbLr[ ${Math.max(1, NL)} ]; uniform float pbShine;\nvec3 pbReal( vec3 v ) { return vec3( v.r > 0.0 ? min( v.r, 60.0 ) : 0.0, v.g > 0.0 ? min( v.g, 60.0 ) : 0.0, v.b > 0.0 ? min( v.b, 60.0 ) : 0.0 ); }`)
-          .replace('#include <lights_fragment_maps>', chunk);
+          .replace('#include <lights_fragment_maps>', chunk + (glass ? `
+      { float pbE1 = 1.0 - saturate( dot( geometryNormal, geometryViewDir ) ); pbE1 *= pbE1; vec3 pbHi = reflectedLight.directSpecular;
+      #ifdef USE_CLEARCOAT
+        pbHi += clearcoatSpecularDirect;
+      #endif
+      diffuseColor.a = clamp( mix( ${glass[0].toFixed(2)}, ${glass[1].toFixed(2)}, pbE1 ) + max( pbHi.r, max( pbHi.g, pbHi.b ) ), 0.0, 1.0 ); }` : drink ? `
+      material.diffuseColor *= mix( 0.8, 3.2, pow( 1.0 - saturate( dot( geometryNormal, geometryViewDir ) ), 3.0 ) );` : ''));
       };
-      m.customProgramCacheKey = () => 'pb' + id + (coat ? 'c' : nap ? 'n' : 's');
+      m.customProgramCacheKey = () => 'pb' + id + (coat ? 'c' : nap ? 'n' : 's') + (glass ? 'g' + glass.join() : drink ? 'd' : '');
       r.disposables.push(m); return (r.made[key] = m);
     }
     function plain(name, g) {
       const key = g + '|' + name; if (r.plainMade[key]) return r.plainMade[key]; const d = info.mats[name] || {}, L = T[g];
-      const m = new THREE.ShaderMaterial({ transparent: name.includes('glass'), depthWrite: !name.includes('glass'), uniforms: { map: { value: L.alb }, a: { value: lmOr(g, 0) }, b: { value: lmOr(g, 1) }, c: { value: lmOr(g, 2) }, e: { value: lmOr(g, 3) }, s: { value: L.sky || black }, w: L.w, sky: L.skyw, k: { value: (d.dim || 1) * (d.metal > 0.5 ? 0.8 : 1) }, o: { value: name.includes('glass') ? 0.35 : 1 } },
+      const m = new THREE.ShaderMaterial({ transparent: name.includes('glass'), depthWrite: !name.includes('glass'), uniforms: { map: { value: L.alb }, a: { value: lmOr(g, 0) }, b: { value: lmOr(g, 1) }, c: { value: lmOr(g, 2) }, e: { value: lmOr(g, 3) }, s: { value: L.sky || black }, w: L.w, sky: L.skyw, k: { value: (d.dim || 1) * (d.metal > 0.5 ? 0.8 : 1) }, o: { value: glassOf(name) ? Math.max(0.2, glassOf(name)[0]) : 1 } },
         vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
         fragmentShader: `uniform sampler2D map; uniform sampler2D a; uniform sampler2D b; uniform sampler2D c; uniform sampler2D e; uniform sampler2D s; uniform vec4 w; uniform vec3 sky; uniform float k; uniform float o; varying vec2 vUv;
           void main() { vec3 A = texture2D( a, vUv ).rgb, B = texture2D( b, vUv ).rgb, C = texture2D( c, vUv ).rgb, E = texture2D( e, vUv ).rgb, S = texture2D( s, vUv ).rgb;
@@ -228,7 +239,7 @@ async function main(firstRoom) {
     const r = R; if (!r) return; R = null; HOUSEHOLD.hush(); r.walk = r.turn = null; clearInterval(r.timer);
     scene.remove(r.root); if (r.mirror) { scene.remove(r.mirror); r.mirror.getRenderTarget().dispose(); r.mirror.material.dispose(); r.mirror.geometry.dispose(); }
     r.outside.forEach(o => { scene.remove(o); o.geometry.dispose(); o.material.dispose(); }); r.flames.forEach(m => { scene.remove(m); m.geometry.dispose(); m.material.dispose(); });
-    r.panels.forEach(p => p.el.remove()); r.disposables.forEach(d => { try { d.dispose(); } catch (e) {} });
+    r.props.forEach(p => scene.remove(p.mesh)); r.panels.forEach(p => p.el.remove()); r.disposables.forEach(d => { try { d.dispose(); } catch (e) {} });
     if (r.envRT) r.envRT.dispose(); if (r.cubeRT) r.cubeRT.dispose(); if (r.nzTex) r.nzTex.dispose(); if (r.pm) r.pm.dispose();
     $('pb-list').textContent = ''; $('pb-lamps').textContent = ''; r.disposed = true;
   }
@@ -494,6 +505,47 @@ async function main(firstRoom) {
     else if (!dark && !dim) $('pb-lampsbox').classList.remove('on');
   }
 
+  /* ---------- things that come and go: a story's souvenir and its pins from the day it's told, the Works' jars, Petunia's own bottle. They aren't in the baked room, so a new
+     episode needs no baking: each is a picture standing on a shelf (it turns with you, as a thing with a round back would look), lit by the lamps as it stands. ---------- */
+  function lightAt(r, at) {                                                // the lamps' light on something small at a spot, in the baked light's own units; and what comes back off the walls
+    const [W, D, H] = r.info.size, area = 2 * (W * D + W * H + D * H), c = [0, 0, 0];
+    Object.entries(r.info.lights).forEach(([n, l]) => { const s = n.slice(2).replace(/\d+$/, ''); if (s === 'sky') return; const v = r.level(s); if (!v) return; const d2 = Math.max(0.12, l.at.reduce((t, x, i) => t + (x - at[i]) ** 2, 0)), k = v * l.watts * (0.55 / (4 * Math.PI * Math.PI * d2) + 0.45 / (Math.PI * area)); l.col.forEach((q, i) => { c[i] += q * k; }); });
+    if (r.info.sources.includes('sky')) day.tint.forEach((q, i) => { c[i] += q * day.level * 0.22; });
+    return c.map(v => v * 1.5 + 0.004);
+  }
+  const loadImg = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+  /* p: { k, at: [x, y, z] (the room's own metres; z is what it stands on), h (height), pics: [[src, left, top, width, height]] (fractions of the frame; the first gives its shape), label, use } */
+  function stand3(r, SAY, p) {
+    const c = document.createElement('canvas'); c.width = c.height = 8; const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; r.disposables.push(tx);
+    const w = p.h * p.shape, g = new THREE.PlaneGeometry(w, p.h); g.translate(0, p.h / 2, 0); const mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tx, transparent: true, alphaTest: 0.04, depthWrite: false })); mesh.position.copy(Y(p.at)); mesh.renderOrder = 2; r.disposables.push(g, mesh.material); scene.add(mesh);
+    r.props.push({ k: p.k, mesh, at: [p.at[0], p.at[1], p.at[2] + p.h / 2], turn: true }); mesh.visible = false;
+    Promise.all(p.pics.map(q => loadImg(q[0]))).then(im => { if (r.disposed) return; c.width = im[0].naturalWidth; c.height = im[0].naturalHeight; const x = c.getContext('2d'); im.forEach((i, n) => { const [, l, t, ww, hh] = p.pics[n], W = ww * c.width, H = hh * c.height, s = Math.min(W / i.naturalWidth, H / i.naturalHeight), a = i.naturalWidth * s, b = i.naturalHeight * s; x.drawImage(i, l * c.width + (W - a) / 2, t * c.height + (H - b) / 2, a, b); });
+      const t2 = new THREE.CanvasTexture(c); t2.colorSpace = THREE.SRGBColorSpace; mesh.material.map = t2; r.disposables.push(t2); tx.dispose(); mesh.visible = true; draw(); }).catch(() => {});
+    SAY[p.k] = [p.label, p.use]; const m = Math.max(w * 0.84, 0.1) / 2; return { k: p.k, id: p.k, box: new THREE.Box3(Y([p.at[0] - m, p.at[1] + m, p.at[2]]), Y([p.at[0] + m, p.at[1] - m, p.at[2] + p.h])) };
+  }
+  function pin3(r, SAY, p) {                                               // a round red head, shaded in the model itself; the chart has no other light of its own
+    const g = new THREE.SphereGeometry(0.0125, 12, 9), n = g.attributes.normal, col = new Float32Array(n.count * 3), l = new THREE.Vector3(0.35, 0.8, 0.5).normalize();
+    for (let i = 0; i < n.count; i++) { const d = n.getX(i) * l.x + n.getY(i) * l.y + n.getZ(i) * l.z, a = 0.3 + 0.7 * Math.max(0, d), hi = Math.pow(Math.max(0, d), 18) * 0.8; col.set([1.5 * a + hi, 0.05 * a + hi, 0.055 * a + hi], i * 3); }
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3)); const mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true })); mesh.position.copy(Y([p.at[0], p.at[1] - 0.012, p.at[2]])); r.disposables.push(g, mesh.material); scene.add(mesh); r.props.push({ k: p.k, mesh, at: p.at });
+    SAY[p.k] = [p.label, p.use]; return { k: p.k, id: p.k, box: new THREE.Box3(Y([p.at[0] - 0.019, p.at[1] + 0.004, p.at[2] - 0.019]), Y([p.at[0] + 0.019, p.at[1] - 0.026, p.at[2] + 0.019])) };
+  }
+  function takeAway(r, k) { const p = r.props.find(p => p.k === k); if (p) { scene.remove(p.mesh); r.props = r.props.filter(q => q !== p); } r.boxes = r.boxes.filter(b => b.id !== k); [...$('pb-list').children].forEach(b => { if (b.dataset.k === k) b.remove(); }); draw(); }
+  function comings(r, SAY) {
+    const today = q.get('today') || (() => { const h = hoursNow(); return h ? h.day : new Date().toISOString().slice(0, 10); })(), out = [], spots = r.spec.spots || {}, S = window.PeculiariumSubject, K = window.PeculiariumKeeping;
+    if (r.info.pins) PINS.forEach(([from, name, line], i) => { const at = r.info.pins[name]; if (at && today >= from) out.push(pin3(r, SAY, { k: 'pin-' + i, at, label: 'A pin on the map: ' + name, use: () => say(line) })); });
+    if (r.info.souvenirs) {                                                 // one shelf, then two, then three as the season goes; the one at eye level first
+      const s = r.info.souvenirs, have = SOUVENIRS.map((v, i) => [v, i]).filter(([v]) => today >= v[0]), rows = have.length <= 5 ? 1 : have.length <= 10 ? 2 : 3, per = Math.ceil(have.length / rows), order = [1, 0, 2].map(i => s.tops[i]);
+      have.forEach(([v, i], n) => { const u = (n % per + 0.5) / Math.max(4, per); out.push(stand3(r, SAY, { k: 'souv-' + i, at: [s.x, s.from + (s.to - s.from) * u, order[Math.floor(n / per)]], h: Math.min(0.23, 1.5 / Math.max(4, per) / 1.387 * 1.2), shape: 172 / 124, pics: [['assets/rooms/souv-' + i + '.png?v=3d2', 0, 0, 1, 1]], label: v[1], use: () => say(v[2]) })); });
+    }
+    if (S && S.on && S.on() && S.waiting) S.waiting().forEach(w => {        // the Works: an organ in its jar, from its episode's Sunday, for people who chose the game
+      const o = JARS[w.organ], at = spots[w.organ]; if (!o || !at) return; const k = 'jar-' + w.organ;
+      out.push(stand3(r, SAY, { k, at, h: 0.2, shape: 160 / 240, pics: [['assets/rooms/lab-jar.png?v=3d1', 0, 0, 1, 1], ['assets/rooms/organ-' + (w.organ === 'eyes' ? 'eyeball' : w.organ) + '.png?v=3d2', 0.14, 0.24, 0.72, 0.5]], label: o[0],
+        use: () => { if (!S.collectOrgan(w.organ)) return; say(o[1]); takeAway(r, k); setTimeout(() => { if (R === r) say('Down to the laboratory with it. No. ' + w.n + ' of twenty-three. Your ledger has the chart.'); }, 6500); } })); });
+    if (K && K.here && spots.bottle && HOUSEHOLD.keeping() && K.here(r.id)) out.push(stand3(r, SAY, { k: 'herbottle', at: spots.bottle, h: 0.13, shape: 0.5, pics: [['assets/house/vial-prussian.png?v=3d1', 0, 0, 1, 1]], label: 'Her potion bottle, full, the cork in',
+      use: () => { const t = K.coax('potion'); if (t) say(t); if (!K.here(r.id)) takeAway(r, 'herbottle'); } }));
+    return out;
+  }
+
   /* ---------- the things you can tap, and what Petunia says about them; doors lead on ---------- */
   let sayT = 0; const said = {};
   function say(t, title, onTap) {
@@ -515,18 +567,19 @@ async function main(firstRoom) {
         g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.05, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.1); }); } catch (e) {}
   }
   const rattle = () => { creak(); };
-  const lampLine = (s, lit, out) => () => { set(s, R.on[s] > 0 ? 0 : 1); say(R.on[s] > 0 ? lit : out); };
+  const lampLine = (s, lit, out) => () => { const K = window.PeculiariumKeeping, t = K && K.here && HOUSEHOLD.keeping() && K.here(R.id) ? K.coax('lamp') : null; if (t) { say(t); return; } set(s, R.on[s] > 0 ? 0 : 1); say(R.on[s] > 0 ? lit : out); };
   const LINES = linesFor({ R: () => R, set, say, pick, chord, chirp, lampLine, woke: () => woke, ...HOUSEHOLD });
-  const DOORWORDS = { hall: 'Through the door…', parlor: 'Into the parlor…', land: 'Up the stairs…', out: 'Out to the street…', lab: 'Down to the cellar…' };
+  if (!window.PeculiariumSay) window.PeculiariumSay = t => say(t);          // the bar cart's bottles speak through it
+  const DOORWORDS = { library: 'Into the library…', map: 'Into the map room…', music: 'Into the music room…',  hall: 'Through the door…', parlor: 'Into the parlor…', land: 'Up the stairs…', out: 'Out to the street…', lab: 'Down to the cellar…' };
   function taps(r) {
     const lines = LINES[r.id] || {}, doors = r.spec.doors || {};
     const SAY = { ...lines };
     Object.entries(doors).forEach(([k, d]) => { if (lines[k]) return; SAY[k] = d.locked ? [d.label, d.locked, rattle] : [d.label || 'The door', () => through(k, d)]; });   // locked: her lines about a door that doesn't open yet
     r.SAY = SAY;
-    r.boxes = Object.entries(r.info.taps).map(([k, b]) => ({ k, id: SAY[k] ? k : k.replace(/\d+$/, ''), box: new THREE.Box3(new THREE.Vector3(b[0], b[4], -b[3]), new THREE.Vector3(b[1], b[5], -b[2])) })).filter(o => SAY[o.id]);
-    r.use = function (id) { woke = false; const [, what, also, title] = SAY[id]; if (typeof what === 'function') what(); else { if (also) also(); say(pick(id, what), title); } };
+    r.boxes = Object.entries(r.info.taps).map(([k, b]) => ({ k, id: SAY[k] ? k : k.replace(/\d+$/, ''), box: new THREE.Box3(new THREE.Vector3(b[0], b[4], -b[3]), new THREE.Vector3(b[1], b[5], -b[2])) })).filter(o => SAY[o.id]).concat(comings(r, SAY));
+    r.use = function (id) { woke = false; if (!SAY[id]) return; const [, what, also, title] = SAY[id]; if (typeof what === 'function') what(); else { if (also) also(); say(pick(id, what), title); } };
     const list = $('pb-list'); list.textContent = '';
-    { const seen = {}; r.boxes.forEach(o => { if (seen[o.id]) return; seen[o.id] = 1; const b = document.createElement('button'); b.type = 'button'; b.textContent = SAY[o.id][0];
+    { const seen = {}; r.boxes.forEach(o => { if (seen[o.id]) return; seen[o.id] = 1; const b = document.createElement('button'); b.type = 'button'; b.dataset.k = o.id; b.textContent = SAY[o.id][0];
         b.addEventListener('focus', () => { touched(); face(o.box.getCenter(new THREE.Vector3())); }); b.addEventListener('click', () => { touched(); r.use(o.id); }); list.append(b); }); }
   }
   const ray = new THREE.Raycaster(), nd = new THREE.Vector2(), hit = new THREE.Vector3(), FLOOR = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
@@ -621,6 +674,53 @@ async function main(firstRoom) {
   void r0;
 }
 
+/* ---------- the calendar's things, and what's on the cart. The same words as in rooms.js (PINS, SOUV, ORGANS, BAR, MAPS): change both, a test compares them. A new episode needs its line in
+   PINS and SOUVENIRS here, its pin's place in tools/room3d-art/chart-pins.json (then only `export` the map room, no baking), and its picture assets/rooms/souv-N.png ---------- */
+const PINS = [
+  ['2026-11-01', 'Boston', 'Boston. Every story so far happened here; the inset shows where.'],
+  ['2026-11-01', 'the Pickwick Club', 'The Pickwick Club, Hanover Street. July 1925: the floor went, and the dancers with it.'],
+  ['2026-11-01', 'Fort Warren, Georges Island', 'Fort Warren, on Georges Island. The Lady in Black walks the ramparts. Wear a coat.'],
+  ['2026-11-01', 'the Ether Dome', 'The Ether Dome, Mass General. October 1846: the first public operation under ether. Padihershef the mummy lives upstairs.'],
+  ['2026-11-26', 'the Medical College', 'The Medical College, North Grove Street. Dr. Parkman went in. Most of him didn’t come out.'],
+  ['2026-12-06', 'the Dime Museum', 'Scollay Square, and the dime museums. Ten cents to see a wonder, and the wonder got nothing.'],
+  ['2026-12-13', 'Boon Island', 'Boon Island, off York, Maine. December 1710. Fourteen men on a rock. You know the rest, or you will.'],
+  ['2026-12-20', 'Chicopee Falls', 'Chicopee Falls, Christmas Eve, 1919. Good French whiskey had come upriver. It wasn’t French, and it wasn’t whiskey.']];
+const SOUVENIRS = [
+  ['2026-11-01', 'A dance card, Pickwick Club, 1925', 'A dance card from the Pickwick Club, the night of the collapse. Three dances pencilled in. The fourth never happened.'],
+  ['2026-11-01', 'A spider in a matchbox', 'From John Quincy Adams’s spider diary. He watched them for hours. This one watches back.'],
+  ['2026-11-01', 'A scrap of black veil', 'Caught on a bramble on Georges Island. Nobody on the island owns a veil. Nobody living.'],
+  ['2026-11-01', 'Morton’s ether inhaler', 'Morton’s inhaler, from the Ether Dome, October 1846. A glass globe, a sponge soaked in ether, a brass mouthpiece. Don’t sniff it. Don’t look at me like that.'],
+  ['2026-11-29', 'A strip of very old linen', 'Padihershef’s. Mummy linen. He gave it freely, by which I mean he didn’t object.'],
+  ['2026-11-26', 'A turkey wishbone', 'Professor Webster gave the janitor a Thanksgiving turkey. The janitor still went through the wall. Make a wish.'],
+  ['2026-12-06', 'A ticket: admit one, ten cents', 'Austin & Stone’s, Scollay Square. Ten cents. The exhibits paid a good deal more.'],
+  ['2026-12-13', 'A wedge of cheese, under a cloth', 'From Boon Island. Don’t eat it. Really, don’t.'],
+  ['2026-12-20', 'A little brown whiskey bottle, corked', 'From the American House in Chicopee Falls, Christmas Eve, 1919. There’s still a finger of it in the bottom. The cork went in hard, and it stays in.']];
+const JARS = {
+  eyes: ['A jar on the bar cart: a pair of eyes', 'A pair of eyes. Wood alcohol goes for the eyes first; these two never saw the new year. Mind the bottle beside them. It isn’t labelled either.'],
+  heart: ['A jar on the piano: a heart', 'The heart, on a day for hearts. Dr. Hunt kept hers thirty years in practice and the medical men never once let her sit beside them. It’s a good strong one.'],
+  guts: ['A jar on the plan chest: the guts', 'The guts. Not a sea serpent’s. Something that saw a sea serpent and never got over it. The longest thing I own, and I am obliged to coil it.'],
+  brain: ['A jar on top of the chained case: a brain', 'The brain. An iron bar once went clean through one very like it, and the man got up and asked after his dinner. This one hasn’t asked for anything.']};
+const BAR = [
+  ['port', 'Port, in the crystal decanter'],
+  ['amontillado', 'Amontillado'],
+  ['madeira', 'Madeira'],
+  ['absinthe', 'Absinthe, with the slotted spoon'],
+  ['gin', 'Old Tom gin'],
+  ['cherry', 'Cherry brandy'],
+  ['chartreuse', 'Chartreuse'],
+  ['resurrect', 'The Resurrectionist (hers)'],
+  ['dust', 'Graveyard Dust (hers)'],
+  ['ethanol', 'Spirits of wine, 190 proof']];
+const MAPS = [
+  ['ep01', 'Beach Street', 'Episode 1: Forty Feet Down', 'episodes/ep01-forty-feet-down.html'],
+  ['ep02', 'Boston Harbor', 'Episode 2: The Lady in Black', 'episodes/ep02-lady-in-black.html'],
+  ['ep03', 'The Ether Dome', 'Episode 3', 'episodes/ep03-ether-dome.html'],
+  ['ep04', 'The Medical College', 'Episode 4: A Turkey for Mr. Littlefield', 'episodes/ep04-turkey-for-mr-littlefield.html'],
+  ['ep05', 'Scollay Square', 'Episode 5: Worth His Weight in Dimes', 'episodes/ep05-worth-his-weight-in-dimes.html'],
+  ['ep06', 'Boon Island', 'Episode 6: Boon Appétit', 'episodes/ep06-boon-appetit.html'],
+  ['ep07', 'The Whiskey’s Road', 'Episode 7: A Long Winter’s Nap', 'episodes/ep07-a-long-winters-nap.html'],
+  ['padihershef', 'Padihershef’s Journey', 'Bonus episode', 'episodes/bonus-padihershef.html']];
+
 /* ---------- what Petunia says about each thing: [what it is, her lines or what it does, a sound with it, a title over it]. Used by the 3D room and by its
    pictures. h: { R, set, say, pick, chord, chirp, lampLine, woke } ---------- */
 // the house rules, word for word the ones in rooms.js (a test keeps the two the same)
@@ -631,6 +731,10 @@ const RULES = ['Rent is due Fridays, in coin or in curiosities.', 'No specimens 
   'Keep the lid down. Whatever comes up the pipes, do not feed it.'];
 function linesFor(h) {
   const { R, set, say, pick, chord, chirp, lampLine, woke } = h, note = (type, m, dur, vol, o) => { const P = window.PeculiariumMusic; P.voice(type, P.mtof(m), dur, vol, o); };
+  const frame = (t, u) => window.__pbOpen ? say('(Test copy) In the real house this opens: ' + t.toLowerCase() + '.') : h.frame(t, u);
+  const shelf = () => { if (window.PeculiariumShelves && window.PeculiariumGames) window.PeculiariumShelves.open('library'); else say('Anatomy, law, folklore, ghost stories, and three copies of Gray’s.'); };
+  const pour = id => { h.clink(); if (window.PeculiariumPotion) window.PeculiariumPotion(id, 'From the bar cart in the library.'); };
+  const planChest = () => h.card('Maps of the Stories', MAPS.map(m => [m[1] + ' (' + m[2] + ')', () => h.card(m[1], [['Back to the drawers', planChest]], { list: 'ul', head: m[2], img: ['images/maps/' + m[0] + '.webp', 'Petunia’s hand-drawn map: ' + m[1]], link: ['The story', m[3]] })]), { list: 'ul', head: 'One drawer for every story. I drew them myself, from memory, so don’t navigate by them.', foot: 'The last drawer is empty. The next story’s. I haven’t drawn it yet.' });
   return {
     parlor: {
       fire: ['The fire', () => { const r = R(); if (woke()) { say('There. It only wanted company.'); return; } set('fire', r.on.fire > 0 ? 0 : 1);
@@ -664,6 +768,55 @@ function linesFor(h) {
       gasolier: ['The gasolier', lampLine('gas', 'Three globes, one tap. Don’t blow them out. People have, and that was that for them.', 'Out. Give your eyes a minute. The fire does most of the work.')],
       lamp: ['The oil lamp', lampLine('lamp', 'Lit. Whale oil, once. It’s kerosene now, and smells of progress.', 'Out. The wick will smoke a little. So would you.')],
       sconce: ['The gas brackets', lampLine('sconce', 'Both at once. They’re on the one pipe.', 'Down they go. The organ prefers the dark.')]
+    },
+    library: {                                                              // word for word from rooms.js where rooms.js has the thing; the rest are drafts for Marie (28 Dec)
+      shelves: ['Shelves of books, floor to ceiling. Tap to read them.', () => shelf()], 'shelves-r': ['More shelves. Tap to read them.', () => shelf()],
+      lectern: ['A great book open on a lectern', () => h.card('The Footnotes', [], { list: 'ul', head: 'Everything that didn’t fit in an episode ends up written in here: the dates, the doubts, the bits I can’t prove.', link: ['Read the transcripts', 'transcripts.html'] })],
+      ladder: ['The rolling library ladder', ['It rolls. Wheee. Don’t do that again.', 'The top shelf is where I keep the books I don’t want Atticus reading. He floats. It doesn’t help.']],
+      ladderbook: ['A book hung open over a rung of the ladder', ['I was halfway up when I got to the good part.']],
+      catalogue: ['The card catalogue: every room, person, episode and curious thing in the house, cross-referenced', () => frame('The card catalogue', 'catalogue.html?embed=1')],
+      drawers: ['The reference drawers: every source, for every episode', () => frame('The reference shelf', 'sources.html?embed=1')],
+      chair: ['A wing chair by a lamp', ['My chair. It’s still warm. I haven’t been in it.', 'Sit. Read. Pour yourself something from the cart; the lamp stays lit as long as you do.']],
+      barcart: ['Petunia’s bar cart: decanters, bottles, the absinthe spoon', () => h.card('The bar cart', BAR.map(b => [b[1], () => pour(b[0])]), { list: 'ul', head: 'Brass and mahogany, and a little sticky. Help yourself. Some of these are hers, and she’ll know.' })],
+      ...Object.fromEntries(BAR.map(b => [b[0], [b[1] + ', on the bar cart', () => pour(b[0])]])),
+      case: ['A glass case, chained: not for lending', () => { if (h.may('occult')) { h.scrape(); h.leave('occult', 'The chain falls loose for you. The case swings back…'); return; } say(pick('restr', ['Not for lending. Not for reading, mostly. One of them is bound in something it shouldn’t be.', 'The chain isn’t to keep you out. Think about that.', 'Locked. Ask again in February.'])); }],
+      window: ['A tall window, with a seat', ['The street. The lamplighter, the late cab, and once, a man carrying a coffin on his own. I didn’t ask.']],
+      curtain: ['The curtains', ['South light. It’s lovely, and every year it takes a little more colour out of the bindings.']],
+      scrape: ['A scrape on the floorboards', ['The boards were like that when I came.']],
+      table: ['The reading table', ['The ring on the baize is from a teacup. I know whose.']],
+      tablechair: ['The chair at the table', ['Sit, if you’ve washed your hands.']],
+      folio: ['A folio, open at the moon and the tides', ['I’m halfway through that one. Lose my place and I’ll know.']],
+      stack: ['Books on the table', ['Overdue. Every one of them. I’m the librarian, so nothing will be done about it.']],
+      glass: ['A magnifying glass', ['For small print, and splinters.']],
+      piles: ['A pile of books', ['Mind your feet. The one at the bottom is older than the house.', 'The shelves filled up in 1904. I went on buying.', 'I know exactly where everything is. Move one and I won’t.']],
+      pilechair: ['Books on the floor by her chair', ['Those are for tonight. The ones underneath were for last night.', 'I can reach every one of them without getting up. It took some arranging.']],
+      pileshelf: ['A tall pile of books against the shelves', ['To be put away. Atticus said he’d do it in March. He didn’t say which March.']],
+      pilecase: ['A pile of books by the chained case', ['Those came out from behind the chain. They’ve been very quiet, so I’m letting them sit out a while.']],
+      lamp1: ['The green-shaded lamp', lampLine('lamp', 'Lit. Green is kinder to the eyes.', 'Out. The gas will have to do.')],
+      lamp0: ['The standing lamp', lampLine('lamp', 'Lit, and the green one with it. They’re on the one tap.', 'Out, the pair of them. Finish the page by the gas.')],
+      gasolier: ['The gasolier', lampLine('gas', 'Five globes. The bottom shelves still don’t get any of it.', 'Out. Mind the piles on your way to the door.')],
+      sconce: ['The gas brackets', lampLine('sconce', 'Both up. You can read the titles now.', 'Down. They’re hard on the bindings.')]
+    },
+    map: {                                                                  // the same: rooms.js first, drafts for the new things
+      chart: ['A great chart of New England. Tap to open the map board.', () => frame('The map board', 'map-board.html?embed=1')],
+      shelves: ['The souvenir shelves', ['Something comes home from every story. The shelf fills as the season goes.']],
+      globe: ['A globe', ['It spins. It always stops at Boston. I’ve stopped asking why.', 'Somebody has drawn a small skull on Massachusetts.']],
+      plan: ['A plan chest: maps of the stories, one drawer each', () => { h.drawer(); planChest(); }],
+      charts0: ['A chart of Nantucket Shoals', ['Nantucket Shoals. The sand moves about down there. The chart was right on the day it was drawn.']],
+      charts1: ['A chart of Boston Harbor, 1775', ['The harbour in 1775, drawn for the King’s navy. Governor’s Island, Apple Island, Bird Island: they’re all under the airport now.', 'Mr. Des Barres drew that one so that warships could find their way in. It’s very good. They did.']],
+      charts2: ['A chart of Cape Ann', ['Soundings off Cape Ann. The numbers are fathoms. The little crosses are wrecks.']],
+      barrel: ['A barrel of rolled charts', ['Charts nobody has unrolled since 1880. One of them is warm.']],
+      tides: ['Tide tables, framed', ['High water at the wrong times, mostly. They were printed for 1910.']],
+      chest: ['A sea chest', ['A sailor’s chest. The sailor is not included. Probably.']],
+      ship: ['A ship in a bottle', ['The Nottingham Galley, before the rock. I like her better in the bottle.']],
+      telescope: ['A brass telescope on a tripod', ['It points out to sea. On a clear night you can see a light where there oughtn’t to be one.']],
+      dividers: ['A pair of dividers', ['One point goes on Boston. The other one wanders.']],
+      sky: ['The ceiling: the stars over Boston', ['That’s the sky as it stood over Boston the night I told the first story. I had every star put back where it was.']],
+      plaque: ['A brass plaque about the ceiling', ['Midnight, the first of November. The engraver wanted to put the weather on as well. I told him it was a ceiling.', 'So nobody has to ask me which night. They ask me anyway.']],
+      compass: ['The compass on the floor', ['That’s true north. The rest of the house has never agreed with it.']],
+      lantern: ['A ship’s lantern', lampLine('lamp', 'It came off a wreck. It still burns. The ship doesn’t.', 'Out. It smells of the sea for a minute afterwards.')],
+      gasolier: ['The gasolier', lampLine('gas', 'Three globes. The stars show better with them turned low.', 'Out. Look up, once your eyes come round.')],
+      sconce: ['The gas brackets', lampLine('sconce', 'Both lit. You can count the wrecks from here.', 'Down, and the whole coast goes with them.')]
     },
     music: {                                                                // word for word from rooms.js, with the same sounds (assets/instruments.js)
       piano: ['The player piano. Tap to choose a roll', () => { const P = window.PeculiariumMusic; h.card('The player piano', P.rolls.map(r => [r[0] + ' (' + r[1] + ')', () => { h.theme(false); P.play(r); say('“' + r[0] + '.” The roll turns, and the keys go down on their own.'); }]).concat([['Stop the roll', () => P.stop()]]), { list: 'ul', head: 'Pick a roll, pump the pedals, and the keys go down by themselves. Atticus finds this restful. Nobody else does.' }); }],
@@ -752,9 +905,10 @@ const HOUSEHOLD = (() => {
   // Keeping House comes along only for people who ticked it (the speaking tube brings Atticus)
   if (on('house') && !window.PeculiariumKeeping) { const s = document.createElement('script'); s.src = 'assets/keeping.js?v=4'; document.head.appendChild(s); }
   return {
-    found, may: r => curator || (K() && K().holds && K().holds(r)) || (r === 'society' ? member() : r === 'lab' ? member() || on('works') || found() >= 5 : false),
+    found, keeping: () => on('house'), may: r => r === 'occult' ? curator || (K() && K().holds && K().holds('occult')) : curator || (K() && K().holds && K().holds(r)) || (r === 'society' ? member() : r === 'lab' ? member() || on('works') || found() >= 5 : false),
     leave: (r, words) => { $('pb-wait').hidden = false; $('pb-wait').textContent = words; $('pb-dark').classList.add('on'); setTimeout(() => { location.href = 'index.html?room=' + r; }, 420); },
     members: () => shelf || (shelf = fetch('data/notes.json', { cache: 'no-store' }).then(r => r.json()).then(c => fetch(String(c.api_url || '').replace(/\/$/, '') + '/society/shelf', { cache: 'no-store' })).then(r => r.json()).then(j => (j && j.cups) || []).catch(() => { shelf = null; return []; })),
+    clink: () => { tone(900, 0.15, 'sine', 0.02, 600); }, scrape: () => tone(70, 1.4, 'sawtooth', 0.02, 50), drawer: () => tone(160, 0.5, 'sawtooth', 0.015, 110),
     tube: () => { try { return on('house') ? window.PeculiariumKeeping.tube() : null; } catch (e) { return null; } },
     chime: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 1.6, 'sine', 0.045, 0, i * 0.42)), ring: () => { for (let i = 0; i < 6; i++) { tone(1250, 0.05, 'square', 0.02, 0, i * 0.07); tone(1500, 0.05, 'square', 0.02, 0, i * 0.07); } }, whistle: () => tone(1800, 0.6, 'sine', 0.03, 2200),
     theme: on => { if (!theme && on === false) return false; theme = theme || new Audio('assets/audio/theme-soft.mp3'); if (on === false || !theme.paused) { theme.pause(); return false; } if (window.PeculiariumMusic) window.PeculiariumMusic.stop(); theme.volume = 0.6; theme.currentTime = 0; theme.play().catch(() => {}); return true; },
@@ -765,7 +919,7 @@ const HOUSEHOLD = (() => {
       const inn = document.createElement('div'), t = (tag, x, cls) => { const e = document.createElement(tag); e.textContent = x; if (cls) e.className = cls; return e; }, x = t('button', '×', 'x'); x.type = 'button'; x.setAttribute('aria-label', 'Close');
       const close = () => { c.remove(); removeEventListener('keydown', esc, true); if (was && was.focus) was.focus(); }, esc = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
       x.addEventListener('click', close); c.addEventListener('click', e => { if (e.target === c) close(); }); addEventListener('keydown', esc, true);
-      inn.append(x, t('h2', title)); if (o.head) inn.append(t('p', o.head)); const l = document.createElement(o.list); rows.forEach(r => { const li = document.createElement('li'); if (r[1]) { const b = t('button', r[0]); b.type = 'button'; b.addEventListener('click', () => { close(); r[1](); }); li.append(b); } else li.textContent = r[0]; l.append(li); }); if (rows.some(r => r[1])) l.className = 'pick'; if (rows.length) inn.append(l); if (o.foot) inn.append(t('p', o.foot, 'foot')); c.append(inn); document.body.append(c); x.focus();
+      inn.append(x, t('h2', title)); if (o.head) inn.append(t('p', o.head)); if (o.img) { const i = document.createElement('img'); i.src = o.img[0]; i.alt = o.img[1]; i.className = 'pic'; inn.append(i); } const l = document.createElement(o.list); rows.forEach(r => { const li = document.createElement('li'); if (r[1]) { const b = t('button', r[0]); b.type = 'button'; b.addEventListener('click', () => { close(); r[1](); }); li.append(b); } else li.textContent = r[0]; l.append(li); }); if (rows.some(r => r[1])) l.className = 'pick'; if (rows.length) inn.append(l); if (o.link) { const a = t('a', o.link[0], 'go'); a.href = o.link[1]; inn.append(a); } if (o.foot) inn.append(t('p', o.foot, 'foot')); c.append(inn); document.body.append(c); x.focus();
     }
   };
 })();

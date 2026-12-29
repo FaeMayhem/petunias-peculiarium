@@ -17,6 +17,7 @@ hours (Petunia's hours, assets/hours.js).
 import sys, os, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from roombake import *                     # noqa
+import props_glass as GL, props_china as CH
 import props_furniture as PF
 from room3d_hall import rules_png
 
@@ -45,7 +46,7 @@ TAPS.update({'stairs': [ARCH[0] - .1, ARCH[1] + .1, BY - 1.2, BY + .1, 0, ARCH[2
              'sconce0': [RX - .3, RX, -1.65, -1.35, 1.9, 2.25], 'sconce1': [RX - .3, RX, 1.35, 1.65, 1.9, 2.25], 'sconce2': [LX, LX + .3, -2.4, -2.1, 1.9, 2.25]})
 SOLID = {'round': [[.78, FY - .3, .18], [1.15, FY - .45, .22]],          # the umbrella stand, the book's stand
          'box': [[-1.75, -.95, FY - .55, FY], [RX - .55, RX, -.95, .95], [LX, LX + .45, 2.25, 2.85], [LX, LX + .35, 3.15, 3.65]]}   # the hall stand, the cupboard, the clock, the telephone's shelf
-FINER = (('rules', 2.5), ('pic', 2.5), ('dial', 3.), ('tiles', 1.3), ('china', 1.8), ('label', 2.), ('plate', 2.), ('etched', 1.6))
+FINER = (('rules', 2.5), ('pic', 2.5), ('dial', 3.), ('tiles', 1.3), ('china', 2.6), ('clearglass', .6), ('label', 2.), ('plate', 2.), ('etched', 1.6))
 setup('hall', (W, D, Hh), SOURCES, STANDS, TAPS, SOLID, finer=FINER, first='door',
       extra={'name': 'The front hall', 'eyes': [(x, FY - .4, z) for x in (-.4, 0, .4) for z in (1.2, 1.6)] + [(-.75, BY + .3, 1.5)]})
 
@@ -160,12 +161,16 @@ def build():
     cream = mat('cupback', (.8, .74, .58), rough=.8, tex=T['plaster'], scale=.5, amt=.2)                      # the cupboard is lined cream inside, so the cups show through the glass
     box((.02, 1.6, 1.4), (RX - .06, 0, 1.6), cream, 0)
     for k, z in enumerate((1.05, 1.5, 1.95)): box((.4, 1.6, .025), (RX - .24, 0, z), cream if k else wood, .004)
-    cupglass = mat('cupglass', (.9, .95, 1), rough=.02, transmission=1)
-    box((.01, 1.56, 1.36), (RX - .47, 0, 1.55), cupglass, 0)
+    cupglass = mat('clearglass-pane', (.55, .6, .6), rough=.02, transmission=1); cupglass.node_tree.nodes['Principled BSDF'].inputs['IOR'].default_value = 1.05
+    box((.006, 1.56, 1.36), (RX - .47, 0, 1.55), cupglass, 0)
     for sy in (-.4, .4): box((.02, .02, 1.36), (RX - .47, sy, 1.55), wood, .002)
     for k in range(2): box((.02, .78, .7), (RX - .465, -.4 + k * .8, .42), wood, .01)
-    for k in range(3): cyl(.09, .012, (RX - .32, -.55 + k * .55, 1.075), china)
-    for (k, z) in ((0, 1.52), (1, 1.52), (2, 1.52), (3, 1.52), (0, 1.97), (2, 1.97)): lathe([(.025, 0), (.028, .004), (.04, .04), (.045, .062), (.042, .062), (.037, .04), (.03, .012)], (RX - .3, -.6 + k * .4, z), china, segs=20)   # a few members' cups
+    # the good china, and the members' cups on the middle shelf (remade 28 Dec: tools/props_china.py)
+    ware = CH.ware(); cg = GL.glass_m('clearglass', (.62, .68, .66)); ruby = GL.glass_m('rubyglass', (.42, .02, .045)); f_ = math.pi; xb, xf, up = RX - .125, RX - .27, math.radians(76)
+    z = 1.0627; CH.ginger_jar((xf + .04, -.57, z), ware, .27); CH.teapot((xf, 0, z), ware, 1.9, .165); CH.jug((xf, .56, z), ware, 1.3, .175); [CH.plate((xb, y, z + .125), .125, ware, up, f_) for y in (-.29, .3)]
+    z = 1.5127; [CH.plate((xb, y, z + .112), .112, ware, up, f_) for y in (-.4, 0, .4)]; [CH.cup((xf - .02, y, z), ware, a, True, 1.12) for (y, a) in ((-.61, 2.2), (-.2, 1.9), (.2, 2.5), (.61, 2.1))]
+    z = 1.9627; [CH.cup((xf, y, z), ware, a, True, 1.12) for (y, a) in ((-.6, 2.0), (.58, 2.3))]
+    for (dx, y, kind, h, r) in ((0, -.3, 'coupe', .15, .036), (.09, -.2, 'coupe', .15, .036), (0, -.1, 'coupe', .15, .036), (.09, .03, 'sherry', .135, .029), (0, .12, 'sherry', .135, .029), (.09, .2, 'sherry', .135, .029), (0, .3, 'sherry', .135, .029)): GL.wineglass((xf + dx, y, z), cg, h, r, None, kind, bowl_m=ruby if kind == 'coupe' else None, gilt=ware['gilt'])
     box((.02, .7, .1), (RX - .5, 0, 2.5), brass, .004)
     plane_img(label_png('LANTERN & LANCET', bg=(176, 136, 64), fg=(50, 30, 10), w=420, h=60), .66, .09, (RX - .515, 0, 2.5), (math.pi / 2, 0, -math.pi / 2), name='plate')
     # ---------------------------------------------------------------- behind (south): the stairs up, through the arch; the cellar door

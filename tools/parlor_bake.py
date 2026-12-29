@@ -151,15 +151,15 @@ def china_case(loc, ang, wood, size=(1.0, .42, 2.05)):
     shelves = [.92 + k * (h - .98) / 3 for k in range(1, 3)] + [h - .06]
     for zs in shelves: parts.append(box((w - .1, d - .02, .025), P(0, 0, zs), wood, .004, rot=rz))
     parts.append(box((w + .06, d + .05, .05), P(0, -.015, h - .025), wood, .01, rot=rz))                # the cornice
-    china = mat('china', (.93, .92, .88), rough=.2, coat=.6); blue = mat('bluechina', (.2, .3, .55), rough=.2, coat=.6)
-    rng = __import__('random').Random(11)
-    for (i, zs) in enumerate([.92] + shelves[:-1]):
-        n = 3 if i != 1 else 4
-        for k in range(n):
-            u = -w / 2 + .12 + (k + .5) * (w - .24) / n; m_ = china if (i + k) % 2 else blue
-            prof = [[(.045, 0), (.05, .02), (.035, .1), (.06, .18), (.05, .24), (.04, .26)], [(.07, 0), (.075, .01), (.04, .03), (.035, .09), (.055, .13), (.06, .14)],
-                    [(.06, 0), (.062, .004), (.02, .006), (.0, .006)]][rng.randrange(3)]
-            parts.append(lathe(prof, P(u, -.05 + rng.uniform(-.04, .04), zs + .013), m_, segs=24))
+    # the china itself (remade 28 Dec: tools/props_china.py): the big pieces at the waist, plates and cups on the middle shelf, the glasses above
+    import props_glass as GL, props_china as CH
+    ware = CH.ware(); cg = GL.glass_m('clearglass', (.62, .68, .66)); ruby = GL.glass_m('rubyglass', (.42, .02, .045)); f_ = ang - math.pi / 2; up = math.radians(76)
+    z = .9205; parts += CH.ginger_jar(P(-.3, .02, z), ware, .28); parts += CH.teapot(P(.0, -.03, z), ware, f_ + 1.35, .165); parts += CH.jug(P(.31, -.02, z), ware, f_ + 1.0, .18)
+    z = shelves[0] + .0128
+    for u in (-.29, 0, .29): parts += CH.plate(P(u, .115, z + .118), .118, ware, up, f_)
+    for (u, a_) in ((-.33, 1.1), (-.115, 1.4), (.1, 1.0), (.325, 1.25)): parts += CH.cup(P(u, -.08, z), ware, f_ - a_, True, 1.1)
+    z = shelves[1] + .0128; parts += CH.ginger_jar(P(0, .02, z), ware, .2)
+    for (u, v, kind, gh, r) in ((-.36, -.05, 'coupe', .15, .036), (-.26, .05, 'coupe', .15, .036), (-.16, -.05, 'coupe', .15, .036), (.16, -.05, 'sherry', .135, .029), (.24, .05, 'sherry', .135, .029), (.31, -.05, 'sherry', .135, .029), (.38, .05, 'sherry', .135, .029)): parts += GL.wineglass(P(u, v, z), cg, gh, r, None, kind, bowl_m=ruby if kind == 'coupe' else None, gilt=ware['gilt'])
     return parts
 
 def organ(loc, ang, wood, brass, keys_w, keys_b):
@@ -231,7 +231,7 @@ def footstool(loc, ang, wood, uph):
     return parts
 
 
-FINER = (('canary', 3.), ('beadeye', 3.), ('beak', 3.), ('tea-', 4.), ('teachina', 3.), ('sugar', 3.), ('dial', 3.), ('pic', 2.8), ('china', 1.8), ('bluechina', 1.8), ('ivory', 1.5), ('tiles', 1.4), ('carpet', 1.3), ('redv', .8), ('wains', .9))
+FINER = (('canary', 3.), ('beadeye', 3.), ('beak', 3.), ('tea-', 4.), ('teachina', 3.), ('sugar', 3.), ('dial', 3.), ('pic', 2.8), ('china', 2.6), ('clearglass', .6), ('ivory', 1.5), ('tiles', 1.4), ('carpet', 1.3), ('redv', .8), ('wains', .9))
 
 def check_maps(o, N=4096):
     """no piece may share its place on the map with another: count the dots that two islands both claim, and stop if there are more than a few edge ones"""

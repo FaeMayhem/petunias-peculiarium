@@ -3,12 +3,14 @@
 import os, re, shutil
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'; O = '/home/claude/scratch/preview/'
 shutil.rmtree(O, ignore_errors=True); os.makedirs(O + 'assets/vendor')
-for d in ('parlor-baked', 'hall-baked', 'music-baked', 'house3d'): shutil.copytree(R + 'assets/' + d, O + 'assets/' + d)
+for d in ('parlor-baked', 'hall-baked', 'music-baked', 'library-baked', 'map-baked', 'house3d'): shutil.copytree(R + 'assets/' + d, O + 'assets/' + d)
 shutil.copytree(R + 'assets/vendor/three', O + 'assets/vendor/three')
-for f in ('sky.js', 'sky-stars.js', 'hours.js', 'instruments.js'): shutil.copy(R + 'assets/' + f, O + 'assets/' + f)
+for f in ('sky.js', 'sky-stars.js', 'hours.js', 'instruments.js', 'shelves.js'): shutil.copy(R + 'assets/' + f, O + 'assets/' + f)
 os.makedirs(O + 'assets/audio'); shutil.copy(R + 'assets/audio/theme-soft.mp3', O + 'assets/audio/theme-soft.mp3')
+os.makedirs(O + 'assets/rooms'); [shutil.copy(R + 'assets/rooms/souv-%d.png' % k, O + 'assets/rooms/') for k in range(99) if os.path.exists(R + 'assets/rooms/souv-%d.png' % k)]      # the map room's souvenirs, and the plan chest's maps
+shutil.copytree(R + 'images/maps', O + 'images/maps')
 h = open(R + 'lab/house.html').read()
-h = re.sub(r'<title>.*?</title>', '<title>The house in 3D, test copy</title>\n  <meta name="claude:search" content="A private test copy of a Victorian house in 3D: the front parlor, the front hall and the music room, joined by real doors. Drag to look round, tap the floor to walk, tap things to hear about them, switch the lamps and slide the gas. A Numbers button measures how fast the device draws it.">', h)
+h = re.sub(r'<title>.*?</title>', '<title>The house in 3D, test copy</title>\n  <meta name="claude:search" content="A private test copy of a Victorian house in 3D: the front parlor, the front hall, the music room, the library and the map room, joined by real doors. Drag to look round, tap the floor to walk, tap things to hear about them, switch the lamps and slide the gas. A Numbers button measures how fast the device draws it.">', h)
 h = h.replace('  <meta name="robots" content="noindex, nofollow">\n', '').replace('  <base href="../">\n', '')
 h = re.sub(r'  <script src="assets/(keep|access|curios|fullscreen|bar)\.js[^\n]*\n', '', h)
 h = re.sub(r'    <a (data-out )?href[^\n]*\n', '', h)
