@@ -323,6 +323,7 @@ async function main(firstRoom) {
       r.mirror = new Reflector(new THREE.PlaneGeometry(mw, sz.y), { textureWidth: px, textureHeight: Math.round(px * sz.y / mw), color: 0x8a8a8a, multisample: 4 });
       if (side) { r.mirror.rotation.y = -sg * Math.PI / 2; r.mirror.position.set((sg > 0 ? bb.min.x : bb.max.x) - sg * 0.001, c.y, c.z); } else r.mirror.position.set(c.x, c.y, bb.max.z + 0.001); scene.add(r.mirror); r.mirrorAt = { side, sg, w: mw, h: sz.y, at: r.mirror.position.clone() };
     }
+    (spec.behind || []).forEach(b => { const g = new THREE.BoxGeometry(b[1] - b[0], b[5] - b[4], b[3] - b[2]), m = new THREE.MeshBasicMaterial({ color: 0x060404 }), o = new THREE.Mesh(g, m); o.position.copy(Y([(b[0] + b[1]) / 2, (b[2] + b[3]) / 2, (b[4] + b[5]) / 2])); room.add(o); r.disposables.push(g, m); });      // something dark behind a joint, so the sky can't glint through it
     if (info.win) street(r); else r.skyPanels = null;
     if (info.lights.L_fire) fire(r);
     shineSetup(r);
