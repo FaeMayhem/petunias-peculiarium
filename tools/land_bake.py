@@ -58,11 +58,12 @@ def stairs(wood, trim, wall, ceil, brass, runner_m):
         st.append(box((sw, .02, rise), (cx, y - .01, z + rise / 2), trim, 0))
         st.append(box((.86, run + .028, .01), (cx, y - run / 2 - .014, z + .005), runner_m, 0)); st.append(box((.86, .012, rise - .03), (cx, y - .026, z + rise / 2), runner_m, 0)); st.append(cyl(.0055, .94, (cx, y - .034, z + .017), brass, rot=(0, math.pi / 2, 0), verts=8, bevel=0))
     st.append(box((sw, .06, .05), (cx, y0 + .02, -.02), wood, .008))                  # the landing's own nosing
+    for x, sd in ((x0, 1), (x1, -1)): st.append(box((.024, y0 - BY, .235), (x + sd * .011, (y0 + BY) / 2, -.1175), trim, .004))                  # boards round the well's edge, over the joint of floor and wall (a strip of sky showed through it, 29 Dec)
     # the half landing, the walls, the ceiling over it all
     xw = x0 - 1.7; o.append(box((x1 - xw, 1.25, .06), ((x1 + xw) / 2, yb - .625, zb - .03 - rise * 0), bpy.data.materials['floor'], 0))
     top = 2.7; H = top - zb
-    o.append(box((.1, y0 - BY, -zb - .1), (x1 + .05, (y0 + BY) / 2, zb / 2 - .05), wall, 0)); o.append(box((.1, BY - yb + 1.25, H), (x1 + .05, (BY + yb - 1.25) / 2 - .05, zb + H / 2), wall, 0)); o.append(box((x1 - xw, .1, H), ((x1 + xw) / 2, yb - 1.3, zb + H / 2), wall, 0))       # the east wall, all the way down; the far wall
-    o.append(box((.1, y0 - yb, -zb + .02 - .1), (x0 - .05, (y0 + yb) / 2, zb / 2 - .05), wall, 0)); o.append(box((.1, BY - yb, top), (x0 - .05, (BY + yb) / 2 - .05, top / 2 - .0), wall, 0))      # the west side: under the landing's floor, then up beyond the back wall
+    o.append(box((.1, y0 - BY, -zb - .1), (x1 + .05, (y0 + BY) / 2, zb / 2 - .05), wall, 0)); o.append(box((.1, BY - yb + 1.3, H), (x1 + .05, (BY + yb - 1.25) / 2 - .025, zb + H / 2), wall, 0)); o.append(box((x1 - xw, .1, H), ((x1 + xw) / 2, yb - 1.3, zb + H / 2), wall, 0))       # the east wall, all the way down; the far wall
+    o.append(box((.1, y0 - yb, -zb + .02 - .1), (x0 - .05, (y0 + yb) / 2, zb / 2 - .05), wall, 0)); o.append(box((.1, BY - yb + .05, top + .1), (x0 - .05, (BY + yb) / 2 - .025, top / 2 - .05), wall, 0))      # the west side: under the landing's floor, then up beyond the back wall
     o.append(box((x1 - xw, BY - yb + 1.3, .1), ((x1 + xw) / 2, (BY + yb - 1.3) / 2 - .1, top + .05), ceil, 0)); o.append(box((.1, 1.35, H), (xw - .05, yb - .65, zb + H / 2), wall, 0))
     for (sz, at) in (((x1 - xw, .03, .85), ((x1 + xw) / 2, yb - 1.235, zb + .42)), ((x1 - xw, .05, .16), ((x1 + xw) / 2, yb - 1.225, zb + .08)), ((x1 - xw, .06, .05), ((x1 + xw) / 2, yb - 1.22, zb + .87))): o.append(box(sz, at, wood if sz[2] > .2 else trim, .003))
     for k in range(5): o.append(box((.5, .02, .52), (xw + .35 + k * .65, yb - 1.215, zb + .46), wood, .01))
@@ -77,7 +78,7 @@ def stairs(wood, trim, wall, ceil, brass, runner_m):
         st.append(box((.1, .1, .96), (x, y0 + .03, .48), wood, .012)); st.append(box((.135, .135, .035), (x, y0 + .03, .975), wood, .01)); st.append(box((.128, .128, .16), (x, y0 + .03, .08), wood, .008)); st.append(lathe([(.03, 0), (.022, .015), (.05, .06), (.052, .085), (.034, .12), (.012, .135), (.0, .14)], (x, y0 + .03, .99), wood, segs=20))
     for x in (x0, x1): o.append(box((.13, .16, 2.42), (x, BY + .02, 1.21), trim, .015))                                                                  # the opening's posts and lintel
     o.append(box((sw + .3, .16, .16), (cx, BY + .02, 2.46), trim, .02))
-    l = light('L_below', (x0 - .85, yb - .6, zb + 2.1), 46, (1, .75, .45), .2); l.data['quiet'] = 1
+    l = light('L_below', (x0 - .85, yb - .6, zb + 2.1), 80, (1, .75, .45), .2); l.data['quiet'] = 1
     M.hot('stairs', *st); return o
 
 
@@ -90,6 +91,7 @@ def ladder(wood, brass):
     for (sz, at) in (((a1 - a0 + .16, .08, .05), (mx, b1 + .04, Hh - .02)), ((.08, b1 - b0 + .08, .05), (a0 - .04, my, Hh - .02)), ((.08, b1 - b0 + .08, .05), (a1 + .04, my, Hh - .02))): o2.append(box(sz, at, tr, .008))      # a moulding round the hatch
     for (sz, at) in (((.04, b1 - b0, .4), (a0 - .02, my, Hh + .2)), ((.04, b1 - b0, .4), (a1 + .02, my, Hh + .2)), ((a1 - a0, .04, .4), (mx, b1 + .02, Hh + .2)), ((a1 - a0, .04, .4), (mx, b0 - .02, Hh + .2))): o2.append(box(sz, at, wood, 0))
     o2.append(box((3.2, 3.2, .05), (mx, my, Hh + 1.7), dk, 0)); [o2.append(box((.09, 3.2, .16), (mx - .75 + k * .5, my, Hh + 1.55), wood, 0)) for k in range(4)]
+    for (sz, at) in (((.05, 3.2, 1.8), (mx - 1.6, my, Hh + .9)), ((.05, 3.2, 1.8), (mx + 1.6, my, Hh + .9)), ((3.2, .05, 1.8), (mx, my - 1.6, Hh + .9)), ((3.2, .05, 1.8), (mx, my + 1.6, Hh + .9)), ((3.2 / 2 - (a1 - a0) / 2, 3.2, .04), (mx + .8 + (a1 - a0) / 4, my, Hh + .13))): o2.append(box(sz, at, dk, 0))      # the attic closed in, so no sky shows
     o2.append(box((a1 - a0 - .02, .035, b1 - b0), (mx, b1 + .06, Hh + .4 + (b1 - b0) / 2 - .05), wood, .004, rot=(-.12, 0, 0)))                      # its trap, thrown back
     M.hot('ladder', *o); return o2
 

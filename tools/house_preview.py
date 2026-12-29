@@ -3,14 +3,14 @@
 import os, re, shutil
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'; O = '/home/claude/scratch/preview/'
 shutil.rmtree(O, ignore_errors=True); os.makedirs(O + 'assets/vendor')
-for d in ('parlor-baked', 'hall-baked', 'music-baked', 'library-baked', 'map-baked', 'house3d'): shutil.copytree(R + 'assets/' + d, O + 'assets/' + d)
+for d in ('parlor-baked', 'hall-baked', 'music-baked', 'library-baked', 'map-baked', 'land-baked', 'bath-baked', 'wing-baked', 'house3d'): shutil.copytree(R + 'assets/' + d, O + 'assets/' + d)
 shutil.copytree(R + 'assets/vendor/three', O + 'assets/vendor/three')
 for f in ('sky.js', 'sky-stars.js', 'hours.js', 'instruments.js', 'shelves.js'): shutil.copy(R + 'assets/' + f, O + 'assets/' + f)
 os.makedirs(O + 'assets/audio'); shutil.copy(R + 'assets/audio/theme-soft.mp3', O + 'assets/audio/theme-soft.mp3')
-os.makedirs(O + 'assets/rooms'); [shutil.copy(R + 'assets/rooms/souv-%d.png' % k, O + 'assets/rooms/') for k in range(99) if os.path.exists(R + 'assets/rooms/souv-%d.png' % k)]      # the map room's souvenirs, and the plan chest's maps
+os.makedirs(O + 'assets/rooms'); [shutil.copy(R + 'assets/rooms/' + f, O + 'assets/rooms/') for f in ('linen-open.webp', 'bath-jar.png', 'bath-snake.png', 'kitchen-tentacle.png')]; [shutil.copy(R + 'assets/rooms/souv-%d.png' % k, O + 'assets/rooms/') for k in range(99) if os.path.exists(R + 'assets/rooms/souv-%d.png' % k)]      # the map room's souvenirs, and the plan chest's maps
 shutil.copytree(R + 'images/maps', O + 'images/maps')
 h = open(R + 'lab/house.html').read()
-h = re.sub(r'<title>.*?</title>', '<title>The house in 3D, test copy</title>\n  <meta name="claude:search" content="A private test copy of a Victorian house in 3D: the front parlor, the front hall, the music room, the library and the map room, joined by real doors. Drag to look round, tap the floor to walk, tap things to hear about them, switch the lamps and slide the gas. A Numbers button measures how fast the device draws it.">', h)
+h = re.sub(r'<title>.*?</title>', '<title>The house in 3D, test copy</title>\n  <meta name="claude:search" content="A private test copy of a Victorian house in 3D: the front parlor, the front hall, the music room, the library, the map room, the landing, the bathroom and the Lodger Wing, joined by real doors. Drag to look round, tap the floor to walk, tap things to hear about them, switch the lamps and slide the gas. A Numbers button measures how fast the device draws it.">', h)
 h = h.replace('  <meta name="robots" content="noindex, nofollow">\n', '').replace('  <base href="../">\n', '')
 h = re.sub(r'  <script src="assets/(keep|access|curios|fullscreen|bar)\.js[^\n]*\n', '', h)
 h = re.sub(r'    <a (data-out )?href[^\n]*\n', '', h)
@@ -21,8 +21,10 @@ h = h.replace('bottom: 84px', 'bottom: 150px').replace('<script type="module" sr
 # the sun, tried at any hour (29 Dec): the test copy alone gets a short list of times, since the real sun only comes in by day. Each is the same page with the clock and the weather set.
 SUN = [('Now, as it really is', ''), ('Winter, 9:30 a.m.', '2026-12-29T09:30'), ('Winter, 10:30 a.m.', '2026-12-29T10:30'), ('Winter, noon', '2026-12-29T12:00'), ('Winter, 1:30 p.m.', '2026-12-29T13:30'), ('Winter, 2:30 p.m.', '2026-12-29T14:30'),
        ('March, 11 a.m.', '2026-03-20T11:00'), ('March, 3 p.m.', '2026-03-20T15:00'), ('Midsummer, 1 p.m.', '2026-06-21T13:00'), ('Winter noon, half cloud', '2026-12-29T12:00&wx=2,50'), ('Winter noon, overcast', '2026-12-29T12:00&wx=3,100')]
+WEST = [('Winter, 1:30 p.m.', '2026-12-29T13:30'), ('Winter, 2:30 p.m.', '2026-12-29T14:30'), ('Winter, 3:15 p.m.', '2026-12-29T15:15'), ('March, 4:30 p.m.', '2026-03-20T16:30'), ('Midsummer, 5 p.m.', '2026-06-21T17:00'), ('Midsummer, 6:30 p.m.', '2026-06-21T18:30')]
 # A page inside claude.ai can't be given a ?query, so the choice is kept for the tab (sessionStorage) and the page loaded again; the copies of sky.js and house.js read it where they would read the address.
-links = ''.join('<button type="button" data-try="%s">%s</button>' % (('?room=library&skyt=%s&hourt=%s%s' % (t.split('&')[0], t.split('&')[0], '&' + t.split('&')[1] if '&' in t else '&wx=0,0')) if t else '', n) for n, t in SUN)
+def tries(room, L): return ''.join('<button type="button" data-try="%s">%s</button>' % (('?room=%s&skyt=%s&hourt=%s%s' % (room, t.split('&')[0], t.split('&')[0], '&' + t.split('&')[1] if '&' in t else '&wx=0,0')) if t else '', n) for n, t in L)
+links = tries('library', SUN) + '<p>The landing, at:</p>' + tries('land', WEST) + '<p>The bathroom, at:</p>' + tries('bath', WEST)
 h = re.sub(r'<head>', '<head>\n  <script>try { window.__pbQ = sessionStorage.getItem("pec-try") || ""; } catch (e) { window.__pbQ = ""; }</script>', h, 1); assert '__pbQ' in h
 h = h.replace('</body>', '<details id="suntry"><summary>Try the sun</summary><p>The library, at:</p>' + links + '</details>\n<style>#suntry{position:fixed;top:6px;right:8px;z-index:60;background:rgba(20,14,12,.9);color:#eadfc8;border:1px solid #6b5a3c;border-radius:8px;padding:6px 10px;font:15px/1.3 Georgia,serif;max-width:230px;max-height:70vh;overflow:auto}#suntry summary{cursor:pointer;padding:4px 0}#suntry p{margin:6px 0 2px}#suntry button{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid #3a2f22;color:#f1d9a0;padding:9px 0;font:inherit;cursor:pointer}#suntry button.on{color:#fff;font-weight:bold}</style>\n'
   '<script>document.querySelectorAll("#suntry button").forEach(function (b) { if ((window.__pbQ || "") === b.dataset.try) { b.className = "on"; if (b.dataset.try) document.querySelector("#suntry summary").textContent = "Sun: " + b.textContent; } b.onclick = function () { try { if (b.dataset.try) sessionStorage.setItem("pec-try", b.dataset.try); else sessionStorage.removeItem("pec-try"); } catch (e) {} location.reload(); }; });</script>\n</body>')

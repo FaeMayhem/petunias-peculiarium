@@ -98,8 +98,8 @@ test('the hall’s own things: the rules, the book, the cups, the plate, the cel
 const inRooms = (name) => { const src = fs.readFileSync(path.join(ROOT, 'assets/rooms.js'), 'utf8'), i = src.indexOf('var ' + name + ' = '); let k = i + name.length + 7, d = 0, q = ''; const from = k; for (;; k++) { const c = src[k]; if (q) { if (c === '\\') k++; else if (c === q) q = ''; } else if (c === "'" || c === '"') q = c; else if ('[{'.includes(c)) d++; else if (']}'.includes(c) && !--d) return new Function('svgs', 'return ' + src.slice(from, k + 1))(() => ''); } };
 const inHouse = (name) => { const m = fs.readFileSync(path.join(ROOT, 'assets/house3d/house.js'), 'utf8').match(new RegExp('^const ' + name + ' = ([\\s\\S]*?[\\]}]);$', 'm')); return new Function('return ' + m[1])(); };
 test('the calendar’s things say the same in both houses: pins, souvenirs, the Works’ jars, the bar cart, the plan chest', () => {
-  assert.deepEqual(inHouse('PINS'), inRooms('PINS').map((p) => [p[0], p[3], p[4]])); assert.deepEqual(inHouse('SOUVENIRS'), inRooms('SOUV').map((s) => [s[0], s[1], s[3]])); assert.deepEqual(inHouse('BAR'), inRooms('BAR')); assert.deepEqual(inHouse('MAPS'), inRooms('MAPS'));
-  const O = inRooms('ORGANS'), here = Object.keys(O).filter((k) => ['library', 'map', 'music'].includes(O[k][0])); assert.deepEqual(inHouse('JARS'), Object.fromEntries(here.map((k) => [k, [O[k][3], O[k][4]]]))); here.forEach((k) => assert.ok(HOUSE.rooms[O[k][0]].spots[k], 'nowhere to stand the ' + k));
+  assert.deepEqual(inHouse('PINS'), inRooms('PINS').map((p) => [p[0], p[3], p[4]])); assert.deepEqual(inHouse('SOUVENIRS'), inRooms('SOUV').map((s) => [s[0], s[1], s[3]])); assert.deepEqual(inHouse('BAR'), inRooms('BAR')); for (const n of ['MIRROR', 'MDEF', 'MPET']) assert.deepEqual(inHouse(n), inRooms(n), n); assert.deepEqual(inHouse('MAPS'), inRooms('MAPS'));
+  const O = inRooms('ORGANS'), here = Object.keys(O).filter((k) => ['library', 'map', 'music', 'wing'].includes(O[k][0])); assert.deepEqual(inHouse('JARS'), Object.fromEntries(here.map((k) => [k, [O[k][3], O[k][4]]]))); here.forEach((k) => assert.ok(HOUSE.rooms[O[k][0]].spots[k], 'nowhere to stand the ' + k));
   const R = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/map-baked/room.json'), 'utf8')); inHouse('PINS').forEach((p) => assert.ok(R.pins[p[1]], 'no place on the great chart for ' + p[1])); inHouse('SOUVENIRS').forEach((s, i) => assert.ok(fs.existsSync(path.join(ROOT, 'assets/rooms/souv-' + i + '.png')), s[1]));
 });
 test('pins and souvenirs come out on their story’s day, stand on the shelves, and answer', async () => {
@@ -129,6 +129,32 @@ test('the map room: the plan chest’s drawers open their maps, and the doors le
   await open('map'); await p.evaluate(() => window.__pb.use('plan')); assert.equal(await p.locator('.pb-card .pick button').count(), inRooms('MAPS').length); await p.locator('.pb-card .pick button').nth(6).click(); await p.waitForFunction(() => { const i = document.querySelector('.pb-card img.pic'); return i && i.complete && i.naturalWidth > 200; }); assert.match(await p.locator('.pb-card a.go').getAttribute('href'), /ep07/); await p.keyboard.press('Escape');
   for (const [room, door, back] of [['map', 'door', 'mapdoor'], ['library', 'doors', 'libdoors']]) { await open(room); await p.evaluate((d) => window.__pb.use(d), door); await ready(p, 'hall'); await p.evaluate((d) => window.__pb.use(d), back); await ready(p, room); }
   assert.deepEqual(her.seen.errors, []);
+});
+
+/* upstairs: the landing, the bathroom and the Lodger Wing */
+test('the landing’s and the bathroom’s sun: in at the west windows late in the day, not in the morning, and the frosted pane keeps it out', async () => {
+  const sun = () => p.evaluate(() => window.__pb.state().sun), lit = (x0, x1, y0, y1, z) => p.evaluate(([x0, x1, y0, y1, z]) => { let n = 0; for (let x = x0; x < x1; x += 0.05) for (let y = y0; y < y1; y += 0.05) n += window.__pb.sunAt(x, y, z) || 0; return n; }, [x0, x1, y0, y1, z]);
+  for (const room of ['land', 'bath']) {
+    assert.ok(HOUSE.rooms[room].sun && HOUSE.rooms[room].sun.tops, room); await open(room, '&hourt=2026-06-21T17:00&skyt=2026-06-21T17:00&wx=0,0'); const s = await sun(); assert.ok(s.k > 0.4 && s.open > 0.5, room + ' ' + JSON.stringify(s)); assert.ok(await lit(-2.1, 2.1, -2.1, 2.1, 0.02) + await lit(-2.1, 2.1, -2.1, 2.1, 0.8) > 5, room + ': a patch on the floor or the furniture');
+    await open(room, '&hourt=2026-06-21T09:00&skyt=2026-06-21T09:00&wx=0,0'); assert.equal((await sun()).k, 0, room + ' in the morning'); await open(room, NIGHT + '&wx=0,0'); assert.equal((await sun()).k, 0, room + ' at night'); }
+  assert.deepEqual(her.seen.errors, []); assert.deepEqual(her.seen.missing, []);
+});
+test('the bathroom works: the geyser, a hot bath, writing in the steam, the plug, the jug, the jar, and whatever comes up the pipes', async () => {
+  const say = () => p.evaluate(() => document.getElementById('pb-say').textContent), use = (k) => p.evaluate((k) => window.__pb.use(k), k), kept = (k = 'pec-bath') => T.saved(p, k), mesh = (k) => p.evaluate((k) => { const q = window.__pb.prop(k); return !!(q && q.mesh.visible); }, k);
+  await open('bath'); await p.evaluate(() => ['pec-bath', 'pec-plumbing', 'pec-moths'].forEach((k) => localStorage.removeItem(k))); await open('bath'); assert.equal(await mesh('pool'), false);
+  await use('geyser'); assert.equal((await kept()).gey, true); assert.equal(await p.evaluate(() => window.__pb.on().geyser), 1);
+  await use('specimen'); assert.equal((await kept()).jar, 'out'); await use('tub'); await p.waitForFunction(() => (JSON.parse(localStorage.getItem('pec-bath')) || {}).tub === 'full'); assert.equal((await kept()).hot, true); assert.ok(await mesh('pool') && await mesh('fog') && await mesh('puff0'));
+  await open('bath'); assert.ok(await mesh('pool') && await mesh('fog'), 'as you left it'); assert.equal(await p.evaluate(() => window.__pb.on().geyser), 1);
+  await use('mirror'); await p.locator('.pb-card input').fill('hello'); await p.locator('.pb-card input').press('Enter'); assert.equal(await p.locator('.pb-card').count(), 0);
+  await use('tub'); await p.waitForFunction(() => !(JSON.parse(localStorage.getItem('pec-bath')) || {}).tub); await use('washstand'); await p.waitForFunction(() => (JSON.parse(localStorage.getItem('pec-bath')) || {}).basin === 1); assert.equal(await mesh('bowl'), true);
+  for (const [guest, after] of [['tentacle', 'lid'], ['snake', null], ['spiders', null]]) { await open('bath', NIGHT + '&plumb=' + guest); await use(guest); if (after) await use(after); await p.waitForFunction((g) => ((JSON.parse(localStorage.getItem('pec-plumbing')) || {})[g] || 0) === 1, guest); assert.equal(await p.evaluate((g) => window.__pb.boxes().some((b) => b.k === g), guest), false); }
+  assert.ok((await say()).length); assert.deepEqual(her.seen.errors, []); assert.deepEqual(her.seen.missing, []);
+});
+test('the lodgers’ doors carry names, the linen cupboard opens, and the way goes hall, landing, bathroom, wing and back', async () => {
+  await open('wing'); const names = await p.evaluate(() => window.__pb.boxes().filter((b) => /^door-/.test(b.k)).map((b) => window.__pb.SAY()[b.id][0])); assert.equal(names.length, 4); assert.ok(names.includes('A lodger’s door: Max') && names.includes('A lodger’s door: Cassidy'), names.join()); 
+  await open('hall'); for (const [door, to] of [['stairs', 'land'], ['bath', 'bath'], ['door', 'land'], ['arch', 'wing'], ['arch', 'land'], ['stairs', 'hall']]) { await p.evaluate((d) => window.__pb.use(d), door); await ready(p, to); }
+  await open('land'); await p.evaluate(() => window.__pb.use('linen')); assert.match(await p.locator('.pb-card').textContent(), /false teeth/); await p.locator('.pb-card .pick button').click(); assert.match(await p.locator('.pb-card').textContent(), /solid/); await p.keyboard.press('Escape');
+  await p.evaluate(() => window.__pb.use('study')); await p.waitForURL(/index\.html\?room=study/); assert.deepEqual(her.seen.errors, []); assert.deepEqual(her.seen.missing, []);
 });
 
 /* visitors */
