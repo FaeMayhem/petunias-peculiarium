@@ -265,6 +265,7 @@ async function main(firstRoom) {
       const d = info.mats[name] || { rough: 0.6, metal: 0, coat: 0 }, coat = d.coat >= 0.4 && !q.get('nocoat'), nap = d.sheen >= 0.25 && !q.get('nonap');
       const m = new (coat || nap ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial)({ map: T[g].alb, lightMap: lmOr(g, 0), roughness: d.rough, metalness: d.metal });
       if (coat) { m.clearcoat = d.coat * 0.6; m.clearcoatRoughness = 0.16; }
+      if (/^coat\d|^duck/.test(name)) m.side = THREE.DoubleSide;                                     // hung cloth: its inside shows where a fold or a sleeve opens
       if (nap) { m.sheen = d.sheen * (+q.get('nap') || 0.4); m.sheenRoughness = 0.5; m.sheenColor = new THREE.Color(1, 1, 1); }
       const glass = glassOf(name), drink = name.startsWith('liq');
       if (glass) { m.transparent = true; m.depthWrite = false; m.opacity = glass[0]; }
@@ -657,9 +658,9 @@ async function main(firstRoom) {
     const over = (ms, f, done) => { if (quiet) { f(1); draw(); if (done) later(done, 60); return; } const t0 = performance.now(); (function go(t) { if (R !== r) return; const k = Math.min(1, Math.max(0, (t - t0) / ms)); f(k); draw(); if (k < 1) requestAnimationFrame(go); else if (done) done(); })(t0); };
     const oval = (a, b) => { const g = new THREE.CircleGeometry(1, 40); g.scale(a, b, 1); g.rotateX(-Math.PI / 2); return g; }, skin = { envMap: r.cubeRT.texture, combine: THREE.MixOperation, reflectivity: 0.3 };
     const soft = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), l = g.createRadialGradient(32, 32, 2, 32, 32, 31); l.addColorStop(0, 'rgba(255,255,255,.9)'); l.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = l; g.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); r.disposables.push(t); return t; })();
-    const [tx, ty, tz, ta, tb] = S.tub, pool = put('pool', oval(ta, tb), [tx, ty, tz], [0.62, 0.85, 0.78], 0.62, skin), low = 0.235, level = k => { pool.position.y = low + (tz - low) * k; pool.scale.set(0.62 + 0.38 * Math.sqrt(k), 1, 0.55 + 0.45 * Math.sqrt(k)); pool.material.opacity = 0.35 + 0.3 * k; };
+    const [tx, ty, tz, ta, tb] = S.tub, pool = put('pool', oval(ta, tb), [tx, ty, tz], [0.2, 0.55, 0.52], 0.62, skin), low = 0.235, level = k => { pool.position.y = low + (tz - low) * k; pool.scale.set(0.62 + 0.38 * Math.sqrt(k), 1, 0.55 + 0.45 * Math.sqrt(k)); pool.material.opacity = 0.3 + 0.32 * k; };
     const [px, py, pz] = S.spout, jet = put('jet', new THREE.CylinderGeometry(0.009, 0.0115, 1, 10), [px, py, pz], [0.95, 1.05, 1.1], 0.6), fall = to => { const l = pz - to; jet.scale.y = l; jet.position.y = to + l / 2; };
-    const [bx, by, bz, ba, bb] = S.basin, bowl = put('bowl', oval(ba * 0.86, bb * 0.86), [bx, by, bz - 0.025], [0.75, 0.95, 0.95], 0.5, skin), pour = put('pour', new THREE.CylinderGeometry(0.006, 0.008, 0.14, 8), [bx + 0.06, by + 0.08, bz + 0.03], [0.95, 1.05, 1.1], 0.6);
+    const [bx, by, bz, ba, bb] = S.basin, bowl = put('bowl', oval(ba * 0.86, bb * 0.86), [bx, by, bz - 0.025], [0.3, 0.6, 0.6], 0.5, skin), pour = put('pour', new THREE.CylinderGeometry(0.006, 0.008, 0.14, 8), [bx + 0.06, by + 0.08, bz + 0.03], [0.95, 1.05, 1.1], 0.6);
     // the steam, and the fog on the glass with whatever is written in it
     const puffs = [0, 1, 2, 3, 4, 5].map(i => { const m = put('puff' + i, new THREE.PlaneGeometry(0.62, 0.62), [tx + (i - 2.5) * 0.24, ty, tz + 0.2], null, 0, { map: soft }); r.props[r.props.length - 1].turn = true; m.renderOrder = 4; m.userData.at = i / 6; return m; });
     const drift = d => puffs.forEach((m, i) => { const t = m.userData.at = (m.userData.at + d) % 1; m.position.y = tz + 0.08 + t * 0.75; m.scale.setScalar(0.6 + t * 0.8); m.material.opacity = 0.17 * Math.sin(Math.PI * t); });

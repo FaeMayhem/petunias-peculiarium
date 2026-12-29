@@ -455,7 +455,7 @@ def albedo():
 
 def bake_light(src, name):
     px = int(os.environ.get('PEC_LM_PX', 1024)); smp = int(os.environ.get('PEC_LM_SAMPLES', 96))
-    s = opened(); s.cycles.samples = smp; s.cycles.use_denoising = False; s.cycles.use_adaptive_sampling = False; sources(s, (src,))
+    s = opened(); s.cycles.samples = smp; s.cycles.use_denoising = False; s.cycles.use_adaptive_sampling = False; s.cycles.sample_clamp_indirect = float(os.environ.get('PEC_CLAMP', 8)); sources(s, (src,))      # a small window's sky comes out speckled: PEC_CLAMP=1 PEC_LM_SAMPLES=384 (the bathroom)
     for m in bpy.data.materials:                                                          # every material is treated as matt for the light bakes
         if m.use_nodes and 'Principled BSDF' in m.node_tree.nodes:
             i = m.node_tree.nodes['Principled BSDF'].inputs['Metallic']

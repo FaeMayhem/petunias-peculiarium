@@ -45,7 +45,7 @@ def bounce(alt=40., off=15.):
     for name in ('things', 'shell'):
         f = os.path.join(R.WORK, 'lm-%s-sun.npy' % name)
         if not os.path.exists(f):
-            s = RB.opened(); s.cycles.samples = smp; s.cycles.use_denoising = False; s.cycles.use_adaptive_sampling = False
+            s = RB.opened(); s.cycles.samples = smp; s.cycles.use_denoising = False; s.cycles.use_adaptive_sampling = False; s.cycles.sample_clamp_indirect = float(os.environ.get('PEC_CLAMP', 8))
             RB.sources(s, ()); add_sun(alt, off, 1.); matt()
             o = bpy.data.objects[name]; img = bpy.data.images.new('lm', px, px, alpha=False, float_buffer=True); img.colorspace_settings.name = 'Non-Color'
             RB.aim(o, img); RB.only(o)
