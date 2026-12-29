@@ -33,6 +33,7 @@ W, D, Hh = 5.4, 5.0, 3.2
 SOURCES = ('gas', 'fire', 'lamp', 'sky', 'sconce')
 DIM = {'bark': .1, 'liq-sherry': .75}                                  # the logs sit inside the fire's own light, which bleached them pale; the page takes their light down so they read as charred wood
 WIN = (-.1, 1.15, 1.0, 1.65)                        # the street window, in the left wall: its middle along the wall, width, sill height, height
+DRINK = {'liq-sherry': (.97, .81, .38)}                              # a clear drink (29 Dec): the colour 8 cm of it gives to what is seen through it. The page works the rest out (drinkBody in assets/house3d/house.js); its paint in the colour map is no longer used
 GROUPS = {'shell': 4096, 'things': 4096}           # the size of each mesh's colour map
 STAND = ((.35, -1.9, 1.5), (0, 2.5, 1.15), 52)       # where the visitor first stands, what they look at, and the lens (degrees, up and down)
 # THE WHOLE ROOM (28 Dec 2026, segment 1 of the rebuild). Which way is which: the house fronts north, and the street window is in the
@@ -624,6 +625,7 @@ def export():
         b = m.node_tree.nodes['Principled BSDF']; nt = m.node_tree
         d = {'rough': round(b.inputs['Roughness'].default_value, 3), 'metal': round(b.inputs['Metallic'].default_value, 3), 'coat': round(b.inputs['Coat Weight'].default_value, 3), 'sheen': round(b.inputs['Sheen Weight'].default_value, 3)}
         if m.name in DIM: d['dim'] = DIM[m.name]
+        if m.name in DRINK: d['drink'] = list(DRINK[m.name])
         if m.name.startswith('glow_'): d['glow'] = m.name.split('_')[1]; d['emit'] = [round(v, 3) for v in b.inputs['Emission Color'].default_value[:3]] + [m['emit']]; d.update({'own': [round(v, 3) for v in b.inputs['Base Color'].default_value[:3]]} if not any(w in m.name for w in ('_sky_', '_flame', '_embers')) else {})   # its colour when it is out
         info['mats'][m.name] = d
         for n in list(nt.nodes):                                                          # plain materials for the file: the page lays the baked maps on

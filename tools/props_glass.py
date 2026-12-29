@@ -18,7 +18,8 @@ def glass_m(name, col, tint=.0):
     m = mat(name, col, rough=.03, transmission=1., coat=1.); b = m.node_tree.nodes['Principled BSDF']; b.inputs['IOR'].default_value = 1.12; b.inputs['Coat Roughness'].default_value = .02; return m
 
 def liquid_m(name, deep, edge):
-    """a drink: `deep` seen straight on, `edge` where the glass turns away and there is less of it to look through"""
+    """a drink: `deep` seen straight on, `edge` where the glass turns away and there is less of it to look through.
+    This paint is for Cycles pictures and the plain fallback only. The house page draws a drink clear (drinkBody in assets/house3d/house.js), from `drink` in room.json or, without one, from this paint"""
     m = bpy.data.materials.get(name)
     if m: return m
     m = mat(name, deep, rough=.12, coat=.6); nt = m.node_tree; b = nt.nodes['Principled BSDF']; lw = nt.nodes.new('ShaderNodeLayerWeight'); lw.inputs['Blend'].default_value = .35; mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'
