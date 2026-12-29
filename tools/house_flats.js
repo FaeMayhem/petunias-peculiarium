@@ -1,5 +1,5 @@
 /* The pictures of a 3D room for devices that can't do 3D: assets/<room>-baked/flat-<stand>.webp, one for each entry of `flat` in assets/house3d/house.json, taken from the real page at nine in the evening
-   with every lamp lit, and as a visitor, so no lodger's name is in them.   node tools/house_flats.js [room ...]      (needs ImageMagick or Pillow for the WebP: it calls python3) */
+   with every lamp lit, and as a visitor, so no lodger's name is in them.   node tools/house_flats.js [room ...]      (The front parlor's window and organ pictures were taken by hand: name only the others.) (needs ImageMagick or Pillow for the WebP: it calls python3) */
 const T = require('../tests/lib/house'), fs = require('fs'), path = require('path'), { execFileSync } = require('child_process'), R = path.join(__dirname, '..'), H = JSON.parse(fs.readFileSync(path.join(R, 'assets/house3d/house.json'))).rooms;
 (async () => { const house = await T.open(), v = await T.visitor(house, 'phone', { 'pec-housekey': '1' }, { viewport: { width: 1200, height: 900 }, deviceScaleFactor: 1, isMobile: false, hasTouch: false }), p = v.page;
   for (const room of process.argv.length > 2 ? process.argv.slice(2) : Object.keys(H).filter(k => k !== 'parlor' && H[k].flat)) {
