@@ -92,8 +92,9 @@
      "label": "The double doors to the library, and the séance parlor beyond it"
     },
     "stairs": {
-     "page": "land",
-     "label": "The stairs, up to the landing"
+     "label": "The stairs, up to the landing",
+     "to": "land",
+     "at": "stairs"
     },
     "cellar": {
      "page": "lab",
@@ -169,7 +170,7 @@
   },
   "library": {
    "dir": "assets/library-baked/",
-   "v": "?v=4",
+   "v": "?v=5",
    "name": "The library",
    "first": "doors",
    "page": "library",
@@ -269,6 +270,110 @@
     ]
    },
    "bright": 1.12
+  },
+  "land": {
+   "dir": "assets/land-baked/",
+   "v": "?v=1",
+   "name": "The landing",
+   "first": "door",
+   "page": "land",
+   "wait": "Up the stairs…",
+   "rise": 3.9,
+   "lamps": {
+    "gas": "Gaslight",
+    "lamp": "Lamp by the window",
+    "below": "The hall’s light, below"
+   },
+   "doors": {
+    "stairs": {
+     "to": "hall",
+     "at": "stairs",
+     "label": "The stairs, down to the hall"
+    },
+    "bath": {
+     "to": "bath",
+     "at": "door",
+     "label": "The bathroom door"
+    },
+    "study": {
+     "page": "study",
+     "label": "The study door"
+    },
+    "arch": {
+     "to": "wing",
+     "at": "arch",
+     "label": "An archway: the Lodger Wing"
+    },
+    "ladder": {
+     "page": "attic",
+     "label": "A ladder up through a hatch to the attic"
+    },
+    "penny": {
+     "page": "penelope",
+     "label": "A red door marked PENELOPE, with a press card tucked in the frame"
+    }
+   },
+   "arrive": {
+    "stairs": "door",
+    "bath": "bath",
+    "study": "study",
+    "arch": "arch",
+    "penny": "penny"
+   }
+  },
+  "bath": {
+   "dir": "assets/bath-baked/",
+   "v": "?v=1",
+   "name": "The bathroom",
+   "first": "door",
+   "page": "bath",
+   "wait": "Into the bathroom…",
+   "rise": 3.9,
+   "lamps": {
+    "gas": "Overhead light",
+    "candle": "Candles",
+    "geyser": "Geyser"
+   },
+   "doors": {
+    "door": {
+     "to": "land",
+     "at": "bath",
+     "label": "The door, back to the landing"
+    }
+   },
+   "arrive": {
+    "door": "door"
+   }
+  },
+  "wing": {
+   "dir": "assets/wing-baked/",
+   "v": "?v=1",
+   "name": "The Lodger Wing",
+   "first": "arch",
+   "page": "wing",
+   "wait": "Into the Lodger Wing…",
+   "lamps": {
+    "gas": "Gasolier",
+    "sconce": "Gas brackets",
+    "far": "The corridor’s lamps"
+   },
+   "doors": {
+    "arch": {
+     "to": "land",
+     "at": "arch",
+     "label": "The arch, back to the landing"
+    }
+   },
+   "arrive": {
+    "arch": "arch"
+   },
+   "spots": {
+    "lungs": [
+     2.24,
+     0.4,
+     0.822
+    ]
+   }
   }
  }
 }

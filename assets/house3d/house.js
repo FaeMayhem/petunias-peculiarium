@@ -15,7 +15,7 @@ import { Reflector } from '../vendor/three/Reflector.js';
 import { MeshoptDecoder } from '../vendor/three/meshopt_decoder.module.js';
 
 const $ = id => document.getElementById(id);
-const HV = '?v=7', MAXL = 4;                                             // MAXL: baked lights a room may add up besides the sky (the shader's vec4); group lamps in the bake if a room has more
+const HV = '?v=8', MAXL = 4;                                             // MAXL: baked lights a room may add up besides the sky (the shader's vec4); group lamps in the bake if a room has more
 /* how solid a glass is, seen straight on and at its edge, where you look through more of it (tools/props_glass.py names them). A lamp's shine on it is always solid. */
 const GLASS = { clearglass: [0.07, 0.5], spiritglass: [0.16, 0.5], greenglass: [0.6, 0.97], brownglass: [0.62, 0.97], decanterglass: [0.12, 0.5], rubyglass: [0.42, 0.9], bottleglass: [0.12, 0.5], lanternglass: [0.1, 0.45] };
 const glassOf = name => GLASS[name.replace(/[-.].*$/, '')] || (name.includes('glass') ? [0.35, 0.6] : null);
@@ -134,6 +134,7 @@ async function main(firstRoom) {
       S.map.value = S.rt.texture; S.scene = new THREE.Scene(); S.scene.matrixWorldAutoUpdate = false;
       const add = (o, m) => { const x = new THREE.Mesh(o.geometry, m); o.updateWorldMatrix(true, false); x.matrixAutoUpdate = false; x.matrixWorld.copy(o.matrixWorld); x.frustumCulled = false; S.scene.add(x); };
       r.painted.forEach(([o, name]) => { if (!glassOf(name)) add(o, sunMat); });                    // glass lets the sun by
+      r.root.traverse(o => { if (o.isMesh && o.material.userData.frost) add(o, sunMat); });       // a frosted pane scatters it: no patch, but the pane itself glows
       r.outside.forEach(o => { if (o.geometry.type === 'BoxGeometry') add(o, sunFlat); });          // the houses across the way stand in the sun's way when it is low
     }
     const soft = 1 + 3 * day.cloud, rad = 0.00465 * SMAX / c * soft;                              // the sun's half-width, as a blur on the window, per unit of depth
@@ -172,9 +173,9 @@ async function main(firstRoom) {
   function keep(room, on) { try { const h = hoursNow(); localStorage.setItem('pec-lights3-' + room, JSON.stringify({ on, key: h ? h.key : '' })); } catch (e) {} }
   // the fire is lit all the time she is up, afternoons too; the lamps wait for the dusk
   function startLevels(room, SRC) {                                       // how Petunia left this room's lamps, unless the visitor's own choice still holds
-    const h = hoursNow(), s = saved(room); if (s && h && s.key === h.key && s.on) return s.on;
+    const h = hoursNow(), s = saved(room); if (s && h && s.key === h.key && s.on) return SRC.includes('geyser') ? { ...s.on, geyser: HOUSEHOLD.kept('pec-bath').gey ? 1 : 0 } : s.on;
     const lv = h ? (h.rooms[room] == null ? 0 : h.rooms[room]) : 1, on = {};
-    SRC.forEach(src => { on[src] = src === 'fire' && h && h.phase === 'afternoon' ? 1 : src === 'fire' || src === 'lamp' || src === 'candle' ? (lv >= 0.5 ? 1 : 0) : src === 'stair' ? (h ? Math.max(0.3, h.rooms.land || 0) : 1) : lv; });
+    SRC.forEach(src => { on[src] = src === 'geyser' ? (HOUSEHOLD.kept('pec-bath').gey ? 1 : 0) : src === 'below' ? (h ? Math.max(0.18, h.rooms.hall || 0) : 1) : src === 'fire' && h && h.phase === 'afternoon' ? 1 : src === 'fire' || src === 'lamp' || src === 'candle' ? (lv >= 0.5 ? 1 : 0) : src === 'stair' ? (h ? Math.max(0.3, h.rooms.land || 0) : 1) : lv; });
     return on;
   }
 
@@ -209,11 +210,11 @@ async function main(firstRoom) {
     function weights() {
       GR.forEach(g => { const w = [0, 0, 0, 0]; SRC.forEach((s, i) => { w[i] = level(s) * (info.tops[g][s] || 0); }); if (r.sun && r.sun.at >= 0) w[r.sun.at] = r.sun.bounce * (r.sun.tops[g] || 0); T[g].w.value.set(...w); T[g].skyw.value.set(...day.tint.map(c => c * day.level * SKYGAIN * (info.tops[g].sky || 0))); });
       r.outside.forEach(o => o.material.color.setRGB(...o.userData.col.map((c, i) => (o.userData.self && day.level >= 0.1 ? 0.05 : c) * (o.userData.self && day.level < 0.1 ? 1 : day.tint[i] * (day.level * o.userData.k + 0.004)))));
-      r.glowMats.forEach(m => { const e = m.userData.emit, s = m.userData.glow, k = e[3] * (s === 'sky' ? Math.min(1, day.level * 1.6) : level(s)) * (s === 'fire' ? 0.14 : s === 'sky' ? 0.9 : 1.4), t = s === 'sky' ? day.tint : [1, 1, 1];
+      r.glowMats.forEach(m => { const e = m.userData.emit, s = m.userData.glow, k = e[3] * (s === 'sky' ? Math.min(1, day.level * 1.6) * (m.userData.frost && r.sun ? 1 + 2.5 * r.sun.k * (r.sun.open || 0) : 1) : level(s)) * (s === 'fire' ? 0.14 : s === 'sky' ? 0.9 : 1.4), t = s === 'sky' ? day.tint : [1, 1, 1];
         if (m.userData.flame) { m.visible = k > 0; }
         const o = m.userData.own, b = o ? lightAt(r, m.userData.at, s).map((v, i) => 0.012 + o[i] * v) : [0.02, 0.02, 0.02];   // a shade that is out still has its own colour, by whatever else lights it: the day, the other lamps
         m.color.setRGB(e[0] * k * t[0] + (o ? 0 : b[0]), e[1] * k * t[1] + (o ? 0 : b[1]), e[2] * k * t[2] + (o ? 0 : b[2])); if (o) m.userData.body.value.set(...b); });
-      r.props.forEach(p => p.mesh.material.color.setRGB(...lightAt(r, p.at)));
+      r.props.forEach(p => { const l = lightAt(r, p.at), t = p.tint; p.mesh.material.color.setRGB(...(t ? l.map((v, i) => v * t[i]) : l)); });
     }
     r.weights = weights;
     // the lamps the shader works out a live highlight for: only sources with a place in SRC (the sky has none)
@@ -309,7 +310,7 @@ async function main(firstRoom) {
       if (g === 'mirror') { mirrorSrc = o; return; }
       if (g === 'glows') {
         const d = info.mats[o.material.name] || {}; const m = new THREE.MeshBasicMaterial(); o.geometry.computeBoundingBox(); const c = o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld).getCenter(new THREE.Vector3());
-        m.userData = { glow: d.glow || 'gas', emit: d.emit || [1, 0.8, 0.5, 2], own: d.own || null, body: { value: new THREE.Vector3() }, flame: /_flame/.test(o.material.name) && !d.own, at: [c.x, -c.z, c.y] }; if (d.own) m.onBeforeCompile = shadeOwn(m.userData.body, dayFrom); r.glowMats.push(m); o.material = m; r.disposables.push(m); return; }
+        m.userData = { glow: d.glow || 'gas', emit: d.emit || [1, 0.8, 0.5, 2], own: d.own || null, frost: /_frost/.test(o.material.name), body: { value: new THREE.Vector3() }, flame: /_flame/.test(o.material.name) && !d.own, at: [c.x, -c.z, c.y] }; if (d.own) m.onBeforeCompile = shadeOwn(m.userData.body, dayFrom); r.glowMats.push(m); o.material = m; r.disposables.push(m); return; }
       r.painted.push([o, o.material.name, g || 'things']); o.material = material(o.material.name, g || 'things');
     });
     /* the overmantel mirror, where a room has one */
@@ -317,8 +318,9 @@ async function main(firstRoom) {
     if (mirrorSrc) {
       mirrorSrc.geometry.computeBoundingBox(); const bb = mirrorSrc.geometry.boundingBox.clone().applyMatrix4(mirrorSrc.matrixWorld), sz = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
       mirrorSrc.visible = false; const px = coarse ? 512 : 1024;
-      r.mirror = new Reflector(new THREE.PlaneGeometry(sz.x, sz.y), { textureWidth: px, textureHeight: Math.round(px * sz.y / sz.x), color: 0x8a8a8a, multisample: 4 });
-      r.mirror.position.set(c.x, c.y, bb.max.z + 0.001); scene.add(r.mirror);
+      const side = sz.x < sz.z, mw = side ? sz.z : sz.x, sg = c.x > 0 ? 1 : -1;                                                     // hung on a side wall (the bathroom's) or on the far one (the parlor's)
+      r.mirror = new Reflector(new THREE.PlaneGeometry(mw, sz.y), { textureWidth: px, textureHeight: Math.round(px * sz.y / mw), color: 0x8a8a8a, multisample: 4 });
+      if (side) { r.mirror.rotation.y = -sg * Math.PI / 2; r.mirror.position.set((sg > 0 ? bb.min.x : bb.max.x) - sg * 0.001, c.y, c.z); } else r.mirror.position.set(c.x, c.y, bb.max.z + 0.001); scene.add(r.mirror); r.mirrorAt = { side, sg, w: mw, h: sz.y, at: r.mirror.position.clone() };
     }
     if (info.win) street(r); else r.skyPanels = null;
     if (info.lights.L_fire) fire(r);
@@ -335,7 +337,7 @@ async function main(firstRoom) {
     return r.info.stands[r.spec.first || 'door'] || { at: r.info.stand, look: r.info.look, fov: r.info.fov };
   }
   function unloadRoom() {
-    const r = R; if (!r) return; R = null; HOUSEHOLD.hush(); r.walk = r.turn = null; clearInterval(r.timer);
+    const r = R; if (!r) return; R = null; HOUSEHOLD.hush(); r.walk = r.turn = null; clearInterval(r.timer); clearInterval(r.steamer);
     scene.remove(r.root); if (r.mirror) { scene.remove(r.mirror); r.mirror.getRenderTarget().dispose(); r.mirror.material.dispose(); r.mirror.geometry.dispose(); }
     r.outside.forEach(o => { scene.remove(o); o.geometry.dispose(); o.material.dispose(); }); r.flames.forEach(m => { scene.remove(m); m.geometry.dispose(); m.material.dispose(); });
     r.props.forEach(p => scene.remove(p.mesh)); r.panels.forEach(p => p.el.remove()); r.disposables.forEach(d => { try { d.dispose(); } catch (e) {} });
@@ -345,7 +347,7 @@ async function main(firstRoom) {
 
   /* ---------- outside a window: the street, and the real sky behind everything (the parlor's, kept as it was) ---------- */
   function street(r) {
-    const info = r.info, wt = info.win[0], SG = info.winwall === 'right' ? 1 : -1, WX = info.size[0] / 2, XB = far => SG * (WX + far);   // SG: which side wall the window is in; XB: how far out past it
+    const info = r.info, rise = r.spec.rise || 0, wt = info.win[0], SG = info.winwall === 'right' ? 1 : -1, WX = info.size[0] / 2, XB = far => SG * (WX + far);   // SG: which side wall the window is in; XB: how far out past it; rise: how far this floor stands above the street's
     const brickTex = (() => {
       const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
       for (let rr = 0; rr < 32; rr++) for (let b = 0; b < 9; b++) { const v = 150 + rnd() * 90 | 0; g.fillStyle = `rgb(${v},${v - 8 - rnd() * 14 | 0},${v - 14 - rnd() * 16 | 0})`; g.fillRect(b * 32 - (rr % 2) * 16, rr * 8, 31, 7); }
@@ -356,7 +358,7 @@ async function main(firstRoom) {
       g.fillStyle = 'rgba(60,50,45,.55)'; g.fillRect(0, 0, 64, 26); [0, 1].forEach(rr => { g.beginPath(); g.moveTo(rr * 64, 0); g.lineTo(rr ? 44 : 20, 0); g.quadraticCurveTo(rr ? 48 : 16, 60, rr ? 57 : 7, 112); g.lineTo(rr * 64, 112); g.fill(); });
       g.fillStyle = '#17120f'; g.fillRect(0, 0, 64, 4); g.fillRect(0, 108, 64, 4); g.fillRect(0, 0, 4, 112); g.fillRect(60, 0, 4, 112); g.fillRect(0, 54, 64, 5); g.fillRect(30.5, 0, 3, 112);
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; r.disposables.push(t); return t; })();
-    const out = (geo, col, k, at, self, brick) => { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial(brick ? { map: brick === true ? brickTex : brick } : {})); m.userData = { col, k, self }; m.position.copy(Y(at)); r.outside.push(m); scene.add(m); return m; };
+    const out = (geo, col, k, at, self, brick) => { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial(brick ? { map: brick === true ? brickTex : brick } : {})); m.userData = { col, k, self }; m.position.copy(Y([at[0], at[1], at[2] - rise])); r.outside.push(m); scene.add(m); return m; };
     [[-11, 6.5, 6.6], [-4.2, 6, 5.6], [2.6, 7, 7.0], [10, 7, 6.0]].forEach(([y, w, h], i) => {
       const front = new THREE.BoxGeometry(6, h, w - 0.08), uv = front.attributes.uv; for (let n = 0; n < uv.count; n++) uv.setXY(n, uv.getX(n) * w * 0.55, uv.getY(n) * h * 0.55);
       out(front, [[0.5, 0.26, 0.2], [0.42, 0.3, 0.25], [0.52, 0.3, 0.21], [0.4, 0.26, 0.23]][i], 0.62, [XB(21), y, h / 2 - 1.3], false, true);
@@ -489,8 +491,8 @@ async function main(firstRoom) {
     const c = r.info.stands[r.spec.first || 'door'] || { at: r.info.stand }; r.cube.position.set(0, 1.35, Y(c.at).z * 0.4); r.pm = r.pm || new THREE.PMREMGenerator(renderer); r.envRT = null;
   }
   function shine(r) {
-    r.weights(); if (r.mirror) r.mirror.visible = false; if (r.backdrop) r.backdrop.visible = true;
-    r.cube.update(renderer, scene); if (r.backdrop) r.backdrop.visible = false; const next = r.pm.fromCubemap(r.cubeRT.texture);
+    r.weights(); if (r.mirror) r.mirror.visible = false; if (r.backdrop) r.backdrop.visible = true; const wet = r.props.filter(p => p.wet && p.mesh.visible); wet.forEach(p => { p.mesh.visible = false; });
+    r.cube.update(renderer, scene); wet.forEach(p => { p.mesh.visible = true; }); if (r.backdrop) r.backdrop.visible = false; const next = r.pm.fromCubemap(r.cubeRT.texture);
     Object.values(r.made).forEach(m => { m.envMap = r.way ? null : next.texture; m.envMapIntensity = +q.get('env') || 1; m.needsUpdate = !r.envRT; });
     if (r.envRT) r.envRT.dispose(); r.envRT = next; if (r.mirror) r.mirror.visible = true;
   }
@@ -564,7 +566,7 @@ async function main(firstRoom) {
   let eyeTo = EXPO, eyeRaf = 0;
   function eye(now) {
     const r = R; if (!r) return;
-    const budget = r.SRC.reduce((s, src) => s + (r.on[src] || 0) * ({ gas: 1, fire: r.banked ? 0.06 : 0.22, lamp: 0.14, sconce: 0.3, stair: 0.12, candle: 0.05 }[src] || 0.5), 0) + day.level * (r.info.win ? 2.2 : r.info.sources.includes('sky') ? 0.6 : 0) + (r.sun ? r.sun.k * (r.sun.open || 0) * SUNEYE : 0);
+    const budget = r.SRC.reduce((s, src) => s + (r.on[src] || 0) * ({ gas: 1, fire: r.banked ? 0.06 : 0.22, lamp: 0.14, sconce: 0.3, stair: 0.12, candle: 0.05, below: 0.08, geyser: 0.03, far: 0.12 }[src] || 0.5), 0) + day.level * (r.info.win ? 2.2 : r.info.sources.includes('sky') ? 0.6 : 0) + (r.sun ? r.sun.k * (r.sun.open || 0) * SUNEYE : 0);
     eyeTo = EXPO * (r.spec.bright || 1) * Math.min(3.4, Math.max(0.62, Math.pow(Math.max(budget, 0.02), -0.62)));
     if (calm || still || now === true) { renderer.toneMappingExposure = eyeTo; return; }
     cancelAnimationFrame(eyeRaf);
@@ -642,7 +644,98 @@ async function main(firstRoom) {
         use: () => { if (!S.collectOrgan(w.organ)) return; say(o[1]); takeAway(r, k); setTimeout(() => { if (R === r) say('Down to the laboratory with it. No. ' + w.n + ' of twenty-three. Your ledger has the chart.'); }, 6500); } })); });
     if (K && K.here && spots.bottle && HOUSEHOLD.keeping() && K.here(r.id)) out.push(stand3(r, SAY, { k: 'herbottle', at: spots.bottle, h: 0.13, shape: 0.5, pics: [['assets/house/vial-prussian.png?v=3d1', 0, 0, 1, 1]], label: 'Her potion bottle, full, the cork in',
       use: () => { const t = K.coax('potion'); if (t) say(t); if (!K.here(r.id)) takeAway(r, 'herbottle'); } }));
+    if (r.id === 'bath') plumbing(r, SAY, out); if (r.id === 'wing') lodgers(r, SAY, out);
     return out;
+  }
+
+  /* ---------- the bathroom works (Keeping House phase 1, 16 Dec, as in rooms.js): the geyser lights, the tub fills, hot if it is lit, and drains, the jug pours, the chain
+     flushes, you can lift the specimen jar out of the tub and write in the steam on the mirror; and now and then something comes up the pipes. Kept in pec-bath, the picture
+     bathroom's own place, so the house is as you left it whichever way you came in. Moving things run only while they move. ---------- */
+  function plumbing(r, SAY, out) {
+    const st = HOUSEHOLD.kept('pec-bath'), save = () => HOUSEHOLD.keep('pec-bath', st), S = r.info.spots, { tone, noise, water } = HOUSEHOLD, W = r.works = {}, later = (f, ms) => setTimeout(() => { if (R === r) f(); }, ms), quiet = calm || still;
+    const put = (k, g, at, tint, opacity, o = {}) => { const m = new THREE.MeshBasicMaterial({ transparent: true, opacity, depthWrite: false, ...o }), mesh = new THREE.Mesh(g, m); mesh.position.copy(Y(at)); mesh.visible = false; mesh.renderOrder = 1; r.disposables.push(g, m); scene.add(mesh); r.props.push({ k, mesh, at, tint, wet: !!o.envMap }); return mesh; };
+    const over = (ms, f, done) => { if (quiet) { f(1); draw(); if (done) later(done, 60); return; } const t0 = performance.now(); (function go(t) { if (R !== r) return; const k = Math.min(1, Math.max(0, (t - t0) / ms)); f(k); draw(); if (k < 1) requestAnimationFrame(go); else if (done) done(); })(t0); };
+    const oval = (a, b) => { const g = new THREE.CircleGeometry(1, 40); g.scale(a, b, 1); g.rotateX(-Math.PI / 2); return g; }, skin = { envMap: r.cubeRT.texture, combine: THREE.MixOperation, reflectivity: 0.3 };
+    const soft = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), l = g.createRadialGradient(32, 32, 2, 32, 32, 31); l.addColorStop(0, 'rgba(255,255,255,.9)'); l.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = l; g.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); r.disposables.push(t); return t; })();
+    const [tx, ty, tz, ta, tb] = S.tub, pool = put('pool', oval(ta, tb), [tx, ty, tz], [0.62, 0.85, 0.78], 0.62, skin), low = 0.235, level = k => { pool.position.y = low + (tz - low) * k; pool.scale.set(0.62 + 0.38 * Math.sqrt(k), 1, 0.55 + 0.45 * Math.sqrt(k)); pool.material.opacity = 0.35 + 0.3 * k; };
+    const [px, py, pz] = S.spout, jet = put('jet', new THREE.CylinderGeometry(0.009, 0.0115, 1, 10), [px, py, pz], [0.95, 1.05, 1.1], 0.6), fall = to => { const l = pz - to; jet.scale.y = l; jet.position.y = to + l / 2; };
+    const [bx, by, bz, ba, bb] = S.basin, bowl = put('bowl', oval(ba * 0.86, bb * 0.86), [bx, by, bz - 0.025], [0.75, 0.95, 0.95], 0.5, skin), pour = put('pour', new THREE.CylinderGeometry(0.006, 0.008, 0.14, 8), [bx + 0.06, by + 0.08, bz + 0.03], [0.95, 1.05, 1.1], 0.6);
+    // the steam, and the fog on the glass with whatever is written in it
+    const puffs = [0, 1, 2, 3, 4, 5].map(i => { const m = put('puff' + i, new THREE.PlaneGeometry(0.62, 0.62), [tx + (i - 2.5) * 0.24, ty, tz + 0.2], null, 0, { map: soft }); r.props[r.props.length - 1].turn = true; m.renderOrder = 4; m.userData.at = i / 6; return m; });
+    const drift = d => puffs.forEach((m, i) => { const t = m.userData.at = (m.userData.at + d) % 1; m.position.y = tz + 0.08 + t * 0.75; m.scale.setScalar(0.6 + t * 0.8); m.material.opacity = 0.17 * Math.sin(Math.PI * t); });
+    function steam(on) { clearInterval(r.steamer); puffs.forEach(m => { m.visible = on; }); if (!on) return; drift(0); if (!quiet) r.steamer = setInterval(() => { if (R !== r) { clearInterval(r.steamer); return; } if (document.hidden || performance.now() > idleAt) return; drift(0.008); draw(); }, 80); }
+    const M = r.mirrorAt, c = document.createElement('canvas'); c.width = 512; c.height = Math.round(512 * M.h / M.w); const ftx = new THREE.CanvasTexture(c); ftx.colorSpace = THREE.SRGBColorSpace; r.disposables.push(ftx);
+    const fog = put('fog', new THREE.PlaneGeometry(M.w, M.h), [M.at.x - M.sg * 0.002, -M.at.z, M.at.y], null, 0.92, { map: ftx }); fog.rotation.y = -M.sg * Math.PI / 2; fog.renderOrder = 3;
+    function breathe(t) {
+      const g = c.getContext('2d'), w = c.width, h = c.height; g.clearRect(0, 0, w, h); g.fillStyle = 'rgba(214,226,220,.62)'; g.fillRect(0, 0, w, h); let sd = 5; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+      for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(240,248,244,${0.05 + rnd() * 0.07})`; g.beginPath(); g.arc(rnd() * w, rnd() * h, 20 + rnd() * 60, 0, 7); g.fill(); }
+      g.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 9; i++) { const x = rnd() * w, y = rnd() * h * 0.7; g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(x, y, 1.5 + rnd() * 2, 60 + rnd() * 180); }
+      g.font = '46px "IM Fell English", Georgia, serif'; g.textAlign = 'center'; g.fillStyle = '#000'; const lines = []; let l = ''; String(t).split(' ').forEach(q => { if (g.measureText(l + ' ' + q).width > w * 0.84 && l) { lines.push(l); l = q; } else l = (l + ' ' + q).trim(); }); lines.push(l);
+      lines.forEach((q, i) => { g.save(); g.translate(w / 2, h * 0.42 + (i - (lines.length - 1) / 2) * 58); g.rotate(-0.03); g.fillText(q, 0, 0); g.restore(); }); g.globalCompositeOperation = 'source-over'; ftx.needsUpdate = true; draw();
+    }
+    const hot = () => st.tub === 'full' && !!st.hot, tub = () => { pool.visible = st.tub === 'full'; level(1); steam(hot()); fog.visible = hot(); if (hot()) breathe(pick('fog', ['hello', 'behind you', 'not yet', 'P. P.'])); r.weights(); draw(); };
+    W.geyser = () => { st.gey = !st.gey; save(); set('geyser', st.gey ? 1 : 0);
+      if (st.gey) { tone(70, 0.3, 'sawtooth', 0.05, 40); setTimeout(() => noise(1.2, 500, 0.14), 200); say(pick('gey', ['Whoomp. Hot water in ten minutes, eyebrows in a fortnight.', 'Turn the gas, count to three, strike the match. Never count to four.', 'Light with caution, it says. The last lodger read it afterwards.'])); }
+      else { noise(0.4, 900, 0.05); say(pick('geyo', ['Off. Good. It hums when it’s lit, and I don’t trust a thing that hums.', 'Gas off. The house breathes easier.'])); } };
+    let running = false;
+    W.tub = () => { if (running) return; running = true;
+      if (st.tub === 'full') { water(3.2, 700, 0.16, true); say(pick('drain', ['Out it goes. All the way down to the harbour, eventually.', 'Plug pulled. Mind the jar; it doesn’t like the gurgle.'])); steam(false); fog.visible = false; over(3200, k => level(1 - k), () => { st.tub = ''; st.hot = false; save(); tub(); running = false; }); return; }
+      st.hot = !!st.gey; water(5.5, st.hot ? 1500 : 2000, 0.12); pool.visible = jet.visible = true; r.weights(); say(st.hot ? pick('tubh', ['Hot water, thanks to the geyser. It takes an hour, usually. I hurried it.', 'Run it deep. The lion’s feet like it deep.']) : pick('tubc', ['Cold. Light the geyser if you want it hot.', 'Brr. That’s straight from the main. The geyser’s on the wall, if you’re brave.']));
+      over(5200, k => { level(k); fall(pool.position.y); }, () => { jet.visible = false; st.tub = 'full'; save(); tub(); running = false; if (st.hot) later(() => say('Look at the mirror.'), 1800); }); };
+    let pouring = false;
+    W.washstand = () => { if (pouring) return; if (st.basin) { st.basin = 0; save(); bowl.visible = false; draw(); water(1.2, 1100, 0.1, true); say('Into the slop pail. Somebody else carries it down.'); return; }
+      pouring = true; pour.visible = bowl.visible = true; r.weights(); water(1.8, 2400, 0.1); over(1800, k => { bowl.scale.set(0.3 + 0.7 * k, 1, 0.3 + 0.7 * k); }, () => { pour.visible = false; st.basin = 1; save(); pouring = false; draw(); }); say(pick('basin', ['Cold water in the jug. Hot water from the geyser, if you’re brave.', 'Wash your hands. You’ve been touching things in this house.'])); };
+    W.wc = () => { tone(900, 0.05, 'square', 0.02); setTimeout(() => water(2.6, 1600, 0.22, true), 250);
+      if (Math.random() < 0.17) later(() => { [0, 1, 2].forEach(k => setTimeout(() => tone(120 - k * 20, 0.3, 'sine', 0.04, 70), k * 320)); say('…It flushed back. That’s just the pipes. Probably.'); }, 3200); else say(pick('wc', ['Pull the chain firmly. Then step back. It has opinions.', 'Mr. Crapper’s patent. Well, one of his. The man had a lot of patents.', 'The pipes have a lot to say.'])); };
+    W.mirror = () => { HOUSEHOLD.card('Write in the mirror', [], { list: 'ul', head: 'Breathe on the glass and write something with your finger. Keep it short; the steam doesn’t last.' });
+      const f = document.createElement('form'), i = document.createElement('input'), b = document.createElement('button'); i.maxLength = 28; i.autocomplete = 'off'; i.placeholder = 'hello?'; i.setAttribute('aria-label', 'What you write in the mirror'); i.style.cssText = 'font:inherit;width:100%;box-sizing:border-box;padding:.5rem;margin:0 0 .6rem'; b.type = 'submit'; b.textContent = 'Write it'; b.className = 'go'; f.append(i, b); document.querySelector('.pb-card > div').append(f); i.focus();
+      f.addEventListener('submit', e => { e.preventDefault(); const t = i.value.trim().slice(0, 28); if (!t) return; document.querySelector('.pb-card .x').click(); const m = MIRROR.find(m => m[0].test(t)), a = m ? m[1] : MDEF, reply = a[Math.floor(Math.random() * a.length)];
+        face(M.at.clone()); fog.visible = true; r.weights(); breathe(t); tone(1800, 0.4, 'sine', 0.01, 1700); later(() => { breathe(t + ' … ' + reply); tone(220, 1.2, 'sine', 0.02, 200); }, 3200); later(() => say(pick('mwr', MPET)), 4200); later(() => { fog.visible = hot(); draw(); }, 9000); }); };
+    // the specimen jar (Marie, 16 Dec): out of the tub and onto the console, so you can have a proper bath
+    const jar = () => stand3(r, SAY, { k: 'specimen', at: st.jar === 'out' ? S.jarout : S.jarin, h: 0.36, shape: 1, pics: [['assets/rooms/bath-jar.png?v=3d2', 0, 0, 1, 1]], label: st.jar === 'out' ? 'The specimen jar, on the console table. Tap to put it back in the tub.' : 'A specimen jar, standing in the bathtub. Tap to lift it out.', use: () => {
+      if (st.tub === 'full' && st.jar !== 'out') { say(pick('jarw', ['It’s having a soak. Pull the plug first.', 'Not while it’s in the water. Drain the tub.'])); return; }
+      st.jar = st.jar === 'out' ? '' : 'out'; save(); tone(300, 0.2, 'triangle', 0.02); takeAway(r, 'specimen'); bring(r, jar()); say(st.jar === 'out' ? pick('jarout', ['There. The tub is yours. Light the candles, run it hot, and don’t look at the jar.', 'Rule one: no specimens in the bathtub. You’ve restored order.']) : 'Back it goes. It missed the tub. Don’t ask me how I know.'); } });
+    out.push(jar()); bowl.visible = !!st.basin; level(1); pool.visible = st.tub === 'full'; if (hot()) { steam(true); fog.visible = true; breathe(pick('fog', ['hello', 'behind you', 'not yet', 'P. P.'])); }
+    // one visit in four, something comes up the pipes: a tentacle, a snake, or spiders (moths, for those who asked)
+    const settled = what => { const n = HOUSEHOLD.kept('pec-plumbing'); n[what] = (n[what] || 0) + 1; n.n = (n.n || 0) + 1; HOUSEHOLD.keep('pec-plumbing', n); try { window.PeculiariumGames.note('plumbing'); } catch (e) {} };
+    const roll = Math.random(), ask = q.get('plumb'), guest = ask || (still ? '' : roll < 0.1 ? 'tentacle' : roll < 0.18 ? 'snake' : roll < 0.26 ? 'spiders' : ''), [wx, wy, wz] = S.bowl;
+    if (guest === 'tentacle') {
+      out.push(stand3(r, SAY, { k: 'tentacle', at: [wx, wy, wz - 0.12], h: 0.95, shape: 300 / 640, pics: [['assets/rooms/kitchen-tentacle.png?v=1', 0, 0, 1, 1]], label: 'A tentacle, up out of the water closet. Push it back down.', use: () => {
+        takeAway(r, 'tentacle'); water(1.4, 260, 0.14, true); tone(60, 0.6, 'sine', 0.05, 40); say('Down it goes, with a noise like a boot leaving mud. Now shut the lid, quickly.');
+        SAY.lid = ['The lid of the water closet. Shut it.', () => { r.boxes = r.boxes.filter(b => b.k !== 'lid'); [...$('pb-list').children].forEach(b => { if (b.dataset.k === 'lid') b.remove(); }); tone(220, 0.08, 'square', 0.05); settled('tentacle'); say(pick('lidd', ['Lid down. Atticus calls it the Lodger Below. It pays its rent in lost things. Rule eight: keep the lid down.', 'Shut. It’ll sulk in the pipes for a day or two. Don’t flush the good spoons.'])); }];
+        bring(r, { k: 'lid', id: 'lid', box: new THREE.Box3(Y([wx - 0.3, wy + 0.24, wz - 0.05]), Y([wx + 0.26, wy - 0.24, wz + 0.6])) }); } }));
+      later(() => { tone(80, 1, 'sawtooth', 0.03, 50); water(1.2, 300, 0.1); say('Something has come up the pipes. It’s fond of the towels. Push it back down before it takes one.'); }, 900);
+    } else if (guest === 'snake') {
+      out.push(stand3(r, SAY, { k: 'snake', at: S.drain, h: 0.46, shape: 240 / 260, pics: [['assets/rooms/bath-snake.png?v=3d1', 0, 0, 1, 1]], label: 'A snake, coiled up out of the bath drain. Coax it back down, then put the plug in.', use: () => { tone(300, 0.4, 'sine', 0.02, 120); takeAway(r, 'snake'); later(() => { water(0.8, 900, 0.08, true); settled('snake'); say('Back down the drain, and the plug in after it. It wasn’t poisonous. Probably. Petunia says it’s a garter snake. Atticus says it’s Gerald.'); }, 900); } }));
+      later(() => say('Hiss. There’s a snake in the bath. Not mine. It came up the drain.'), 900);
+    } else if (guest === 'spiders') {
+      const moths = HOUSEHOLD.raw('pec-moths') === '1', cc = document.createElement('canvas'); cc.width = 180; cc.height = 600; const g = cc.getContext('2d'); let sd = 9; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+      for (let i = 0; i < 13; i++) { const x = 20 + rnd() * 140, y = 20 + rnd() * 560, z = 0.7 + rnd() * 0.7; g.save(); g.translate(x, y); g.rotate(rnd() * 6.3); g.scale(z, z);
+        if (moths) { g.fillStyle = '#8d8069'; [[-1, 0.5], [1, -0.5]].forEach(([s_, a]) => { g.beginPath(); g.ellipse(s_ * 8, 2, 10, 6, a, 0, 7); g.fill(); }); g.fillStyle = '#3d3226'; g.fillRect(-1.5, -6, 3, 13); }
+        else { g.strokeStyle = '#120d0b'; g.lineWidth = 1.3; for (let k = 0; k < 8; k++) { const s_ = k < 4 ? -1 : 1, a = (k % 4 - 1.5) * 0.5; g.beginPath(); g.moveTo(0, 0); g.lineTo(s_ * 8, a * 14 - 3); g.lineTo(s_ * 13, a * 22 + 2); g.stroke(); } g.fillStyle = '#120d0b'; g.beginPath(); g.ellipse(0, 3, 4, 5.5, 0, 0, 7); g.fill(); g.beginPath(); g.arc(0, -3, 2.6, 0, 7); g.fill(); } g.restore(); }
+      const at = [tx - 0.72, ty - 0.52, 0.72], t2 = new THREE.CanvasTexture(cc); t2.colorSpace = THREE.SRGBColorSpace; r.disposables.push(t2); const m = put('spiders', new THREE.PlaneGeometry(0.42, 1.4), [at[0], at[1], at[2] + 0.7], null, 1, { map: t2 }); m.visible = true; m.renderOrder = 2; r.props[r.props.length - 1].turn = true;
+      SAY.spiders = [moths ? 'Moths, fluttering out of the shower head' : 'Spiders, running down the shower curtain from the shower head', () => { water(2.2, 2600, 0.12); takeAway(r, 'spiders'); settled('spiders');
+        HOUSEHOLD.card('The shower', [[moths ? 'Spiders again, please' : 'From now on, moths instead of spiders', () => { HOUSEHOLD.keep('pec-moths', moths ? null : '1'); say(moths ? 'Spiders it is. Brave of you.' : 'Moths from now on. Petunia says they’re more decorative anyway.'); }]], { list: 'ul', head: moths ? 'Rinsed away. The moths go up the chimney, offended.' : 'Rinsed off and down the drain. They’ll be back; they like the damp.' }); }];
+      out.push({ k: 'spiders', id: 'spiders', box: new THREE.Box3(Y([at[0] - 0.2, at[1] + 0.02, at[2]]), Y([at[0] + 0.2, at[1] - 0.03, at[2] + 1.4])) }); later(() => say(moths ? 'The shower head coughs, and out come moths. Dozens.' : 'The shower head coughs, and out come spiders. Lots. Turn it on to rinse them away.'), 900);
+    }
+  }
+
+  /* ---------- the lodgers' doors (as in rooms.js): whose name is on each card, and what happens when you try the door ---------- */
+  function lodgers(r, SAY) {
+    const doors = ['left-0', 'left-1', 'right-1', 'right-0'], me = HOUSEHOLD.me(), names = me ? [me.name || 'You'] : [], cards = doors.map(d => {
+      const b = r.info.taps['card-' + d]; if (!b) return null; const right = b[0] > 0, c = document.createElement('canvas'); c.width = 384; c.height = 96; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; const g = new THREE.PlaneGeometry(0.29, 0.0725), m = new THREE.MeshBasicMaterial({ map: t }), mesh = new THREE.Mesh(g, m), at = [right ? b[0] + 0.0165 : b[1] - 0.0165, (b[2] + b[3]) / 2, (b[4] + b[5]) / 2];
+      mesh.position.copy(Y(at)); mesh.rotation.y = right ? -Math.PI / 2 : Math.PI / 2; r.disposables.push(t, g, m); scene.add(mesh); r.props.push({ k: 'name-' + d, mesh, at: [at[0] + (right ? -0.25 : 0.25), at[1], at[2]] }); return [c, t]; });
+    const write = (i, name) => { if (!cards[i]) return; const [c, t] = cards[i], g = c.getContext('2d'); g.fillStyle = '#e9dfc4'; g.fillRect(0, 0, 384, 96); g.strokeStyle = '#8c7a58'; g.lineWidth = 3; g.strokeRect(6, 6, 372, 84); g.fillStyle = '#2a1a12'; g.textAlign = 'center'; g.textBaseline = 'middle'; let z = 50; do { g.font = z + 'px "IM Fell English", Georgia, serif'; z -= 2; } while (g.measureText(name).width > 340 && z > 18); g.fillText(name, 192, 50); t.needsUpdate = true; };
+    const LODGERS = { max: 'Max', cassidy: 'Cassidy' };
+    function fill(list) {
+      if (r.disposed) return; const n = list.slice(0, 4); if (curator) Object.values(LODGERS).forEach(v => { if (n.length < 4 && !n.includes(v)) n.push(v); });
+      doors.forEach((d, i) => { const nm = n[i] || '', own = i === 0 && me; write(i, nm || (own ? '' : 'Vacant'));
+        SAY['door-' + d] = [own ? 'Your door' : nm ? 'A lodger’s door: ' + nm : 'An empty room, being aired', () => {
+          if (own) { HOUSEHOLD.leave('mine', 'Your room…'); return; } const hers = curator && Object.keys(LODGERS).find(k => LODGERS[k] === nm); if (hers) { HOUSEHOLD.leave('peek-' + hers, nm + '’s room…'); return; }
+          if (nm) { HOUSEHOLD.tone(140, 0.12, 'square', 0.04); setTimeout(() => HOUSEHOLD.tone(140, 0.12, 'square', 0.04), 220); say(pick('knock', [nm + '’s room. You knock. Somewhere inside, something stops moving.', 'Their cup is on the shelf, so they’re about. Not answering, though.', 'A note on the door: back after the next episode.'])); return; }
+          say(pick('vac', ['Aired and waiting. Whoever’s next gets fresh sheets and the good candle.', 'Empty. The bed’s made. The house is patient.'])); }];
+        [...$('pb-list').children].forEach(b => { if (b.dataset.k === 'door-' + d) b.textContent = SAY['door-' + d][0]; }); }); draw(); }
+    fill(names); HOUSEHOLD.members().then(c => { if (r.disposed) return; fill(names.concat(c.filter(x => !me || x.id !== me.id).map(x => x.label))); });
   }
 
   /* ---------- the things you can tap, and what Petunia says about them; doors lead on ---------- */
@@ -667,20 +760,23 @@ async function main(firstRoom) {
   }
   const rattle = () => { creak(); };
   const lampLine = (s, lit, out) => () => { const K = window.PeculiariumKeeping, t = K && K.here && HOUSEHOLD.keeping() && K.here(R.id) ? K.coax('lamp') : null; if (t) { say(t); return; } set(s, R.on[s] > 0 ? 0 : 1); say(R.on[s] > 0 ? lit : out); };
-  const LINES = linesFor({ R: () => R, set, say, pick, chord, chirp, lampLine, woke: () => woke, ...HOUSEHOLD });
+  const LINES = linesFor({ R: () => R, works: k => { const f = R && R.works && R.works[k]; if (f) f(); return !!f; }, set, say, pick, chord, chirp, lampLine, woke: () => woke, ...HOUSEHOLD });
   if (!window.PeculiariumSay) window.PeculiariumSay = t => say(t);          // the bar cart's bottles speak through it
-  const DOORWORDS = { library: 'Into the library…', map: 'Into the map room…', music: 'Into the music room…',  hall: 'Through the door…', parlor: 'Into the parlor…', land: 'Up the stairs…', out: 'Out to the street…', lab: 'Down to the cellar…' };
+  const DOORWORDS = { bath: 'Into the bathroom…', wing: 'Into the Lodger Wing…', library: 'Into the library…', map: 'Into the map room…', music: 'Into the music room…',  hall: 'Through the door…', parlor: 'Into the parlor…', land: 'Up the stairs…', out: 'Out to the street…', lab: 'Down to the cellar…' };
   function taps(r) {
     const lines = LINES[r.id] || {}, doors = r.spec.doors || {};
     const SAY = { ...lines };
     Object.entries(doors).forEach(([k, d]) => { if (lines[k]) return; SAY[k] = d.locked ? [d.label, d.locked, rattle] : [d.label || 'The door', () => through(k, d)]; });   // locked: her lines about a door that doesn't open yet
     r.SAY = SAY;
-    r.boxes = Object.entries(r.info.taps).map(([k, b]) => ({ k, id: SAY[k] ? k : k.replace(/\d+$/, ''), box: new THREE.Box3(new THREE.Vector3(b[0], b[4], -b[3]), new THREE.Vector3(b[1], b[5], -b[2])) })).filter(o => SAY[o.id]).concat(comings(r, SAY));
+    const extra = comings(r, SAY);                                                              // first: it may bring lines of its own (the lodgers' names)
+    r.boxes = Object.entries(r.info.taps).map(([k, b]) => ({ k, id: SAY[k] ? k : k.replace(/\d+$/, ''), box: new THREE.Box3(new THREE.Vector3(b[0], b[4], -b[3]), new THREE.Vector3(b[1], b[5], -b[2])) })).filter(o => SAY[o.id]).concat(extra);
     r.use = function (id) { woke = false; if (!SAY[id]) return; const [, what, also, title] = SAY[id]; if (typeof what === 'function') what(); else { if (also) also(); say(pick(id, what), title); } };
     const list = $('pb-list'); list.textContent = '';
-    { const seen = {}; r.boxes.forEach(o => { if (seen[o.id]) return; seen[o.id] = 1; const b = document.createElement('button'); b.type = 'button'; b.dataset.k = o.id; b.textContent = SAY[o.id][0];
-        b.addEventListener('focus', () => { touched(); face(o.box.getCenter(new THREE.Vector3())); }); b.addEventListener('click', () => { touched(); r.use(o.id); }); list.append(b); }); }
+    { const seen = {}; r.boxes.forEach(o => { if (seen[o.id]) return; seen[o.id] = 1; listed(r, o); }); }
   }
+  function listed(r, o) { const b = document.createElement('button'); b.type = 'button'; b.dataset.k = o.id; b.textContent = r.SAY[o.id][0];
+    b.addEventListener('focus', () => { touched(); face(o.box.getCenter(new THREE.Vector3())); }); b.addEventListener('click', () => { touched(); r.use(o.id); }); $('pb-list').append(b); }
+  function bring(r, o) { r.boxes.push(o); listed(r, o); r.weights(); draw(); }                       // a thing that turns up after you have come in
   const ray = new THREE.Raycaster(), nd = new THREE.Vector2(), hit = new THREE.Vector3(), FLOOR = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
   /* what is under the finger: the thing you can see there. The ray is stopped by the first real surface it meets; of the tap boxes that hold that spot the smallest wins.
      (28 Dec, Marie: every instrument made the harp's noise, because the harp's box, mostly empty air, stood between her and the wall.) A small thing you can see through
@@ -803,7 +899,21 @@ const JARS = {
   eyes: ['A jar on the bar cart: a pair of eyes', 'A pair of eyes. Wood alcohol goes for the eyes first; these two never saw the new year. Mind the bottle beside them. It isn’t labelled either.'],
   heart: ['A jar on the piano: a heart', 'The heart, on a day for hearts. Dr. Hunt kept hers thirty years in practice and the medical men never once let her sit beside them. It’s a good strong one.'],
   guts: ['A jar on the plan chest: the guts', 'The guts. Not a sea serpent’s. Something that saw a sea serpent and never got over it. The longest thing I own, and I am obliged to coil it.'],
+  lungs: ['A jar on the console table: a pair of lungs', 'The lungs, from a lodger who went the way of the Browns of Exeter. Her people dug her up to be sure. I’d have told them what they’d find for a shilling and saved them the shovel.'],
   brain: ['A jar on top of the chained case: a brain', 'The brain. An iron bar once went clean through one very like it, and the man got up and asked after his dinner. This one hasn’t asked for anything.']};
+/* what the bathroom mirror writes back, word for word from rooms.js (a test compares them) */
+const MIRROR = [
+    [/\b(who|what) are you\b/i, ['a lodger, like you', 'older than the glass', 'Celandine. Tell Petunia to sit up straight. — C.']],
+    [/\b(hello|hi|hey|good (evening|morning|night))\b/i, ['hello', 'hello yourself', 'I see you', 'Finally, a caller. — C.']],
+    [/\b(help|scared|afraid)\b/i, ['you are safe here', 'light a candle', 'not in this house', 'Nothing here will hurt you. Not tonight. — C.']],
+    [/\b(petunia|pickman)\b/i, ['she knows', 'upstairs', 'behind you', 'My niece. She never visits. — C.']],
+    [/\b(atticus)\b/i, ['downstairs', 'he hears you', 'tell him nothing', 'That boy owes me a waltz. — C.']],
+    [/\b(celandine|aunt)\b/i, ['Present. — C.', 'You rang? — C.', 'Don’t touch my hat in the attic. — C.']],
+    [/\b(love)\b/i, ['so did I', 'once', 'black ribbon', 'The letters behind the book. Ask her. — C.']],
+    [/\b(planet|portal|linen|astrology|stars)\b/i, ['not yet', 'the planets in a row', 'Count the days in my ephemeris. — C.']],
+    [/\?$/, ['yes', 'no', 'ask the ball', 'after the thaw', 'not in this house', 'Yes, dear. — C.', 'Certainly not. — C.']]];
+const MDEF = ['I see you', 'behind you', 'stay', 'not yet', 'we were here first', 'who let you in', 'Lovely handwriting. — C.', 'wipe it before she sees'];
+const MPET = ['There’s no one in the mirror. It’s condensation. I’m a woman of science.', 'If that was Aunt Celandine, she can stop it. She’s been dead since 1871 and she still interrupts.', 'Don’t encourage it.', 'The steam writes back sometimes. I don’t. Mostly.'];
 const BAR = [
   ['port', 'Port, in the crystal decanter'],
   ['amontillado', 'Amontillado'],
@@ -833,11 +943,20 @@ const RULES = ['Rent is due Fridays, in coin or in curiosities.', 'No specimens 
   'The cellar opens to lodgers who have found five specimens, or have a hand in The Works, or belong to the Society. The cellar knows which.',
   'Gentlemen callers leave their hats in the hall. Ladies may keep theirs, and their hatpins.', 'Anything left on the slab overnight is considered donated.',
   'Keep the lid down. Whatever comes up the pipes, do not feed it.'];
+const FAMILY = { celandine: ['Great-Aunt Celandine', 'The medium. She signs everything “C.”, including, lately, the bathroom mirror.'], ambrose: ['Uncle Ambrose', 'He looked exactly like Lévi’s drawing of Baphomet. The family took it as a compliment.'],
+  delphine: ['Delphine, my mother', 'Mother. She cut that silhouette herself, from a mirror, with nail scissors. She was proud of the nose.'], obadiah: ['Captain Obadiah Pickman', 'He sailed out of Salem in 1798 and came back with a crate he never opened. It’s in the attic. Still shut.'],
+  hieronymus: ['Cousin Hieronymus', 'He went to one of Mr. Crowley’s parties in 1910 and came back with a tattoo and opinions.'], prudence: ['Great-Grandmother Prudence', 'She married at sixteen, buried three husbands, and kept the rings in a jar on the mantel. Labelled.'],
+  lucretia: ['Aunt Lucretia', 'Poisoner. Allegedly. Acquitted, definitely. She made wonderful jam.'], josiah: ['Josiah Pickman, 1692', 'He sat on a jury in Salem in 1692. We don’t talk about which way he voted. We don’t talk about him at all, so I’ve put him in the corridor.'] };
 function linesFor(h) {
   const { R, set, say, pick, chord, chirp, lampLine, woke } = h, note = (type, m, dur, vol, o) => { const P = window.PeculiariumMusic; P.voice(type, P.mtof(m), dur, vol, o); };
   const frame = (t, u) => window.__pbOpen ? say('(Test copy) In the real house this opens: ' + t.toLowerCase() + '.') : h.frame(t, u);
   const shelf = () => { if (window.PeculiariumShelves && window.PeculiariumGames) window.PeculiariumShelves.open('library'); else say('Anatomy, law, folklore, ghost stories, and three copies of Gray’s.'); };
   const pour = id => { h.clink(); if (window.PeculiariumPotion) window.PeculiariumPotion(id, 'From the bar cart in the library.'); };
+  const act = (k, words) => { if (!(h.works && h.works(k))) say(words); };                           // what the bathroom does in 3D; in pictures, only her words
+  const linen = () => { h.drawer(); h.card('The linen cupboard', [['Reach in behind the linen', () => { h.tone(110, 2.5, 'sine', 0.03, 90); setTimeout(() => h.tone(165, 2, 'sine', 0.02, 140), 400); const may = h.may('beyond');
+    h.card('Behind the linen', may ? [['Step through', () => { h.tone(80, 2, 'sine', 0.03, 60); h.leave('beyond', 'Through the sheets, into the cold…'); }]] : [], { list: 'ul', head: 'Your hand goes past the sheets, past the back of the cupboard, and keeps going. The air on the other side is cold and smells of snow and pine. Somewhere a bell is ringing, very far off. Then the wood is there again, solid, and your fingers are dusty.',
+      foot: may ? 'The cold keeps coming through. This time the wood doesn’t come back.' : 'Not yet. The family says the way opens when the planets stand in a row. Great-Aunt Celandine kept the dates in her ephemeris. Someone has circled one.' }); }]],
+    { list: 'ul', img: ['assets/rooms/linen-open.webp?v=2', 'Inside the linen cupboard: folded sheets and towels, some odd things tucked among them, and a faint glow at the back'], head: 'Sheets, towels, lavender. And a set of false teeth, a porcelain doll’s arm, a horseshoe, and a box that says do not move these.' }); };
   const planChest = () => h.card('Maps of the Stories', MAPS.map(m => [m[1] + ' (' + m[2] + ')', () => h.card(m[1], [['Back to the drawers', planChest]], { list: 'ul', head: m[2], img: ['images/maps/' + m[0] + '.webp', 'Petunia’s hand-drawn map: ' + m[1]], link: ['The story', m[3]] })]), { list: 'ul', head: 'One drawer for every story. I drew them myself, from memory, so don’t navigate by them.', foot: 'The last drawer is empty. The next story’s. I haven’t drawn it yet.' });
   return {
     parlor: {
@@ -946,6 +1065,55 @@ function linesFor(h) {
       gasolier: ['The gasolier', lampLine('gas', 'Up it goes. Now you can see who’s flat.', 'Out. He plays better in the dark. So he says.')],
       sconce: ['The gas brackets', lampLine('sconce', 'Both lit. The gramophone likes an audience.', 'Down, for the slow movement.')]
     },
+    land: {                                                                 // rooms.js first, drafts for the new things
+      penny: ['A red door marked PENELOPE, with a press card tucked in the frame', () => { if (h.may('penelope')) { h.leave('penelope', 'Penelope’s room…'); return; } say(pick('penny', ['Penelope’s. Locked: she’s out on a story. Her press card stays in the frame so you know whose door it is.', 'She lets people in when she has something to show them. Not yet.'])); }],
+      linen: ['The linen cupboard. Tap to open it.', () => linen()],
+      seat: ['A window seat with cushions, and books in the base', ['A good place to sit and watch the street. Vesalius thinks so too.', 'The cushion’s warm. Something was just sitting here.', 'The books under the seat are the ones I read twice. The ones I read three times are upstairs.']],
+      window: ['The tall window, drapes tied back', ['Beacon Hill under the gas lamps. On a clear night you can see the State House dome.', 'Someone across the street is always at their window when I’m at mine.']],
+      portrait: ['An oval portrait', ['Great-Grandmother Pickman, on her wedding day. She looks happier than she was. That was the photographer’s skill.']],
+      lamptable: ['A little side table with a lamp', lampLine('lamp', 'A lamp for reading in the window. Turn it up; the landing is darker than it ought to be.', 'Out. You’ll have to read by whatever the street has to spare.')],
+      sconce: ['The gas lamps', lampLine('gas', 'Turned low. The landing doesn’t need to be bright. It needs to be a landing.', 'Out. Mind the top step.')],
+      gasolier: ['The gasolier', lampLine('gas', 'Lit. Three globes, so I can see who’s coming up.', 'Out. I can still hear who’s coming up.')],
+      seatbook: ['A book left open on the window seat', ['Face up, so I don’t lose my place. Face down breaks its back.']],
+      curtain: ['The drapes', ['Red velvet. They keep the sunset off the wallpaper. The wallpaper would rather they didn’t.']]
+    },
+    bath: {
+      geyser: ['A copper gas geyser: light with caution', () => act('geyser', 'Turn the gas, count to three, strike the match. Never count to four.')],
+      tub: ['A claw-foot tub. Tap to run a bath, or to pull the plug', () => act('tub', 'Run it deep. The lion’s feet like it deep.')],
+      washstand: ['A washstand, basin and jug. Tap to pour, or to empty the basin', () => act('washstand', 'Wash your hands. You’ve been touching things in this house.')],
+      jug: ['The water jug', () => act('washstand', 'Cold water in the jug. Hot water from the geyser, if you’re brave.')],
+      mirror: ['The mirror over the washstand. Tap to write in the steam.', () => act('mirror', 'There’s no one in the mirror. It’s condensation. I’m a woman of science.')],
+      wc: ['The water closet. Tap to pull the chain', () => act('wc', 'Pull the chain firmly. Then step back. It has opinions.')],
+      candles: ['Candles over the bath', lampLine('candle', 'Lit for you. A bath by candlelight, a glass of something green, and a book you’re not supposed to get wet.', 'Out. That smell is beeswax. Mostly.')],
+      consolecandle: ['A candle on the console table', lampLine('candle', 'Lit, with the others. They like company.', 'Out, with the others.')],
+      light: ['The light overhead', lampLine('gas', 'On. It’s not a kind light. It’s for finding splinters.', 'Off. Everybody looks better.')],
+      plate1: ['Botanical plates: foxglove and belladonna', ['Digitalis. One leaf steadies the heart and two stop it. I hang it where I can see it from the bath.']],
+      plate2: ['A botanical plate: deadly nightshade', ['Belladonna. Ladies dropped it in their eyes to make their pupils large and lovely. Some of them went blind. They were very lovely.']],
+      oils: ['A shelf of bath oils in coloured glass, and a fern', () => { if (window.PeculiariumPotion) window.PeculiariumPotion('bathoil', 'Rose oil, lavender oil, bergamot, and one small brown bottle at the end that Petunia keeps an eye on.'); else say('Rose oil, lavender oil, bergamot, and one small brown bottle at the end that I keep an eye on.'); }],
+      console: ['A console table: flowers, bath oils, a powder box, a candle, and towels', ['Fresh towels on the shelf. Warm ones, if the geyser’s been on.', 'Lavender, rose and bergamot. The flowers are from the glasshouse; they’re only slightly poisonous.', 'Help yourself to the powder. It’s rice powder. The other box is arsenic. The other box is not here.']],
+      vase: ['Poppies in a vase', ['Lavender, rose and bergamot. The flowers are from the glasshouse; they’re only slightly poisonous.']],
+      powder: ['A powder box', ['Help yourself to the powder. It’s rice powder. The other box is arsenic. The other box is not here.']],
+      painting: ['A little painting of the sea at dusk, signed P.P.', ['Mine. I painted it from the window at Nahant. The ship on the horizon wasn’t there. I painted it anyway.']],
+      towels: ['Towels on a brass rail', ['The red one’s Atticus’s. He doesn’t use it. He doesn’t need to dry off. Don’t ask.']],
+      shelf: ['A shelf: soap, a razor, a little brown bottle', ['Carbolic soap, a cutthroat razor, and laudanum. A Victorian bathroom in three objects.']],
+      window: ['A small window, frosted', ['Frosted, so the neighbours can’t see in. They try anyway.']],
+      gown: ['A dressing gown on a hook', ['Mine. Silk, from a widow who no longer needed it. She insisted.']],
+      basket: ['The linen basket', ['Sheets. Clean ones. The clean ones go on the bottom.']],
+      shower: ['The shower', ['It rains, or it doesn’t. There’s no arguing with it.']],
+      curtain: ['The shower curtain', ['Cotton duck. I keep it drawn back so I can see what’s in the tub before I get in.']],
+      soapdish: ['The soap', ['Rose soap. I didn’t make it, so you may use it.']],
+      stool: ['A white stool by the tub', ['That’s for the glass and the book. Not for sitting. The third leg is a liar.']],
+      green: ['A glass of something green', ['Something green. I pour it for the bath and drink about half.']],
+      book: ['A book by the tub', ['The one you’re not supposed to get wet. The last chapter’s already swollen.']]
+    },
+    wing: {
+      corridor: ['The corridor, running on', ['It goes on further than the house is wide. There was a door at the end, for a while. I’ve moved it to the front hall, where a parlor belongs.', 'More rooms down there, for the lodgers to come.']],
+      ...Object.fromEntries(Object.entries(FAMILY).map(([k, f]) => ['sil-' + k, ['A silhouette: ' + f[0], [f[1]]]])),
+      gasolier: ['The gasolier', lampLine('gas', 'Lit. Lodgers like to see their own keyholes.', 'Out. They’ll find their doors by counting.')],
+      sconce: ['The gas brackets', lampLine('sconce', 'Both lit, and the one in the passage.', 'Down. The family can’t see you now. They’ll still know.')],
+      console: ['A console table', ['For letters. If one comes for you, it’ll be here. If one comes for somebody who isn’t here yet, it’ll be here too.']],
+      flowers: ['Dried hydrangeas in a china jar', ['Hydrangeas. I dried them the summer I took the house, and they’ve gone on changing colour ever since.']],
+    },
     hall: {                                                                 // the hall's own lines, as they are in rooms.js; dining's are new (drafts for Marie, in house.json)
       coats: ['The hall stand: a black coat, an opera cape and a tall hat', ['My second-best coat. The best one is at the cleaner’s, for reasons.', 'The cape is for the opera, and for nights when I want to be looked at. Most nights.', 'Don’t touch the hat. There’s a hatpin in it, and the hatpin has opinions.']],
       rules: ['The house rules, framed', () => h.card('House rules', RULES.map(r => [r]), { list: 'ol', foot: 'P. Pickman, landlady' })],
@@ -1008,7 +1176,11 @@ const HOUSEHOLD = (() => {
   const tone = (f, dur, type, vol, to, at = 0) => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.linearRampToValueAtTime(to, t + dur); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dur + 0.02); } catch (e) {} };
   // Keeping House comes along only for people who ticked it (the speaking tube brings Atticus)
   if (on('house') && !window.PeculiariumKeeping) { const s = document.createElement('script'); s.src = 'assets/keeping.js?v=4'; document.head.appendChild(s); }
+  const sound = (dur, freq, vol, shape) => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); const n = Math.ceil(ac.sampleRate * dur), b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * shape(i / n); const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; f.type = 'bandpass'; f.frequency.value = freq; g.gain.value = vol; s.connect(f); f.connect(g); g.connect(ac.destination); s.start(); return f; } catch (e) { return null; } };
   return {
+    tone, raw: ls, kept: k => { try { return JSON.parse(ls(k) || '{}') || {}; } catch (e) { return {}; } }, keep: (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); } catch (e) {} },
+    me: () => { if (!member()) return null; try { return JSON.parse(ls('pec-member-info')); } catch (e) { return null; } }, noise: (dur, freq, vol) => sound(dur, freq, vol, t => 1 - t),
+    water: (dur, freq, vol, away) => { const f = sound(dur, freq, vol, t => Math.min(1, t * 12) * (away ? Math.pow(1 - t, 1.4) : Math.min(1, (1 - t) * 6))); if (!f) return; f.Q.value = 0.7; if (away) { f.frequency.setValueAtTime(freq, ac.currentTime); f.frequency.exponentialRampToValueAtTime(freq * 0.25, ac.currentTime + dur); for (let k = 0; k < 7; k++) tone(180 + Math.random() * 260, 0.12, 'sine', 0.03, 90, 0.6 + k * 0.18 + Math.random() * 0.12); } },
     found, keeping: () => on('house'), may: r => r === 'occult' ? curator || (K() && K().holds && K().holds('occult')) : curator || (K() && K().holds && K().holds(r)) || (r === 'society' ? member() : r === 'lab' ? member() || on('works') || found() >= 5 : false),
     leave: (r, words) => { $('pb-wait').hidden = false; $('pb-wait').textContent = words; $('pb-dark').classList.add('on'); setTimeout(() => { location.href = 'index.html?room=' + r; }, 420); },
     members: () => shelf || (shelf = fetch('data/notes.json', { cache: 'no-store' }).then(r => r.json()).then(c => fetch(String(c.api_url || '').replace(/\/$/, '') + '/society/shelf', { cache: 'no-store' })).then(r => r.json()).then(j => (j && j.cups) || []).catch(() => { shelf = null; return []; })),

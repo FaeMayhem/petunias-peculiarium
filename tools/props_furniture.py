@@ -82,7 +82,7 @@ def panel_case(size, loc, ang, m, panel_m=None, cols=2, rows=1, kind='doors', pu
             # the frame: two stiles and two rails standing proud, then the panel raised in two steps inside them
             for q in (-1, 1):
                 parts.append(box((st, .02, fh - .012), P(u + q * (fw / 2 - st / 2 - .004), -d / 2 - .008, zc), m, .003, rot=rz))
-                parts.append(box((fw - .012, .02, st), P(u, -d / 2 - .008, zc + q * (fh / 2 - st / 2 - .004)), m, .003, rot=rz))
+                parts.append(box((fw - 2 * st + .004, .017, st), P(u, -d / 2 - .0075, zc + q * (fh / 2 - st / 2 - .004)), m, .003, rot=rz))
             parts.append(box((fw - 2 * st - .02, .012, fh - 2 * st - .02), P(u, -d / 2 - .004, zc), pm, .006, rot=rz))
             if kind == 'doors':
                 parts.append(box((fw - 2 * st - .07, .012, fh - 2 * st - .07), P(u, -d / 2 - .012, zc), pm, .008, rot=rz))
