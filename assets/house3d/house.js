@@ -15,7 +15,7 @@ import { Reflector } from '../vendor/three/Reflector.js';
 import { MeshoptDecoder } from '../vendor/three/meshopt_decoder.module.js';
 
 const $ = id => document.getElementById(id);
-const HV = '?v=6', MAXL = 4;                                             // MAXL: baked lights a room may add up besides the sky (the shader's vec4); group lamps in the bake if a room has more
+const HV = '?v=7', MAXL = 4;                                             // MAXL: baked lights a room may add up besides the sky (the shader's vec4); group lamps in the bake if a room has more
 /* how solid a glass is, seen straight on and at its edge, where you look through more of it (tools/props_glass.py names them). A lamp's shine on it is always solid. */
 const GLASS = { clearglass: [0.07, 0.5], spiritglass: [0.16, 0.5], greenglass: [0.6, 0.97], brownglass: [0.62, 0.97], decanterglass: [0.12, 0.5], rubyglass: [0.42, 0.9], bottleglass: [0.12, 0.5], lanternglass: [0.1, 0.45] };
 const glassOf = name => GLASS[name.replace(/[-.].*$/, '')] || (name.includes('glass') ? [0.35, 0.6] : null);
@@ -178,6 +178,15 @@ async function main(firstRoom) {
     return on;
   }
 
+  /* a lamp's shade: its glow is even, but its own colour (what you see when it is out) is shaded by which way the glass faces, or it looks cut from paper */
+  const shadeOwn = (body, from) => sh => {
+    sh.uniforms.pbBody = body; sh.uniforms.pbFrom = { value: from };
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPbN; varying vec3 vPbV;').replace('#include <project_vertex>', '#include <project_vertex>\n  vPbN = mat3( modelMatrix ) * normal; vPbV = cameraPosition - ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 pbBody; uniform vec3 pbFrom; varying vec3 vPbN; varying vec3 vPbV;')
+      .replace('vec3 outgoingLight = reflectedLight.indirectDiffuse;', `vec3 pbN = normalize( vPbN + vec3( 0.0, 1e-5, 0.0 ) ), pbV = normalize( vPbV + vec3( 0.0, 1e-5, 0.0 ) ); float pbF = 0.5 + 0.5 * dot( pbN, pbFrom ), pbH = clamp( dot( pbN, normalize( pbFrom + pbV + vec3( 0.0, 1e-4, 0.0 ) ) ), 0.0, 1.0 ); pbH *= pbH; pbH *= pbH; pbH *= pbH; pbH *= pbH; pbH *= pbH;
+      vec3 outgoingLight = reflectedLight.indirectDiffuse + pbBody * ( 0.22 + 0.9 * pbF * pbF ) + vec3( 0.5 * pbH * dot( pbBody, vec3( 0.4 ) ) );`);
+  };
+
   /* ---------- loading a room: its files, its materials, its lights, its taps, the floor you can walk on ---------- */
   async function loadRoom(id, arriveKey) {
     const spec = house.rooms[id]; if (!spec) throw new Error('no such room: ' + id);
@@ -201,7 +210,9 @@ async function main(firstRoom) {
       GR.forEach(g => { const w = [0, 0, 0, 0]; SRC.forEach((s, i) => { w[i] = level(s) * (info.tops[g][s] || 0); }); if (r.sun && r.sun.at >= 0) w[r.sun.at] = r.sun.bounce * (r.sun.tops[g] || 0); T[g].w.value.set(...w); T[g].skyw.value.set(...day.tint.map(c => c * day.level * SKYGAIN * (info.tops[g].sky || 0))); });
       r.outside.forEach(o => o.material.color.setRGB(...o.userData.col.map((c, i) => (o.userData.self && day.level >= 0.1 ? 0.05 : c) * (o.userData.self && day.level < 0.1 ? 1 : day.tint[i] * (day.level * o.userData.k + 0.004)))));
       r.glowMats.forEach(m => { const e = m.userData.emit, s = m.userData.glow, k = e[3] * (s === 'sky' ? Math.min(1, day.level * 1.6) : level(s)) * (s === 'fire' ? 0.14 : s === 'sky' ? 0.9 : 1.4), t = s === 'sky' ? day.tint : [1, 1, 1];
-        m.color.setRGB(e[0] * k * t[0] + 0.02, e[1] * k * t[1] + 0.02, e[2] * k * t[2] + 0.02); });
+        if (m.userData.flame) { m.visible = k > 0; }
+        const o = m.userData.own, b = o ? lightAt(r, m.userData.at, s).map((v, i) => 0.012 + o[i] * v) : [0.02, 0.02, 0.02];   // a shade that is out still has its own colour, by whatever else lights it: the day, the other lamps
+        m.color.setRGB(e[0] * k * t[0] + (o ? 0 : b[0]), e[1] * k * t[1] + (o ? 0 : b[1]), e[2] * k * t[2] + (o ? 0 : b[2])); if (o) m.userData.body.value.set(...b); });
       r.props.forEach(p => p.mesh.material.color.setRGB(...lightAt(r, p.at)));
     }
     r.weights = weights;
@@ -289,6 +300,7 @@ async function main(firstRoom) {
     }
     r.plain = plain; r.material = material;
     const room = gltf.scene; r.root = room; scene.add(room); room.updateMatrixWorld(true); let mirrorSrc = null; r.tris = 0;
+    const dayFrom = new THREE.Vector3(info.win ? (info.winwall === 'right' ? 0.85 : -0.85) : 0.2, 0.45, 0.3).normalize();        // where the light on a shade that is out mostly comes from: the window, or above
     room.traverse(o => {
       if (!o.isMesh) return;
       let g = null; for (let n = o; n && !g; n = n.parent) { const k = (n.name || '').split(/[_.]/)[0]; if (k === 'shell' || k === 'things' || k === 'glows' || k === 'mirror') g = k; }
@@ -296,7 +308,8 @@ async function main(firstRoom) {
       o.userData.stuff = o.material.name; r.solids.push(o);
       if (g === 'mirror') { mirrorSrc = o; return; }
       if (g === 'glows') {
-        const d = info.mats[o.material.name] || {}; const m = new THREE.MeshBasicMaterial(); m.userData = { glow: d.glow || 'gas', emit: d.emit || [1, 0.8, 0.5, 2] }; r.glowMats.push(m); o.material = m; r.disposables.push(m); return; }
+        const d = info.mats[o.material.name] || {}; const m = new THREE.MeshBasicMaterial(); o.geometry.computeBoundingBox(); const c = o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld).getCenter(new THREE.Vector3());
+        m.userData = { glow: d.glow || 'gas', emit: d.emit || [1, 0.8, 0.5, 2], own: d.own || null, body: { value: new THREE.Vector3() }, flame: /_flame/.test(o.material.name) && !d.own, at: [c.x, -c.z, c.y] }; if (d.own) m.onBeforeCompile = shadeOwn(m.userData.body, dayFrom); r.glowMats.push(m); o.material = m; r.disposables.push(m); return; }
       r.painted.push([o, o.material.name, g || 'things']); o.material = material(o.material.name, g || 'things');
     });
     /* the overmantel mirror, where a room has one */
@@ -593,9 +606,9 @@ async function main(firstRoom) {
 
   /* ---------- things that come and go: a story's souvenir and its pins from the day it's told, the Works' jars, Petunia's own bottle. They aren't in the baked room, so a new
      episode needs no baking: each is a picture standing on a shelf (it turns with you, as a thing with a round back would look), lit by the lamps as it stands. ---------- */
-  function lightAt(r, at) {                                                // the lamps' light on something small at a spot, in the baked light's own units; and what comes back off the walls
+  function lightAt(r, at, but) {                                                // the lamps' light on something small at a spot, in the baked light's own units; and what comes back off the walls
     const [W, D, H] = r.info.size, area = 2 * (W * D + W * H + D * H), c = [0, 0, 0];
-    Object.entries(r.info.lights).forEach(([n, l]) => { const s = n.slice(2).replace(/\d+$/, ''); if (s === 'sky') return; const v = r.level(s); if (!v) return; const d2 = Math.max(0.12, l.at.reduce((t, x, i) => t + (x - at[i]) ** 2, 0)), k = v * l.watts * (0.55 / (4 * Math.PI * Math.PI * d2) + 0.45 / (Math.PI * area)); l.col.forEach((q, i) => { c[i] += q * k; }); });
+    Object.entries(r.info.lights).forEach(([n, l]) => { const s = n.slice(2).replace(/\d+$/, ''); if (s === 'sky' || s === but) return; const v = r.level(s); if (!v) return; const d2 = Math.max(0.12, l.at.reduce((t, x, i) => t + (x - at[i]) ** 2, 0)), k = v * l.watts * (0.55 / (4 * Math.PI * Math.PI * d2) + 0.45 / (Math.PI * area)); l.col.forEach((q, i) => { c[i] += q * k; }); });
     if (r.info.sources.includes('sky')) day.tint.forEach((q, i) => { c[i] += q * day.level * 0.22; });
     return c.map(v => v * 1.5 + 0.004);
   }

@@ -3,7 +3,7 @@
  "rooms": {
   "parlor": {
    "dir": "assets/parlor-baked/",
-   "v": "?v=7",
+   "v": "?v=8",
    "name": "The front parlor",
    "first": "door",
    "wait": "Into the parlor…",
@@ -46,7 +46,7 @@
   },
   "hall": {
    "dir": "assets/hall-baked/",
-   "v": "?v=5",
+   "v": "?v=6",
    "name": "The front hall",
    "first": "door",
    "wait": "Through the door…",
@@ -136,7 +136,7 @@
   },
   "music": {
    "dir": "assets/music-baked/",
-   "v": "?v=3",
+   "v": "?v=4",
    "name": "The music room",
    "first": "door",
    "page": "music",
@@ -169,7 +169,7 @@
   },
   "library": {
    "dir": "assets/library-baked/",
-   "v": "?v=3",
+   "v": "?v=4",
    "name": "The library",
    "first": "doors",
    "page": "library",
@@ -236,7 +236,7 @@
   },
   "map": {
    "dir": "assets/map-baked/",
-   "v": "?v=2",
+   "v": "?v=3",
    "name": "The map room",
    "first": "door",
    "page": "map",
