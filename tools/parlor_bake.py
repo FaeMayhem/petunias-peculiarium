@@ -33,7 +33,7 @@ W, D, Hh = 5.4, 5.0, 3.2
 SOURCES = ('gas', 'fire', 'lamp', 'sky', 'sconce')
 DIM = {'bark': .1, 'liq-sherry': .75}                                  # the logs sit inside the fire's own light, which bleached them pale; the page takes their light down so they read as charred wood
 WIN = (-.1, 1.15, 1.0, 1.65)                        # the street window, in the left wall: its middle along the wall, width, sill height, height
-DRINK = {'liq-sherry': (.64, .41, .09)}                              # a clear drink (29 Dec): the colour 8 cm of it gives to what is seen through it (Marie: sherry is "amber, a gold brown", not pale gold). The page works the rest out (drinkBody in assets/house3d/house.js); its paint in the colour map is no longer used
+DRINK = {}                                                          # a clear drink (29 Dec): a room may overrule a drink's colour here, as `drink` in room.json (the colour 8 cm of it gives). The sherry's is in DRINKS in assets/house3d/house.js, shared with the library's amontillado
 GROUPS = {'shell': 4096, 'things': 4096}           # the size of each mesh's colour map
 STAND = ((.35, -1.9, 1.5), (0, 2.5, 1.15), 52)       # where the visitor first stands, what they look at, and the lens (degrees, up and down)
 # THE WHOLE ROOM (28 Dec 2026, segment 1 of the rebuild). Which way is which: the house fronts north, and the street window is in the
