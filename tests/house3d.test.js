@@ -184,6 +184,23 @@ test('a visitor sees Occupied, not Vacant and not a name, on Max’s and Cassidy
   const w = await T.visitor(house, 'phone', Object.assign({}, HOLDER, { 'pec-member': { id: 3, token: 'x' }, 'pec-member-info': { id: 3, name: 'Max', painted: true } })), o = w.page;
   try { await o.goto('/lab/house.html?room=wing'); await ready(o, 'wing'); const c = await cards(o); assert.equal(c.filter((t) => t === 'Your door').length, 1, c.join()); assert.equal(c.filter((t) => t === 'A lodger’s door, occupied').length, 1, 'Cassidy’s only: ' + c.join()); } finally { await w.close(); }
 });
+test('names on the Lodger Wing doors: only of those who said yes; initials stay Occupied; Marie reads them all', async () => {
+  const shelf = { ok: true, cups: [{ id: 1, label: 'M. A.' }, { id: 5, label: 'Cassidy' }, { id: 6, label: 'M.' }] }, all = { ok: true, members: [{ id: 6, name: 'Max', painted: 1, status: 'live' }, { id: 5, name: 'Cassidy', painted: 1, status: 'live' }, { id: 1, name: 'Marie', painted: 1, status: 'live' }] };
+  const look = async (keep) => { const v = await T.visitor(house, 'phone', Object.assign({}, HOLDER, keep)), q = v.page, cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
+    await v.ctx.route(/workers\.dev/, (r) => r.fulfill({ json: /shelf/.test(r.request().url()) ? shelf : /tidy/.test(r.request().url()) ? all : { ok: false }, headers: cors }));
+    try { await q.goto('/lab/house.html?room=wing'); await ready(q, 'wing'); await q.waitForTimeout(1200); return await q.evaluate(() => [...document.querySelectorAll('#pb-list button')].filter((b) => /^door-/.test(b.dataset.k)).map((b) => b.textContent).sort()); } finally { await v.close(); } };
+  const c = await look({}); assert.equal(c.filter((t) => t === 'A lodger’s door: Cassidy').length, 1, c.join()); assert.equal(c.filter((t) => t === 'A lodger’s door, occupied').length, 3, c.join()); assert.ok(!/Max|M\./.test(c.join()), c.join());
+  const m = await look({ 'pec-curator': '1', 'pec-curator-key': 'member:x', 'pec-member': 'x', 'pec-member-info': { id: 1, name: 'Marie', painted: true } }); assert.deepEqual(m.filter((t) => !/^An empty/.test(t)), ['A lodger’s door: Cassidy', 'A lodger’s door: Max', 'Your door'], m.join());
+});
+test('a lodger is asked once whether their name goes on their door, can say yes or no, and can change it later; their jars are kept', async () => {
+  const v = await T.visitor(house, 'phone', Object.assign({}, HOLDER, { 'pec-member': 'tok', 'pec-member-info': { id: 6, name: 'Max', shown: 'initials', pattern: 'moths', painted: true, room: {}, jars: { splinter: 1 } } })), q = v.page, sent = [];
+  await v.ctx.route(/workers\.dev/, (r) => { const u = r.request().url(), b = r.request().postDataJSON && r.request().method() === 'POST' ? r.request().postDataJSON() : {}; let me = { id: 6, name: 'Max', shown: 'initials', pattern: 'moths', painted: true, room: {}, jars: { splinter: 1 } }; if (/save/.test(u) && r.request().method() === 'POST') { if ('shown' in b) sent.push(b); me = Object.assign(me, { shown: b.shown || 'initials' }); }
+    r.fulfill({ json: /save|me$/.test(u) ? { ok: true, member: me } : { ok: false }, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } }); });
+  try { await q.goto('/index.html?room=mine'); const ask = q.locator('.soc-doorask'); await ask.waitFor({ timeout: 40000 }); assert.match(await ask.textContent(), /Occupied/); await q.screenshot({ path: '/tmp/ask.png' }); await ask.locator('.soc-door-yes').click(); await ask.waitFor({ state: 'detached' });
+    assert.equal(sent.length, 1, JSON.stringify(sent)); assert.equal(sent[0].shown, 'name'); assert.equal(sent[0].public_name, 'Max'); assert.ok(sent[0].jars.splinter); assert.equal(await T.saved(q, 'pec-door-asked'), 1);
+    await q.evaluate(() => document.querySelector('.soc-g-change').click()); await q.locator('.soc-doorset input[value=no]').check(); await q.waitForTimeout(500); assert.equal(sent.length, 2); assert.equal(sent[1].shown, 'initials'); assert.equal(sent[1].public_name, ''); assert.ok(sent[1].jars.splinter);
+    await q.screenshot({ path: '/tmp/ask2.png' }); assert.deepEqual(v.seen.errors, []); } finally { await v.close(); }
+});
 test('Keeping House’s note comes along into the 3D rooms, for those who ticked it', async () => {
   const v = await T.visitor(house, 'phone', Object.assign({}, HOLDER, { 'pec-games': { signed: true, house: true, works: false } })), q = v.page;
   try { await q.goto('/lab/house.html?room=hall'); await ready(q, 'hall'); await q.locator('.kh-inhouse p').first().waitFor({ timeout: 15000 }); assert.deepEqual(v.seen.errors, []); } finally { await v.close(); }

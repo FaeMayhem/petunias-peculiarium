@@ -791,17 +791,20 @@ async function main(firstRoom) {
       mesh.position.copy(Y(at)); mesh.rotation.y = right ? -Math.PI / 2 : Math.PI / 2; r.disposables.push(t, g, m); scene.add(mesh); r.props.push({ k: 'name-' + d, mesh, at: [at[0] + (right ? -0.25 : 0.25), at[1], at[2]] }); return [c, t]; });
     const write = (i, name) => { if (!cards[i]) return; const [c, t] = cards[i], g = c.getContext('2d'); g.fillStyle = '#e9dfc4'; g.fillRect(0, 0, 384, 96); g.strokeStyle = '#8c7a58'; g.lineWidth = 3; g.strokeRect(6, 6, 372, 84); g.fillStyle = '#2a1a12'; g.textAlign = 'center'; g.textBaseline = 'middle'; let z = 50; do { g.font = z + 'px "IM Fell English", Georgia, serif'; z -= 2; } while (g.measureText(name).width > 340 && z > 18); g.fillText(name, 192, 50); t.needsUpdate = true; };
     const LODGERS = { max: 'Max', cassidy: 'Cassidy' };
-    // whose name is on a card: your own on your door; a member's who chose to be shown; Max's and Cassidy's on Marie's devices. Anyone else's room that is taken says Occupied, never Vacant (Marie, 29 Dec)
-    const TAKEN = 'Occupied';
+    // whose name is on a card: your own on your door; a lodger's who said yes to it (or chose it for their cup); every name on Marie's devices, she's the landlady. Anyone else's
+    // room that is taken says Occupied, never Vacant (Marie, 29 Dec). The Society's shelf gives initials for those who didn't choose their name: those are Occupied too.
+    const TAKEN = 'Occupied', first = x => String(x).trim().toLowerCase().split(/\s+/)[0], bare = x => /^(\p{L}\.\s*)+$/u.test(String(x).trim());
     function fill(list) {
-      if (r.disposed) return; const n = list.slice(0, 4); Object.values(LODGERS).forEach(v => { if (n.length < 4 && !n.some(x => x.toLowerCase() === v.toLowerCase())) n.push(curator ? v : TAKEN); });
+      if (r.disposed) return; const own = me ? list.slice(0, 1) : [], rest = (me ? list.slice(1) : list.slice()).map(x => !curator && bare(x) ? TAKEN : x);
+      Object.values(LODGERS).forEach(v => { if (!own.concat(rest).some(x => first(x) === first(v))) rest.push(curator ? v : TAKEN); });
+      const n = own.concat(rest.filter(x => x !== TAKEN), rest.filter(x => x === TAKEN)).slice(0, 4);
       doors.forEach((d, i) => { const nm = n[i] || '', own = i === 0 && me; write(i, nm || (own ? '' : 'Vacant'));
         SAY['door-' + d] = [own ? 'Your door' : nm === TAKEN ? 'A lodger’s door, occupied' : nm ? 'A lodger’s door: ' + nm : 'An empty room, being aired', () => {
-          if (own) { HOUSEHOLD.leave('mine', 'Your room…'); return; } const hers = curator && Object.keys(LODGERS).find(k => LODGERS[k] === nm); if (hers) { HOUSEHOLD.leave('peek-' + hers, nm + '’s room…'); return; }
+          if (own) { HOUSEHOLD.leave('mine', 'Your room…'); return; } const hers = curator && Object.keys(LODGERS).find(k => first(LODGERS[k]) === first(nm)); if (hers) { HOUSEHOLD.leave('peek-' + hers, nm + '’s room…'); return; }
           if (nm) { HOUSEHOLD.tone(140, 0.12, 'square', 0.04); setTimeout(() => HOUSEHOLD.tone(140, 0.12, 'square', 0.04), 220); say(nm === TAKEN ? pick('taken', ['Occupied. You knock. Somewhere inside, something stops moving.', 'Somebody lives there. I don’t give out names.']) : pick('knock', [nm + '’s room. You knock. Somewhere inside, something stops moving.', 'Their cup is on the shelf, so they’re about. Not answering, though.', 'A note on the door: back after the next episode.'])); return; }
           say(pick('vac', ['Aired and waiting. Whoever’s next gets fresh sheets and the good candle.', 'Empty. The bed’s made. The house is patient.'])); }];
         [...$('pb-list').children].forEach(b => { if (b.dataset.k === 'door-' + d) b.textContent = SAY['door-' + d][0]; }); }); draw(); }
-    fill(names); HOUSEHOLD.members().then(c => { if (r.disposed) return; fill(names.concat(c.filter(x => !me || x.id !== me.id).map(x => x.label))); });
+    fill(names); (curator ? HOUSEHOLD.lodgers() : Promise.reject()).catch(() => HOUSEHOLD.members()).then(c => { if (r.disposed) return; fill(names.concat(c.filter(x => !me || x.id !== me.id).map(x => x.label))); });
   }
 
   /* ---------- the things you can tap, and what Petunia says about them; doors lead on ---------- */
@@ -1267,6 +1270,8 @@ const HOUSEHOLD = (() => {
     water: (dur, freq, vol, away) => { const f = sound(dur, freq, vol, t => Math.min(1, t * 12) * (away ? Math.pow(1 - t, 1.4) : Math.min(1, (1 - t) * 6))); if (!f) return; f.Q.value = 0.7; if (away) { f.frequency.setValueAtTime(freq, ac.currentTime); f.frequency.exponentialRampToValueAtTime(freq * 0.25, ac.currentTime + dur); for (let k = 0; k < 7; k++) tone(180 + Math.random() * 260, 0.12, 'sine', 0.03, 90, 0.6 + k * 0.18 + Math.random() * 0.12); } },
     found, keeping: () => on('house'), may: r => r === 'occult' ? curator || (K() && K().holds && K().holds('occult')) : curator || (K() && K().holds && K().holds(r)) || (r === 'society' ? member() : r === 'lab' ? member() || on('works') || found() >= 5 : false),
     leave: (r, words) => { $('pb-wait').hidden = false; $('pb-wait').textContent = words; $('pb-dark').classList.add('on'); setTimeout(() => { location.href = 'index.html?room=' + r; }, 420); },
+    // Marie's devices only: every lodger with a room, by their real name (the same list as Personal parcels on backstage)
+    lodgers: () => { const key = ls('pec-curator-key'); if (!key) return Promise.reject(new Error('no key')); return fetch('data/notes.json', { cache: 'no-store' }).then(r => r.json()).then(c => fetch(String(c.api_url || '').replace(/\/$/, '') + '/tidy', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key, action: 'members' }) })).then(r => r.json()).then(j => { if (!j.ok) throw new Error('refused'); return j.members.filter(m => m.painted && m.status !== 'gone').map(m => ({ id: m.id, label: m.name })).reverse(); }); },
     members: () => shelf || (shelf = fetch('data/notes.json', { cache: 'no-store' }).then(r => r.json()).then(c => fetch(String(c.api_url || '').replace(/\/$/, '') + '/society/shelf', { cache: 'no-store' })).then(r => r.json()).then(j => (j && j.cups) || []).catch(() => { shelf = null; return []; })),
     clink: () => { tone(900, 0.15, 'sine', 0.02, 600); }, scrape: () => tone(70, 1.4, 'sawtooth', 0.02, 50), drawer: () => tone(160, 0.5, 'sawtooth', 0.015, 110),
     tube: () => { try { return on('house') ? window.PeculiariumKeeping.tube() : null; } catch (e) { return null; } },

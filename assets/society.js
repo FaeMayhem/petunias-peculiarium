@@ -354,10 +354,10 @@
       '<label for="soc-name">Your name, in gold</label><input id="soc-name" maxlength="18" value="' + esc(cur.name) + '" placeholder="as it should read on the cup">' +
       '<fieldset class="soc-pats"><legend>The pattern</legend>' + PATTERNS.map(function (p) { return '<label><input type="radio" name="pat" value="' + p[0] + '"' + (p[0] === cur.pattern ? ' checked' : '') + '><span class="soc-pat">' + cupSVG(p[0], '', 0, { alt: p[1] }) + '<small>' + p[1] + '</small></span></label>'; }).join('') + '</fieldset>' +
       '<fieldset class="soc-show"><legend>Who sees it?</legend>' +
-      '<label><input type="radio" name="show" value="initials"' + (cur.shown === 'initials' ? ' checked' : '') + '> Initials only, on the Society shelf</label>' +
-      '<label><input type="radio" name="show" value="name"' + (cur.shown === 'name' ? ' checked' : '') + '> My name, on the Society shelf</label>' +
-      '<p class="soc-warn" hidden>Everyone who visits the house will see this name on the shelf.</p>' +
-      '<label><input type="radio" name="show" value="private"' + (cur.shown === 'private' ? ' checked' : '') + '> Keep it private, in my room</label></fieldset>' +
+      '<label><input type="radio" name="show" value="initials"' + (cur.shown === 'initials' ? ' checked' : '') + '> Initials only, on the Society shelf. My door says Occupied</label>' +
+      '<label><input type="radio" name="show" value="name"' + (cur.shown === 'name' ? ' checked' : '') + '> My name, on the Society shelf and on my door</label>' +
+      '<p class="soc-warn" hidden>Everyone who visits the house will see this name, on the shelf and on your door.</p>' +
+      '<label><input type="radio" name="show" value="private"' + (cur.shown === 'private' ? ' checked' : '') + '> Keep it private, in my room. My door says Occupied</label></fieldset>' +
       '<p class="soc-err" role="alert"></p><div class="soc-btns">' + (first ? '' : '<button type="button" class="soc-btn soc-x">Leave it as it was</button>') + '<button type="submit" class="soc-btn soc-go">Fire the cup</button></div></form>');
     var f = o.querySelector('form'), big = f.querySelector('.soc-cup-big'), nm = f.querySelector('#soc-name'), warn = f.querySelector('.soc-warn'), err = f.querySelector('.soc-err');
     function val(n) { var c = f.querySelector('input[name=' + n + ']:checked'); return c ? c.value : ''; }
@@ -789,6 +789,7 @@
     G = { out: out, L: L, p: p, art: artEl, bed: bed, lamp: lamp, vine: vineEl, plant: plantEl, furn: furn, rug: rugFloor };
     H.guest(true); if (H.roomTone) H.roomTone(false);
     if (!ls('pec-room-seen')) { ls('pec-room-seen', '1'); setTimeout(function () { rsay('Your room. Make yourself at home. Letters on the desk, behind you.'); }, 900); }
+    if (!PEEK) setTimeout(askDoor, 1600);
     if (C && !PREVIEW && !PEEK) call('/society/save', { token: token, jars: jarsFound(), rank: rankNow() }).then(function (j) { if (j.ok) remember(null, j.member); }).catch(function () {});
   }
   window.addEventListener('pec-house-leave', function () { if (G) G.out(); });
@@ -822,6 +823,23 @@
     }).catch(function () { ls('pec-mirror-cam', 'no'); avatar(glass); H.say('No camera, then. The glass shows what it likes instead.'); });
   }
   window.addEventListener('pec-facing', function (e) { if (mStream && e.detail !== 'back') { stopMirror(); var g = document.querySelector('.soc-g-glass'); if (g) { g.classList.remove('on', 'skull'); g.querySelector('.soc-g-refl').innerHTML = ''; } } });
+  /* your name on your door in the Lodger Wing, or not (Marie, 29 Dec). It is the same choice as on the cup (`shown`), so the server needs nothing new. Until a lodger says yes, other
+     people read "Occupied"; Marie, the landlady, sees every name. Asked once, the first time they are in their room; Change the room has it afterwards. */
+  function doorName(yes) {
+    var shown = yes ? 'name' : me.shown === 'private' ? 'private' : 'initials';
+    return call('/society/save', { token: token, name: me.name, shown: shown, public_name: yes ? me.name : '', pattern: me.pattern, jars: jarsFound(), rank: rankNow(), room: me.room || {} }).then(function (j) {
+      if (!j.ok) throw new Error(j.error || ''); remember(null, j.member); paintShelf(); return j; });
+  }
+  function askDoor() {
+    if (PEEK || !G || !me || me.shown === 'name' || ls('pec-door-asked')) return;
+    var o = overlay('soc-paper soc-doorask', '<div class="soc-card"><h2>Your name on your door?</h2><p>Your door in the Lodger Wing says “Occupied” to everyone else. I can paint your name on it instead: <b>' + esc(me.name) + '</b>, for anyone who visits the house to read. It would go on your cup on the Society shelf too.</p>' +
+      '<p class="soc-small">I know who you are either way. I’m the landlady. If you change your mind, it’s under “Change the room”.</p><p class="soc-err" role="alert"></p>' +
+      '<div class="soc-btns"><button type="button" class="soc-btn soc-door-no">Leave it as Occupied</button><button type="button" class="soc-btn soc-go soc-door-yes">Paint my name on it</button></div></div>');
+    o.querySelector('.soc-door-no').addEventListener('click', function () { ls('pec-door-asked', '1'); o._close(); say('Occupied it is. Nobody will hear it from me.'); });
+    o.querySelector('.soc-door-yes').addEventListener('click', function () {
+      doorName(true).then(function (j) { ls('pec-door-asked', '1'); o._close(); say(j.held ? 'I’ll have a look at it first, and then it goes up.' : 'Done. In gold. Mind the wet paint.'); })
+        .catch(function () { o.querySelector('.soc-err').textContent = 'The paint won’t take. Try again in a moment.'; }); });
+  }
   function chooser() {
     var H = window.PeculiariumHouse.ui; if (!G || H.stage.querySelector('.soc-choose')) return;
     var p = roomPrefs(), art = roomArt();
@@ -829,10 +847,14 @@
       return '<fieldset><legend>' + ROOM_LEGEND[k] + '</legend>' + ROOM[k].filter(function (v) { return !(ROOM_KEEP[k] && ROOM_KEEP[k].indexOf(v[0]) > -1) || p[k] === v[0]; }).map(function (v) { return '<label><input type="radio" name="' + k + '" value="' + v[0] + '"' + (p[k] === v[0] ? ' checked' : '') + '> ' + v[1] + '</label>'; }).join('') + '</fieldset>';
     }).join('') + '<fieldset><legend>Furniture</legend>' + FURN.map(function (f) { return '<label><input type="checkbox" name="' + f[0] + '"' + (p[f[0]] === 'yes' ? ' checked' : '') + '> ' + f[1] + '</label>'; }).join('') + '</fieldset>' + '<fieldset><legend>Over the bed</legend>' + ARTS.map(function (v) { return '<label><input type="radio" name="art" value="' + v[0] + '"' + (art === v[0] ? ' checked' : '') + '> ' + v[1] + '</label>'; }).join('') + '</fieldset>' +
       ((me.room && Array.isArray(me.room.gifts) && me.room.gifts.indexOf('records') > -1) ? '<fieldset><legend>Your own records</legend><label style="display:block">A Spotify playlist link for the gramophone<input type="url" name="spotify" inputmode="url" placeholder="https://open.spotify.com/playlist/…" value="' + esc(me.room.spotify ? 'https://open.spotify.com/' + me.room.spotify.replace(':', '/') : '') + '" style="width:100%;min-height:40px;font-size:16px"></label></fieldset>' : '') +
+      (PEEK ? '' : '<fieldset class="soc-doorset"><legend>On your door, in the Lodger Wing</legend><label><input type="radio" name="doorname" value="no"' + (me.shown === 'name' ? '' : ' checked') + '> Occupied</label><label><input type="radio" name="doorname" value="yes"' + (me.shown === 'name' ? ' checked' : '') + '> My name, for every visitor to read (and on my cup)</label></fieldset>') +
       '<div class="soc-btns"><button type="button" class="soc-btn soc-repaint">Repaint my cup</button><button type="button" class="soc-btn soc-go">Done</button></div>');
     c.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
     c.querySelector('.soc-repaint').addEventListener('click', function () { c.remove(); paint(false); });
-    c.addEventListener('change', function () {
+    c.addEventListener('change', function (e) {
+      if (e.target && e.target.name === 'doorname') { var yes = e.target.value === 'yes'; ls('pec-door-asked', '1');
+        doorName(yes).then(function (j) { say(!yes ? 'Occupied. Nobody will hear it from me.' : j.held ? 'I’ll have a look at it first, and then it goes up.' : 'Your name’s on the door.'); }).catch(function () { say('The paint won’t take. Try again in a moment.'); c.querySelector('input[name=doorname][value=' + (yes ? 'no' : 'yes') + ']').checked = true; });
+        return; }
       var room = Object.assign({}, me.room || {}); Object.keys(ROOM).forEach(function (k) { var i = c.querySelector('input[name=' + k + ']:checked'); if (i) room[k] = i.value; });
       FURN.forEach(function (f) { var i = c.querySelector('input[name=' + f[0] + ']'); room[f[0]] = i && i.checked ? 'yes' : 'none'; (G.furn[f[0]] || []).forEach(function (n) { n.style.display = room[f[0]] === 'yes' ? '' : 'none'; }); });
       if (G.vine) G.vine.style.display = room.vine === 'window' ? '' : 'none';
@@ -846,7 +868,7 @@
       var sendRoom = {}; Object.keys(ROOM).forEach(function (k) { sendRoom[k] = room[k]; });
       var sp = c.querySelector('input[name=spotify]');
       if (sp) { var sm = /open\.spotify\.com\/(?:intl-[a-z]{2}\/)?(playlist|album)\/([A-Za-z0-9]{10,40})/.exec(sp.value); sendRoom.spotify = sp.value.trim(); if (sm) room.spotify = sm[1] + ':' + sm[2]; else if (!sp.value.trim()) delete room.spotify; }
-      if (!PREVIEW && !PEEK) call('/society/save', { token: token, room: sendRoom }).then(function (j) { if (j.ok) remember(null, j.member); }).catch(function () {});
+      if (!PREVIEW && !PEEK) call('/society/save', { token: token, room: sendRoom, jars: jarsFound(), rank: rankNow() }).then(function (j) { if (j.ok) remember(null, j.member); }).catch(function () {});
     });
     c.querySelector('.soc-go').addEventListener('click', function () { c.remove(); });
   }
@@ -869,7 +891,7 @@
         'Pin notes and stickers on the notice board.']) +
       '<h3>Yours, as a member</h3>' + li([
         'To repaint your cup: Change the room, then Repaint my cup.',
-        '“Change the room” for wallpaper, quilt and lamp.',
+        '“Change the room” for wallpaper, quilt and lamp, and whether your name is on your door.',
         'Your calling card (on the desk) brings your cup, room and jars to another phone or computer: give the three words on the ledger page, or press and hold the brass token in the study’s desk drawer.'].concat(me && me.backstage ? ['Tap the brass token in the desk drawer to go backstage. Look at anything you like there.'] : [])) +
       '<h3>Coming</h3>' + li(['The fireplace is unveiled on Sunday, December 13.', 'More rooms open as the podcast goes on.', 'A map of the house, in the desk drawer.']) +
       (me && me.tester ? '<p class="soc-small">You’re a tester: tell Marie anything that’s broken, confusing or fun.</p>' : '') +
