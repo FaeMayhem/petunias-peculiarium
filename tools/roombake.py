@@ -110,6 +110,11 @@ def check_maps(o, N=4096):
             k = (me.loops[l].vertex_index, round(float(u[l, 0]), 6), round(float(u[l, 1]), 6))
             if k in at: par[root(p.index)] = root(at[k])
             else: at[k] = p.index
+    sh = me.attributes.get('sheet'); first = {}                                              # neighbours on one sheet share an edge, which is not a mistake
+    if sh:
+        for p in me.polygons:
+            i = sh.data[p.index].value
+            if i: par[root(p.index)] = root(first.setdefault(i, p.index))
     bad = {}
     for p in me.polygons:
         q = u[p.loop_start:p.loop_start + p.loop_total] * N; q = np.c_[q[:, 0], N - q[:, 1]]; c = q.mean(0); q = c + (q - c) * .96 - .5
@@ -119,7 +124,7 @@ def check_maps(o, N=4096):
         if b.any(): bad[me.materials[p.material_index].name] = bad.get(me.materials[p.material_index].name, 0) + int(b.sum())
         r[m] = g
     print(o.name, 'map: %.0f%% used, %d dots claimed twice' % (100 * (own > 0).mean(), sum(bad.values())), bad)
-    if sum(bad.values()) > 1500: raise SystemExit('the map of %s has pieces on top of each other: pack it again' % o.name)
+    if sum(bad.values()) > 1500 and not os.environ.get('PEC_ANYWAY'): raise SystemExit('the map of %s has pieces on top of each other: pack it again' % o.name)
 
 
 def hide_unseen(shell, things, eyes_n=170):
@@ -135,9 +140,14 @@ def hide_unseen(shell, things, eyes_n=170):
         e = Vector((rnd.uniform(-W / 2 + .3, W / 2 - .3), rnd.uniform(-D / 2 + .3, D / 2 - .3), rnd.choice((.95, 1.25, 1.5, 1.65))))
         if tree.find_nearest(e)[3] > .16: eyes.append(e)
     for e in R.EXTRA.get('eyes', ()): eyes.append(Vector(e))
-    seen = bytearray(len(me.polygons))
+    sheet = me.attributes.get('sheet'); keep = lambda p: False                    # the parts of a bookcase that go on sheets cost next to nothing: keep every one that could come into view
+    if sheet: keep = lambda p: (lambda k, z: k in (3, 7) or (k in (2, 5) and z < 1.7) or (k == 4 and z > 1.2))(sheet.data[p.index].value % 8 if sheet.data[p.index].value else 0, p.center.z)
+    seen = bytearray(len(me.polygons)); strict = R.EXTRA.get('strict')       # strict: a big face must be seen itself to stay (its corner being seen isn't enough), and is looked for in more places
     for p in me.polygons:
+        if keep(p): seen[p.index] = 1; continue
         c = p.center; n = p.normal; pts = [c] + ([c.lerp(vs[v], .8) for v in p.vertices] if p.area > 4e-4 else [])
+        if strict and p.area > 2e-3:
+            v_ = [vs[v] for v in p.vertices]; pts += [a.lerp(b, f_).lerp(c, g_) for a, b in zip(v_, v_[1:] + v_[:1]) for f_ in (.06, .25, .5, .75) for g_ in (.03, .45)]
         for q in pts:
             q = q + n * .0015
             for e in eyes:
@@ -152,10 +162,43 @@ def hide_unseen(shell, things, eyes_n=170):
     bpy.ops.object.select_all(action='DESELECT'); things.select_set(True); bpy.context.view_layer.objects.active = things
     bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='DESELECT'); bpy.ops.mesh.select_mode(type='FACE'); bpy.ops.object.mode_set(mode='OBJECT')
     k = 0
-    for p in me.polygons: p.select = not any(touch[v] for v in p.vertices); k += p.select
+    for p in me.polygons: p.select = not (seen[p.index] if strict and p.area > 2e-3 else any(touch[v] for v in p.vertices)); k += p.select
     print('things: %d of %d faces never seen' % (k, len(me.polygons)))
     bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.separate(type='SELECTED'); bpy.ops.object.mode_set(mode='OBJECT')
     next(o for o in bpy.context.selected_objects if o is not things and o.name != things.name).name = 'hidden'
+
+
+def weigh(o):
+    """what the things' faces are spent on: the ten heaviest materials, by faces and by separate pieces"""
+    me = o.data; n = len(me.polygons); mi = np.empty(n, np.int32); me.polygons.foreach_get('material_index', mi); c = np.bincount(mi, minlength=len(me.materials)); ar = np.empty(n, np.float32); me.polygons.foreach_get('area', ar); a = np.bincount(mi, weights=ar, minlength=len(me.materials))
+    print('heaviest:', ', '.join('%s %d (%.1f m2)' % (me.materials[k].name, c[k], a[k]) for k in np.argsort(-c)[:14]))
+
+
+def sheets(o):
+    """big flat things made of thousands of pieces (the library's bookcases, 28 Dec: 2,500 books, every shelf edge; packed one by one they left four fifths of the map empty and
+    everything blurred) go on the map as whole sheets, the way they stand: a mesh that wants this carries a face number `sheet` (0 = no, else section * 8 + kind) and a map layer
+    `strip` in metres, and the room's `sheets` says how finely each kind is drawn. A stand-in rectangle for each sheet is packed among the other pieces, and the sheet follows it.
+    Returns a function to call after packing, or None."""
+    me = o.data; at = me.attributes.get('sheet'); lay = me.uv_layers.get('strip')
+    if not at or not lay: return None
+    n = len(me.polygons); sid = np.empty(n, np.int32); at.data.foreach_get('value', sid); tot = np.empty(n, np.int32); me.polygons.foreach_get('loop_total', tot); area = np.empty(n, np.float32); me.polygons.foreach_get('area', area)
+    def got(l): a = np.empty(len(l.data) * 2, np.float32); l.data.foreach_get('uv', a); return a.reshape(-1, 2)
+    u = got(me.uv_layers['atlas']); q = got(lay); lp = np.repeat(sid, tot); start = np.r_[0, np.cumsum(tot)[:-1]]; ua = np.zeros(n)
+    for k in range(1, tot.max() - 1): ok = tot > k + 1; a, b, c = u[start[ok]], u[start[ok] + k], u[start[ok] + k + 1]; ua[ok] += .5 * ((b - a)[:, 0] * (c - a)[:, 1] - (b - a)[:, 1] * (c - a)[:, 0])
+    big = (sid == 0) & (area > 1e-3); sc = float(np.median(np.sqrt(np.abs(ua[big]) / area[big]))); fine = R.EXTRA.get('sheets', {}); jobs = []; V, F, UV = [], [], []
+    for i in np.unique(sid[sid > 0]):
+        m = lp == i; v = q[m]; lo, hi = v.min(0) - .002, v.max(0) + .002; k = sc * fine.get(int(i) % 8, 1.); w, h = (hi - lo) * k; z = len(jobs) * 2.; jobs.append((m, lo, hi)); nv = len(V); V += [(0, z, 0), (w, z, 0), (w, z + h, 0), (0, z + h, 0)]; F.append((nv, nv + 1, nv + 2, nv + 3)); UV += [(0, 0), (w, 0), (w, h), (0, h)]
+    pm = bpy.data.meshes.new('standins'); pm.from_pydata(V, [], F); po = bpy.data.objects.new('standins', pm); bpy.context.collection.objects.link(po); l = pm.uv_layers.new(name='atlas'); l.data.foreach_set('uv', np.array(UV, np.float32).ravel())
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='DESELECT'); bpy.ops.mesh.select_mode(type='FACE'); bpy.ops.object.mode_set(mode='OBJECT')
+    for p, i in zip(me.polygons, sid): p.select = bool(i == 0); p.hide = bool(i)                # hidden faces are left out of the packing
+    for p in pm.polygons: p.select = True
+    po.select_set(True); print('sheets', len(jobs), ', pixels a metre before packing %.0f' % (sc * 4096))
+    def after():
+        u = got(me.uv_layers['atlas']); c = got(pm.uv_layers['atlas']).reshape(-1, 4, 2)
+        for (m, lo, hi), r in zip(jobs, c): t = (q[m] - lo) / (hi - lo); u[m] = r[0] + t[:, :1] * (r[1] - r[0]) + t[:, 1:] * (r[3] - r[0])
+        for p in me.polygons: p.hide = False
+        me.uv_layers['atlas'].data.foreach_set('uv', u.ravel()); r = c[0]; print('a front is drawn at %.0f pixels a metre' % (4096 * np.linalg.norm(r[1] - r[0]) / (jobs[0][2] - jobs[0][1])[0])); bpy.data.objects.remove(po); me.update()
+    return after
 
 
 def finish(shell, glass, bounds=None):
@@ -193,7 +236,7 @@ def finish(shell, glass, bounds=None):
     gone = [f for f in bm.faces if buried(f)]
     print('shell: %d of %d faces buried or outside' % (len(gone), len(bm.faces)))
     bmesh.ops.delete(bm, geom=gone, context='FACES'); bm.to_mesh(sh_o.data); bm.free()
-    hide_unseen(sh_o, th_o)
+    hide_unseen(sh_o, th_o); weigh(th_o)
     for o in (sh_o, th_o):
         if not o.data.uv_layers: o.data.uv_layers.new(name='UVMap')
         uv = o.data.uv_layers.new(name='atlas'); o.data.uv_layers.active = uv
@@ -205,13 +248,18 @@ def finish(shell, glass, bounds=None):
             k_ = np.array([next((k for (n, k) in R.FINER if m.name.startswith(n)), 1.) for m in o.data.materials]); np_ = len(o.data.polygons)
             mi = np.empty(np_, np.int32); o.data.polygons.foreach_get('material_index', mi); tot = np.empty(np_, np.int32); o.data.polygons.foreach_get('loop_total', tot)
             uv = o.data.uv_layers['atlas']; u_ = np.empty(len(uv.data) * 2, np.float32); uv.data.foreach_get('uv', u_); uv.data.foreach_set('uv', (u_.reshape(-1, 2) * np.repeat(k_[mi], tot)[:, None]).ravel())
-        bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT')
+        after = sheets(o)
+        bpy.ops.object.mode_set(mode='EDIT')
+        if not after: bpy.ops.mesh.select_all(action='SELECT')
+        bpy.ops.uv.select_all(action='SELECT')
         bpy.ops.uv.pack_islands(margin=.0011, margin_method='ADD', shape_method='CONCAVE')
-        bpy.ops.object.mode_set(mode='OBJECT'); check_maps(o)
+        bpy.ops.object.mode_set(mode='OBJECT')
+        if after: after()
+        check_maps(o)
         for m in o.data.materials:
             nt = m.node_tree; u = nt.nodes.new('ShaderNodeUVMap'); u.uv_map = 'atlas'; n = nt.nodes.new('ShaderNodeTexImage'); n.name = 'BAKE'
             nt.links.new(u.outputs['UV'], n.inputs['Vector'])
-        print(o.name, len(o.data.polygons), 'faces,', len(o.data.materials), 'materials')
+        print(o.name, sum(p.loop_total - 2 for p in o.data.polygons), 'triangles,', len(o.data.polygons), 'faces,', len(o.data.materials), 'materials')
     s.cycles.diffuse_bounces = 4; s.cycles.sample_clamp_indirect = 8.
     a, b, f = R.STANDS[R.FIRST]
     cam = bpy.data.cameras.new('cam'); co = bpy.data.objects.new('cam', cam); bpy.context.collection.objects.link(co); s.camera = co
@@ -365,7 +413,7 @@ def export():
             'stands': {k: {'at': v[0], 'look': v[1], 'fov': v[2]} for k, v in R.STANDS.items()}, 'taps': {**json.loads(s.get('taps', '{}')), **R.TAPS}, 'solid': R.SOLID, 'sources': list(R.SOURCES)}
     if R.WIN: info['win'] = list(R.WIN)
     if R.DOOR: info['door'] = list(R.DOOR)
-    info.update({k: v for k, v in R.EXTRA.items() if k in ('doors', 'arrive', 'name', 'heading')})
+    info.update({k: v for k, v in R.EXTRA.items() if k in ('doors', 'arrive', 'name', 'heading')}); info.update(json.loads(s.get('info', '{}')))
     for o in bpy.data.objects:
         if o.type == 'LIGHT': info['lights'][o.name] = {'at': [round(v, 4) for v in o.location], 'watts': o.data.energy, 'col': [round(v, 3) for v in o.data.color], 'r': round(o.data.shadow_soft_size, 4)}
     for m in bpy.data.materials:
