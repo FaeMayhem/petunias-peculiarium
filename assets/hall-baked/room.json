@@ -53,10 +53,46 @@
    "coat": 0.0,
    "sheen": 0.0
   },
-  "china": {
-   "rough": 0.2,
+  "china-cup": {
+   "rough": 0.16,
    "metal": 0.0,
-   "coat": 0.6,
+   "coat": 0.7,
+   "sheen": 0.0
+  },
+  "china-jar": {
+   "rough": 0.16,
+   "metal": 0.0,
+   "coat": 0.7,
+   "sheen": 0.0
+  },
+  "china-plate": {
+   "rough": 0.16,
+   "metal": 0.0,
+   "coat": 0.7,
+   "sheen": 0.0
+  },
+  "chinagilt": {
+   "rough": 0.25,
+   "metal": 1.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "chinaglaze": {
+   "rough": 0.16,
+   "metal": 0.0,
+   "coat": 0.7,
+   "sheen": 0.0
+  },
+  "clearglass": {
+   "rough": 0.03,
+   "metal": 0.0,
+   "coat": 1.0,
+   "sheen": 0.0
+  },
+  "clearglass-pane": {
+   "rough": 0.02,
+   "metal": 0.0,
+   "coat": 0.0,
    "sheen": 0.0
   },
   "coat28": {
@@ -73,12 +109,6 @@
   },
   "cupback": {
    "rough": 0.8,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "cupglass": {
-   "rough": 0.02,
    "metal": 0.0,
    "coat": 0.0,
    "sheen": 0.0
@@ -486,6 +516,12 @@
    "coat": 0.0,
    "sheen": 0.0
   },
+  "rubyglass": {
+   "rough": 0.03,
+   "metal": 0.0,
+   "coat": 1.0,
+   "sheen": 0.0
+  },
   "runb": {
    "rough": 0.9,
    "metal": 0.0,
@@ -549,16 +585,16 @@
  },
  "tops": {
   "shell": {
-   "gas": 0.43286,
+   "gas": 0.43248,
    "sconce": 3.35547,
    "stair": 0.09113,
    "sky": 3.75391
   },
   "things": {
-   "gas": 10.34244,
-   "sconce": 1.40519,
-   "stair": 4.25391,
-   "sky": 2.49805
+   "gas": 9.64069,
+   "sconce": 1.25195,
+   "stair": 4.33594,
+   "sky": 2.36328
   }
  },
  "lights": {
