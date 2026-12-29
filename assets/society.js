@@ -789,7 +789,7 @@
     G = { out: out, L: L, p: p, art: artEl, bed: bed, lamp: lamp, vine: vineEl, plant: plantEl, furn: furn, rug: rugFloor };
     H.guest(true); if (H.roomTone) H.roomTone(false);
     if (!ls('pec-room-seen')) { ls('pec-room-seen', '1'); setTimeout(function () { rsay('Your room. Make yourself at home. Letters on the desk, behind you.'); }, 900); }
-    if (!PEEK) setTimeout(askDoor, 1600);
+    if (!PEEK) setTimeout(askDoor, 7000);      // after the welcome line has gone
     if (C && !PREVIEW && !PEEK) call('/society/save', { token: token, jars: jarsFound(), rank: rankNow() }).then(function (j) { if (j.ok) remember(null, j.member); }).catch(function () {});
   }
   window.addEventListener('pec-house-leave', function () { if (G) G.out(); });
@@ -832,8 +832,9 @@
   }
   function askDoor() {
     if (PEEK || !G || !me || me.shown === 'name' || ls('pec-door-asked')) return;
-    var o = overlay('soc-paper soc-doorask', '<div class="soc-card"><h2>Your name on your door?</h2><p>Your door in the Lodger Wing says “Occupied” to everyone else. I can paint your name on it instead: <b>' + esc(me.name) + '</b>, for anyone who visits the house to read. It would go on your cup on the Society shelf too.</p>' +
-      '<p class="soc-small">I know who you are either way. I’m the landlady. If you change your mind, it’s under “Change the room”.</p><p class="soc-err" role="alert"></p>' +
+    var o = overlay('soc-paper soc-doorask', '<div class="soc-card"><h2>Your name on your door?</h2><p>Right now your door in the Lodger Wing says “Occupied”. I can paint your name on it instead: <b>' + esc(me.name) + '</b>.</p>' +
+      '<p><b>If I do, everyone else in the house can see it:</b> the other lodgers, and anyone who visits. Your cup on the Society shelf will show it too.</p>' +
+      '<p class="soc-small">You can change this at any time, under “Change the room”. I know who you are either way. I’m the landlady.</p><p class="soc-err" role="alert"></p>' +
       '<div class="soc-btns"><button type="button" class="soc-btn soc-door-no">Leave it as Occupied</button><button type="button" class="soc-btn soc-go soc-door-yes">Paint my name on it</button></div></div>');
     o.querySelector('.soc-door-no').addEventListener('click', function () { ls('pec-door-asked', '1'); o._close(); say('Occupied it is. Nobody will hear it from me.'); });
     o.querySelector('.soc-door-yes').addEventListener('click', function () {
@@ -847,7 +848,7 @@
       return '<fieldset><legend>' + ROOM_LEGEND[k] + '</legend>' + ROOM[k].filter(function (v) { return !(ROOM_KEEP[k] && ROOM_KEEP[k].indexOf(v[0]) > -1) || p[k] === v[0]; }).map(function (v) { return '<label><input type="radio" name="' + k + '" value="' + v[0] + '"' + (p[k] === v[0] ? ' checked' : '') + '> ' + v[1] + '</label>'; }).join('') + '</fieldset>';
     }).join('') + '<fieldset><legend>Furniture</legend>' + FURN.map(function (f) { return '<label><input type="checkbox" name="' + f[0] + '"' + (p[f[0]] === 'yes' ? ' checked' : '') + '> ' + f[1] + '</label>'; }).join('') + '</fieldset>' + '<fieldset><legend>Over the bed</legend>' + ARTS.map(function (v) { return '<label><input type="radio" name="art" value="' + v[0] + '"' + (art === v[0] ? ' checked' : '') + '> ' + v[1] + '</label>'; }).join('') + '</fieldset>' +
       ((me.room && Array.isArray(me.room.gifts) && me.room.gifts.indexOf('records') > -1) ? '<fieldset><legend>Your own records</legend><label style="display:block">A Spotify playlist link for the gramophone<input type="url" name="spotify" inputmode="url" placeholder="https://open.spotify.com/playlist/…" value="' + esc(me.room.spotify ? 'https://open.spotify.com/' + me.room.spotify.replace(':', '/') : '') + '" style="width:100%;min-height:40px;font-size:16px"></label></fieldset>' : '') +
-      (PEEK ? '' : '<fieldset class="soc-doorset"><legend>On your door, in the Lodger Wing</legend><label><input type="radio" name="doorname" value="no"' + (me.shown === 'name' ? '' : ' checked') + '> Occupied</label><label><input type="radio" name="doorname" value="yes"' + (me.shown === 'name' ? ' checked' : '') + '> My name, for every visitor to read (and on my cup)</label></fieldset>') +
+      (PEEK ? '' : '<fieldset class="soc-doorset"><legend>On your door, in the Lodger Wing</legend><label><input type="radio" name="doorname" value="no"' + (me.shown === 'name' ? '' : ' checked') + '> Occupied</label><label><input type="radio" name="doorname" value="yes"' + (me.shown === 'name' ? ' checked' : '') + '> My name. Other lodgers and visitors can see it, here and on my cup</label></fieldset>') +
       '<div class="soc-btns"><button type="button" class="soc-btn soc-repaint">Repaint my cup</button><button type="button" class="soc-btn soc-go">Done</button></div>');
     c.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
     c.querySelector('.soc-repaint').addEventListener('click', function () { c.remove(); paint(false); });
