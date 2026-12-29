@@ -19,6 +19,7 @@ from roombake import *                     # noqa
 import room3d_library as M
 import props_furniture as PF
 import props_glass as GL
+import hall_bake                           # the hall's side of the double doors (its setup() is overwritten by ours, below)
 
 W, D, Hh = 6.0, 6.4, 3.8
 SOURCES = ('gas', 'sconce', 'lamp', 'sky')
@@ -43,7 +44,7 @@ PILES = [(1.62, -2.42, 9, 3, -2.1, 1.), (1.36, -2.02, 4, 8, -1.8, .8),          
 SOLID = {'round': [[-1.4, 2.2, .5], [2.1, -1.5, .62], [2.3, -2.3, .3], [TX - .1, TY + .85, .38]] + [[x, y, .17 + .02 * (n > 8)] for (x, y, n, *_) in PILES],               # the lectern, the wing chair, its lamp, the chair at the table, the piles of books
          'box': [[-3, 3, 2.62, 3.2], [.1, 1.0, 2.05, 3.2], [1.5, 2.4, -1.08, .22], [2.5, 3, -3.2, 1.2], [2.2, 3, 1.0, 2.8], [TX - 1.0, TX + 1.0, TY - .68, TY + .68],
                  [-3, -2.2, -2.3, -.3], [-3, -2.25, .35, 2.15], [-3, -.45, -3.2, -2.62]]}
-FINER = (('spine-otranto', 5.), ('pic', 2.5), ('page', 2.), ('label', 3.), ('carpet', 1.1), ('bookmat', 1.25), ('pilebook', 1.7), ('leather', 1.3), ('decanterglass', .6), ('clearglass', .5), ('greenglass', .5), ('brownglass', .5), ('ticket', 3.), ('spiritglass', .5))
+FINER = (('spine-otranto', 5.), ('etched', 1.6), ('pic', 2.5), ('page', 2.), ('label', 3.), ('carpet', 1.1), ('bookmat', 1.25), ('pilebook', 1.7), ('leather', 1.3), ('decanterglass', .6), ('clearglass', .5), ('greenglass', .5), ('brownglass', .5), ('ticket', 3.), ('spiritglass', .5))
 setup('library', (W, D, Hh), SOURCES, STANDS, TAPS, SOLID, finer=FINER, first='doors', win=WIN, extra={'name': 'The library', 'heading': 180, 'strict': True, 'eyes': [(x / 10, 2.45, z) for x in range(-27, 28, 4) for z in (1.35, 1.65)] + [(2.35, y / 10, z) for y in range(-29, 28, 4) for z in (1.35, 1.65)] + [(x / 10, -2.5, z) for x in range(-27, -4, 4) for z in (1.35, 1.65)] + [(-2.15, y, 1.6) for y in (.7, 1.25, 1.8)],      # noses close to the shelves, so that no book top a visitor could look down on is taken away
               'sheets': {1: 1.5, 2: .35, 3: .4, 4: .4, 5: .4, 6: .4, 7: .5}})
 WOOD = {'col': (.11, .055, .035), 'rough': .35, 'amt': .45, 'coat': .5}; TRIM = {'col': (.09, .045, .03), 'rough': .35, 'amt': .4, 'coat': .5}      # the hall's and the parlor's woodwork, so the rooms match
@@ -340,7 +341,13 @@ def build():
     M.floor_lamp = standing
     def doors(BY, axis, t, w, h, m, frame, knob, name):
         p = door(BY, axis, t, 1.5, h, m, frame, knob, name); p.append(box((.05, .03, h - .02), (t, BY + .096, h / 2), m, .006)); p.append(sph(.035, (t - .11, BY + .12, h * .48), knob)); p.append(sph(.035, (t + .11, BY + .12, h * .48), knob))
-        bpy.data.objects.remove(p[8]); del p[8]; M.HOT[name] = p; return p
+        bpy.data.objects.remove(p[8]); del p[8]
+        for o in p[4:8]: bpy.data.objects.remove(o)                          # etched glass over the bottom panels, as the hall's side of the same doors has it (Marie, 29 Dec: "glass on the hall but wood inside the library?")
+        del p[4:8]; from hall_bake import etched_png as etched; pth = etched()
+        for sx in (-.34, .34):
+            p.append(plane_img(pth, .5, 1.5, (t + sx, BY + .112, 1.48), (math.pi / 2, 0, math.pi), name='etched', rough=.28))
+            for (w_, h_, dx, dz) in ((.56, .035, 0, .765), (.56, .035, 0, -.765), (.035, 1.5, -.2675, 0), (.035, 1.5, .2675, 0)): p.append(box((w_, .05, h_), (t + sx + dx, BY + .095, 1.48 + dz), frame, .012))
+        M.HOT[name] = p; return p
     M.door = doors
     G = {'left': [(WIN[0] - WIN[1] / 2, WIN[0] + WIN[1] / 2, WIN[2] + WIN[3])], 'back': [(.7 - .85, .7 + .85, 2.62)], 'right': [(DG[0] - .01, DG[1] + .01, DG[2] + .012)]}
     shell, brass = adopt(M, G, dado=.95, rail=2.6, look={'wood': WOOD, 'trim': TRIM, 'ctrim': WOOD, 'leather': {'col': (.17, .022, .018), 'rough': .5, 'coat': .1, 'amt': .35}, 'iron': {'col': (.13, .12, .115)}, 'wall': {'col': (.21, .045, .036)}, 'curtain': {'col': (.2, .025, .04), 'sheen': .5}})

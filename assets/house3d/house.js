@@ -217,7 +217,7 @@ async function main(firstRoom) {
     }
     r.weights = weights;
     // the lamps the shader works out a live highlight for: only sources with a place in SRC (the sky has none)
-    const LN = Object.keys(info.lights).filter(n => SRC.includes(n.slice(2).replace(/\d+$/, ''))).sort(), NL = LN.length;
+    const LN = Object.keys(info.lights).filter(n => !info.lights[n].quiet && SRC.includes(n.slice(2).replace(/\d+$/, ''))).sort(), NL = LN.length;
     const lampP = LN.map(n => { const l = info.lights[n], v = Y(l.at); return new THREE.Vector4(v.x, v.y, v.z, l.watts); });
     const lampC = LN.map(n => { const l = info.lights[n]; return new THREE.Vector4(l.col[0], l.col[1], l.col[2], SRC.indexOf(n.slice(2).replace(/\d+$/, ''))); });
     const lampR = LN.map(n => info.lights[n].r);

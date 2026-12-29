@@ -41,11 +41,16 @@ def sky_light(loc, rot, w, h, energy=220, name='L_sky'):
     lo = bpy.data.objects.new(name, ld); bpy.context.collection.objects.link(lo); lo.location = loc; lo.rotation_euler = rot; lo.visible_camera = False; return lo
 
 
-def room_shell_gaps(W, D, Hh, wall, wains, floor, ceil, trim, dado=1.0, rail=2.35, gaps=None):
+def room_shell_gaps(W, D, Hh, wall, wains, floor, ceil, trim, dado=1.0, rail=2.35, gaps=None, floor_hole=None, ceil_hole=None, panels=True):
     """room3d's room_shell, but any number of openings in a wall: gaps = {'left': [(t0, t1, top), ...], ...}. Skirting, dado and
     panels stop at every door and window frame, and the wall above each opening is filled in."""
     gaps = gaps or {}
-    box((W, D, .1), (0, 0, -.05), floor, 0); box((W, D, .1), (0, 0, Hh + .05), ceil, 0)
+    def slab(z, m, hole):                                                    # hole: (x0, x1, y0, y1), a stairwell or a hatch
+        if not hole: box((W, D, .1), (0, 0, z), m, 0); return
+        x0, x1, y0, y1 = hole
+        for (a0, a1, b0, b1) in ((-W / 2, x0, -D / 2, D / 2), (x1, W / 2, -D / 2, D / 2), (x0, x1, -D / 2, y0), (x0, x1, y1, D / 2)):
+            if a1 - a0 > .01 and b1 - b0 > .01: box((a1 - a0, b1 - b0, .1), ((a0 + a1) / 2, (b0 + b1) / 2, z), m, 0)
+    slab(-.05, floor, floor_hole); slab(Hh + .05, ceil, ceil_hole)
     for (nm, sx, sy, along) in (('front', 0, D / 2, 'x'), ('back', 0, -D / 2, 'x'), ('right', W / 2, 0, 'y'), ('left', -W / 2, 0, 'y')):
         L = W if along == 'x' else D; inward = Vector((-sx, -sy, 0)).normalized()
         def at(t, off, z): return (t, sy + inward.y * off, z) if along == 'x' else (sx + inward.x * off, t, z)
@@ -60,7 +65,7 @@ def room_shell_gaps(W, D, Hh, wall, wains, floor, ceil, trim, dado=1.0, rail=2.3
             box(sz(l, .03, dado), at(c, .015, dado / 2), wains, .004)
             box(sz(l, .05, .18), at(c, .025, .09), trim, .006)
             box(sz(l, .06, .05), at(c, .03, dado), trim, .01)
-            n = max(1, int(l / .62))
+            n = max(1, int(l / .62)) if panels else 0
             for k in range(n):
                 tt = t0 + (k + .5) * l / n
                 box(sz(l / n - .12, .02, dado - .38), at(tt, .035, dado / 2 + .04), wains, .012)
@@ -147,7 +152,7 @@ def hide_unseen(shell, things, eyes_n=170):
         if keep(p): seen[p.index] = 1; continue
         c = p.center; n = p.normal; pts = [c] + ([c.lerp(vs[v], .8) for v in p.vertices] if p.area > 4e-4 else [])
         if strict and p.area > 2e-3:
-            v_ = [vs[v] for v in p.vertices]; pts += [a.lerp(b, f_).lerp(c, g_) for a, b in zip(v_, v_[1:] + v_[:1]) for f_ in (.06, .25, .5, .75) for g_ in (.03, .45)]
+            v_ = [vs[v] for v in p.vertices]; pts += [a.lerp(c, g_) for a in v_ for g_ in (.003, .009)]; pts += [a.lerp(b, f_).lerp(c, g_) for a, b in zip(v_, v_[1:] + v_[:1]) for f_ in (.06, .25, .5, .75) for g_ in (.03, .45)]
         for q in pts:
             q = q + n * .0015
             for e in eyes:
@@ -254,8 +259,13 @@ def finish(shell, glass, bounds=None):
         bpy.ops.uv.select_all(action='SELECT')
         bpy.ops.uv.pack_islands(margin=.0011, margin_method='ADD', shape_method='CONCAVE')
         bpy.ops.object.mode_set(mode='OBJECT')
-        if after: after()
-        check_maps(o)
+        if after: after(); check_maps(o)
+        else:
+            for way in (dict(margin=.0011, rotate=False), dict(margin=.0018), None):      # now and then the packing, turning pieces about, lays long thin ones over each other (the bathroom's black tiles, 29 Dec): pack again without turning them
+                try: check_maps(o); break
+                except SystemExit:
+                    if not way: raise
+                    print('packing again,', way); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.pack_islands(margin_method='ADD', shape_method='CONCAVE', **way); bpy.ops.object.mode_set(mode='OBJECT')
         for m in o.data.materials:
             nt = m.node_tree; u = nt.nodes.new('ShaderNodeUVMap'); u.uv_map = 'atlas'; n = nt.nodes.new('ShaderNodeTexImage'); n.name = 'BAKE'
             nt.links.new(u.outputs['UV'], n.inputs['Vector'])
@@ -280,30 +290,113 @@ def gasolier(loc, brass, globe_m, top, arms=3, reach=.4, watts=32, src='gas'):
         sph(.075, (x + ax * reach, y + ay * reach, gz + .04), globe_m, (1, 1, .95)).visible_shadow = False
         light('L_%s%d' % (src, k), (x + ax * reach, y + ay * reach, gz + .04), watts, (1, .78, .5), .075)
 
-def adopt(M, gaps, dado=1.0, rail=2.35, candle=3., look=None):
+def adopt(M, gaps, dado=1.0, rail=2.35, candle=3., look=None, glows=None, place=None, rose=True):
     """use a picture room's own script (tools/room3d_<room>.py, imported as M) instead of modelling the room again (segment 4, the music room). Its
     build() is run as it is, with four of its helpers swapped for this file's: the shell gets a real opening for every door (`gaps`, as in room_shell_gaps) and is
     remembered; every candle's point light joins the source `candle`; gas brackets become `sconce`s; the big soft light the pictures were lit with is left out, so the room
     needs lamps of its own (add them after: gasolier(), sconce()). Flames become glowing things. `look` = {material name: settings} changes a material as it is made (the
-    house's woodwork, say). Returns (shell, brass)."""
+    house's woodwork, say). `glows` = {material name: (glow name, colour, light's colour, strength)} makes a lit thing of the picture room switchable. `place(loc, energy)` answers
+    for each of its point lights: None leaves it out, (name, energy) says which source it belongs to (without it they are all candles). Returns (shell, brass)."""
     st = {'shell': None, 'n': 0, 'k': 0, 'brass': None}; mat0 = M.mat
     def shell_(W_, D_, H_, wall, wains, floor, ceil, trim, **kw):
-        before = set(bpy.data.objects); room_shell_gaps(W_, D_, H_, wall, wains, floor, ceil, trim, dado=dado, rail=rail, gaps=gaps)
-        lathe([(.0, -.06), (.05, -.06), (.12, -.045), (.2, -.02), (.26, -.03), (.34, -.015), (.36, 0)], (0, 0, H_ - .005), mat0('rose', (.6, .55, .46), rough=.85), segs=48)
+        before = set(bpy.data.objects); room_shell_gaps(W_, D_, H_, wall, wains, floor, ceil, trim, dado=dado, rail=rail, gaps=gaps, floor_hole=kw.get('floor_hole'), ceil_hole=kw.get('ceil_hole'), panels=kw.get('wains_panels', True))
+        if rose: lathe([(.0, -.06), (.05, -.06), (.12, -.045), (.2, -.02), (.26, -.03), (.34, -.015), (.36, 0)], (0, 0, H_ - .005), mat0('rose', (.6, .55, .46), rough=.85), segs=48)
         st['shell'] = [o for o in bpy.data.objects if o not in before and o.type == 'MESH']
     def mat_(name, col, *a, **kw):
         kw = {**kw, **((look or {}).get(name) or {})}
+        if glows and name in glows: return glow(*glows[name])
         if name == 'flame': return glow('glow_candle_flame', col, (1, .6, .2), 3.)
         if 'col' in kw: col = kw.pop('col')
         m = mat0(name, col, *a, **kw)
         if name.startswith('brass') and st['brass'] is None: st['brass'] = m
         return m
-    def point_(loc, energy, col=(1, .72, .42), radius=.03, name='lamp'): st['k'] += 1; return light('L_candle%d' % (st['k'] - 1), loc, energy * candle, col, max(radius, .02))
+    def point_(loc, energy, col=(1, .72, .42), radius=.03, name='lamp'):
+        if place:
+            q = place(loc, energy); return light(q[0], loc, q[1], col, max(radius, .02)) if q else None
+        st['k'] += 1; return light('L_candle%d' % (st['k'] - 1), loc, energy * candle, col, max(radius, .02))
     def sconce_(loc, axis, brass, glass, name=None):
         sh = bpy.data.materials.get('glow_sconce_shade') or glow('glow_sconce_shade', (.95, .9, .78), (1, .78, .5), 2.2); x, y, z = loc; W2, D2 = R.W / 2, R.D / 2
         p = (math.copysign(W2 - .006, x), y, z) if axis[0] else (x, math.copysign(D2 - .006, y), z); st['n'] += 1; o = sconce(p, axis, brass, sh, 'L_sconce%d' % (st['n'] - 1)); M.hot('sconce%d' % (st['n'] - 1), *o); return o
     M.room_shell = shell_; M.mat = mat_; M.point = point_; M.gas_sconce = sconce_; M.area = lambda *a, **k: None; M.lamp_at = lambda *a, **k: None
     M.build(); return st['shell'], st['brass']
+
+def drop(M, pred=None, keys=()):
+    """take things of the picture room out again, by what they were tapped as (`keys`) or by asking of each mesh (`pred(object, low corner, high corner)`)"""
+    gone = set(); bpy.context.view_layer.update()
+    for k in keys: gone |= {o.name for o in M.HOT.pop(k, []) if o}
+    if pred:
+        for o in bpy.data.objects:
+            if o.type not in ('MESH', 'CURVE'): continue
+            c = [o.matrix_world @ Vector(q) for q in o.bound_box]
+            if pred(o, [min(v[i] for v in c) for i in range(3)], [max(v[i] for v in c) for i in range(3)]): gone.add(o.name)
+    for k in list(M.HOT): M.HOT[k] = [o for o in M.HOT[k] if o and o.name not in gone]
+    for n in gone: bpy.data.objects.remove(bpy.data.objects[n])
+    return len(gone)
+
+def folds(LX, win, m, cw=.42, waves=9, floor=.03, off=.16):
+    """a pair of curtains drawn back either side of a window in the side wall at LX, hanging in folds from a pole (the parlor's and the library's)"""
+    wt, ww, sill, wh = win; sg = 1 if LX < 0 else -1; out = []
+    for sy in (-1, 1):
+        bm = bmesh.new(); nu, nv = 60, 24; rows = []; z1 = sill + wh + .2
+        for j in range(nv + 1):
+            v = j / nv; z = z1 - v * (z1 - floor)
+            rows.append([bm.verts.new((LX + sg * (off + math.sin(i / nu * math.pi * waves) * (.022 + .02 * v) + math.sin(i / nu * math.pi * 4 + 1) * .012), wt + sy * (ww / 2 + .08 + i / nu * cw), z)) for i in range(nu + 1)])
+        for j in range(nv):
+            for i in range(nu): bm.faces.new((rows[j][i], rows[j][i + 1], rows[j + 1][i + 1], rows[j + 1][i]))
+        me = bpy.data.meshes.new('curtain'); bm.to_mesh(me); bm.free(); o = bpy.data.objects.new('curtain', me); bpy.context.collection.objects.link(o)
+        for p in me.polygons: p.use_smooth = True
+        me.materials.append(m); s = o.modifiers.new('s', 'SOLIDIFY'); s.thickness = .008; out.append(o)
+    return out
+
+def open_window(M, LX, win, trim_, brass=None, curt=None, energy=220, **kw):
+    """a real opening in the side wall at LX (give the wall a gap for it), with room3d's sash frame, the sky's light, and a pole and curtains if there is cloth for them.
+    The wall under it is `under_window()`"""
+    wt, ww, sill, wh = win; sg = 1 if LX < 0 else -1; ws = window(LX, 'y', wt, ww, wh, sill, trim_); bpy.data.objects.remove(ws[0]); out = ws[1:]
+    bpy.context.view_layer.update()
+    for o, k in zip(out, (1., 1., .97, .97, .94, .9, .85, .85)):              # each bar a hair thinner than the one it crosses: faces in one plane hide each other, and leave holes
+        mw = o.matrix_world.copy(); inv = mw.inverted(); P = [mw @ v.co for v in o.data.vertices]; cx = sum(q.x for q in P) / len(P)
+        for v, q in zip(o.data.vertices, P): v.co = inv @ Vector((cx + (q.x - cx) * k, q.y, q.z))
+    if curt:
+        out.append(cyl(.016, ww + .9, (LX + sg * .16, wt, sill + wh + .22), brass, rot=(math.pi / 2, 0, 0), verts=14)); out += [sph(.03, (LX + sg * .16, wt + sy * (ww / 2 + .45), sill + wh + .22), brass) for sy in (-1, 1)]
+        out += folds(LX, win, curt, **kw)
+    sky_light((LX - sg * .2, wt, sill + wh / 2), (0, -sg * math.pi / 2, 0), ww, wh, energy); return out
+
+def under_window(LX, win, wall, wains, trim, dado, panel=False):
+    """the wall under a window, with its wainscot, skirting and rail carried across (the shell's opening runs to the floor): add it to the shell"""
+    wt, ww, sill, wh = win; sg = 1 if LX < 0 else -1; d = min(dado, sill)
+    o = [box((.1, ww, sill), (LX - sg * .05, wt, sill / 2), wall, 0), box((.03, ww, d), (LX + sg * .015, wt, d / 2), wains, 0), box((.05, ww, .18), (LX + sg * .025, wt, .09), trim, 0)]
+    if dado < sill: o.append(box((.06, ww, .05), (LX + sg * .03, wt, dado), trim, 0))
+    return o
+
+def backed(M):
+    """the picture room's little brass labels were flat pictures hanging in the air: give each a plate behind it"""
+    plane0 = M.plane_img
+    def plane_(path, w, h, loc, rot, name=None, **k):
+        o = plane0(path, w, h, loc, rot, name=name or ('label-' + os.path.basename(path)[6:-4].lower() if os.path.basename(path).startswith('label-') else None), **k)
+        if os.path.basename(path).startswith('label-'):
+            from mathutils import Euler
+            n = Euler(rot).to_matrix() @ Vector((0, 0, 1)); b = bpy.data.materials.get('platebrass') or mat('platebrass', (.5, .36, .14), metal=1, rough=.35)
+            box((w + .03, h + .03, .05), tuple(Vector(loc) - n * .0262), b, .004, rot=rot)
+        return o
+    M.plane_img = plane_
+
+def carpet(name, w, l, field, fig, band, gold=(172, 130, 70), px=330, rich=True):
+    """a woven carpet or runner drawn in code: a figured field, a band of stars between gold lines. Colours are (r, g, b); w and l in metres. Returns the picture's path"""
+    c_ = lambda c: tuple(int(v) for v in c[::-1]); W_, L_ = int(w * px), int(l * px); im = np.zeros((L_, W_, 3), np.uint8); im[:] = c_(field); A = cv2.LINE_AA; q = px / 550
+    sx, sy = 120 * q * 1.2, 90 * q * 1.2
+    for y in range(-1, int(L_ / sy) + 2):
+        for x in range(-1, int(W_ / sx) + 2):
+            c = (int((x + (y % 2) * .5) * sx + W_ / 2 % sx), int(y * sy + sy / 2))
+            for k in range(4): cv2.ellipse(im, (c[0] + int(16 * q * 1.2 * math.sin(k * 1.571)), c[1] - int(16 * q * 1.2 * math.cos(k * 1.571))), (int(8 * q * 1.2), int(16 * q * 1.2)), k * 90, 0, 360, c_(fig), -1, A)
+            cv2.circle(im, c, max(2, int(6 * q)), c_(gold), -1, A)
+    g = lambda v: max(1, int(v * q)); dk = tuple(int(v * .5) for v in field)
+    for (i, t, c) in ((0, 34, dk), (34, 6, gold), (40, 96, band), (136, 6, gold), (150, 3, gold)): cv2.rectangle(im, (g(i + t // 2), g(i + t // 2)), (W_ - g(i + t // 2), L_ - g(i + t // 2)), c_(c), g(t))
+    m = 88 * q; nx, ny = max(1, round((W_ - 2 * m) / (98 * q))), max(1, round((L_ - 2 * m) / (98 * q)))
+    P = [(m + k * (W_ - 2 * m) / nx, e) for k in range(nx + 1) for e in (m, L_ - m)] + [(e, m + k * (L_ - 2 * m) / ny) for k in range(1, ny) for e in (m, W_ - m)]
+    for (x, y) in P:
+        for k in range(8): a = k * math.pi / 4; cv2.ellipse(im, (int(x + 15 * q * math.cos(a)), int(y + 15 * q * math.sin(a))), (g(13), g(6)), math.degrees(a), 0, 360, c_(gold) if k % 2 else c_([min(255, v + 45) for v in gold]), -1, A)
+        cv2.circle(im, (int(x), int(y)), g(6), c_(band), -1, A)
+    im = im * (1 + np.random.default_rng(4).normal(0, .07, (L_, W_, 1))); p = os.path.join(TEX, 'carpet-%s.png' % name); cv2.imwrite(p, np.clip(im, 0, 255).astype(np.uint8)); return p
 
 def boxes_from_hot(M, pad=.02, skip=()):
     """the tap boxes, from what the picture room's script marked with hot(): the room in metres that each thing fills. Call before finish(); kept in the scene for the export"""
@@ -420,7 +513,7 @@ def export():
     if R.DOOR: info['door'] = list(R.DOOR)
     info.update({k: v for k, v in R.EXTRA.items() if k in ('doors', 'arrive', 'name', 'heading')}); info.update(json.loads(s.get('info', '{}')))
     for o in bpy.data.objects:
-        if o.type == 'LIGHT': info['lights'][o.name] = {'at': [round(v, 4) for v in o.location], 'watts': o.data.energy, 'col': [round(v, 3) for v in o.data.color], 'r': round(o.data.shadow_soft_size, 4)}
+        if o.type == 'LIGHT': info['lights'][o.name] = {'at': [round(v, 4) for v in o.location], 'watts': o.data.energy, 'col': [round(v, 3) for v in o.data.color], 'r': round(o.data.shadow_soft_size, 4), **({'quiet': 1} if o.data.get('quiet') else {})}
     for m in bpy.data.materials:
         if not m.use_nodes or 'Principled BSDF' not in m.node_tree.nodes: continue
         b = m.node_tree.nodes['Principled BSDF']; nt = m.node_tree
