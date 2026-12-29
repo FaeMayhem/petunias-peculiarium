@@ -20,7 +20,7 @@
     out: function () { if (house) { var g = inRoom(); if (!(g && press(g.querySelector('.rm-study, .soc-g-out')))) press('.house .h-out'); } else if (window.__pb && window.__pb.leave) window.__pb.leave(); else { var a = $('a[data-out], .r3-out, .ch-out, #back'); if (a) location.href = a.href; } },
     notebook: function () { press('.nb-btn'); },
     keys: function () {
-      if (mine()) { if (house && window.PeculiariumRooms && window.PeculiariumRooms.keys) window.PeculiariumRooms.keys(); else location.href = root + 'index.html?room=study&keys=1'; return; }
+      if (mine()) { if (house && window.PeculiariumRooms && window.PeculiariumRooms.keys) window.PeculiariumRooms.keys(); else if (window.__pb && window.__pb.keys) window.__pb.keys(); else location.href = root + 'index.html?room=study&keys=1'; return; }
       if (window.PeculiariumNotebook) window.PeculiariumNotebook.open('keys');
     },
     closer: function () { if (house) zoom(1.25); else if (!press('#pb-fwd:not(:disabled)')) track('ArrowUp', 2) || wheel(-200); },

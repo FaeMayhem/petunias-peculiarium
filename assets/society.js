@@ -440,28 +440,10 @@
   var ROOM_KEEP = { wall: ['dragon', 'lace'], quilt: ['scales', 'roses'] };
   var ROOM_LEGEND = { wall: 'Wallpaper', quilt: 'Quilt', rug: 'Rug', lamp: 'Lamp', vine: 'At the window', plant: 'On the dresser' };
   function roomPrefs() { var r = (me && me.room) || {}; return { wall: r.wall || 'damask', quilt: r.quilt || 'crazy', rug: r.rug || 'none', lamp: r.lamp || 'oil', vine: r.vine || 'none', plant: r.plant || 'none', trunk: r.trunk || 'none', chair: r.chair || 'none', readlamp: r.readlamp || 'none', shelves: r.shelves || 'none', stand: r.stand || 'none', gifts: Array.isArray(r.gifts) ? r.gifts : [], note: r.note || '' }; }
-  function openRoom(direct) {
+  function openRoom() {
     if (!hasRoom() || G) return;
     var name = me.name || 'C.';
-    var R = window.PeculiariumRooms;
-    if (direct || !R) { landingThen(name, buildRoom); return; }
-    // the landing: the other side of the study door, with her name card on it. Your room, or down the stairs (11 Dec)
-    var land = el('div', 'soc-landing soc-landing-pick', document.body, '<div class="soc-land-scene"><img src="assets/house/wall-door.png?v=3d1" alt=""><span class="soc-namecard">' + esc(name) + '</span><span class="soc-land-lamp"></span></div>' +
-      '<p class="soc-land-cap">The landing</p><div class="soc-land-btns"><button type="button" class="soc-btn" data-go="room">Your room</button><button type="button" class="soc-btn" data-go="down">Out on the landing</button><button type="button" class="soc-btn soc-land-back" data-go="back">Back into the study</button></div>');
-    requestAnimationFrame(function () { land.classList.add('on'); });
-    // the door with your name on it is a door: tap it to go in (Marie, 19 Dec)
-    var doorEl = land.querySelector('.soc-land-scene');
-    doorEl.setAttribute('role', 'button'); doorEl.tabIndex = 0; doorEl.setAttribute('aria-label', 'Your door, with your name on it. Tap to go in.');
-    doorEl.addEventListener('click', function () { land.querySelector('[data-go="room"]').click(); });
-    doorEl.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); doorEl.click(); } });
-    land.querySelectorAll('[data-go]').forEach(function (b) {
-      b.addEventListener('click', function () {
-        var go = b.dataset.go;
-        if (go === 'back') { land.classList.remove('on'); setTimeout(function () { land.remove(); }, 400); return; }
-        land.classList.add('through');
-        setTimeout(function () { if (go === 'room') buildRoom(); else R.go('land', 'door'); land.remove(); }, calm() ? 100 : 800);
-      });
-    });
+    landingThen(name, buildRoom);
   }
   function landingThen(name, fn) {
     var land = el('div', 'soc-landing', document.body, '<div class="soc-land-scene"><img src="assets/house/wall-door.png?v=3d1" alt=""><span class="soc-namecard">' + esc(name) + '</span><span class="soc-land-lamp"></span></div><p class="soc-land-cap">The landing</p>');

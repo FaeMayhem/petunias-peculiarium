@@ -880,7 +880,8 @@ async function main(firstRoom) {
     const b = new Uint8Array(4); renderer.readRenderTargetPixels(S.rt, Math.floor(v.x * S.rt.width), Math.floor(v.y * S.rt.height), 1, 1, b); const d = b[0] / 256 + b[1] / 65536 + b[2] / 16777216; return v.z - S.P.value.z * 2 <= d ? 1 : 0; }
   // the bar's Out: through this room's own way out (`out` in house.json), walking there as if you'd tapped it
   const leave = () => { const k = R && R.spec.out; if (k && R.spec.doors[k]) through(k, R.spec.doors[k]); };
-  window.__pb = { leave, sunAt, enter, through, rooms: () => Object.keys(house.rooms), current: () => R && R.id, seen: () => R.seen, flameSaw: () => R.flameSaw, way: () => R && R.way, look: () => lookAt(R), on: () => R.on, set, go: d => R.go(d), bank: b => bank(R, b), shine: () => shine(R), draw, tap, under, boxes: () => R.boxes, SAY: () => R.SAY, prop: k => R.props.find(p => p.k === k), size: () => R.info.size, use: id => R.use(id), straighten, grid: () => R.grid, goTo: (x, z) => R.goTo(x, z), walking: () => !!(R && R.walk), busy: () => busy,
+  const keys = () => keyRing(R && R.id, id => { if (busy) return; busy = true; $('pb-dark').classList.add('on'); enter(id).then(() => { busy = false; }, () => { busy = false; location.href = 'lab/house.html?room=' + id; }); });
+  window.__pb = { leave, keys: mine ? keys : null, sunAt, enter, through, rooms: () => Object.keys(house.rooms), current: () => R && R.id, seen: () => R.seen, flameSaw: () => R.flameSaw, way: () => R && R.way, look: () => lookAt(R), on: () => R.on, set, go: d => R.go(d), bank: b => bank(R, b), shine: () => shine(R), draw, tap, under, boxes: () => R.boxes, SAY: () => R.SAY, prop: k => R.props.find(p => p.k === k), size: () => R.info.size, use: id => R.use(id), straighten, grid: () => R.grid, goTo: (x, z) => R.goTo(x, z), walking: () => !!(R && R.walk), busy: () => busy,
     state: () => ({ room: R && R.id, on: { ...R.on }, banked: R.banked, at: [+pos.x.toFixed(2), +pos.z.toFixed(2)], yaw, frames, running: !!R.timer, tris: R.tris, day: { level: +day.level.toFixed(3), alt: +day.alt.toFixed(1), cloud: day.cloud }, sun: R.sun ? { k: +R.sun.k.toFixed(3), alt: +(R.sun.alt || 0).toFixed(1), facing: +(R.sun.c || 0).toFixed(2), open: R.sun.open, bounce: +R.sun.bounce.toFixed(2) } : null, panels: R.panels.map(p => p.el.style.visibility), held: { geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures } }),
     stand: (x, y, z, yw, p) => { pos.set(x, z, -y); yaw = yw; pitch = p; draw(); }, view: (y, p) => { yaw = y; pitch = p; draw(); }, hours: hoursNow, renderer, scene, camera };
   void r0;
@@ -1164,7 +1165,20 @@ function flatRoom(id, why) {
   const way = (spec.doors || {})[spec.out], a = document.querySelector('a[data-out]'), nx = way && house.rooms[way.to]; if (a && way) { a.href = nx && (nx.open || mine) ? 'lab/house.html?room=' + way.to + '&from=' + way.at : 'index.html?room=' + (way.page || (nx || {}).page || 'hall'); a.textContent = '← ' + way.label; }
   box.append(pic, views, things); document.body.append(box); show(0); if (why) say(why);
   (spec.scripts || []).forEach(u => { if (document.querySelector('script[src="' + u + '"]')) return; const x = document.createElement('script'); x.src = u; document.head.appendChild(x); });      // the room's own sounds and shelves, here too
-  if (!window.__pb) window.__pb = {}; window.__pb.flat = id;
+  if (!window.__pb) window.__pb = {}; window.__pb.flat = id; window.__pb.keys = mine ? () => keyRing(id) : null;
+}
+
+/* ---------- Marie's keys, opened where she stands (29 Dec): the same ring as in the picture rooms (assets/keyring.js). `walk` takes her to another 3D room without a new page ---------- */
+function keyRing(here, walk) {
+  const G = window.PecKeyring; if (!G || !mine) return; const at = here === 'parlor' ? 'frontparlor' : here;
+  HOUSEHOLD.card('My keys', G.keys.map(([r, name]) => [name, () => {
+    for (let j = 0; j < 7; j++) HOUSEHOLD.tone(2600 + Math.random() * 2600, 0.2, 'triangle', 0.035, null, j * 0.045);
+    if (r === at) return; const id = r === 'frontparlor' ? 'parlor' : r === 'parlor' ? null : r;
+    if (id && house.rooms[id]) { if (walk) walk(id); else location.href = 'lab/house.html?room=' + id; return; }
+    location.href = G.pages[r] || (r === 'copps' ? 'lab/copps-hill.html' : 'index.html?room=' + (r === 'max' || r === 'cassidy' ? 'peek-' + r : r));
+  }]), { list: 'ul', head: 'Every door in the house, on one ring. Two of them are mine alone.' });
+  const ul = document.querySelector('.pb-card ul'); if (!ul) return; ul.classList.add('ring');
+  [...ul.querySelectorAll('button')].forEach((b, i) => { const c = G.keys[i][2]; b.classList.toggle('here', G.keys[i][0] === at); b.innerHTML = `<svg viewBox="0 0 64 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="${c}" stroke-width="4"/><circle cx="12" cy="12" r="3" fill="${c}"/><path d="M21 12h36v5h-5v-3h-4v4h-5v-4h-4" fill="none" stroke="${c}" stroke-width="4" stroke-linejoin="round"/></svg><span></span>`; b.lastChild.textContent = G.keys[i][1]; });
 }
 
 /* ---------- a note to Marie (from the old parlor, 16 Dec: if something misbehaves in here, tell her) ---------- */

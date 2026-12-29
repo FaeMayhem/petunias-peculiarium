@@ -4,7 +4,7 @@ const { test, before, after } = require('node:test'), assert = require('node:ass
 const T = require('./lib/house'), root = path.join(__dirname, '..'), read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 const plan = JSON.parse(read('assets/house-plan/plan.json')), svg = read('backstage-7q2x.html').match(/<svg class="house-map"[\s\S]*?<\/svg>/)[0];
 const onSvg = [...svg.matchAll(/href="([^"]+)"/g)].map((m) => m[1]), id = (h) => h === './' ? 'study' : /house\.html\?room=parlor/.test(h) ? 'frontparlor' : (h.match(/^\.\/\?room=([a-z0-9-]+)/) || [])[1] || h;
-const rooms = read('assets/rooms.js'), keys = [...rooms.slice(rooms.indexOf('var KEYS = ['), rooms.indexOf("']];", rooms.indexOf('var KEYS = ['))).matchAll(/\['([a-z0-9]+)', '/g)].map((m) => m[1]);
+const rooms = read('assets/keyring.js'), keys = [...rooms.slice(rooms.indexOf('keys: ['), rooms.indexOf("']],", rooms.indexOf('keys: ['))).matchAll(/\['([a-z0-9]+)', '/g)].map((m) => m[1]);
 const LAB = { copps: 'lab/copps-hill.html', theatre: 'lab/theatre.html', room3d: 'lab/marie-room-3d.html', sandbox: 'lab/sandbox.html', archive: 'lab/archive.html', board: 'lab/board.html', petunia3d: 'lab/petunia-3d.html' };
 test('every key opens a room on the backstage plan, and no room is on the plan twice', () => {
   const at = onSvg.map(id); assert.ok(keys.length > 30, 'keys: ' + keys.length); assert.equal(new Set(at).size, at.length, 'twice: ' + at.filter((r, i) => at.indexOf(r) !== i));

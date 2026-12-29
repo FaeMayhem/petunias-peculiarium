@@ -196,9 +196,8 @@
       // 16 Dec (Marie): no barrier to the house. Take the key from the hook beside the door and the door opens for anyone.
       function hasKey() { try { return localStorage.getItem('pec-housekey') === '1' || localStorage.getItem('pec-curator') === '1'; } catch (e) { return false; } }
       var door = hot(faces.back, hasKey() ? 'The study door, out into the house' : 'The study door. It is locked.', 296, 178, 528, 800, function (b) {
-        var So = window.PeculiariumSociety;                     // a Society member's room key fits it
-        if (So && So.hasRoom()) { latch(); So.openRoom(); return; }
-        if (hasKey() && window.PeculiariumRooms) { latch(); window.PeculiariumRooms.go('land', 'door'); return; }   // onto the landing, where the study is (29 Dec 2026; it used to open into the hall, a floor below)
+        var So = window.PeculiariumSociety;                     // a Society member's room key fits it. Everyone steps straight out onto the landing (Marie, 29 Dec: not in front of a door with your own name on it)
+        if ((hasKey() || (So && So.hasRoom())) && window.PeculiariumRooms) { latch(); window.PeculiariumRooms.go('land', 'door'); return; }   // onto the landing, where the study is (29 Dec 2026; it used to open into the hall, a floor below)
         b.classList.add('rattle'); setTimeout(function () { b.classList.remove('rattle'); }, 600); knock();
         if (!hasKey()) { ring.classList.add('h-glint'); say(pickLine('doorkey', ['Locked. There’s a key on the hook, just to the left.', 'Locked. You’ll want the iron key off the hook beside it.'])); return; }
         say(pickLine('door', ['Locked. You could always try the keyhole.', 'Locked. That door opens when it’s ready, and not before.', 'Not yet. Keep listening to the show; the house will let you know.', 'That door has opinions about you. Come back another night.']) + ' <a href="ledger.html#carry">Already a member? Bring your cup.</a>', true);
