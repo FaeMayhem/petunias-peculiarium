@@ -290,18 +290,21 @@ async function main(firstRoom) {
       #endif
       diffuseColor.a = clamp( mix( ${glass[0].toFixed(2)}, ${glass[1].toFixed(2)}, pbE1 ) + max( pbHi.r, max( pbHi.g, pbHi.b ) ), 0.0, 1.0 ); }` : drink ? `
       { vec3 pbWn = inverseTransformDirection( geometryNormal, viewMatrix ), pbWv = inverseTransformDirection( geometryViewDir, viewMatrix ), pbWp = cameraPosition - pbWv * length( vViewPosition );
-      float pbR = max( vPbBody.w, 0.003 ); vec2 pbO = pbWp.xz - vPbBody.xy; vec3 pbIn = refract( - pbWv, pbWn, 0.75 );                                  // into the drink
+      float pbR = max( vPbBody.w, 0.003 ); vec2 pbO = pbWp.xz - vPbBody.xy;
+      if ( dot( pbO, pbO ) > 1e-8 ) pbWn = normalize( vec3( normalize( pbO ) * length( pbWn.xz ), pbWn.y ).xzy );   // a drink is round: its side faces straight out from its middle, whatever flat pieces it is built of (they drew a wedge of light in a glass)
+      vec3 pbIn = refract( - pbWv, pbWn, 0.75 );                                  // into the drink
       float pbQa = max( dot( pbIn.xz, pbIn.xz ), 1e-4 ), pbQb = dot( pbO, pbIn.xz ), pbQc = min( dot( pbO, pbO ) - pbR * pbR, 0.0 );
       float pbT = ( - pbQb + sqrt( max( pbQb * pbQb - pbQa * pbQc, 0.0 ) ) ) / pbQa, pbTb = pbIn.y < - 1e-3 ? max( ( vPbBody.z - pbWp.y ) / pbIn.y, 0.0 ) : 1e3;   // across to its far side, or down to its floor
-      vec2 pbEx = normalize( pbO + pbIn.xz * min( pbT, pbTb ) + 1e-5 ); vec3 pbNe = pbTb < pbT ? vec3( 0.0, - 1.0, 0.0 ) : vec3( pbEx.x, 0.0, pbEx.y ); pbT = min( min( pbT, pbTb ), pbR * 3.0 );
+      vec2 pbEx = normalize( pbO + pbIn.xz * min( pbT, pbTb ) + 1e-5 ); float pbFl = clamp( ( pbT - pbTb ) / ( 0.6 * pbR ) + 0.5, 0.0, 1.0 ); vec3 pbNe = normalize( mix( vec3( pbEx.x, 0.0, pbEx.y ), vec3( 0.0, - 1.0, 0.0 ), pbFl ) ); pbT = min( min( pbT, pbTb ), pbR * 3.0 );   // side and floor meet in a curve, not a corner (a corner drew a hard wedge in a wine glass)
+      float pbTe = 0.09 * ( 1.0 - exp( - pbT / 0.09 ) );                                                                                              // depth counts for less and less, so a glass is plainly amber and a full decanter doesn't go red
       vec3 pbOut = refract( pbIn, - pbNe, 1.33 ); if ( dot( pbOut, pbOut ) < 0.5 ) pbOut = reflect( pbIn, pbNe );                                   // and out again
       vec3 pbPe = pbWp + pbIn * pbT, pbSee = pbOut.y < - 0.02 ? pbPe + pbOut * min( ( vPbBody.z - 0.004 - pbPe.y ) / pbOut.y, 0.6 ) - pbNearC.xyz : pbPe + pbOut * 0.35 - pbNearC.xyz;   // where that line lands: on the table under it, or out in the room
       vec3 pbBack = mix( pbIrr * 0.5, textureCube( pbNear, pbSee, ${DRINK.blur.toFixed(2)} ).rgb, pbNearC.w );
-      vec3 pbK = clamp( ${d.drink ? 'vec3( ' + d.drink.map(c => (+c).toFixed(3)).join(', ') + ' )' : 'pow( diffuseColor.rgb, vec3( 0.6 ) )'}, 0.003, 0.995 ), pbTr = pow( pbK, vec3( pbT / 0.08 ) ); float pbSide = pbNe.y < - 0.5 ? 0.25 : 1.0;   // the more drink in the way, the deeper its colour
+      vec3 pbK = clamp( ${d.drink ? 'vec3( ' + d.drink.map(c => (+c).toFixed(3)).join(', ') + ' )' : 'pow( diffuseColor.rgb, vec3( 0.6 ) )'}, 0.003, 0.995 ), pbTr = pow( pbK, vec3( pbTe / 0.08 ) ); float pbSide = mix( 1.0, 0.25, pbFl ), pbTop = 1.0 - smoothstep( 0.25, 0.6, pbWn.y );   // no streak seen down through the drink's flat top; the more drink in the way, the deeper its colour
       vec3 pbGl = vec3( 0.0 ), pbCt = vec3( vPbBody.x, pbPe.y, vPbBody.y ), pbLd;                                                                    // a round drink is a lens: each lamp's light, and the window's, gathers into a bright streak on the side away from it
-      ${LN.map((n, i) => `pbLd = pbLp[ ${i} ].xyz - pbCt; pbGl += pbLc[ ${i} ].rgb * ( pbLp[ ${i} ].w * pbW.${srcOf(n)} * pbTopI.${srcOf(n)} / ( 4.0 * PI * PI * max( dot( pbLd, pbLd ), 0.05 ) ) * pbSide * pow( saturate( dot( pbEx, - normalize( pbLd.xz ) ) ), ${DRINK.tight.toFixed(1)} ) );`).join('\n      ')}
-      pbLd = pbSkyL.xyz - pbCt; pbGl += pbSky * ( pbSkyL.w / ( 4.0 * PI * PI * max( dot( pbLd, pbLd ), 0.05 ) ) * pbSide * pow( saturate( dot( pbEx, - normalize( pbLd.xz ) ) ), ${DRINK.tight.toFixed(1)} ) );
-      vec3 pbKs = pow( pbK, vec3( 0.8 + pbT * 11.5 ) ); float pbDeep = 1.0 - dot( pbTr, vec3( 0.3, 0.6, 0.1 ) ), pbRim = pbWn.y > 0.5 ? pow( saturate( length( pbO ) / pbR ), 12.0 ) : 0.0;   // its colour at this depth; how much is in the way; the bright ring where its top meets the glass
+      ${LN.map((n, i) => `pbLd = pbLp[ ${i} ].xyz - pbCt; pbGl += pbLc[ ${i} ].rgb * ( pbLp[ ${i} ].w * pbW.${srcOf(n)} * pbTopI.${srcOf(n)} / ( 4.0 * PI * PI * max( dot( pbLd, pbLd ), 0.05 ) ) * pbSide * pbTop * pow( saturate( dot( pbEx, - normalize( pbLd.xz ) ) ), ${DRINK.tight.toFixed(1)} ) );`).join('\n      ')}
+      pbLd = pbSkyL.xyz - pbCt; pbGl += pbSky * ( pbSkyL.w / ( 4.0 * PI * PI * max( dot( pbLd, pbLd ), 0.05 ) ) * pbSide * pbTop * pow( saturate( dot( pbEx, - normalize( pbLd.xz ) ) ), ${DRINK.tight.toFixed(1)} ) );
+      vec3 pbKs = pow( pbK, vec3( 0.8 + pbTe * 11.5 ) ); float pbDeep = 1.0 - dot( pbTr, vec3( 0.3, 0.6, 0.1 ) ), pbRim = pbWn.y > 0.5 ? pow( saturate( length( pbO ) / pbR ), 12.0 ) : 0.0;   // its colour at this depth; how much is in the way; the bright ring where its top meets the glass
       totalEmissiveRadiance += pbReal( pbBack * pbTr * ${DRINK.back.toFixed(2)} + pbKs * ( pbGl * ${DRINK.gather.toFixed(2)} + pbIrr * ( ${DRINK.body.toFixed(2)} * pbDeep + ${DRINK.rim.toFixed(2)} * pbRim + ${DRINK.floor.toFixed(2)} * ( 1.0 - pbSide ) ) ) );
       material.diffuseColor = vec3( 0.0 ); }` : ''));
       };
@@ -520,9 +523,10 @@ async function main(firstRoom) {
   function nearShot(r) {                                                   // called before a frame is drawn: only if the light has changed since the last one, and only if a drink is in view
     camera.updateMatrixWorld(); nearSees.setFromProjectionMatrix(nearM.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); if (!nearSees.intersectsSphere(r.nearBall)) return;
     r.nearDue = false; r.nearC.value.w = r.way ? 0 : 1; if (r.way) return;
-    if (r.mirror) r.mirror.visible = false; if (r.backdrop) r.backdrop.visible = true; r.drinks.forEach(o => { o.visible = false; });
+    const hid = r.drinks.concat(r.painted.filter(p => glassOf(p[1])).map(p => p[0])).filter(o => o.visible);   // the drinks, and all glass: seen from this close their own bottles and glasses were bright slivers, and showed in the drink as a wedge of light
+    if (r.mirror) r.mirror.visible = false; if (r.backdrop) r.backdrop.visible = true; hid.forEach(o => { o.visible = false; });
     r.near.update(renderer, scene); r.nearU.value = r.nearRT.texture; r.nearShots = (r.nearShots || 0) + 1;
-    r.drinks.forEach(o => { o.visible = true; }); if (r.backdrop) r.backdrop.visible = false; if (r.mirror) r.mirror.visible = true;
+    hid.forEach(o => { o.visible = true; }); if (r.backdrop) r.backdrop.visible = false; if (r.mirror) r.mirror.visible = true;
   }
   function shine(r) {
     r.weights(); if (r.mirror) r.mirror.visible = false; if (r.backdrop) r.backdrop.visible = true;
