@@ -3,7 +3,7 @@
  "rooms": {
   "parlor": {
    "dir": "assets/parlor-baked/",
-   "v": "?v=7",
+   "v": "?v=8",
    "name": "The front parlor",
    "first": "door",
    "wait": "Into the parlor…",
