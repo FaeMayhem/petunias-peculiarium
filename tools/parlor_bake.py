@@ -31,8 +31,9 @@ DEST = os.path.join(ROOT, 'assets', 'parlor-baked')
 BLEND = os.path.join(WORK, 'scene.blend')
 W, D, Hh = 5.4, 5.0, 3.2
 SOURCES = ('gas', 'fire', 'lamp', 'sky', 'sconce')
-DIM = {'bark': .1, 'sherry': .3}                                  # the logs sit inside the fire's own light, which bleached them pale; the page takes their light down so they read as charred wood
+DIM = {'bark': .1, 'liq-sherry': .75}                                  # the logs sit inside the fire's own light, which bleached them pale; the page takes their light down so they read as charred wood
 WIN = (-.1, 1.15, 1.0, 1.65)                        # the street window, in the left wall: its middle along the wall, width, sill height, height
+DRINK = {}                                                          # a clear drink (29 Dec): a room may overrule a drink's colour here, as `drink` in room.json (the colour 8 cm of it gives). The sherry's is in DRINKS in assets/house3d/house.js, shared with the library's amontillado
 GROUPS = {'shell': 4096, 'things': 4096}           # the size of each mesh's colour map
 STAND = ((.35, -1.9, 1.5), (0, 2.5, 1.15), 52)       # where the visitor first stands, what they look at, and the lens (degrees, up and down)
 # THE WHOLE ROOM (28 Dec 2026, segment 1 of the rebuild). Which way is which: the house fronts north, and the street window is in the
@@ -205,10 +206,10 @@ def pier_table(loc, ang, wood, brass):
     parts = PF.turned_table(loc, ang, wood, w=1.0, d=.42, h=.8, drawer=False)
     x, y, z = loc; P = PF._placer(loc, ang)
     parts.append(box((.5, .32, .01), P(0, 0, .805), brass, .003, rot=(0, 0, ang)))
-    glass = mat('decanterglass', (.95, .95, .93), rough=.04, coat=.8, transmission=.95); sherry = mat('sherry', (.42, .13, .025), rough=.1, coat=.6)
-    parts.append(lathe([(.03, 0), (.07, .02), (.075, .12), (.05, .18), (.02, .22), (.022, .29), (.035, .31), (.02, .33), (.0, .34)], P(-.1, 0, .81), glass, segs=28))
-    parts.append(lathe([(.025, 0), (.062, .02), (.067, .11), (.0, .13)], P(-.1, 0, .815), sherry, segs=28))                                        # the sherry in it
-    for dx in (.08, .18): parts.append(lathe([(.02, 0), (.022, .005), (.012, .02), (.012, .08), (.03, .1), (.038, .16), (.035, .18)], P(dx, .04 * (1 if dx > .1 else -1), .81), glass, segs=20))
+    import props_glass as GL                                                                    # remade 29 Dec (Marie: the old one "looks like a ghost of itself"): cut glass, a silver tag, sherry you can see, a glass poured for each of you
+    f_ = ang - math.pi / 2; cg = GL.glass_m('clearglass', (.62, .68, .66)); gilt = mat('decantergilt', (.8, .58, .2), metal=1, rough=.25)
+    parts += GL.cart_glass('sherry', P(-.1, .01, .811), f_ + math.pi, brass, flip=FLIP)
+    for (u, v) in ((.07, -.05), (.165, .02)): parts += GL.wineglass(P(u, v, .811), cg, .14, .031, GL.liquid_m('liq-sherry', (.9, .55, .03), (1, .72, .08)), 'sherry', gilt=gilt)
     return parts
 
 def sconce(loc, ax, brass, shade_m, name):
@@ -231,7 +232,7 @@ def footstool(loc, ang, wood, uph):
     return parts
 
 
-FINER = (('canary', 3.), ('beadeye', 3.), ('beak', 3.), ('tea-', 4.), ('teachina', 3.), ('sugar', 3.), ('dial', 3.), ('pic', 2.8), ('china', 2.6), ('clearglass', .6), ('ivory', 1.5), ('tiles', 1.4), ('carpet', 1.3), ('redv', .8), ('wains', .9))
+FINER = (('canary', 3.), ('beadeye', 3.), ('beak', 3.), ('tea-', 4.), ('teachina', 3.), ('sugar', 3.), ('dial', 3.), ('pic', 2.8), ('china', 2.6), ('clearglass', .6), ('label-ticket', 6.), ('ivory', 1.5), ('tiles', 1.4), ('carpet', 1.3), ('redv', .8), ('wains', .9))
 
 def check_maps(o, N=4096):
     """no piece may share its place on the map with another: count the dots that two islands both claim, and stop if there are more than a few edge ones"""
@@ -624,6 +625,7 @@ def export():
         b = m.node_tree.nodes['Principled BSDF']; nt = m.node_tree
         d = {'rough': round(b.inputs['Roughness'].default_value, 3), 'metal': round(b.inputs['Metallic'].default_value, 3), 'coat': round(b.inputs['Coat Weight'].default_value, 3), 'sheen': round(b.inputs['Sheen Weight'].default_value, 3)}
         if m.name in DIM: d['dim'] = DIM[m.name]
+        if m.name in DRINK: d['drink'] = list(DRINK[m.name])
         if m.name.startswith('glow_'): d['glow'] = m.name.split('_')[1]; d['emit'] = [round(v, 3) for v in b.inputs['Emission Color'].default_value[:3]] + [m['emit']]; d.update({'own': [round(v, 3) for v in b.inputs['Base Color'].default_value[:3]]} if not any(w in m.name for w in ('_sky_', '_flame', '_embers')) else {})   # its colour when it is out
         info['mats'][m.name] = d
         for n in list(nt.nodes):                                                          # plain materials for the file: the page lays the baked maps on

@@ -15,9 +15,13 @@ import { Reflector } from '../vendor/three/Reflector.js';
 import { MeshoptDecoder } from '../vendor/three/meshopt_decoder.module.js';
 
 const $ = id => document.getElementById(id);
-const HV = '?v=9', MAXL = 4;                                             // MAXL: baked lights a room may add up besides the sky (the shader's vec4); group lamps in the bake if a room has more
+const HV = '?v=10', MAXL = 4;                                             // MAXL: baked lights a room may add up besides the sky (the shader's vec4); group lamps in the bake if a room has more
 /* how solid a glass is, seen straight on and at its edge, where you look through more of it (tools/props_glass.py names them). A lamp's shine on it is always solid. */
 const GLASS = { clearglass: [0.07, 0.5], spiritglass: [0.16, 0.5], greenglass: [0.6, 0.97], brownglass: [0.62, 0.97], decanterglass: [0.12, 0.5], rubyglass: [0.42, 0.9], bottleglass: [0.12, 0.5], lanternglass: [0.1, 0.45] };
+/* a clear drink (see drinkBody): how much the room seen through it is blurred, how strongly light gathers on its far side and how tightly, and a little glow of its own */
+const DRINKQ = new URLSearchParams(location.search), DRINK = { blur: DRINKQ.get('dblur') === null ? 0.5 : +DRINKQ.get('dblur'), back: +DRINKQ.get('dback') || 1.5, gather: +DRINKQ.get('dgather') || 0.45, tight: +DRINKQ.get('dtight') || 40, body: DRINKQ.get('dbody') === null ? 0.3 : +DRINKQ.get('dbody'), rim: DRINKQ.get('drim') === null ? 0.5 : +DRINKQ.get('drim'), floor: DRINKQ.get('dfloor') === null ? 0.15 : +DRINKQ.get('dfloor'), day: DRINKQ.get('dday') === null ? 0.7 : +DRINKQ.get('dday') };
+/* the colour 8 cm of a drink gives to what is seen through it, by its material's name. The parlor's sherry and the library's amontillado share `liq-sherry` (Marie, 29 Dec: "more orange gold or browner like pale tea"; pale gold read as juice, lighter amber as worse; then "Darker", which also took the inner glow down). A room can overrule one with `drink` in its room.json; a drink not listed takes its baked paint */
+const DRINKS = { 'liq-sherry': (DRINKQ.get('dtint') || '0.27,0.12,0.013').split(',').map(Number) };
 const glassOf = name => GLASS[name.replace(/[-.].*$/, '')] || (name.includes('glass') ? [0.35, 0.6] : null);
 let curator = false; try { curator = localStorage.getItem('pec-curator') === '1'; } catch (e) {}
 const mine = curator || !!window.__pbOpen;
@@ -158,7 +162,7 @@ async function main(firstRoom) {
   let dirty = true, raf = 0, frames = 0;
   const draw = () => { dirty = true; if (!raf) raf = requestAnimationFrame(frame); };
   function frame(now) {
-    raf = 0; if (!dirty || !R) return; dirty = false; place(); if (R.skyPanels) R.skyPanels(); renderer.render(scene, camera); frames++;
+    raf = 0; if (!dirty || !R) return; dirty = false; place(); if (R.skyPanels) R.skyPanels(); if (R.nearDue) nearShot(R); renderer.render(scene, camera); frames++;
     if (R.walk) stride(now); if (R.turn) turning(now);
   }
   let pos = new THREE.Vector3(), yaw = 0, pitch = 0, zoom = 1, home = new THREE.Vector3(), yaw0 = 0, pitch0 = 0;
@@ -203,7 +207,7 @@ async function main(firstRoom) {
     const [gltf, ...maps] = await Promise.all([new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(D + 'room.glb' + V),
       ...GR.flatMap(g => [tex('alb-' + g + '.webp', true), ...SRC.concat(SKY).map(s => tex('lm-' + g + '-' + s + '.webp', false))])]);
     const NS = SRC.length + 1 + SKY.length, T = {}; GR.forEach((g, i) => { const lm = maps.slice(i * NS + 1, i * NS + NS); T[g] = { alb: maps[i * NS], lm: lm.slice(0, SRC.length), sky: lm[SRC.length], w: { value: new THREE.Vector4() }, skyw: { value: new THREE.Vector3() } }; });
-    const r = { id, spec, info, SRC, GR, T, on: startLevels(id, SRC), flick: 1, banked: false, glowMats: [], made: {}, plainMade: {}, painted: [], solids: [], outside: [], lits: [], flames: [], panels: [], boxes: [], props: [], disposables: [], fov: info.fov, way: 0, seen: [], flameSaw: [] };
+    const r = { id, spec, info, SRC, GR, T, on: startLevels(id, SRC), flick: 1, banked: false, glowMats: [], made: {}, plainMade: {}, painted: [], solids: [], outside: [], lits: [], flames: [], panels: [], boxes: [], props: [], disposables: [], fov: info.fov, way: 0, seen: [], flameSaw: [], drinks: [], nearU: { value: null }, nearC: { value: new THREE.Vector4() } };
     maps.forEach(t => r.disposables.push(t));
     // the real sun (a room with a window and `sun` in house.json): its patch is worked out live, see sunSet(); what bounces off the patch is one more baked map, in the next free place
     r.sun = spec.sun && info.win && !q.get('nosun') ? { M: { value: new THREE.Matrix4() }, map: { value: black }, C: { value: new THREE.Vector4() }, L: { value: new THREE.Vector3(0, 1, 0) }, P: { value: new THREE.Vector4() }, T: { value: new THREE.Vector2() }, k: 0, bounce: 0, at: -1, tops: null } : null;
@@ -263,6 +267,23 @@ async function main(firstRoom) {
       vec4 lightMapTexel = vec4( pbIrr * PI, 1.0 );`)
       .replace(B, '').replace(R1, 'radiance += pbReal( getIBLRadiance( geometryViewDir, geometryNormal, material.roughness ) ) * pbSO;').replace(R2, 'clearcoatRadiance += pbReal( getIBLRadiance( geometryViewDir, geometryClearcoatNormal, material.clearcoatRoughness ) ) * pbSO;');
     const lmOr = (g, i) => T[g].lm[i] || black;
+    /* A clear drink (29 Dec; Marie: "pale gold sherry you can see through, deeper in colour where it's thicker, with light catching in it"). The drink is not
+       painted. Each point of it is worked out: the line of sight bends going in (water bends light by 1.33), crosses the drink, and bends again going out, and
+       what shows is the room in that direction (the all-round picture the polish already uses, so nothing is drawn twice), coloured by how much drink it came
+       through. `drink` in room.json is the colour 8 cm of it gives; without one, its baked paint is taken. Each lamp, and the window, gathers on the side away from
+       it. For that the page needs each pool's middle, floor and width: found once here, and kept with its points (two numbers for the middle, the floor, the width). */
+    function drinkBody(o) {
+      const ge = o.geometry, P = ge.attributes.position, N = ge.attributes.normal, n = P.count, v = new THREE.Vector3(), nm = new THREE.Matrix3().getNormalMatrix(o.matrixWorld);
+      const W = new Float32Array(n * 3), up = new Uint8Array(n), par = new Int32Array(n), at = new Map(), ix = ge.index, find = i => { while (par[i] !== i) i = par[i] = par[par[i]]; return i; };
+      for (let i = 0; i < n; i++) { v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld); W.set([v.x, v.y, v.z], i * 3); const k = Math.round(v.x * 5e3) + ',' + Math.round(v.y * 5e3) + ',' + Math.round(v.z * 5e3);
+        par[i] = at.has(k) ? at.get(k) : (at.set(k, i), i); up[i] = N && v.fromBufferAttribute(N, i).applyMatrix3(nm).normalize().y > 0.7 ? 1 : 0; }
+      for (let i = 0, m = ix ? ix.count : n; i + 2 < m; i += 3) { const a = find(ix ? ix.getX(i) : i); par[find(ix ? ix.getX(i + 1) : i + 1)] = a; par[find(ix ? ix.getX(i + 2) : i + 2)] = a; }   // each pool is the points joined to one another
+      const pools = {}, out = new Float32Array(n * 4);
+      for (let i = 0; i < n; i++) { const b = pools[find(i)] || (pools[find(i)] = [1e9, -1e9, 1e9, -1e9, 1e9, -1e9, 0]); for (let k = 0; k < 3; k++) { b[k * 2] = Math.min(b[k * 2], W[i * 3 + k]); b[k * 2 + 1] = Math.max(b[k * 2 + 1], W[i * 3 + k]); } }
+      for (let i = 0; i < n; i++) { const b = pools[find(i)]; if (W[i * 3 + 1] > b[3] - 0.003) b[6] = Math.max(b[6], Math.hypot(W[i * 3] - (b[0] + b[1]) / 2, W[i * 3 + 2] - (b[4] + b[5]) / 2)); }   // how wide its top is
+      for (let i = 0; i < n; i++) { const b = pools[find(i)], ax = (b[0] + b[1]) / 2, az = (b[4] + b[5]) / 2; out.set([ax, az, b[2], up[i] ? b[6] : Math.max(0.003, Math.hypot(W[i * 3] - ax, W[i * 3 + 2] - az))], i * 4); }
+      ge.setAttribute('pbBody', new THREE.BufferAttribute(out, 4));
+    }
     function material(name, g) {
       const key = g + '|' + name; if (r.made[key]) return r.made[key];
       const d = info.mats[name] || { rough: 0.6, metal: 0, coat: 0 }, coat = d.coat >= 0.4 && !q.get('nocoat'), nap = d.sheen >= 0.25 && !q.get('nonap');
@@ -276,17 +297,37 @@ async function main(firstRoom) {
         sh.uniforms.pbLmB = { value: lmOr(g, 1) }; sh.uniforms.pbLmC = { value: lmOr(g, 2) }; sh.uniforms.pbW = T[g].w; sh.uniforms.pbLmE = { value: lmOr(g, 3) }; sh.uniforms.pbLmD = { value: T[g].sky || black }; sh.uniforms.pbSky = T[g].skyw; sh.uniforms.pbDim = { value: d.dim || 1 };
         if (r.sun) { sh.uniforms.pbSunM = r.sun.M; sh.uniforms.pbSunMap = r.sun.map; sh.uniforms.pbSunC = r.sun.C; sh.uniforms.pbSunL = r.sun.L; sh.uniforms.pbSunP = r.sun.P; sh.uniforms.pbSunT = r.sun.T;
           sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform mat4 pbSunM; varying vec3 vPbSun;').replace('#include <project_vertex>', '#include <project_vertex>\n  vPbSun = ( pbSunM * modelMatrix * vec4( transformed, 1.0 ) ).xyz;'); }
+        if (drink) { const sk = info.lights.L_sky, tp = info.tops[g]; sh.uniforms.pbSkyL = { value: sk && tp.sky ? new THREE.Vector4(...Y(sk.at).toArray(), sk.watts / tp.sky) : new THREE.Vector4() }; sh.uniforms.pbTopI = { value: new THREE.Vector4(...[0, 1, 2, 3].map(i => 1 / (tp[SRC[i]] || 1e9))) }; sh.uniforms.pbNear = r.nearU; sh.uniforms.pbNearC = r.nearC;
+          sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 pbBody; varying vec4 vPbBody;').replace('#include <project_vertex>', '#include <project_vertex>\n  vPbBody = pbBody;'); }
         sh.uniforms.pbLp = { value: lampP }; sh.uniforms.pbLc = { value: lampC }; sh.uniforms.pbLr = { value: lampR }; sh.uniforms.pbShine = shineU;
-        sh.fragmentShader = sh.fragmentShader.replace('#include <lightmap_pars_fragment>', `#include <lightmap_pars_fragment>\nuniform sampler2D pbLmB, pbLmC, pbLmD, pbLmE; uniform vec4 pbW; uniform vec3 pbSky; uniform float pbDim; uniform vec4 pbLp[ ${Math.max(1, NL)} ]; uniform vec4 pbLc[ ${Math.max(1, NL)} ]; uniform float pbLr[ ${Math.max(1, NL)} ]; uniform float pbShine;\n${r.sun ? SUNF : ''}\nvec3 pbReal( vec3 v ) { return vec3( v.r > 0.0 ? min( v.r, 60.0 ) : 0.0, v.g > 0.0 ? min( v.g, 60.0 ) : 0.0, v.b > 0.0 ? min( v.b, 60.0 ) : 0.0 ); }`)
+        sh.fragmentShader = sh.fragmentShader.replace('#include <lightmap_pars_fragment>', `#include <lightmap_pars_fragment>\nuniform sampler2D pbLmB, pbLmC, pbLmD, pbLmE; uniform vec4 pbW; uniform vec3 pbSky; uniform float pbDim; uniform vec4 pbLp[ ${Math.max(1, NL)} ]; uniform vec4 pbLc[ ${Math.max(1, NL)} ]; uniform float pbLr[ ${Math.max(1, NL)} ]; uniform float pbShine;\n${drink ? 'varying vec4 vPbBody; uniform vec4 pbSkyL; uniform vec4 pbTopI; uniform samplerCube pbNear; uniform vec4 pbNearC;' : ''}\n${r.sun ? SUNF : ''}\nvec3 pbReal( vec3 v ) { return vec3( v.r > 0.0 ? min( v.r, 60.0 ) : 0.0, v.g > 0.0 ? min( v.g, 60.0 ) : 0.0, v.b > 0.0 ? min( v.b, 60.0 ) : 0.0 ); }`)
           .replace('#include <lights_fragment_maps>', chunk + (glass ? `
       { float pbE1 = 1.0 - saturate( dot( geometryNormal, geometryViewDir ) ); pbE1 *= pbE1; vec3 pbHi = reflectedLight.directSpecular;
       #ifdef USE_CLEARCOAT
         pbHi += clearcoatSpecularDirect;
       #endif
       diffuseColor.a = clamp( mix( ${glass[0].toFixed(2)}, ${glass[1].toFixed(2)}, pbE1 ) + max( pbHi.r, max( pbHi.g, pbHi.b ) ), 0.0, 1.0 ); }` : drink ? `
-      material.diffuseColor *= mix( 0.55, 1.05, pow( 1.0 - saturate( dot( geometryNormal, geometryViewDir ) ), 3.0 ) );` : ''));
+      { vec3 pbWn = inverseTransformDirection( geometryNormal, viewMatrix ), pbWv = inverseTransformDirection( geometryViewDir, viewMatrix ), pbWp = cameraPosition - pbWv * length( vViewPosition );
+      float pbR = max( vPbBody.w, 0.003 ); vec2 pbO = pbWp.xz - vPbBody.xy;
+      if ( dot( pbO, pbO ) > 1e-8 ) pbWn = normalize( vec3( normalize( pbO ) * length( pbWn.xz ), pbWn.y ).xzy );   // a drink is round: its side faces straight out from its middle, whatever flat pieces it is built of (they drew a wedge of light in a glass)
+      vec3 pbIn = refract( - pbWv, pbWn, 0.75 );                                  // into the drink
+      float pbQa = max( dot( pbIn.xz, pbIn.xz ), 1e-4 ), pbQb = dot( pbO, pbIn.xz ), pbQc = min( dot( pbO, pbO ) - pbR * pbR, 0.0 );
+      float pbT = ( - pbQb + sqrt( max( pbQb * pbQb - pbQa * pbQc, 0.0 ) ) ) / pbQa, pbTb = pbIn.y < - 1e-3 ? max( ( vPbBody.z - pbWp.y ) / pbIn.y, 0.0 ) : 1e3;   // across to its far side, or down to its floor
+      vec2 pbEx = normalize( pbO + pbIn.xz * min( pbT, pbTb ) + 1e-5 ); float pbFl = clamp( ( pbT - pbTb ) / ( 0.6 * pbR ) + 0.5, 0.0, 1.0 ); vec3 pbNe = normalize( mix( vec3( pbEx.x, 0.0, pbEx.y ), vec3( 0.0, - 1.0, 0.0 ), pbFl ) ); pbT = min( min( pbT, pbTb ), pbR * 3.0 );   // side and floor meet in a curve, not a corner (a corner drew a hard wedge in a wine glass)
+      float pbTe = 0.09 * ( 1.0 - exp( - pbT / 0.09 ) );                                                                                              // depth counts for less and less, so a glass is plainly amber and a full decanter doesn't go red
+      vec3 pbOut = refract( pbIn, - pbNe, 1.33 ); if ( dot( pbOut, pbOut ) < 0.5 ) pbOut = reflect( pbIn, pbNe );                                   // and out again
+      vec3 pbPe = pbWp + pbIn * pbT, pbSee = pbOut.y < - 0.02 ? pbPe + pbOut * min( ( vPbBody.z - 0.004 - pbPe.y ) / pbOut.y, 0.6 ) - pbNearC.xyz : pbPe + pbOut * 0.35 - pbNearC.xyz;   // where that line lands: on the table under it, or out in the room
+      vec3 pbBack = mix( pbIrr * 0.5, textureCube( pbNear, pbSee, ${DRINK.blur.toFixed(2)} ).rgb, pbNearC.w );
+      vec3 pbK = clamp( ${(d.drink || DRINKS[name]) ? 'vec3( ' + (d.drink || DRINKS[name]).map(c => (+c).toFixed(3)).join(', ') + ' )' : 'pow( diffuseColor.rgb, vec3( 0.6 ) )'}, 0.003, 0.995 ), pbTr = pow( pbK, vec3( pbTe / 0.08 ) ); float pbSide = mix( 1.0, 0.25, pbFl ), pbTop = 1.0 - smoothstep( 0.25, 0.6, pbWn.y );   // no streak seen down through the drink's flat top; the more drink in the way, the deeper its colour
+      vec3 pbGl = vec3( 0.0 ), pbCt = vec3( vPbBody.x, pbPe.y, vPbBody.y ), pbLd;                                                                    // a round drink is a lens: each lamp's light, and the window's, gathers into a bright streak on the side away from it
+      ${LN.map((n, i) => `pbLd = pbLp[ ${i} ].xyz - pbCt; pbGl += pbLc[ ${i} ].rgb * ( pbLp[ ${i} ].w * pbW.${srcOf(n)} * pbTopI.${srcOf(n)} / ( 4.0 * PI * PI * max( dot( pbLd, pbLd ), 0.05 ) ) * pbSide * pbTop * pow( saturate( dot( pbEx, - normalize( pbLd.xz ) ) ), ${DRINK.tight.toFixed(1)} ) );`).join('\n      ')}
+      pbLd = pbSkyL.xyz - pbCt; pbGl += pbSky * ( pbSkyL.w / ( 4.0 * PI * PI * max( dot( pbLd, pbLd ), 0.05 ) ) * pbSide * pbTop * pow( saturate( dot( pbEx, - normalize( pbLd.xz ) ) ), ${DRINK.tight.toFixed(1)} ) );
+      vec3 pbKs = pow( pbK, vec3( 0.8 + pbTe * 11.5 ) ); float pbDeep = 1.0 - dot( pbTr, vec3( 0.3, 0.6, 0.1 ) ), pbRim = pbWn.y > 0.5 ? pow( saturate( length( pbO ) / pbR ), 12.0 ) : 0.0;   // its colour at this depth; how much is in the way; the bright ring where its top meets the glass
+      float pbCalm = 1.0 - ${DRINK.day.toFixed(2)} * saturate( dot( pbD * pbD * pbD * pbSky * pbDim, vec3( 0.3, 0.6, 0.1 ) ) / max( dot( pbIrr, vec3( 0.3, 0.6, 0.1 ) ), 1e-4 ) );   // by day the window's light made the same drink far paler than by lamplight; Marie chose the lamplit look, so daylight glows in it less
+      totalEmissiveRadiance += pbReal( pbBack * pbTr * ( ${DRINK.back.toFixed(2)} * ( 0.6 + 0.4 * pbCalm ) ) + pbCalm * pbKs * ( pbGl * ${DRINK.gather.toFixed(2)} + pbIrr * ( ${DRINK.body.toFixed(2)} * pbDeep + ${DRINK.rim.toFixed(2)} * pbRim + ${DRINK.floor.toFixed(2)} * ( 1.0 - pbSide ) ) ) );
+      material.diffuseColor = vec3( 0.0 ); }` : ''));
       };
-      m.customProgramCacheKey = () => 'pb' + id + (r.sun ? 'S' : '') + (coat ? 'c' : nap ? 'n' : 's') + (glass ? 'g' + glass.join() : drink ? 'd' : '');
+      m.customProgramCacheKey = () => 'pb' + id + (r.sun ? 'S' : '') + (coat ? 'c' : nap ? 'n' : 's') + (glass ? 'g' + glass.join() : drink ? 'd' + (d.drink || name) : '');
       r.disposables.push(m); return (r.made[key] = m);
     }
     function plain(name, g) {
@@ -315,6 +356,7 @@ async function main(firstRoom) {
       if (g === 'glows') {
         const d = info.mats[o.material.name] || {}; const m = new THREE.MeshBasicMaterial(); o.geometry.computeBoundingBox(); const c = o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld).getCenter(new THREE.Vector3());
         m.userData = { glow: d.glow || 'gas', emit: d.emit || [1, 0.8, 0.5, 2], own: d.own || null, frost: /_frost/.test(o.material.name), body: { value: new THREE.Vector3() }, flame: /_flame/.test(o.material.name) && !d.own, at: [c.x, -c.z, c.y] }; if (d.own) m.onBeforeCompile = shadeOwn(m.userData.body, dayFrom); r.glowMats.push(m); o.material = m; r.disposables.push(m); return; }
+      if (o.material.name.startsWith('liq')) { drinkBody(o); r.drinks.push(o); }
       r.painted.push([o, o.material.name, g || 'things']); o.material = material(o.material.name, g || 'things');
     });
     /* the overmantel mirror, where a room has one */
@@ -346,7 +388,7 @@ async function main(firstRoom) {
     scene.remove(r.root); if (r.mirror) { scene.remove(r.mirror); r.mirror.getRenderTarget().dispose(); r.mirror.material.dispose(); r.mirror.geometry.dispose(); }
     r.outside.forEach(o => { scene.remove(o); o.geometry.dispose(); o.material.dispose(); }); r.flames.forEach(m => { scene.remove(m); m.geometry.dispose(); m.material.dispose(); });
     r.props.forEach(p => scene.remove(p.mesh)); r.panels.forEach(p => p.el.remove()); r.disposables.forEach(d => { try { d.dispose(); } catch (e) {} });
-    if (r.sun && r.sun.rt) { r.sun.rt.dispose(); r.sun.scene.clear(); } if (r.envRT) r.envRT.dispose(); if (r.cubeRT) r.cubeRT.dispose(); if (r.nzTex) r.nzTex.dispose(); if (r.pm) r.pm.dispose();
+    if (r.sun && r.sun.rt) { r.sun.rt.dispose(); r.sun.scene.clear(); } if (r.envRT) r.envRT.dispose(); if (r.cubeRT) r.cubeRT.dispose(); if (r.nearRT) r.nearRT.dispose(); if (r.nzTex) r.nzTex.dispose(); if (r.pm) r.pm.dispose();
     $('pb-list').textContent = ''; $('pb-lamps').textContent = ''; r.disposed = true;
   }
 
@@ -494,10 +536,24 @@ async function main(firstRoom) {
   function shineSetup(r) {
     r.cubeRT = new THREE.WebGLCubeRenderTarget(128, { type: THREE.HalfFloatType }); r.cube = new THREE.CubeCamera(0.1, 20, r.cubeRT);
     const c = r.info.stands[r.spec.first || 'door'] || { at: r.info.stand }; r.cube.position.set(0, 1.35, Y(c.at).z * 0.4); r.pm = r.pm || new THREE.PMREMGenerator(renderer); r.envRT = null;
+    if (r.drinks.length) {                                               // a second, small all-round picture from where the drinks stand: it is what you see through them (see drinkBody). Taken when the light changes, never per frame
+      const b = new THREE.Box3(); r.drinks.forEach(o => b.expandByObject(o)); const m = b.getCenter(new THREE.Vector3());
+      r.nearRT = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }); r.near = new THREE.CubeCamera(0.015, 20, r.nearRT); r.near.position.set(m.x, b.max.y + 0.03, m.z); r.nearC.value.set(m.x, b.max.y + 0.03, m.z, 0); r.nearBall = b.getBoundingSphere(new THREE.Sphere());
+    }
+  }
+  const nearSees = new THREE.Frustum(), nearM = new THREE.Matrix4();
+  window.__pbDrink = () => R && { pools: R.drinks.length, shots: R.nearShots || 0, due: !!R.nearDue, on: R.nearC.value.w };   // for the tests
+  function nearShot(r) {                                                   // called before a frame is drawn: only if the light has changed since the last one, and only if a drink is in view
+    camera.updateMatrixWorld(); nearSees.setFromProjectionMatrix(nearM.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); if (!nearSees.intersectsSphere(r.nearBall)) return;
+    r.nearDue = false; r.nearC.value.w = r.way ? 0 : 1; if (r.way) return;
+    const hid = r.drinks.concat(r.painted.filter(p => glassOf(p[1])).map(p => p[0]), r.props.filter(p => p.wet).map(p => p.mesh)).filter(o => o.visible);   // the drinks, and all glass: seen from this close their own bottles and glasses were bright slivers, and showed in the drink as a wedge of light
+    if (r.mirror) r.mirror.visible = false; if (r.backdrop) r.backdrop.visible = true; hid.forEach(o => { o.visible = false; });
+    r.near.update(renderer, scene); r.nearU.value = r.nearRT.texture; r.nearShots = (r.nearShots || 0) + 1;
+    hid.forEach(o => { o.visible = true; }); if (r.backdrop) r.backdrop.visible = false; if (r.mirror) r.mirror.visible = true;
   }
   function shine(r) {
     r.weights(); if (r.mirror) r.mirror.visible = false; if (r.backdrop) r.backdrop.visible = true; const wet = r.props.filter(p => p.wet && p.mesh.visible); wet.forEach(p => { p.mesh.visible = false; });
-    r.cube.update(renderer, scene); wet.forEach(p => { p.mesh.visible = true; }); if (r.backdrop) r.backdrop.visible = false; const next = r.pm.fromCubemap(r.cubeRT.texture);
+    r.cube.update(renderer, scene); wet.forEach(p => { p.mesh.visible = true; }); r.nearDue = !!r.near; if (r.backdrop) r.backdrop.visible = false; const next = r.pm.fromCubemap(r.cubeRT.texture);
     Object.values(r.made).forEach(m => { m.envMap = r.way ? null : next.texture; m.envMapIntensity = +q.get('env') || 1; m.needsUpdate = !r.envRT; });
     if (r.envRT) r.envRT.dispose(); r.envRT = next; if (r.mirror) r.mirror.visible = true;
   }
