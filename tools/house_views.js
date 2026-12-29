@@ -6,6 +6,7 @@ const T = require('../tests/lib/house'), { execSync } = require('child_process')
   const house = await T.open(), v = await T.visitor(house, 'desktop', { 'pec-curator': '1' }, { viewport: { width, height } }), p = v.page; p.on('console', (m) => { if (/house3d|error/i.test(m.type() + m.text())) console.log(m.text().slice(0, 400)); });
   await p.goto('/lab/house.html?still=1&room=' + room + qs); await p.waitForFunction((r) => window.__pb && window.__pb.current && window.__pb.current() === r, room, { timeout: 60000 });
   await p.addStyleTag({ content: '.pbar,.say,.pb-bar{display:none!important}' }); console.log(JSON.stringify(await p.evaluate(() => [window.__pb.seen(), window.__pb.flameSaw(), window.__pb.state()])));
+  if (process.env.PEC_ON) await p.evaluate((l) => l.split(',').forEach((x) => { const [k, v] = x.split(':'); window.__pb.set(k, +v); }), process.env.PEC_ON);      // PEC_ON="gas:1,lamp:0": the lamps as you want them
   let i = 0; for (const w of vs.split(';')) { await p.evaluate((w) => window.__pb.stand(...w), w.split(',').map(Number)); await p.waitForTimeout(900); await p.screenshot({ path: `/tmp/hv${i++}.png`, timeout: 120000 }); }
   console.log('errors', JSON.stringify(v.seen.errors), 'missing', JSON.stringify(v.seen.missing)); await v.close(); await house.close(); const c = Math.min(2, i);
   execSync(`python3 -c "

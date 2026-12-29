@@ -17,7 +17,7 @@ for (const room of Object.keys(HOUSE.rooms)) test(`${room}: everything tappable 
       P.stand(x, -z, 1.5, Math.atan2(-d.x, -d.z), Math.max(-1.1, Math.min(1.1, Math.atan2(d.y, Math.hypot(d.x, d.z))))); const s = c.project((P.under(0, 0), P.camera)), o = P.under((s.x + 1) / 2 * innerWidth, (1 - s.y) / 2 * innerHeight); if (o && o.k === b.k) { left.delete(b.k); break; } } }
     return [...left]; });
   assert.deepEqual(missed, []);
-  const doors = Object.keys(HOUSE.rooms[room].doors).filter((k) => !HOUSE.rooms[room].doors[k].locked).concat(['plate', 'book', 'cupboard', 'case'], room === 'wing' ? ['door-left-0', 'door-left-1'] : room === 'bath' ? ['jug', 'wc'] : []);   // (the jug is already pouring when the washstand was tapped a moment before; one pull of the chain in six answers a few seconds late)   // (Max's and Cassidy's doors open for the curator) the four before ask the Society's shelf, or lead away: they have tests of their own
+  const doors = Object.keys(HOUSE.rooms[room].doors).filter((k) => !HOUSE.rooms[room].doors[k].locked).concat(['plate', 'book', 'cupboard', 'case', 'roll'], room === 'wing' ? ['door-left-0', 'door-left-1'] : room === 'bath' ? ['jug', 'wc'] : []);   // (the jug is already pouring when the washstand was tapped a moment before; one pull of the chain in six answers a few seconds late)   // (Max's and Cassidy's doors open for the curator) the four before ask the Society's shelf, or lead away: they have tests of their own
   const dumb = await p.evaluate((doors) => { const P = window.__pb, ids = [...new Set(P.boxes().map((b) => b.id))].filter((k) => !doors.includes(k)); return ids.filter((k) => { document.getElementById('pb-say').textContent = ''; P.use(k); const c = document.querySelector('.pb-card,.pg-wrap'), t = document.getElementById('pb-say').textContent + (c ? c.textContent : ''); if (c) c.remove(); return t.length < 10 || /\u2014|undefined/.test(t); }); }, doors);
   assert.deepEqual(dumb, []); assert.deepEqual(await p.evaluate(() => Object.keys(window.__pb.SAY()).filter((k) => !window.__pb.boxes().some((b) => b.id === k))), [], 'a line with nothing to tap'); assert.deepEqual(her.seen.errors, []); assert.deepEqual(her.seen.missing, []);
 });
@@ -99,7 +99,7 @@ const inRooms = (name) => { const src = fs.readFileSync(path.join(ROOT, 'assets/
 const inHouse = (name) => { const m = fs.readFileSync(path.join(ROOT, 'assets/house3d/house.js'), 'utf8').match(new RegExp('^const ' + name + ' = ([\\s\\S]*?[\\]}]);$', 'm')); return new Function('return ' + m[1])(); };
 test('the calendar’s things say the same in both houses: pins, souvenirs, the Works’ jars, the bar cart, the plan chest', () => {
   assert.deepEqual(inHouse('PINS'), inRooms('PINS').map((p) => [p[0], p[3], p[4]])); assert.deepEqual(inHouse('SOUVENIRS'), inRooms('SOUV').map((s) => [s[0], s[1], s[3]])); assert.deepEqual(inHouse('BAR'), inRooms('BAR')); for (const n of ['MIRROR', 'MDEF', 'MPET']) assert.deepEqual(inHouse(n), inRooms(n), n); assert.deepEqual(inHouse('MAPS'), inRooms('MAPS'));
-  const O = inRooms('ORGANS'), here = Object.keys(O).filter((k) => ['library', 'map', 'music', 'wing'].includes(O[k][0])); assert.deepEqual(inHouse('JARS'), Object.fromEntries(here.map((k) => [k, [O[k][3], O[k][4]]]))); here.forEach((k) => assert.ok(HOUSE.rooms[O[k][0]].spots[k], 'nowhere to stand the ' + k));
+  const O = inRooms('ORGANS'), here = Object.keys(O).filter((k) => ['library', 'map', 'music', 'wing', 'attic'].includes(O[k][0])); assert.deepEqual(inHouse('JARS'), Object.fromEntries(here.map((k) => [k, [O[k][3], O[k][4]]]))); here.forEach((k) => assert.ok(HOUSE.rooms[O[k][0]].spots[k], 'nowhere to stand the ' + k));
   const R = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/map-baked/room.json'), 'utf8')); inHouse('PINS').forEach((p) => assert.ok(R.pins[p[1]], 'no place on the great chart for ' + p[1])); inHouse('SOUVENIRS').forEach((s, i) => assert.ok(fs.existsSync(path.join(ROOT, 'assets/rooms/souv-' + i + '.png')), s[1]));
 });
 test('pins and souvenirs come out on their story’s day, stand on the shelves, and answer', async () => {
@@ -159,6 +159,8 @@ test('the lodgers’ doors carry names, the linen cupboard opens, and the way go
 
 /* visitors */
 const HOLDER = { 'pec-old-rooms': '', 'pec-housekey': '1', 'pec-house-turned': '1', 'pec-games': { signed: true, house: false, works: false }, 'pec-specimens': { splinter: 5 } };
+const MEMBER = (tester) => Object.assign({}, HOLDER, { 'pec-member': 'tok', 'pec-member-info': { id: 6, name: 'Max', pattern: 'moths', painted: true, tester } });
+const LET = { society: MEMBER(false), penelope: MEMBER(true) };                                  // a room with a list: someone who is on it
 const picture = (pg, room) => pg.waitForFunction((r) => window.PeculiariumRooms && window.PeculiariumRooms.current() === r, room, { timeout: 40000 });
 const at3d = async (q, room) => { await q.waitForURL(new RegExp('lab/house\\.html\\?.*room=' + room), { timeout: 40000 }); await ready(q, room); };
 test('the doors of the house open onto the 3D rooms for a visitor with the house key, and lead on to the picture rooms and back', async () => {
@@ -212,7 +214,7 @@ test('the old parlors’ addresses still arrive at the new one, and nothing in t
   assert.deepEqual(files.filter((f) => /experiment\.html|assets\/experiment|parlor-baked\.html|parlorbaked/.test(fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/<!--[\s\S]*?-->/g, ''))), []);
 });
 for (const room of Object.keys(HOUSE.rooms)) test('a device that can’t do 3D gets pictures of ' + room + ', with every line and the way out', async () => {
-  const v = await T.visitor(house, 'phone', HOLDER), q = v.page;
+  const v = await T.visitor(house, 'phone', LET[room] || HOLDER), q = v.page;
   try {
     await q.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k) { return /webgl/.test(k) ? null : g.apply(this, arguments); }; });
     await q.goto('/lab/house.html?room=' + room); await q.locator('#pb-flat img').waitFor(); const views = q.locator('.pb-views button'); assert.equal(await views.count(), HOUSE.rooms[room].flat.length);
@@ -220,6 +222,30 @@ for (const room of Object.keys(HOUSE.rooms)) test('a device that can’t do 3D g
     const n = await q.locator('.pb-things button:not(.door)').count(); assert.ok(n >= (room === 'parlor' ? 28 : 6), String(n)); const quiet = []; for (let i = 0; i < n; i++) { await q.locator('.pb-things button:not(.door)').nth(i).evaluate((b) => { document.getElementById('pb-say').textContent = ''; b.click(); }); if (!((await q.locator('#pb-say').textContent()).length > 10 || await q.locator('.pb-card, .shelf-card, [role=dialog]').count())) quiet.push(await q.locator('.pb-things button:not(.door)').nth(i).textContent()); await q.evaluate(() => { const x = document.querySelector('.pb-card .x'); if (x) x.click(); }); } assert.deepEqual(quiet, [], 'things that say nothing');
     assert.ok(await q.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)); assert.deepEqual(v.seen.errors, []); const [, d] = Object.entries(HOUSE.rooms[room].doors).find(([, d]) => d.to); await q.locator('.pb-things .door', { hasText: d.label }).first().evaluate((b) => b.click()); await q.waitForURL(new RegExp('lab/house\\.html\\?room=' + d.to)); await q.locator('#pb-flat img').waitFor();
   } finally { await v.close(); }
+});
+test('the Society room is for members and Penelope’s for testers, by every way in; everyone else is turned away, and nobody goes round in circles', async () => {
+  assert.equal(HOUSE.rooms.society.open, 'society'); assert.equal(HOUSE.rooms.penelope.open, 'penelope'); assert.equal(HOUSE.rooms.attic.open, true);
+  for (const [who, keep, may] of [['a visitor', HOLDER, []], ['a member', MEMBER(false), ['society']], ['a tester', MEMBER(true), ['society', 'penelope']]]) for (const room of ['society', 'penelope']) for (const at of ['/lab/house.html?room=', '/index.html?room=']) {
+    const v = await T.visitor(house, 'phone', keep), q = v.page, hops = []; q.on('framenavigated', (f) => { if (f === q.mainFrame()) hops.push(f.url()); });
+    try {
+      await q.goto(at + room, { waitUntil: 'commit' }); if (may.includes(room)) { await at3d(q, room); if (room === 'penelope') { await q.locator('.pb-card').waitFor(); assert.match(await q.locator('.pb-card').textContent(), /beta tester/); } }
+      else { await q.waitForTimeout(9000); assert.ok(await q.evaluate((r) => !(window.__pb && window.__pb.current && window.__pb.current() === r) && !(window.PeculiariumRooms && window.PeculiariumRooms.current() === r), room), who + ' got into ' + room + ' by ' + at); }
+      assert.ok(hops.length <= 4, who + ': ' + hops.join(' > ')); assert.deepEqual(v.seen.errors, []);
+    } finally { await v.close(); }
+  }
+});
+test('the plate in the hall and the red door on the landing walk a member and a tester through, and back out again', async () => {
+  const v = await T.visitor(house, 'phone', MEMBER(true)), q = v.page, by = async (k, to) => { await q.evaluate((k) => { const x = document.querySelector('.pb-card .x'); if (x) x.click(); window.__pb.use(k); }, k); await q.waitForFunction((r) => window.__pb.current() === r && !window.__pb.busy(), to, { timeout: 90000 }); };
+  try {
+    await q.goto(PAGE + '&room=hall' + NIGHT); await ready(q, 'hall'); await by('plate', 'society'); assert.equal((await q.evaluate(() => window.__pb.on())).candle, 1, 'the candles are always lit before anyone arrives');
+    await q.evaluate(() => { document.getElementById('pb-say').textContent = ''; window.__pb.use('ppdoor'); }); assert.match(await q.locator('#pb-say').textContent(), /Only Petunia/); await by('door', 'hall'); await by('stairs', 'land'); await by('penny', 'penelope');
+    await q.evaluate(() => { const x = document.querySelector('.pb-card .x'); if (x) x.click(); window.__pb.use('casewall'); }); const now = await q.evaluate(() => window.PecPenelope.now()[3]); assert.ok((await q.locator('.pb-card').textContent()).includes(now)); await by('door', 'land'); await by('ladder', 'attic'); await by('hatchdown', 'land');
+    assert.deepEqual(v.seen.errors, []); assert.deepEqual(v.seen.missing, []);
+  } finally { await v.close(); }
+});
+test('the three rooms say what their picture rooms say', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'assets/rooms.js'), 'utf8'), mine = fs.readFileSync(path.join(ROOT, 'assets/house3d/house.js'), 'utf8'), body = (n) => { const i = src.indexOf('\n  function ' + n + '(L) {'), j = src.indexOf('\n  }\n', i); return src.slice(i, j); };
+  for (const [room, allowed] of [['society', ['The roll. The ink’s still wet.']], ['attic', []], ['penelope', []]]) { const lines = [...body(room).matchAll(/(?:say\(|pick\('[^']*', \[)((?:'(?:[^'\\]|\\.)*'(?:, )?)+)/g)].flatMap((m) => [...m[1].matchAll(/'((?:[^'\\]|\\.)*)'/g)].map((x) => x[1])).filter((l) => l.length > 12); assert.ok(lines.length > 12, room + ' ' + lines.length); assert.deepEqual(lines.filter((l) => !mine.includes(l) && !allowed.includes(l)), [], room); }
 });
 test('if the 3D gives out part way, the pictures take over', async () => {
   const v = await T.visitor(house, 'phone', HOLDER), q = v.page;

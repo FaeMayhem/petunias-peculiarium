@@ -29,7 +29,7 @@ STANDS = {'hatch': ((-.55, -1.15, 1.55), (.12, 2.5, 1.3), 62),           # up ou
 TAPS = {'hatchdown': [HOLE[0] - .05, HOLE[1] + .05, HOLE[2], HOLE[3] + .15, -3.5, .95], 'bulb': [-.45, -.15, -.15, .15, 2.2, 3.0], 'bolts': [-.56, .56, -.98, .98, -.02, .03]}
 SOLID = {'round': [[-2.0, 1.55, .3], [-1.8, .3, .5], [2.15, -.5, .36], [1.95, -1.6, .5], [0, -2.05, .4], [1.55, .95, .26]],      # Mr. Bones, the mannequin, the tray, the dress form, the phonograph, the hatboxes
          'box': [[-1.15, 1.15, 1.75, 2.5], [1.75, 2.5, -.15, 1.95], [-1.98, -.92, -2.5, -1.4], [-2.35, -1.25, -1.5, -.35], [.5, 2.05, -2.5, -1.85], [.85, 1.55, .15, .65]]}      # the case, the trunks, the hatch, the horse, the boxes, the ladder to the roof
-FINER = (('pic', 2.5), ('label', 2.5), ('yellowpaper', 1.6), ('bonefig', 1.5), ('dapplegrey', 1.4), ('hbpaper', 1.3), ('far', .4))
+FINER = (('lamb', 2.4), ('season', 1.6), ('pic', 2.5), ('label', 2.5), ('yellowpaper', 1.6), ('bonefig', 1.8), ('dapplegrey', 1.4), ('hbpaper', 1.3), ('far', .4))
 EYES = [(x, y, z) for x in (-1.75, -1.45, -1.15) for y in (-1.3, -1.1) for z in (1.35, 1.6)] + [(x, -1.7, 1.55) for x in (-.75, 1.0)]
 setup('attic', (W, D, Hh), SOURCES, STANDS, TAPS, SOLID, finer=FINER, first='hatch', extra={'name': 'The attic', 'strict': True, 'eyes': EYES})
 
@@ -139,7 +139,7 @@ def build():
 
     # ---------------------------------------------------------------- the case: its name the right way round
     for o in [o for o in bpy.data.objects if getattr(o.data, 'materials', None) and o.data.materials[0] and o.data.materials[0].name == 'giltpaint']: M.HOT['case'] = [q for q in M.HOT['case'] if q is not None and q.name != o.name]; bpy.data.objects.remove(o)
-    M.hot('case', text('SEASON ONE', (0, FY - .703, .3), (math.pi / 2, 0, 0), .085, mat('seasongilt', (.7, .52, .22), metal=.8, rough=.35)))
+    M.hot('case', box((.52, .012, .13), (0, FY - .704, .3), brass, .003), plane_img(label_png('SEASON ONE', bg=(176, 136, 64), fg=(50, 30, 10), w=460, h=100), .5, .109, (0, FY - .7108, .3), (math.pi / 2, 0, 0), name='label'))      # a brass plate: loose letters were too thin to bake
 
     # ---------------------------------------------------------------- the hatch down, the ladder in it, the landing below
     drop(M, keys=('hatchdown',)); a0, a1, b0, b1 = HOLE; mx, my = (a0 + a1) / 2, (b0 + b1) / 2; F = -3.4

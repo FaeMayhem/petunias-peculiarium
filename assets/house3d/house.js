@@ -1252,7 +1252,7 @@ function linesFor(h) {
     // Penelope's room (tools/penelope_bake.py): rooms.js's words; new, drafts for Marie: the ceiling light, the lamps when they are out, the curtains
     penelope: (() => { const P = () => window.PecPenelope; let au = null; return {
       casewall: ['The case wall: clippings, photographs and red string', () => { const c = P().now(); h.card('The case wall', [], { list: 'ul', head: 'Clippings, photographs, and red string from one to the next. Pinned in the middle this week: ' + c[3] + ', ' + c[0].toLowerCase() + ', ' + c[1] + '. In Penelope’s hand, on a card at the bottom: Who? Why? Where next?', link: c[4] ? ['The story, in full', c[4]] : null, foot: 'The wall changes every few days, as she moves on to the next story.' }); }],
-      typewriter: ['A typewriter with a page in it', () => h.card('The page in the typewriter', [], { list: 'ul', head: P().now()[2].split('. ').slice(0, 3).join('. ') + '. — more —' })],
+      typewriter: ['A typewriter with a page in it', () => h.card('The page in the typewriter', [], { list: 'ul', head: P().now()[2].split('. ').slice(0, 3).join('. ') + '. (more)' })],
       phone: ['A candlestick telephone', ['Penelope’s line goes straight to the city desk. The city desk does not always want it to.', 'Operator? Get me the Globe. No, the other Globe.']],
       camera: ['A press camera with a flash', ['A press camera. The flash takes your eyebrows and gives you a headline.']],
       papers: ['A stack of newspapers', ['Every paper in Boston, every morning. She reads them to see who got it wrong.']],

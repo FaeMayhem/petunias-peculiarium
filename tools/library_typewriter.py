@@ -1,7 +1,8 @@
 """The library's typewriter (29 Dec 2026, Marie: "a typewriter in the library"), added to the room it was already baked as, the way tools/bath_gown.py does it: into the saved scene,
 WITHOUT `build`, baking only the patches that change.
 
-It stands on the left end of the reading table with its keys toward the window. The six overdue books that lay there moved to the top of the card catalogue. The room's maps were
+It stands on the reading table in front of the chair, its keys toward whoever sits there (Marie, 29 Dec: "for the person sitting at the desk to use. The book should be next to it"). The
+open folio that lay there is beside it, at the left end of the table, turned round so the sitter can read it; the six overdue books from that end are on top of the card catalogue. The room's maps were
 full, so the typewriter's own patch of map is the piece of the floor's that lies under the carpet, which nobody can see.
 
     git show origin/scenes:library-scene-baked.blend > /home/claude/scratch/library-bake/scene-baked.blend         (the one from BEFORE the typewriter: commit 75806ff of `scenes`)
@@ -20,10 +21,12 @@ import roombake as RB
 import library_bake as LB
 import props_typewriter as TW
 B = RB.R.WORK; DEST = RB.R.DEST; N = 4096
-AT = (LB.TX - .612, LB.TY - .01, .766)                                      # the left end of the table
+AT = (-.165, .425, .766)                                                  # on the table, in front of the chair
 SQ = (330, 514, 738)                                                     # its square of the walls' and floor's map, in dots of 4096: x, y (up), side. Under the carpet
 STACK = ((-.98, -.6), (.2, .62), (.772, 1.12)); TO = (3.335, 1.17, 1.202 - .766)     # the overdue books: where they were, how far they went
-NEAR = (((-1.1, -.02), (-.2, .82), (.7, 1.1)), ((2.4, 2.86), (1.28, 1.9), (1.1, 1.63)))       # faces of the room whose light it changes: the table, the catalogue's top and the books behind
+FOLIO = ((-.64, .04), (.08, .56), (.7605, .85)); F0 = Vector((-.3, .32, 0)); F1 = Vector((-.685, .36, 0))      # the folio: where it was, its middle, and its middle now; turned half round
+MOVES = ((STACK, Matrix.Translation(TO)), (FOLIO, Matrix.Translation(F1) @ Matrix.Rotation(math.pi, 4, 'Z') @ Matrix.Translation(-F0)))
+NEAR = (((-1.1, .66), (-.2, .82), (.7, 1.1)), ((2.4, 2.86), (1.28, 1.9), (1.1, 1.63)))       # faces of the room whose light it changes: the table, the catalogue's top and the books behind
 
 
 def inside(p, b): return all(lo <= p[i] <= hi for i, (lo, hi) in enumerate(b))
@@ -33,20 +36,22 @@ def make():
     miss = [i.filepath for i in bpy.data.images if i.source == 'FILE' and not i.packed_file and not os.path.exists(bpy.path.abspath(i.filepath))]
     if miss: raise SystemExit('these pictures are missing (see the top of this file): %s' % miss)
     for n in ('things', 'hidden'):                                       # the books, to the catalogue: whole pieces only
-        me = D[n].data; bm = bmesh.new(); bm.from_mesh(me); vs = []; done = set()
-        for v0 in bm.verts:                                              # a piece moves only if all of it lies in the box (the folio's corner reaches in)
-            if v0 in done or not inside(v0.co, STACK): continue
-            comp, q = {v0}, [v0]
-            while q:
-                for e in q.pop().link_edges:
-                    for w in e.verts:
-                        if w not in comp: comp.add(w); q.append(w)
-            done |= comp
-            if all(inside(w.co, STACK) for w in comp): vs += comp
-        S = set(vs); cut = sum(1 for v in vs for e in v.link_edges if e.other_vert(v) not in S)
-        for v in vs: v.co += Vector(TO)
-        bm.to_mesh(me); bm.free(); print(n, 'moved', len(vs), 'corners;', cut, 'edges torn')
-    O = TW.typewriter(AT, -math.pi / 2, name='STANDARD'); dg = bpy.context.evaluated_depsgraph_get()
+        me = D[n].data; bm = bmesh.new(); bm.from_mesh(me)
+        for box_, mx in MOVES:
+            vs = []; done = set()
+            for v0 in bm.verts:                                          # a piece moves only if all of it lies in the box
+                if v0 in done or not inside(v0.co, box_): continue
+                comp, q = {v0}, [v0]
+                while q:
+                    for e in q.pop().link_edges:
+                        for w in e.verts:
+                            if w not in comp: comp.add(w); q.append(w)
+                done |= comp
+                if all(inside(w.co, box_) for w in comp): vs += comp
+            for v in vs: v.co = mx @ v.co
+            print(n, 'moved', len(vs), 'corners')
+        bm.to_mesh(me); bm.free()
+    O = TW.typewriter(AT, math.pi, name='STANDARD'); dg = bpy.context.evaluated_depsgraph_get()
     bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in O]; bpy.context.view_layer.objects.active = O[0]; bpy.ops.object.make_single_user(object=True, obdata=True); bpy.ops.object.convert(target='MESH'); bpy.ops.object.transform_apply(location=True, rotation=True, scale=True); bpy.ops.object.join(); o = bpy.context.active_object; o.name = 'typewriter'; me = o.data
     # faces nobody can see come out
     from mathutils.bvhtree import BVHTree
@@ -72,12 +77,12 @@ def make():
         if 'BAKE' in nt.nodes: continue
         a = nt.nodes.new('ShaderNodeUVMap'); a.uv_map = 'atlas'; t = nt.nodes.new('ShaderNodeTexImage'); t.name = 'BAKE'; nt.links.new(a.outputs['UV'], t.inputs['Vector'])
     P = np.array([tuple(v.co) for v in me.vertices]); taps = json.loads(bpy.context.scene.get('taps', '{}')); g = lambda P, d=.012: [round(float(v), 3) for i in range(3) for v in (P[:, i].min() - d, P[:, i].max() + d)]; taps['typewriter'] = g(P)
-    S = np.array([tuple(v.co) for v in D['things'].data.vertices if inside(v.co - Vector(TO), STACK)]); taps['stack'] = g(S); print({k: taps[k] for k in ('typewriter', 'stack')}); bpy.context.scene['taps'] = json.dumps(taps)
+    S = np.array([tuple(v.co) for v in D['things'].data.vertices if inside(v.co - Vector(TO), STACK)]); taps['stack'] = g(S); inv = MOVES[1][1].inverted(); P2 = np.array([tuple(v.co) for v in D['things'].data.vertices if inside(inv @ v.co, FOLIO) and v.co.z > .7705]); taps['folio'] = g(P2); print({k: taps[k] for k in ('typewriter', 'stack', 'folio')}); bpy.context.scene['taps'] = json.dumps(taps)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(B, 'scene-typewriter.blend'))                         # still by itself: what `look` and `bake` use
     sh = D['shell']; bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); sh.select_set(True); bpy.context.view_layer.objects.active = sh; bpy.ops.object.join(); bpy.ops.wm.save_as_mainfile(filepath=os.path.join(B, 'scene.blend')); print('saved')
 
 def look(out):
-    RB.R.BLEND = os.path.join(B, 'scene-typewriter.blend'); os.environ.setdefault('PEC_CAM', '-1.75,-.28,1.38;-.6,.42,.86;42'); os.environ.setdefault('PEC_SAMPLES', '32'); os.environ.setdefault('PEC_REF', 'gas,sconce,lamp'); RB.ref()
+    RB.R.BLEND = os.path.join(B, 'scene-typewriter.blend'); os.environ.setdefault('PEC_CAM', '.42,1.62,1.72;-.32,.3,.8;44'); os.environ.setdefault('PEC_SAMPLES', '32'); os.environ.setdefault('PEC_REF', 'gas,sconce,lamp'); RB.ref()
     os.replace(bpy.context.scene.render.filepath, out)
 
 def mask(px):

@@ -108,8 +108,9 @@ def build():
     drop(M, lambda o, lo, hi: o.data.materials and o.data.materials[0] and o.data.materials[0].name == 'pewter' and hi[2] < .3)
     pw = B['pewter']; M.hot('slab', lathe([(.085, 0), (.09, .004), (.112, .2), (.116, .204), (.112, .206), (.104, .2), (.082, .012), (.0, .01)], (1.75, -1.3, 0), pw, segs=28))
     M.hot('sconce5', *sconce((W / 2 - .006, -1.62, 2.12), (-1, 0), brass, B['glow_sconce_shade'], 'L_sconce5'))
-    if 'caseglass' in B: B['caseglass'].name = 'caseglass-pane'
+    if 'caseglass' in B: B['caseglass'].name = 'clearglass-pane'
     bpy.context.scene.render.use_freestyle = False
+    for k, o in enumerate(o for o in bpy.data.objects if o.type == 'LIGHT' and not o.name.startswith('L_')): o.name = 'L_candle%d' % k; o.data.energy = 6; o.data.color = (1, .68, .38); o.data.shadow_soft_size = .015      # room3d's own candelabrum() makes its lights by itself
     boxes_from_hot(M, skip=('backdoor', 'ppdoor', 'carpet')); finish(shell, None)
 
 
