@@ -184,7 +184,7 @@ async function main(firstRoom) {
         pbHi += clearcoatSpecularDirect;
       #endif
       diffuseColor.a = clamp( mix( ${glass[0].toFixed(2)}, ${glass[1].toFixed(2)}, pbE1 ) + max( pbHi.r, max( pbHi.g, pbHi.b ) ), 0.0, 1.0 ); }` : drink ? `
-      material.diffuseColor *= mix( 0.9, 1.25, pow( 1.0 - saturate( dot( geometryNormal, geometryViewDir ) ), 3.0 ) );` : ''));
+      material.diffuseColor *= mix( 0.55, 1.05, pow( 1.0 - saturate( dot( geometryNormal, geometryViewDir ) ), 3.0 ) );` : ''));
       };
       m.customProgramCacheKey = () => 'pb' + id + (coat ? 'c' : nap ? 'n' : 's') + (glass ? 'g' + glass.join() : drink ? 'd' : '');
       r.disposables.push(m); return (r.made[key] = m);
