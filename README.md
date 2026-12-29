@@ -10,3 +10,5 @@ Nothing on the site uses this branch.
 29 Dec 2026: library-scene-baked.blend is now the library with the glass doors (its maps on rebuild/house were baked from this one). Added: land, bath and wing.
 
 Later the same day: bath-scene-baked.blend now has the new dressing gown and the closed tile joint (tools/bath_gown.py).
+
+29 Dec 2026, evening (segment 5, fourth chat): added society, attic and penelope, with every picture packed in. (The older files here do NOT carry their pictures, whatever the first line says: see the top of tools/library_typewriter.py.)
