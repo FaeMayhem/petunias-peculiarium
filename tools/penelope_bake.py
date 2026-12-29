@@ -36,9 +36,11 @@ TAPS = {'door': [DX - .6, DX + .6, -D / 2 - .1, -D / 2 + .15, 0, 2.3], 'window':
         'curtain0': [-W / 2 + .02, -W / 2 + .26, -1.1, -.6, .05, 2.9], 'curtain1': [-W / 2 + .02, -W / 2 + .26, .6, 1.1, .05, 2.9]}
 SOLID = {'round': [[0, 1.35, .3], [CX, -2.05, .3], [-1.95, .95, .26]],     # her chair, the coat stand, the fern
          'box': [[-.85, .85, 1.75, 2.5], [1.35, 2.3, -1.95, .68], [1.9, 2.3, 1.15, 1.65], [-1.85, -.75, -2.5, -1.85], [-2.3, -1.93, -2.25, -1.15], [-2.3, -1.8, 1.38, 1.82]]}   # desk, daybed, radio, trunk, bookcase, gramophone
-FINER = (('pic', 2.5), ('label', 2.5), ('carpet', 1.2), ('cork', 2.2), ('frontpage', 2.5), ('twkeys', 3.), ('twplate', 3.), ('twpage', 2.), ('quilt', 1.4), ('np', 1.5), ('radiodial', 3.), ('cigpack', 3.), ('radio', 1.4))
+FINER = (('pic', 2.5), ('label', 2.5), ('carpet', 1.2), ('cork', 2.2), ('frontpage', 2.5), ('twkeys', 3.), ('twplate', 3.), ('twpage', 2.), ('quilt', 1.4), ('np', 1.5), ('radiodial', 3.), ('pressband', 3.), ('cigpack', 3.), ('radio', 1.4))
 setup('penelope', (W, D, Hh), SOURCES, STANDS, TAPS, SOLID, finer=FINER, first='door', win=WIN, extra={'name': 'Penelope’s room', 'heading': 180})
 
+
+def named_(o): return o.data.materials[0].name if getattr(o.data, 'materials', None) and o.data.materials[0] else ''
 
 def shift(objs, dx=0., dy=0.):
     bpy.context.view_layer.update()
@@ -133,6 +135,47 @@ def board_png(w=2000, h=1222):
     for x, y in pins: d.ellipse((x - 8, y - 5, x + 14, y + 17), fill=(80, 46, 24)); d.ellipse((x - 11, y - 11, x + 11, y + 11), fill=(168, 20, 22)); d.ellipse((x - 6, y - 8, x, y - 2), fill=(240, 170, 160))
     stick(note('Who?\nWhy?\nWhere next?', 210, 124, (226, 218, 190)), 1290, 1080, 2); p = os.path.join(TEX, 'pen-board.png'); im.save(p); return p
 
+def trench(x, y, zt, L=1.12):
+    """her trench coat on the stand, facing +y: broad collar and lapels, storm flap, two rows of buttons, a belt tied at the waist with its ends hanging, sleeves with straps, a skirt that falls in
+    folds (the picture room's was a cloth simulation with no front to it); and her fedora with the press card in its band"""
+    ck = mat('trenchcloth', (.29, .205, .105), rough=.88, sheen=.25, tex=gen_textures()['nap'], scale=2.4, amt=.3); dk = mat('trenchlining', (.1, .035, .03), rough=.7); bt = mat('trenchbutton', (.07, .035, .018), rough=.35, coat=.4); br = bpy.data.materials['brass']; o = []
+    ss = lambda a, b, q: (lambda t: t * t * (3 - 2 * t))(np.clip((q - a) / (b - a), 0, 1))
+    half = lambda v: .055 + .15 * ss(0, .13, v) - .045 * ss(.2, .44, v) + .085 * ss(.46, L, v)
+    def deep(s, v): return (.045 + .075 * ss(0, .16, v) - .022 * ss(.25, .44, v) + .04 * ss(.46, L, v)) * np.sqrt(np.clip(1 - np.abs(s) ** 2.5, 0, 1))
+    def folds_(s, v): return (np.sin(s * 8.5 + .4 + .4 * np.sin(v * 3)) + .5 * np.sin(s * 15 + 1.7 + v)) * .017 * ss(.46, .95, v) * (1 - np.abs(s) ** 6) + .005 * np.sin(s * 13 + v * 21) * np.exp(-((v - .43) / .09) ** 2)
+    def front(s, v): return deep(s, v) + folds_(s, v) + .008 * ss(-.01, .01, s + .2) * ss(.2, .3, v) + .007 * (ss(.02, .05, s) * (1 - ss(.27, .285, v + .05 * s)) * ss(.05, .08, v))
+    def grid(fn, nu, nv, m, name, out=1):
+        u, v = np.meshgrid(np.linspace(-1, 1, nu + 1), np.linspace(0, 1, nv + 1)); a, d, z = fn(u, v); P = np.stack([x + a, y + d, zt - z], -1).reshape(-1, 3); F = [(j * (nu + 1) + i, j * (nu + 1) + i + 1, (j + 1) * (nu + 1) + i + 1, (j + 1) * (nu + 1) + i) for j in range(nv) for i in range(nu)]
+        me = bpy.data.meshes.new(name); me.from_pydata(P.tolist(), [], F); me.update()
+        if sum(p.normal.y * p.area for p in me.polygons) * out < 0: me.flip_normals()
+        me.materials.append(m); [setattr(p, 'use_smooth', True) for p in me.polygons]; q = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(q); o.append(q); return q
+    grid(lambda u, v: (u * half(v * L), front(u, v * L), v * L), 60, 60, ck, 'coatf'); grid(lambda u, v: (u * half(v * L), -.8 * deep(u, v * L) - folds_(-u * .97, v * L + .7), v * L), 40, 40, ck, 'coatb', -1)
+    P3 = lambda s, v, lift=.004: (x + float(s * half(np.float64(v))), y + float(front(np.float64(s), np.float64(v))) + lift, zt - v)
+    for s in (-1, 1):
+        def sleeve(u, t, s=s, back=1):
+            v = .1 + .66 * t; cx = s * (.158 + .066 * ss(0, .3, t) - .012 * t); w = .05 + .006 * np.sin(t * 9); r = np.sqrt(np.clip(1 - u ** 2, 0, 1)); c = .006 * np.sin(t * 30 + u * 2.5 * s) * np.exp(-((t - .5) / .2) ** 2); q = np.exp(-((t - .86) / .025) ** 2) * .006
+            return cx + u * (w + q), .03 * ss(0, .2, t) * 0 + back * (.058 * r + c * r + q), v + .012 * u * s
+        grid(sleeve, 16, 30, ck, 'sleevef'); grid(lambda u, t, s=s: sleeve(u, t, s, -1), 12, 24, ck, 'sleeveb', -1)
+        c = [(x + s * .215 + .049 * math.cos(a), y + .056 * math.sin(a), zt - .757) for a in np.linspace(0, 2 * math.pi, 25)]; o.append(CH.tube(c, [.005] * 25, ck, 6, 'cuff')); o.append(cyl(.048, .002, (x + s * .215, y, zt - .752), dk, verts=20, bevel=0))
+        # the lapel and the collar: flat leaves of cloth lying on the chest
+        leaf = lambda pts, m, nm, lift: (lambda me: (me.from_pydata([P3(a_, b_, lift + (.006 if k % 2 else 0)) for k, (a_, b_) in enumerate(pts)], [], [tuple(range(len(pts)))]), me.update(), me.flip_normals() if me.polygons[0].normal.y < 0 else None, me.materials.append(m), o.append(bpy.data.objects.new(nm, me)), bpy.context.collection.objects.link(o[-1]), o[-1].modifiers.new('s', 'SOLIDIFY').__setattr__('thickness', .004)))(bpy.data.meshes.new(nm))
+        leaf([(s * .08, .09), (s * .2, .1), (s * .42, .135), (s * .5, .17), (s * .37, .185), (s * .2, .29), (-.18 + s * .03, .39), (s * .03, .25)], ck, 'lapel', .012); leaf([(s * .1, .015), (s * .55, .02), (s * .75, .075), (s * .63, .15), (s * .36, .115), (s * .14, .07)], ck, 'collar', .02)
+        o.append(box((.075, .034, .008), (x + s * .165, y + .012, zt - .093), ck, .003, rot=(0, s * .5, 0))); o.append(sph(.008, (x + s * .14, y + .03, zt - .078), bt, (1, .6, 1)))
+        for v in (.35, .56, .68): o.append(cyl(.0125, .006, P3(-.2 + s * (.3 if v < .5 else .27), v, .006), bt, rot=(math.pi / 2, 0, 0), verts=18)); o[-1].name = 'button'
+    n = 40; band = [(x + half(np.float64(.455)) * 1.03 * math.sin(a) , y + (float(deep(np.float64(math.sin(a) * .96), np.float64(.455))) + .009) * (1 if math.cos(a) > 0 else -.8), a) for a in np.linspace(0, 2 * math.pi, n, endpoint=False)]; V = [(q[0], q[1], zt - .455 + dz) for q in band for dz in (-.021, .021)]; me = bpy.data.meshes.new('belt'); me.from_pydata(V, [], [(2 * i, 2 * ((i + 1) % n), 2 * ((i + 1) % n) + 1, 2 * i + 1) for i in range(n)]); me.update()
+    if sum((p.center.x - x) * p.normal.x + (p.center.y - y) * p.normal.y for p in me.polygons) < 0: me.flip_normals()
+    me.materials.append(ck); q = bpy.data.objects.new('belt', me); bpy.context.collection.objects.link(q); q.modifiers.new('s', 'SOLIDIFY').thickness = .005; o.append(q); yb = P3(-.1, .455, .02)
+    o.append(box((.046, .022, .05), (yb[0], yb[1], yb[2]), ck, .009, rot=(0, .25, 0)))
+    for (dx, l, a) in ((-.022, .24, .1), (.02, .19, -.13)): c = Vector(P3(-.1, .455 + l / 2, .02)); o.append(box((.036, .005, l), (yb[0] + dx + a * l / 2, c.y, yb[2] - l / 2 - .01), ck, .002, rot=(.05, -a, 0)))
+    # the fedora, on top of the stand, tipped
+    ft = mat('fedorafelt', (.075, .055, .038), rough=.92, sheen=.4); rb = mat('fedoraband', (.02, .014, .012), rough=.5, sheen=.3); h = [lathe([(.098, 0), (.13, -.002), (.155, .001), (.168, .012), (.165, .016), (.13, .005), (.1, .008), (.097, .03), (.092, .07), (.082, .1), (.062, .112), (.035, .102), (0, .094)], (0, 0, 0), ft, segs=48), lathe([(.0995, .008), (.101, .012), (.0975, .034), (.0955, .036)], (0, 0, 0), rb, segs=48)]
+    for v in h[0].data.vertices:
+        if v.co.z > .05: k = (v.co.z - .05) / .06; v.co.x *= 1 - .14 * k * (1 if v.co.y > 0 else .3); v.co.z -= .016 * k * math.exp(-(v.co.x / .02) ** 2)
+        elif v.co.xy.length > .12: v.co.z -= .016 * max(0, v.co.y / .16)
+    im = Image.new('RGB', (150, 96), (226, 216, 190)); d = ImageDraw.Draw(im); F = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf', 40); d.rectangle((3, 3, 146, 92), outline=(90, 24, 20), width=3); d.text((75 - d.textlength('PRESS', font=F) / 2, 22), 'PRESS', font=F, fill=(110, 18, 16)); q = os.path.join(TEX, 'pen-press.png'); im.save(q); h.append(plane_img(q, .056, .036, (.052, .0885, .037), (math.pi / 2 - .1, .2, math.pi - .55), name='pressband', rough=.8)); bpy.context.view_layer.update()
+    for k in h: k.matrix_world = Matrix.Translation((x, y, zt + .062)) @ Matrix.Rotation(.12, 4, 'Y') @ Matrix.Rotation(-.06, 4, 'X') @ k.matrix_world
+    return o + h
+
 def ashtray(x, y, z):
     """on the sill (21 Dec, Marie): her pack of Harbour Lights, a glass ashtray with three ends in it and one still burning, the matches"""
     g = mat('trayglass', (.55, .6, .6), rough=.04, transmission=1., coat=1.); w_ = mat('cigpaper', (.82, .8, .74), rough=.8); tip = mat('cigcork', (.5, .3, .13), rough=.8); ash = mat('cigash', (.22, .21, .2), rough=1.); red = mat('cigred', (.4, .02, .02), rough=.45, coat=.3)
@@ -160,9 +203,8 @@ def build():
     look = {'cloche': {'col': (.1, .022, .075)}, 'floor': {'col': (.2, .11, .055), 'coat': .35}, 'dial': {'emit': None}, 'greenglass': {'emit': None}, 'curt': {'rough': .85, 'sheen': .5}}
     shell, brass = adopt(M, G, dado=1.0, rail=2.3, look=look, place=place, rose=True, glows={'wlshade': ('glow_wall_shade', (.96, .9, .76), (1, .82, .56), 2.2)})
     B = bpy.data.materials; wall, wains, trim, oak = (B[k] for k in ('wall', 'wains', 'trim', 'oak')); LX, FY, BY = -W / 2, D / 2, -D / 2
-    for o in list(M.HOT['coat']):                                          # the coat is a cloth simulation: fix it as it hangs before the stand is moved
-        if o and o.type == 'MESH' and any(m.type == 'CLOTH' for m in o.modifiers): only(o); bpy.ops.object.convert(target='MESH')
-    shift(M.HOT['door'], dx=DX); shift(M.HOT['coat'], dx=CX - 1.3)
+    drop(M, lambda o, lo, hi: named_(o).startswith(('coat', 'lin', 'fedora')) and lo[1] < -1.2); M.HOT['coat'] = [o for o in M.HOT['coat'] if o]
+    shift(M.HOT['door'], dx=DX); shift(M.HOT['coat'], dx=CX - 1.3); M.hot('coat', *trench(CX, BY + .5, 1.82))
     shell += under_window(LX, WIN, wall, wains, trim, 1.0)
     M.hot('sash', *open_window(M, LX, WIN, trim, brass, keep['curt'], cw=.36, floor=.03))
     # the carpet (it was a flat slab), in her blue

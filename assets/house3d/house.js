@@ -15,7 +15,7 @@ import { Reflector } from '../vendor/three/Reflector.js';
 import { MeshoptDecoder } from '../vendor/three/meshopt_decoder.module.js';
 
 const $ = id => document.getElementById(id);
-const HV = '?v=10', MAXL = 4;                                             // MAXL: baked lights a room may add up besides the sky (the shader's vec4); group lamps in the bake if a room has more
+const HV = '?v=11', MAXL = 4;                                             // MAXL: baked lights a room may add up besides the sky (the shader's vec4); group lamps in the bake if a room has more
 /* how solid a glass is, seen straight on and at its edge, where you look through more of it (tools/props_glass.py names them). A lamp's shine on it is always solid. */
 const GLASS = { clearglass: [0.07, 0.5], spiritglass: [0.16, 0.5], greenglass: [0.6, 0.97], brownglass: [0.62, 0.97], decanterglass: [0.12, 0.5], rubyglass: [0.42, 0.9], bottleglass: [0.12, 0.5], lanternglass: [0.1, 0.45] };
 /* a clear drink (see drinkBody): how much the room seen through it is blurred, how strongly light gathers on its far side and how tightly, and a little glow of its own */
@@ -25,6 +25,8 @@ const DRINKS = { 'liq-sherry': (DRINKQ.get('dtint') || '0.27,0.12,0.013').split(
 const glassOf = name => GLASS[name.replace(/[-.].*$/, '')] || (name.includes('glass') ? [0.35, 0.6] : null);
 let curator = false; try { curator = localStorage.getItem('pec-curator') === '1'; } catch (e) {}
 const mine = curator || !!window.__pbOpen;
+// a room's `open` in house.json: true = everyone with the house key; a word = only those let into the room of that name (HOUSEHOLD.may: the Society's members, a tester, a key's holder); nothing = Marie's devices
+const letIn = id => { const o = (house.rooms[id] || {}).open; return mine || o === true || (typeof o === 'string' && HOUSEHOLD.may(o)); };
 const keyed = () => { try { return localStorage.getItem('pec-housekey') === '1' || !!localStorage.getItem('pec-member'); } catch (e) { return false; } };
 let house = null, flatNow = false;
 fetch('assets/house3d/house.json' + HV).then(r => r.json()).then(j => {
@@ -32,7 +34,7 @@ fetch('assets/house3d/house.json' + HV).then(r => r.json()).then(j => {
   if (ask && !house.rooms[ask] && /^[a-z0-9]+$/.test(ask) && !window.__pbOpen) { location.replace('index.html?room=' + ask); return; }   // a room not rebuilt yet: its picture room, never the wrong room
   // the house key (or a Society room) opens the house, here as on the front page; the front parlor is for anyone who finds it
   if (!mine && id !== 'parlor' && !keyed()) { location.replace('index.html?room=' + (house.rooms[id].page || 'hall')); return; }
-  if (!mine && !house.rooms[id].open) { location.replace('index.html?room=' + (house.rooms[id].page || 'hall')); return; }
+  if (!letIn(id)) { location.replace('index.html?room=' + (typeof house.rooms[id].open === 'string' ? 'hall' : house.rooms[id].page || 'hall')); return; }      // (a room with a list goes to the hall: its picture room would only send them back)
   if (q.get('flat') || !canDo3D()) { flatRoom(id); return; }
   return main(id).catch(e => { console.warn('house3d:', e); flatRoom(id, 'The room wouldn’t open in 3D, so here it is in pictures.'); });
 }).catch(e => { $('pb-wait').hidden = false; $('pb-wait').innerHTML = 'The house wouldn’t open just now.<br><a href="index.html?room=hall">Back to the hall</a>'; console.warn('house3d:', e); });
@@ -182,7 +184,8 @@ async function main(firstRoom) {
   function startLevels(room, SRC) {                                       // how Petunia left this room's lamps, unless the visitor's own choice still holds
     const h = hoursNow(), s = saved(room); if (s && h && s.key === h.key && s.on) return SRC.includes('geyser') ? { ...s.on, geyser: HOUSEHOLD.kept('pec-bath').gey ? 1 : 0 } : s.on;
     const lv = h ? (h.rooms[room] == null ? 0 : h.rooms[room]) : 1, on = {};
-    SRC.forEach(src => { on[src] = src === 'geyser' ? (HOUSEHOLD.kept('pec-bath').gey ? 1 : 0) : src === 'below' ? (h ? Math.max(0.18, h.rooms.hall || 0) : 1) : src === 'fire' && h && h.phase === 'afternoon' ? 1 : src === 'fire' || src === 'lamp' || src === 'candle' ? (lv >= 0.5 ? 1 : 0) : src === 'stair' ? (h ? Math.max(0.3, h.rooms.land || 0) : 1) : lv; });
+    const lit = house.rooms[room].lit || [];                              // lamps somebody always leaves on (the Society's candles, Penelope's desk lamp)
+    SRC.forEach(src => { on[src] = lit.includes(src) ? 1 : src === 'geyser' ? (HOUSEHOLD.kept('pec-bath').gey ? 1 : 0) : src === 'below' ? (h ? Math.max(0.18, h.rooms.hall || 0) : 1) : src === 'fire' && h && h.phase === 'afternoon' ? 1 : src === 'fire' || src === 'lamp' || src === 'candle' ? (lv >= 0.5 ? 1 : 0) : src === 'stair' ? (h ? Math.max(0.3, h.rooms.land || 0) : 1) : lv; });
     return on;
   }
 
@@ -627,7 +630,7 @@ async function main(firstRoom) {
   let eyeTo = EXPO, eyeRaf = 0;
   function eye(now) {
     const r = R; if (!r) return;
-    const budget = r.SRC.reduce((s, src) => s + (r.on[src] || 0) * ({ gas: 1, fire: r.banked ? 0.06 : 0.22, lamp: 0.14, sconce: 0.3, stair: 0.12, candle: 0.05, below: 0.08, geyser: 0.03, far: 0.12 }[src] || 0.5), 0) + day.level * (r.info.win ? 2.2 : r.info.sources.includes('sky') ? 0.6 : 0) + (r.sun ? r.sun.k * (r.sun.open || 0) * SUNEYE : 0);
+    const budget = r.SRC.reduce((s, src) => s + (r.on[src] || 0) * ({ gas: 1, fire: r.banked ? 0.06 : 0.22, lamp: 0.14, sconce: 0.3, stair: 0.12, candle: 0.05, below: 0.08, geyser: 0.03, far: 0.12, wall: 0.16 }[src] || 0.5), 0) + day.level * (r.info.win ? 2.2 : r.info.sources.includes('sky') ? 0.6 : 0) + (r.sun ? r.sun.k * (r.sun.open || 0) * SUNEYE : 0);
     eyeTo = EXPO * (r.spec.bright || 1) * Math.min(3.4, Math.max(0.62, Math.pow(Math.max(budget, 0.02), -0.62)));
     if (calm || still || now === true) { renderer.toneMappingExposure = eyeTo; return; }
     cancelAnimationFrame(eyeRaf);
@@ -705,8 +708,19 @@ async function main(firstRoom) {
         use: () => { if (!S.collectOrgan(w.organ)) return; say(o[1]); takeAway(r, k); setTimeout(() => { if (R === r) say('Down to the laboratory with it. No. ' + w.n + ' of twenty-three. Your ledger has the chart.'); }, 6500); } })); });
     if (K && K.here && spots.bottle && HOUSEHOLD.keeping() && K.here(r.id)) out.push(stand3(r, SAY, { k: 'herbottle', at: spots.bottle, h: 0.13, shape: 0.5, pics: [['assets/house/vial-prussian.png?v=3d1', 0, 0, 1, 1]], label: 'Her potion bottle, full, the cork in',
       use: () => { const t = K.coax('potion'); if (t) say(t); if (!K.here(r.id)) takeAway(r, 'herbottle'); } }));
-    if (r.id === 'bath') plumbing(r, SAY, out); if (r.id === 'wing') lodgers(r, SAY, out);
+    if (r.id === 'bath') plumbing(r, SAY, out); if (r.id === 'wing') lodgers(r, SAY, out); if (spots.story) story(r, spots.story);
     return out;
+  }
+
+  /* the story Penelope is on this week, pinned in the middle of the case wall (a card on canvas, so a new story needs no baking). at: the middle; w, h: its size in metres */
+  function story(r, p) {
+    const c = document.createElement('canvas'); c.width = 768; c.height = Math.round(768 * p.h / p.w); const g = c.getContext('2d'), P = window.PecPenelope; if (!P) return; const now = P.now(), W = c.width, H = c.height;
+    g.fillStyle = '#e6dabb'; g.fillRect(0, 0, W, H); g.fillStyle = 'rgba(120,90,50,.13)'; g.fillRect(0, 0, W, 7); g.fillRect(0, H - 9, W, 9); g.fillStyle = '#2a1a12'; g.textAlign = 'center'; g.font = 'italic 26px "IM Fell English", Georgia, serif'; g.fillText(now[1], W / 2, 66); g.fillRect(40, 84, W - 80, 3);
+    let z = 88, lines; do { z -= 4; g.font = 'bold ' + z + 'px Georgia, serif'; lines = []; let l = ''; now[3].split(' ').forEach(w => { const t = l ? l + ' ' + w : w; if (l && g.measureText(t).width > W - 90) { lines.push(l); l = w; } else l = t; }); lines.push(l); } while ((lines.length * z * 1.12 > H - 220 || lines.some(l => g.measureText(l).width > W - 90)) && z > 24);
+    const y0 = 104 + (H - 200 - lines.length * z * 1.12) / 2; lines.forEach((l, i) => g.fillText(l, W / 2, y0 + z * (0.9 + i * 1.12))); g.fillRect(40, H - 88, W - 80, 3); g.font = 'italic 26px "IM Fell English", Georgia, serif'; g.fillText('by P. Pickman', W / 2, H - 42);
+    [[W / 2, 24]].forEach(([x, y]) => { g.fillStyle = 'rgba(40,20,10,.35)'; g.beginPath(); g.arc(x + 5, y + 7, 15, 0, 7); g.fill(); g.fillStyle = '#a81416'; g.beginPath(); g.arc(x, y, 15, 0, 7); g.fill(); g.fillStyle = 'rgba(255,210,200,.8)'; g.beginPath(); g.arc(x - 5, y - 5, 4, 0, 7); g.fill(); });
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; const geo = new THREE.PlaneGeometry(p.w, p.h), m = new THREE.MeshBasicMaterial({ map: t }), mesh = new THREE.Mesh(geo, m); mesh.position.copy(Y(p.at)); mesh.rotation.z = 0.025; r.disposables.push(t, geo, m); scene.add(mesh);
+    r.props.push({ k: 'story', mesh, at: [p.at[0], p.at[1] - 0.25, p.at[2]] });
   }
 
   /* ---------- the bathroom works (Keeping House phase 1, 16 Dec, as in rooms.js): the geyser lights, the tub fills, hot if it is lit, and drains, the jug pours, the chain
@@ -829,9 +843,9 @@ async function main(firstRoom) {
   }
   const rattle = () => { creak(); };
   const lampLine = (s, lit, out) => () => { const K = window.PeculiariumKeeping, t = K && K.here && HOUSEHOLD.keeping() && K.here(R.id === 'parlor' ? 'frontparlor' : R.id) ? K.coax('lamp') : null; if (t) { say(t); return; } set(s, R.on[s] > 0 ? 0 : 1); say(R.on[s] > 0 ? lit : out); };
-  const LINES = linesFor({ R: () => R, works: k => { const f = R && R.works && R.works[k]; if (f) f(); return !!f; }, set, say, pick, chord, chirp, lampLine, woke: () => woke, ...HOUSEHOLD });
+  const LINES = linesFor({ R: () => R, works: k => { const f = R && R.works && R.works[k]; if (f) f(); return !!f; }, set, say, pick, chord, chirp, lampLine, woke: () => woke, ...HOUSEHOLD, step: k => through(k, R.spec.doors[k]) });
   if (!window.PeculiariumSay) window.PeculiariumSay = t => say(t);          // the bar cart's bottles speak through it
-  const DOORWORDS = { bath: 'Into the bathroom…', wing: 'Into the Lodger Wing…', library: 'Into the library…', map: 'Into the map room…', music: 'Into the music room…',  hall: 'Through the door…', parlor: 'Into the parlor…', land: 'Up the stairs…', out: 'Out to the street…', lab: 'Down to the cellar…' };
+  const DOORWORDS = { society: 'The cupboard swings out from the wall…', attic: 'Up the ladder…', penelope: 'Penelope’s room…', bath: 'Into the bathroom…', wing: 'Into the Lodger Wing…', library: 'Into the library…', map: 'Into the map room…', music: 'Into the music room…',  hall: 'Through the door…', parlor: 'Into the parlor…', land: 'Up the stairs…', out: 'Out to the street…', lab: 'Down to the cellar…' };
   function taps(r) {
     const lines = LINES[r.id] || {}, doors = r.spec.doors || {};
     const SAY = { ...lines };
@@ -874,7 +888,7 @@ async function main(firstRoom) {
       const after = () => {
         const next = d.to && house.rooms[d.to];
         if (d.page && window.__pbOpen) { busy = false; $('pb-dark').classList.remove('on'); say('(Test copy) In the real house this leads on: ' + (d.label || k).toLowerCase() + '. That room isn’t in the test copy.'); return; }
-        if (d.page || (next && !mine && !next.open)) { location.href = 'index.html?room=' + (d.page || next.page || 'hall'); return; }
+        if (d.page || (next && !letIn(d.to))) { location.href = 'index.html?room=' + (d.page || next.page || 'hall'); return; }
         if (!d.to) { busy = false; $('pb-dark').classList.remove('on'); say('The door is stuck. In the finished house it opens.'); return; }
         say(DOORWORDS[d.to] || 'Through the door…');
         enter(d.to, d.at).then(() => { busy = false; }, e => { busy = false; $('pb-dark').classList.remove('on'); say('That room wouldn’t open. ' + String(e && e.message || e).slice(0, 120)); });
@@ -888,7 +902,9 @@ async function main(firstRoom) {
     const was = R; unloadRoom(); $('pb-wait').hidden = false; $('pb-wait').textContent = (house.rooms[id] && house.rooms[id].wait) || 'Through the door…';
     const r = await loadRoom(id, arriveKey); $('pb-title').textContent = r.spec.name || r.info.name || id; window.dispatchEvent(new CustomEvent('pec-room', { detail: $('pb-title').textContent }));
     r.flames.forEach(m => { m.visible = r.on.fire > 0; }); daylight(); sunSet(r); shine(r); check(r); if (r.way) shine(r); if (r.flameCheck) r.flameCheck(); eye(true); if (r.run) r.run(); draw();
-    $('pb-wait').hidden = true; $('pb-dark').classList.remove('on'); darkness(r); try { history.replaceState(null, '', '?room=' + id + (q.get('skyt') ? '&skyt=' + q.get('skyt') : '')); } catch (e) {}
+    $('pb-wait').hidden = true; $('pb-dark').classList.remove('on'); darkness(r); if (window.PirateRadio && PirateRadio.isOn()) PirateRadio.setVolume(id === 'penelope' ? 0.8 : id === 'land' || id === 'wing' ? 0.32 : 0.16);      // her wireless plays on through the house, softer the further you are
+    if (r.spec.early && !mine && HOUSEHOLD.raw('pec-beta-told-' + id) !== '1') { HOUSEHOLD.keep('pec-beta-told-' + id, '1'); HOUSEHOLD.card('Not released yet', [], { list: 'ul', head: r.spec.name + ' isn’t open to the public. You can come in because you’re one of our beta testers. There’s no opening day yet; until then things may change, or be missing, or not work.', foot: 'Please keep it to yourself for now, and tell Marie about anything broken, confusing or fun.' }); }
+    try { history.replaceState(null, '', '?room=' + id + (q.get('skyt') ? '&skyt=' + q.get('skyt') : '')); } catch (e) {}
     return r;
   }
 
@@ -972,6 +988,7 @@ const JARS = {
   heart: ['A jar on the piano: a heart', 'The heart, on a day for hearts. Dr. Hunt kept hers thirty years in practice and the medical men never once let her sit beside them. It’s a good strong one.'],
   guts: ['A jar on the plan chest: the guts', 'The guts. Not a sea serpent’s. Something that saw a sea serpent and never got over it. The longest thing I own, and I am obliged to coil it.'],
   lungs: ['A jar on the console table: a pair of lungs', 'The lungs, from a lodger who went the way of the Browns of Exeter. Her people dug her up to be sure. I’d have told them what they’d find for a shilling and saved them the shovel.'],
+  larynx: ['A jar by the jewel box: a larynx', 'The larynx. She hung all night from an oak and walked home in the morning, hoarse. The rope’s mark is still on it. The oak was less lucky.'],
   brain: ['A jar on top of the chained case: a brain', 'The brain. An iron bar once went clean through one very like it, and the man got up and asked after his dinner. This one hasn’t asked for anything.']};
 /* what the bathroom mirror writes back, word for word from rooms.js (a test compares them) */
 const MIRROR = [
@@ -1089,6 +1106,7 @@ function linesFor(h) {
       pilecase: ['A pile of books by the chained case', ['Those came out from behind the chain. They’ve been very quiet, so I’m letting them sit out a while.']],
       lamp1: ['The green-shaded lamp', lampLine('lamp', 'Lit. Green is kinder to the eyes.', 'Out. The gas will have to do.')],
       lamp0: ['The standing lamp', lampLine('lamp', 'Lit, and the green one with it. They’re on the one tap.', 'Out, the pair of them. Finish the page by the gas.')],
+      typewriter: ['A typewriter, with a page in it', ['For the catalogue cards. The books don’t mind being typed about. The authors write in.', 'Nothing’s wrong with the E. It just doesn’t care for some words.', 'Leave the page. I know where it was going.'], () => { h.tone(1900, 0.03, 'square', 0.02); h.noise(0.05, 3200, 0.05); }],
       gasolier: ['The gasolier', lampLine('gas', 'Five globes. The bottom shelves still don’t get any of it.', 'Out. Mind the piles on your way to the door.')],
       sconce: ['The gas brackets', lampLine('sconce', 'Both up. You can read the titles now.', 'Down. They’re hard on the bindings.')]
     },
@@ -1138,7 +1156,7 @@ function linesFor(h) {
       sconce: ['The gas brackets', lampLine('sconce', 'Both lit. The gramophone likes an audience.', 'Down, for the slow movement.')]
     },
     land: {                                                                 // rooms.js first, drafts for the new things
-      penny: ['A red door marked PENELOPE, with a press card tucked in the frame', () => { if (h.may('penelope')) { h.leave('penelope', 'Penelope’s room…'); return; } say(pick('penny', ['Penelope’s. Locked: she’s out on a story. Her press card stays in the frame so you know whose door it is.', 'She lets people in when she has something to show them. Not yet.'])); }],
+      penny: ['A red door marked PENELOPE, with a press card tucked in the frame', () => { if (h.may('penelope')) { h.step('penny'); return; } say(pick('penny', ['Penelope’s. Locked: she’s out on a story. Her press card stays in the frame so you know whose door it is.', 'She lets people in when she has something to show them. Not yet.'])); }],
       linen: ['The linen cupboard. Tap to open it.', () => linen()],
       seat: ['A window seat with cushions, and books in the base', ['A good place to sit and watch the street. Vesalius thinks so too.', 'The cushion’s warm. Something was just sitting here.', 'The books under the seat are the ones I read twice. The ones I read three times are upstairs.']],
       window: ['The tall window, drapes tied back', ['Beacon Hill under the gas lamps. On a clear night you can see the State House dome.', 'Someone across the street is always at their window when I’m at mine.']],
@@ -1186,13 +1204,84 @@ function linesFor(h) {
       console: ['A console table', ['For letters. If one comes for you, it’ll be here. If one comes for somebody who isn’t here yet, it’ll be here too.']],
       flowers: ['Dried hydrangeas in a china jar', ['Hydrangeas. I dried them the summer I took the house, and they’ve gone on changing colour ever since.']],
     },
+    // the Society room (tools/society_bake.py): word for word from rooms.js, but for the wall lamps, the candles when they are out and the gasolier when it is (drafts for Marie)
+    society: {
+      crest: ['The crest of the Lantern & Lancet', ['A lantern to see by and a lancet to find out. That’s the whole of it. The motto is in Latin and means roughly “we looked.”']],
+      table: ['The long table, set for a meeting', ['Places laid for everyone. Nobody sits at the head. That chair is for whoever finds the next story.', 'The candles are always lit before anyone arrives. Nobody admits to lighting them.', 'Mahogany. You can see your face in it, and on meeting nights, other faces.']],
+      headchair: ['The chair at the head of the table', ['Empty. It belongs to whoever brings the next story. Sit in it and you’d better have one.']],
+      reviver: ['A decanter, on the table: Corpse Reviver', () => { h.clink(); const t = 'Corpse Reviver, for after meetings. Brandy, vermouth, and something Petunia adds from a dropper.'; if (window.PeculiariumPotion) window.PeculiariumPotion('reviver', t); else say(t); }],
+      'portrait-warren': ['A portrait: Dr. John Collins Warren', ['Warren. He held the knife at the first operation under ether, across the river in 1846, and said “Gentlemen, this is no humbug.” We drink to him.']],
+      'portrait-morton': ['A portrait: William Morton', ['Morton, the dentist who held the ether. He spent the rest of his life trying to get paid for it. We drink to him too, a little less.']],
+      'ether-painting': ['A painting: the first operation under ether', ['The Ether Dome, October 1846. Episode three, if you were listening. The man on the table felt nothing, and said so afterwards.']],
+      robes: ['The members’ robes, hooded, on their pegs', ['One for each member. The hoods are for dramatic effect. The Society is very keen on dramatic effect.', 'Crimson for officers, black for the rest. Nobody remembers voting on that.', 'Put one on. Not that one. That one’s mine.']],
+      instruments: ['A glass case of surgical instruments', ['The amputation saw, the trephine for the skull, bone forceps, the long catlin knife, the mallet, a tourniquet. All clean. Mostly.', 'Before ether, a surgeon was judged by his speed. Robert Liston took a leg off in under three minutes.', 'Don’t tap the glass. They wake up.']],
+      slab: ['The dissection table: zinc, with a drain', ['For demonstrations. The Society believes in learning by looking.', 'Zinc. It cleans up beautifully. The drain runs into the bucket, and the bucket runs into the garden.', 'The sheet is folded. That means it’s free tonight.'], () => h.tone(320, 0.6, 'sine', 0.02, 300)],
+      ring: ['An iron ring let into the floor, with a chain and an open shackle', ['For demonstrations. The Society believes in hands-on learning.', 'Some members volunteer for the demonstrations. They come back, too. Some of them more than once.', 'Resurrection men delivered, and sometimes the delivery wasn’t quite finished being alive. Hence the rings.', 'They’re open. That’s the polite way to leave them.'], () => { h.noise(0.35, 900, 0.06); h.tone(180, 0.3, 'triangle', 0.03, 150); }],
+      roll: ['The roll of members', () => h.members().then(c => { const n = c.length; say(n ? 'The roll. ' + n + (n === 1 ? ' name' : ' names') + ' signed in ink, and a few in something darker.' : 'The roll. Your name will go on it, near the top. The ink’s still wet.'); })],
+      ballot: ['A ballot box, a black ball and a white', ['Black ball, white ball. We vote on what to look into next. The black balls always win.'], () => h.tone(200, 0.3, 'square', 0.03)],
+      ppdoor: ['A door marked P. P., private', () => { if (curator) { h.step('ppdoor'); return; } h.tone(140, 0.12, 'square', 0.04); setTimeout(() => h.tone(140, 0.12, 'square', 0.04), 160); say('Only Petunia goes in there. Stay out.'); }],
+      minutes: ['The minute book, on its lectern', ['The minutes of every meeting. Item one, every time: “Atticus moved that the meeting be held at midnight. Carried.”']],
+      radiator: ['A radiator, ticking', ['The furnace is in the cellar, and Atticus is in charge of it. The radiators knock when he’s pleased.'], () => h.tone(400, 0.1, 'square', 0.02)],
+      gasolier: ['The gasolier, wired for electric bulbs', lampLine('gas', 'It was gas until 1911. Atticus wired it himself. It only shocks people he doesn’t like.', 'Off. Now it looks the way it does at meetings.')],
+      sconce: ['The wall lamps', lampLine('sconce', 'Still gas. Atticus offered to wire these too. We voted.', 'Down. Black ball, white ball, who can tell.')],
+      candelabrum1: ['A candelabrum', lampLine('candle', 'Beeswax. Tallow smells of the butcher’s, and we have enough of that downstairs.', 'Out. They’ll be lit again before anyone arrives. They always are.')],
+      candelabrum2: ['A candelabrum', lampLine('candle', 'Three candles each end. Six for a meeting, one for a vigil.', 'Out. That makes it a vigil for nobody.')]
+    },
+    // the attic (tools/attic_bake.py): rooms.js's words; new, drafts for Marie: the bulb when it is off, the lantern, the hatch's lid
+    attic: {
+      yellow: ['A strip of old yellow wallpaper, left behind the boxes', ['The paper came down the year I moved in. I missed a strip. I didn’t like the way it watched, and I’d rather not discuss it.', 'Yellow paper, at the top of the house, where the family kept people they didn’t care to explain. Somebody lay up here a long time, looking at that pattern.', 'Leave it. If you look at it long enough the pattern starts to look back, and then you have to decide whether you believe in that sort of thing.']],
+      bolts: ['Four old bolt holes in the floorboards', ['Four bolt holes, a bed’s width apart. A bed was fixed to the floor up here once, so it couldn’t be moved. Or so nobody in it could move it.', 'The boards are worn in a path round where the bed stood. Someone walked round and round it for years. I know who.']],
+      case: ['A glass case, locked: Season One', () => {
+        if (!(curator || h.may('case'))) { say('The season museum. Season One goes in here when it’s over, in April. Locked till then; I have the only key, and I’ve put it somewhere clever.'); return; }
+        const F = window.PeculiariumKeep.finds, S = window.PeculiariumSubject, n = k => Object.keys(F.all(k)).length, rows = [['The ten specimens: ' + n('specimens') + ' of 10'], ['From the episodes: ' + n('weekly')]]; if (S && S.on()) rows.push(['The Works: ' + n('organs') + ' of 12 jars, and the frame ' + n('specimens') + ' of 10']); rows.push(['Visiting specimens: ' + n('visitors')]);
+        h.card('Season One', rows, { list: 'ul', head: 'Your key fits. The case is empty but for the labels; the season goes in on April 11, and what you found goes in with it.', foot: 'Petunia: “Don’t breathe on the glass. Nothing in here is finished, and neither are you.”' }); }],
+      window: ['A round window', ['The only window up here. The pigeons think it’s theirs.']],
+      raven: ['A stuffed raven on the case', ['Nevermore, says nobody. He was a gift from a Mr. Poe’s admirer. He came stuffed. I checked.', 'His eye follows you. It’s glass. It still follows you.'], () => h.tone(300, 0.2, 'sawtooth', 0.02, 200)],
+      lamb: ['A two-headed lamb under a glass dome', ['A two-headed lamb, stuffed and mounted under glass. Born in Vermont in 1858, lived a day. The left head was the clever one.', 'Taxidermy oddities are a weakness of mine. So are lambs. Don’t tell the butcher.']],
+      trunks: ['Three old trunks, and a stack of hatboxes', ['Costumes, mostly. And one trunk nobody has the key to.', 'Labels from Liverpool, Calcutta and Lowell. Somebody in this family travelled, and came back with less than they took.', 'Hatboxes. One of them is heavy. Hats aren’t heavy.']],
+      jewel: ['A tray of mourning jewellery: jet beads, a hairwork brooch', ['Jet from Whitby, and a brooch woven from someone’s hair. I collect them. Every one is somebody who was missed.']],
+      dressform: ['A dress form in a half-mourning dress: plum silk, trimmed in black', ['It came with the house, like most things up here. It moves when you’re not looking. It’s fine.', 'Half-mourning: after the two years in black crape you were allowed plum, with black at the edges. I wore the black for a week and then took up anatomy instead.', 'Plum means the worst is over. Somebody wore that and felt better. Mostly.']],
+      bones: ['A classroom skeleton on a stand: Mr. Bones', ['Mr. Bones, from the Medical College. Retired. He clatters when the trams go by. There are no trams.', 'Articulated with brass wire. I did his left hand myself; the college did it backwards.', 'Two hundred and six bones. Count them. He’s got two hundred and seven. I don’t know where the extra came from.'], () => { for (let k = 0; k < 5; k++) h.tone(900 + Math.random() * 600, 0.05, 'square', 0.02, 0, k * 0.07); }],
+      lady: ['A mannequin in an enormous dress and an enormous hat', ['Aunt Celandine’s afternoon dress, 1885, with the bustle. The hat has a whole ostrich on it, more or less.', 'Nobody puts the hat on. The last person who did started speaking in Celandine’s voice for a week.', 'She faces the window at night. I turn her back every morning.']],
+      horse: ['A rocking horse', ['It rocks by itself sometimes. Draughts. Let’s say draughts.', 'Its name is Bucephalus. Nobody rode it. Something does.'], () => h.tone(120, 0.4, 'triangle', 0.02, 100)],
+      phono: ['A phonograph with a great brass horn, and a crate of 78s', ['A tango, on a record from Buenos Aires, 1913. Atticus won’t dance it. The coat stand will.', 'Old recordings are a weakness of mine. Voices that stopped, still going round.'], () => { [392, 0, 392, 440, 466, 0, 440, 392, 349, 0, 392, 330, 294, 0, 0, 294, 330, 349, 392, 440, 0, 392, 349, 330].forEach((f, i) => { if (f) h.tone(f, 0.26, 'triangle', 0.035, 0, i * 0.21); if (i % 4 === 0) h.tone(f ? f / 2 : 98, 0.2, 'sine', 0.03, 0, i * 0.21); }); }],
+      boxes: ['Boxes for when the neighbours move in', () => { if (h.keeping()) say(pick('nbx', ['The guest room things, a tea set, and Atticus’s coats. Petunia had them brought up when you signed for Keeping House. They come down when the ghosts do.', 'A.N. – coats. He has eleven. They all look the same. He says they don’t.'])); else say('Boxes marked GUEST ROOM, TEA SET and A.N. – COATS. Things for when the neighbours move in. That’s Keeping House, at the gaming table, if you’d like them to.'); }],
+      bulb: ['A bare bulb on a cord', lampLine('gas', 'Atticus wired it in 1911. It hums a note he says is a B flat. It flickers when someone says his name downstairs.', 'Out. It goes on humming for a while.')],
+      lantern: ['A barn lantern on a trunk', lampLine('lamp', 'Lit. Mind the hats. They’re mostly feather.', 'Out. Give the glass a minute before you touch it.')]
+    },
+    // Penelope's room (tools/penelope_bake.py): rooms.js's words; new, drafts for Marie: the ceiling light, the lamps when they are out, the curtains
+    penelope: (() => { const P = () => window.PecPenelope; let au = null; return {
+      casewall: ['The case wall: clippings, photographs and red string', () => { const c = P().now(); h.card('The case wall', [], { list: 'ul', head: 'Clippings, photographs, and red string from one to the next. Pinned in the middle this week: ' + c[3] + ', ' + c[0].toLowerCase() + ', ' + c[1] + '. In Penelope’s hand, on a card at the bottom: Who? Why? Where next?', link: c[4] ? ['The story, in full', c[4]] : null, foot: 'The wall changes every few days, as she moves on to the next story.' }); }],
+      typewriter: ['A typewriter with a page in it', () => h.card('The page in the typewriter', [], { list: 'ul', head: P().now()[2].split('. ').slice(0, 3).join('. ') + '. — more —' })],
+      phone: ['A candlestick telephone', ['Penelope’s line goes straight to the city desk. The city desk does not always want it to.', 'Operator? Get me the Globe. No, the other Globe.']],
+      camera: ['A press camera with a flash', ['A press camera. The flash takes your eyebrows and gives you a headline.']],
+      papers: ['A stack of newspapers', ['Every paper in Boston, every morning. She reads them to see who got it wrong.']],
+      banker: ['A green banker’s lamp', lampLine('lamp', 'Green glass. She says it’s easier on the eyes at three in the morning. She would know.', 'Out. She’ll be back before it’s cold.')],
+      desk: ['Her desk', ['Three drawers of notes, one of stockings, one locked. The locked one is for sources.']],
+      frontpage: ['Her first front page, framed', ['PICKWICK CLUB COLLAPSES, by P. Pickman. Her first front page. Episode one, if you were listening.']],
+      daybed: ['A brass daybed with a patchwork quilt, and a cloche hat on the bedpost', ['A daybed. She sleeps when the story does, and not before.', 'The cloche hat on the bedpost goes everywhere with her. So does the hatpin.']],
+      walllamp: ['A wall lamp over the daybed', lampLine('wall', 'Electric. She had it put in herself and didn’t ask. The house sulked for a week.', 'Off. The house approves.')],
+      light: ['The light overhead', lampLine('gas', 'On. She had the gas taken out. I heard about it from the gasman.', 'Off. That’s better for the photographs, she says. And for the secrets.')],
+      radio: ['A cathedral radio: her reports', () => { let i = 0; const show = () => { const S = P().stories, r = S[i]; if (au) { au.pause(); au = null; } h.tone(523, 0.2, 'triangle', 0.02); h.noise(0.4, 2600, 0.03); if (window.PirateRadio) PirateRadio.off();
+        const a = new Audio('assets/audio/penelope/report-' + (i + 1) + '.mp3'); a.volume = 0.9; a.play().then(() => { au = a; }).catch(() => {});                 // her recordings, once Marie has made them
+        h.card('The wireless', [['◂ Turn the dial back', () => { i = (i + S.length - 1) % S.length; show(); }], ['Turn the dial on ▸', () => { i = (i + 1) % S.length; show(); }], ['The wireless: stations, and Petunia’s Pirate Radio', () => { if (au) { au.pause(); au = null; } if (window.Wireless) window.Wireless.open(); else say('Static. Try the dial again in a moment.'); }]], { list: 'ul', head: 'Station ' + (i + 1) + ' of ' + S.length + ' · ' + r[0] + ' · ' + r[1] + '. ' + r[2] }); }; show(); }],
+      coat: ['A trench coat and a fedora on the stand, a press card in the band', ['PRESS, says the card in the hat. It gets her into most places, and her smile gets her into the rest.']],
+      trunk: ['A steamer trunk with labels, and a suitcase on top', ['Paris, New York, Cairo. She went for the stories and came back with three more trunks. The suitcase is always packed. Always.']],
+      bookcase: ['A bookcase of detective stories', ['Detective stories, train timetables and a dictionary with half the pages turned down.']],
+      gramophone: ['A portable gramophone and a jazz record', ['Jazz, loud. Petunia bangs on the ceiling. Penelope turns it up.'], () => [392, 466, 523].forEach((f, i) => h.tone(f, 0.2 + 0.05 * i, 'square', 0.02, 0, i * 0.16))],
+      pearls: ['Pearls on the windowsill', ['Her pearls. A reporter at the opera, a socialite at the docks: she dresses for whoever will talk.']],
+      ashtray: ['An ashtray on the sill, a cigarette still burning, and a pack of Harbour Lights', ['Harbour Lights, Turkish blend. She says they keep her awake on a story. They keep her awake, full stop.', 'One still burning. She’ll be back for it; she always is.', 'Three ends in the tray. That’s a hard story, or a slow one.', 'She smokes at the open window so the room won’t smell of it. The room smells of it.']],
+      fern: ['A fern', ['A Boston fern. It’s survived three editors and a fire.']],
+      window: ['The window', ['Down there, the cab rank, and a boy selling the late edition. She’s usually in it.']],
+      curtain: ['Pink curtains', ['Pink. Penelope says it’s salmon. It’s pink.']]
+    }; })(),
     hall: {                                                                 // the hall's own lines, as they are in rooms.js; dining's are new (drafts for Marie, in house.json)
       coats: ['The hall stand: a black coat, an opera cape and a tall hat', ['My second-best coat. The best one is at the cleaner’s, for reasons.', 'The cape is for the opera, and for nights when I want to be looked at. Most nights.', 'Don’t touch the hat. There’s a hatpin in it, and the hatpin has opinions.']],
       rules: ['The house rules, framed', () => h.card('House rules', RULES.map(r => [r]), { list: 'ol', foot: 'P. Pickman, landlady' })],
       book: ['The visitors’ book, open on its stand', () => h.members().then(c => h.card('The visitors’ book', c.map(x => [x.label]), { list: 'ul', head: c.length ? 'Signed in this season:' : 'No names yet. The ink’s fresh.', foot: 'Members whose cups are on the shelf are listed here, the way they chose to be shown. Private cups stay private.' }))],
       umbrella: ['An umbrella stand, with a sword-stick in it', ['Two umbrellas and a cane. The cane has a blade in it. This is Boston; it rains, and people follow you.']],
       cupboard: ['The china cupboard', () => h.members().then(c => { const all = ['Every member’s cup comes down here when they’re not using it. The good china, and the Society.', 'Glass doors, so everyone can see who’s in the house.'].concat(c.slice(0, 12).map(x => 'A cup marked ' + x.label + '. ' + pick('hcup', ['One of ours.', 'They come down for tea when the house is quiet.', 'Not yours, I suspect. Put it back.']))); say(pick('china', all)); })],
-      plate: ['A brass plate: Lantern & Lancet', () => { if (h.may('society')) h.leave('society', 'The cupboard swings out from the wall…'); else say('The plate is loose, and warm. Behind it, something clicks, and stops. Members only.'); }],
+      plate: ['A brass plate: Lantern & Lancet', () => { if (h.may('society')) { h.scrape(); h.step('plate'); } else say('The plate is loose, and warm. Behind it, something clicks, and stops. Members only.'); }],
       cellar: ['The cellar door, beside the stairs', () => { if (h.may('lab')) h.leave('lab', 'Down to the cellar…'); else say('Locked. I let people down there once I know they can be trusted with specimens: five of them found, or a hand in The Works. You have ' + h.found() + '.'); }],
       clock: ['A longcase clock', () => { h.chime(); const t = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' }).format(new Date());
         say(pick('clock', ['It says ' + t + '. It’s usually right, which is more than I can say for most clocks in this house.', t + '. Boston time. The house keeps Boston time even when it’s somewhere else.'])); }],
@@ -1213,15 +1302,15 @@ function flatRoom(id, why) {
   const pick = (k, l) => { said[k] = (said[k] == null ? Math.floor(Math.random() * l.length) : said[k] + 1) % l.length; return l[said[k]]; };
   Object.keys(spec.lamps || {}).forEach(k => { on[k] = 1; });
   const set = (k, v) => { on[k] = v; const n = Object.keys(on).filter(x => on[x] > 0).length / Math.max(1, Object.keys(on).length); pic.style.filter = 'brightness(' + (0.3 + 0.7 * n).toFixed(2) + ')'; };
-  const lines = linesFor({ R: () => ({ on }), set, say, pick, chord() {}, chirp() {}, woke: () => false, lampLine: (k, lit, out) => () => { set(k, on[k] > 0 ? 0 : 1); say(on[k] > 0 ? lit : out); }, ...HOUSEHOLD })[id] || {};
+  const lines = linesFor({ R: () => ({ on }), set, say, pick, chord() {}, chirp() {}, woke: () => false, lampLine: (k, lit, out) => () => { set(k, on[k] > 0 ? 0 : 1); say(on[k] > 0 ? lit : out); }, ...HOUSEHOLD, step: k => { const d = spec.doors[k]; location.href = d.to ? 'lab/house.html?room=' + d.to + '&from=' + d.at : 'index.html?room=' + d.page; } })[id] || {};
   const box = document.createElement('div'); box.id = 'pb-flat'; const pic = document.createElement('img'), views = document.createElement('div'), things = document.createElement('div');
   views.className = 'pb-views'; things.className = 'pb-things'; things.setAttribute('role', 'group'); things.setAttribute('aria-label', 'Things in the room');
   const btn = (label, fn, into) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.addEventListener('click', fn); into.append(b); return b; };
   const show = i => { at = i; pic.src = spec.dir + 'flat-' + spec.flat[i][0] + '.webp' + (spec.v || ''); pic.alt = spec.name + ': ' + spec.flat[i][1]; [...views.children].forEach((b, k) => b.setAttribute('aria-pressed', k === i ? 'true' : 'false')); };
   spec.flat.forEach((f, i) => btn(f[1], () => show(i), views));
-  Object.entries(spec.doors || {}).forEach(([k, d]) => { const b = btn(d.label, () => { if (d.locked) { say(pick(k, d.locked)); return; } const n = house.rooms[d.to]; location.href = n && (n.open || mine) ? 'lab/house.html?room=' + d.to + (d.at ? '&from=' + d.at : '') + (new URLSearchParams(location.search).get('flat') ? '&flat=1' : '') : 'index.html?room=' + (d.page || (n || {}).page || 'hall'); }, things); b.className = 'door'; });
+  Object.entries(spec.doors || {}).forEach(([k, d]) => { if (d.own) return; const b = btn(d.label, () => { if (d.locked) { say(pick(k, d.locked)); return; } const n = house.rooms[d.to]; location.href = n && letIn(d.to) ? 'lab/house.html?room=' + d.to + (d.at ? '&from=' + d.at : '') + (new URLSearchParams(location.search).get('flat') ? '&flat=1' : '') : 'index.html?room=' + (d.page || (n || {}).page || 'hall'); }, things); b.className = 'door'; });
   Object.entries(lines).forEach(([k, l]) => btn(l[0], () => { if (typeof l[1] === 'function') l[1](); else say(pick(k, l[1]), l[3]); }, things));
-  const way = (spec.doors || {})[spec.out], a = document.querySelector('a[data-out]'), nx = way && house.rooms[way.to]; if (a && way) { a.href = nx && (nx.open || mine) ? 'lab/house.html?room=' + way.to + '&from=' + way.at : 'index.html?room=' + (way.page || (nx || {}).page || 'hall'); a.textContent = '← ' + way.label; }
+  const way = (spec.doors || {})[spec.out], a = document.querySelector('a[data-out]'), nx = way && house.rooms[way.to]; if (a && way) { a.href = nx && letIn(way.to) ? 'lab/house.html?room=' + way.to + '&from=' + way.at : 'index.html?room=' + (way.page || (nx || {}).page || 'hall'); a.textContent = '← ' + way.label; }
   box.append(pic, views, things); document.body.append(box); show(0); if (why) say(why);
   (spec.scripts || []).forEach(u => { if (document.querySelector('script[src="' + u + '"]')) return; const x = document.createElement('script'); x.src = u; document.head.appendChild(x); });      // the room's own sounds and shelves, here too
   if (!window.__pb) window.__pb = {}; window.__pb.flat = id; window.__pb.keys = mine ? () => keyRing(id) : null;
@@ -1268,7 +1357,7 @@ const HOUSEHOLD = (() => {
     tone, raw: ls, kept: k => { try { return JSON.parse(ls(k) || '{}') || {}; } catch (e) { return {}; } }, keep: (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); } catch (e) {} },
     me: () => { if (!member()) return null; try { return JSON.parse(ls('pec-member-info')); } catch (e) { return null; } }, noise: (dur, freq, vol) => sound(dur, freq, vol, t => 1 - t),
     water: (dur, freq, vol, away) => { const f = sound(dur, freq, vol, t => Math.min(1, t * 12) * (away ? Math.pow(1 - t, 1.4) : Math.min(1, (1 - t) * 6))); if (!f) return; f.Q.value = 0.7; if (away) { f.frequency.setValueAtTime(freq, ac.currentTime); f.frequency.exponentialRampToValueAtTime(freq * 0.25, ac.currentTime + dur); for (let k = 0; k < 7; k++) tone(180 + Math.random() * 260, 0.12, 'sine', 0.03, 90, 0.6 + k * 0.18 + Math.random() * 0.12); } },
-    found, keeping: () => on('house'), may: r => r === 'occult' ? curator || (K() && K().holds && K().holds('occult')) : curator || (K() && K().holds && K().holds(r)) || (r === 'society' ? member() : r === 'lab' ? member() || on('works') || found() >= 5 : false),
+    found, keeping: () => on('house'), may: r => r === 'occult' ? curator || (K() && K().holds && K().holds('occult')) : curator || (K() && K().holds && K().holds(r)) || (r === 'society' ? member() : r === 'penelope' ? member() && !!(JSON.parse(ls('pec-member-info') || '{}') || {}).tester : r === 'lab' ? member() || on('works') || found() >= 5 : false),
     leave: (r, words) => { $('pb-wait').hidden = false; $('pb-wait').textContent = words; $('pb-dark').classList.add('on'); setTimeout(() => { location.href = 'index.html?room=' + r; }, 420); },
     // Marie's devices only: every lodger with a room, by their real name (the same list as Personal parcels on backstage)
     lodgers: () => { const key = ls('pec-curator-key'); if (!key) return Promise.reject(new Error('no key')); return fetch('data/notes.json', { cache: 'no-store' }).then(r => r.json()).then(c => fetch(String(c.api_url || '').replace(/\/$/, '') + '/tidy', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key, action: 'members' }) })).then(r => r.json()).then(j => { if (!j.ok) throw new Error('refused'); return j.members.filter(m => m.painted && m.status !== 'gone').map(m => ({ id: m.id, label: m.name })).reverse(); }); },

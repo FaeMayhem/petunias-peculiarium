@@ -369,8 +369,8 @@
   /* the rooms rebuilt in real 3D (29 Dec 2026, Marie: "everything that's been done to be visible to anyone who has access"): their doors open onto the one-house page,
      lab/house.html, for everybody. IN3D is the `open` rooms of assets/house3d/house.json (a test compares them). The picture rooms' code below stays until the whole
      house is rebuilt: the tests of what hasn't been moved use it (pec-old-rooms), and nothing on the site leads there. FROM3D: which door you come in by. */
-  var IN3D = { hall: 1, music: 1, library: 1, map: 1, land: 1, bath: 1, wing: 1 };
-  var FROM3D = { hall: { kitchen: 'baize', lab: 'cellar', out: 'frontdoor' }, library: { parlor: 'swing' }, land: { attic: 'ladder', penelope: 'penny', study: 'study' } };
+  var IN3D = { hall: 1, music: 1, library: 1, map: 1, land: 1, bath: 1, wing: 1, attic: 1, society: 1, penelope: 1 };      // the Society room and Penelope's only for those let in: mayEnter() has already asked, and the page asks again
+  var FROM3D = { hall: { kitchen: 'baize', lab: 'cellar', out: 'frontdoor' }, library: { parlor: 'swing' }, land: { attic: 'ladder', penelope: 'penny', study: 'study' }, attic: { roof: 'roofhatch' }, society: { private: 'ppdoor' } };
   function in3d(name) { return IN3D[name] === 1 && ls('pec-old-rooms') !== '1'; }
   function url3d(name) { var f = FROM3D[name] && FROM3D[name][cur || 'study']; return 'lab/house.html?room=' + name + (f ? '&from=' + f : ''); }
   /* Out leads through the room's own door to the room next to it, not to the study from everywhere (Marie, 29 Dec: "That makes no sense"). The landing's leads to the study, the study's out of the house. */
@@ -1587,14 +1587,7 @@
   /* ================= PENELOPE'S ROOM, built in 3D (16 Dec 2026: tools/room3d_penelope.py) =================
      The case wall rotates through her stories, a new one every few days, starting with the Pickwick Club; the radio flips through
      her six reports (Marie will record them: assets/audio/penelope/report-N.mp3; until then the script shows). */
-  var PEN = [
-    ['The Pickwick Club', 'Beach Street, July 1925', 'This is Penelope Pickman, on Beach Street, and it is a quarter past five in the morning. Three hours ago, the Pickwick Club was full. A band, a crowd, the Fourth of July just starting. At half past three, the whole building went down into the hole they’d dug next door. The firemen are still lifting bricks by hand. Every so often, they call for quiet, and everyone listens. They’re already saying it was the Charleston. Ladies and gentlemen, a dance does not bring down a building. A fire-damaged wall and an open pit beside it will. Write that down.', 'FORTY-FOUR DEAD IN CLUB COLLAPSE', 'episodes/ep01-forty-feet-down.html'],
-    ['The verdicts', 'the courthouse', 'Penelope Pickman, at the courthouse. Forty-four people died at the Pickwick Club. Twelve men were indicted: the building inspector, the contractors, the people who ran the club. Today we learned how many of them will answer for it. None. I’m told that is how the law works. I’m told a great many things. The families were offered a settlement that, divided up, would not bury them all. I’ll be here tomorrow, and the day after. Somebody ought to be.', 'NO ONE TO BLAME?'],
-    ['Molasses, and the men who said it wasn’t their tank', 'North End', 'Penelope Pickman, North End. Six years ago this month, a tank of molasses on Commercial Street burst, and a brown wave two storeys high came down the street. Twenty-one people died. A horse was found in it days later. The company has spent six years saying anarchists did it. Today the court’s auditor said what every child on Commercial Street knew: the tank was badly built, and it leaked from the day they filled it. On hot afternoons, you can still smell it.', 'TANK WAS UNSAFE, AUDITOR FINDS'],
-    ['A séance on Lime Street', 'Beacon Hill', 'Penelope Pickman, Beacon Hill, and I’ve been somewhere I oughtn’t. Every Boston paper wants a seat at the Crandons’ table on Lime Street, where the medium they call Margery brings voices out of the dark. A prize is waiting from the Scientific American, and Mr. Houdini has come to town to see she doesn’t win it. I went. A bell rang that nobody touched. A cold hand touched mine that I am fairly sure belonged to the gentleman on my left. My aunt says the dead have better manners. She would know.', 'HOUDINI AT LIME STREET'],
-    ['Mr. Ponzi’s fifty per cent', 'School Street', 'Penelope Pickman, School Street. The line outside the Securities Exchange Company went round the corner this week, and then it went home crying. Mr. Charles Ponzi promised fifty per cent in forty-five days, on something to do with postage coupons. It turns out the only thing being stamped was the paperwork. The people in that line were clerks, washerwomen, a priest or two. Mr. Ponzi wore a very good hat. I’ll say it plainly: if a man promises to double your money, ask where he keeps his. Then ask the police.', 'PONZI’S FIFTY PER CENT'],
-    ['Sign-off: why I do this', 'at my desk', 'Penelope Pickman, at my desk, with the window open and the city still awake. People ask why a Beacon Hill girl climbs over rubble at four in the morning. My family has kept secrets in this city for a very long time. I would like to keep a few true things instead. Every story on that wall behind me is somebody who was told it was their own fault. It usually isn’t. That’s all from me tonight. Lock your doors, and keep your lamps lit. Goodnight, Boston.', 'GOODNIGHT, BOSTON']
-  ];
+  var PEN = (window.PecPenelope || {}).stories || [];              // assets/penelope.js: the 3D room reads the same ones
   var penAudio = null;
   /* The live station (21 Dec 2026, Marie: "Is it possible to have Arctic Outpost as a radio station that broadcasts through the radio
      in Penelope's room? And if it works, can we do it all over the house?"). Arctic Outpost Radio, AM1270, Longyearbyen, Svalbard:
@@ -1667,7 +1660,7 @@
     if (PR()) PR().listen(function (now, on) { if (on && now && document.body.contains(msg) && PR().isOn()) msg.textContent = 'Playing Petunia’s own records. ' + esc(PR().nowText()); });
     return f;
   }
-  function penCase() { return PEN[Math.floor(Date.now() / 864e5 / 4) % 5]; }       // a new story on the wall every four days
+  function penCase() { return window.PecPenelope.now(); }       // a new story on the wall every four days
   function penRadio(start) {
     var i = start || 0;
     function show() {
