@@ -32,7 +32,7 @@
   var ALWAYS = { study: 0.3, hall: 0.18 };                           // never below this: the study is the front page, the hall keeps a dim light
   var HERS = ['private', 'study'];                                   // where she sits toward sunrise
   var NEVER = ['attic', 'lab', 'tunnels', 'guest', 'cellar', 'wing', 'roof', 'glass', 'bath', 'society', 'occult', 'astro', 'penelope', 'beyond', 'celkitchen', 'refuge', 'refuge1871', 'street1871'];   // dark until a visitor lights them
-  var WINDOWED = { parlor: 1, library: 1, land: 1, kitchen: 1, study: 1, private: 1, music: 0, map: 0, hall: 0.3 };   // how much daylight reaches a room (a hall only through the side lights)
+  var WINDOWED = { parlor: 1, library: 0.55, land: 1, kitchen: 1, study: 1, private: 1, music: 0, map: 0, hall: 0.3 };   // how much daylight reaches a room (a hall only through the side lights)
 
   var sm = function (a, b, x) { var t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 

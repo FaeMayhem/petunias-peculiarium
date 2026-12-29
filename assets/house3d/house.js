@@ -184,7 +184,7 @@ async function main(firstRoom) {
         pbHi += clearcoatSpecularDirect;
       #endif
       diffuseColor.a = clamp( mix( ${glass[0].toFixed(2)}, ${glass[1].toFixed(2)}, pbE1 ) + max( pbHi.r, max( pbHi.g, pbHi.b ) ), 0.0, 1.0 ); }` : drink ? `
-      material.diffuseColor *= mix( 0.8, 3.2, pow( 1.0 - saturate( dot( geometryNormal, geometryViewDir ) ), 3.0 ) );` : ''));
+      material.diffuseColor *= mix( 0.9, 1.25, pow( 1.0 - saturate( dot( geometryNormal, geometryViewDir ) ), 3.0 ) );` : ''));
       };
       m.customProgramCacheKey = () => 'pb' + id + (coat ? 'c' : nap ? 'n' : 's') + (glass ? 'g' + glass.join() : drink ? 'd' : '');
       r.disposables.push(m); return (r.made[key] = m);
@@ -466,7 +466,7 @@ async function main(firstRoom) {
   function eye(now) {
     const r = R; if (!r) return;
     const budget = r.SRC.reduce((s, src) => s + (r.on[src] || 0) * ({ gas: 1, fire: r.banked ? 0.06 : 0.22, lamp: 0.14, sconce: 0.3, stair: 0.12, candle: 0.05 }[src] || 0.5), 0) + day.level * (r.info.win ? 2.2 : r.info.sources.includes('sky') ? 0.6 : 0);
-    eyeTo = EXPO * Math.min(3.4, Math.max(0.62, Math.pow(Math.max(budget, 0.02), -0.62)));
+    eyeTo = EXPO * (r.spec.bright || 1) * Math.min(3.4, Math.max(0.62, Math.pow(Math.max(budget, 0.02), -0.62)));
     if (calm || still || now === true) { renderer.toneMappingExposure = eyeTo; return; }
     cancelAnimationFrame(eyeRaf);
     (function ease() { const d = eyeTo - renderer.toneMappingExposure; renderer.toneMappingExposure += d * 0.07; draw();
