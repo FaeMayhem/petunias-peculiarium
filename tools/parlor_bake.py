@@ -205,10 +205,10 @@ def pier_table(loc, ang, wood, brass):
     parts = PF.turned_table(loc, ang, wood, w=1.0, d=.42, h=.8, drawer=False)
     x, y, z = loc; P = PF._placer(loc, ang)
     parts.append(box((.5, .32, .01), P(0, 0, .805), brass, .003, rot=(0, 0, ang)))
-    glass = mat('decanterglass', (.95, .95, .93), rough=.04, coat=.8, transmission=.95); sherry = mat('sherry', (.42, .13, .025), rough=.1, coat=.6)
-    parts.append(lathe([(.03, 0), (.07, .02), (.075, .12), (.05, .18), (.02, .22), (.022, .29), (.035, .31), (.02, .33), (.0, .34)], P(-.1, 0, .81), glass, segs=28))
-    parts.append(lathe([(.025, 0), (.062, .02), (.067, .11), (.0, .13)], P(-.1, 0, .815), sherry, segs=28))                                        # the sherry in it
-    for dx in (.08, .18): parts.append(lathe([(.02, 0), (.022, .005), (.012, .02), (.012, .08), (.03, .1), (.038, .16), (.035, .18)], P(dx, .04 * (1 if dx > .1 else -1), .81), glass, segs=20))
+    import props_glass as GL                                                                    # remade 29 Dec (Marie: the old one "looks like a ghost of itself"): cut glass, a silver tag, sherry you can see, a glass poured for each of you
+    f_ = ang - math.pi / 2; cg = GL.glass_m('clearglass', (.62, .68, .66)); gilt = mat('decantergilt', (.8, .58, .2), metal=1, rough=.25)
+    parts += GL.cart_glass('sherry', P(-.1, .01, .811), f_ + math.pi, brass, flip=FLIP)
+    for (u, v) in ((.07, -.05), (.165, .02)): parts += GL.wineglass(P(u, v, .811), cg, .14, .031, GL.liquid_m('liq-sherry', (.36, .115, .014), (.75, .32, .045)), 'sherry', gilt=gilt)
     return parts
 
 def sconce(loc, ax, brass, shade_m, name):
@@ -231,7 +231,7 @@ def footstool(loc, ang, wood, uph):
     return parts
 
 
-FINER = (('canary', 3.), ('beadeye', 3.), ('beak', 3.), ('tea-', 4.), ('teachina', 3.), ('sugar', 3.), ('dial', 3.), ('pic', 2.8), ('china', 2.6), ('clearglass', .6), ('ivory', 1.5), ('tiles', 1.4), ('carpet', 1.3), ('redv', .8), ('wains', .9))
+FINER = (('canary', 3.), ('beadeye', 3.), ('beak', 3.), ('tea-', 4.), ('teachina', 3.), ('sugar', 3.), ('dial', 3.), ('pic', 2.8), ('china', 2.6), ('clearglass', .6), ('ticket', 3.), ('ivory', 1.5), ('tiles', 1.4), ('carpet', 1.3), ('redv', .8), ('wains', .9))
 
 def check_maps(o, N=4096):
     """no piece may share its place on the map with another: count the dots that two islands both claim, and stop if there are more than a few edge ones"""

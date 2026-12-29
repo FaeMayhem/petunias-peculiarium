@@ -98,10 +98,10 @@ def wrap(path, r, z, h, wide, face, loc, name, rough=.8, m=None):
     for i in range(n): F.append((i, i + 1, n + 2 + i, n + 1 + i)); U.append([(i / n, 0), ((i + 1) / n, 0), ((i + 1) / n, 1), (i / n, 1)])
     return _mesh(V, F, m or imgmat('label-' + name, path, rough), loc, True, 'label-' + name, U)
 
-def ticket(name, word, r, z, face, loc, silver):
+def ticket(name, word, r, z, face, loc, silver, flip=False):
     """a silver bottle ticket hung round a decanter's neck on its chain"""
     W, H = 460, 200; im = Image.new('RGB', (W, H), (188, 186, 178)); d = ImageDraw.Draw(im); [d.rounded_rectangle((k, k, W - 1 - k, H - 1 - k), 40 - k, outline=c, width=5) for k, c in ((4, (120, 118, 112)), (13, (226, 224, 216)), (22, (110, 108, 102)))]
-    f = FELL('r', 88 if len(word) < 6 else 50); d.text((W / 2 - f.getlength(word) / 2, H / 2 - f.size * .62), word, font=f, fill=(38, 34, 32)); p = os.path.join(TEX, 'ticket-%s.png' % name); im.save(p); o = [wrap(p, r, z, .022, .05, face, loc, 'ticket-' + name, .35)]; o[0].data.materials[0].node_tree.nodes['Principled BSDF'].inputs['Coat Weight'].default_value = .6; return o
+    f = FELL('r', 88 if len(word) < 6 else 50); d.text((W / 2 - f.getlength(word) / 2, H / 2 - f.size * .62), word, font=f, fill=(38, 34, 32)); p = os.path.join(TEX, 'ticket-%s.png' % name); im = im.transpose(Image.FLIP_LEFT_RIGHT) if flip else im; im.save(p); o = [wrap(p, r, z, .022, .05, face, loc, 'ticket-' + name, .35)]; o[0].data.materials[0].node_tree.nodes['Principled BSDF'].inputs['Coat Weight'].default_value = .6; return o
 
 def chain(pts, m, r=.0011):
     V, F = [], []
@@ -128,16 +128,16 @@ def wineglass(loc, m, h=.135, r=.031, fill=None, kind='sherry', cut=True, segs=1
     return o
 
 # ---------------------------------------------------------------------------------------------------------------- the bar cart
-def cart_glass(name, loc, face, brass):
-    """one of the ten bottles on Petunia's bar cart, by its name in rooms.js. `face`: which way its label looks"""
+def cart_glass(name, loc, face, brass, flip=False):
+    """one of the ten bottles on Petunia's bar cart, by its name in rooms.js. `face`: which way its label looks; `flip` for a room built mirrored (the parlor), so the word reads right"""
     clear, green, brown = glass_m('clearglass', (.62, .68, .66)), glass_m('greenglass', (.05, .13, .05)), glass_m('brownglass', (.13, .05, .015)); silver = bpy.data.materials.get('silver') or mat('silver', (.8, .8, .78), metal=1, rough=.2); ck = bpy.data.materials.get('corkm') or mat('corkm', (.42, .26, .13), rough=.9); x, y, z = loc; o = []
-    if name == 'port':                                                      # a ship's-shouldered decanter: flutes at the base, a belt of diamonds, three rings on the neck
+    if name in ('port', 'sherry'):                                                      # a ship's-shouldered decanter: flutes at the base, a belt of diamonds, three rings on the neck
         L = [(.052, 0, 1), (.066, .006), (.0785, .045), (.082, .085), (.079, .12), (.055, .15), (.026, .17), (.0195, .19), (.0195, .2, 1)]; neck = [(.0195, .2, 1), (.0265, .204), (.0195, .209, 1), (.0265, .213), (.0195, .218, 1), (.0265, .222), (.0195, .227, 1), (.0185, .24), (.031, .254, 1), (.0305, .2565, 1), (.015, .254, 1)]
-        o = [turn(L, loc, clear, 26, 3), turn(neck, loc, clear, 24, 2), flutes(.004, .0675, .05, .0812, loc, clear, 18, .05), diamonds([(.0832, .056), (.0852, .069), (.086, .082), (.0858, .095), (.0845, .108)], loc, clear, 24), drink(L, .118, loc, liquid_m('liq-port', (.15, .007, .014), (.5, .02, .04)))] + stopper('mushroom', .027, (x, y, z + .243), clear)
-        o += ticket(name, 'PORT', .0655, .142, face, loc, silver); o.append(chain([(x + (.034 + .032 * abs(math.cos(t / 2)) ** 3) * math.cos(face + t), y + (.034 + .032 * abs(math.cos(t / 2)) ** 3) * math.sin(face + t), z + .168 - .017 * abs(math.cos(t / 2)) ** 3) for t in np.linspace(.35, 2 * math.pi - .35, 22)], silver))
+        o = [turn(L, loc, clear, 26, 3), turn(neck, loc, clear, 24, 2), flutes(.004, .0675, .05, .0812, loc, clear, 18, .05), diamonds([(.0832, .056), (.0852, .069), (.086, .082), (.0858, .095), (.0845, .108)], loc, clear, 24), drink(L, .118, loc, liquid_m('liq-port', (.15, .007, .014), (.5, .02, .04)) if name == 'port' else liquid_m('liq-sherry', (.36, .115, .014), (.75, .32, .045)))] + stopper('mushroom', .027, (x, y, z + .243), clear)
+        o += ticket(name, name.upper(), .0655, .142, face, loc, silver, flip); o.append(chain([(x + (.034 + .032 * abs(math.cos(t / 2)) ** 3) * math.cos(face + t), y + (.034 + .032 * abs(math.cos(t / 2)) ** 3) * math.sin(face + t), z + .168 - .017 * abs(math.cos(t / 2)) ** 3) for t in np.linspace(.35, 2 * math.pi - .35, 22)], silver))
     elif name == 'amontillado':                                             # tall and tapering, cut in long panels
         L = [(.056, 0, 1), (.066, .005), (.068, .025), (.058, .085), (.041, .14), (.026, .185), (.021, .205, 1)]
-        o = [turn(L, loc, clear, 26, 3), turn([(.021, .205, 1), (.028, .21), (.021, .216, 1), (.0195, .232), (.029, .247, 1), (.0285, .2495, 1), (.014, .247, 1)], loc, clear, 24, 2), flutes(.03, .0698, .12, .0495, loc, clear, 12, .035), diamonds([(.0705, .008), (.0715, .018), (.0705, .028)], loc, clear, 24), drink(L, .112, loc, liquid_m('liq-sherry', (.34, .15, .022), (.75, .4, .08)))] + stopper('ball', .021, (x, y, z + .236), clear)
+        o = [turn(L, loc, clear, 26, 3), turn([(.021, .205, 1), (.028, .21), (.021, .216, 1), (.0195, .232), (.029, .247, 1), (.0285, .2495, 1), (.014, .247, 1)], loc, clear, 24, 2), flutes(.03, .0698, .12, .0495, loc, clear, 12, .035), diamonds([(.0705, .008), (.0715, .018), (.0705, .028)], loc, clear, 24), drink(L, .112, loc, liquid_m('liq-sherry', (.36, .115, .014), (.75, .32, .045)))] + stopper('ball', .021, (x, y, z + .236), clear)
         o += ticket(name, 'AMONTILLADO', .0345, .158, face, loc, silver); o.append(chain([(x + .031 * math.cos(face + t), y + .031 * math.sin(face + t), z + .183 - .012 * abs(math.cos(t / 2)) ** 3) for t in np.linspace(.5, 2 * math.pi - .5, 20)], silver))
     elif name in ('absinthe', 'madeira', 'resurrect', 'cherry', 'chartreuse'):
         L, g, lq, lv, lb = {'absinthe': ([(.034, 0, 1), (.039, .004), (.0395, .02), (.0395, .165), (.036, .19), (.021, .228), (.0145, .25), (.0135, .29, 1)], green, None, 0, (.062, .078, .1)),
