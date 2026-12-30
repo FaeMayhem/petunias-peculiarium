@@ -1381,7 +1381,7 @@ function linesFor(h) {
       receipts: ['Her receipt book, open', ['Receipts, in her hand: for soup, for a cough, for a fever, for a broken heart. The pages near the back are in a cipher. Petunia cracked it at fourteen and pretends she didn’t.', 'Today’s page: “For one who will not sleep. Lavender, hops, and a door left open.”']],
       lamp: ['A whale-oil lamp on the table', lampLine('lamp', 'Whale oil. The gas is in, all down the street. She won’t have it in the house. “It burns blue and it lies.”', 'Out. The fire’s light enough for soup, she says, and for most of what gets told in here.')],
       pots: ['Herbs on the sill', ['Rosemary, thyme, and a pot of something with a black leaf she only waters at night.']],
-      window: ['The window', ['It looks east. The sun comes in over the yard, across the table, and up as far as the DON’T. She’s been up for hours by then.']],
+      window: ['The window', ['It looks east. The sun’s on her copper by breakfast in winter, and on the floor by the dresser in June. She’s been up for hours by then.']],
       curtain: ['Muslin curtains', ['Muslin. She strains the cheese through the old ones.']],
       bench: ['A bench along the table', ['Sit. Nobody leaves this kitchen without eating something. Nobody.']],
       herbs: ['Herbs hung from the beams to dry', ['Heads down, out of the sun, until they rattle. Walk under them and you’ll smell of lavender till Thursday.']],
