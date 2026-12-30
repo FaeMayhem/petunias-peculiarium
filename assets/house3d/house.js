@@ -15,7 +15,7 @@ import { Reflector } from '../vendor/three/Reflector.js';
 import { MeshoptDecoder } from '../vendor/three/meshopt_decoder.module.js';
 
 const $ = id => document.getElementById(id);
-const HV = '?v=12', MAXL = 4;                                             // MAXL: baked lights a room may add up besides the sky (the shader's vec4); group lamps in the bake if a room has more
+const HV = '?v=13', MAXL = 4;                                             // MAXL: baked lights a room may add up besides the sky (the shader's vec4); group lamps in the bake if a room has more
 /* how solid a glass is, seen straight on and at its edge, where you look through more of it (tools/props_glass.py names them). A lamp's shine on it is always solid. */
 const GLASS = { clearglass: [0.07, 0.5], spiritglass: [0.16, 0.5], greenglass: [0.6, 0.97], brownglass: [0.62, 0.97], decanterglass: [0.12, 0.5], rubyglass: [0.42, 0.9], bottleglass: [0.12, 0.5], lanternglass: [0.1, 0.45] };
 /* a clear drink (see drinkBody): how much the room seen through it is blurred, how strongly light gathers on its far side and how tightly, and a little glow of its own */
@@ -641,7 +641,7 @@ async function main(firstRoom) {
   let eyeTo = EXPO, eyeRaf = 0;
   function eye(now) {
     const r = R; if (!r) return;
-    const budget = r.SRC.reduce((s, src) => s + (r.on[src] || 0) * ({ gas: 1, fire: r.banked ? 0.06 : 0.22, lamp: 0.14, sconce: 0.3, stair: 0.12, candle: 0.05, below: 0.08, geyser: 0.03, far: 0.12, wall: 0.16 }[src] || 0.5), 0) + day.level * (r.info.win ? 2.2 : r.info.sources.includes('sky') ? 0.6 : 0) + (r.sun ? r.sun.k * (r.sun.open || 0) * SUNEYE : 0);
+    const budget = r.SRC.reduce((s, src) => s + (r.on[src] || 0) * ({ gas: 1, fire: r.banked ? 0.06 : 0.22, lamp: 0.14, sconce: 0.3, stair: 0.12, candle: 0.05, below: 0.08, geyser: 0.03, far: 0.12, wall: 0.16, stove: 0.05 }[src] || 0.5), 0) + day.level * (r.info.win ? 2.2 : r.info.sources.includes('sky') ? 0.6 : 0) + (r.sun ? r.sun.k * (r.sun.open || 0) * SUNEYE : 0);
     eyeTo = EXPO * (r.spec.bright || 1) * Math.min(3.4, Math.max(0.62, Math.pow(Math.max(budget, 0.02), -0.62)));
     if (calm || still || now === true) { renderer.toneMappingExposure = eyeTo; return; }
     cancelAnimationFrame(eyeRaf);
@@ -661,7 +661,7 @@ async function main(firstRoom) {
   }
   function lampsPanel(r) {
     const box = $('pb-lamps'); box.textContent = '';
-    r.SRC.forEach(src => {
+    r.SRC.filter(src => !(r.spec.fixed || []).includes(src)).forEach(src => {      // (`fixed`: a light nobody in the room can reach, like the one down the tunnel)
       const row = document.createElement('div'); row.id = 'pb-lamp-' + src; row.className = 'pb-lamp';
       const b = document.createElement('button'); b.type = 'button'; b.textContent = (r.spec.lamps && r.spec.lamps[src]) || NAMES[src] || src; b.setAttribute('aria-pressed', r.on[src] > 0 ? 'true' : 'false');
       b.addEventListener('click', () => { touched(); set(src, r.on[src] > 0 ? 0 : 1); }); row.append(b);
@@ -892,7 +892,7 @@ async function main(firstRoom) {
   const lampLine = (s, lit, out) => () => { const K = window.PeculiariumKeeping, t = K && K.here && HOUSEHOLD.keeping() && K.here(houseName(R.id)) ? K.coax('lamp') : null; if (t) { say(t); return; } set(s, R.on[s] > 0 ? 0 : 1); say(R.on[s] > 0 ? lit : out); };
   const LINES = linesFor({ R: () => R, works: k => { const f = R && R.works && R.works[k]; if (f) f(); return !!f; }, set, say, pick, chord, chirp, lampLine, woke: () => woke, ...HOUSEHOLD, step: k => through(k, R.spec.doors[k]) });
   if (!window.PeculiariumSay) window.PeculiariumSay = t => say(t);          // the bar cart's bottles speak through it
-  const DOORWORDS = { seance: 'The bookcase swings back on its hinge…', astro: 'Up the tower stair…', occult: 'The chain falls loose for you. The case swings back…', society: 'The cupboard swings out from the wall…', attic: 'Up the ladder…', penelope: 'Penelope’s room…', bath: 'Into the bathroom…', wing: 'Into the Lodger Wing…', library: 'Into the library…', map: 'Into the map room…', music: 'Into the music room…',  hall: 'Through the door…', parlor: 'Into the parlor…', land: 'Up the stairs…', out: 'Out to the street…', lab: 'Down to the cellar…' };
+  const DOORWORDS = { refuge: 'Under Archway Street…', refuge1871: 'The winter of 1871…', beyond: 'Back into the snow…', street1871: 'Up into the snow…', seance: 'The bookcase swings back on its hinge…', astro: 'Up the tower stair…', occult: 'The chain falls loose for you. The case swings back…', society: 'The cupboard swings out from the wall…', attic: 'Up the ladder…', penelope: 'Penelope’s room…', bath: 'Into the bathroom…', wing: 'Into the Lodger Wing…', library: 'Into the library…', map: 'Into the map room…', music: 'Into the music room…',  hall: 'Through the door…', parlor: 'Into the parlor…', land: 'Up the stairs…', out: 'Out to the street…', lab: 'Down to the cellar…' };
   function taps(r) {
     const lines = LINES[r.id] || {}, doors = r.spec.doors || {};
     const SAY = { ...lines };
@@ -1094,6 +1094,7 @@ function linesFor(h) {
     h.card('Behind the linen', may ? [['Step through', () => { h.tone(80, 2, 'sine', 0.03, 60); h.leave('beyond', 'Through the sheets, into the cold…'); }]] : [], { list: 'ul', head: 'Your hand goes past the sheets, past the back of the cupboard, and keeps going. The air on the other side is cold and smells of snow and pine. Somewhere a bell is ringing, very far off. Then the wood is there again, solid, and your fingers are dusty.',
       foot: may ? 'The cold keeps coming through. This time the wood doesn’t come back.' : 'Not yet. The family says the way opens when the planets stand in a row. Great-Aunt Celandine kept the dates in her ephemeris. Someone has circled one.' }); }]],
     { list: 'ul', img: ['assets/rooms/linen-open.webp?v=2', 'Inside the linen cupboard: folded sheets and towels, some odd things tucked among them, and a faint glow at the back'], head: 'Sheets, towels, lavender. And a set of false teeth, a porcelain doll’s arm, a horseshoe, and a box that says do not move these.' }); };
+  const LEASE = ['A lease for one coal vault, for a term of years I will describe as generous. Signed by the owner’s agent. Countersigned C.', 'C. A common initial. Many people have it. I won’t be taking questions.', 'I drove a very hard bargain with that agent. That is the version I tell, and I tell it well.'];
   const planChest = () => h.card('Maps of the Stories', MAPS.map(m => [m[1] + ' (' + m[2] + ')', () => h.card(m[1], [['Back to the drawers', planChest]], { list: 'ul', head: m[2], img: ['images/maps/' + m[0] + '.webp', 'Petunia’s hand-drawn map: ' + m[1]], link: ['The story', m[3]] })]), { list: 'ul', head: 'One drawer for every story. I drew them myself, from memory, so don’t navigate by them.', foot: 'The last drawer is empty. The next story’s. I haven’t drawn it yet.' });
   return {
     parlor: {
@@ -1318,6 +1319,37 @@ function linesFor(h) {
       zodfloor: ['A brass sun let into the floorboards', ['Stand on it and turn round once, slowly. She used to say you’d feel which house you were in. I felt a draught.']],
       curtain: ['Her curtains', ['Wine-coloured velvet, and a hundred candle burns. She never closed them on a clear night.']]
     },
+    // Petunia's office under Archway Street, the winter of 1871 (tools/refuge1871_bake.py): rooms.js's words; new, a draft for Marie: the lamp when it's out
+    refuge1871: {
+      vaultlights: ['Glass set in the pavement overhead', ['Glass in the pavement, to light a coal vault. Feet go over it all day. Nobody looks down.', 'Every shadow that crosses those is somebody who doesn’t know I’m here. I find that restful.']],
+      arch: ['A bricked-up arch in the back wall, one brick loose', ['One brick is loose. Behind it, cold air that smells of the harbour. The coal men bricked this up. I have unbricked one brick. So far.', 'Older than the vault. Older than the street, I think. I’ve put my ear to it at night. Something down there breathes in, and doesn’t breathe out for a very long time.'], () => h.scrape()],
+      crates: ['Crates of salvaged work', ['Everything I could carry out of my labs before they found the body. Notes, jars, my good knives. Not my books. They kept my books.', 'Four crates. Seventeen years of work. I counted twice.']],
+      table: ['Her work table', ['A kitchen table from a sale in Fleet Street. It doesn’t wobble. I made sure of that with a folded page of my father’s will.']],
+      instruments: ['Bottles, a microscope, papers', ['My bloodline formula, attempt thirty-one. Don’t sniff it.', 'The microscope is Zeiss. I sold my mother’s pearls for it, which she would have hated, which helped.']],
+      lamp: ['An oil lamp', lampLine('lamp', 'One lamp, turned low. Light carries up through the glass at night.', 'Out. I can find everything in here by touch. I’ve had to.')],
+      stove: ['A small iron stove, cold', ['Cold. Smoke from a coal hole makes people curious. I keep my gloves on and my temper warm.']],
+      lease: ['The lease, pinned to the wall', LEASE],
+      coal: ['A heap of coal', ['Coal. The merchant still delivers, every second Tuesday, to a cellar he thinks is empty.', 'The shovel came with the vault. The coal came with the merchant. I came with the lease.']],
+      cot: ['A cot in the corner, her black dress folded at the foot', ['I don’t sleep much. When I do, I sleep here, with the knife under the pillow and the lamp lit.']]
+    },
+    // the same office today (tools/refuge_bake.py): rooms.js's words; new, drafts for Marie: the bulb, the bricks, the desk lamp and the stove when they're out
+    refuge: {
+      vaultlights: ['Glass set in the pavement overhead', ['Vault lights. Thirty-five lenses, eleven cracked, one replaced in 1937 by a man who never asked what was down here.', 'At night my lamp lights them from below. People step round the glow. Nobody ever looks down twice.']],
+      arch: ['The arch in the back wall, open, a lamp far off down the tunnel', ['The old tunnel. It goes under the street toward the wharves, and from there to places I won’t list. Not open yet; Atticus is still clearing his end.']],
+      bricks: ['A few bricks, stacked', ['Those came out of the arch. I kept eight, in case I’m ever asked to put them back.']],
+      crates: ['Crates of salvaged work', ['The crates I carried down in 1871. I never unpacked them. I know what’s in every one.']],
+      table: ['Two work tables, a newer top laid over the old', ['I put the new top on in 1922 and kept the old one underneath. It has my uncle’s blood in the grain. It seemed wasteful to throw it out.']],
+      instruments: ['Bottles, a microscope, papers', ['My bloodline formula, attempt thirty-one. Don’t sniff it.', 'The microscope is Zeiss. I sold my mother’s pearls for it, which she would have hated, which helped.']],
+      lamp: ['A green-shaded electric lamp', lampLine('lamp', 'Wired in 1911. The wiring is original. I would ask you not to touch the wall.', 'Out. Give it a minute before you touch the shade.')],
+      bulb: ['A bare bulb, hanging from the crown of the vault', lampLine('wall', 'On. It’s good for finding dropped needles, and unkind to everything else.', 'Off. It only ever shows the dust.')],
+      stove: ['A small iron stove, lit', lampLine('stove', 'Lit. I can afford to be noticed now.', 'Damped down. It holds its heat till morning.')],
+      lease: ['The lease, pinned to the wall', LEASE],
+      coal: ['A heap of coal', ['Coal. What’s left of it. I keep a little for the look of the thing.', 'House coal, 1871 vintage. It still burns. So do I, on the right evening.']],
+      cot: ['The old cot, folded against the wall', ['I slept on that for two winters. I kept it, the way you keep a scar.']],
+      chaise: ['A velvet chaise where the cot was', ['Upholstered in 1889 and again in 1952. The velvet is the same colour both times. I am consistent.']],
+      cabinets: ['Tall filing cabinets', ['A hundred and fifty years of notes, filed by organ.', 'The bottom drawer is labelled MISCELLANEOUS. Atticus is in it.']],
+      steps: ['Steps up to Archway Street', ['Archway Street. Not today; it’s full of people taking pictures of the glass.']]
+    },
     // behind the chained case (tools/occult_bake.py): rooms.js's words; new, drafts for Marie: the lantern, the lamp over the cards
     occult: {
       altar: ['An altar, with candles, a cup and a book', ['My grandmother’s altar. She believed in it. I believe in her.', 'Don’t touch the cup. It isn’t wine and it isn’t empty.']],
@@ -1460,7 +1492,7 @@ const HOUSEHOLD = (() => {
     tone, raw: ls, kept: k => { try { return JSON.parse(ls(k) || '{}') || {}; } catch (e) { return {}; } }, keep: (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); } catch (e) {} },
     me: () => { if (!member()) return null; try { return JSON.parse(ls('pec-member-info')); } catch (e) { return null; } }, noise: (dur, freq, vol) => sound(dur, freq, vol, t => 1 - t),
     water: (dur, freq, vol, away) => { const f = sound(dur, freq, vol, t => Math.min(1, t * 12) * (away ? Math.pow(1 - t, 1.4) : Math.min(1, (1 - t) * 6))); if (!f) return; f.Q.value = 0.7; if (away) { f.frequency.setValueAtTime(freq, ac.currentTime); f.frequency.exponentialRampToValueAtTime(freq * 0.25, ac.currentTime + dur); for (let k = 0; k < 7; k++) tone(180 + Math.random() * 260, 0.12, 'sine', 0.03, 90, 0.6 + k * 0.18 + Math.random() * 0.12); } },
-    found, keeping: () => on('house'), may: r => curator || (K() && K().holds && K().holds(r)) || (r === 'society' ? member() : ['penelope', 'astro', 'occult'].includes(r) ? member() && !!(JSON.parse(ls('pec-member-info') || '{}') || {}).tester : r === 'lab' ? member() || on('works') || found() >= 5 : false),
+    found, keeping: () => on('house'), may: r => curator || (K() && K().holds && K().holds(r)) || (r === 'society' ? member() : ['penelope', 'astro', 'occult', 'refuge', 'refuge1871'].includes(r) ? member() && !!(JSON.parse(ls('pec-member-info') || '{}') || {}).tester : r === 'lab' ? member() || on('works') || found() >= 5 : false),
     leave: (r, words) => { $('pb-wait').hidden = false; $('pb-wait').textContent = words; $('pb-dark').classList.add('on'); setTimeout(() => { location.href = 'index.html?room=' + r; }, 420); },
     // Marie's devices only: every lodger with a room, by their real name (the same list as Personal parcels on backstage)
     lodgers: () => { const key = ls('pec-curator-key'); if (!key) return Promise.reject(new Error('no key')); return fetch('data/notes.json', { cache: 'no-store' }).then(r => r.json()).then(c => fetch(String(c.api_url || '').replace(/\/$/, '') + '/tidy', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key, action: 'members' }) })).then(r => r.json()).then(j => { if (!j.ok) throw new Error('refused'); return j.members.filter(m => m.painted && m.status !== 'gone').map(m => ({ id: m.id, label: m.name })).reverse(); }); },

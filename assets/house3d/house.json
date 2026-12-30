@@ -1006,6 +1006,109 @@
      -0.004
     ]
    ]
+  },
+  "refuge1871": {
+   "dir": "assets/refuge1871-baked/",
+   "v": "?v=1",
+   "name": "Under Archway Street, 1871",
+   "first": "wayback",
+   "page": "refuge1871",
+   "wait": "The winter of 1871…",
+   "lamps": {
+    "lamp": "Oil lamp"
+   },
+   "lit": [
+    "lamp"
+   ],
+   "doors": {
+    "wayback": {
+     "page": "beyond",
+     "label": "The door back to the clearing"
+    },
+    "steps": {
+     "page": "street1871",
+     "label": "Steps up to the coal hole and the street"
+    }
+   },
+   "arrive": {
+    "wayback": "wayback",
+    "steps": "steps"
+   },
+   "bright": 1.55,
+   "early": true,
+   "open": "refuge1871",
+   "out": "wayback",
+   "flat": [
+    [
+     "wayback",
+     "Her work table and the bricked-up arch"
+    ],
+    [
+     "cot",
+     "The cot and the crates"
+    ],
+    [
+     "steps",
+     "The arch"
+    ],
+    [
+     "back",
+     "The glass in the pavement, and the steps"
+    ]
+   ]
+  },
+  "refuge": {
+   "dir": "assets/refuge-baked/",
+   "v": "?v=1",
+   "name": "Under Archway Street",
+   "first": "wayback",
+   "page": "refuge",
+   "wait": "Under Archway Street…",
+   "lamps": {
+    "lamp": "Desk lamp",
+    "wall": "Hanging bulb",
+    "stove": "Stove"
+   },
+   "lit": [
+    "lamp",
+    "stove",
+    "far"
+   ],
+   "fixed": [
+    "far"
+   ],
+   "doors": {
+    "wayback": {
+     "to": "hall",
+     "at": "frontdoor",
+     "label": "The door back to the house"
+    }
+   },
+   "arrive": {
+    "wayback": "wayback"
+   },
+   "bright": 1.55,
+   "early": true,
+   "open": "refuge",
+   "out": "wayback",
+   "flat": [
+    [
+     "wayback",
+     "Her work table and the open arch"
+    ],
+    [
+     "chaise",
+     "The chaise and the crates"
+    ],
+    [
+     "steps",
+     "The arch and the cabinets"
+    ],
+    [
+     "back",
+     "The glass in the pavement, the stove and the steps"
+    ]
+   ]
   }
  }
 }

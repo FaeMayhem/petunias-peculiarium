@@ -246,6 +246,8 @@ def finish(shell, glass, bounds=None):
         if not o.data.uv_layers: o.data.uv_layers.new(name='UVMap')
         uv = o.data.uv_layers.new(name='atlas'); o.data.uv_layers.active = uv
         bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
+        # Blender lays the whole map out in the proportions of the ACTIVE FACE's picture: a rug or a long sign there squashed pieces to a fifth of their size (30 Dec, today's office). Make a plain face active
+        plain = [not any(n.type == 'TEX_IMAGE' and n.image and n.image.size[0] != n.image.size[1] for n in m.node_tree.nodes) for m in o.data.materials]; o.data.polygons.active = next((p.index for p in o.data.polygons if plain[p.material_index]), 0)
         bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
         bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0., area_weight=0., correct_aspect=True, scale_to_bounds=False)
         bpy.ops.object.mode_set(mode='OBJECT')
@@ -543,7 +545,7 @@ def export():
         o = bpy.data.objects[name]
         for l in [l.name for l in o.data.uv_layers if l.name != 'atlas']: o.data.uv_layers.remove(o.data.uv_layers[l])
         al = cv2.imread(os.path.join(R.WORK, 'alb-%s.png' % name), cv2.IMREAD_UNCHANGED)
-        Image.fromarray(cv2.cvtColor(al[..., :3], cv2.COLOR_BGR2RGB)).save(os.path.join(R.DEST, 'alb-%s.webp' % name), quality=86, method=6)
+        Image.fromarray(cv2.cvtColor(al[..., :3], cv2.COLOR_BGR2RGB)).save(os.path.join(R.DEST, 'alb-%s.webp' % name), quality=R.EXTRA.get('albq', 86), method=6)
         info['tops'][name] = {src: round(encode(name, src, al[..., 3]), 5) for src in R.SOURCES}
     if R.EXTRA.get('thrift'): thrift(info)
     bpy.ops.object.select_all(action='DESELECT')

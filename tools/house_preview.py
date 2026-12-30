@@ -3,7 +3,7 @@
 import os, re, shutil
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'; O = '/home/claude/scratch/preview/'
 shutil.rmtree(O, ignore_errors=True); os.makedirs(O + 'assets/vendor')
-for d in ('parlor-baked', 'hall-baked', 'music-baked', 'library-baked', 'map-baked', 'land-baked', 'bath-baked', 'wing-baked', 'society-baked', 'attic-baked', 'penelope-baked', 'seance-baked', 'astro-baked', 'occult-baked', 'house3d'): shutil.copytree(R + 'assets/' + d, O + 'assets/' + d)
+for d in ('parlor-baked', 'hall-baked', 'music-baked', 'library-baked', 'map-baked', 'land-baked', 'bath-baked', 'wing-baked', 'society-baked', 'attic-baked', 'penelope-baked', 'seance-baked', 'astro-baked', 'occult-baked', 'refuge1871-baked', 'refuge-baked', 'house3d'): shutil.copytree(R + 'assets/' + d, O + 'assets/' + d)
 shutil.copytree(R + 'assets/vendor/three', O + 'assets/vendor/three')
 for f in ('sky.js', 'sky-stars.js', 'hours.js', 'instruments.js', 'shelves.js', 'penelope.js', 'pirate.js', 'wireless.js'): shutil.copy(R + 'assets/' + f, O + 'assets/' + f)
 os.makedirs(O + 'assets/audio'); shutil.copy(R + 'assets/audio/theme-soft.mp3', O + 'assets/audio/theme-soft.mp3')
@@ -31,7 +31,7 @@ h = h.replace('</body>', '<details id="suntry"><summary>Try the sun</summary><p>
   '<script>document.querySelectorAll("#suntry button").forEach(function (b) { if ((window.__pbQ || "") === b.dataset.try) { b.className = "on"; if (b.dataset.try) document.querySelector("#suntry summary").textContent = "Sun: " + b.textContent; } b.onclick = function () { try { if (b.dataset.try) sessionStorage.setItem("pec-try", b.dataset.try); else sessionStorage.removeItem("pec-try"); } catch (e) {} location.reload(); }; });</script>\n</body>')
 for f in ('assets/sky.js', 'assets/house3d/house.js'):
     t = open(O + f, encoding='utf-8').read()
-    if f.endswith('house.js'): assert "may: r => curator ||" in t; t = t.replace("may: r => curator ||", "may: r => ['society', 'penelope', 'astro', 'occult'].includes(r) || curator ||")      # in the test copy the members' plate and the red door open for whoever has the copy
+    if f.endswith('house.js'): assert "may: r => curator ||" in t; t = t.replace("may: r => curator ||", "may: r => ['society', 'penelope', 'astro', 'occult', 'refuge', 'refuge1871'].includes(r) || curator ||")      # in the test copy the members' plate and the red door open for whoever has the copy
     assert 'location.search' in t; open(O + f, 'w', encoding='utf-8').write(t.replace('location.search', '(window.__pbQ || location.search)'))
 open(O + 'index.html', 'w').write(h)
 n = 0
