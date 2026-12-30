@@ -34,7 +34,7 @@ fetch('assets/house3d/house.json' + HV).then(r => r.json()).then(j => {
   if (ask && !house.rooms[ask] && /^[a-z0-9]+$/.test(ask) && !window.__pbOpen) { location.replace('index.html?room=' + ask); return; }   // a room not rebuilt yet: its picture room, never the wrong room
   // the house key (or a Society room) opens the house, here as on the front page; the front parlor is for anyone who finds it
   if (!mine && id !== 'parlor' && !keyed()) { location.replace('index.html?room=' + (house.rooms[id].page || 'hall')); return; }
-  if (!letIn(id)) { location.replace('index.html?room=' + (typeof house.rooms[id].open === 'string' ? 'hall' : house.rooms[id].page || 'hall')); return; }      // (a room with a list goes to the hall: its picture room would only send them back)
+  if (!letIn(id)) { location.replace(typeof house.rooms[id].open === 'string' && letIn('hall') ? 'lab/house.html?room=hall' : 'index.html?room=' + (house.rooms[id].page || 'hall')); return; }      // (a room with a list goes to the hall: its picture room would only send them back)
   if (q.get('flat') || !canDo3D()) { flatRoom(id); return; }
   return main(id).catch(e => { console.warn('house3d:', e); flatRoom(id, 'The room wouldn’t open in 3D, so here it is in pictures.'); });
 }).catch(e => { $('pb-wait').hidden = false; $('pb-wait').innerHTML = 'The house wouldn’t open just now.<br><a href="index.html?room=hall">Back to the hall</a>'; console.warn('house3d:', e); });
