@@ -13,3 +13,6 @@ Later the same day: bath-scene-baked.blend now has the new dressing gown and the
 
 29 Dec 2026, evening (segment 5, fourth chat): added society, attic and penelope, with every picture packed in. (The older files here do NOT carry their pictures, whatever the first line says: see the top of tools/library_typewriter.py.)
 The library's scene now has the typewriter in it (the one before is in commit 75806ff). Every room above has its own full bakes from exactly these files: never run build on them.
+
+30 Dec 2026 (segment 5, fifth chat): added seance (the séance parlor), astro (the astrology room) and occult (behind the chained case), with every picture packed in. Each has its own full bakes from exactly these files: never run build on them.
+The astrology room's shawl was moved out 16 mm and its brass dulled AFTER its bakes, with the map layout untouched; the maps still fit.
