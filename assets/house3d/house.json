@@ -1055,6 +1055,16 @@
      "back",
      "The glass in the pavement, and the steps"
     ]
+   ],
+   "behind": [
+    [
+     -0.78,
+     0.78,
+     -2.6,
+     -2.37,
+     -0.1,
+     2.1
+    ]
    ]
   },
   "refuge": {
@@ -1107,6 +1117,24 @@
     [
      "back",
      "The glass in the pavement, the stove and the steps"
+    ]
+   ],
+   "behind": [
+    [
+     -0.8,
+     1.9,
+     -5.95,
+     -5.76,
+     -0.2,
+     2.2
+    ],
+    [
+     -0.8,
+     1.9,
+     -5.9,
+     -5.4,
+     -0.1,
+     -0.012
     ]
    ]
   }
