@@ -710,7 +710,7 @@
   },
   "penelope": {
    "dir": "assets/penelope-baked/",
-   "v": "?v=1",
+   "v": "?v=2",
    "name": "Penelope’s room",
    "first": "door",
    "page": "penelope",
@@ -747,7 +747,8 @@
       1.96
      ],
      "w": 0.6,
-     "h": 0.36
+     "h": 0.36,
+     "air": 0.6
     }
    },
    "early": true,
@@ -770,7 +771,17 @@
      "bed",
      "The window"
     ]
-   ]
+   ],
+   "sun": {
+    "at": [
+     40.0,
+     15.0
+    ],
+    "tops": {
+     "things": 0.01302,
+     "shell": 0.00332
+    }
+   }
   }
  }
 }
