@@ -195,7 +195,16 @@
      "The library doors and the clock"
     ]
    ],
-   "out": "stairs"
+   "out": "stairs",
+   "spots": {
+    "press": {
+     "at": [
+      1.63,
+      0.8505,
+      1.42
+     ]
+    }
+   }
   },
   "music": {
    "dir": "assets/music-baked/",

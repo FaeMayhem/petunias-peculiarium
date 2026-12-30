@@ -224,7 +224,7 @@ async function main(firstRoom) {
         if (m.userData.flame) { m.visible = k > 0; }
         const o = m.userData.own, b = o ? lightAt(r, m.userData.at, s).map((v, i) => 0.012 + o[i] * v) : [0.02, 0.02, 0.02];   // a shade that is out still has its own colour, by whatever else lights it: the day, the other lamps
         m.color.setRGB(e[0] * k * t[0] + (o ? 0 : b[0]), e[1] * k * t[1] + (o ? 0 : b[1]), e[2] * k * t[2] + (o ? 0 : b[2])); if (o) m.userData.body.value.set(...b); });
-      r.props.forEach(p => { const l = lightAt(r, p.at, null, p.air), t = p.tint; p.mesh.material.color.setRGB(...(t ? l.map((v, i) => v * t[i]) : l)); });
+      r.props.forEach(p => { const l = lightAt(r, p.at, null, p.air), t = p.tint; if (p.lit) { p.lit(l); return; } p.mesh.material.color.setRGB(...(t ? l.map((v, i) => v * t[i]) : l)); });
     }
     r.weights = weights;
     // the lamps the shader works out a live highlight for: only sources with a place in SRC (the sky has none)
@@ -708,8 +708,36 @@ async function main(firstRoom) {
         use: () => { if (!S.collectOrgan(w.organ)) return; say(o[1]); takeAway(r, k); setTimeout(() => { if (R === r) say('Down to the laboratory with it. No. ' + w.n + ' of twenty-three. Your ledger has the chart.'); }, 6500); } })); });
     if (K && K.here && spots.bottle && HOUSEHOLD.keeping() && K.here(r.id)) out.push(stand3(r, SAY, { k: 'herbottle', at: spots.bottle, h: 0.13, shape: 0.5, pics: [['assets/house/vial-prussian.png?v=3d1', 0, 0, 1, 1]], label: 'Her potion bottle, full, the cork in',
       use: () => { const t = K.coax('potion'); if (t) say(t); if (!K.here(r.id)) takeAway(r, 'herbottle'); } }));
-    if (r.id === 'bath') plumbing(r, SAY, out); if (r.id === 'wing') lodgers(r, SAY, out); if (spots.story) story(r, spots.story);
+    if (r.id === 'bath') plumbing(r, SAY, out); if (r.id === 'wing') lodgers(r, SAY, out); if (spots.story) story(r, spots.story); if (spots.press) out.push(press(r, SAY, spots.press));
     return out;
+  }
+
+  /* the way into the Society room for people who wouldn't think to tap a sign over their heads (Marie, 29 Dec: "something decorative that looks like it has a button that makes you wanna press it"):
+     a brass lantern with a lancet behind it, on the side of the china cabinet that faces you as you come in, and an amber glass button where its flame would be. It does what the plate does.
+     Real shapes, lit by the lamps and by the room's own reflection, so the hall needed no baking. at: the middle, on the wood; it faces the front door */
+  function press(r, SAY, p) {
+    const S = 0.26, all = new THREE.Group(), knob = new THREE.Group(), keepIt = x => { r.disposables.push(x); return x; };
+    const stuff = (col, rough, metal, k, glow) => { const m = keepIt(new THREE.MeshStandardMaterial({ color: new THREE.Color(...col), roughness: rough, metalness: metal })); m.userData.lit = l => m.emissive.setRGB(...l.map((v, i) => v * col[i] * k + (glow ? glow[i] : 0)));
+      m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n vec3 pN = inverseTransformDirection( normal, viewMatrix ); vec3 pV = ( vec4( vViewPosition, 0.0 ) * viewMatrix ).xyz; vec3 pW = cameraPosition - pV; pV = normalize( pV ); vec3 pA = normalize( vec3( 1.72, 2.08, -1.5 ) - pW ); vec3 pB = normalize( vec3( 0.0, 2.7, -1.2 ) - pW ); float pHA = max( 0.0, dot( pN, normalize( pA + pV ) ) ); float pHB = max( 0.0, dot( pN, normalize( pB + pV ) ) ); float pT = 0.82 + 0.08 * sin( pW.x * 61.0 + 3.0 * sin( pW.y * 47.0 ) ) + 0.1 * sin( pW.y * 173.0 + 4.0 * sin( pW.x * 131.0 ) ); totalEmissiveRadiance *= pT * ( 0.05 + 0.30 * max( 0.0, dot( pN, pA ) ) + 0.16 * max( 0.0, dot( pN, pB ) ) + 0.5 * pow( pHA, 9.0 ) + 2.4 * pow( pHA, 70.0 ) + 1.6 * pow( pHB, 60.0 ) ); roughnessFactor = clamp( roughnessFactor + ( 0.8 - pT ) * 0.35, 0.05, 1.0 );'); }; m.customProgramCacheKey = () => 'press'; r.made['press|' + rough + '|' + metal + '|' + k] = m; return m; };
+    const brass = stuff([0.86, 0.6, 0.26], 0.27, 1, 0.75), dark = stuff([0.3, 0.19, 0.09], 0.5, 1, 0.45), steel = stuff([0.7, 0.71, 0.74], 0.2, 1, 0.7), amber = stuff([0.95, 0.36, 0.04], 0.07, 0, 0.9, [0.17, 0.05, 0.004]), lits = [brass, dark, steel, amber];
+    const put = (g, m, x = 0, y = 0, z = 0, to = all) => { keepIt(g); const o = new THREE.Mesh(g, m); o.position.set(x * S, y * S, z * S); to.add(o); return o; };
+    const cut = (pts, z, d, m, holes) => { const sh = !Array.isArray(pts) ? pts : new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x * S, y * S))); (holes || []).forEach(h => sh.holes.push(new THREE.Path(h.map(([x, y]) => new THREE.Vector2(x * S, y * S))))); return put(new THREE.ExtrudeGeometry(sh, { depth: d * S, bevelEnabled: true, bevelThickness: 0.008 * S, bevelSize: 0.008 * S, bevelSegments: 3, curveSegments: 40 }), m, 0, 0, z); };
+    const oval = (a, b) => { const o = new THREE.Shape(); o.absellipse(0, 0, a * S, b * S, 0, Math.PI * 2); return o; };
+    cut(oval(0.35, 0.47), 0, 0.018, brass); cut(oval(0.305, 0.425), 0.022, 0.006, dark);                                                 // the plate, and its darkened field
+    for (let i = 0; i < 44; i++) { const a = i / 44 * Math.PI * 2; put(new THREE.SphereGeometry(0.0125 * S, 10, 7), brass, Math.cos(a) * 0.33, Math.sin(a) * 0.45, 0.034); }      // a beaded edge
+    { const l = new THREE.Group(), was = all.children.length; cut([[-0.017, -0.36], [0.017, -0.36], [0.024, -0.05], [-0.024, -0.05]], 0.036, 0.014, brass); cut([[-0.026, -0.05], [0.026, -0.05], [0.036, 0.17], [0.018, 0.31], [0, 0.37], [-0.018, 0.31], [-0.036, 0.17]], 0.036, 0.008, steel);
+      all.children.slice(was).forEach(o => l.add(o)); l.rotation.z = -0.72; all.add(l); }                                                 // the lancet, slantwise behind
+    const L = 0.056; cut([[-0.15, -0.235], [0.15, -0.235], [0.135, -0.195], [-0.135, -0.195]], L, 0.05, brass); cut([[-0.115, -0.27], [0.115, -0.27], [0.115, -0.24], [-0.115, -0.24]], L, 0.035, brass);
+    cut([[-0.13, -0.19], [0.13, -0.19], [0.112, 0.13], [-0.112, 0.13]], L, 0.03, brass, [[[-0.1, -0.165], [-0.084, 0.108], [0.084, 0.108], [0.1, -0.165]]]);     // the frame round the glass
+    cut([[-0.155, 0.135], [0.155, 0.135], [0.09, 0.2], [0.045, 0.225], [0.045, 0.255], [-0.045, 0.255], [-0.045, 0.225], [-0.09, 0.2]], L, 0.05, brass);
+    put(new THREE.TorusGeometry(0.045 * S, 0.0105 * S, 10, 28), brass, 0, 0.305, 0.075);
+    put(new THREE.TorusGeometry(0.071 * S, 0.013 * S, 12, 40), brass, 0, -0.03, 0.062);                                                  // the button's collar, and the button
+    { const g = new THREE.SphereGeometry(0.064 * S, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2); g.rotateX(Math.PI / 2); g.scale(1, 1, 0.75); put(g, amber, 0, 0, 0, knob); knob.position.set(0, -0.03 * S, 0.06 * S); all.add(knob); }
+    { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), q2 = g.createRadialGradient(32, 32, 14, 32, 32, 32); q2.addColorStop(0, 'rgba(0,0,0,.55)'); q2.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q2; g.fillRect(0, 0, 64, 64);      // its shadow on the wood
+      const t = keepIt(new THREE.CanvasTexture(c)), m = keepIt(new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false })), o = put(new THREE.PlaneGeometry(0.98 * S, 1.24 * S), m, 0, -0.05, 0.004); o.renderOrder = 1; }
+    all.rotation.y = Math.PI; all.position.copy(Y(p.at)); scene.add(all); r.props.push({ k: 'press', mesh: all, at: [p.at[0], p.at[1] + 0.05, p.at[2]], lit: l => lits.forEach(m => m.userData.lit(l)) });
+    SAY.press = ['A brass lantern on the side of the china cabinet, with a glass button for its flame', () => { knob.position.z = 0.032 * S; draw(); HOUSEHOLD.tone(340, 0.05, 'square', 0.025); setTimeout(() => { if (R !== r) return; knob.position.z = 0.06 * S; draw(); r.use('plate'); }, 260); }];
+    const w = 0.37 * S, h = 0.5 * S; return { k: 'press', id: 'press', box: new THREE.Box3(Y([p.at[0] - w, p.at[1] + 0.04, p.at[2] - h]), Y([p.at[0] + w, p.at[1] - 0.01, p.at[2] + h])) };
   }
 
   /* the story Penelope is on this week, pinned in the middle of the case wall (a card on canvas, so a new story needs no baking). at: the middle; w, h: its size in metres */
