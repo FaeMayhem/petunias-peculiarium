@@ -40,7 +40,8 @@ async function visitor(house, size, keep, opts) {
   const page = await ctx.newPage();
   page.on('pageerror', (e) => seen.errors.push(String(e && e.stack || e).split('\n').slice(0, 3).join(' | ')));
   page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|net::ERR_/.test(m.text())) seen.errors.push('console: ' + m.text()); });
-  page.on('response', (r) => { if (r.status() >= 400 && r.url().startsWith(house.site.url)) seen.missing.push(r.status() + ' ' + r.url().slice(house.site.url.length)); });
+  // Penelope's six reports are Marie's to record: until then the wireless shows the script, and the file it looked for isn't there
+  page.on('response', (r) => { if (r.status() >= 400 && r.url().startsWith(house.site.url) && !/audio\/penelope\/report-[1-6]\.mp3/.test(r.url())) seen.missing.push(r.status() + ' ' + r.url().slice(house.site.url.length)); });
   if (keep) {
     await page.goto('/assets/img/favicon.png');
     await page.evaluate((k) => { for (const n in k) localStorage.setItem(n, typeof k[n] === 'string' ? k[n] : JSON.stringify(k[n])); }, keep);
