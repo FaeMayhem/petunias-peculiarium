@@ -46,7 +46,7 @@ test('Out leads to the room next door, never to the study from everywhere, and a
   const fs = require('fs'), path = require('path'), { ROOT } = require('./lib/server'), src = fs.readFileSync(path.join(ROOT, 'assets/rooms.js'), 'utf8'), get = (n) => new Function('return ' + src.match(new RegExp('var ' + n + ' = (\\{[\\s\\S]*?\\});\\n'))[1])();
   const TO = get('OUTTO'), SAY = get('OUTSAY'), NAMES = get('NAMES'), H = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/house3d/house.json'), 'utf8')).rooms;
   for (const r of Object.keys(NAMES)) { let at = r, n = 0; while (at !== 'land') { assert.ok(TO[at], at + ' has a way out'); assert.ok(SAY[TO[at]], TO[at]); at = TO[at]; assert.ok(++n < 9, r + ' goes round in a ring'); } }
-  for (const [k, r] of Object.entries(H)) { const d = r.doors[r.out], to = d.to || d.page; assert.equal(to, k === 'parlor' ? 'hall' : k === 'land' ? 'study' : TO[k], k); }
+  for (const [k, r] of Object.entries(H)) { const d = r.doors[r.out], to = d.to || d.page, D3 = (n) => n === 'parlor' ? 'seance' : n; assert.equal(to, k === 'parlor' ? 'hall' : k === 'land' ? 'study' : D3(TO[k === 'seance' ? 'parlor' : k]), k); }   // the picture house calls the séance parlor "parlor"
 });
 test('Out in the 3D rooms walks you next door', async () => {
   const v = await T.visitor(house, 'phone', { 'pec-old-rooms': '', 'pec-housekey': '1', 'pec-house-turned': '1' }), p = v.page, ready = (r) => p.waitForFunction((r) => window.__pb && window.__pb.current && window.__pb.current() === r && !window.__pb.busy(), r, { timeout: 90000 });
