@@ -18,3 +18,4 @@ The library's scene now has the typewriter in it (the one before is in commit 75
 The astrology room's shawl was moved out 16 mm and its brass dulled AFTER its bakes, with the map layout untouched; the maps still fit.
 
 30 Dec 2026, midday (segment 5, sixth chat): added refuge1871 and refuge (the office under Archway Street, 1871 and today), with every picture packed in. Each has its own full bakes from exactly these files: never run build on them.
+After those bakes the table ends were moved a tenth of an inch and the brass made more metallic (tools/refuge_touch.py), with the maps still fitting; these files have that in them.
