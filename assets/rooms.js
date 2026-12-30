@@ -370,10 +370,11 @@
      lab/house.html, for everybody. IN3D is the `open` rooms of assets/house3d/house.json (a test compares them). The picture rooms' code below stays until the whole
      house is rebuilt: the tests of what hasn't been moved use it (pec-old-rooms), and nothing on the site leads there. FROM3D: which door you come in by. */
   // the Society room and Penelope's are in it for those let in: mayEnter() has already asked, and the 3D page asks again (letIn in house.js)
-  var IN3D = { hall: 1, music: 1, library: 1, map: 1, land: 1, bath: 1, wing: 1, attic: 1, society: 1, penelope: 1 };
-  var FROM3D = { hall: { kitchen: 'baize', lab: 'cellar', out: 'frontdoor' }, library: { parlor: 'swing' }, land: { attic: 'ladder', penelope: 'penny', study: 'study' }, attic: { roof: 'roofhatch' }, society: { private: 'ppdoor' } };
+  var IN3D = { hall: 1, music: 1, library: 1, map: 1, land: 1, bath: 1, wing: 1, attic: 1, society: 1, penelope: 1, parlor: 1, astro: 1, occult: 1 };
+  var FROM3D = { hall: { kitchen: 'baize', lab: 'cellar', out: 'frontdoor' }, library: { parlor: 'swing', occult: 'case' }, parlor: { astro: 'astro' }, land: { attic: 'ladder', penelope: 'penny', study: 'study' }, attic: { roof: 'roofhatch' }, society: { private: 'ppdoor' } };
+  // (the picture rooms call the séance parlor `parlor`; on the 3D page that is the front one, and this is `seance`)
   function in3d(name) { return IN3D[name] === 1 && ls('pec-old-rooms') !== '1'; }
-  function url3d(name) { var f = FROM3D[name] && FROM3D[name][cur || 'study']; return 'lab/house.html?room=' + name + (f ? '&from=' + f : ''); }
+  function url3d(name) { var f = FROM3D[name] && FROM3D[name][cur || 'study']; return 'lab/house.html?room=' + (name === 'parlor' ? 'seance' : name) + (f ? '&from=' + f : ''); }
   /* Out leads through the room's own door to the room next to it, not to the study from everywhere (Marie, 29 Dec: "That makes no sense"). The landing's leads to the study, the study's out of the house. */
   var OUTTO = { hall: 'land', music: 'hall', map: 'hall', library: 'hall', kitchen: 'hall', lab: 'hall', society: 'hall', out: 'hall', bath: 'land', wing: 'land', attic: 'land', penelope: 'land', beyond: 'land', parlor: 'library', occult: 'library',
     astro: 'parlor', private: 'society', roof: 'attic', glass: 'kitchen', tunnels: 'lab', street: 'out', gatel: 'street', gater: 'street', refuge: 'hall', refuge1871: 'beyond', street1871: 'refuge1871', celkitchen: 'street1871' };

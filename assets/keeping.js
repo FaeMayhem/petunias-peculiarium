@@ -371,7 +371,7 @@
     var t = coax("lamp"); if (t) { e.stopImmediatePropagation(); e.stopPropagation(); if (window.PeculiariumHouse && window.PeculiariumHouse.ui) window.PeculiariumHouse.ui.say(t); }
   }, true);
   // the one-house page in real 3D has its own names: its parlor is the front one, not the séance parlor
-  function room3d() { var r = window.__pb && window.__pb.current && window.__pb.current(); return r === "parlor" ? "frontparlor" : r; }
+  function room3d() { var r = window.__pb && window.__pb.current && window.__pb.current(); return r === "parlor" ? "frontparlor" : r === "seance" ? "parlor" : r; }
   function inHouse() {
     var K = window.PeculiariumKeep, stage = document.querySelector(".house") || (window.__pb && window.__pb.current ? document.body : null), n = stage && stage.querySelector(".kh-inhouse");
     if (document.hidden) return;

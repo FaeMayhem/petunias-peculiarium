@@ -33,7 +33,7 @@ STANDS = {'arch': ((AX, -1.7, 1.5), (0, 2.3, 1.25), 62),                 # throu
           'back': ((.35, 1.0, 1.5), (-.15, -2.3, 1.35), 66)}             # from the altar, looking back at the way out
 TAPS = {'arch': [AX - .62, AX + .62, -D / 2 - .1, -D / 2 + .16, 0, 2.6], 'lantern': [-.24, .24, -.24, .24, 1.95, 3.1], 'shade': [TX - .27, TX + .27, TY - .27, TY + .27, 1.42, 1.8]}
 SOLID = {'round': [[-1.75, -1.3, .45]], 'box': [[-.98, .98, 1.55, 2.3], [1.78, 2.3, -1.95, .28], [1.72, 2.3, .85, 2.0], [-2.3, -1.12, -.2, .8]]}      # the orrery; the altar, the grimoires, Celandine's case, the card table
-FINER = (('pic', 2.4), ('label', 2.5), ('card', 3.), ('page', 2.6), ('wheelpic', 2.4), ('china', 1.6), ('blackmirror', 1.5), ('bookmat', 1.3), ('zodband', 2.), ('notebook', 2.))
+FINER = (('pic', 2.4), ('chalk', 3.), ('oldtooth', 2.), ('label', 2.5), ('card', 3.), ('page', 2.6), ('wheelpic', 2.4), ('china', 1.6), ('blackmirror', 1.5), ('bookmat', 1.3), ('zodband', 2.), ('notebook', 2.))
 setup('occult', (W, D, Hh), SOURCES, STANDS, TAPS, SOLID, finer=FINER, first='arch', extra={'name': 'Behind the chained case', 'thrift': True, 'sheets': PM.SHEETS, 'eyes': [(1.55, y, z) for y in (-1.7, -1.2, -.7, -.2) for z in (1.3, 1.65)]})
 
 

@@ -277,7 +277,8 @@
      "label": "The doors, back to the hall"
     },
     "swing": {
-     "page": "parlor",
+     "to": "seance",
+     "at": "libdoors",
      "label": "A bookcase that swings: through to the séance parlor"
     },
     "dungeon": {
@@ -287,11 +288,30 @@
       "Feel along the edge. There’s a draught. I’ve complained to myself about it twice.",
       "That shelf is spoken for. Try the other two thousand books."
      ]
+    },
+    "case": {
+     "to": "occult",
+     "at": "arch",
+     "label": "A glass case, chained: not for lending",
+     "own": true
     }
    },
    "arrive": {
     "doors": "doors",
-    "swing": "swing"
+    "swing": "swing",
+    "case": {
+     "at": [
+      -1.72,
+      1.15,
+      1.5
+     ],
+     "look": [
+      2.6,
+      -1.1,
+      1.15
+     ],
+     "fov": 60
+    }
    },
    "spots": {
     "eyes": [
@@ -791,6 +811,173 @@
      "shell": 0.00332
     }
    }
+  },
+  "seance": {
+   "dir": "assets/seance-baked/",
+   "v": "?v=1",
+   "name": "The séance parlor",
+   "first": "door",
+   "page": "parlor",
+   "wait": "The bookcase swings back on its hinge…",
+   "lamps": {
+    "gas": "Gasolier",
+    "candle": "Candles",
+    "ember": "Embers"
+   },
+   "lit": [
+    "candle",
+    "ember"
+   ],
+   "mirror": "#5a565c",
+   "doors": {
+    "libdoors": {
+     "to": "library",
+     "at": "swing",
+     "label": "The bookcase swings open: back to the library"
+    },
+    "astro": {
+     "to": "astro",
+     "at": "door",
+     "label": "A door marked ASTROLOGY",
+     "own": true
+    }
+   },
+   "arrive": {
+    "libdoors": "door",
+    "astro": "astro"
+   },
+   "spots": {
+    "ball": [
+     1.6,
+     -1.8,
+     0.892
+    ],
+    "tongue": [
+     2.24,
+     -0.52,
+     1.572
+    ]
+   },
+   "bright": 1.45,
+   "open": true,
+   "out": "libdoors",
+   "flat": [
+    [
+     "door",
+     "From the bookcase"
+    ],
+    [
+     "fire",
+     "The fireplace and the dark mirror"
+    ],
+    [
+     "necro",
+     "The necrophone and the whatnot"
+    ],
+    [
+     "back",
+     "The two ways out"
+    ]
+   ]
+  },
+  "astro": {
+   "dir": "assets/astro-baked/",
+   "v": "?v=1",
+   "name": "Celandine’s astrology room",
+   "first": "door",
+   "page": "astro",
+   "wait": "Up the tower stair…",
+   "rise": 7.4,
+   "lamps": {
+    "gas": "Globe",
+    "sconce": "Gas brackets",
+    "candle": "Candle"
+   },
+   "lit": [
+    "candle"
+   ],
+   "doors": {
+    "door": {
+     "to": "seance",
+     "at": "astro",
+     "label": "The door back to the séance parlor"
+    }
+   },
+   "arrive": {
+    "door": "door"
+   },
+   "early": true,
+   "open": "astro",
+   "out": "door",
+   "flat": [
+    [
+     "door",
+     "The north window and the telescope"
+    ],
+    [
+     "desk",
+     "Her desk and the charts"
+    ],
+    [
+     "wheel",
+     "The wheel and the sphere"
+    ],
+    [
+     "back",
+     "The door"
+    ]
+   ]
+  },
+  "occult": {
+   "dir": "assets/occult-baked/",
+   "v": "?v=1",
+   "name": "Behind the chained case",
+   "first": "arch",
+   "page": "occult",
+   "wait": "The chain falls loose for you. The case swings back…",
+   "scripts": [
+    "assets/shelves.js?v=7"
+   ],
+   "lamps": {
+    "lantern": "Hanging lantern",
+    "lamp": "Card table lamp",
+    "candle": "Altar candles"
+   },
+   "lit": [
+    "candle"
+   ],
+   "doors": {
+    "arch": {
+     "to": "library",
+     "at": "case",
+     "label": "The arch, back to the library"
+    }
+   },
+   "arrive": {
+    "arch": "arch"
+   },
+   "bright": 1.3,
+   "early": true,
+   "open": "occult",
+   "out": "arch",
+   "flat": [
+    [
+     "arch",
+     "The altar, over the circle"
+    ],
+    [
+     "cards",
+     "The card table and the orrery"
+    ],
+    [
+     "case",
+     "Celandine’s case"
+    ],
+    [
+     "back",
+     "The back of the chained case"
+    ]
+   ]
   }
  }
 }

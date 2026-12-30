@@ -33,7 +33,7 @@ STANDS = {'door': ((SX + .15, -1.6, 1.5), (.35, 1.9, .95), 60),          # out o
 TAPS = {'astro': [AX - .58, AX + .58, -D / 2 - .1, -D / 2 + .15, 0, 2.5], 'gasolier': [-.5, .5, -.5, .5, 2.2, 3.2]}
 SOLID = {'round': [[0, TY, .86], [-1.0, TY + .06, .33], [1.0, TY + .06, .33], [1.6, -1.8, .3]],                       # the table, the two chairs, the crystal ball
          'box': [[1.85, 2.5, .85, 1.75], [2.0, 2.5, -.72, .12], [-2.5, -1.5, -.75, .75], [-2.5, -2.1, -2.2, -1.0], [-1.95, -.92, -2.5, -2.1]]}      # the necrophone, the whatnot, the hearth, the shelves, the bookcase
-FINER = (('pic', 2.2), ('board', 3.), ('slate', 2.5), ('clockdial', 3.), ('necrodial', 3.), ('carpet', 1.2), ('label', 2.5), ('wax', 1.6), ('owlpale', 1.8), ('bookmat', 1.2))
+FINER = (('pic', 2.2), ('oldtooth', 2.), ('board', 3.), ('slate', 2.5), ('clockdial', 3.), ('necrodial', 3.), ('carpet', 1.2), ('label', 2.5), ('wax', 1.6), ('owlpale', 1.8), ('bookmat', 1.2))
 setup('seance', (W, D, Hh), SOURCES, STANDS, TAPS, SOLID, finer=FINER, first='door', extra={'name': 'The séance parlor', 'thrift': True, 'sheets': PM.SHEETS, 'eyes': [(x, -1.9, z) for x in (-1.8, -1.4, -1.05) for z in (1.3, 1.65)] + [(-1.85, y, z) for y in (-2., -1.6, -1.2) for z in (1.3, 1.65)]})
 
 

@@ -51,7 +51,7 @@ def turned(fn, a=-math.pi / 2):
 
 def engraved(name, draw, r, loc, rough=.34):
     """a disc of brass with something cut into it, let into the floor"""
-    im = Image.new('RGB', (420, 420), (196, 146, 66)); draw(ImageDraw.Draw(im)); o = PM.disc_img(PM.put(PM.old(im, 9, False), name), r, loc, (0, 0, 0), name, rough, 48); b = o.data.materials[0].node_tree.nodes['Principled BSDF']; b.inputs['Metallic'].default_value = .9; return o
+    im = Image.new('RGB', (420, 420), (196, 146, 66)); draw(ImageDraw.Draw(im)); o = PM.disc_img(PM.put(PM.old(im, 9, False), name), r, loc, (0, 0, 0), name, rough, 48); b = o.data.materials[0].node_tree.nodes['Principled BSDF']; b.inputs['Metallic'].default_value = .55; return o
 
 def rolled(loc, ang, L, r, m, tape=None):
     """a chart rolled up and tied"""
@@ -103,7 +103,7 @@ def build():
     drop(M, lambda o, lo, hi: hi[2] - lo[2] < .12 and lo[2] > 2.25 and hi[2] < 2.45 and hi[1] < BY + .12 and hi[0] - lo[0] < .52 and first(o) in ('brass', 'txt')); door_plate('PARLOR', 'back', 0, z=2.38, w=.4)
     globe = glow('glow_gas_globe', (.95, .93, .86), (1, .8, .54), 2.4); gz = 2.42
     cyl(.011, Hh - gz - .16, (0, 0, (Hh + gz + .16) / 2), brass, verts=14, bevel=0); GL.turn([(.012, 0, 1), (.05, .004), (.07, .02), (.045, .05), (.016, .062), (.012, .09, 1)], (0, 0, gz + .115), brass, 28, 3, 'gallery'); GL.turn([(.011, 0, 1), (.03, .012), (.065, .036), (.075, .05, 1), (0, .05, 1)], (0, 0, Hh - .056), brass, 32, 2, 'rose')
-    g = sph(.135, (0, 0, gz), globe); g.visible_shadow = False; light('L_gas0', (0, 0, gz), 95, (1, .8, .56), .125)
+    g = sph(.135, (0, 0, gz), globe); g.visible_shadow = False; light('L_gas0', (0, 0, gz), 165, (1, .8, .56), .125)
     for a, b, t in ((.2, .222, .004), (.23, .275, .004)): r = GL.turn([(a, -t, 1), (b, -t, 1), (b, t, 1), (a, t, 1), (a, -t, 1)], (0, 0, 0), brass, 80, 1, 'saturn'); r.location = (0, 0, gz); r.rotation_euler = (.42, .16, 0)
     for s in (-1, 1): PM.rod((s * .133, 0, gz - s * .02), (s * .234, 0, gz - s * .037), .004, brass, 8)
     boxes_from_hot(M, skip=('door', 'window', 'sash', 'window_e')); bpy.context.scene['info'] = json.dumps({'winwall': 'right', 'front': list(NORTH)}); finish(shell, None)
