@@ -1,0 +1,1220 @@
+{
+ "room": "penelope",
+ "stand": [
+  0.7,
+  -1.85,
+  1.55
+ ],
+ "look": [
+  -0.25,
+  2.5,
+  1.2
+ ],
+ "fov": 60,
+ "size": [
+  4.6,
+  5.0,
+  3.2
+ ],
+ "mats": {
+  "black": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.8,
+   "sheen": 0.0
+  },
+  "bookmat": {
+   "rough": 0.55,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.2
+  },
+  "brass": {
+   "rough": 0.28,
+   "metal": 1.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "cambed": {
+   "rough": 0.35,
+   "metal": 0.0,
+   "coat": 0.5,
+   "sheen": 0.0
+  },
+  "cambellows": {
+   "rough": 0.7,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "camleather": {
+   "rough": 0.55,
+   "metal": 0.0,
+   "coat": 0.2,
+   "sheen": 0.0
+  },
+  "carpet-m": {
+   "rough": 0.95,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "ceil": {
+   "rough": 0.9,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "cigash": {
+   "rough": 1.0,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "cigcork": {
+   "rough": 0.8,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "cigpack-m": {
+   "rough": 0.4,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "cigpaper": {
+   "rough": 0.8,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "cigred": {
+   "rough": 0.45,
+   "metal": 0.0,
+   "coat": 0.3,
+   "sheen": 0.0
+  },
+  "clasp": {
+   "rough": 0.25,
+   "metal": 1.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "cloche": {
+   "rough": 0.85,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.7
+  },
+  "clocheband": {
+   "rough": 0.4,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.5
+  },
+  "cloth": {
+   "rough": 0.9,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "coat68": {
+   "rough": 0.85,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.3
+  },
+  "cork-m": {
+   "rough": 0.9,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "curt": {
+   "rough": 0.85,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.5
+  },
+  "dial": {
+   "rough": 0.5,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "fedora": {
+   "rough": 0.8,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "fedoraband": {
+   "rough": 0.5,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.3
+  },
+  "fedorafelt": {
+   "rough": 0.92,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.4
+  },
+  "flash": {
+   "rough": 0.15,
+   "metal": 1.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "floor": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.35,
+   "sheen": 0.0
+  },
+  "frame": {
+   "rough": 0.4,
+   "metal": 0.0,
+   "coat": 0.5,
+   "sheen": 0.0
+  },
+  "frond": {
+   "rough": 0.65,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.3
+  },
+  "glow_gas_globe": {
+   "rough": 0.35,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0,
+   "glow": "gas",
+   "emit": [
+    1.0,
+    0.84,
+    0.62,
+    2.4
+   ],
+   "own": [
+    0.95,
+    0.93,
+    0.86
+   ]
+  },
+  "glow_lamp_green": {
+   "rough": 0.35,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0,
+   "glow": "lamp",
+   "emit": [
+    0.04,
+    0.42,
+    0.15,
+    0.8
+   ],
+   "own": [
+    0.02,
+    0.2,
+    0.08
+   ]
+  },
+  "glow_wall_shade": {
+   "rough": 0.35,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0,
+   "glow": "wall",
+   "emit": [
+    1.0,
+    0.82,
+    0.56,
+    2.2
+   ],
+   "own": [
+    0.96,
+    0.9,
+    0.76
+   ]
+  },
+  "gramcase": {
+   "rough": 0.5,
+   "metal": 0.0,
+   "coat": 0.4,
+   "sheen": 0.0
+  },
+  "greenglass": {
+   "rough": 0.05,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "handle": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "jvel": {
+   "rough": 0.9,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 1.0
+  },
+  "key": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "key.001": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "key.002": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "key.003": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "key.004": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "key.005": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "key.006": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "key.007": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "key.008": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "key.009": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "key.010": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "key.011": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "key.012": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "key.013": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "key.014": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "key.015": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "key.016": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "key.017": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "key.018": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "key.019": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "key.020": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "key.021": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "key.022": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "key.023": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "key.024": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "key.025": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "key.026": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "key.027": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "key.028": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "key.029": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "key.030": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "key.031": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "key.032": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "key.033": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "key.034": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "key.035": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "lin69": {
+   "rough": 0.4,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.3
+  },
+  "mattress": {
+   "rough": 0.85,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "np0": {
+   "rough": 0.9,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "np0.001": {
+   "rough": 0.95,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "np0.002": {
+   "rough": 0.95,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "np0.003": {
+   "rough": 0.95,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "np1": {
+   "rough": 0.9,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "np1.001": {
+   "rough": 0.95,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "np1.002": {
+   "rough": 0.95,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "np2": {
+   "rough": 0.9,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "np2.001": {
+   "rough": 0.95,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "np2.002": {
+   "rough": 0.95,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "np3": {
+   "rough": 0.9,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "np4": {
+   "rough": 0.9,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "np5": {
+   "rough": 0.9,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "nptop-m": {
+   "rough": 0.95,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "oak": {
+   "rough": 0.4,
+   "metal": 0.0,
+   "coat": 0.4,
+   "sheen": 0.0
+  },
+  "page": {
+   "rough": 0.9,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "pearl": {
+   "rough": 0.12,
+   "metal": 0.0,
+   "coat": 1.0,
+   "sheen": 0.0
+  },
+  "phonecord": {
+   "rough": 0.9,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "phonenickel": {
+   "rough": 0.25,
+   "metal": 1.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "pic-m": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "pic-m.001": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "pic-m.002": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "pic-m.003": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "pic-m.004": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "pillow": {
+   "rough": 0.85,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.3
+  },
+  "pot": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "pressband-m": {
+   "rough": 0.8,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "quilt": {
+   "rough": 0.9,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.5
+  },
+  "radiocloth": {
+   "rough": 0.95,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.4
+  },
+  "radiodial-m": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "radiofret": {
+   "rough": 0.35,
+   "metal": 0.0,
+   "coat": 0.5,
+   "sheen": 0.0
+  },
+  "radiowood": {
+   "rough": 0.28,
+   "metal": 0.0,
+   "coat": 0.7,
+   "sheen": 0.0
+  },
+  "reddoor": {
+   "rough": 0.35,
+   "metal": 0.0,
+   "coat": 0.5,
+   "sheen": 0.0
+  },
+  "rose": {
+   "rough": 0.85,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "rug": {
+   "rough": 0.95,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.5
+  },
+  "seat": {
+   "rough": 0.7,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "spiritglass": {
+   "rough": 0.03,
+   "metal": 0.0,
+   "coat": 1.0,
+   "sheen": 0.0
+  },
+  "suitcase": {
+   "rough": 0.5,
+   "metal": 0.0,
+   "coat": 0.3,
+   "sheen": 0.0
+  },
+  "trayglass": {
+   "rough": 0.04,
+   "metal": 0.0,
+   "coat": 1.0,
+   "sheen": 0.0
+  },
+  "trenchbutton": {
+   "rough": 0.35,
+   "metal": 0.0,
+   "coat": 0.4,
+   "sheen": 0.0
+  },
+  "trenchcloth": {
+   "rough": 0.88,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.25
+  },
+  "trenchlining": {
+   "rough": 0.7,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "trim": {
+   "rough": 0.4,
+   "metal": 0.0,
+   "coat": 0.4,
+   "sheen": 0.0
+  },
+  "trunk": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.3,
+   "sheen": 0.0
+  },
+  "trunkband": {
+   "rough": 0.5,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "trunkband.001": {
+   "rough": 0.5,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "twblack": {
+   "rough": 0.22,
+   "metal": 0.0,
+   "coat": 0.8,
+   "sheen": 0.0
+  },
+  "twgilt": {
+   "rough": 0.3,
+   "metal": 1.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "twkeys-m": {
+   "rough": 0.12,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "twnickel": {
+   "rough": 0.22,
+   "metal": 1.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "twpage5-m": {
+   "rough": 0.9,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "twplate-m": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "twribbon": {
+   "rough": 0.9,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.4
+  },
+  "twrubber": {
+   "rough": 0.8,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "twsteel": {
+   "rough": 0.38,
+   "metal": 1.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "wains": {
+   "rough": 0.45,
+   "metal": 0.0,
+   "coat": 0.4,
+   "sheen": 0.0
+  },
+  "wall": {
+   "rough": 0.8,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.2
+  }
+ },
+ "tops": {
+  "shell": {
+   "gas": 1.42773,
+   "lamp": 0.79199,
+   "wall": 0.98437,
+   "sky": 1.62207
+  },
+  "things": {
+   "gas": 0.57812,
+   "lamp": 2.0293,
+   "wall": 3.03057,
+   "sky": 21.29688
+  }
+ },
+ "lights": {
+  "L_gas0": {
+   "at": [
+    0.0,
+    0.0,
+    2.47
+   ],
+   "watts": 60.0,
+   "col": [
+    1.0,
+    0.84,
+    0.62
+   ],
+   "r": 0.12
+  },
+  "L_lamp0": {
+   "at": [
+    0.62,
+    2.11,
+    1.055
+   ],
+   "watts": 13.0,
+   "col": [
+    1.0,
+    0.85,
+    0.6
+   ],
+   "r": 0.05
+  },
+  "L_sky": {
+   "at": [
+    -2.5,
+    0.0,
+    1.75
+   ],
+   "watts": 220.0,
+   "col": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "r": 0.0
+  },
+  "L_wall0": {
+   "at": [
+    2.08,
+    -0.65,
+    2.3
+   ],
+   "watts": 17.0,
+   "col": [
+    1.0,
+    0.8,
+    0.55
+   ],
+   "r": 0.05
+  }
+ },
+ "stands": {
+  "door": {
+   "at": [
+    0.7,
+    -1.85,
+    1.55
+   ],
+   "look": [
+    -0.25,
+    2.5,
+    1.2
+   ],
+   "fov": 60
+  },
+  "desk": {
+   "at": [
+    0,
+    0.55,
+    1.5
+   ],
+   "look": [
+    0,
+    2.5,
+    1.3
+   ],
+   "fov": 58
+  },
+  "window": {
+   "at": [
+    -1.15,
+    0.1,
+    1.5
+   ],
+   "look": [
+    2.3,
+    -0.75,
+    0.95
+   ],
+   "fov": 62
+  },
+  "bed": {
+   "at": [
+    1.0,
+    -0.35,
+    1.5
+   ],
+   "look": [
+    -2.3,
+    -0.25,
+    1.25
+   ],
+   "fov": 62
+  }
+ },
+ "taps": {
+  "casewall": [
+   -0.97,
+   0.97,
+   2.423,
+   2.515,
+   1.33,
+   2.57
+  ],
+  "desk": [
+   -0.82,
+   0.82,
+   1.745,
+   2.445,
+   -0.01,
+   0.805
+  ],
+  "frontpage": [
+   2.2,
+   2.29,
+   -0.965,
+   -0.235,
+   1.345,
+   2.255
+  ],
+  "daybed": [
+   1.249,
+   2.351,
+   -1.96,
+   0.775,
+   -0.02,
+   1.13
+  ],
+  "walllamp": [
+   1.94,
+   2.32,
+   -0.79,
+   -0.51,
+   2.23,
+   2.47
+  ],
+  "coat": [
+   -0.695,
+   -0.105,
+   -2.32,
+   -1.78,
+   -0.02,
+   2.021
+  ],
+  "trunk": [
+   -1.83,
+   -0.77,
+   -2.455,
+   -1.845,
+   -0.01,
+   1.085
+  ],
+  "pearls": [
+   -2.219,
+   -2.061,
+   -0.331,
+   0.045,
+   0.89,
+   1.019
+  ],
+  "bookcase": [
+   -2.31,
+   -1.91,
+   -2.27,
+   -1.13,
+   0.015,
+   1.52
+  ],
+  "gramophone": [
+   -2.195,
+   -1.805,
+   1.405,
+   1.795,
+   -0.02,
+   0.96
+  ],
+  "fern": [
+   -2.471,
+   -1.543,
+   0.429,
+   1.425,
+   -0.02,
+   0.883
+  ],
+  "radio": [
+   1.83,
+   2.23,
+   1.15,
+   1.65,
+   -0.02,
+   0.978
+  ],
+  "ashtray": [
+   -2.234,
+   -2.106,
+   0.151,
+   0.425,
+   0.886,
+   1.006
+  ],
+  "papers": [
+   -0.822,
+   -0.442,
+   1.961,
+   2.405,
+   0.767,
+   0.959
+  ],
+  "phone": [
+   -0.431,
+   -0.23,
+   2.109,
+   2.307,
+   0.765,
+   1.132
+  ],
+  "camera": [
+   0.244,
+   0.518,
+   1.881,
+   2.119,
+   0.767,
+   1.051
+  ],
+  "typewriter": [
+   -0.219,
+   0.205,
+   1.815,
+   2.315,
+   0.765,
+   1.214
+  ],
+  "banker": [
+   0.465,
+   0.775,
+   2.038,
+   2.235,
+   0.765,
+   1.152
+  ],
+  "door": [
+   0.09999999999999998,
+   1.2999999999999998,
+   -2.6,
+   -2.35,
+   0,
+   2.3
+  ],
+  "window": [
+   -2.3499999999999996,
+   -2.2399999999999998,
+   -0.55,
+   0.55,
+   0.9,
+   2.6
+  ],
+  "light": [
+   -0.3,
+   0.3,
+   -0.3,
+   0.3,
+   2.4,
+   3.2
+  ],
+  "curtain0": [
+   -2.28,
+   -2.04,
+   -1.1,
+   -0.6,
+   0.05,
+   2.9
+  ],
+  "curtain1": [
+   -2.28,
+   -2.04,
+   0.6,
+   1.1,
+   0.05,
+   2.9
+  ]
+ },
+ "solid": {
+  "round": [
+   [
+    0,
+    1.35,
+    0.3
+   ],
+   [
+    -0.4,
+    -2.05,
+    0.3
+   ],
+   [
+    -1.95,
+    0.95,
+    0.26
+   ]
+  ],
+  "box": [
+   [
+    -0.85,
+    0.85,
+    1.75,
+    2.5
+   ],
+   [
+    1.35,
+    2.3,
+    -1.95,
+    0.68
+   ],
+   [
+    1.9,
+    2.3,
+    1.15,
+    1.65
+   ],
+   [
+    -1.85,
+    -0.75,
+    -2.5,
+    -1.85
+   ],
+   [
+    -2.3,
+    -1.93,
+    -2.25,
+    -1.15
+   ],
+   [
+    -2.3,
+    -1.8,
+    1.38,
+    1.82
+   ]
+  ]
+ },
+ "sources": [
+  "gas",
+  "lamp",
+  "wall",
+  "sky"
+ ],
+ "win": [
+  0.0,
+  1.1,
+  0.9,
+  1.7
+ ],
+ "name": "Penelope\u2019s room",
+ "heading": 180
+}

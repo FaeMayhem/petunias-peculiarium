@@ -224,7 +224,7 @@ async function main(firstRoom) {
         if (m.userData.flame) { m.visible = k > 0; }
         const o = m.userData.own, b = o ? lightAt(r, m.userData.at, s).map((v, i) => 0.012 + o[i] * v) : [0.02, 0.02, 0.02];   // a shade that is out still has its own colour, by whatever else lights it: the day, the other lamps
         m.color.setRGB(e[0] * k * t[0] + (o ? 0 : b[0]), e[1] * k * t[1] + (o ? 0 : b[1]), e[2] * k * t[2] + (o ? 0 : b[2])); if (o) m.userData.body.value.set(...b); });
-      r.props.forEach(p => { const l = lightAt(r, p.at), t = p.tint; p.mesh.material.color.setRGB(...(t ? l.map((v, i) => v * t[i]) : l)); });
+      r.props.forEach(p => { const l = lightAt(r, p.at, null, p.air), t = p.tint; p.mesh.material.color.setRGB(...(t ? l.map((v, i) => v * t[i]) : l)); });
     }
     r.weights = weights;
     // the lamps the shader works out a live highlight for: only sources with a place in SRC (the sky has none)
@@ -672,10 +672,10 @@ async function main(firstRoom) {
 
   /* ---------- things that come and go: a story's souvenir and its pins from the day it's told, the Works' jars, Petunia's own bottle. They aren't in the baked room, so a new
      episode needs no baking: each is a picture standing on a shelf (it turns with you, as a thing with a round back would look), lit by the lamps as it stands. ---------- */
-  function lightAt(r, at, but) {                                                // the lamps' light on something small at a spot, in the baked light's own units; and what comes back off the walls
+  function lightAt(r, at, but, air = 0.22) {                                           // the lamps' light on something small at a spot, in the baked light's own units; and what comes back off the walls
     const [W, D, H] = r.info.size, area = 2 * (W * D + W * H + D * H), c = [0, 0, 0];
     Object.entries(r.info.lights).forEach(([n, l]) => { const s = n.slice(2).replace(/\d+$/, ''); if (s === 'sky' || s === but) return; const v = r.level(s); if (!v) return; const d2 = Math.max(0.12, l.at.reduce((t, x, i) => t + (x - at[i]) ** 2, 0)), k = v * l.watts * (0.55 / (4 * Math.PI * Math.PI * d2) + 0.45 / (Math.PI * area)); l.col.forEach((q, i) => { c[i] += q * k; }); });
-    if (r.info.sources.includes('sky')) day.tint.forEach((q, i) => { c[i] += q * day.level * 0.22; });
+    if (r.info.sources.includes('sky')) day.tint.forEach((q, i) => { c[i] += q * day.level * air; });
     return c.map(v => v * 1.5 + 0.004);
   }
   const loadImg = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
@@ -720,7 +720,7 @@ async function main(firstRoom) {
     const y0 = 104 + (H - 200 - lines.length * z * 1.12) / 2; lines.forEach((l, i) => g.fillText(l, W / 2, y0 + z * (0.9 + i * 1.12))); g.fillRect(40, H - 88, W - 80, 3); g.font = 'italic 26px "IM Fell English", Georgia, serif'; g.fillText('by P. Pickman', W / 2, H - 42);
     [[W / 2, 24]].forEach(([x, y]) => { g.fillStyle = 'rgba(40,20,10,.35)'; g.beginPath(); g.arc(x + 5, y + 7, 15, 0, 7); g.fill(); g.fillStyle = '#a81416'; g.beginPath(); g.arc(x, y, 15, 0, 7); g.fill(); g.fillStyle = 'rgba(255,210,200,.8)'; g.beginPath(); g.arc(x - 5, y - 5, 4, 0, 7); g.fill(); });
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; const geo = new THREE.PlaneGeometry(p.w, p.h), m = new THREE.MeshBasicMaterial({ map: t }), mesh = new THREE.Mesh(geo, m); mesh.position.copy(Y(p.at)); mesh.rotation.z = 0.025; r.disposables.push(t, geo, m); scene.add(mesh);
-    r.props.push({ k: 'story', mesh, at: [p.at[0], p.at[1] - 0.25, p.at[2]] });
+    r.props.push({ k: 'story', mesh, at: [p.at[0], p.at[1] - 0.25, p.at[2]], air: p.air });   // air: how much of the day falls here (a card flat on a wall facing the window gets far more than a jar on a shelf)
   }
 
   /* ---------- the bathroom works (Keeping House phase 1, 16 Dec, as in rooms.js): the geyser lights, the tub fills, hot if it is lit, and drains, the jug pours, the chain

@@ -120,6 +120,8 @@ test('the library: the shelves open, the cart pours, the chained case and the sÃ
   await p.evaluate(() => window.__pb.use('shelves')); await p.locator('.pg-wrap').waitFor(); await p.evaluate(() => window.PeculiariumGames.close());
   await p.evaluate(() => window.__pb.use('barcart')); assert.equal(await p.locator('.pb-card .pick button').count(), 10); await p.locator('.pb-card .pick button').first().click(); await p.locator('.pg-wrap .pv-bottle').waitFor(); await p.evaluate(() => window.PeculiariumGames.close());
   await p.evaluate(() => window.__pb.use('dungeon')); assert.ok(HOUSE.rooms.library.doors.dungeon.locked.includes(await p.locator('#pb-say').textContent())); assert.equal(await p.evaluate(() => window.__pb.current()), 'library');
+  // her typewriter stands in front of the chair, the book beside it, and it answers
+  { const t = await p.evaluate(() => { return window.__pb.boxes().some((b) => b.id === 'typewriter'); }); assert.ok(t, 'the typewriter can be tapped'); await p.evaluate(() => { document.getElementById('pb-say').textContent = ''; window.__pb.use('typewriter'); }); assert.ok((await p.locator('#pb-say').textContent()).length > 12); }
   // no pile of books in the way: from just inside the double doors you can walk to every door and to the shelf that is one
   const blocked = await p.evaluate(() => { const P = window.__pb, S = P.size(), GI = Math.round(S[0] / 0.1), g = P.grid(), at = (x, z) => Math.floor((z + S[1] / 2) / 0.1) * GI + Math.floor((x + S[0] / 2) / 0.1), seen = new Set([at(0.75, 2.45)]), todo = [...seen]; while (todo.length) { const n = todo.pop(); for (const m of [n - 1, n + 1, n - GI, n + GI]) if (g[m] && !seen.has(m)) { seen.add(m); todo.push(m); } }
     return Object.entries({ doors: [0.7, 2.6], swing: [-1.75, 2.3], dungeon: [1.9, -0.62], case: [-1.75, -1.25], table: [-0.2, 0.85], window: [-1.75, 0.9] }).filter(([, [x, z]]) => ![...seen].some((n) => Math.hypot((n % GI + 0.5) * 0.1 - S[0] / 2 - x, (Math.floor(n / GI) + 0.5) * 0.1 - S[1] / 2 - z) < 0.3)).map(([k]) => k); }); assert.deepEqual(blocked, []);
@@ -240,6 +242,14 @@ test('the plate in the hall and the red door on the landing walk a member and a 
     await q.goto(PAGE + '&room=hall' + NIGHT); await ready(q, 'hall'); await by('plate', 'society'); assert.equal((await q.evaluate(() => window.__pb.on())).candle, 1, 'the candles are always lit before anyone arrives');
     await q.evaluate(() => { document.getElementById('pb-say').textContent = ''; window.__pb.use('ppdoor'); }); assert.match(await q.locator('#pb-say').textContent(), /Only Petunia/); await by('door', 'hall'); await by('stairs', 'land'); await by('penny', 'penelope');
     await q.evaluate(() => { const x = document.querySelector('.pb-card .x'); if (x) x.click(); window.__pb.use('casewall'); }); const now = await q.evaluate(() => window.PecPenelope.now()[3]); assert.ok((await q.locator('.pb-card').textContent()).includes(now)); await by('door', 'land'); await by('ladder', 'attic'); await by('hatchdown', 'land');
+    assert.deepEqual(v.seen.errors, []); assert.deepEqual(v.seen.missing, []);
+  } finally { await v.close(); }
+});
+test('Penelopeâ€™s sun: in at her south window at noon, across the boards, and gone at night and under cloud', async () => {
+  const v = await T.visitor(house, 'phone', { ...MEMBER(true), 'pec-beta-told-penelope': '1' }), q = v.page, go = async (w) => { await q.goto(PAGE + '&room=penelope' + w); await ready(q, 'penelope'); return q.evaluate(() => { let n = 0; for (let x = -2.2; x < 2.2; x += 0.05) for (let y = -1.6; y < 1.6; y += 0.05) n += (window.__pb.sunAt(x, y, 0.02) || 0) + (window.__pb.sunAt(x, y, 0.55) || 0); return { ...window.__pb.state().sun, n }; }); };
+  try {
+    assert.ok(HOUSE.rooms.penelope.sun && HOUSE.rooms.penelope.sun.tops); for (const r of ['society', 'attic']) assert.equal(HOUSE.rooms[r].sun, undefined, r + ' has no window for it');
+    const noon = await go('&hourt=2026-12-29T12:00&skyt=2026-12-29T12:00&wx=0,0'); assert.ok(noon.k > 0.4 && noon.n > 5, JSON.stringify(noon)); assert.equal((await go('&hourt=2026-12-29T12:00&skyt=2026-12-29T12:00&wx=3,100')).k, 0, 'overcast'); assert.equal((await go(NIGHT + '&wx=0,0')).k, 0, 'night');
     assert.deepEqual(v.seen.errors, []); assert.deepEqual(v.seen.missing, []);
   } finally { await v.close(); }
 });
