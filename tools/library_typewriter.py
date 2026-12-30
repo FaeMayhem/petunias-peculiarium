@@ -116,6 +116,7 @@ def bake():
                 me = t.data; keep = [any(inside(p.center, b) for b in NEAR) or (abs(p.center.z - .762) < .02 and abs(p.center.x - LB.TX) < .85 and abs(p.center.y - LB.TY) < .5 and p.area > .2) for p in me.polygons]; RB.only(t); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_mode(type='FACE'); bpy.ops.mesh.select_all(action='DESELECT'); bpy.ops.object.mode_set(mode='OBJECT')
                 for p, k in zip(me.polygons, keep): p.select = k
                 bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.separate(type='SELECTED'); bpy.ops.object.mode_set(mode='OBJECT'); t = next(q for q in bpy.context.selected_objects if q.name != 'things')
+                t.data.uv_layers.active = t.data.uv_layers['atlas']                # a piece separated off forgets which layout was the active one, and would bake on the pictures' own
             s.cycles.samples = 320; s.cycles.use_denoising = False; s.cycles.use_adaptive_sampling = False; s.cycles.sample_clamp_indirect = 8.
             if src == 'sun': RB.sources(s, ()); RS.add_sun(40., 15., 1.)
             else: RB.sources(s, (src,))
