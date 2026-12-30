@@ -12,3 +12,4 @@ Nothing on the site uses this branch.
 Later the same day: bath-scene-baked.blend now has the new dressing gown and the closed tile joint (tools/bath_gown.py).
 
 29 Dec 2026, evening (segment 5, fourth chat): added society, attic and penelope, with every picture packed in. (The older files here do NOT carry their pictures, whatever the first line says: see the top of tools/library_typewriter.py.)
+The library's scene now has the typewriter in it (the one before is in commit 75806ff). Every room above has its own full bakes from exactly these files: never run build on them.
