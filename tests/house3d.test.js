@@ -305,7 +305,7 @@ test('Celandine’s kitchen, 1871: her fire, lamp and candles are lit when you c
   } finally { await v.close(); }
 });
 test('the morning sun in Celandine’s kitchen: on the floor by the dresser in June, on the sink wall in winter, never through the hearth, and gone by the afternoon', async () => {
-  const at = (x, y, z) => p.evaluate((q) => window.__pb.sunAt(...q), [x, y, z]), lit = () => p.evaluate(() => { let n = 0; for (let x = -2.3; x < 2.3; x += 0.15) for (let y = -2.3; y < 1.7; y += 0.15) if (window.__pb.sunAt(x, y, 0.006)) n++; return n; });
+  const day = (t) => '&hourt=' + t + '&skyt=' + t + '&wx=0,0', sun = () => p.evaluate(() => window.__pb.state().sun), at = (x, y, z) => p.evaluate((q) => window.__pb.sunAt(...q), [x, y, z]), lit = () => p.evaluate(() => { let n = 0; for (let x = -2.3; x < 2.3; x += 0.15) for (let y = -2.3; y < 1.7; y += 0.15) if (window.__pb.sunAt(x, y, 0.006)) n++; return n; });
   assert.ok(HOUSE.rooms.celkitchen.sun.tops); await open('celkitchen', day('2026-06-21T07:30') + '&sunat=23.4,81'); const june = await lit(); assert.ok(june > 15 && june < 90, 'spots of floor in the sun in June: ' + june);
   await open('celkitchen', day('2026-12-29T09:30') + '&sunat=17.3,144'); const wall = await p.evaluate(() => { let n = 0; for (let x = -2.3; x < -0.4; x += 0.1) for (let z = 1; z < 2; z += 0.1) if (window.__pb.sunAt(x, -2.38, z)) n++; return n; }); assert.ok(wall > 4, 'spots of the sink wall in the sun: ' + wall); assert.equal(await at(1.7, 1.0, 0.006), 0);
   await open('celkitchen', day('2026-12-29T13:30')); assert.ok((await sun()).k < 0.01, 'the sun has gone round to the south-west'); assert.deepEqual(her.seen.errors, []);
