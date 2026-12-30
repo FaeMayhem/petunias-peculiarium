@@ -28,7 +28,7 @@ SX, SY = -.2, 1.86                                                       # the s
 STANDS = {'wayback': ((-1.2, 1.0, 1.5), (1.25, -1.05, .98), 66), 'steps': ((.75, -.02, 1.5), (-.35, -2.2, .98), 66), 'table': ((.42, -.6, 1.48), (1.9, -.66, 1.02), 64),
           'arch': ((-.05, -.85, 1.45), (.02, -2.2, .98), 62), 'chaise': ((.1, .15, 1.5), (-1.55, -.5, .55), 62), 'back': ((-.25, -1.25, 1.5), (.12, 2.2, 1.62), 68)}
 TAPS = {'wayback': [-1.96, -1.82, .98, 1.92, 0, 2.12], 'steps': [.46, 1.54, .16, 2.2, 0, 2.95], 'vaultlights': [-.96, .46, .94, 2.01, 2.66, 2.96], 'arch': [-.75, .75, -2.4, -2.1, 0, 1.98]}
-SOLID = {'round': [[-1.05, 1.8, .4]], 'box': [[-1.9, -1.1, -1.3, .64], [-1.9, -1.6, .64, .98], [-1.9, -.72, -2.2, -1.68], [.98, 1.9, -1.6, .12], [.46, 1.9, .2, 2.2], [.76, 1.9, -2.2, -1.6], [-.5, .1, 1.5, 2.2]]}
+SOLID = {'round': [], 'box': [[-1.42, -.54, 1.56, 2.2], [-1.9, -1.1, -1.3, .64], [-1.9, -1.6, .64, .98], [-1.9, -.72, -2.2, -1.68], [.98, 1.9, -1.6, .12], [.46, 1.9, .2, 2.2], [.76, 1.9, -2.2, -1.6], [-.5, .1, 1.5, 2.2]]}
 FINER = OLD.FINER + (('cabcard', 3.2), ('carpet', 1.4), ('porcelain', 1.5))
 setup('refuge', (W, D, Hh), SOURCES, STANDS, TAPS, SOLID, finer=FINER, first='wayback', extra={'name': 'Under Archway Street', 'thrift': True, 'albq': 74, 'keep_outside': True, 'eyes': [(1.0, .1, 1.5), (.55, -.9, 1.3), (.6, -.2, 1.25), (1.0, 1.0, 2.0), (0, -1.9, 1.1), (.2, -1.6, 1.5)]})
 
@@ -46,9 +46,7 @@ def build():
     lz, ly = 1.16, V.BY - 3.05; lx = .55 * (3.05 - 1.2) ** 1.6 / 3.3 - .18; fg = glow('glow_far_lamp', (1, .7, .34), (1, .6, .24), 5.); g = GL.turn([(.03, 0, 1), (.04, .02), (.036, .07), (.026, .1, 1)], (lx, ly, lz), fg, 18, 2, 'farlamp'); g.visible_shadow = False
     M.hot('arch', g, GL.turn([(0, -.03, 1), (.05, -.03, 1), (.05, 0, 1), (0, .002, 1)], (lx, ly, lz), iron, 18, 1, 'farbase'), GL.turn([(.045, .1, 1), (.03, .13), (.012, .15), (0, .152, 1)], (lx, ly, lz), iron, 18, 1, 'farcap'), PM.rod((lx, ly, lz + .15), (lx, ly, 1.66), .004, iron, 6)); light('L_far0', (lx, ly, lz + .05), 26, (1, .62, .3), .05)
     # ---- the coal, what is left of it, and the stove beside it, lit
-    for o in coal: o.location.x -= .13
-    for o in [o for o in coal if o.location.x > -.56 or o.location.x < -1.6 or (o.location.x < -1.42 and o.location.y < 1.9)]: coal.remove(o); bpy.data.objects.remove(o)
-    M.hot('coal', *coal); em = glow('glow_stove_embers', (1, .3, .06), (1, .3, .06), 5.); M.hot('stove', *V.box_stove((SX, SY, 0), 0, blackg, em, [(0, .12, .55), (0, .12, 1.0), (0, .12, 1.5), (0, .15, 1.66), (0, .22, 1.76), (0, .36, 1.78)])); light('L_stove0', (SX, SY - .36, .3), 9, (1, .36, .1), .06)
+    binw = mat('binwood', (.09, .064, .043), rough=.85, tex=T['wood'], scale=1.1, amt=.6); cb, top = V.coal_bin(coal, -1.4, -.56, 1.6, .42, .66, .2, binw, iron, None, 7, 2); M.hot('coal', *cb); em = glow('glow_stove_embers', (1, .3, .06), (1, .3, .06), 5.); M.hot('stove', *V.box_stove((SX, SY, 0), 0, blackg, em, [(0, .12, .55), (0, .12, 1.0), (0, .12, 1.5), (0, .15, 1.66), (0, .22, 1.76), (0, .36, 1.78)])); light('L_stove0', (SX, SY - .36, .3), 9, (1, .36, .1), .06)
     pf = GL.turn([(.064, 0, 1), (.1, .002), (.1, .008), (.064, .012, 1)], (0, 0, 0), blackg, 26, 1, 'thimble'); PM.aim_z(pf, (SX, V.FY - .001, 1.78), (SX, V.FY - .1, 1.78)); M.hot('stove', pf)
     # ---- the chaise where the cot was; the cot itself, stood against the wall
     M.hot('chaise', *V.chaise(-1.5, -1.2, .55, mah, vel, brass)); wl = V.PC.cloth('redwool', V.wool_png(), rough=1., sheen=.25); fz = lambda u, v: Vector((-1.5 + (u - .5) * .56, .2 + (v - .5) * .4, .447 + .012 * math.sin(math.pi * u) + .006 * math.sin(v * 9 + u * 4)))

@@ -1329,7 +1329,7 @@ function linesFor(h) {
       lamp: ['An oil lamp', lampLine('lamp', 'One lamp, turned low. Light carries up through the glass at night.', 'Out. I can find everything in here by touch. I’ve had to.')],
       stove: ['A small iron stove, cold', ['Cold. Smoke from a coal hole makes people curious. I keep my gloves on and my temper warm.']],
       lease: ['The lease, pinned to the wall', LEASE],
-      coal: ['A heap of coal', ['Coal. The merchant still delivers, every second Tuesday, to a cellar he thinks is empty.', 'The shovel came with the vault. The coal came with the merchant. I came with the lease.']],
+      coal: ['A bin of coal', ['Coal. The merchant still delivers, every second Tuesday, to a cellar he thinks is empty.', 'The shovel came with the vault. The coal came with the merchant. I came with the lease.']],
       cot: ['A cot in the corner, her black dress folded at the foot', ['I don’t sleep much. When I do, I sleep here, with the knife under the pillow and the lamp lit.']]
     },
     // the same office today (tools/refuge_bake.py): rooms.js's words; new, drafts for Marie: the bulb, the bricks, the desk lamp and the stove when they're out
@@ -1344,7 +1344,7 @@ function linesFor(h) {
       bulb: ['A bare bulb, hanging from the crown of the vault', lampLine('wall', 'On. It’s good for finding dropped needles, and unkind to everything else.', 'Off. It only ever shows the dust.')],
       stove: ['A small iron stove, lit', lampLine('stove', 'Lit. I can afford to be noticed now.', 'Damped down. It holds its heat till morning.')],
       lease: ['The lease, pinned to the wall', LEASE],
-      coal: ['A heap of coal', ['Coal. What’s left of it. I keep a little for the look of the thing.', 'House coal, 1871 vintage. It still burns. So do I, on the right evening.']],
+      coal: ['A bin of coal', ['Coal. What’s left of it. I keep a little for the look of the thing.', 'House coal, 1871 vintage. It still burns. So do I, on the right evening.']],
       cot: ['The old cot, folded against the wall', ['I slept on that for two winters. I kept it, the way you keep a scar.']],
       chaise: ['A velvet chaise where the cot was', ['Upholstered in 1889 and again in 1952. The velvet is the same colour both times. I am consistent.']],
       cabinets: ['Tall filing cabinets', ['A hundred and fifty years of notes, filed by organ.', 'The bottom drawer is labelled MISCELLANEOUS. Atticus is in it.']],

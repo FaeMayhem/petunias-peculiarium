@@ -29,7 +29,7 @@ STANDS = {'wayback': ((-1.2, 1.0, 1.5), (1.25, -1.05, .98), 66),           # jus
           'cot': ((.1, .15, 1.5), (-1.55, -.5, .55), 62),                # by the cot
           'back': ((-.25, -1.25, 1.5), (.12, 2.2, 1.62), 68)}            # from the arch, looking back at the street wall and up at the glass
 TAPS = {'wayback': [-1.96, -1.82, .98, 1.92, 0, 2.12], 'steps': [.46, 1.54, .16, 2.2, 0, 2.95], 'vaultlights': [-.96, .46, .94, 2.01, 2.66, 2.96]}
-SOLID = {'round': [[-.57, 1.72, .56]], 'box': [[-1.9, -1.0, -1.28, .7], [-1.9, -.72, -2.2, -1.68], [1.0, 1.9, -1.58, .12], [.46, 1.9, .2, 2.2], [.76, 1.9, -2.2, -1.5]]}     # the coal; the cot, the crates, the table, the stair, the stove
+SOLID = {'round': [], 'box': [[-1.14, .32, 1.46, 2.2], [-1.9, -1.0, -1.28, .7], [-1.9, -.72, -2.2, -1.68], [1.0, 1.9, -1.58, .12], [.46, 1.9, .2, 2.2], [.76, 1.9, -2.2, -1.5]]}     # the coal; the cot, the crates, the table, the stair, the stove
 FINER = (('leasepic', 3.2), ('notes', 2.8), ('page-m', 2.8), ('paper-', 2.6), ('stencil', 2.), ('board', 2.4), ('brass', 1.5), ('ivory', 2.), ('pic', 2.4), ('coal', .7), ('hidden', .2))
 setup('refuge1871', (W, D, Hh), SOURCES, STANDS, TAPS, SOLID, finer=FINER, first='wayback', extra={'name': 'Under Archway Street, 1871', 'thrift': True, 'albq': 74, 'keep_outside': True, 'eyes': [(1.0, .1, 1.5), (.55, -.9, 1.3), (.6, -.2, 1.25), (1.0, 1.0, 2.0)]})
 
@@ -50,10 +50,8 @@ def build():
     # ---- the vault, its stair, its glass, the arch somebody bricked up
     sh = V.shell(NOW); V.lenses(NOW, iron); V.steps(V.imgmat('vaultbrick-stair', V.brickwork('stair', D, 2.3, 12, None, damp=.35), .93), stone); V.coalhole(NOW, iron, stone); V.old_arch(NOW, archs, None); V.plank_door(oak, iron)
     M.hot('steps', box((.76, .02, .13), (-.2, V.FY - .011, 1.86), oak, .004), plane_img(V.board_png('sign', 'UP TO THE STREET', (58, 42, 28), (206, 190, 150), wood=True), .73, .112, (-.2, V.FY - .0225, 1.86), (math.pi / 2, 0, 0), name='board', rough=.85))
-    # ---- the coal, moved clear of the door, and the shovel stuck in it
-    for o in coal: o.location.x = (o.location.x + .95) * .84 - .57
-    for o in [o for o in coal if o.location.x > .42 or o.location.x < -1.42]: coal.remove(o); bpy.data.objects.remove(o)
-    M.hot('coal', *coal, *V.shovel((-.98, V.FY - .4, .2), (-.24, .1, .3), iron, ash))
+    # ---- the coal in its bin, clear of the door, and the shovel stuck in it
+    binw = mat('binwood', (.115, .08, .052), rough=.85, tex=T['wood'], scale=1.1, amt=.6); cb, top = V.coal_bin(coal, -1.12, .3, 1.5, .5, .84, .36, binw, iron, None); M.hot('coal', *cb, *V.shovel((-.72, 1.83, top(-.72, 1.83) - .09), (-.2, .07, .25), iron, ash))
     # ---- the cot: canvas, a feather pillow with a knife under it, a red wool blanket, her black dress folded at the foot, her boots under it
     cx, cy = -1.45, -.3; ct = V.camp_cot(cx, cy, 1.9, .7, ash, canvas, iron) + V.feather_pillow(cx, -1.0, .425, .52, .36, linen) + V.blanket(cx, cy, .7, -.72, .28, .43, wool)
     ct += [box((.034, .1, .02), (cx + .235, -1.03, .437), jap, .006, rot=(0, .1, 1.35)), box((.022, .018, .03), (cx + .188, -1.04, .437), brass, .003, rot=(0, .1, 1.35)), *[PM.ico(.004, (cx + .235 + .024 * k, -1.03 + .006 * k, .448), brass, 1) for k in (-1, 1)]]

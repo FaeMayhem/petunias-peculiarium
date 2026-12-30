@@ -273,6 +273,28 @@ def shovel(at, lean, iron, ash):
     o += [CH.tube(CH.smooth([(0, .026, .98), (s * .035, .026, 1.02), (s * .056, .026, 1.07), (s * .056, .026, 1.115)], 4), [.013, .010, .010], ash, 8, 'grip') for s in (-1, 1)] + [PM.rod((-.07, .026, 1.115), (.07, .026, 1.115), .0145, ash, 12)]
     return PM.place(o, at, lean[2], (lean[0], lean[1], 0))
 
+def coal_bin(coal, x0, x1, y0, h0, h1, level, plank, iron, dark, seed=5, strays=4):
+    """a planked coal bunker against the street wall (Marie, 30 Dec: "that coal wouldn't just be on the ground. It would be in a bin"): two posts, boards dropped into slots across the front, the
+    top one left out so a shovel can get in, sides that slope down to it, iron straps; the house's broken coal heaped inside and highest at the back, where the chute drops it. `coal`: the
+    picture room's lumps, its mound first. Returns everything"""
+    r = random.Random(seed); y1 = FY - .004; o = []; w = x1 - x0; t = .026
+    for x in (x0 + .035, x1 - .035): o.append(box((.07, .07, h0 + .09), (x, y0 + .035, (h0 + .09) / 2), plank, .006))
+    n = max(2, round(h0 / .17)); b = h0 / n
+    for k in range(n): o.append(box((w - .15, t, b - .007), ((x0 + x1) / 2, y0 + .036, b * (k + .5)), plank, .004, rot=(0, r.uniform(-.004, .004), 0)))
+    for x in (x0 + .013, x1 - .013):                                             # the sides: boards cut on the slope
+        L = y1 - y0 - .07; m = 4
+        for k in range(m): ya, yb = y0 + .07 + L * k / m + .002, y0 + .07 + L * (k + 1) / m - .002; za, zb = [h0 + (h1 - h0) * (q - y0 - .07) / L for q in (ya, yb)]; V = [(x + s * t / 2, y, z) for s in (-1, 1) for y, z in ((ya, 0), (yb, 0), (yb, zb), (ya, za))]; q = GL._mesh(V, [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)], plank, (0, 0, 0), False, 'binside'); bm = bmesh.new(); bm.from_mesh(q.data); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(q.data); bm.free(); o.append(q)
+        s = -1 if x < (x0 + x1) / 2 else 1; a, c = Vector((x + s * .0145, y0 + .07, h0 - .07)), Vector((x + s * .0145, y1, h1 - .07)); d = c - a; o.append(box((.004, d.length, .036), tuple((a + c) / 2), iron, .001, rot=(math.atan2(d.z, d.y), 0, 0)))
+    for z in (h0 * .22, h0 * .8): o.append(box((w + .008, .004, .034), ((x0 + x1) / 2, y0 - .002, z), iron, .001)); o += [PM.ico(.0075, (x, y0 - .005, z), iron, 1, (1, .6, 1)) for x in (x0 + .035, x1 - .035)]
+    top = lambda x, y: level + (h1 - level + .02) * max(0, (y - y0 - .06) / (y1 - y0 - .06)) ** 1.15 * (1 - .28 * abs((x - (x0 + x1) / 2) / (w / 2)) ** 2) + .012 * math.sin(x * 19 + y * 13)
+    mound = coal[0]; name = mound.name; cm = mound.data.materials[0]; bpy.data.objects.remove(mound); coal.pop(0)
+    o.append(PC._grid('coalbed', 18, 12, lambda u, v: (lambda x, y: Vector((x, y, top(x, y) - .03)))(x0 + .028 + (w - .056) * u, y0 + .05 + (y1 - y0 - .05) * v), mat('coaldust', (.012, .011, .011), rough=1.), out=(0, 0, 1)))
+    for k, q in enumerate(coal):
+        if k < strays: x, y, z = r.uniform(x0 + .1, x1 + .1), y0 - r.uniform(.05, .3), .022
+        else: x, y = r.uniform(x0 + .06, x1 - .06), y0 + .09 + (y1 - y0 - .13) * r.random() ** .9; z = top(x, y) + r.uniform(-.012, .018)
+        q.location = (x, y, z)
+    return o + coal, top
+
 def crate(x, y, z, pine, dark, ang=0., word=None, lid=True, w=.52, d=.4, h=.37):
     """a slatted deal crate with corner battens, rope handles, and what it is stencilled with"""
     o = [box((w - .03, d - .03, h - .03), (0, 0, h / 2), dark, 0)]; rn = random.Random(int(abs(x * 97 + z * 31 + y * 13)))
