@@ -15,7 +15,7 @@ import { Reflector } from '../vendor/three/Reflector.js';
 import { MeshoptDecoder } from '../vendor/three/meshopt_decoder.module.js';
 
 const $ = id => document.getElementById(id);
-const HV = '?v=13', MAXL = 4;                                             // MAXL: baked lights a room may add up besides the sky (the shader's vec4); group lamps in the bake if a room has more
+const HV = '?v=14', MAXL = 4;                                             // MAXL: baked lights a room may add up besides the sky (the shader's vec4); group lamps in the bake if a room has more
 /* how solid a glass is, seen straight on and at its edge, where you look through more of it (tools/props_glass.py names them). A lamp's shine on it is always solid. */
 const GLASS = { clearglass: [0.07, 0.5], spiritglass: [0.16, 0.5], greenglass: [0.6, 0.97], brownglass: [0.62, 0.97], decanterglass: [0.12, 0.5], rubyglass: [0.42, 0.9], bottleglass: [0.12, 0.5], lanternglass: [0.1, 0.45] };
 /* a clear drink (see drinkBody): how much the room seen through it is blurred, how strongly light gathers on its far side and how tightly, and a little glow of its own */
@@ -495,7 +495,8 @@ async function main(firstRoom) {
           float a = smoothstep(0.0, 0.3, ht) * lit * smoothstep(0.0, 0.05, y) * (0.78 + 0.22 * q2);
           gl_FragColor = vec4(clamp(c * 1.12, 0.0, 1.0), clamp(a, 0.0, 1.0));
         }` };
-    r.flames = q.get('flames') === '0' ? [] : [[0, 0.66, 0.6, 0], [-0.14, 0.5, 0.5, 0.5], [0.15, 0.48, 0.46, -0.6], [0.02, 0.4, 0.4, 1.3]].map(([x, w, hgt, ry], i) => {
+    // each sheet: how far across, how wide, how high, how turned (`flames` in house.json for a hearth of another size: a pot hangs over Celandine's)
+    r.flames = q.get('flames') === '0' ? [] : (r.spec.flames || [[0, 0.66, 0.6, 0], [-0.14, 0.5, 0.5, 0.5], [0.15, 0.48, 0.46, -0.6], [0.02, 0.4, 0.4, 1.3]]).map(([x, w, hgt, ry], i) => {
       const g = new THREE.PlaneGeometry(w, hgt); g.translate(0, hgt / 2, 0);
       const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ ...flameSrc, uniforms: { nz: { value: nzTex }, t: { value: i * 3.7 }, seed: { value: i * 1.9 + 0.3 }, lit: { value: 1 } } }));
       m.position.set(fp.x + x, 0.19, fp.z - 0.09 + i * 0.014); m.rotation.y = ry; m.renderOrder = 5; scene.add(m); return m; });
@@ -1350,6 +1351,41 @@ function linesFor(h) {
       cabinets: ['Tall filing cabinets', ['A hundred and fifty years of notes, filed by organ.', 'The bottom drawer is labelled MISCELLANEOUS. Atticus is in it.']],
       steps: ['Steps up to Archway Street', ['Archway Street. Not today; it’s full of people taking pictures of the glass.']]
     },
+    // Celandine's kitchen, 1871 (tools/celkitchen_bake.py): rooms.js's words; new, drafts for Marie: the fire when it's banked, the lamp when it's out, the candles, the window's own line, the muslin, what
+    // hangs from the beams, the bread, the stool, and the bell over the door
+    celkitchen: {
+      hearth: ['The great brick hearth', ['She kept the open hearth when every house on the street put in a range. Ranges don’t talk back, she said. This one does.', 'The bake oven’s still warm. Bread on Thursdays, and something on Fridays that isn’t bread.']],
+      fire: ['The fire', () => { const r = R(); if (woke()) { say('It only wanted company.'); return; } set('fire', r.on.fire > 0 ? 0 : 1); h.tone(70, 1.4, 'sine', 0.03, 50);
+        say(r.on.fire > 0 ? 'Apple wood. She burns apple wood and nothing else, and the whole street knows when Miss Celandine has her fire in.' : 'Banked. She rakes the ash over it at night, and in the morning there’s always one coal awake.'); }],
+      pot: ['The stew pot on the crane', ['Barley, mutton, leeks, and a bundle of something tied in muslin that she fishes out before anyone eats. Don’t ask. It’s good for you.', 'Swing the crane out to stir it, never lean over the fire. She’ll say it three times and then let you learn.']],
+      kettle: ['A copper kettle on the hob', ['Always just short of the boil. Tea’s the first thing she offers, and the last thing she’d let you leave without.']],
+      mantel: ['The mantel shelf, bunches drying under it', ['Yarrow, tansy, feverfew, rue. And the one at the end, which isn’t for tea, and which she’d rather you didn’t touch.']],
+      settle: ['A high-backed settle by the fire, a shawl, a basket of herbs', ['Her seat. The shawl is still warm. The basket’s from the morning: she walks to the Common before light, while the dew’s on.', 'Sit. The settle keeps the draught off your back. Petunia used to fall asleep here as a child, when she was allowed to visit. She was not often allowed.']],
+      stool: ['A three-legged stool', ['Three legs, so it never rocks. Sit on it and she’ll hand you something to stir.']],
+      dresser: ['The dresser: crocks, stoneware and pewter', ['Lard, honey, salt, goose grease, and a crock marked DON’T in her hand. Every jar on this dresser is food. Every jar on the other wall is not.']],
+      jars: ['The jar wall: tinctures in brown and green glass, labelled by hand', ['Tinctures, steeped in brandy. Valerian, motherwort, skullcap, black cohosh, and a dozen with labels in a script that isn’t English.', 'Her labels say what it is, what it’s for, and who it’s for. Some just have a name. Some of the names are family.', 'Petunia keeps bottles. Her aunt keeps jars. Same shelves, a hundred years apart; one of them will tell you she learned nothing here.']],
+      candle: ['Tallow candles', lampLine('candle', 'Tallow. It smells of Sunday’s mutton, and she won’t hear a word against it.', 'Out. She wets two fingers and pinches. Don’t copy her.')],
+      table: ['The long scrubbed table', ['Scrubbed white with sand every morning. Herbs at this end, bread at that end, and never the two shall meet.']],
+      bread: ['A round loaf, cut', ['The heel goes to whoever knocks. She cuts it before they’ve knocked.']],
+      mortar: ['A marble mortar and pestle', ['She grinds with the left hand and stirs with the right, and she won’t say why. Petunia does the same. She doesn’t know she does.'], () => h.tone(420, 0.2, 'triangle', 0.02)],
+      roots: ['Roots on the board, earth still on them, a knife', ['Burdock, angelica, a twist of mandrake that came off a ship from Lisbon. The knife is for the burdock.', 'Dug this morning, out past the Neck. Roots tell you more than leaves do, she says. They’ve been underground.']],
+      rosehips: ['A bowl of rosehips', ['For the winter. A spoonful of the syrup and you won’t catch what’s going round. She makes enough for half the North End and charges none of them.']],
+      receipts: ['Her receipt book, open', ['Receipts, in her hand: for soup, for a cough, for a fever, for a broken heart. The pages near the back are in a cipher. Petunia cracked it at fourteen and pretends she didn’t.', 'Today’s page: “For one who will not sleep. Lavender, hops, and a door left open.”']],
+      lamp: ['A whale-oil lamp on the table', lampLine('lamp', 'Whale oil. The gas is in, all down the street. She won’t have it in the house. “It burns blue and it lies.”', 'Out. The fire’s light enough for soup, she says, and for most of what gets told in here.')],
+      pots: ['Herbs on the sill', ['Rosemary, thyme, and a pot of something with a black leaf she only waters at night.']],
+      window: ['The window', ['It looks east. The sun comes in over the yard, across the table, and up as far as the DON’T. She’s been up for hours by then.']],
+      curtain: ['Muslin curtains', ['Muslin. She strains the cheese through the old ones.']],
+      bench: ['A bench along the table', ['Sit. Nobody leaves this kitchen without eating something. Nobody.']],
+      herbs: ['Herbs hung from the beams to dry', ['Heads down, out of the sun, until they rattle. Walk under them and you’ll smell of lavender till Thursday.']],
+      onions: ['Onions, garlic, and rings of apple on a string', ['Onions for soup, apples for pie. The garlic’s for soup too, whatever the neighbours say.']],
+      sink: ['The soapstone sink and the pump', ['The pump comes up from a well under the house. The water tastes of iron and of something else. She says the something else is good for you.'], () => h.water(0.9, 900, 0.05)],
+      lodger: ['By the drain under the sink: a dish of scraps, and a tag in her hand', ['A dish of scraps by the drain, and a tag: For Him Below. Mind your manners. — C.', 'The dish is licked clean every morning. She puts it down at night, says good night to the drain, and means it.', 'Something under the house has been fed here every night for forty years. It has never once taken the cat. It has, once, brought her back a ring she lost.', 'The bell over the door rings once, from below. She picks up the dish and says, “Coming, my dear.” Nobody has painted over her name on the plaque yet.'], () => h.noise(0.3, 600, 0.02)],
+      bell: ['A bell on a spring over the door, CELANDINE on the plaque', ['Nobody in the house rings that one. The wire goes down.'], () => h.tone(1480, 1.1, 'sine', 0.02)],
+      pans: ['Copper pans on the rail', ['Polished every Saturday. You can see the fire in them from across the room. That’s the point.'], () => h.tone(1240, 0.6, 'sine', 0.015)],
+      cupboard: ['A corner cupboard', ['Linen, candles, a mourning brooch, and a child’s drawing of a woman with a red hat. It is signed P.']],
+      besom: ['A besom by the door', ['For the floor. Only for the floor. Whatever you’ve heard.']],
+      rug: ['A rag rug before the hearth', ['Braided from old dresses. There’s a stripe of Delphine’s wedding silk in it, down near the edge, where you step.']]
+    },
     // behind the chained case (tools/occult_bake.py): rooms.js's words; new, drafts for Marie: the lantern, the lamp over the cards
     occult: {
       altar: ['An altar, with candles, a cup and a book', ['My grandmother’s altar. She believed in it. I believe in her.', 'Don’t touch the cup. It isn’t wine and it isn’t empty.']],
@@ -1492,7 +1528,7 @@ const HOUSEHOLD = (() => {
     tone, raw: ls, kept: k => { try { return JSON.parse(ls(k) || '{}') || {}; } catch (e) { return {}; } }, keep: (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); } catch (e) {} },
     me: () => { if (!member()) return null; try { return JSON.parse(ls('pec-member-info')); } catch (e) { return null; } }, noise: (dur, freq, vol) => sound(dur, freq, vol, t => 1 - t),
     water: (dur, freq, vol, away) => { const f = sound(dur, freq, vol, t => Math.min(1, t * 12) * (away ? Math.pow(1 - t, 1.4) : Math.min(1, (1 - t) * 6))); if (!f) return; f.Q.value = 0.7; if (away) { f.frequency.setValueAtTime(freq, ac.currentTime); f.frequency.exponentialRampToValueAtTime(freq * 0.25, ac.currentTime + dur); for (let k = 0; k < 7; k++) tone(180 + Math.random() * 260, 0.12, 'sine', 0.03, 90, 0.6 + k * 0.18 + Math.random() * 0.12); } },
-    found, keeping: () => on('house'), may: r => curator || (K() && K().holds && K().holds(r)) || (r === 'society' ? member() : ['penelope', 'astro', 'occult', 'refuge', 'refuge1871'].includes(r) ? member() && !!(JSON.parse(ls('pec-member-info') || '{}') || {}).tester : r === 'lab' ? member() || on('works') || found() >= 5 : false),
+    found, keeping: () => on('house'), may: r => curator || (K() && K().holds && K().holds(r)) || (r === 'society' ? member() : ['penelope', 'astro', 'occult', 'refuge', 'refuge1871', 'celkitchen'].includes(r) ? member() && !!(JSON.parse(ls('pec-member-info') || '{}') || {}).tester : r === 'lab' ? member() || on('works') || found() >= 5 : false),
     leave: (r, words) => { $('pb-wait').hidden = false; $('pb-wait').textContent = words; $('pb-dark').classList.add('on'); setTimeout(() => { location.href = 'index.html?room=' + r; }, 420); },
     // Marie's devices only: every lodger with a room, by their real name (the same list as Personal parcels on backstage)
     lodgers: () => { const key = ls('pec-curator-key'); if (!key) return Promise.reject(new Error('no key')); return fetch('data/notes.json', { cache: 'no-store' }).then(r => r.json()).then(c => fetch(String(c.api_url || '').replace(/\/$/, '') + '/tidy', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key, action: 'members' }) })).then(r => r.json()).then(j => { if (!j.ok) throw new Error('refused'); return j.members.filter(m => m.painted && m.status !== 'gone').map(m => ({ id: m.id, label: m.name })).reverse(); }); },

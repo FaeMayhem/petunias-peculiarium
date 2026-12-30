@@ -133,7 +133,7 @@ def mantelpiece(loc, ang, stone, w=1.8, h=1.25, d=.34, opening=(.8, .78), tile_m
 def turned_table(loc, ang, m, w=1.5, d=.85, h=.76, drawer=True, pull_m=None):
     """a scrubbed kitchen table: a thick plank top with breadboard ends, a deep apron with a drawer, four turned legs"""
     P = _placer(loc, ang); rz = (0, 0, ang); parts = []
-    parts.append(box((w, d, .045), P(0, 0, h - .022), m, .008, rot=rz))
+    parts.append(box((w - .15, d, .045), P(0, 0, h - .022), m, .008, rot=rz))                                               # it stops inside the breadboard ends (30 Dec: ending in one plane with them, it flickered on phones and baked black)
     for sx in (-1, 1): parts.append(box((.09, d + .004, .047), P(sx * (w / 2 - .045), 0, h - .022), m, .006, rot=rz))        # breadboard ends
     for k in range(1, 5): parts.append(box((w - .18, .003, .002), P(0, -d / 2 + k * d / 5, h + .0005), mat('plankjoin', (.05, .03, .02), rough=1), 0, rot=rz))
     parts.append(box((w - .22, d - .2, .13), P(0, 0, h - .11), m, .004, rot=rz))                                           # apron
