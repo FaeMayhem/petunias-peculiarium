@@ -505,6 +505,22 @@ def encode(name, src, mask):
     Image.fromarray(q).save(os.path.join(R.DEST, 'lm-%s-%s.webp' % (name, src)), quality=int(os.environ.get('PEC_LM_Q', 90)), method=6)
     return top
 
+def thrift(info):
+    """for a room with very many small things (30 Dec, the medium's rooms: 250 materials): the colours are all on one map by now, so materials that only differ in colour are drawn as one. The page
+    draws once for each, and a phone feels every draw. Glass, drinks and anything that glows keep their own"""
+    kinds, was = {}, set()
+    for name in R.GROUPS:
+        o = bpy.data.objects[name]
+        for sl in o.material_slots:
+            m = sl.material; d = info['mats'].get(m.name)
+            if not d or 'glass' in m.name or m.name.startswith(('liq', 'glow_')): continue
+            k = (round(d['rough'] / .14), d['metal'] > .5, min(2, math.ceil(d['coat'] / .45)), min(2, math.ceil(d['sheen'] / .35)), d.get('dim'))
+            if k in kinds: was.add(m.name); sl.material = kinds[k]
+            else: kinds[k] = m
+        only(o); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.object.mode_set(mode='OBJECT')
+    for n in was - {m.name for m in kinds.values()}: info['mats'].pop(n, None)
+    print('thrift: %d kinds of surface instead of %d' % (len(kinds), len(kinds) + len(was)))
+
 def export():
     os.makedirs(R.DEST, exist_ok=True); s = opened(); a0, b0, f0 = R.STANDS[R.FIRST]
     info = {'room': R.room, 'stand': a0, 'look': b0, 'fov': f0, 'size': [R.W, R.D, R.Hh], 'mats': {}, 'tops': {}, 'lights': {},
@@ -529,6 +545,7 @@ def export():
         al = cv2.imread(os.path.join(R.WORK, 'alb-%s.png' % name), cv2.IMREAD_UNCHANGED)
         Image.fromarray(cv2.cvtColor(al[..., :3], cv2.COLOR_BGR2RGB)).save(os.path.join(R.DEST, 'alb-%s.webp' % name), quality=86, method=6)
         info['tops'][name] = {src: round(encode(name, src, al[..., 3]), 5) for src in R.SOURCES}
+    if R.EXTRA.get('thrift'): thrift(info)
     bpy.ops.object.select_all(action='DESELECT')
     for n in ('shell', 'things', 'mirror', 'glows'):
         if n in bpy.data.objects and len(bpy.data.objects[n].data.vertices): bpy.data.objects[n].select_set(True)
