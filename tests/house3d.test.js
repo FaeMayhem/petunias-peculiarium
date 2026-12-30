@@ -190,7 +190,7 @@ test('the chained case and the astrology room stay shut to a visitor with the ho
   try {
     await q.goto(PAGE + '&room=library' + NIGHT); await ready(q, 'library'); await q.evaluate(() => window.__pb.use('case')); await q.waitForTimeout(2500); assert.equal(await q.evaluate(() => window.__pb.current()), 'library'); assert.ok((await q.locator('#pb-say').textContent()).length > 12);
     await q.evaluate(() => window.__pb.use('swing')); await ready(q, 'seance'); await q.evaluate(() => window.__pb.use('astro')); await q.waitForTimeout(2500); assert.equal(await q.evaluate(() => window.__pb.current()), 'seance');
-    for (const r of ['astro', 'occult']) { await q.goto(PAGE + '&room=' + r + NIGHT); await q.waitForURL((u) => /room=hall/.test(u.search) && !/house\.html/.test(u.pathname), { timeout: 20000 }); }
+    for (const r of ['astro', 'occult', 'refuge', 'refuge1871']) { await q.goto(PAGE + '&room=' + r + NIGHT); await q.waitForURL((u) => /room=hall/.test(u.search) && !/house\.html/.test(u.pathname), { timeout: 20000 }); }
   } finally { await v.close(); }
 });
 test('the astrology room’s sun comes in at the east window: across the floor on a June morning, on the north wall on a winter one, never held up by the roofs outside the other window, and gone by noon', async () => {
@@ -275,6 +275,22 @@ test('Penelope’s sun: in at her south window at noon, across the boards, and g
 test('the three rooms say what their picture rooms say', () => {
   const src = fs.readFileSync(path.join(ROOT, 'assets/rooms.js'), 'utf8'), mine = fs.readFileSync(path.join(ROOT, 'assets/house3d/house.js'), 'utf8'), body = (n) => { const i = src.indexOf('\n  function ' + n + '(L) {'), j = src.indexOf('\n  }\n', i); return src.slice(i, j); };
   for (const [room, allowed] of [['society', ['The roll. The ink’s still wet.']], ['attic', []], ['penelope', []]]) { const lines = [...body(room).matchAll(/(?:say\(|pick\('[^']*', \[)((?:'(?:[^'\\]|\\.)*'(?:, )?)+)/g)].flatMap((m) => [...m[1].matchAll(/'((?:[^'\\]|\\.)*)'/g)].map((x) => x[1])).filter((l) => l.length > 12); assert.ok(lines.length > 12, room + ' ' + lines.length); assert.deepEqual(lines.filter((l) => !mine.includes(l) && !allowed.includes(l)), [], room); }
+});
+test('the office under Archway Street, 1871 and today: her lamp is lit when you come in, the light down the tunnel has no switch, and the words are the picture rooms’', async () => {
+  await open('refuge1871'); assert.equal(await p.evaluate(() => window.__pb.state().on.lamp), 1); await p.evaluate(() => window.__pb.use('lamp')); assert.equal(await p.evaluate(() => window.__pb.state().on.lamp), 0); await p.evaluate(() => window.__pb.use('lamp'));
+  await open('refuge'); const on = await p.evaluate(() => window.__pb.state().on); assert.deepEqual([on.lamp, on.stove, on.far, on.wall], [1, 1, 1, 0]); assert.equal(await p.locator('#pb-lamp-far').count(), 0); assert.equal(await p.locator('#pb-lamp-wall').count(), 1);
+  await p.evaluate(() => window.__pb.use('bulb')); assert.equal(await p.evaluate(() => window.__pb.state().on.wall), 1); await p.evaluate(() => window.__pb.use('stove')); assert.equal(await p.evaluate(() => window.__pb.state().on.stove), 0);
+  const src = fs.readFileSync(path.join(ROOT, 'assets/rooms.js'), 'utf8'), mine = fs.readFileSync(path.join(ROOT, 'assets/house3d/house.js'), 'utf8'), i = src.indexOf('\n  function refugeCommon('), j = src.indexOf('\n  function street1871(', i), said = [...src.slice(i, j).matchAll(/'((?:[^'\\]|\\.)*)'/g)].map((m) => m[1]).filter((l) => l.length > 24 && /[.?]$/.test(l));
+  assert.ok(said.length > 24, 'lines found: ' + said.length); assert.deepEqual(said.filter((l) => !mine.includes(l)), []); assert.deepEqual(her.seen.errors, []);
+});
+test('the way through 1871: the clearing’s door into the office, up the steps to the street, and back; today’s office opens onto the hall', async () => {
+  const v = await T.visitor(house, 'phone', { ...HOLDER, 'pec-curator': '1' }), q = v.page, go = (r) => q.evaluate((r) => window.PeculiariumRooms.go(r), r);
+  try {
+    await q.goto(PAGE + '&room=refuge1871' + NIGHT); await ready(q, 'refuge1871'); await q.evaluate(() => window.__pb.use('steps')); await q.waitForURL(/index\.html\?room=street1871/, { timeout: 40000 });
+    await q.waitForFunction(() => window.PeculiariumRooms && window.PeculiariumRooms.current() === 'street1871', null, { timeout: 60000 }); await go('refuge1871'); await q.waitForURL(/house\.html\?room=refuge1871&from=steps/, { timeout: 40000 }); await ready(q, 'refuge1871');
+    await q.evaluate(() => window.__pb.use('wayback')); await q.waitForURL(/index\.html\?room=beyond/, { timeout: 40000 }); await q.waitForFunction(() => window.PeculiariumRooms && window.PeculiariumRooms.current() === 'beyond', null, { timeout: 60000 }); await go('refuge1871'); await q.waitForURL(/house\.html\?room=refuge1871&from=wayback/, { timeout: 40000 });
+    await q.goto(PAGE + '&room=refuge' + NIGHT); await ready(q, 'refuge'); await q.evaluate(() => window.__pb.use('wayback')); await ready(q, 'hall'); assert.deepEqual(v.seen.errors, []);
+  } finally { await v.close(); }
 });
 test('if the 3D gives out part way, the pictures take over', async () => {
   const v = await T.visitor(house, 'phone', HOLDER), q = v.page;

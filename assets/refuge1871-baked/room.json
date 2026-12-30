@@ -17,51 +17,21 @@
   2.8
  ],
  "mats": {
-  "archstone": {
-   "rough": 0.85,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "archstone2": {
-   "rough": 0.85,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "archstone2.001": {
-   "rough": 0.85,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
   "ashwood": {
    "rough": 0.6,
    "metal": 0.0,
    "coat": 0.0,
    "sheen": 0.0
   },
-  "bladder": {
-   "rough": 0.7,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "bookcover113": {
+  "bookcover115": {
    "rough": 0.5,
    "metal": 0.0,
    "coat": 0.2,
    "sheen": 0.0
   },
-  "brass": {
-   "rough": 0.3,
-   "metal": 1.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
   "brass.001": {
    "rough": 0.3,
-   "metal": 0.75,
+   "metal": 0.95,
    "coat": 0.0,
    "sheen": 0.0
   },
@@ -89,60 +59,11 @@
    "coat": 0.3,
    "sheen": 0.0
   },
-  "doorboards": {
-   "rough": 0.7,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "enamelblk": {
-   "rough": 0.4,
-   "metal": 0.0,
-   "coat": 0.3,
-   "sheen": 0.0
-  },
-  "fillbrick": {
-   "rough": 0.95,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "flags": {
-   "rough": 0.9,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
   "flagstones": {
    "rough": 0.88,
    "metal": 0.0,
    "coat": 0.0,
    "sheen": 0.0
-  },
-  "folded": {
-   "rough": 1.0,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "glass": {
-   "rough": 0.05,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "glow_candle_flame": {
-   "rough": 0.35,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0,
-   "glow": "candle",
-   "emit": [
-    1.0,
-    0.6,
-    0.2,
-    3.0
-   ]
   },
   "glow_lamp_flame": {
    "rough": 0.35,
@@ -189,34 +110,10 @@
    "coat": 1.0,
    "sheen": 0.0
   },
-  "imgwall": {
-   "rough": 0.92,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "imgwall.001": {
-   "rough": 0.95,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "ink": {
-   "rough": 0.6,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
   "inkblack": {
    "rough": 0.1,
    "metal": 0.0,
    "coat": 1.0,
-   "sheen": 0.0
-  },
-  "iron": {
-   "rough": 0.55,
-   "metal": 0.7,
-   "coat": 0.0,
    "sheen": 0.0
   },
   "iron.001": {
@@ -230,18 +127,6 @@
    "metal": 0.0,
    "coat": 0.6,
    "sheen": 0.0
-  },
-  "lens": {
-   "rough": 0.15,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "linen": {
-   "rough": 0.95,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.5
   },
   "liq-bile": {
    "rough": 0.12,
@@ -267,62 +152,8 @@
    "coat": 0.6,
    "sheen": 0.0
   },
-  "liq0": {
-   "rough": 0.1,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "liq1": {
-   "rough": 0.1,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "liq2": {
-   "rough": 0.1,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "liq3": {
-   "rough": 0.1,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "liq4": {
-   "rough": 0.1,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "liq5": {
-   "rough": 0.1,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "oak": {
-   "rough": 0.6,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "paper": {
-   "rough": 0.9,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "paper2": {
-   "rough": 0.9,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "pine": {
-   "rough": 0.8,
+  "oldoak": {
+   "rough": 0.65,
    "metal": 0.0,
    "coat": 0.0,
    "sheen": 0.0
@@ -338,72 +169,6 @@
    "metal": 0.0,
    "coat": 0.0,
    "sheen": 0.25
-  },
-  "shovelwood": {
-   "rough": 0.8,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "slat": {
-   "rough": 0.8,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "slat.001": {
-   "rough": 0.8,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "slat.002": {
-   "rough": 0.8,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "slat.003": {
-   "rough": 0.8,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "slat.004": {
-   "rough": 0.8,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "slat.005": {
-   "rough": 0.8,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "slat.006": {
-   "rough": 0.8,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "slat.007": {
-   "rough": 0.8,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "slat.008": {
-   "rough": 0.8,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "soot": {
-   "rough": 1.0,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
   },
   "spiritglass": {
    "rough": 0.03,
@@ -422,28 +187,16 @@
    "metal": 0.0,
    "coat": 0.0,
    "sheen": 0.0
-  },
-  "white": {
-   "rough": 0.4,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "wool": {
-   "rough": 1.0,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.5
   }
  },
  "tops": {
   "shell": {
-   "lamp": 3.08398,
-   "sky": 13.69469
+   "lamp": 3.0625,
+   "sky": 13.55469
   },
   "things": {
-   "lamp": 7.48032,
-   "sky": 4.79238
+   "lamp": 7.50149,
+   "sky": 4.75391
   }
  },
  "lights": {
@@ -580,12 +333,12 @@
    1.987
   ],
   "coal": [
-   -1.466,
-   0.192,
-   1.084,
-   2.302,
-   -0.474,
-   1.312
+   -1.144,
+   0.392,
+   1.134,
+   2.229,
+   -0.057,
+   1.563
   ],
   "cot": [
    -1.837,
@@ -669,14 +422,14 @@
   ]
  },
  "solid": {
-  "round": [
-   [
-    -0.57,
-    1.72,
-    0.56
-   ]
-  ],
+  "round": [],
   "box": [
+   [
+    -1.14,
+    0.32,
+    1.46,
+    2.2
+   ],
    [
     -1.9,
     -1.0,
