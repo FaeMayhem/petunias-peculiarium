@@ -258,6 +258,14 @@ def tools(iron, brass, leather, wood):
         if k: o.append(box((.075, .006, .11), tuple(a + Vector((0, .0, .045))), iron, .002, rot=(-.12, 0, 0)))
     return o
 
+def alcove_cupboard(cx, FY, w, oak, back, iron):
+    """the cupboard built into the corner beside the chimney: a deep one below, a shallower one over it, four panelled doors"""
+    return PF.panel_case((w, .36, .88), (cx, FY - .18, 0), 0, oak, back, 2, 1, 'doors', iron, .04, .09) + PF.panel_case((w - .03, .3, 1.24), (cx, FY - .15, .8805), 0, oak, back, 2, 1, 'doors', iron, .07, .012)
+
+def air_holes(t, y, z, dark):
+    """holes bored in the top of the pantry door in a diamond, to let the air in"""
+    return [cyl(.0085, .003, (t + .034 * (a - b), y, z + .034 * (a + b)), dark, rot=(math.pi / 2, 0, 0), verts=14, bevel=0) for a in (-1, 0, 1) for b in (-1, 0, 1)]
+
 # ---------------------------------------------------------------------------------------------------------------- crocks, baskets, furniture
 def crock(loc, r, h, m, kind='jar', cover=None, twine=None, turn=0., uv=None):
     """stoneware thrown on a wheel. kind 'jar' (straight, a rolled lip), 'jug' (round-shouldered, a narrow neck and one handle), 'pot' (wide, two lugs). cover = a cloth tied over it"""

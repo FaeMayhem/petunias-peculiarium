@@ -191,6 +191,14 @@ async function main(firstRoom) {
   }
 
   /* a lamp's shade: its glow is even, but its own colour (what you see when it is out) is shaded by which way the glass faces, or it looks cut from paper */
+  /* live coals seen close to (`coals` in house.json: Celandine's hearth): yellow-hot where they face you, going down to a dull red at the edges. Drawn past the film curve, as the flames are, because that
+     turns a deep orange pink. The colour the page gives the material is only its strength */
+  const hotCoal = sh => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPbN; varying vec3 vPbV;').replace('#include <project_vertex>', '#include <project_vertex>\n  vPbN = mat3( modelMatrix ) * normal; vPbV = cameraPosition - ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vPbN; varying vec3 vPbV;')
+      .replace('vec3 outgoingLight = reflectedLight.indirectDiffuse;', `float pbK = clamp( dot( normalize( vPbN + vec3( 0.0, 1e-5, 0.0 ) ), normalize( vPbV + vec3( 0.0, 1e-5, 0.0 ) ) ), 0.0, 1.0 ), pbL = clamp( diffuseColor.r * 4.5, 0.0, 1.0 );
+      vec3 outgoingLight = mix( vec3( 0.09, 0.008, 0.002 ), mix( vec3( 0.62, 0.07, 0.008 ), vec3( 1.0, 0.36, 0.045 ), pbK * pbK ), 0.25 + 0.75 * pbK ) * ( 0.12 + 0.88 * pbL );`);
+  };
   const shadeOwn = (body, from) => sh => {
     sh.uniforms.pbBody = body; sh.uniforms.pbFrom = { value: from };
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPbN; varying vec3 vPbV;').replace('#include <project_vertex>', '#include <project_vertex>\n  vPbN = mat3( modelMatrix ) * normal; vPbV = cameraPosition - ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;');
@@ -359,7 +367,7 @@ async function main(firstRoom) {
       if (g === 'mirror') { mirrorSrc = o; return; }
       if (g === 'glows') {
         const d = info.mats[o.material.name] || {}; const m = new THREE.MeshBasicMaterial(); o.geometry.computeBoundingBox(); const c = o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld).getCenter(new THREE.Vector3());
-        m.userData = { glow: d.glow || 'gas', emit: d.emit || [1, 0.8, 0.5, 2], own: d.own || null, frost: /_frost/.test(o.material.name), body: { value: new THREE.Vector3() }, flame: /_flame/.test(o.material.name) && !d.own, at: [c.x, -c.z, c.y] }; if (d.own) m.onBeforeCompile = shadeOwn(m.userData.body, dayFrom); r.glowMats.push(m); o.material = m; r.disposables.push(m); return; }
+        m.userData = { glow: d.glow || 'gas', emit: d.emit || [1, 0.8, 0.5, 2], own: d.own || null, frost: /_frost/.test(o.material.name), body: { value: new THREE.Vector3() }, flame: /_flame/.test(o.material.name) && !d.own, at: [c.x, -c.z, c.y] }; if (d.own) m.onBeforeCompile = shadeOwn(m.userData.body, dayFrom); else if (r.spec.coals && /_embers/.test(o.material.name)) { m.onBeforeCompile = hotCoal; m.toneMapped = false; } r.glowMats.push(m); o.material = m; r.disposables.push(m); return; }
       if (o.material.name.startsWith('liq')) { drinkBody(o); r.drinks.push(o); }
       r.painted.push([o, o.material.name, g || 'things']); o.material = material(o.material.name, g || 'things');
     });
@@ -1352,7 +1360,7 @@ function linesFor(h) {
       steps: ['Steps up to Archway Street', ['Archway Street. Not today; it’s full of people taking pictures of the glass.']]
     },
     // Celandine's kitchen, 1871 (tools/celkitchen_bake.py): rooms.js's words; new, drafts for Marie: the fire when it's banked, the lamp when it's out, the candles, the window's own line, the muslin, what
-    // hangs from the beams, the bread, the stool, and the bell over the door
+    // hangs from the beams, the bread, the stool, the pantry, and the bell over the door
     celkitchen: {
       hearth: ['The great brick hearth', ['She kept the open hearth when every house on the street put in a range. Ranges don’t talk back, she said. This one does.', 'The bake oven’s still warm. Bread on Thursdays, and something on Fridays that isn’t bread.']],
       fire: ['The fire', () => { const r = R(); if (woke()) { say('It only wanted company.'); return; } set('fire', r.on.fire > 0 ? 0 : 1); h.tone(70, 1.4, 'sine', 0.03, 50);
@@ -1382,6 +1390,7 @@ function linesFor(h) {
       lodger: ['By the drain under the sink: a dish of scraps, and a tag in her hand', ['A dish of scraps by the drain, and a tag: For Him Below. Mind your manners. — C.', 'The dish is licked clean every morning. She puts it down at night, says good night to the drain, and means it.', 'Something under the house has been fed here every night for forty years. It has never once taken the cat. It has, once, brought her back a ring she lost.', 'The bell over the door rings once, from below. She picks up the dish and says, “Coming, my dear.” Nobody has painted over her name on the plaque yet.'], () => h.noise(0.3, 600, 0.02)],
       bell: ['A bell on a spring over the door, CELANDINE on the plaque', ['Nobody in the house rings that one. The wire goes down.'], () => h.tone(1480, 1.1, 'sine', 0.02)],
       pans: ['Copper pans on the rail', ['Polished every Saturday. You can see the fire in them from across the room. That’s the point.'], () => h.tone(1240, 0.6, 'sine', 0.015)],
+      pantry: ['The pantry door, with holes bored in the top', ['Flour, two hams, forty jars of plums. She keeps it locked, and says that’s on account of the cat.', 'The holes are to let the air in. She was quick to say so.'], () => h.tone(90, 0.3, 'sawtooth', 0.02, 70)],
       cupboard: ['A corner cupboard', ['Linen, candles, a mourning brooch, and a child’s drawing of a woman with a red hat. It is signed P.']],
       besom: ['A besom by the door', ['For the floor. Only for the floor. Whatever you’ve heard.']],
       rug: ['A rag rug before the hearth', ['Braided from old dresses. There’s a stripe of Delphine’s wedding silk in it, down near the edge, where you step.']]

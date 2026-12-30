@@ -6,7 +6,7 @@ are the ones in Petunia's kitchen (tools/props_sink.py), forty years newer.
 
 Kept from the picture room: the room itself, its beams, where things are and every line of Petunia's. Nearly all the things were stand-ins (balls for herbs, boxes for the settle and the
 cupboard, the settle and the table run into each other): they are made again in tools/props_hearth.py. Moved: the settle to the hearth's left, the table along under the window clear of it.
-New: a bell over the door with a plaque (it is in her lines for the Lodger's dish), a loaf at the bread end of the table, a stool, bellows and irons, a tin sconce, muslin curtains.
+New: a bell over the door with a plaque (it is in her lines for the Lodger's dish), a pantry, its door in the wall with the street door, and the cupboard moved from there to the corner beside the chimney; a loaf at the bread end of the table, a stool, bellows and irons, a tin sconce, muslin curtains.
 
 Light, one bake each: `fire`, `lamp` (whale oil, two small flames), `candle` (a brass stick on the dresser, a tin sconce by the jars), `sky`. The sun's bounce has the fourth place.
 
@@ -28,24 +28,26 @@ import props_furniture as PF
 W, D, Hh = 4.8, 4.8, 2.75; LX, RX, BY, FY = -W / 2, W / 2, -D / 2, D / 2
 SOURCES = ('fire', 'lamp', 'candle', 'sky')
 WIN = (-.4, .95, .95, 1.15)                                              # along the left wall: middle, width, sill, height
+PX, PW, PH = 1.72, .74, 1.95                                             # the pantry's door, in the same wall (Marie, 30 Dec: both kitchens have a pantry)
 DX, DW, DH = .3, .95, 2.02                                               # the door, along the back wall
 TX, TY, TH = -1.72, -.42, .77                                            # the table's middle, and its top
 STANDS = {'door': ((DX, -1.8, 1.5), (-.1, 2.3, 1.02), 64),               # just inside the door, looking at the hearth (the first stand)
           'hearth': ((.12, .55, 1.48), (0, 2.3, .95), 64),               # on the rag rug, at the fire
           'table': ((-.55, -.42, 1.5), (-2.3, -.42, .95), 66),           # at the table, under the window
+          'pantry': ((1.1, -.9, 1.5), (1.72, -2.4, 1.1), 62),
           'jars': ((.95, .75, 1.5), (2.4, .55, 1.35), 66),               # the jar wall and the dresser
           'back': ((.1, 1.0, 1.5), (-.28, -2.4, 1.05), 66)}              # from the hearth, looking back at the door and the sink
 TAPS = {'door': [DX - .6, DX + .6, BY - .06, BY + .12, 0, 2.2], 'window': [LX - .05, LX + .06, -.95, .15, .95, 2.15], 'curtain0': [LX + .02, LX + .24, -1.22, -.9, .84, 2.4], 'curtain1': [LX + .02, LX + .24, .1, .42, .84, 2.4]}
 SOLID = {'round': [[-.44, BY + .14, .12], [1.0, 1.12, .2]],              # the besom, the stool
-         'box': [[-1.32, 1.32, 1.28, 2.4], [-2.4, -1.82, .72, 1.96], [-2.4, -1.28, -1.36, .52], [-1.14, -.84, -1.1, .3], [-2.4, -.54, -2.4, -1.76], [1.88, 2.4, -1.36, .34], [1.55, 2.4, -2.4, -1.55]]}
+         'box': [[-1.32, 1.32, 1.28, 2.4], [-2.4, -1.82, .72, 1.96], [-2.4, -1.28, -1.36, .52], [-1.14, -.84, -1.1, .3], [-2.4, -.54, -2.4, -1.76], [1.88, 2.4, -1.36, .34], [1.2, 2.4, 1.95, 2.4]]}
 FINER = (('label', 2.6), ('page-m', 2.8), ('lodgertag', 3.), ('bellplate', 3.), ('salt', 1.8), ('copper', 1.5), ('scrub', 1.6), ('marbleware', 2.), ('pewter', 1.5), ('board', 1.3), ('herb-', 1.25), ('rootskin', 1.8), ('rootpale', 1.8), ('onionskin', 1.5), ('redonion', 1.5), ('garlicskin', 1.5), ('braid', 1.7), ('basketry', .6), ('birch', .5), ('logbark', 1.3), ('hidden', .2))
-DIM = {'logbark': .1, 'deadcoal': .16, 'hearthsoot': .5}                 # they lie inside the fire's own light, which bleached them pale (the parlor's logs, 27 Dec)
+DIM = {'logbark': .1, 'deadcoal': .16, 'hearthsoot': .5, 'brownglass': .55, 'greenglass': .65, 'steeped': .4, 'steepedgreen': .5}                 # they lie inside the fire's own light, which bleached them pale (the parlor's logs, 27 Dec)
 setup('celkitchen', (W, D, Hh), SOURCES, STANDS, TAPS, SOLID, dim=DIM, finer=FINER, first='door', win=WIN, extra={'name': 'Celandine’s kitchen, 1871', 'heading': 90, 'thrift': True, 'albq': 80, 'eyes': [(1.75, .9, 1.4), (1.6, 1.3, 1.2), (1.5, -.4, 1.3), (-.7, .1, 1.3), (-.7, -.9, 1.2), (.1, 1.1, 1.1), (.5, 1.15, 1.3), (-1.2, .75, 1.3), (-1.0, -1.4, 1.2), (-.4, -1.5, .9)]})
 
 
 def build():
     M.window = lambda *a, **k: None
-    G = {'back': [(DX - DW / 2 - .1, DX + DW / 2 + .1, DH + .12)], 'left': [(WIN[0] - WIN[1] / 2, WIN[0] + WIN[1] / 2, WIN[2] + WIN[3])], 'front': [(-H.BX + .02, H.BX - .02, Hh)]}
+    G = {'back': [(DX - DW / 2 - .1, DX + DW / 2 + .1, DH + .12), (PX - PW / 2 - .1, PX + PW / 2 + .1, PH + .12)], 'left': [(WIN[0] - WIN[1] / 2, WIN[0] + WIN[1] / 2, WIN[2] + WIN[3])], 'front': [(-H.BX + .02, H.BX - .02, Hh)]}
     shell, _ = adopt(M, G, dado=.95, rail=2.2, place=lambda loc, e: None, rose=False); T = gen_textures(); B = bpy.data.materials; names = {o.name for o in shell}
     for o in [o for o in bpy.data.objects if o.name not in names and o.name not in {q.name for q in shell}]:                                       # everything but the room goes
         bpy.data.objects.remove(o)
@@ -74,7 +76,7 @@ def build():
     M.hot('onions', *H.apple_rings((.3, .2, zs + .004), 9, ap))
     # ---- ahead: the hearth
     br, solid, st = H.breast(D, Hh, oakh, stone); shell += br; M.hot('hearth', *st, *H.oven(iron, mat('ovenframe', (.07, .066, .062), rough=.6, metal=.5), brickm)); M.hot('hearth', *H.tools(iron, brass, leather, oak))
-    bark = mat('logbark', (.055, .036, .024), rough=1, tex=T['wood'], scale=4, amt=.7, bump=.5); em = glow('glow_fire_embers', (.9, .25, .05), (1, .24, .03), 2.6, 1.); fr, co = H.log_fire(iron, bark, em, mat('deadcoal', (.03, .026, .024), rough=1.)); M.hot('fire', *fr, *co); light('L_fire', (0, 1.98, .5), 135, (1, .5, .2), .09)
+    bark = mat('logbark', (.055, .036, .024), rough=1, tex=T['wood'], scale=4, amt=.7, bump=.5); em = glow('glow_fire_embers', (.9, .25, .05), (1, .17, .012), 1.5, 1.); fr, co = H.log_fire(iron, bark, em, mat('deadcoal', (.03, .026, .024), rough=1.)); M.hot('fire', *fr, *co); light('L_fire', (0, 1.98, .5), 135, (1, .5, .2), .09)
     cr, pot = H.crane(iron, copper, mat('stewtop', (.24, .13, .045), rough=.22, coat=.5), oak); M.hot('pot', *cr, *pot); M.hot('kettle', *H.kettle(.56, 1.6, .045, copper, iron, -2.2))
     # along the lintel, drying: yarrow, tansy, feverfew, rue; and the one at the end
     for k, (q, x) in enumerate((('yarrow', -.92), ('tansy', -.7), ('feverfew', -.48), ('rue', -.26), ('yarrow', .26), ('tansy', .48), ('rue', .7), ('night', .95))): M.hot('mantel', *H.hang(q, (x, H.BF - .062, 1.625), .185, 40 + k, .025, k), PM.rod((x, H.BF - .02, 1.62), (x, H.BF - .07, 1.632), .006, oak, 8))
@@ -118,6 +120,8 @@ def build():
     # ---- left: the long table under the window, the bench, the herbs on the sill
     tb = PF.turned_table((TX, TY, 0), math.pi / 2, scrub, 1.86, .82, TH, True, iron); scr2 = mat('scrubflat', (.5, .4, .275), rough=.82, tex=T['woodv'], scale=1.1, amt=.5, bump=.25)
     for q in (1, 2, 7, -2): tb[q].data.materials[0] = scr2                                              # the grain runs along the apron, the drawer and the breadboard ends
+    tb[0].data.materials.append(scr2)
+    for q in tb[0].data.polygons: q.material_index = int(abs(q.normal.z) < .5)
     M.hot('table', *tb); z = TH + .001; ob = mat('choppingboard', (.32, .2, .1), rough=.75, tex=T['wood'], scale=1.6, amt=.5); steel = mat('steel', (.42, .42, .42), metal=1, rough=.3)
     # the bread end
     crust = mat('crust', (.27, .125, .04), rough=.8, tex=T['plaster'], scale=7, amt=.6); crumb = mat('crumb', (.52, .39, .22), rough=.95, tex=T['plaster'], scale=12, amt=.4); lf = GL.turn([(0, 0, 1), (.085, 0), (.118, .022), (.112, .06), (.07, .092), (0, .102, 1)], (0, 0, 0), crust, 34, 3, 'loaf'); lf.data.materials.append(crumb); bm = bmesh.new(); bm.from_mesh(lf.data)
@@ -174,7 +178,8 @@ def build():
     ld += [PM.ico(.0135 * rb.uniform(.8, 1.3), (dx_ + rb.uniform(-.04, .04), dy_ + .02 + rb.uniform(-.04, .04), .018), sm_, 2, (1.4, 1, .6), .4, k) for k in range(6)] + [CH.tube([(dx_ - .055, dy_ + .06, .034), (dx_, dy_ + .03, .029), (dx_ + .06, dy_ - .0, .036)], [.0125, .0065, .0125], bo, 10, 'bone')] + H.rag([('For Him Below.', 84), ('Mind your manners.', 62), ('                — C.', 74)], (dx_ + .135, dy_ + .1, .047), .125, .085, math.pi - .1, .95); M.hot('lodger', *ld)
     rl = [box((.9, .022, .05), (-.84, BY + .012, 1.98), oak, .005)]                                                    # her copper, on a rail, big to small
     for k, q in enumerate((.135, .115, .1, .085)): x = -1.15 + sum((.27, .235, .205)[:k]); zc = 1.95 - .19 - q; rl += [*PM.place([GL.turn([(0, 0, 1), (q * .9, 0, 1), (q * .98, .006), (q, .055), (q * 1.03, .058, 1), (q * .97, .058, 1), (q * .94, .008, 1), (0, .006, 1)], (0, 0, 0), copper, 40, 2, 'pan')], (x, BY + .082, zc), 0., (math.pi / 2 * -1 * -1, 0, 0)), H.extrude([(-.011, 0), (.011, 0), (.008, .15), (.013, .19), (0, .205), (-.013, .19), (-.008, .15)], .006, iron, (x, BY + .03, zc + q * .97), 'xz', 'panhandle', .001), PM.rod((x, BY + .02, zc + q + .18), (x, BY + .052, zc + q + .186), .004, iron, 7)]
-    M.hot('pans', *rl); M.hot('cupboard', *H.corner_cupboard(RX, BY, oak, panel, iron))
+    M.hot('pans', *rl); M.hot('cupboard', *H.alcove_cupboard(1.71, FY, .94, oak, panel, iron))
+    M.hot('pantry', *H.plank_door(BY, PX, PW, PH, pineb, oak, iron), *H.air_holes(PX, BY - .0025, 1.6, B['drainhole']))
     bounds = solid + [(Vector([min(c[i] for c in bb) for i in range(3)]), Vector([max(c[i] for c in bb) for i in range(3)])) for bb in ([o.matrix_world @ Vector(c) for c in o.bound_box] for o in shell if len(o.data.vertices) == 8)]
     for kk, vv in M.HOT.items(): assert not [q for q in vv if isinstance(q, (list, tuple))], kk
     boxes_from_hot(M, skip=('door', 'window', 'sash', 'beams')); finish(shell, None, bounds=bounds)

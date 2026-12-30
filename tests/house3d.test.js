@@ -164,7 +164,7 @@ test('the lodgers’ doors carry names, the linen cupboard opens, and the way go
 /* visitors */
 const HOLDER = { 'pec-old-rooms': '', 'pec-housekey': '1', 'pec-house-turned': '1', 'pec-games': { signed: true, house: false, works: false }, 'pec-specimens': { splinter: 5 } };
 const MEMBER = (tester) => Object.assign({}, HOLDER, { 'pec-member': 'tok', 'pec-member-info': { id: 6, name: 'Max', pattern: 'moths', painted: true, tester } });
-const LET = { society: MEMBER(false), penelope: MEMBER(true), astro: MEMBER(true), occult: MEMBER(true), refuge: MEMBER(true), refuge1871: MEMBER(true) };                                  // a room with a list: someone who is on it
+const LET = { society: MEMBER(false), penelope: MEMBER(true), astro: MEMBER(true), occult: MEMBER(true), refuge: MEMBER(true), refuge1871: MEMBER(true), celkitchen: MEMBER(true) };                                  // a room with a list: someone who is on it
 const picture = (pg, room) => pg.waitForFunction((r) => window.PeculiariumRooms && window.PeculiariumRooms.current() === r, room, { timeout: 40000 });
 const at3d = async (q, room) => { await q.waitForURL(new RegExp('lab/house\\.html\\?.*room=' + room), { timeout: 40000 }); await ready(q, room); };
 test('the doors of the house open onto the 3D rooms for a visitor with the house key, and lead on to the picture rooms and back', async () => {
@@ -190,7 +190,7 @@ test('the chained case and the astrology room stay shut to a visitor with the ho
   try {
     await q.goto(PAGE + '&room=library' + NIGHT); await ready(q, 'library'); await q.evaluate(() => window.__pb.use('case')); await q.waitForTimeout(2500); assert.equal(await q.evaluate(() => window.__pb.current()), 'library'); assert.ok((await q.locator('#pb-say').textContent()).length > 12);
     await q.evaluate(() => window.__pb.use('swing')); await ready(q, 'seance'); await q.evaluate(() => window.__pb.use('astro')); await q.waitForTimeout(2500); assert.equal(await q.evaluate(() => window.__pb.current()), 'seance');
-    for (const r of ['astro', 'occult', 'refuge', 'refuge1871']) { await q.goto(PAGE + '&room=' + r + NIGHT); await q.waitForURL((u) => /room=hall/.test(u.search) && !/house\.html/.test(u.pathname), { timeout: 20000 }); }
+    for (const r of ['astro', 'occult', 'refuge', 'refuge1871', 'celkitchen']) { await q.goto(PAGE + '&room=' + r + NIGHT); await q.waitForURL((u) => /room=hall/.test(u.search) && !/house\.html/.test(u.pathname), { timeout: 20000 }); }
   } finally { await v.close(); }
 });
 test('the astrology room’s sun comes in at the east window: across the floor on a June morning, on the north wall on a winter one, never held up by the roofs outside the other window, and gone by noon', async () => {
@@ -291,6 +291,17 @@ test('the way through 1871: the clearing’s door into the office, up the steps 
     await q.waitForFunction(() => window.PeculiariumRooms && window.PeculiariumRooms.current() === 'street1871', null, { timeout: 60000 }); await go('refuge1871'); await q.waitForURL(/house\.html\?room=refuge1871&from=steps/, { timeout: 40000 }); await ready(q, 'refuge1871');
     await q.evaluate(() => window.__pb.use('wayback')); await q.waitForURL(/index\.html\?room=beyond/, { timeout: 40000 }); await q.waitForFunction(() => window.PeculiariumRooms && window.PeculiariumRooms.current() === 'beyond', null, { timeout: 60000 }); await go('refuge1871'); await q.waitForURL(/house\.html\?room=refuge1871&from=wayback/, { timeout: 40000 });
     await q.goto(PAGE + '&room=refuge' + NIGHT); await ready(q, 'refuge'); await q.evaluate(() => window.__pb.use('wayback')); await ready(q, 'hall'); assert.deepEqual(v.seen.errors, []);
+  } finally { await v.close(); }
+});
+test('Celandine’s kitchen, 1871: her fire, lamp and candles are lit when you come in, every picture-room line is there, and the door leads to the 1871 street and back', async () => {
+  await p.evaluate(() => localStorage.removeItem('pec-lights3-celkitchen')); await open('celkitchen'); assert.deepEqual(await p.evaluate(() => { const o = window.__pb.state().on; return [o.fire, o.lamp, o.candle]; }), [1, 1, 1]);
+  for (const s of ['fire', 'lamp', 'candle']) { await p.evaluate((s) => window.__pb.use(s), s); assert.equal(await p.evaluate((s) => window.__pb.state().on[s], s), 0, s); await p.evaluate((s) => window.__pb.use(s), s); assert.equal(await p.evaluate((s) => window.__pb.state().on[s], s), 1, s); }
+  const src = fs.readFileSync(path.join(ROOT, 'assets/rooms.js'), 'utf8'), mine = fs.readFileSync(path.join(ROOT, 'assets/house3d/house.js'), 'utf8'), i = src.indexOf('\n  function celkitchen(L) {'), said = [...src.slice(i, src.indexOf('\n  }\n', i)).matchAll(/'((?:[^'\\]|\\.)*)'/g)].map((m) => m[1]).filter((l) => l.length > 24 && /[.?”]$/.test(l));
+  assert.ok(said.length > 28, 'lines found: ' + said.length); assert.deepEqual(said.filter((l) => !mine.includes(l)), []); assert.deepEqual(her.seen.errors, []);
+  const v = await T.visitor(house, 'phone', { ...HOLDER, 'pec-curator': '1' }), q = v.page;
+  try {
+    await q.goto(PAGE + '&room=celkitchen' + NIGHT); await ready(q, 'celkitchen'); await q.evaluate(() => window.__pb.use('door')); await q.waitForURL(/index\.html\?room=street1871/, { timeout: 40000 }); await q.waitForFunction(() => window.PeculiariumRooms && window.PeculiariumRooms.current() === 'street1871', null, { timeout: 60000 });
+    await q.evaluate(() => window.PeculiariumRooms.go('celkitchen', 'door')); await q.waitForURL(/house\.html\?room=celkitchen&from=door/, { timeout: 40000 }); await ready(q, 'celkitchen'); assert.deepEqual(v.seen.errors, []);
   } finally { await v.close(); }
 });
 test('if the 3D gives out part way, the pictures take over', async () => {
