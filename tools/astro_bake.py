@@ -92,7 +92,7 @@ def build():
     c, f = PM.candlestick((DX + .14, DY + .5, .7836), brass, wax, glow('glow_candle_flame', (1, .7, .3), (1, .6, .2), 3.), h=.17, c=.13); dk += c; light('L_candle0', f, 14, (1, .62, .3), .018); M.hot('desk', *dk)
     for k, (cy, cz, a) in enumerate(((-1.58, 1.74, .012), (-.98, 1.83, -.018), (-.38, 1.72, .01))):
         p = PM.sky_chart(*(('winter', 6, 'The Winter Sky'), ('summer', 18, 'The Summer Sky'), ('none', 0, ''))[k]); M.hot('chart%d' % k, plane_img(p, .52, .416, (RX - .008, cy, cz), (math.pi / 2 , a, -math.pi / 2), name='chart%d' % k, rough=.92), *[PM.ico(.0075, (RX - .012, cy + qy, cz + qz), brass, 1) for qy in (-.235, .235) for qz in (-.183, .183)])
-    plum = mat('shawlwool', (.13, .085, .19), rough=.95, sheen=.4, tex=T['nap'], scale=7, amt=.45); chm = mat('uph2', (.09, .022, .05), rough=.85, sheen=.5, tex=T['nap'], scale=3, amt=.3); ca = -math.pi / 2 - .16; M.hot('chair', *PM.balloon_chair((DX - .72, DY, 0), ca, wood, chm, gilt), *PM.shawl((DX - .72, DY, 0), ca, plum, plum, w=.52, top=1.035))
+    plum = mat('shawlwool', (.13, .085, .19), rough=.95, sheen=.4, tex=T['nap'], scale=7, amt=.45); chm = mat('uph2', (.09, .022, .05), rough=.85, sheen=.5, tex=T['nap'], scale=3, amt=.3); ca = -math.pi / 2 - .16; M.hot('chair', *PM.balloon_chair((DX - .72, DY, 0), ca, wood, chm, gilt), *PM.shawl((DX - .72, DY, 0), ca, plum, plum, w=.52, top=1.05, depth=.08))
     # ---- the left-hand wall: the sphere, the plan chest, the wheel, the stones
     M.hot('armillary', *PM.armillary((LX + .7, -.6, 1.24), wood, brass)); py = .75; paper = mat('rollpaper', (.62, .54, .38), rough=.9); lab = mat('drawerlabel', (.66, .58, .42), rough=.8); blk = mat('tape', (.15, .02, .03), rough=.6)
     M.hot('chest', *PF.panel_case((1.24, .72, .9), (LX + .372, py, 0), math.pi / 2, wood, cols=1, rows=5, kind='drawers', pull_m=brass, cornice=.05, plinth=.09, label_m=lab), *rolled((LX + .22, py - .5, .9), 1.62, .78, .034, paper, blk), *rolled((LX + .31, py - .46, .9), 1.5, .7, .03, paper, blk), *rolled((LX + .262, py - .4, .962), 1.57, .66, .028, paper))
@@ -106,6 +106,7 @@ def build():
     g = sph(.135, (0, 0, gz), globe); g.visible_shadow = False; light('L_gas0', (0, 0, gz), 165, (1, .8, .56), .125)
     for a, b, t in ((.2, .222, .004), (.23, .275, .004)): r = GL.turn([(a, -t, 1), (b, -t, 1), (b, t, 1), (a, t, 1), (a, -t, 1)], (0, 0, 0), brass, 80, 1, 'saturn'); r.location = (0, 0, gz); r.rotation_euler = (.42, .16, 0)
     for s in (-1, 1): PM.rod((s * .133, 0, gz - s * .02), (s * .234, 0, gz - s * .037), .004, brass, 8)
+    import astro_brass; astro_brass.soften()      # the floor's brass is dull and trodden, or it reads as black spots
     boxes_from_hot(M, skip=('door', 'window', 'sash', 'window_e')); bpy.context.scene['info'] = json.dumps({'winwall': 'right', 'front': list(NORTH)}); finish(shell, None)
 
 

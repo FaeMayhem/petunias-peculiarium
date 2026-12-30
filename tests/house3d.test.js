@@ -193,6 +193,12 @@ test('the chained case and the astrology room stay shut to a visitor with the ho
     for (const r of ['astro', 'occult']) { await q.goto(PAGE + '&room=' + r + NIGHT); await q.waitForURL((u) => /room=hall/.test(u.search) && !/house\.html/.test(u.pathname), { timeout: 20000 }); }
   } finally { await v.close(); }
 });
+test('the astrology room’s sun comes in at the east window: across the floor on a June morning, on the north wall on a winter one, never held up by the roofs outside the other window, and gone by noon', async () => {
+  const at = (...q) => p.evaluate((q) => window.__pb.sunAt(...q), q), sun = () => p.evaluate(() => window.__pb.state().sun), day = (t) => '&hourt=' + t + '&skyt=' + t + '&wx=0,0';   // the places below agree with rays cast in Blender from the saved scene (30 Dec)
+  assert.ok(HOUSE.rooms.astro.sun.tops); await open('astro', day('2026-06-21T07:30') + '&sunat=23.4,81'); const lit = await p.evaluate(() => { let n = 0; for (let x = -2.1; x < 2.1; x += 0.15) for (let y = -2.1; y < 2.1; y += 0.15) if (window.__pb.sunAt(x, y, 0.006)) n++; return n; }); assert.ok(lit > 30 && lit < 70, 'spots of floor in the sun: ' + lit);
+  await open('astro', day('2026-12-29T09:45') + '&sunat=18.8,148'); assert.equal(await at(1.35, 2.14, 1.4), 1, 'the paper right of the north window'); assert.equal(await at(1.35, 2.14, 1.25), 0, 'the glazing bar’s shadow'); assert.equal(await at(0, 0, 0.006), 0);
+  await open('astro', day('2026-12-29T13:30')); assert.ok((await sun()).k < 0.01, 'the sun has gone round to the south-west'); assert.deepEqual(her.seen.errors, []);
+});
 test('a visitor sees Occupied, not Vacant and not a name, on Max’s and Cassidy’s doors; a lodger sees their own', async () => {
   const cards = (q) => q.evaluate(() => [...document.querySelectorAll('#pb-list button')].filter((b) => /^door-/.test(b.dataset.k)).map((b) => b.textContent)), v = await T.visitor(house, 'phone', HOLDER), q = v.page;
   try { await q.goto('/lab/house.html?room=wing'); await ready(q, 'wing'); const c = await cards(q); assert.equal(c.filter((t) => t === 'A lodger’s door, occupied').length, 2, c.join()); assert.ok(!/Max|Cassidy/.test(await q.locator('#pb-list').textContent())); } finally { await v.close(); }

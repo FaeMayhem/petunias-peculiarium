@@ -538,7 +538,7 @@ def label_png(text, sub=None, bg=(232, 220, 190), fg=(70, 30, 20), w=240, h=200,
     im = Image.new('RGB', (w, h), bg); d = ImageDraw.Draw(im)
     F = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf', 30); F2 = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSerif-Italic.ttf', 20)
     d.rectangle((4, 4, w - 5, h - 5), outline=fg, width=3)
-    lines = text.split('\n'); y = 30 if not skull else 20
+    lines = text.split('\n'); y = min(30, (h - 36 * len(lines) - (24 if sub else 0)) / 2) if not skull else 20      # a low plate (60 high) has its word in the middle
     if skull:
         d.ellipse((w / 2 - 26, y, w / 2 + 26, y + 44), fill=fg); d.rectangle((w / 2 - 14, y + 38, w / 2 + 14, y + 56), fill=fg)
         d.ellipse((w / 2 - 16, y + 12, w / 2 - 4, y + 26), fill=bg); d.ellipse((w / 2 + 4, y + 12, w / 2 + 16, y + 26), fill=bg); y += 66

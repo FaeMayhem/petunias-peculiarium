@@ -145,7 +145,7 @@ async function main(firstRoom) {
       const add = (o, m) => { const x = new THREE.Mesh(o.geometry, m); o.updateWorldMatrix(true, false); x.matrixAutoUpdate = false; x.matrixWorld.copy(o.matrixWorld); x.frustumCulled = false; S.scene.add(x); };
       r.painted.forEach(([o, name]) => { if (!glassOf(name)) add(o, sunMat); });                    // glass lets the sun by
       r.root.traverse(o => { if (o.isMesh && o.material.userData.frost) add(o, sunMat); });       // a frosted pane scatters it: no patch, but the pane itself glows
-      r.outside.forEach(o => { if (o.geometry.type === 'BoxGeometry') add(o, sunFlat); });          // the houses across the way stand in the sun's way when it is low
+      r.outside.forEach(o => { if (o.geometry.type === 'BoxGeometry' && !o.userData.second) add(o, sunFlat); });          // the houses across the way stand in the sun's way when it is low
     }
     const soft = 1 + 3 * day.cloud, rad = 0.00465 * SMAX / c * soft;                              // the sun's half-width, as a blur on the window, per unit of depth
     S.P.value.set(rad / dy, rad / dz, 0.011 * c / SMAX, 0); S.T.value.set(0.9 / S.rt.width, 0.9 / S.rt.height);
@@ -153,7 +153,7 @@ async function main(firstRoom) {
     const was = renderer.getRenderTarget(), ca = renderer.getClearAlpha(), cc = renderer.getClearColor(new THREE.Color());
     renderer.setRenderTarget(S.rt); renderer.setClearColor(0xffffff, 1); renderer.clear(); renderer.render(S.scene, sunCam); renderer.setRenderTarget(was); renderer.setClearColor(cc, ca);
     // how much of the window the houses opposite leave open to the sun: nine lines from the opening toward it
-    let open = 0; const boxes = r.outside.filter(o => o.geometry.type === 'BoxGeometry'), p = new THREE.Vector3();
+    let open = 0; const boxes = r.outside.filter(o => o.geometry.type === 'BoxGeometry' && !o.userData.second), p = new THREE.Vector3();
     for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { p.copy(Y([x0, wt + (i - 1) * ww * 0.35, sill + wh * (0.15 + j * 0.35)])); sunRay.set(p, L); sunRay.far = 80; if (!sunRay.intersectObjects(boxes, false).length) open++; }
     S.open = open / 9;
     const at = r.spec.sun.at || [40, 15], c0 = Math.cos(at[1] * RAD) * Math.cos(at[0] * RAD);
@@ -431,7 +431,8 @@ async function main(firstRoom) {
     }
     const back = out(new THREE.PlaneGeometry(90, 60), [1, 1, 1], 5, [XB(40), 0, 12]); back.rotation.y = turnBy - SG * Math.PI / 2; return back; };
     const backdrop = scenery(); backdrop.visible = false; r.backdrop = backdrop;
-    if (info.front) { turnBy = SG * Math.PI / 2; const b2 = scenery(); backdrop.updateMatrixWorld(); backdrop.attach(b2); }
+    if (info.front) { turnBy = SG * Math.PI / 2; const had = r.outside.length, b2 = scenery(); r.outside.slice(had).forEach(o => { o.userData.second = true; }); backdrop.updateMatrixWorld();   // the second window's houses: never in the way of the sun at the first (sunSet)
+      backdrop.attach(b2); }
     if (r.mirror) { const draw0 = r.mirror.onBeforeRender; r.mirror.onBeforeRender = function () { backdrop.visible = true; draw0.apply(this, arguments); backdrop.visible = false; }; }
     const RAD = Math.PI / 180, PW = 560, PH = 760, HF = 44, ALT = 26, head = r.info.heading || 0;   // heading: the compass bearing straight out of the window (north by default)
     if (window.PecSky) [-80, -40, 0, 40, 80].concat(info.front ? [-120 * SG, -160 * SG] : []).forEach(off => {

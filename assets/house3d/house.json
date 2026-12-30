@@ -882,7 +882,7 @@
   },
   "astro": {
    "dir": "assets/astro-baked/",
-   "v": "?v=1",
+   "v": "?v=2",
    "name": "Celandine’s astrology room",
    "first": "door",
    "page": "astro",
@@ -926,7 +926,17 @@
      "back",
      "The door"
     ]
-   ]
+   ],
+   "sun": {
+    "at": [
+     40.0,
+     15.0
+    ],
+    "tops": {
+     "things": 0.00598,
+     "shell": 0.00579
+    }
+   }
   },
   "occult": {
    "dir": "assets/occult-baked/",
@@ -976,6 +986,24 @@
     [
      "back",
      "The back of the chained case"
+    ]
+   ],
+   "behind": [
+    [
+     -0.7,
+     0.6,
+     -2.43,
+     -2.41,
+     -0.1,
+     2.5
+    ],
+    [
+     -0.7,
+     0.6,
+     -2.43,
+     -2.301,
+     -0.1,
+     -0.004
     ]
    ]
   }

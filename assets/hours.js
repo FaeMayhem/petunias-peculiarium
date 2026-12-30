@@ -29,9 +29,9 @@
   /* ---------- the rooms: which she keeps lit, and the order the lamps go out toward sunrise ---------- */
   // common rooms and her own, in the order she puts them out as the night ends (the far ones first, the study last; the hall never)
   var OUT_ORDER = ['music', 'map', 'kitchen', 'library', 'parlor', 'land', 'private'];
-  var ALWAYS = { study: 0.3, hall: 0.18, wing: 0.18, seance: 0.25 };                           // never below this: the study is the front page, the hall keeps a dim light
+  var ALWAYS = { study: 0.3, hall: 0.18, wing: 0.18, seance: 0.25, astro: 0.15 };                           // never below this: the study is the front page, the hall keeps a dim light
   var HERS = ['private', 'study'];                                   // where she sits toward sunrise
-  var NEVER = ['attic', 'lab', 'tunnels', 'guest', 'cellar', 'roof', 'glass', 'bath', 'society', 'occult', 'astro', 'penelope', 'beyond', 'celkitchen', 'refuge', 'refuge1871', 'street1871'];   // dark until a visitor lights them
+  var NEVER = ['attic', 'lab', 'tunnels', 'guest', 'cellar', 'roof', 'glass', 'bath', 'society', 'occult', 'penelope', 'beyond', 'celkitchen', 'refuge', 'refuge1871', 'street1871'];   // dark until a visitor lights them
   var WINDOWED = { parlor: 1, library: 0.55, land: 1, kitchen: 1, study: 1, private: 1, music: 0, map: 0, hall: 0.3 };   // how much daylight reaches a room (a hall only through the side lights)
 
   var sm = function (a, b, x) { var t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -63,6 +63,7 @@
     rooms.hall = Math.max(ALWAYS.hall, lit ? 0.9 : phase === 'dimming' ? 0.5 : phase === 'afternoon' ? 0.4 : ALWAYS.hall);
     rooms.wing = rooms.hall;                                         // the lodgers' corridor, kept as the hall is: they come and go at all hours (29 Dec)
     rooms.seance = ALWAYS.seance;                                    // the séance parlor: the gas turned low at all hours, and no higher ("Atticus prefers it dim"); its candles and embers are in house.json (30 Dec)
+    rooms.astro = ALWAYS.astro;                                      // the astrology room: a glimmer of gas, so the candle isn't all there is to see by (30 Dec)
     for (i = 0; i < NEVER.length; i++) rooms[NEVER[i]] = 0;
     // the key: the phase, and within the dimming the number of rooms already out
     var outCount = 0; if (phase === 'dimming') for (i = 0; i < OUT_ORDER.length; i++) if (!rooms[OUT_ORDER[i]]) outCount++;
