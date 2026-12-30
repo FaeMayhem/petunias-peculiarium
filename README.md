@@ -16,3 +16,5 @@ The library's scene now has the typewriter in it (the one before is in commit 75
 
 30 Dec 2026 (segment 5, fifth chat): added seance (the séance parlor), astro (the astrology room) and occult (behind the chained case), with every picture packed in. Each has its own full bakes from exactly these files: never run build on them.
 The astrology room's shawl was moved out 16 mm and its brass dulled AFTER its bakes, with the map layout untouched; the maps still fit.
+
+30 Dec 2026, midday (segment 5, sixth chat): added refuge1871 and refuge (the office under Archway Street, 1871 and today), with every picture packed in. Each has its own full bakes from exactly these files: never run build on them.
