@@ -1336,7 +1336,7 @@
   },
   "pantry": {
    "dir": "assets/pantry-baked/",
-   "v": "?v=2",
+   "v": "?v=3",
    "name": "The pantry",
    "first": "kitchendoor",
    "page": "kitchen",

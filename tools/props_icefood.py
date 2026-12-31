@@ -287,14 +287,15 @@ def tamales():
     V = [(x, w * .036 * (1 - .3 * (x / .07) ** 2), .002 + .009 * w * w + .0008 * math.sin(w * 40)) for x in np.linspace(-.066, .07, 13) for w in np.linspace(-1, 1, 25)]; F = [(i * 25 + j, i * 25 + j + 1, (i + 1) * 25 + j + 1, (i + 1) * 25 + j) for i in range(12) for j in range(24)]; op = SP.coloured('huskopen', .7, 0); lf = GL._mesh(V, F, op, (0, 0, 0), True, 'turned-husk'); SP.paint(lf, lambda P, N: mix(C(.74, .6, .34), C(.52, .38, .18), .5 + .4 * np.sin(P[:, 1] * 1100) + .5 * nz(P, 40, 3)))
     o += PM.place([lf] + PM.place([sculpt(masa, (-.05, -.022, -.004), (.05, .022, .038), skin('masa', .65, .1), 5200, .0017, 'turned-masa', mc)], (0, 0, .003)), (.004, -.042, .012), -.55); return plate(.128) + o
 
-SPECIMENS = dict(heart=heart, brain=brain, hand=hand); LEFTOVERS = dict(wellington=wellington, lomein=lomein, stargazy=stargazy, duck=duck, bananas=bananas, pierogi=pierogi, aspic=aspic, maki=maki, sandwich=sandwich, tamales=tamales); PX = 898
+import props_veg as PV
+SPECIMENS = dict(heart=heart, brain=brain, hand=hand); LEFTOVERS = dict(wellington=wellington, lomein=lomein, stargazy=stargazy, duck=duck, bananas=bananas, pierogi=pierogi, aspic=aspic, maki=maki, sandwich=sandwich, tamales=tamales, **PV.LEFT); PX = 898
 
 if __name__ == '__main__':
-    import props3d as P3
+    sys.modules['props_icefood'] = sys.modules['__main__']; import props3d as P3
     mode, names = sys.argv[1], sys.argv[2:] or list(LEFTOVERS)
     GLB = PE.GLB = mode == 'glb'; ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     for n in names:
-        s = P3.reset(); os.makedirs(SP.TEX, exist_ok=True); SP.gen_textures(); objs = {**SPECIMENS, **LEFTOVERS}[n](); bpy.context.view_layer.update()
+        s = P3.reset(); os.makedirs(SP.TEX, exist_ok=True); SP.gen_textures(); objs = {**SPECIMENS, **LEFTOVERS, **PV.BASKETS}[n](); bpy.context.view_layer.update()
         if mode == 'glb': P3.export_glb('assets/3d/ice-%s.png' % n); continue
         dg = bpy.context.evaluated_depsgraph_get(); c, k = math.cos(math.radians(4)), math.sin(math.radians(4)); X, Y = [], []
         for o in bpy.context.scene.objects:
