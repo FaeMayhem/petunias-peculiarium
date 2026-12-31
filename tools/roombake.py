@@ -639,7 +639,8 @@ def encode(name, src, mask):
     if not os.path.exists(f): print('NOT BAKED YET:', name, src); Image.new('RGB', (8, 8)).save(os.path.join(R.DEST, 'lm-%s-%s.webp' % (name, src))); return 1.
     a = np.load(f).astype(np.float32); a = np.nan_to_num(a, nan=0., posinf=0., neginf=0.)
     px = a.shape[0]; mk = cv2.resize(mask, (px, px), interpolation=cv2.INTER_AREA) > 0
-    lum = a.max(axis=2); top = float(np.percentile(lum[mk], 99.8)) if mk.any() else 1.
+    lum = a.max(axis=2); top = float(np.percentile(lum[mk], R.EXTRA.get('toppct', 99.8))) if mk.any() else 1.
+    a = a * np.minimum(1, top / np.maximum(lum, 1e-9))[..., None]                             # past the top, dim all three colors together: cut one by one, the red goes first and the brick before the fire turned green (31 Dec)
     e = cv2.medianBlur(np.cbrt(np.clip(a / top, 0, 1)), 3)
     e = cv2.bilateralFilter(e, 7, .05, 2.2); e = cv2.bilateralFilter(e, 5, .035, 1.6)
     rng = np.random.default_rng(5); q = np.clip(e * 255 + rng.uniform(-.5, .5, e.shape), 0, 255).astype(np.uint8)

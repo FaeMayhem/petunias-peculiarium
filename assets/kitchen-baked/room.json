@@ -29,12 +29,6 @@
    "coat": 0.0,
    "sheen": 0.0
   },
-  "baize": {
-   "rough": 0.95,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.7
-  },
   "bakedbean": {
    "rough": 0.22,
    "metal": 0.0,
@@ -53,52 +47,10 @@
    "coat": 0.0,
    "sheen": 0.0
   },
-  "beam": {
-   "rough": 0.7,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "beam.001": {
-   "rough": 0.7,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "beam.002": {
-   "rough": 0.7,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "beam.003": {
-   "rough": 0.7,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "beam.004": {
-   "rough": 0.7,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "beam.005": {
-   "rough": 0.7,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
   "beam.006": {
    "rough": 0.7,
    "metal": 0.0,
    "coat": 0.0,
-   "sheen": 0.0
-  },
-  "beanpot": {
-   "rough": 0.4,
-   "metal": 0.0,
-   "coat": 0.6,
    "sheen": 0.0
   },
   "beanpotclay": {
@@ -111,12 +63,6 @@
    "rough": 0.15,
    "metal": 0.0,
    "coat": 0.7,
-   "sheen": 0.0
-  },
-  "beet": {
-   "rough": 0.4,
-   "metal": 0.0,
-   "coat": 0.5,
    "sheen": 0.0
   },
   "beetbrine": {
@@ -209,18 +155,6 @@
    "coat": 0.0,
    "sheen": 0.0
   },
-  "bones": {
-   "rough": 0.6,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "brass": {
-   "rough": 0.28,
-   "metal": 1.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
   "breadboard": {
    "rough": 0.7,
    "metal": 0.0,
@@ -229,72 +163,6 @@
   },
   "brinestone": {
    "rough": 0.85,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "bristle": {
-   "rough": 0.9,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "bristle.001": {
-   "rough": 0.9,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "bristle.002": {
-   "rough": 0.9,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "bristle.003": {
-   "rough": 0.9,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "bristle.004": {
-   "rough": 0.9,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "bristle.005": {
-   "rough": 0.9,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "bristle.006": {
-   "rough": 0.9,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "bristle.007": {
-   "rough": 0.9,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "bristle.008": {
-   "rough": 0.9,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "bristle.009": {
-   "rough": 0.9,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "brownbread": {
-   "rough": 0.7,
    "metal": 0.0,
    "coat": 0.0,
    "sheen": 0.0
@@ -371,18 +239,6 @@
    "coat": 0.0,
    "sheen": 0.4
   },
-  "chimney": {
-   "rough": 0.1,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "china": {
-   "rough": 0.2,
-   "metal": 0.0,
-   "coat": 0.6,
-   "sheen": 0.0
-  },
   "china-jar": {
    "rough": 0.16,
    "metal": 0.0,
@@ -413,12 +269,6 @@
    "coat": 1.0,
    "sheen": 0.0
   },
-  "cleaver": {
-   "rough": 0.25,
-   "metal": 1.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
   "coal": {
    "rough": 0.35,
    "metal": 0.0,
@@ -426,39 +276,9 @@
    "sheen": 0.0,
    "dim": 0.5
   },
-  "coffeepot": {
-   "rough": 0.2,
-   "metal": 1.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "copper": {
-   "rough": 0.22,
-   "metal": 1.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
   "copperware": {
    "rough": 0.24,
    "metal": 0.95,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "crock": {
-   "rough": 0.4,
-   "metal": 0.0,
-   "coat": 0.6,
-   "sheen": 0.0
-  },
-  "crockb": {
-   "rough": 0.4,
-   "metal": 0.0,
-   "coat": 0.5,
-   "sheen": 0.0
-  },
-  "dough": {
-   "rough": 0.8,
-   "metal": 0.0,
    "coat": 0.0,
    "sheen": 0.0
   },
@@ -468,19 +288,7 @@
    "coat": 0.0,
    "sheen": 0.0
   },
-  "drainhole": {
-   "rough": 0.9,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
   "drybone": {
-   "rough": 0.6,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "egg": {
    "rough": 0.6,
    "metal": 0.0,
    "coat": 0.0,
@@ -492,41 +300,17 @@
    "coat": 0.0,
    "sheen": 0.0
   },
-  "enamel": {
-   "rough": 0.2,
-   "metal": 0.0,
-   "coat": 0.8,
-   "sheen": 0.0
-  },
   "enamelblue": {
    "rough": 0.2,
    "metal": 0.0,
    "coat": 0.7,
    "sheen": 0.0
   },
-  "face": {
-   "rough": 0.4,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "feather": {
-   "rough": 0.9,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.6
-  },
   "featherwhite": {
    "rough": 0.95,
    "metal": 0.0,
    "coat": 0.0,
    "sheen": 0.5
-  },
-  "firedoor": {
-   "rough": 0.5,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
   },
   "forknickel": {
    "rough": 0.22,
@@ -538,48 +322,6 @@
    "rough": 0.3,
    "metal": 0.0,
    "coat": 0.5,
-   "sheen": 0.0
-  },
-  "gbill": {
-   "rough": 0.4,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "gboard": {
-   "rough": 0.7,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "geye": {
-   "rough": 0.1,
-   "metal": 0.0,
-   "coat": 1.0,
-   "sheen": 0.0
-  },
-  "gfoot": {
-   "rough": 0.5,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "gfoot.001": {
-   "rough": 0.5,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "gglass": {
-   "rough": 0.1,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "gingham": {
-   "rough": 0.85,
-   "metal": 0.0,
-   "coat": 0.0,
    "sheen": 0.0
   },
   "glow_electric_bulb": {
@@ -686,34 +428,10 @@
    "coat": 0.6,
    "sheen": 0.0
   },
-  "gskin": {
-   "rough": 0.55,
-   "metal": 0.0,
-   "coat": 0.2,
-   "sheen": 0.0
-  },
-  "hambone": {
-   "rough": 0.5,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "hamcure": {
-   "rough": 0.35,
-   "metal": 0.0,
-   "coat": 0.5,
-   "sheen": 0.0
-  },
   "hamcure.001": {
    "rough": 0.35,
    "metal": 0.0,
    "coat": 0.5,
-   "sheen": 0.0
-  },
-  "hamtwine": {
-   "rough": 0.9,
-   "metal": 0.0,
-   "coat": 0.0,
    "sheen": 0.0
   },
   "heartblood": {
@@ -740,48 +458,6 @@
    "coat": 0.0,
    "sheen": 0.3
   },
-  "herb0": {
-   "rough": 0.9,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.4
-  },
-  "herb1": {
-   "rough": 0.9,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.4
-  },
-  "herb2": {
-   "rough": 0.9,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.4
-  },
-  "herb3": {
-   "rough": 0.9,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.4
-  },
-  "herb4": {
-   "rough": 0.9,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.4
-  },
-  "herb5": {
-   "rough": 0.9,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.4
-  },
-  "herb6": {
-   "rough": 0.9,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.4
-  },
   "honeycombtripe": {
    "rough": 0.3,
    "metal": 0.0,
@@ -794,18 +470,6 @@
    "coat": 0.35,
    "sheen": 0.0
   },
-  "iceboxnickel": {
-   "rough": 0.25,
-   "metal": 1.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "iceplate": {
-   "rough": 0.35,
-   "metal": 1.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
   "imgfloor": {
    "rough": 0.55,
    "metal": 0.0,
@@ -816,36 +480,6 @@
    "rough": 0.15,
    "metal": 0.0,
    "coat": 0.8,
-   "sheen": 0.0
-  },
-  "imgwall.001": {
-   "rough": 0.8,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "iron": {
-   "rough": 0.45,
-   "metal": 0.7,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "jarglass": {
-   "rough": 0.02,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "jelly": {
-   "rough": 0.05,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "jug": {
-   "rough": 0.3,
-   "metal": 0.0,
-   "coat": 0.5,
    "sheen": 0.0
   },
   "kitchenflesh": {
@@ -878,36 +512,6 @@
    "coat": 0.0,
    "sheen": 0.0
   },
-  "leech": {
-   "rough": 0.2,
-   "metal": 0.0,
-   "coat": 1.0,
-   "sheen": 0.0
-  },
-  "leech.001": {
-   "rough": 0.2,
-   "metal": 0.0,
-   "coat": 1.0,
-   "sheen": 0.0
-  },
-  "leech.002": {
-   "rough": 0.2,
-   "metal": 0.0,
-   "coat": 1.0,
-   "sheen": 0.0
-  },
-  "leech.003": {
-   "rough": 0.2,
-   "metal": 0.0,
-   "coat": 1.0,
-   "sheen": 0.0
-  },
-  "leech.004": {
-   "rough": 0.2,
-   "metal": 0.0,
-   "coat": 1.0,
-   "sheen": 0.0
-  },
   "leechskin": {
    "rough": 0.14,
    "metal": 0.0,
@@ -922,12 +526,6 @@
   },
   "marrowpith": {
    "rough": 0.4,
-   "metal": 0.0,
-   "coat": 0.3,
-   "sheen": 0.0
-  },
-  "meat": {
-   "rough": 0.5,
    "metal": 0.0,
    "coat": 0.3,
    "sheen": 0.0
@@ -947,84 +545,6 @@
   "nickel": {
    "rough": 0.2,
    "metal": 1.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "oakbox": {
-   "rough": 0.4,
-   "metal": 0.0,
-   "coat": 0.4,
-   "sheen": 0.0
-  },
-  "onion": {
-   "rough": 0.5,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "onion.001": {
-   "rough": 0.5,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "onion.002": {
-   "rough": 0.5,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "onion.003": {
-   "rough": 0.5,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "onion2": {
-   "rough": 0.5,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "onion2.001": {
-   "rough": 0.5,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "onion2.002": {
-   "rough": 0.5,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "onion3": {
-   "rough": 0.5,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "onion3.001": {
-   "rough": 0.5,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "onion3.002": {
-   "rough": 0.5,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "onion3.003": {
-   "rough": 0.5,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "onion3.004": {
-   "rough": 0.5,
-   "metal": 0.0,
    "coat": 0.0,
    "sheen": 0.0
   },
@@ -1050,24 +570,6 @@
    "rough": 0.1,
    "metal": 0.0,
    "coat": 0.8,
-   "sheen": 0.0
-  },
-  "pastry": {
-   "rough": 0.6,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "pic-m": {
-   "rough": 0.6,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "pic-m.001": {
-   "rough": 0.6,
-   "metal": 0.0,
-   "coat": 0.0,
    "sheen": 0.0
   },
   "pickledbeet": {
@@ -1100,48 +602,12 @@
    "coat": 0.8,
    "sheen": 0.0
   },
-  "plankjoin": {
-   "rough": 1.0,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "plankjoin.001": {
-   "rough": 1.0,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "plankjoin.002": {
-   "rough": 1.0,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "plankjoin.003": {
-   "rough": 1.0,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "pumpiron": {
-   "rough": 0.38,
-   "metal": 0.6,
-   "coat": 0.35,
-   "sheen": 0.0
-  },
   "rangesoot": {
    "rough": 0.95,
    "metal": 0.0,
    "coat": 0.0,
    "sheen": 0.0,
    "dim": 0.4
-  },
-  "roast": {
-   "rough": 0.5,
-   "metal": 0.0,
-   "coat": 0.3,
-   "sheen": 0.0
   },
   "roastbone": {
    "rough": 0.6,
@@ -1161,18 +627,6 @@
    "coat": 0.0,
    "sheen": 0.0
   },
-  "rtray": {
-   "rough": 0.4,
-   "metal": 0.7,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "rubber": {
-   "rough": 0.7,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
   "saltpork": {
    "rough": 0.35,
    "metal": 0.0,
@@ -1181,24 +635,6 @@
   },
   "samplerframe": {
    "rough": 0.45,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "scrub": {
-   "rough": 0.8,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "shaft": {
-   "rough": 0.9,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "soup": {
-   "rough": 0.2,
    "metal": 0.0,
    "coat": 0.0,
    "sheen": 0.0
@@ -1227,60 +663,6 @@
    "coat": 0.4,
    "sheen": 0.0
   },
-  "steel": {
-   "rough": 0.3,
-   "metal": 0.9,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "stone": {
-   "rough": 0.45,
-   "metal": 0.0,
-   "coat": 0.3,
-   "sheen": 0.0
-  },
-  "string": {
-   "rough": 1.0,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "string.001": {
-   "rough": 1.0,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "string.002": {
-   "rough": 1.0,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "string.003": {
-   "rough": 1.0,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "string.004": {
-   "rough": 1.0,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "string.005": {
-   "rough": 1.0,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "string.006": {
-   "rough": 1.0,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
   "stringm": {
    "rough": 0.95,
    "metal": 0.0,
@@ -1293,20 +675,8 @@
    "coat": 0.0,
    "sheen": 0.0
   },
-  "tag": {
-   "rough": 0.9,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
   "tagpaper": {
    "rough": 0.95,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "tea": {
-   "rough": 0.9,
    "metal": 0.0,
    "coat": 0.0,
    "sheen": 0.0
@@ -1316,30 +686,6 @@
    "metal": 0.0,
    "coat": 0.0,
    "sheen": 0.3
-  },
-  "teal": {
-   "rough": 0.45,
-   "metal": 0.0,
-   "coat": 0.35,
-   "sheen": 0.0
-  },
-  "tray": {
-   "rough": 0.4,
-   "metal": 0.8,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "tray2": {
-   "rough": 0.4,
-   "metal": 0.8,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "tripe": {
-   "rough": 0.7,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
   },
   "vesaliusfur": {
    "rough": 0.5,
@@ -1353,22 +699,10 @@
    "coat": 0.0,
    "sheen": 0.0
   },
-  "willow": {
-   "rough": 0.2,
-   "metal": 0.0,
-   "coat": 0.6,
-   "sheen": 0.0
-  },
   "wood": {
    "rough": 0.5,
    "metal": 0.0,
    "coat": 0.0,
-   "sheen": 0.0
-  },
-  "yellowsoap": {
-   "rough": 0.5,
-   "metal": 0.0,
-   "coat": 0.2,
    "sheen": 0.0
   },
   "yellowware": {
@@ -1380,22 +714,22 @@
  },
  "tops": {
   "shell": {
-   "fire": 3.78689,
-   "lamp": 2.02322,
-   "electric": 1.41504,
-   "sky": 1.1582
+   "fire": 5.81237,
+   "lamp": 9.33465,
+   "electric": 1.68066,
+   "sky": 1.32614
   },
   "things": {
-   "fire": 8.10156,
-   "lamp": 3.6574,
-   "electric": 1.37695,
-   "sky": 20.65625
+   "fire": 22.29852,
+   "lamp": 9.87151,
+   "electric": 15.41057,
+   "sky": 35.71875
   },
   "loose": {
-   "fire": 0.73294,
-   "lamp": 0.36841,
-   "electric": 1.8125,
-   "sky": 6.17578
+   "fire": 0.86358,
+   "lamp": 0.57824,
+   "electric": 1.98242,
+   "sky": 6.49219
   }
  },
  "lights": {

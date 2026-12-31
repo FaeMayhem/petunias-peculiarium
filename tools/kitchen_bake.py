@@ -65,7 +65,7 @@ SOLID = {'round': [[1.62, 2.28, .19], [-1.66, 2.27, .22], [2.3, 2.3, .2], [-1.75
 FINER = (('label', 2.6), ('heatdial', 3.), ('sampler', 2.2), ('kdial', 2.4), ('china', 1.6), ('copper', 1.4), ('sinkenamel', 1.3), ('nickel', 1.3), ('hidden', .2))
 DIM = {'rangesoot': .4, 'coal': .5}
 EYES = [(.1, 1.1, 1.3), (-.9, -.2, 1.3), (.8, -1.6, 1.3), (1.6, -.7, 1.4), (1.7, 1.0, 1.4), (-1.6, 1.3, 1.4), (-1.5, -1.6, 1.6), (.9, 1.3, 1.0), (-.7, 1.3, 1.0), (1.2, -1.4, .8)]
-setup('kitchen', (W, D, Hh), SOURCES, STANDS, TAPS, SOLID, dim=DIM, finer=FINER, first='baize', win=WIN, extra={'name': 'The kitchen', 'heading': 90, 'thrift': True, 'eyes': EYES})
+setup('kitchen', (W, D, Hh), SOURCES, STANDS, TAPS, SOLID, dim=DIM, finer=FINER, first='baize', win=WIN, extra={'name': 'The kitchen', 'heading': 90, 'thrift': True, 'toppct': 99.94, 'eyes': EYES})
 
 
 def build():

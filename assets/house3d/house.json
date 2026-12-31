@@ -1249,7 +1249,7 @@
   },
   "kitchen": {
    "dir": "assets/kitchen-baked/",
-   "v": "?v=1",
+   "v": "?v=2",
    "name": "The kitchen",
    "first": "baize",
    "page": "kitchen",
@@ -1320,11 +1320,22 @@
      "dresser",
      "The dresser"
     ]
-   ]
+   ],
+   "sun": {
+    "at": [
+     40.0,
+     15.0
+    ],
+    "tops": {
+     "things": 0.0491,
+     "shell": 0.04518,
+     "loose": 0.08075
+    }
+   }
   },
   "pantry": {
    "dir": "assets/pantry-baked/",
-   "v": "?v=1",
+   "v": "?v=2",
    "name": "The pantry",
    "first": "kitchendoor",
    "page": "kitchen",
