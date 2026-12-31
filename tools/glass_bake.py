@@ -76,7 +76,7 @@ def build():
     s = reset(); T = gen_textures(); HOT.clear(); rnd = random.Random(1871); M = PG.greens(T); spots = {}
     # ---- what things are made of
     ir = mat('ironpaint', (.05, .1, .075), rough=.42, metal=.25, tex=T['plaster'], scale=3, amt=.3); iron = mat('castiron', (.05, .05, .054), rough=.4, metal=.8, tex=T['plaster'], scale=3, amt=.2); lap = mat('glasslap', (.06, .09, .07), rough=.8)
-    pane = GL.glass_m('houseglass-pane', (.72, .84, .8)); teak = mat('staging', (.34, .26, .17), rough=.75, tex=T['wood'], scale=.9, amt=.45); terra = mat('terracotta', (.5, .24, .14), rough=.85, tex=T['plaster'], scale=5, amt=.45)
+    pane = GL.glass_m('houseglass-pane', (.2, .27, .24)); teak = mat('staging', (.34, .26, .17), rough=.75, tex=T['wood'], scale=.9, amt=.45); terra = mat('terracotta', (.5, .24, .14), rough=.85, tex=T['plaster'], scale=5, amt=.45)   # the pane is dark, because the page draws glass a fifth solid: a pale pane would lie over the garden like fog
     terra2 = mat('terracotta-old', (.38, .23, .16), rough=.9, tex=T['plaster'], scale=4, amt=.7); soil = M['soil']; stone = mat('sillstone', (.42, .4, .36), rough=.8, tex=T['stone'], scale=2.5, amt=.45); slate = mat('tankslate', (.1, .11, .12), rough=.45, tex=T['plaster'], scale=3, amt=.3)
     water = mat('tankwater', (.012, .03, .022), rough=.03, coat=1.); brass = mat('brass', (.62, .43, .17), rough=.28, metal=.95, tex=T['scratch'], scale=4, amt=.2); zinc = mat('zinc', (.5, .51, .5), rough=.42, metal=.85, tex=T['scratch'], scale=4, amt=.3)
     lead = mat('leadpipe', (.3, .31, .33), rough=.55, metal=.6); oak = mat('cabinetoak', (.24, .14, .07), rough=.45, coat=.35, tex=T['woodv'], scale=1.1, amt=.45); drawer = mat('drawerfront', (.3, .18, .09), rough=.45, coat=.35, tex=T['wood'], scale=1.4, amt=.4)
@@ -127,7 +127,7 @@ def build():
     wn += [box((.07, WW, .05), (RX + .025, WY, z), cream, .004) for z in (WS + .025, WS + WH / 2, WS + WH - .025)] + [box((.03, .025, WH - .05), (RX + .02, WY + q, WS + WH / 2), cream, .002) for q in (-WW / 6, WW / 6)]
     hot('diningwindowframe', *wn); light('L_house1', (RX - .3, WY, WS + WH * .55), 30, (1, .74, .44), .15)
     # ---- the sky's light: through the south glass, the west glass and the roof
-    sky_light((LX - .25, 0, (KN + TOP) / 2 - .3), (0, -math.pi / 2, 0), D, 2.3, 700, 'L_sky0'); sky_light((0, FY + .25, (KN + EV) / 2), (-math.pi / 2, 0, 0), 2.0, W, 650, 'L_sky1'); sky_light((0, 0, (TOP + EV) / 2 + .35), (-ANG, 0, 0), D, W, 2300, 'L_sky2')
+    sky_light((LX - .25, 0, (KN + TOP) / 2 - .3), (0, -math.pi / 2, 0), D, 2.3, 200, 'L_sky0'); sky_light((0, FY + .25, (KN + EV) / 2), (-math.pi / 2, 0, 0), 2.0, W, 185, 'L_sky1'); sky_light((0, 0, (TOP + EV) / 2 + .35), (-ANG, 0, 0), D, W, 650, 'L_sky2')
     # ---- hot-water pipes under the staging, from the boiler in the cellar
     pp = []
     for z in (.14, .32):

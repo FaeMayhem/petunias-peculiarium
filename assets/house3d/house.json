@@ -1382,6 +1382,42 @@
      "The long shelves"
     ]
    ]
+  },
+  "glass": {
+   "dir": "assets/glass-baked/",
+   "v": "?v=1",
+   "name": "The glasshouse",
+   "first": "door",
+   "page": "glass",
+   "wait": "Into the glasshouse…",
+   "lamps": {
+    "lamp": "The lantern"
+   },
+   "lit": [
+    "house",
+    "potion"
+   ],
+   "fixed": [
+    "house",
+    "potion"
+   ],
+   "doors": {
+    "kitchendoor": {
+     "to": "kitchen",
+     "at": "glassdoor",
+     "label": "The glazed door, back to the kitchen"
+    },
+    "gardendoor": {
+     "page": "out",
+     "label": "The garden door"
+    }
+   },
+   "arrive": {
+    "kitchendoor": "door",
+    "gardendoor": "garden"
+   },
+   "out": "kitchendoor",
+   "bright": 0.8
   }
  }
 }
