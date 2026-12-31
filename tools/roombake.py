@@ -50,6 +50,47 @@ def show_loose(only_=None, room=False):
         d = L.get(o.name[6:], {}); a = d.get('alt')
         o.hide_render = bool(a) and (room or (not d.get('first') if only_ is None or L.get(only_, {}).get('alt') != a else o.name[6:] != only_))
 
+def face_out(bm):
+    """turn every closed piece the right way out. An open one (a cut face, a label, a cloth) stays as it was made: Blender would only be guessing (31 Dec: the tag on the pie turned its back)"""
+    left = set(bm.faces)
+    while left:
+        f = left.pop(); C = {f}; st = [f]; closed = True
+        while st:
+            for e in st.pop().edges:
+                if len(e.link_faces) != 2: closed = False
+                for g in e.link_faces:
+                    if g not in C: C.add(g); st.append(g)
+        left -= C
+        if closed: bmesh.ops.recalc_face_normals(bm, faces=list(C)); continue
+        c = sum((f.calc_center_median() for f in C), Vector()) / len(C); A = sum(f.calc_area() for f in C); v = sum((f.calc_center_median() - c).dot(f.normal) * f.calc_area() for f in C) / 3
+        if v < -.02 * A ** 1.5: bmesh.ops.reverse_faces(bm, faces=list(C))                     # a nearly whole shape that is inside out (the cat, cut flat where he sits)
+
+def seen_only(o):
+    """a loose thing without the faces no visitor can see (undersides, the insides of closed shapes): they had taken over a third of the loose map. Seen from anywhere a visitor can stand, eyes at 4 ft 5 to 5 ft 5"""
+    from mathutils.bvhtree import BVHTree
+    me = o.data; bm = bmesh.new(); bm.from_mesh(me); face_out(bm); bm.to_mesh(me); bm.free(); glass = {i for i, m in enumerate(me.materials) if 'glass' in m.name}      # a jar doesn't hide what is in it
+    tree = BVHTree.FromPolygons([v.co.copy() for v in me.vertices], [tuple(p.vertices) for p in me.polygons if p.material_index not in glass]); c = [o.matrix_world @ Vector(q) for q in o.bound_box]; c = sum(c, Vector()) / 8; M = o.matrix_world.inverted()
+    E = [c + Vector((r * math.cos(a), r * math.sin(a), 0)) for r in (.5, .95, 1.7, 2.8) for a in np.linspace(0, 2 * math.pi, 16, endpoint=False)]; E = [M @ Vector((q.x, q.y, z)) for q in E if abs(q.x) < R.W / 2 - .15 and abs(q.y) < R.D / 2 - .15 for z in (1.34, 1.64)]
+    bm = bmesh.new(); bm.from_mesh(me); bm.faces.ensure_lookup_table(); gone = []
+    for f in bm.faces:
+        if f.material_index in glass: continue
+        q = f.calc_center_median(); n = f.normal; ok = False
+        for p in [q] + [q.lerp(v.co, .8) for v in f.verts]:
+            p = p + n * .0005
+            if any((e - p).dot(n) > 0 and tree.ray_cast(p, (e - p).normalized(), (e - p).length)[0] is None for e in E): ok = True; break
+        if not ok: gone.append(f)
+    print('%s: %d of %d faces never seen' % (o.name, len(gone), len(bm.faces))); bmesh.ops.delete(bm, geom=gone, context='FACES'); bm.to_mesh(me); bm.free()
+
+def bake_apart(L, img, mk_, mg):
+    """bake several meshes that share one map, each in its own circumstances: mk_(k) sets them up and bakes, with no margin. Blender's own margin would run over the pieces beside it that an earlier bake had
+    filled (31 Dec: dark blotches on the onions), so the edges are drawn out here, once, when all are in"""
+    a = None
+    for k in range(len(L)): mk_(k); b = pixels(img).copy(); a = b if a is None else np.where((b[..., :3].max(axis=2) > 0)[..., None], b, a)
+    m = a[..., :3].max(axis=2) > 0; full = m.copy()
+    for _ in range(mg):
+        w = cv2.blur(m.astype(np.float32), (3, 3)) * 9; c = np.stack([cv2.blur(np.where(m, a[..., i], 0).astype(np.float32), (3, 3)) * 9 for i in range(a.shape[2])], -1); new = ~m & (w > .5); a[new] = c[new] / w[new][:, None]; m |= new
+    return a, full
+
 def sky_light(loc, rot, w, h, energy=220, name='L_sky'):
     """the sky's light through an opening: a white area light, which the page tints and dims by the hour and the weather"""
     ld = bpy.data.lights.new(name, 'AREA'); ld.shape = 'RECTANGLE'; ld.size = h; ld.size_y = w; ld.energy = energy; ld.color = (1, 1, 1)
@@ -304,16 +345,16 @@ def finish(shell, glass, bounds=None):
             u = nt.nodes.new('ShaderNodeUVMap'); u.uv_map = 'atlas'; n = nt.nodes.new('ShaderNodeTexImage'); n.name = 'BAKE'
             nt.links.new(u.outputs['UV'], n.inputs['Vector'])
         print(o.name, sum(p.loop_total - 2 for p in o.data.polygons), 'triangles,', len(o.data.polygons), 'faces,', len(o.data.materials), 'materials')
+    for o in lo_: seen_only(o)
     if lo_:                                                                                  # the loose things' own map: every one laid out by itself, brought to one scale, packed together
         for o in lo_:
-            bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(o.data); bm.free()
             if not o.data.uv_layers: o.data.uv_layers.new(name='UVMap')
             o.data.uv_layers.active = o.data.uv_layers.new(name='atlas'); only(o); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
             bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0., area_weight=0., correct_aspect=True, scale_to_bounds=False); bpy.ops.object.mode_set(mode='OBJECT')
         bpy.ops.object.select_all(action='DESELECT')
         for o in lo_: o.select_set(True)
         bpy.context.view_layer.objects.active = lo_[0]; bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.average_islands_scale()
-        bpy.ops.uv.pack_islands(margin=.004, margin_method='ADD', shape_method='CONCAVE', rotate=False); bpy.ops.object.mode_set(mode='OBJECT')
+        bpy.ops.uv.pack_islands(margin=.0036, margin_method='ADD', shape_method='CONCAVE', rotate=False); bpy.ops.object.mode_set(mode='OBJECT')
         for o in lo_:
             for m in o.data.materials:
                 nt = m.node_tree
@@ -413,9 +454,10 @@ def open_window(M, LX, win, trim_, brass=None, curt=None, energy=220, **kw):
     sky_light((LX - sg * .2, wt, sill + wh / 2), (0, -sg * math.pi / 2, 0), ww, wh, energy); return out
 
 def under_window(LX, win, wall, wains, trim, dado, panel=False):
-    """the wall under a window, with its wainscot, skirting and rail carried across (the shell's opening runs to the floor): add it to the shell"""
+    """the wall under a window, with its wainscot, skirting and rail carried across (the shell's opening runs to the floor): add it to the shell.
+    The wainscot runs a little way behind its neighbours: their rounded edges had left a bright hairline at each side (31 Dec 2026, as in the bathroom)"""
     wt, ww, sill, wh = win; sg = 1 if LX < 0 else -1; d = min(dado, sill)
-    o = [box((.1, ww, sill), (LX - sg * .05, wt, sill / 2), wall, 0), box((.03, ww, d), (LX + sg * .015, wt, d / 2), wains, 0), box((.05, ww, .18), (LX + sg * .025, wt, .09), trim, 0)]
+    o = [box((.1, ww, sill), (LX - sg * .05, wt, sill / 2), wall, 0), box((.03, ww + .012, d - .001), (LX + sg * .0143, wt, d / 2), wains, 0), box((.05, ww, .18), (LX + sg * .025, wt, .09), trim, 0)]
     if dado < sill: o.append(box((.06, ww, .05), (LX + sg * .03, wt, dado), trim, 0))
     return o
 
@@ -506,8 +548,8 @@ def albedo():
     L = _loose_objs()
     if L:
         px = int(os.environ.get('PEC_ALB_PX', 4096)) // 2; img = bpy.data.images.new('alb-loose', px, px, alpha=True); img.generated_color = (0, 0, 0, 0)
-        for k, o in enumerate(L): o.hide_render = False; aim(o, img); only(o); bpy.ops.object.bake(type='EMIT', margin=max(2, px // 512), use_clear=k == 0)
-        a = pixels(img); cv2.imwrite(os.path.join(R.WORK, 'alb-loose.png'), cv2.cvtColor((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8), cv2.COLOR_RGBA2BGRA)); print('albedo loose', px, 'covered %.0f%%' % (100 * (a[..., 3] > .5).mean()))
+        def one(k): o = L[k]; o.hide_render = False; aim(o, img); only(o); bpy.ops.object.bake(type='EMIT', margin=0, use_clear=True)
+        a, full = bake_apart(L, img, one, max(3, px // 340)); a[..., 3] = full; cv2.imwrite(os.path.join(R.WORK, 'alb-loose.png'), cv2.cvtColor((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8), cv2.COLOR_RGBA2BGRA)); print('albedo loose', px, 'covered %.0f%%' % (100 * (a[..., 3] > .5).mean()))
 
 def bake_light(src, name):
     px = int(os.environ.get('PEC_LM_PX', 1024)); smp = int(os.environ.get('PEC_LM_SAMPLES', 96))
@@ -526,14 +568,17 @@ def bake_light(src, name):
     if name == 'loose':                                                                   # every alternative by itself, its rivals gone; the ones that are always there, all at once
         L = _loose_objs(); info = _loose_info(); alts = [o for o in L if info.get(o.name[6:], {}).get('alt')]; rest = [o for o in L if o not in alts]; mg = max(1, px // 340)
         for o in L: aim(o, img)
-        for k, grp in enumerate(([rest] if rest else []) + [[o] for o in alts]):
-            show_loose(grp[0].name[6:] if grp[0] in alts else None); bpy.ops.object.select_all(action='DESELECT')
+        G = ([rest] if rest else []) + [[o] for o in alts]
+        def one(k):
+            grp = G[k]; show_loose(grp[0].name[6:] if grp[0] in alts else None); bpy.ops.object.select_all(action='DESELECT')
             for o in grp: o.hide_render = False; o.select_set(True)
-            bpy.context.view_layer.objects.active = grp[0]; bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'}, margin=mg, use_clear=k == 0)
+            bpy.context.view_layer.objects.active = grp[0]; bpy.ops.object.bake(type='DIFFUSE', pass_filter={'INDIRECT'} if src == 'sun' else {'DIRECT', 'INDIRECT'}, margin=0, use_clear=True)
+        a = bake_apart(G, img, one, max(2, px // 256))[0][..., :3]
     else:
         show_loose(room=True); o = bpy.data.objects[name]; aim(o, img); only(o)
         bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'}, margin=8, use_clear=True)
-    a = pixels(img)[..., :3]; np.save(os.path.join(R.WORK, 'lm-%s-%s.npy' % (name, src)), a.astype(np.float16))
+    if name != 'loose': a = pixels(img)[..., :3]
+    np.save(os.path.join(R.WORK, 'lm-%s-%s.npy' % (name, src)), a.astype(np.float16))
     print('light', src, name, px, smp, 'mean %.4f max %.2f' % (a.mean(), a.max()))
 
 def ref():

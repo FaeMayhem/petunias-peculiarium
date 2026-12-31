@@ -11,6 +11,7 @@ import sys, os, math, random, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from roombake import *                     # noqa
 import props_kitchen as K
+import props_spreads as SPR
 import props_hearth as H
 import props_vault as V
 import props_medium as PM
@@ -102,7 +103,8 @@ def build():
     for z in (1.3, 1.68): hot('chinashelves', box((cw, .24, .026), ((cx0 + cx1) / 2, FY - .135, z), shelf, .004), box((cw, .012, .02), ((cx0 + cx1) / 2, FY - .225, z + .022), shelf, .002))
     for k in range(7): hot('china', *CH.plate((cx0 + .13 + k * .21, FY - .07, 1.313 + .125), .125, w, 1.32, -math.pi / 2))
     for k in range(6): hot('china', *CH.cup((cx0 + .14 + k * .25, FY - .14, 1.693), w, 1. + k))
-    hot('china', *CH.teapot((cx0 + .3, FY - .22, zc), w, -1.2), *CH.jug((cx0 + .62, FY - .2, zc), w, -.6, .17)); hot('cheese', GL.turn([(0, 0, 1), (.15, 0, 1), (.155, .006), (.15, .014, 1), (0, .014, 1)], (cx1 - .35, FY - .27, zc), shelf, 26, 1, 'board'), GL.turn([(0, 0, 1), (.09, 0, 1), (.095, .02), (.09, .07), (0, .075, 1)], (cx1 - .37, FY - .27, zc + .014), mat('cheesewax', (.55, .42, .12), rough=.5), 20, 2, 'cheese'), GL.turn([(.14, 0, 1), (.142, .01), (.12, .12), (.03, .17), (.014, .175, 1), (.016, .19), (.0, .196, 1)], (cx1 - .37, FY - .27, zc + .014), GL.glass_m('clearglass-dome', (.62, .68, .66)), 26, 2, 'dome'))
+    hot('china', *CH.teapot((cx0 + .3, FY - .22, zc), w, -1.2), *CH.jug((cx0 + .62, FY - .2, zc), w, -.6, .17)); 
+    for k, objs in enumerate(SPR.slate((cx1 - .36, FY - .27, zc), shelf, w)): loose('slate-%d' % k, objs, 'slate', k == 0)          # what is on the cold slate changes now and then (Marie, 31 Dec)
     # ---- the dumbwaiter's shaft, cased in boards, in the south-east corner; a little door to its works
     bd = mat('shaftboards', (.44, .4, .3), rough=.55, coat=.15, tex=T['woodv'], scale=2.4, amt=.18); sx0, sx1, sy = LX, -1.02, FY - .52
     shell.append(box((sx1 - sx0, FY - sy, Hh), ((sx0 + sx1) / 2, (sy + FY) / 2, Hh / 2), bd, 0)); hot('shaft', box((.42, .016, .5), ((sx0 + sx1) / 2, sy - .008, 1.35), cream, .006), box((.34, .01, .42), ((sx0 + sx1) / 2, sy - .018, 1.35), cream, .012), PM.ico(.014, ((sx0 + sx1) / 2 + .16, sy - .03, 1.35), brass, 2))

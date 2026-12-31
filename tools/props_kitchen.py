@@ -112,9 +112,9 @@ def enamel_sink(cx, BY, en, nickel, brass, china, rubber, dark, soap, wood, top=
         o += [cyl(.024, .01, (tx, BY + .041, tz), nickel, rot=RY, verts=16, bevel=.002), PM.rod((tx, BY + .04, tz), (tx, BY + .15, tz), .0135, nickel, 10), sph(.0165, (tx, BY + .15, tz), nickel), CH.tube(CH.smooth([(tx, BY + .15, tz), (tx, BY + .19, tz - .012), (tx, BY + .2, tz - .07)], 5), [.012, .0115, .0125], nickel, 9, 'spout')]
         o += cross_tap((tx, BY + .15, tz + .028), nickel, china, (0, 0, 1), 1.); S['spouts'].append([tx, BY + .2, tz - .07]); S['taps'].append([tx, BY + .15, tz + .05])
     S['basin'] = [cx, cy, top - .05, (w - .12) / 2, (d - .12) / 2, fl]; S['top'] = top; S['back'] = top + .42; S['box'] = [da, xb, BY, yb]
-    # on the rim and the board: a cake of yellow soap in a wire dish, a scrubbing brush, an enamel jug
+    # on the rim and the board: a cake of yellow soap in a wire dish, a scrubbing brush (what stands draining changes by the day: worktops() in props_spreads.py)
     sx, sy = xa + .1, ya + .035; o += [box((.085, .055, .028), (sx, sy, top + .028), soap, .01), box((.11, .07, .004), (sx, sy, top + .012), nickel, .002), box((.13, .05, .026), (da + .2, ya + .12, top + .05), wood, .008)] + [box((.008, .04, .024), (da + .145 + .012 * k, ya + .12, top + .026), dark, 0) for k in range(10)]
-    jx, jy = da + .42, cy + .08; o += [GL.turn([(0, 0, 1), (.058, 0, 1), (.064, .01), (.072, .1), (.05, .17), (.046, .2), (.054, .225, 1), (.048, .225, 1), (.041, .2), (.045, .17), (.066, .1), (0, .012, 1)], (jx, jy, top + .012), en, 24, 2, 'jug'), CH.tube(CH.smooth([(jx + .05, jy, top + .2), (jx + .1, jy, top + .18), (jx + .1, jy, top + .09), (jx + .068, jy, top + .06)], 5), [.007] * 3, en, 7, 'handle')]
+    S['drainboard'] = [da + .42, cy + .06, top + .012]
     return o, S
 
 def supply(xs, z_hot, z_cold, BY, tz, copper, lead, brass, x_from, x_cold):
@@ -153,9 +153,7 @@ def hoosier(at, ang, oak, flat, tin, en, nickel, tins, w=1.04):
     x = -.36
     for k, (pic, r, h) in enumerate(tins):
         o += [GL.turn([(0, 0, 1), (r, 0, 1), (r, h, 1), (r + .003, h + .002), (r + .003, h + .02), (r * .5, h + .03), (.012, h + .032, 1), (.012, h + .04), (.018, h + .05), (0, h + .054, 1)], (x, .05, top), en, 22, 1, 'tin'), GL.wrap(pic, r, h * .52, h * .42, r * 1.5, -math.pi / 2, (x, .05, top), 'tin%d' % k, .3)]; x += r * 2 + .035
-    # a rolling pin and the yellow bowl
-    o += [PM.rod((.05, -.24, top + .03), (.38, -.2, top + .03), .028, flat, 14)] + [PM.rod(a, b, .011, flat, 8) for a, b in (((-.03, -.25, top + .03), (.05, -.24, top + .03)), ((.38, -.2, top + .03), (.46, -.19, top + .03)))]
-    o += [GL.turn([(0, 0, 1), (.06, 0, 1), (.066, .008), (.125, .085), (.135, .1), (.133, .106, 1), (.118, .09), (.058, .014), (0, .012, 1)], (.3, .03, top), mat('yellowware', (.62, .43, .13), rough=.25, coat=.6), 28, 2, 'bowl'), PM.rod((.26, .0, top + .03), (.4, .12, top + .14), .007, flat, 7)]
+    # what is on the worktop changes by the day: worktops() in props_spreads.py
     bpy.context.view_layer.update(); return PM.place(o, at, ang), top
 
 

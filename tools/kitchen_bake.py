@@ -1,7 +1,7 @@
 """Petunia's kitchen in the realistic style (31 Dec 2026, segment 6 of the rebuild: its DESIGN, by Fable; the full bakes, taps and tests are segment 7's).
 
-17 ft square, 10 ft 6 high. The room, its flags, tiles and beams, and the table's eleven spreads come from the picture room's script (tools/room3d_kitchen.py) through roombake.adopt(); everything
-else is made again in tools/props_kitchen.py. Which way is which (the house plan): the range wall (+y) is SOUTH, the baize door's wall (-y) NORTH, the table's wall (-x) EAST, the glasshouse door's (+x) WEST.
+17 ft square, 10 ft 6 high. The room, its flags, tiles and beams come from the picture room's script (tools/room3d_kitchen.py) through roombake.adopt(); everything
+else is made again in tools/props_kitchen.py, and the table's spreads in tools/props_spreads.py (segment 7). Which way is which (the house plan): the range wall (+y) is SOUTH, the baize door's wall (-y) NORTH, the table's wall (-x) EAST, the glasshouse door's (+x) WEST.
 
 What Marie asked for (30 and 31 Dec; "Petunia's kitchen - what Marie wants in the 3D rebuild"):
   * the window is in the EAST wall now, over the table, as in Celandine's kitchen of 1871 (heading 90: it gets the real morning sun by the recipe's step 17, after the bakes);
@@ -26,6 +26,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from roombake import *                     # noqa
 import room3d_kitchen as M
 import props_kitchen as K
+import props_spreads as SPR
 import props_hearth as H
 import props_sink as PS
 import props_vault as V
@@ -57,7 +58,8 @@ STANDS = {'baize': ((-1.2, -1.95, 1.52), (.55, 2.4, 1.0), 68),           # just 
           'dresser': ((.7, .55, 1.5), (2.6, .2, 1.2), 68),
           'back': ((.1, 1.0, 1.52), (.2, -2.6, 1.25), 70)}               # from the range, looking back at the doors, the bells and the sink
 dbx = lambda t, w, h: [t - w / 2 - .08, t + w / 2 + .08, BY - .06, BY + .14, 0, h + .1]
-TAPS = {'backdoor': [LX - .06, LX + .14, EY - EW / 2 - .08, EY + EW / 2 + .08, 0, EH + .1], 'baize': dbx(BX, BW, BH), 'pantry': dbx(PX, PW, PH), 'glassdoor': [RX - .14, RX + .06, GY - GW / 2 - .08, GY + GW / 2 + .08, 0, GH + .1], 'window': [LX - .05, LX + .06, WIN[0] - WIN[1] / 2, WIN[0] + WIN[1] / 2, WIN[2], WIN[2] + WIN[3]]}
+TAPS = {'gasside': [-.99, -.54, 1.5, 2.6, 0, 1.3], 'taphot': [SX_ - .2, SX_ - .08, BY, BY + .28, 1.01, 1.2], 'tapcold': [SX_ + .08, SX_ + .2, BY, BY + .28, 1.01, 1.2],
+        'backdoor': [LX - .06, LX + .14, EY - EW / 2 - .08, EY + EW / 2 + .08, 0, EH + .1], 'baize': dbx(BX, BW, BH), 'pantry': dbx(PX, PW, PH), 'glassdoor': [RX - .14, RX + .06, GY - GW / 2 - .08, GY + GW / 2 + .08, 0, GH + .1], 'window': [LX - .05, LX + .06, WIN[0] - WIN[1] / 2, WIN[0] + WIN[1] / 2, WIN[2], WIN[2] + WIN[3]]}
 SOLID = {'round': [[1.62, 2.28, .19], [-1.66, 2.27, .22], [2.3, 2.3, .2], [-1.75, 1.05, .25]],
          'box': [[-1.4, 1.4, 1.62, 2.6], [-2.6, -.95, -1.22, .82], [-2.6, -1.9, 1.45, 2.15], [1.96, 2.6, .08, 2.02], [1.8, 2.6, -1.3, -.18], [-.25, 1.25, -2.6, -1.88]]}
 FINER = (('label', 2.6), ('heatdial', 3.), ('sampler', 2.2), ('kdial', 2.4), ('china', 1.6), ('copper', 1.4), ('sinkenamel', 1.3), ('nickel', 1.3), ('hidden', .2))
@@ -113,7 +115,6 @@ def build():
     o, zs_, sx = H.dresser(RX - .062, .1, 2.0, teal, tealb, brass, tealf); M.hot('dresser', *o); w = CH.ware(); zt = .8625; dy = lambda q: .1 + .1 + q * 1.7
     for q, z, r in ((.04, 0, .11), (.2, 0, .12), (.36, 0, .11), (.52, 0, .12), (.68, 0, .11), (.84, 0, .12), (1., 0, .11), (.12, 1, .105), (.36, 1, .115), (.6, 1, .105), (.84, 1, .115)): M.hot('dresser', *CH.plate((sx + .035, dy(q), zs_[z] + .012 + r), r, w, 1.3, math.pi))
     for q in (.08, .3, .52, .74, .96): M.hot('dresser', *CH.cup((RX - .4, dy(q), zt), w, 1.2 + q))
-    M.hot('dresser', *CH.teapot((RX - .26, dy(.2), zt), w, 2.6), *CH.jug((RX - .26, dy(.62), zt), w, 2.2, .17), *CH.ginger_jar((RX - .26, dy(.9), zt), w))
     M.hot('crock', *H.crock((2.3, 2.3, 0), .2, .46, mat('breadcrock', (.5, .4, .25), rough=.35, coat=.6, tex=T['plaster'], scale=4, amt=.3), 'jar', None, twine, 0.), GL.turn([(.19, .46, 1), (.2, .47), (.12, .5), (.03, .505, 1), (.03, .53), (.045, .545), (0, .55, 1)], (2.3, 2.3, 0), slip, 26, 2, 'lid'))
     # ---- left (east): the window over the table; the icebox and its lamp
     shell += under_window(LX, WIN, plaster, tile, trim, 1.2); M.hot('sash', *open_window(M, LX, WIN, cream, brass, cloth, cw=.24, waves=8, floor=.92, off=.17))
@@ -144,9 +145,15 @@ def build():
     M.hot('wires', *wires); M.hot('tablelight', *K.shade_lamp(px_, py_, zc_, 2.02, bg, porc, flex, brass, green, )); light('L_electric0', (px_, py_, 2.05), 70, (1, .8, .52), .03)
     M.hot('sinklight', *V.bulb_drop(bx_, by_, zc_, 2.2, bg, porc, flex, brass)); light('L_electric1', (bx_, by_, 2.24), 34, (1, .8, .52), .03)
     # ---- the loose things: the spreads (as the picture room makes them), the cat's two places, the bells
-    for o in M.SP['morning0']: bpy.data.objects.remove(o)
-    gran = mat('graniteware', (.13, .2, .3), rough=.25, coat=.6, tex=T['stone'], scale=14, amt=.5); M.SP['morning0'] = K.spread_morning(TX, TY, T0, B.get('yellowware') or mat('yellowware', (.62, .43, .13), rough=.25, coat=.6), mat('dough', (.8, .72, .55), rough=.85), mat('teacloth', (.8, .78, .72), rough=.95, sheen=.3, tex=T['nap'], scale=9, amt=.3), gran, w['glaze'], mat('egg', (.55, .36, .22), rough=.55))
+    for v in M.SP.values():
+        for o in v: bpy.data.objects.remove(o)
+    M.SP.clear()
+    gran = mat('graniteware', (.13, .2, .3), rough=.25, coat=.6, tex=T['plaster'], scale=9, amt=.7); M.SP['morning0'] = K.spread_morning(TX, TY, T0, B.get('yellowware') or mat('yellowware', (.62, .43, .13), rough=.25, coat=.6), mat('dough', (.8, .72, .55), rough=.85), mat('teacloth', (.8, .78, .72), rough=.95, sheen=.3, tex=T['nap'], scale=9, amt=.3), gran, w['glaze'], mat('egg', (.55, .36, .22), rough=.55))
+    M.SP.update(SPR.spreads(TX, TY, T0, w))                                                     # the other ten, remade in the same pattern (Marie, 31 Dec)
     for nme, objs in M.SP.items(): loose('spread-' + nme, objs, 'spread', nme == 'morning0')
+    # the worktops change every day (Marie, 31 Dec: "items in kitchens in particular should change every day"): three sets for each, one shown, picked from the date by the page
+    for nme, sets in SPR.worktops(((RX - .375, -.74, 0), -math.pi / 2, top), ((RX - .26, zt), dy), S2['drainboard'], w).items():
+        for k, objs in enumerate(sets): loose('%s-%d' % (nme, k), objs, nme, k == 0)
     fur = mat('vesaliusfur', (.05, .034, .026), rough=.5, sheen=.6, tex=T['nap'], scale=30, amt=.3); eye = mat('cateye', (.8, .62, .08), rough=.1, coat=1); pup = mat('catpupil', (0, 0, 0), rough=.1)
     cx_, cy_, cz_ = spots['cat']; M.hot('catblanket', *V.folded(cx_, cy_, cz_, .27, .44, 2, mat('catblanket', (.34, .07, .06), rough=1., sheen=.5, tex=T['nap'], scale=6, amt=.4), .04)); spots['cat'] = [cx_, cy_, cz_ + .036]
     loose('cat-up', K.cat_asleep(spots['cat'], 4.4, fur), 'cat', True); loose('cat-down', K.cat_sitting(spots['catdown'], 2.4, fur, eye, pup), 'cat')

@@ -1289,7 +1289,18 @@
    },
    "bright": 1.2,
    "out": "baize",
-   "coals": true
+   "coals": true,
+   "spots": {
+    "dish": [
+     1.06,
+     1.42
+    ],
+    "stomach": [
+     2.37,
+     0.215,
+     0.8625
+    ]
+   }
   },
   "pantry": {
    "dir": "assets/pantry-baked/",

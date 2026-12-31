@@ -16,6 +16,7 @@ export function spin(el, url, opts = {}) {
   scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .9;
   const key = new THREE.DirectionalLight(0xdfe8ff, 2.2); key.position.set(-1, 2, 2); scene.add(key);       // the cold light of an icebox
   scene.add(new THREE.HemisphereLight(0xffffff, 0x404850, .6));
+  if (opts.dim) { scene.environmentIntensity *= opts.dim; key.intensity *= opts.dim; scene.children.forEach(l => { if (l.isHemisphereLight) l.intensity *= opts.dim; }); }      // the 3D kitchen's icebox: less light, so the colors hold
   const cam = new THREE.PerspectiveCamera(32, w / h, .001, 20), pivot = new THREE.Group(); scene.add(pivot);
   let yaw = .6, tip = .25, drag = null, alive = true, last = performance.now();
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;

@@ -49,18 +49,23 @@ def smooth(a, g, r):
 
 def bounce(alt=40., off=15.):
     px = int(os.environ.get('PEC_LM_PX', 1024)); smp = int(os.environ.get('PEC_LM_SAMPLES', 128)); tops = {}
-    for name in ('things', 'shell'):
+    has_loose = 'loose' in RB.opened()                               # a room with loose things (Petunia's kitchen): they get the bounce too, each with its rivals gone (31 Dec)
+    for name in ('things', 'shell') + (('loose',) if has_loose else ()):
         f = os.path.join(R.WORK, 'lm-%s-sun.npy' % name)
+        if name == 'loose' and not os.path.exists(f):
+            was = RB.opened
+            def with_sun(): s = was(); add_sun(alt, off, 1.); return s
+            RB.opened = with_sun; RB.bake_light('sun', 'loose'); RB.opened = was
         if not os.path.exists(f):
             s = RB.opened(); s.cycles.samples = smp; s.cycles.use_denoising = False; s.cycles.use_adaptive_sampling = False; s.cycles.sample_clamp_indirect = float(os.environ.get('PEC_CLAMP', 8))
-            RB.sources(s, ()); add_sun(alt, off, 1.); matt()
+            RB.sources(s, ()); add_sun(alt, off, 1.); matt(); RB.show_loose(room=True)
             o = bpy.data.objects[name]; img = bpy.data.images.new('lm', px, px, alpha=False, float_buffer=True); img.colorspace_settings.name = 'Non-Color'
             RB.aim(o, img); RB.only(o)
             bpy.ops.object.bake(type='DIFFUSE', pass_filter={'INDIRECT'}, margin=8, use_clear=True)      # only what has bounced: the page draws the patch itself
             a = RB.pixels(img)[..., :3]; np.save(f, a.astype(np.float16)); print('sun bounce', name, px, smp, 'mean %.4f max %.2f' % (a.mean(), a.max()))
         a = np.nan_to_num(np.load(f).astype(np.float32), nan=0., posinf=0., neginf=0.); lum = a.max(axis=2); mk = lum > 0
         top = float(np.percentile(lum[mk], 99.8)) if mk.any() else 1.
-        if int(os.environ.get('PEC_SMOOTH', 0)):      # a small window's bounce comes out blotchy: PEC_SMOOTH=9 (the bathroom) evens it out, guided by the clean sky map so edges stay
+        if int(os.environ.get('PEC_SMOOTH', 0)) and name != 'loose':      # a small window's bounce comes out blotchy: PEC_SMOOTH=9 (the bathroom) evens it out, guided by the clean sky map so edges stay
             a = smooth(a, np.load(f.replace('-sun', '-sky')).astype(np.float32), int(os.environ['PEC_SMOOTH'])); lum = a.max(axis=2); mk = lum > 0; top = float(np.percentile(lum[mk], 99.8)) if mk.any() else 1.
         e = cv2.medianBlur(np.cbrt(np.clip(a / top, 0, 1)), 3); e = cv2.bilateralFilter(e, 7, .05, 2.2); e = cv2.bilateralFilter(e, 5, .035, 1.6)
         q = np.clip(e * 255 + np.random.default_rng(5).uniform(-.5, .5, e.shape), 0, 255).astype(np.uint8)

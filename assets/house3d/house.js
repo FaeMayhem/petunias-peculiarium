@@ -15,7 +15,7 @@ import { Reflector } from '../vendor/three/Reflector.js';
 import { MeshoptDecoder } from '../vendor/three/meshopt_decoder.module.js';
 
 const $ = id => document.getElementById(id);
-const HV = '?v=16', MAXL = 4;                                             // MAXL: baked lights a room may add up besides the sky (the shader's vec4); group lamps in the bake if a room has more
+const HV = '?v=17', MAXL = 4;                                             // MAXL: baked lights a room may add up besides the sky (the shader's vec4); group lamps in the bake if a room has more
 /* how solid a glass is, seen straight on and at its edge, where you look through more of it (tools/props_glass.py names them). A lamp's shine on it is always solid. */
 const GLASS = { clearglass: [0.07, 0.5], spiritglass: [0.16, 0.5], greenglass: [0.6, 0.97], brownglass: [0.62, 0.97], decanterglass: [0.12, 0.5], rubyglass: [0.42, 0.9], bottleglass: [0.12, 0.5], lanternglass: [0.1, 0.45] };
 /* a clear drink (see drinkBody): how much the room seen through it is blurred, how strongly light gathers on its far side and how tightly, and a little glow of its own */
@@ -402,7 +402,7 @@ async function main(firstRoom) {
     return r.info.stands[r.spec.first || 'door'] || { at: r.info.stand, look: r.info.look, fov: r.info.fov };
   }
   function unloadRoom() {
-    const r = R; if (!r) return; R = null; HOUSEHOLD.hush(); r.walk = r.turn = null; clearInterval(r.timer); clearInterval(r.steamer);
+    const r = R; if (!r) return; R = null; HOUSEHOLD.hush(); r.walk = r.turn = null; clearInterval(r.timer); clearInterval(r.steamer); (r.timers || []).forEach(clearTimeout);
     scene.remove(r.root); if (r.mirror) { scene.remove(r.mirror); r.mirror.getRenderTarget().dispose(); r.mirror.material.dispose(); r.mirror.geometry.dispose(); }
     r.outside.forEach(o => { scene.remove(o); o.geometry.dispose(); o.material.dispose(); }); r.flames.forEach(m => { scene.remove(m); m.geometry.dispose(); m.material.dispose(); });
     r.props.forEach(p => scene.remove(p.mesh)); r.panels.forEach(p => p.el.remove()); r.disposables.forEach(d => { try { d.dispose(); } catch (e) {} });
@@ -672,7 +672,7 @@ async function main(firstRoom) {
     const r = R; r.on[src] = v; keep(r.id, r.on);
     if (src === 'fire') r.flames.forEach(m => { m.visible = v > 0 && !r.banked; });
     const row = $('pb-lamp-' + src); if (row) { row.querySelector('button').setAttribute('aria-pressed', v > 0 ? 'true' : 'false'); const s = row.querySelector('input'); if (s) s.value = Math.round(v * 100); }
-    shine(r); eye(); if (r.run) r.run(); draw(); if (!quiet) darkness(r, true);
+    if (r.onset) r.onset(src, v); shine(r); eye(); if (r.run) r.run(); draw(); if (!quiet) darkness(r, true);
   }
   function lampsPanel(r) {
     const box = $('pb-lamps'); box.textContent = '';
@@ -742,7 +742,7 @@ async function main(firstRoom) {
         use: () => { if (!S.collectOrgan(w.organ)) return; say(o[1]); takeAway(r, k); setTimeout(() => { if (R === r) say('Down to the laboratory with it. No. ' + w.n + ' of twenty-three. Your ledger has the chart.'); }, 6500); } })); });
     if (K && K.here && spots.bottle && HOUSEHOLD.keeping() && K.here(houseName(r.id))) out.push(stand3(r, SAY, { k: 'herbottle', at: spots.bottle, h: 0.13, shape: 0.5, pics: [['assets/house/vial-prussian.png?v=3d1', 0, 0, 1, 1]], label: 'Her potion bottle, full, the cork in',
       use: () => { const t = K.coax('potion'); if (t) say(t); if (!K.here(houseName(r.id))) takeAway(r, 'herbottle'); } }));
-    if (r.id === 'bath') plumbing(r, SAY, out); if (r.id === 'wing') lodgers(r, SAY, out); if (spots.ball) ballFog(r, spots.ball); if (spots.story) story(r, spots.story); if (spots.press) out.push(press(r, SAY, spots.press));
+    if (r.id === 'bath') plumbing(r, SAY, out); if (r.id === 'wing') lodgers(r, SAY, out); if (r.id === 'kitchen') kitchen(r, SAY, out); if (r.id === 'pantry') daily(r, SAY, out, 'slate', 5); if (spots.ball) ballFog(r, spots.ball); if (spots.story) story(r, spots.story); if (spots.press) out.push(press(r, SAY, spots.press));
     return out;
   }
 
@@ -858,6 +858,93 @@ async function main(firstRoom) {
         HOUSEHOLD.card('The shower', [[moths ? 'Spiders again, please' : 'From now on, moths instead of spiders', () => { HOUSEHOLD.keep('pec-moths', moths ? null : '1'); say(moths ? 'Spiders it is. Brave of you.' : 'Moths from now on. Petunia says they’re more decorative anyway.'); }]], { list: 'ul', head: moths ? 'Rinsed away. The moths go up the chimney, offended.' : 'Rinsed off and down the drain. They’ll be back; they like the damp.' }); }];
       out.push({ k: 'spiders', id: 'spiders', box: new THREE.Box3(Y([at[0] - 0.2, at[1] + 0.02, at[2]]), Y([at[0] + 0.2, at[1] - 0.03, at[2] + 1.4])) }); later(() => say(moths ? 'The shower head coughs, and out come moths. Dozens.' : 'The shower head coughs, and out come spiders. Lots. Turn it on to rinse them away.'), 900);
     }
+  }
+
+  /* ---------- the kitchen works (as in rooms.js, 16 to 21 Dec, and new things for its taps, heater and floor drain, 31 Dec): the table's spread by the hour and the day, the range stoked or banked with
+     Vesalius up on its warm end or put out by it, the kettle, two taps and a plug, the heater, nine bells, the dumbwaiter, the icebox, and the Lodger Below. Kept in pec-kitchen, the picture kitchen's own
+     place. What moves is a loose thing swung or swapped (roombake.loose), or drawn here; nothing runs unless something is moving. ---------- */
+  const clockNow = () => { const d = new Date(q.get('hourt') ? q.get('hourt') + ':00-05:00' : Date.now()), f = o => new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', ...o }).format(d), ymd = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(d); return { hour: +f({ hour: 'numeric', hourCycle: 'h23' }), wd: f({ weekday: 'short' }), day: Math.floor(Date.parse(ymd + 'T00:00:00Z') / 864e5) }; };
+  function spreadNow() { const t = clockNow(), h = t.hour, slot = h >= 5 && h < 11 ? 'morning' : h >= 11 && h < 14 ? 'midday' : h >= 14 && h < 18 ? 'afternoon' : h >= 18 && h < 23 ? 'evening' : 'night'; return t.wd === 'Sat' && slot === 'evening' ? 'saturday' : slot + t.day % 2; }      // rooms.js's own rule
+  /* one of several loose things that take each other's place: show it, and make it what a tap there finds */
+  function swapIn(r, SAY, out, id, key, label, use) {
+    if (!q.get('loose')) r.show(key); else key = r.shown(r.info.loose[key].alt) || key; SAY[id] = [label, use]; const b = r.info.loose[key].box, o = { k: id, id, box: new THREE.Box3(Y([b[0], b[3], b[4]]), Y([b[1], b[2], b[5]])) };
+    if (out) out.push(o); else { r.boxes = r.boxes.filter(x => x.id !== id); [...$('pb-list').children].forEach(x => { if (x.dataset.k === id) x.remove(); }); bring(r, o); } return key;
+  }
+  /* what stands on a worktop changes by the day (Marie, 31 Dec): set n of `alt` for `every` days, then the next */
+  function daily(r, SAY, out, alt, every, shift = 0) { const L = KITCHEN.sets[alt], n = Math.floor((clockNow().day + shift) / every) % L.length; swapIn(r, SAY, out, 'on' + alt, alt + '-' + n, L[n][0], () => say(L[n][1])); }
+  function kitchen(r, SAY, out) {
+    const st = HOUSEHOLD.kept('pec-kitchen'), save = () => HOUSEHOLD.keep('pec-kitchen', st), S = { ...(r.info.spots || {}), ...(r.spec.spots || {}) }, { tone, noise, water } = HOUSEHOLD, W = r.works = {}, quiet = calm || still, tm = r.timers = [], later = (f, ms) => tm.push(setTimeout(() => { if (R === r) f(); }, ms)), chance = q.get('lodger');
+    const put = (k, g, at, tint, opacity, o = {}) => { const m = new THREE.MeshBasicMaterial({ transparent: true, opacity, depthWrite: false, ...o }), mesh = new THREE.Mesh(g, m); mesh.position.copy(Y(at)); mesh.visible = false; mesh.renderOrder = 1; r.disposables.push(g, m); scene.add(mesh); r.props.push({ k, mesh, at, tint, wet: !!o.envMap }); return mesh; };
+    const over = (ms, f, done) => { if (quiet) { f(1); draw(); if (done) later(done, 60); return; } const t0 = performance.now(); (function go(t) { if (R !== r) return; const k = Math.min(1, Math.max(0, (t - t0) / ms)); f(k); draw(); if (k < 1) requestAnimationFrame(go); else if (done) done(); })(t0); };
+    // the table, and the worktops
+    let spread = ''; const lay = first => { const n = spreadNow(); if (n === spread) return; const k = swapIn(r, SAY, first, 'spread', 'spread-' + n, '', () => say(KITCHEN.spread[spread][0])); spread = q.get('loose') ? k.slice(7) : n; SAY.spread[0] = 'On the table: ' + KITCHEN.spread[spread][0].split('.')[0].toLowerCase(); [...$('pb-list').children].forEach(b => { if (b.dataset.k === 'spread') b.textContent = SAY.spread[0]; }); };
+    lay(out); r.tick = () => lay(null); daily(r, SAY, out, 'hoosier', 1); daily(r, SAY, out, 'tea', 1, 1); daily(r, SAY, out, 'drain', 1, 2);
+    // the range, and Vesalius. Banked, it keeps a red heart and he sleeps on its warm end; stoked, he goes down and sulks
+    const BANK = 0.35, stoked = () => r.on.fire > 0.6; let shooed = false, backT = 0; if (st.stoked != null || !saved('kitchen')) r.on.fire = st.stoked ? 1 : BANK;
+    const cat = first => { const dn = stoked() || shooed; swapIn(r, SAY, first, 'cat', dn ? 'cat-down' : 'cat-up', dn ? 'Vesalius, the cat, on the floor' : 'Vesalius, the cat, asleep on the warm end of the range. Tap to shoo him off', () => W.cat()); }; cat(out);
+    r.onset = (src, v) => { if (src !== 'fire') return; const was = !!st.stoked; st.stoked = v > 0.6; save(); if (was !== st.stoked) cat(null); };
+    W.range = () => { const up = !stoked(); set('fire', up ? 1 : BANK);
+      if (up) { later(() => { tone(620, 0.12, 'triangle', 0.03, 900); tone(90, 0.15, 'sine', 0.04); }, 250); noise(0.5, 300, 0.12); later(() => noise(1.4, 700, 0.05), 300); say(pick('rngu', ['Coal on, damper open. Hear it roar? It eats more than the lodgers.', 'Stoked. The oven bakes bread. It’s for other things too, at low heat, for a long time.'])); }
+      else { noise(0.6, 500, 0.06); say(pick('rngd', ['Banked down for the night. It keeps a little red heart in there, always.', 'Damper shut. The cat will complain.'])); } };
+    W.cat = () => {
+      if (!stoked() && !shooed) { shooed = true; tone(90, 0.5, 'sawtooth', 0.025, 50); cat(null); say(pick('shoo', ['Off! He goes, but slowly, so you know it was his idea.', 'Down he jumps. He’ll sit by the dresser and stare at you until you feel it.', 'Shooed. He lands without a sound and washes a paw at you.']));
+        clearTimeout(backT); tm.push(backT = setTimeout(() => { if (R !== r) return; shooed = false; if (!stoked()) cat(null); }, 30000)); return; }
+      tone(70, 0.9, 'sawtooth', 0.02, 60);
+      if (stoked()) { say(pick('catd', ['Down on the floor, sulking. He likes the range warm, not on fire.', 'He’ll be back up the moment it’s banked. He keeps an eye on it.'])); return; }
+      const h = clockNow().hour; say(h < 6 ? pick('catn', ['He says he hasn’t eaten. It’s after midnight. He has. Rule three.', 'Don’t. He’s had two suppers and a moth.']) : pick('catfl', ['He’s on the floor, sulking. Give him a minute and he’ll be back up.', 'Not speaking to you. He’ll be back on the range when you’re not looking.', 'Vesalius. Named for the anatomist. He has opinions about bones too, mostly that they’re for him.'])); };
+    // steam: from the kettle's spout, and off the sink when the water is hot
+    const soft = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), l = g.createRadialGradient(32, 32, 2, 32, 32, 31); l.addColorStop(0, 'rgba(255,255,255,.9)'); l.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = l; g.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); r.disposables.push(t); return t; })();
+    const cloud = (k, at, size, n) => { const P = Array.from({ length: n }, (_, i) => { const m = put(k + i, new THREE.PlaneGeometry(size, size), at, null, 0, { map: soft }); r.props[r.props.length - 1].turn = true; m.renderOrder = 4; m.userData.at = i / n; return m; }), base = Y(at); let run = 0;
+      const drift = (d, lv) => P.forEach((m, i) => { const t = m.userData.at = (m.userData.at + d) % 1; m.position.set(base.x + (i % 2 ? 1 : -1) * t * size * 0.3, base.y + t * size * 2.4, base.z); m.scale.setScalar(0.35 + t * 0.95); m.material.opacity = 0.42 * lv * Math.sin(Math.PI * t); });
+      return ms => { const me = ++run; P.forEach(m => { m.visible = true; }); r.weights(); if (quiet) { drift(0, 1); draw(); later(() => { P.forEach(m => { m.visible = false; }); draw(); }, ms); return; }
+        const t0 = performance.now(); let last = t0; (function go(t) { if (R !== r || me !== run) return; const k = (t - t0) / ms; if (k >= 1) { P.forEach(m => { m.visible = false; }); draw(); return; } if (t - last > 45) { drift((t - last) / 1700, Math.min(1, k * 8, (1 - k) * 4)); last = t; draw(); } requestAnimationFrame(go); })(t0); }; };
+    const kettleSteam = cloud('ksteam', S.steam, 0.16, 5); let boiling = false;
+    W.kettle = () => { if (!stoked()) { tone(300, 0.2, 'triangle', 0.02); say(pick('ktlc', ['Cold. The range is banked down. Stoke it first.', 'Nothing boils on a banked range. Not even tempers.'])); return; } if (boiling) return; boiling = true; water(1.5, 600, 0.03); say('On to boil. Give it a moment.');
+      later(() => { kettleSteam(9000); tone(1400, 2.2, 'sine', 0.03, 1900); later(() => tone(1900, 1.2, 'sine', 0.025, 2100), 2000); say(pick('ktl', ['There she blows. Tea’s in the pantry cabinet in your room.', 'Boiled. This kettle is for emergencies, and for the cat.', 'Whistling. Take it off before Atticus complains about the noise. He will.'])); later(() => { boiling = false; }, 9000); }, 3500); };
+    // the sink: a hot tap and a cold one, a basin that fills, a plug
+    const [bx, by, bz, ba, bb, fl] = S.basin, rr = 0.05, shape = new THREE.Shape(); shape.moveTo(-ba + rr, -bb); shape.lineTo(ba - rr, -bb); shape.quadraticCurveTo(ba, -bb, ba, -bb + rr); shape.lineTo(ba, bb - rr); shape.quadraticCurveTo(ba, bb, ba - rr, bb); shape.lineTo(-ba + rr, bb); shape.quadraticCurveTo(-ba, bb, -ba, bb - rr); shape.lineTo(-ba, -bb + rr); shape.quadraticCurveTo(-ba, -bb, -ba + rr, -bb);
+    const flat = new THREE.ShapeGeometry(shape, 6); flat.rotateX(-Math.PI / 2); const top = fl + (bz - fl) * 0.62, pool = put('pool', flat, [bx, by, top], [0.34, 0.62, 0.62], 0.5, { envMap: r.cubeRT.texture, combine: THREE.MixOperation, reflectivity: 0.3 }), level = k => { pool.position.y = fl + 0.006 + (top - fl - 0.006) * k; pool.material.opacity = 0.28 + 0.26 * k; };
+    const jets = S.spouts.map(([x, y, z], i) => put('jet' + i, new THREE.CylinderGeometry(0.0062, 0.0078, 1, 9), [x, y, (z + fl) / 2], [0.95, 1.05, 1.1], 0.55)), fall = (i, to) => { const z = S.spouts[i][2] - 0.012, l = z - to; jets[i].scale.y = l; jets[i].position.y = to + l / 2; }, sinkSteam = cloud('ssteam', [bx, by, bz - 0.12], 0.34, 5);
+    const pilot = r.solids.find(o => o.userData.stuff === 'glow_fire_pilot'); const heater = () => { if (pilot) pilot.visible = !!st.gey; draw(); }; heater(); level(1); pool.visible = !!st.sink; let busyTap = false;
+    const run = i => { if (busyTap) return; if (st.sink) { say(pick('sinkfull', ['It’s full. Pull the plug first.', 'Any more and it’s the floor’s turn.'])); return; } busyTap = true; const hot = i === 0 && !!st.gey; tone(520, 0.12, 'square', 0.012, 380); water(3.4, hot ? 1500 : 1900, 0.12); jets[i].visible = pool.visible = true; level(0); r.weights();
+      over(3400, k => { level(k); fall(i, pool.position.y); }, () => { jets[i].visible = false; st.sink = 1; save(); busyTap = false; if (hot) sinkSteam(7000); draw(); }); say(i === 1 ? pick('tapc', KITCHEN.tapcold) : hot ? pick('taph', KITCHEN.taphot) : pick('taphc', KITCHEN.taphotout)); };
+    W.taphot = () => run(0); W.tapcold = () => run(1);
+    const arm = (k, at, h, o) => { const p = stand3(r, SAY, { k, at: [at[0], at[1], at[2] - (quiet ? 0 : h)], h, shape: 300 / 640, pics: [['assets/rooms/kitchen-tentacle.png?v=1', 0, 0, 1, 1]], label: o.label || '', use: o.use || (() => {}) }), m = r.props.find(q2 => q2.k === k).mesh, y0 = at[2]; let sway = !quiet;       // one great arm: up out of the hole, swaying, and down again. What is below the floor of the sink, or the flags, is hidden by them
+      if (!quiet) { over(900, e => { m.position.y = y0 - h * (1 - (1 - (1 - e) ** 3)); }); const t0 = performance.now(); (function wave(t) { if (R !== r || !sway || !r.props.some(q2 => q2.k === k)) return; m.rotation.z = 0.07 * Math.sin((t - t0) / 420); draw(); requestAnimationFrame(wave); })(t0); }
+      p.down = done => { sway = false; const y1 = m.position.y; over(700, e => { m.position.y = y1 - h * e * e; }, () => { takeAway(r, k); if (done) done(); }); }; p.box = new THREE.Box3(Y([at[0] - 0.16, at[1] + 0.12, at[2]]), Y([at[0] + 0.16, at[1] - 0.12, at[2] + h])); return p; };
+    const taken = (thing, where) => { let t = HOUSEHOLD.kept('pec-lodger-took'), l = HOUSEHOLD.kept('pec-lodger'); t = Array.isArray(t) ? t : []; l = Array.isArray(l) ? l : []; t.push([thing, Date.now()]); l.push([where, Date.now()]); HOUSEHOLD.keep('pec-lodger-took', t.slice(-12)); HOUSEHOLD.keep('pec-lodger', l.slice(-30)); };
+    W.sink = () => { if (busyTap) return; if (!st.sink) { run(1); return; } busyTap = true; water(2.4, 800, 0.14, true); st.sink = 0;
+      const done = () => { pool.visible = false; busyTap = false; draw(); };
+      if (chance === 'sink' || ((!st.tent || Math.random() < 0.4) && !quiet)) { st.tent = 1; save(); const thing = KITCHEN.spread[spread][1]; taken(thing, 'sink'); tone(70, 1.4, 'sawtooth', 0.03, 45); over(1200, k => level(1 - k), () => { pool.visible = false; draw(); }); const a = arm('sinkarm', [bx, by, fl], 0.72, {}); r.weights(); later(() => a.down(done), 3000); say('Plug out, and the water goes, and something comes up the other way. It takes ' + thing + ' off the table and goes back down with it. The Lodger Below. It always gives things back, eventually. Check the drain in the yard.'); return; }
+      save(); over(2400, k => level(1 - k), done); say(pick('sinkd', ['Plug out. It goes to the drain, then the sewer, then the harbour. Everything in Boston ends up in the harbour.', 'Empty. Rinse the jar before you put it back.'])); };
+    W.heater = () => { st.gey = !st.gey; save(); if (st.gey) { tone(70, 0.3, 'sawtooth', 0.05, 40); later(() => { noise(0.9, 500, 0.12); heater(); }, 220); say(pick('kgey', KITCHEN.heateron)); } else { noise(0.4, 900, 0.05); heater(); say(pick('kgeyo', KITCHEN.heateroff)); } };
+    // the drain in the floor (Marie, 31 Dec: "Tentacles should come out of there sometimes"): about one visit in five, a little after you come in, or if you stand there tapping it
+    let up = null; const D = S.floordrain, rise = () => { if (up || busyTap) return; up = arm('drainarm', [D[0], D[1], 0], 0.62, { label: 'A tentacle, up through the drain in the floor. Tap to send it back down', use: () => { if (!up) return; const u = up; up = null; tone(60, 0.6, 'sine', 0.05, 40); water(1.1, 260, 0.1, true); u.down(); say(pick('drdn', KITCHEN.draindown)); } }); bring(r, up); tone(80, 1, 'sawtooth', 0.03, 50); noise(0.25, 2400, 0.05); say(pick('drup', KITCHEN.drainup)); later(() => { if (up) { const u = up; up = null; u.down(); say(KITCHEN.drainleft); } }, 26000); };
+    let prod = 0; W.floordrain = () => { if (up) return; tone(900, 0.08, 'square', 0.02); if (++prod >= 3 && !quiet) { prod = 0; rise(); return; } say(pick('drain', KITCHEN.drain)); };
+    if (chance === 'drain') later(rise, 400); else if (!quiet && Math.random() < 0.2) later(rise, 9000 + Math.random() * 14000);
+    // the bells: each swings on its own spring; now and then one rings by itself
+    const swing = (k, big) => { const n = r.loose['bell-' + k]; if (!n || quiet) return; const t0 = performance.now(), z0 = n.userData.z0 == null ? (n.userData.z0 = n.rotation.z) : n.userData.z0, me = n.userData.run = (n.userData.run || 0) + 1; (function go(t) { if (R !== r || n.userData.run !== me) return; const s = (t - t0) / 1000; n.rotation.z = z0 + (s < 2.6 ? big * Math.exp(-s * 1.5) * Math.sin(s * 15) : 0); draw(); if (s < 2.6) requestAnimationFrame(go); })(t0); };
+    const ring = (k, still_) => { swing(k, 0.5); const f = k === 8 ? 1180 : 1500 + k * 70; for (let i = 0; i < (k === 8 ? 5 : 3); i++) later(() => { tone(f, 0.9, 'triangle', 0.022); tone(f * 2.7, 0.35, 'sine', 0.006); }, i * 170); if (!still_) say(pick('bell' + k, KITCHEN.bells[k][1])); };
+    KITCHEN.bells.forEach((b, k) => { const id = 'bell' + k, x = r.info.loose['bell-' + k].box; SAY[id] = [k === 8 ? 'The ninth bell on the bell board. Its plaque is painted over' : 'The bell board: the bell for ' + b[0], () => ring(k)]; out.push({ k: id, id, box: new THREE.Box3(Y([x[0], x[3], 2.53]), Y([x[1], x[2] - 0.03, x[5]])) }); });
+    if (chance === 'bell' || (!quiet && !chance && Math.random() < 0.45)) later(() => { if (up) return; const k = Math.random() < 0.12 ? 8 : Math.floor(Math.random() * 8); ring(k, true); later(() => say(k === 8 ? 'Did you hear that? Don’t look at the board. Look at me.' : 'There goes ' + KITCHEN.bells[k][0] + '. Nobody here rang it. Nobody here ever does.'), 900); }, 5000 + Math.random() * 7000);
+    // the dumbwaiter: a box on ropes behind the half-open hatch
+    const [dx, dy, dz, dw, dh] = S.dw, crate = put('crate', new THREE.PlaneGeometry(dw * 0.92, dh * 0.8), [dx, dy, dz], [0.42, 0.26, 0.13], 1, { transparent: false, depthWrite: true }); crate.rotation.y = Math.PI; crate.visible = true; let tug = false; const ride = k => { crate.position.y = dz - dh * 0.06 + dh * 1.9 * k; crate.visible = k < 0.55; }; ride(0);
+    const send = i => { if (tug) return; tug = true; say('Creak… creak… creak…'); if (i === 'ring') { tone(1500, 0.5, 'sine', 0.04); later(() => tone(1500, 0.5, 'sine', 0.04), 400); } [0, 1, 2, 3].forEach(n => later(() => tone(150 + n * 10, 0.3, 'sawtooth', 0.012, 110), 300 + n * 450)); over(1000, ride, () => later(() => over(900, k => ride(1 - k)), 200));
+      later(() => { tug = false; tone(120, 0.2, 'square', 0.03); const one = l => l[Math.floor(Math.random() * l.length)]; say(i === 'ring' || Math.random() < 0.12 ? (i === 'ring' ? '' : 'Before it comes back, something else comes down instead. ') + one(KITCHEN.dwdown) : one(KITCHEN.dw[i][1])); }, 2300); };
+    W.dumbwaiter = () => { tone(160, 0.7, 'sawtooth', 0.015, 120); HOUSEHOLD.card('The dumbwaiter', KITCHEN.dw.map((d, i) => ['Send up: ' + d[0], () => send(i)]).concat([['Ring the bell', () => send('ring')]]), { list: 'ul', head: 'A box on ropes that goes up to the rooms. Put something in, give it a tug, and see what comes down. Or ring the bell.' }); };
+    W.icebox = () => { creak(); fridge(); };
+    // Keeping House: Vesalius's dish by the range
+    const K = window.PeculiariumKeeping; if (K && K.dish && HOUSEHOLD.keeping()) { let filled = false; const [px, py] = S.dish, c = document.createElement('canvas'); c.width = 128; c.height = 96; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; r.disposables.push(t); const g = c.getContext('2d'), paint = () => { g.clearRect(0, 0, 128, 96); const e = (x, y, a, b, col) => { g.fillStyle = col; g.beginPath(); g.ellipse(x, y, a, b, 0, 0, 7); g.fill(); }; e(64, 74, 60, 18, 'rgba(0,0,0,.35)'); g.fillStyle = '#c9b48a'; g.beginPath(); g.moveTo(8, 42); g.lineTo(22, 78); g.lineTo(106, 78); g.lineTo(120, 42); g.fill(); e(64, 78, 42, 9, '#b8a27a'); e(64, 42, 56, 19, '#e4d5ae'); e(64, 44, 48, 14, '#8d7a55'); if (filled) { e(58, 42, 30, 8, '#9a5a3a'); e(76, 40, 16, 6, '#b87a52'); } t.needsUpdate = true; }; paint();
+      const m = put('dish', new THREE.PlaneGeometry(0.2, 0.15), [px, py, 0.065], null, 1, { map: t }); m.visible = true; r.props[r.props.length - 1].turn = true; SAY.dish = ['Vesalius’s dish, by the range', () => { const x = K.dish(filled); if (!x) { say(pick('dish', ['His dish. Empty, which is the natural state of a cat’s dish.', 'Vesalius eats at six and at ten, and at any other time he can arrange.'])); return; } say(x); filled = true; paint(); draw(); }]; out.push({ k: 'dish', id: 'dish', box: new THREE.Box3(Y([px - 0.11, py + 0.11, 0]), Y([px + 0.11, py - 0.11, 0.14])) }); }
+  }
+  /* the icebox, standing open: a picture with a button over each thing in it, and the thing itself to turn in your hand. What is in it changes on Mondays and Thursdays (Marie, 31 Dec: "a couple of times a week") */
+  function fridge() {
+    const d = clockNow().day + 3, n = q.get('ice') ? +q.get('ice') : (Math.floor(d / 7) * 2 + (d % 7 >= 3 ? 1 : 0)) % KITCHEN.ice.length, set_ = KITCHEN.ice[n];      // day 0 was a Thursday: +3 starts the count on a Monday
+    HOUSEHOLD.card('The icebox', [], { list: 'ul', head: KITCHEN.icehead }); const c = document.querySelector('.pb-card > div'), box = document.createElement('div'), line = document.createElement('p'), hand = document.createElement('div'); box.className = 'pb-ice'; hand.className = 'pb-ice-hand'; line.setAttribute('aria-live', 'polite');
+    const im = document.createElement('img'); im.src = 'assets/rooms/icebox-electric-' + n + '.webp?v=1'; im.alt = 'The icebox standing open: ' + set_.map(k => KITCHEN.things[k[0]][0].toLowerCase()).join('; '); box.append(im);
+    set_.forEach(([k, b]) => { const [name, words] = KITCHEN.things[k], e = document.createElement('button'); e.type = 'button'; e.setAttribute('aria-label', name); e.style.cssText = `left:${b[0] / 9}%;top:${b[1] / 13}%;width:${(b[2] - b[0]) / 9}%;height:${(b[3] - b[1]) / 13}%`;
+      e.addEventListener('click', () => { line.textContent = ''; const h = document.createElement('b'); h.textContent = name + '. '; line.append(h, words); HOUSEHOLD.tone(900, 0.06, 'sine', 0.02, 500); import(new URL('../turntable.js?v=2', import.meta.url).href).then(T => { if (!c.isConnected) return; T.spin(hand, 'assets/3d/ice-' + k + '.glb?v=1', { dim: 0.5 }); hand.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); }).catch(() => {}); }); box.append(e); });
+    c.append(box, line, hand); new MutationObserver((m, o) => { if (!c.isConnected) { o.disconnect(); import(new URL('../turntable.js?v=2', import.meta.url).href).then(T => T.stop()).catch(() => {}); } }).observe(document.body, { childList: true, subtree: true });
   }
 
   /* ---------- the lodgers' doors (as in rooms.js): whose name is on each card, and what happens when you try the door ---------- */
@@ -1005,7 +1092,7 @@ async function main(firstRoom) {
   });
 
   // the hour and the weather: looked at once a minute while the page is in view, and whenever the weather report comes in
-  function hour(first) { const was = day.level, sunWas = R && R.sun ? R.sun.k : 0; daylight(); if (R) sunSet(R);
+  function hour(first) { if (R && R.tick) R.tick(); const was = day.level, sunWas = R && R.sun ? R.sun.k : 0; daylight(); if (R) sunSet(R);
     if (R && (first || Math.abs(day.level - was) > 0.004 || (R.sun && Math.abs(R.sun.k - sunWas) > 0.02))) { shine(R); eye(first === true ? true : undefined); draw(); }
     else if (R && R.sun && (R.sun.k > 0.003 || sunWas > 0.003)) { R.weights(); draw(); } }                        // the patch creeps along: one new picture a minute, and only while the sun is in
   if (window.PecSky) window.PecSky.wx(c => { wxNow = c; hour(true); });
@@ -1045,7 +1132,86 @@ const SOUVENIRS = [
   ['2026-12-06', 'A ticket: admit one, ten cents', 'Austin & Stone’s, Scollay Square. Ten cents. The exhibits paid a good deal more.'],
   ['2026-12-13', 'A wedge of cheese, under a cloth', 'From Boon Island. Don’t eat it. Really, don’t.'],
   ['2026-12-20', 'A little brown whiskey bottle, corked', 'From the American House in Chicopee Falls, Christmas Eve, 1919. There’s still a finger of it in the bottom. The cork went in hard, and it stays in.']];
+/* ---------- Petunia's kitchen and pantry: what changes there, and what is said about it. `spread`, `bells`, `dw` and `dwdown` are rooms.js's own words (SPREAD, TAKE, BELLS, DW, DW_DOWN; a test compares them). Everything
+   from `sets` down is new for the 3D kitchen, drafts for Marie (31 Dec 2026): the taps, the heater, the floor drain, the worktops, the electric icebox ---------- */
+const KITCHEN = {
+  spread: {
+    morning0: ['Bread dough rising under a cloth, the coffee pot, eggs in a bowl. Don’t poke the dough. It pokes back.', 'an egg'],
+    morning1: ['Pickled beets, a loaf and the butter. Beets for breakfast. I won’t hear a word against it.', 'a pickled beet'],
+    midday0: ['A goose, half plucked, onions and the cleaver. Feathers everywhere. Vesalius has been helping.', 'a goose wing'],
+    midday1: ['Tripe, onions and a jug of milk. Honeycomb tripe, stewed slow. You’ll love it or you’ll leave. Both are fine.', 'a strip of tripe'],
+    afternoon0: ['A meat pie cooling, and a tray of scones. The scones are for anyone. The pie is for people who are perfectly comfortable not knowing what kind of meat it is.', 'a slice of the pie'],
+    afternoon1: ['A jelly setting in its mould, and beets roasting. The jelly is calf’s foot. The beets are beets. Both wobble.', 'a roasted beet'],
+    evening0: ['The soup pot and the roast. Supper, if you’re here for it. Sit anywhere except the end; that’s the cat’s.', 'a kidney'],
+    evening1: ['Liver and onions in the pan, and a calf’s heart on the board. Heart is a muscle like any other. It just works harder.', 'a chop'],
+    night0: ['A jar of leeches and the brining crock. The leeches are hungry and so is the crock. Don’t lean on either.', 'a leech'],
+    night1: ['A tray of very small bones laid out to dry, marrow bones, and a pie with a tag on it. The tag says DO NOT. Read it again.', 'a very small bone'],
+    saturday: ['Saturday night: Boston brown bread and a pot of beans, the way the city has had it since before anyone can remember. Even I keep Saturday.', 'a ladle of beans']
+  },
+  bells: [
+    ['the front door', ['The front door. Whoever it is, they pulled the handle and then stepped back. People do, here.', 'The front door. If it’s carol singers, there’s a tin of humbugs on the hall table. If it isn’t, don’t open it.']],
+    ['the parlor', ['The parlor. Nobody’s in the parlor. The table’s been tapping again; the bell wire runs right under it.', 'The parlor. They’ll want tea. They always want tea, and they never drink it.']],
+    ['the study', ['The study. My study. I’m standing here in the kitchen. Do you see the difficulty.', 'The study. Probably Vesalius, on the desk, on the bell pull. Probably.']],
+    ['the library', ['The library. Someone wants a book fetched down from the top shelf. Nobody here is tall enough.', 'The library. It rings when a book falls. Two books, two rings. I count them.']],
+    ['the laboratory', ['The laboratory. If that bell rings twice, stay in the kitchen.', 'The laboratory. The wire runs past the galvanic battery. It rings in thunderstorms all by itself.']],
+    ['Madam’s room', ['Madam: that’s me. I’m down here. I don’t ring for myself.', 'My own bell. I keep a hatpin on the pull so nobody else touches it. Somebody has.']],
+    ['Miss Penelope', ['Penelope. She rings for cocoa and then goes back to her typewriter and forgets she rang.', 'Penelope’s bell. Three short rings means she has a story. One long ring means she has a story and it’s about you.']],
+    ['the Lodger Wing', ['The Lodger Wing. Mr. Nobody, probably, wanting his supper sent up in the dumbwaiter.', 'The Lodger Wing. Every lodger rings that bell once, their first night. Never again after.']],
+    ['the ninth bell', ['The ninth. Somebody painted over its plaque before I came, very thickly. I followed the wire once. It goes into the wall and down.', 'That one. It rang the night I signed for the house, and on the night the old cook left. I don’t answer it.', 'The ninth bell. I’ve had the wire cut. Twice.']]
+  ],
+  dw: [
+    ['A cup of tea', ['It comes back down empty. And washed. Nobody here washes cups.', 'It comes back down still full, and stone cold, with a note: “Wrong floor.”', 'It does not come back. Somewhere upstairs, someone says “ah.”']],
+    ['The cat', ['Vesalius comes back down looking pleased with himself, and with a moth in his mouth.', 'He comes back down. He goes back up on his own. He does this for an hour.', 'He comes back down three minutes later, with the ham.']],
+    ['The ham', ['The ham does not come back. The rope is very slightly lighter.', 'It comes back with one bite out of it. A neat bite. Small teeth. Very small teeth.', 'The ham comes back down. It is wearing a hat.']],
+    ['The jar from the bathtub', ['It comes back with a label written on it: “NOT IN THE TUB.” That’s my handwriting. I don’t remember writing it.', 'It comes back down. The thing in the jar has turned round to face the other way.', 'It comes back with a second, smaller jar. Nobody sent that one.']],
+    ['A note for Atticus', ['The note comes back. Under your words, in brown ink: “No.”', 'The note comes back folded into a very small bird. It flies out of the window.', 'The note comes back blank. All of it. Even your part.']],
+    ['Yourself', ['You do not fit. You knew you wouldn’t fit. You tried anyway, and so did everyone who ever lived here.', 'You fold yourself in. The rope creaks, the box lurches, and you get as far as the second floor before you think better of it.']]
+  ],
+  dwdown: ['A single glove comes down. Left hand. Still warm.', 'A cup marked with somebody’s name comes down. It’s full of buttons.', 'A tray comes down with a boiled egg on it, still in its cup, and a spoon bent double.', 'A bone comes down. A small one. Not one of yours. Probably.', 'A letter comes down, sealed in black wax, addressed to “Whoever rang.”', 'Nothing comes down. Then the rope moves on its own, up, and up, and up.', 'Vesalius comes down. He wasn’t sent up. Nobody ever sends him up.'],
+  sets: {
+    hoosier: [['A rolling pin and a yellow bowl', 'The rolling pin. For pastry, mostly.'], ['Biscuits, cut and waiting for the oven', 'Biscuits. The first one out goes to Atticus. He doesn’t eat it. He likes to hold it while it’s warm.'], ['Apples, for a pie', 'Apples, for a pie. One of them has been polished. Not by me.']],
+    tea: [['The tea things', 'The pot holds six cups. There are never six of us. It’s always empty anyway.'], ['A chocolate cake under glass, one slice gone', 'Chocolate cake. That slice was gone when I came down. Nobody has confessed. Nobody ever does.'], ['Dried flowers in a jug', 'Yarrow, rose and lavender. My aunt’s jug, and my aunt’s way of drying them. I only do the dusting.']],
+    drain: [['A big white jug', 'It leaks at the lip. So will you, at its age.'], ['Last night’s plates, draining', 'Last night’s plates. I counted them twice. There’s one we didn’t use.'], ['Carrots, scrubbed', 'They’re supposed to help you see in the dark. I’ve never needed the help.']],
+    slate: [['A cheese under glass', 'Cheddar, on the cold slate. The glass is to keep the smell in. The cheese doesn’t mind.'], ['A pie, keeping cool', 'That’s tomorrow’s. I know how many slices it has. So does it.'], ['A brawn on a plate, and two onions', 'Brawn. Some people say head cheese. There’s no cheese in it. There is a head in it.']]
+  },
+  tapcold: ['Cold. It comes all the way from the Quabbin, which is a great deal of trouble for a glass of water.', 'There are four towns at the bottom of the reservoir this came from. You can hardly taste them.'],
+  taphot: ['Hot. It takes a count of twenty. I count to nineteen and put my hand in anyway.', 'Hot water in the kitchen, at a turn of the wrist. My aunt would have called it showing off.'],
+  taphotout: ['The hot tap, running cold. The heater’s out. Light it first.', 'That says hot. It’s being hopeful. Light the heater.'],
+  heateron: ['Whoomp. That’s the little one lit. Its big brother is up in the bathroom, and has worse manners.', 'Lit. Blue flame, small window. If it goes yellow, open the back door and don’t strike anything.'],
+  heateroff: ['Out. Cold hands, cold plates.', 'Off. It ticks for a while as it cools. That’s only the copper.'],
+  drain: ['A drain, for washing down the floor. That’s what it was put in for. That isn’t all that uses it.', 'Don’t stand on it. It doesn’t care for the weight, and it can reach.'],
+  drainup: ['The grate lifts by itself, very politely, and something comes up through the floor to see what’s for supper.', 'Mind your feet. It’s come up the short way.'],
+  draindown: ['Down it goes, and the grate drops after it. It has lovely manners, for something with no face.', 'Back you go. It pats the floor twice first. I’ve never found out why twice.'],
+  drainleft: 'It’s gone back down. It had a look, and nobody offered it anything.',
+  icehead: 'White enamel outside, and electric since 1930. I still call it the icebox. The old one dripped; this one hums. Tap anything.',
+  things: {
+    milk: ['A bottle of milk', 'From the dairy on Charles Street. Atticus can’t drink it. He likes to watch me drink it, which is worse.'],
+    butter: ['Butter in a crock', 'Butter. Salted, because I am not a monster.'],
+    heart: ['A heart on a china plate', 'Home is where the heart is. Second shelf, exactly as the sampler says. It isn’t for supper.'],
+    cheese: ['A wedge of cheese', 'Cheddar. Hard as a boot. Shipwrecked men would have killed for it. One or two did.'],
+    eggs: ['A bowl of eggs', 'Eggs. One of them is not a hen’s. I’m keeping it warm on the off chance. Well, cold. On the off chance.'],
+    oysters: ['A jar of oysters in brine', 'Oysters, a penny apiece at the market. Boston eats them by the barrel. So, now and then, do the barrels.'],
+    brain: ['A brain in a pudding basin', 'Labelled NOT PUDDING, in my hand, underlined. There was an incident.'],
+    eyes: ['A jar of eyes', 'They do follow you. It’s the brine. Mostly.'],
+    hand: ['A hand wrapped in muslin, labelled MONDAY', 'Monday’s hand. There is no Tuesday’s hand. Don’t ask about Tuesday.'],
+    lemon: ['A single lemon', 'A lemon. Perfectly ordinary. It is the most suspicious thing in here.'],
+    trays: ['Two trays of ice, in the little freezing box', 'Ice, out of a tray, in cubes. The iceman used to carry it in on his shoulder and stay for coffee. Progress.'],
+    cod: ['A cod’s head on a plate', 'For chowder. It was looking at me when I bought it, and it hasn’t stopped.'],
+    beets: ['A jar of pickled beets', 'Beets, from the table. Atticus says they look like something else. He would know.'],
+    foot: ['A foot wrapped in muslin, labelled THURSDAY', 'Thursday’s foot. Monday’s hand has been asking after it.'],
+    jelly: ['A red jelly on a plate', 'Calf’s foot, with claret. It wobbles when you open the door. It wobbles a little before you open the door.'],
+    tongue: ['A cold tongue', 'Ox. It keeps its own counsel, which is more than I can say for most tongues in this house.'],
+    kidneys: ['A bowl of kidneys', 'For the pie. An even number, always. If you count an odd number, shut the door and tell me.'],
+    soup: ['A covered pot of soup', 'Yesterday’s soup. It’s better the second day. By the fourth day it has opinions.'],
+    bottle: ['A green bottle, corked and tied down', 'Ginger beer. I tied the cork. It has been working at the string.']
+  },
+  ice: [
+    [['trays', [173, 157, 412, 272]], ['milk', [496, 206, 584, 456]], ['butter', [613, 333, 755, 460]], ['kidneys', [180, 378, 379, 460]], ['heart', [125, 698, 362, 823]], ['cheese', [332, 731, 472, 812]], ['eggs', [448, 696, 613, 816]], ['oysters', [637, 630, 748, 817]], ['brain', [152, 1028, 353, 1200]], ['eyes', [372, 1002, 492, 1200]], ['hand', [523, 1125, 728, 1190]], ['lemon', [644, 1125, 742, 1205]]],
+    [['trays', [173, 157, 412, 272]], ['beets', [474, 281, 588, 460]], ['milk', [640, 207, 728, 457]], ['butter', [199, 333, 341, 460]], ['heart', [125, 698, 362, 823]], ['cod', [395, 705, 631, 817]], ['lemon', [644, 739, 742, 820]], ['soup', [118, 1014, 378, 1201]], ['tongue', [336, 1103, 609, 1203]], ['foot', [544, 1068, 769, 1202]]],
+    [['trays', [173, 157, 412, 272]], ['bottle', [491, 181, 571, 461]], ['milk', [649, 206, 737, 456]], ['cheese', [215, 375, 355, 456]], ['heart', [125, 698, 362, 823]], ['jelly', [386, 702, 604, 817]], ['eggs', [610, 696, 775, 816]], ['eyes', [147, 1002, 267, 1200]], ['kidneys', [279, 1120, 477, 1202]], ['brain', [502, 1026, 703, 1198]], ['hand', [549, 1137, 755, 1202]]]]
+};
 const JARS = {
+  stomach: ['A jar on the dresser, by the cups: a stomach', 'The stomach. Found full. It has sat on the dresser all these years with a spoon of molasses for company, and the molasses has not let go.'],
   tongue: ['A jar on the whatnot: a tongue', 'The tongue. It belonged to a lady who lent it to the dead at a dollar a sitting. Hold it to the light and you’ll see it still wants to say something.'],
   eyes: ['A jar on the bar cart: a pair of eyes', 'A pair of eyes. Wood alcohol goes for the eyes first; these two never saw the new year. Mind the bottle beside them. It isn’t labelled either.'],
   heart: ['A jar on the piano: a heart', 'The heart, on a day for hearts. Dr. Hunt kept hers thirty years in practice and the medical men never once let her sit beside them. It’s a good strong one.'],
@@ -1375,6 +1541,7 @@ function linesFor(h) {
       kettle: ['A copper kettle on the hob', ['Always just short of the boil. Tea’s the first thing she offers, and the last thing she’d let you leave without.']],
       mantel: ['The mantel shelf, bunches drying under it', ['Yarrow, tansy, feverfew, rue. And the one at the end, which isn’t for tea, and which she’d rather you didn’t touch.']],
       settle: ['A high-backed settle by the fire, a shawl, a basket of herbs', ['Her seat. The shawl is still warm. The basket’s from the morning: she walks to the Common before light, while the dew’s on.', 'Sit. The settle keeps the draught off your back. Petunia used to fall asleep here as a child, when she was allowed to visit. She was not often allowed.']],
+      icebox: ['An upright ice cupboard, with tongs and a flannel on its lid', ['The ice goes in at the top, and the butter and the milk go in below. The pan catches what melts. Forget the pan and the floor will remind you.', 'Fresh Pond ice, cut last January and kept in sawdust. She wraps it in flannel and it lasts the week. It outlasts most promises, she says.', 'Butter, cream, a cold fowl. And at the back, something in a cloth that she says is cheese.'], () => h.tone(300, 0.1, 'square', 0.02)],      // new, a draft for Marie (31 Dec)
       stool: ['A three-legged stool', ['Three legs, so it never rocks. Sit on it and she’ll hand you something to stir.']],
       dresser: ['The dresser: crocks, stoneware and pewter', ['Lard, honey, salt, goose grease, and a crock marked DON’T in her hand. Every jar on this dresser is food. Every jar on the other wall is not.']],
       jars: ['The jar wall: tinctures in brown and green glass, labelled by hand', ['Tinctures, steeped in brandy. Valerian, motherwort, skullcap, black cohosh, and a dozen with labels in a script that isn’t English.', 'Her labels say what it is, what it’s for, and who it’s for. Some just have a name. Some of the names are family.', 'Petunia keeps bottles. Her aunt keeps jars. Same shelves, a hundred years apart; one of them will tell you she learned nothing here.']],
@@ -1400,6 +1567,70 @@ function linesFor(h) {
       cupboard: ['A corner cupboard', ['Linen, candles, a mourning brooch, and a child’s drawing of a woman with a red hat. It is signed P.']],
       besom: ['A besom by the door', ['For the floor. Only for the floor. Whatever you’ve heard.']],
       rug: ['A rag rug before the hearth', ['Braided from old dresses. There’s a stripe of Delphine’s wedding silk in it, down near the edge, where you step.']]
+    },
+    // Petunia's kitchen (tools/kitchen_bake.py): rooms.js's words, where the thing is still the same; new, drafts for Marie (31 Dec 2026): the gas side, the Hoosier, the icebox's electricity, the milk door, the lights, and the
+    // smaller things. What moves or changes is kitchen() above, with its words in KITCHEN
+    kitchen: {
+      range: ['The kitchen range. Tap to stoke it up or bank it down', () => h.works('range')],
+      gasside: ['The gas side of the range: three burners', ['This end’s gas, and I cook on it. That end’s coal, and it’s for the kettle, the cat and my opinions.', 'Three burners. One for supper, one for tea, and one nobody should ask about while it’s simmering.'], () => h.tone(1300, 0.08, 'square', 0.012)],
+      kettle: ['The kettle on the range. Tap to put it on to boil', () => h.works('kettle')],
+      pot: ['A lidded pot on the range', ['Stock. It’s been going since October. I add to it. I don’t look.']],
+      pans: ['Copper pans', ['Copper. You can see your face in them. Don’t look too long; sometimes it isn’t your face.'], () => h.tone(880, 0.8, 'triangle', 0.03)],
+      mantel: ['The shelf over the range', ['Salt, molasses, and a jar I can’t get the lid off. I’ve stopped trying. It hasn’t.']],
+      lamp: ['A kerosene lamp on the shelf over the range', lampLine('lamp', 'Kerosene. The electric goes out in a storm. This never has.', 'Out. It smells of 1890 for a minute. I rather like it.')],
+      sampler: ['A cross-stitch sampler: Home is where the heart is, with a note pinned underneath. Tap to look closer', () => h.card('The sampler', [['✣ HOME IS WHERE THE HEART IS ✣'], ['Pinned underneath, in Petunia’s small hand: the icebox, second shelf.']], { list: 'ul', head: 'Red and black cross-stitch on linen, the hearts anatomically correct.', foot: pick('smp', ['I stitched it the winter I took the house. The note is not a joke.', 'Every stitch by hand. Go and look in the icebox. Second shelf.']) })],
+      clock: ['The kitchen clock', ['Kitchen time runs five minutes fast, so supper is never late. It has never once been on time.']],
+      scuttle: ['The coal scuttle', ['Coal. It goes down on its own a little faster than I burn it. Something in the cellar likes the crunch.']],
+      logs: ['A basket of logs', ['Apple and oak. The apple’s for the smell. My aunt burned nothing else.']],
+      catblanket: ['A folded red blanket on the warm end of the range', ['His blanket. It was mine first. We don’t discuss it.']],
+      glasspanes: ['The glazed door to the glasshouse', () => h.step('glassdoor')],
+      hoosier: ['A Hoosier cabinet: flour bin, sifter, spices and all', ['A Hoosier, 1913. Flour in that bin, sugar in this one, and everything I need without taking a step. It was built for one busy woman. It got me.', 'There’s a sifter under the flour bin. If anything other than flour comes out, stop.']],
+      dresser: ['The dresser, with the good china', ['The willow pattern. The two birds on it were lovers once. Everybody in this house was something once.', 'Count the cups. There’s always one more than yesterday.']],
+      crock: ['The bread crock', ['Bread from the baker on Charles Street. Day-old, because day-old is cheaper and nobody here is fussy.']],
+      icebox: ['The icebox. Tap to open it', () => h.works('icebox')],
+      herbs: ['Herbs drying from the beams', ['Sage, thyme, rosemary, and some things that are not for cooking. They hang the same way. Ask before you use any.']],
+      ham: ['A ham, hanging', ['A ham. It goes up in the dumbwaiter now and then. It always comes back changed.']],
+      table: ['The scrubbed table', ['Scrubbed white with sand every morning. You can still see the knife marks. Some of them aren’t from bread.'], () => h.tone(300, 0.06, 'triangle', 0.03)],
+      chair: ['A chair at the end of the table', ['That end’s the cat’s. You may borrow it. He’ll want it back the moment you’re comfortable.']],
+      window: ['The kitchen window', ['It looks east. The sun comes in at breakfast, about when I go up to bed. We nod.', 'That’s the yard, and next door’s bricks. Next door looks back.']],
+      bolt: ['The bolt on the back door', ['It’s bolted on the inside. That’s for show. Whatever comes to the back door knows about bolts.'], () => h.tone(150, 0.12, 'square', 0.04)],
+      milkdoor: ['A little door in the wall, for the milk', ['A milk door. He opens his side, leaves the bottles, and never sees my kitchen. That suits us both.', 'Nobody’s delivered since the fifties. There’s still a bottle in there some mornings. I drink it.'], () => h.tone(220, 0.1, 'square', 0.03)],
+      switch: ['The light switch, by the baize door', lampLine('electric', 'On. I had it put in the year I got the icebox. It’s a plain sort of light. It has no conversation.', 'Off. The range gives enough to see by, if you know where everything is.')],
+      tablelight: ['The electric light over the table, under a green shade', lampLine('electric', 'On. The shade’s for the flies to stand on.', 'Off. Supper tastes the same.')],
+      sinklight: ['A bare bulb over the sink', lampLine('electric', 'On. You can see every spot on the plates. I didn’t ask to.', 'Off. The plates look cleaner already.')],
+      dumbwaiter: ['The dumbwaiter', () => h.works('dumbwaiter')],
+      geyser: ['A small copper water heater, with a flame behind mica. Tap to light it, or put it out', () => h.works('heater')],
+      sink: ['The enamel sink. Tap to fill it, or to pull the plug', () => h.works('sink')],
+      taphot: ['The hot tap', () => h.works('taphot')],
+      tapcold: ['The cold tap', () => h.works('tapcold')],
+      sinkcurtain: ['A gingham curtain under the sink', ['Gingham. It hides the pipes. It also hides whatever’s behind the pipes.']],
+      floordrain: ['A drain in the floor, in front of the sink', () => h.works('floordrain')],
+      bellboard: ['The bell board', ['Nine bells, one for every place in the house where somebody might want something. Eight of them have names.']],
+      pantryplate: ['The pantry door', () => h.step('pantry')]
+    },
+    // the pantry (tools/pantry_bake.py): a new room, so every word here is a draft for Marie (31 Dec 2026)
+    pantry: {
+      preserves: ['Preserves, in rows', ['Plum, quince, piccalilli, and one jar nobody labelled. I know what it is. It knows what I am.', 'Everything I put up in August. If a lid is domed, don’t open it, and don’t stand in front of it.']],
+      stores: ['The shelves', ['Everything in its place. If something isn’t in its place, it moved itself, and you should let it settle.']],
+      tins: ['Tins, painted and plain', ['Tea, biscuits, baking powder. The red one’s buttons. The other red one’s teeth.']],
+      sacks: ['Flour and sugar, in sacks', ['Fifty pounds of each. I like to be ready. For what is nobody’s business.']],
+      potatoes: ['A basket of potatoes', ['They’ve all got eyes. I turn them to the wall at night.']],
+      bags: ['Beans, rice and oats', ['Beans for Saturday. Rice for when somebody’s ill. Oats for when somebody’s pretending.']],
+      bottles: ['A jug of molasses and a bottle of vinegar', ['Molasses. We don’t make jokes about it in the North End. We make gingerbread.']],
+      bread: ['Loaves, on the top shelf', ['Up there, away from the mice. The mice have been up there too. They left a very civil note.']],
+      squash: ['Two squashes', ['Hubbards. You open them with an axe. I look forward to it all autumn.']],
+      cabbages: ['Two cabbages', ['Cabbages. In a poor light they look like people listening.']],
+      apples: ['A basket of apples', ['Roxbury Russets. Ugly as sin, and they keep till spring. I’ve always felt a kinship.']],
+      eggs: ['A basket of eggs', ['Count them before you come out. If there’s one more than when you went in, put it back.']],
+      ham: ['A ham, hanging', ['There are two hams in this house, and only one of them stays where I hang it.']],
+      sausages: ['A string of sausages', ['From the butcher on Salem Street. I watched him make them. I know exactly what’s in those.']],
+      onions: ['Strings of onions and garlic', ['The garlic isn’t for that. It’s for soup.']],
+      cupboard: ['A cupboard with a slate top', ['Slate. It stays cold all summer. So does whatever I lay out on it.']],
+      china: ['The dining room’s china', ['The best service, for company. We had company in 1911.', 'Twelve plates. Thirteen, if you count them in the dark.']],
+      shaft: ['The dumbwaiter’s shaft, with a little door to its works', ['Keep it shut, it says. That’s Atticus’s writing. He doesn’t say what from.'], () => h.tone(110, 0.5, 'sawtooth', 0.015, 90)],
+      stool: ['A step stool', ['For the top shelf. Take it back down before you say anything you’d mind being overheard.']],
+      light: ['A bare bulb on a string', lampLine('electric', 'On. Everything pretends it was sitting still.', 'Off. Listen a minute. That’s the potatoes.')],
+      diningplate: ['A plate over the door: DINING ROOM', ['That door’s for carrying in the soup. There’s nobody to carry it in to yet.']]
     },
     // behind the chained case (tools/occult_bake.py): rooms.js's words; new, drafts for Marie: the lantern, the lamp over the cards
     occult: {
