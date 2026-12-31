@@ -16,7 +16,7 @@ for (const size of Object.keys(T.SIZES)) {
     try {
       await T.enter(p);
       await p.locator('.pg-card [data-a="later"]').click(); await p.locator('.pg-wrap').waitFor({ state: 'detached' });
-      await p.locator('.h-turn-r').click(); await p.locator('.h-turn-r').click();   // turn round to the door
+      await p.locator('.pbar [data-b="right"]').click(); await p.locator('.pbar [data-b="right"]').click();   // turn round to the door
       await p.waitForFunction(() => window.PeculiariumHouse.ui.facing() === 'back'); await p.waitForTimeout(800);
       const door = { click: async () => { const b = await p.locator('.h-door').boundingBox(); await p.mouse.click(b.x + b.width / 2, b.y + b.height * .62); } }, ring = p.locator('.h-keyring');
       await door.click(); assert.equal(await room(p), null, 'the door should be locked until the key is taken');
@@ -146,7 +146,7 @@ test('the crystal ball in the séance parlor answers', async () => {
   const v = await T.visitor(house, 'phone', KEYED), p = v.page;
   try {
     await T.enter(p); await p.evaluate(() => window.PeculiariumRooms.go('parlor')); await inRoom(p, 'parlor');
-    await p.locator('.h-turn-r').click(); await p.waitForFunction(() => window.PeculiariumHouse.ui.facing() === 'right');
+    await p.locator('.pbar [data-b="right"]').click(); await p.waitForFunction(() => window.PeculiariumHouse.ui.facing() === 'right');
     await p.waitForFunction(() => /^The parlor/.test((document.querySelector('.h-note') || {}).textContent || ''));   // the room's own first line comes a moment after you do, and on a slow run it came after the ball's
     const balls = p.locator('[aria-label="A crystal ball on a small table"]'); assert.equal(await balls.count(), 2);
     for (const i of [0, 1]) { await balls.nth(i).evaluate((b) => b.click()); assert.match(await p.locator('.h-note').innerText(), /look into the glass… “.+”/); }

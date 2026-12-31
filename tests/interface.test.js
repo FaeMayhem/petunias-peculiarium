@@ -91,3 +91,12 @@ test('Petunia’s lines use the width of a phone', async () => {
   try { await T.enter(p); await go(p, 'out'); await p.evaluate(() => window.PeculiariumHouse.ui.say('Fresh air. Don’t get used to it. That’s us behind you: Pickman House, rooms to let. The path goes out to the street, if you want to stretch your legs.')); await p.waitForTimeout(500); const r = await p.locator('.h-note').boundingBox(), bar = await p.locator('.pbar-t').first().boundingBox();
     assert.ok(r.width > 390 * .8 && r.x >= 0 && r.x + r.width <= 390, 'width ' + r.width); assert.ok(r.y + r.height <= bar.y, 'clear of the turning buttons'); } finally { await v.close(); }
 });
+test('the same in a room of the 3D house: a quarter turn from the bar, the closer keys, Escape for the card first and then next door', async () => {
+  const v = await T.visitor(house, 'phone', Object.assign({ 'pec-curator': '1' }, KEPT, { 'pec-old-rooms': '' })), p = v.page, ready = (r) => p.waitForFunction((r) => window.__pb && window.__pb.current && window.__pb.current() === r && !window.__pb.busy(), r, { timeout: 90000 });
+  try {
+    await p.goto('/lab/house.html?room=map&still=1'); await ready('map'); await p.waitForTimeout(700); assert.equal(await p.locator('.pbar-t:visible').count(), 2);
+    const shot = async () => (await p.screenshot({ clip: { x: 0, y: 0, width: 390, height: 600 } })).toString('base64'), was = await shot(); await p.locator('.pbar-t[data-b="right"]').click(); await p.waitForTimeout(900); assert.notEqual(await shot(), was, 'it turned');
+    await p.evaluate(() => window.__pb.use('plan')); await p.locator('.pb-card').waitFor(); await p.keyboard.press('Escape'); assert.equal(await p.locator('.pb-card').count(), 0); assert.equal(await p.evaluate(() => window.__pb.current()), 'map');
+    await p.locator('.pbar [data-b="more"]').click(); await p.keyboard.press('Escape'); assert.equal(await p.locator('.pbar-s').isVisible(), false); await p.evaluate(() => document.activeElement.blur()); await p.keyboard.press('Escape'); await ready('hall'); assert.deepEqual(v.seen.errors, []);
+  } finally { await v.close(); }
+});
