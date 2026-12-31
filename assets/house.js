@@ -19,7 +19,7 @@
   var IS_CURATOR = false; try { IS_CURATOR = localStorage.getItem('pec-curator') === '1'; } catch (e) {}
   var FIRE_OPEN = DAY >= '2026-12-13';          // Ep 6, Boon Appétit: the fireplace sheet comes off
   try { if (IS_CURATOR && localStorage.getItem('pec-cur-fire') === '1') FIRE_OPEN = true; } catch (e) {}   // Marie may take it off early, for herself only (11 Dec)
-  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/house.css?v=34'; document.head.appendChild(link);
+  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'assets/house.css?v=35'; document.head.appendChild(link);
 
   function start() {
     var study = document.querySelector('header.site .study');
@@ -79,7 +79,7 @@
     function el(tag, cls, parent) { var e = document.createElement(tag); if (cls) e.className = cls; if (parent) parent.appendChild(e); return e; }
     function build() {
       stage = el('div', 'house', document.body);
-      stage.setAttribute('role', 'dialog'); stage.setAttribute('aria-modal', 'true'); stage.setAttribute('aria-label', 'Inside Petunia’s study. Drag or use the arrow keys to look around. Press Escape to step out.');
+      stage.setAttribute('role', 'dialog'); stage.setAttribute('aria-modal', 'true'); stage.setAttribute('aria-label', 'Inside Petunia’s study. Drag or use the arrow keys to look around, and Tab to go from one thing to the next. Press Escape to step out.');
       veil = el('div', 'h-veil', stage);
       el('div', 'h-lens', stage);
       var hush = el('button', 'h-hush', stage); hush.type = 'button';
@@ -199,7 +199,7 @@
         var So = window.PeculiariumSociety;                     // a Society member's room key fits it. Everyone steps straight out onto the landing (Marie, 29 Dec: not in front of a door with your own name on it)
         if ((hasKey() || (So && So.hasRoom())) && window.PeculiariumRooms) { latch(); window.PeculiariumRooms.go('land', 'door'); return; }   // onto the landing, where the study is (29 Dec 2026; it used to open into the hall, a floor below)
         b.classList.add('rattle'); setTimeout(function () { b.classList.remove('rattle'); }, 600); knock();
-        if (!hasKey()) { ring.classList.add('h-glint'); say(pickLine('doorkey', ['Locked. There’s a key on the hook, just to the left.', 'Locked. You’ll want the iron key off the hook beside it.'])); return; }
+        if (!hasKey()) { var gt = stage.querySelector('.h-gtable'); if (gt) gt.classList.remove('h-glint'); ring.classList.add('h-glint'); say(pickLine('doorkey', ['Locked. There’s a key on the hook, just to the left.', 'Locked. You’ll want the iron key off the hook beside it.'])); return; }
         say(pickLine('door', ['Locked. You could always try the keyhole.', 'Locked. That door opens when it’s ready, and not before.', 'Not yet. Keep listening to the show; the house will let you know.', 'That door has opinions about you. Come back another night.']) + ' <a href="ledger.html#carry">Already a member? Bring your cup.</a>', true);
       });
       var hole = hot(faces.back, 'The keyhole. Tap to look through it.', 462, 524, 526, 616, function (b, ev) {
@@ -219,7 +219,8 @@
         say(pickLine('keys', ['Not yours. Not yet.', 'The cellar, the attic, the jar cabinet, and one nobody remembers.', 'Every key in the house but the one you want.', 'They’re warm. Someone was just holding them.']));
       });
       ring.classList.add('h-keyring'); ring.innerHTML = '<img src="assets/house/keyring.png?v=3d1" alt="">';
-      if (!hasKey()) ring.classList.add('h-glint');
+      function tableSeen() { try { return localStorage.getItem('pec-table-seen') === '1'; } catch (e) { return true; } }
+      if (!hasKey() && tableSeen()) ring.classList.add('h-glint');   // one thing asks at a time (31 Dec): the gaming table first, then the key
       // PAINTINGS (9 Dec). Uncle Mortimer, right of the door: his eyes follow you.
       var mort = hot(faces.back, 'A portrait of Uncle Mortimer in an oval gilt frame. His eyes follow you.', 614, 72, 774, 304, function (b) {
         b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge');
@@ -314,7 +315,7 @@
       // THE GAMING TABLE (16 Dec, Marie): one place that explains the games of the house. A baize card table with three books.
       var gtable = prop('h-gtable', null, -.34, .04, .34, 1.055, 0, 'A small gaming table with three books on it: the games of the house', function (b) {
         b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge');
-        b.classList.remove('h-glint'); try { localStorage.setItem('pec-table-seen', '1'); } catch (e) {}
+        b.classList.remove('h-glint'); try { localStorage.setItem('pec-table-seen', '1'); } catch (e) {} if (!hasKey()) ring.classList.add('h-glint');
         if (window.PeculiariumGames) window.PeculiariumGames.table();
       });
       try { if (localStorage.getItem('pec-table-seen') !== '1') gtable.classList.add('h-glint'); } catch (e) {}
@@ -396,11 +397,15 @@
         if (!inside) return;
         if (e.target && e.target.closest && e.target.closest('.soc-ov, .soc-room')) return;   // typing in a Society card
         if (formEl) { if (e.key === 'Escape') { e.preventDefault(); closeForm(); } return; }
-        if (e.key === 'Escape') { e.preventDefault(); out.click(); }
+        if (e.key === 'Escape') { e.preventDefault(); escape(); return; }
+        if (cardOpen() || (e.target && e.target.closest && e.target.closest('input, select, textarea'))) return;   // the arrow keys belong to the card, or to the slider
+        touchedAt = Date.now();
+        if (e.key === '0') { unzoomBtn.click(); }
         else if (e.key === 'ArrowLeft') { dragYaw -= 30; } else if (e.key === 'ArrowRight') { dragYaw += 30; }
         else if (e.key === 'ArrowUp') { dragPitch = Math.min(pitchLimit(), dragPitch + 10); } else if (e.key === 'ArrowDown') { dragPitch = Math.max(-pitchLimit(), dragPitch - 10); }
         else if (e.key === '+' || e.key === '=') { tZoom = Math.min(ZMAX, tZoom * 1.25); } else if (e.key === '-') { tZoom = Math.max(ZMIN, tZoom / 1.25); }
       });
+      minder(); keyboardLook(); thumbs(); gleams();
       // what the Lantern & Lancet Society (assets/society.js) needs to put things in the room
       window.PeculiariumHouse.ui = { stage: stage, faces: faces, pos: pos, hot: hot, say: say, leave: function () { if (history.state && history.state.pecHouse) history.back(); else leave(); }, turn: function (deg) { dragYaw += deg; },
         closer: function (src, t, l) { closer(src, t, l); }, facing: function () { return facing(); },
@@ -420,8 +425,8 @@
     // look closer at a painting: it fills the screen, with its label; tap anywhere to put it back
     function closer(src, title, line) {
       var o = el('div', 'h-closer', stage);
-      o.innerHTML = '<figure><img src="' + src + '" alt=""><figcaption><b></b><span></span><small>Tap anywhere to step back.</small></figcaption></figure>';
-      o.querySelector('b').textContent = title; o.querySelector('span').textContent = line;
+      o.innerHTML = '<button type="button" class="h-x" aria-label="Step back from the picture">&times;</button><figure><img src="' + src + '" alt=""><figcaption><b></b><span></span></figcaption></figure>';
+      o.setAttribute('aria-label', title); o.querySelector('b').textContent = title; o.querySelector('span').textContent = line;
       o.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
       o.addEventListener('click', function (e) { e.stopPropagation(); o.classList.remove('on'); setTimeout(function () { o.remove(); }, 300); });
       setTimeout(function () { o.classList.add('on'); }, 20);
@@ -441,6 +446,93 @@
       setTimeout(function () { p.classList.add('on'); }, 20);
       say('A hallway. A gas lamp. The bottom of a staircase. Something on the stairs just moved.');
       setTimeout(function () { if (p.parentNode) { p.classList.remove('on'); setTimeout(function () { p.remove(); }, 500); } }, 5200);
+    }
+
+    /* ---------- one way to close, one way to be reached (31 Dec 2026) ----------
+       Every card laid over the house closes the same three ways: its × at the top right, a tap outside it, or Escape. Whoever is using a keyboard
+       or a screen reader is taken into a card when it opens, kept there, and put back on the thing they opened it from. */
+    var CARDS = '.rm-frame, .h-closer, .h-letter, .soc-ov, .h-peek', touchedAt = 0;
+    function shown(e) { return !!(e.offsetWidth || e.offsetHeight) && getComputedStyle(e).visibility !== 'hidden'; }
+    function cardOpen() { return [].some.call(document.querySelectorAll('[role="dialog"], .h-peek'), function (x) { return x !== stage && x.isConnected && shown(x); }); }
+    function escape() {
+      var c = [].filter.call(stage.querySelectorAll('.h-peek, .h-closer, .rm-frame'), shown).pop(); if (c) { (c.querySelector('.rm-x') || c).click(); return; }
+      var gear = stage.querySelector('.h-gearpanel:not([hidden]) .hg-done'); if (gear) { gear.click(); return; }
+      var more = stage.querySelector('.pbar [data-b="more"][aria-expanded="true"]'); if (more) { more.click(); more.focus(); return; }
+      if (cardOpen()) return;                                 // the notebook, the gaming table, a drawer: each shuts itself
+      var bar = stage.querySelector('.pbar [data-b="out"]'); (bar || stage.querySelector('.h-out')).click();   // the same as Out on the bar: the room next door, and from the study out of the house
+    }
+    function minder() {
+      function stops(c) { return [].filter.call(c.querySelectorAll('button, a[href], input:not([type="hidden"]), textarea, select, iframe, [tabindex="0"]'), function (x) { return !x.disabled && x.tabIndex >= 0 && shown(x); }); }
+      function mind(c) {
+        if (c._minded || c.classList.contains('h-peek')) return; c._minded = true;
+        c._from = document.activeElement; var h = c.querySelector('h2, iframe');
+        if (!c.querySelector('[role="dialog"]')) { c.setAttribute('role', 'dialog'); c.setAttribute('aria-modal', 'true'); if (!c.getAttribute('aria-label')) c.setAttribute('aria-label', h ? h.title || h.textContent.trim() : 'A card'); }
+        setTimeout(function () { if (!c.isConnected || c.contains(document.activeElement)) return; var s = stops(c)[0]; if (s) s.focus({ preventScroll: true }); else { c.tabIndex = -1; c.focus({ preventScroll: true }); } }, 80);
+        c.addEventListener('keydown', function (e) {
+          if (e.key !== 'Tab') return; var s = stops(c); if (!s.length) return; var a = document.activeElement;
+          if (e.shiftKey && a === s[0]) { e.preventDefault(); s[s.length - 1].focus(); } else if (!e.shiftKey && a === s[s.length - 1]) { e.preventDefault(); s[0].focus(); }
+        });
+      }
+      new MutationObserver(function (list) {
+        list.forEach(function (m) {
+          [].forEach.call(m.addedNodes, function (n) { if (n.nodeType === 1 && n.matches(CARDS)) mind(n); });
+          [].forEach.call(m.removedNodes, function (n) {
+            if (n.nodeType !== 1 || !n._minded || !inside) return; var a = document.activeElement;
+            if ((!a || a === document.body || a === stage) && !cardOpen()) { if (n._from && n._from.isConnected && n._from !== document.body && shown(n._from)) n._from.focus({ preventScroll: true }); else stage.focus({ preventScroll: true }); }
+          });
+        });
+      }).observe(stage, { childList: true });
+      stage.addEventListener('scroll', function () { stage.scrollTop = stage.scrollLeft = 0; });   // a browser tries to scroll to whatever has the focus, which would slide the whole room
+    }
+    /* the room turns to face whatever the Tab key has reached: it may be on the wall behind you */
+    function keyboardLook() {
+      cube.addEventListener('focusin', function (e) {
+        var b = e.target, face = b.closest && b.closest('.h-face'); if (!face) return;
+        try { if (!b.matches(':focus-visible')) return; } catch (er) {}
+        touchedAt = Date.now();
+        var n = ['front', 'right', 'back', 'left', 'floor', 'ceiling'].filter(function (k) { return faces[k] === face; })[0], x = 0, y = 0, e2 = b;
+        while (e2 && e2 !== face) { x += e2.offsetLeft; y += e2.offsetTop; e2 = e2.offsetParent; }
+        var u = (x + b.offsetWidth / 2) / (face.offsetWidth || 1) * 2 - 1, v = (y + b.offsetHeight / 2) / (face.offsetHeight || 1) * 2 - 1, r = 180 / Math.PI, to, up;   // -1 to 1 across the wall, which stands one unit away
+        if (n === 'floor' || n === 'ceiling') { var ahead = n === 'floor' ? -v : v; to = Math.atan2(u, ahead) * r; up = (n === 'floor' ? -1 : 1) * Math.atan2(1, Math.max(.2, Math.hypot(u, v))) * r; }
+        else { to = { front: 0, right: 90, back: 180, left: 270 }[n] + Math.atan(u) * r; up = Math.abs(v) > .6 ? -Math.atan(v) * r * .7 : 0; }
+        var g = gyroOn && gyro ? gyro.yaw : 0; dragYaw = to - g + Math.round((yaw - to) / 360) * 360; dragPitch = Math.max(-pitchLimit(), Math.min(pitchLimit(), up));   // the short way round
+        if (tZoom > 1.2) tZoom = 1;
+      });
+    }
+    /* a thumb is wider than a teaspoon: a tap that lands on bare wall, within a finger's width of something, counts as that thing; and a small
+       thing on a big one (the knocker on the front door) is helped the same way. Fingers only; a mouse can point. The hidden vials get no help. */
+    function thumbs() {
+      var kind = 'mouse', NEAR = 22, INSIDE = 14, SMALL = 44;
+      stage.addEventListener('pointerdown', function (e) { kind = e.pointerType; touchedAt = Date.now(); }, true);
+      stage.addEventListener('click', function (e) {
+        if (kind !== 'touch' || !e.isTrusted || e.defaultPrevented || !e.target.closest) return; var face = e.target.closest('.h-face'); if (!face) return;
+        var on = e.target.closest('button, a, input'), was = on && on.getBoundingClientRect(), best = null, far = (on ? INSIDE : NEAR) + .1;
+        if (on && Math.min(was.width, was.height) < SMALL * 2) return;      // already on something finger-sized: that is what was meant
+        face.querySelectorAll('button:not(.h-vial)').forEach(function (b) {
+          if (b === on || !shown(b)) return; var r = b.getBoundingClientRect(); if (on && Math.min(r.width, r.height) >= SMALL) return;
+          var q = Math.hypot(Math.max(r.left - e.clientX, 0, e.clientX - r.right), Math.max(r.top - e.clientY, 0, e.clientY - r.bottom)); if (q < far) { far = q; best = b; }
+        });
+        if (best) { e.stopPropagation(); e.preventDefault(); best.click(); }
+      }, true);
+    }
+    /* nobody is told what can be touched. If you stand still a while, one thing in view that you haven't touched yet catches the light, once, and
+       lets it go: one at a time, three times at most in a visit to a room, and never the hidden vials or a way out. */
+    function gleams() {
+      var known = {}, room = null, left = 0, next = 0, WAIT = 9000, AGAIN = 16000;
+      stage.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.h-hot, .h-prop'); if (b) known[b.getAttribute('aria-label')] = 1; }, true);
+      setInterval(function () {
+        if (!inside || busy || document.hidden) return; var R = window.PeculiariumRooms, now = Date.now(), at = (R && R.current()) || 'study';
+        if (at !== room) { room = at; left = 3; next = now + WAIT; touchedAt = now; return; }
+        if (left < 1 || now < next || now - touchedAt < WAIT || noteEl.classList.contains('on') || cardOpen() || document.querySelector('.rm-fade')) return;
+        if ([].some.call(stage.querySelectorAll('.h-glint'), shown)) return;      // something is already asking
+        var face = faces[facing()], set = [].filter.call(face.querySelectorAll('.h-hot:not(.h-vial):not(.rm-exit):not(.h-wip)'), function (b) {
+          if (!shown(b) || known[b.getAttribute('aria-label')]) return false; var r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+          return r.width < innerWidth * .8 && x > innerWidth * .1 && x < innerWidth * .9 && y > innerHeight * .08 && y < innerHeight * .82;
+        });
+        if (!set.length) return; var b = set[Math.floor(Math.random() * set.length)];
+        known[b.getAttribute('aria-label')] = 1; left--; next = now + AGAIN; try { window.dispatchEvent(new CustomEvent('pec-gleam', { detail: b.getAttribute('aria-label') })); } catch (e) {}
+        var g = el('span', 'h-gleam', b); g.setAttribute('aria-hidden', 'true'); setTimeout(function () { g.remove(); }, 2700);
+      }, 1000);
     }
 
     var formEl = null;
