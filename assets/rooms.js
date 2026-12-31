@@ -512,7 +512,7 @@
   /* the house rules (16 Dec, Marie: "update the rules card to match the house rules elsewhere"): the first four are the ones in the
      tenancy agreement (games.js), word for word and in the same order; the rest are the long version on the card in the hall */
   var RULES = ['Rent is due Fridays, in coin or in curiosities.', 'No specimens in the bathtub.', 'Do not feed Vesalius, the cat, after midnight. He will tell you he hasn’t eaten. He has.',
-    'Lights out at three. The house prefers it.',
+    'Come in as late as you please. If something else comes in with you, it pays rent too.',
     'The cellar opens to lodgers who have found five specimens, or have a hand in The Works, or belong to the Society. The cellar knows which.',
     'Gentlemen callers leave their hats in the hall. Ladies may keep theirs, and their hatpins.', 'Anything left on the slab overnight is considered donated.',
     'Keep the lid down. Whatever comes up the pipes, do not feed it.'];

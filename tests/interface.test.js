@@ -33,8 +33,9 @@ test('the room turns to face whatever the Tab key reaches, on every wall, and ne
   try {
     await T.enter(p); await go(p, 'kitchen'); await p.keyboard.press('Tab');
     for (const f of ['right', 'back', 'left', 'front']) {
-      const b = p.locator(`.h-${f} .h-glayer button`).first(); await b.focus(); await p.keyboard.press('Shift+Tab'); await p.keyboard.press('Tab'); await p.waitForTimeout(700); assert.equal(await facing(p), f);
-      const r = await b.boundingBox(); assert.ok(r.x + r.width > 0 && r.x < 1366 && r.y + r.height > 0 && r.y < 768, f + ' can be seen');
+      const b = p.locator(`.h-${f} .h-glayer button`).first(); await b.focus(); await p.keyboard.press('Shift+Tab'); await p.keyboard.press('Tab'); // the turn is eased frame by frame, so a busy machine takes longer over it: wait for it to arrive
+      let r; for (let i = 0; i < 100; i++) { r = await b.boundingBox(); if (await facing(p) === f && r && r.x + r.width > 0 && r.x < 1366 && r.y + r.height > 0 && r.y < 768) break; await p.waitForTimeout(200); }
+      assert.equal(await facing(p), f); assert.ok(r.x + r.width > 0 && r.x < 1366 && r.y + r.height > 0 && r.y < 768, f + ' can be seen');
       assert.deepEqual(await p.evaluate(() => { const h = document.querySelector('.house'); return [h.scrollTop, h.scrollLeft]; }), [0, 0]);
     }
   } finally { await v.close(); }

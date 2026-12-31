@@ -97,7 +97,7 @@
   function changed() { try { document.dispatchEvent(new CustomEvent("pec-games", { detail: get() })); } catch (e) {} }
 
   /* ---------- the tenancy agreement (once; then any time at the gaming table) ---------- */
-  var RULES = ["Rent is due Fridays, in coin or in curiosities.", "No specimens in the bathtub.", "Do not feed Vesalius, the cat, after midnight. He will tell you he hasn’t eaten. He has.", "Lights out at three. The house prefers it."];
+  var RULES = ["Rent is due Fridays, in coin or in curiosities.", "No specimens in the bathtub.", "Do not feed Vesalius, the cat, after midnight. He will tell you he hasn’t eaten. He has.", "Come in as late as you please. If something else comes in with you, it pays rent too."];
   function agreement(then) {
     var g = get();
     var rows = GAMES.map(function (x) {
