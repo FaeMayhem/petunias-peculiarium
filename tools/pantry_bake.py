@@ -65,13 +65,35 @@ def build():
     hot('stores', *H.crock((x1 - .28, BY + .26, 0), .15, .34, slip, 'jar', cloth, twine, 1.), *H.crock((x1 - .62, BY + .25, 0), .12, .3, mat('pickleware', (.42, .36, .24), rough=.3, coat=.5), 'jug', None, twine, 2.4))
     # ---- the west end: shallow shelves the whole width, bottles and tins; strings of onions and garlic from a hook rail
     for z in zs[1:]: hot('westshelves', box((.25, D - .04, .026), (RX - .135, 0, z), shelf, .004))
-    for i, z in enumerate(zs[1:5]):
-        y = BY + .12
-        while y < FY - .12:
-            r = rnd.choice((.036, .042, .05)); h = rnd.choice((.14, .2, .24))
-            if (int(y * 53) + i) % 3 == 0: hot('bottles', GL.turn([(0, 0, 1), (r * .8, 0, 1), (r * .8, h * .55), (r * .32, h * .75), (r * .3, h, 1), (r * .2, h, 1)], (RX - .14, y, z + .013), GL.glass_m('greenglass-wine', (.1, .26, .12)) if i % 2 else GL.glass_m('brownglass-beer', (.26, .13, .04)), 12, 1, 'bottle'), GL.cork(r * .25, (RX - .14, y, z + .013 + h), corkm))
-            else: hot('preserves', *jar((RX - .14, y, z + .013), r, h * .7, glass, put[(int(y * 71) + i) % 7], tin))
-            y += 2 * r + rnd.uniform(.025, .06)
+    bagm = [mat('bag%d' % k, c, rough=1, tex=T['nap'], scale=14, amt=.5) for k, c in enumerate(((.55, .5, .38), (.5, .42, .28), (.6, .56, .46)))]; tinm = [mat('tinpaint%d' % k, c, rough=.35, coat=.4, metal=.3) for k, c in enumerate(((.07, .2, .12), (.4, .06, .05), (.5, .4, .12), (.06, .1, .25)))]
+    crust = mat('crust', (.33, .17, .06), rough=.8, tex=T['plaster'], scale=7, amt=.6)
+    for i, z in enumerate(zs[1:5]):                                                     # bags of beans, rice and oats; painted tins; preserves; bread and a cake tin on the top shelf; one jug of molasses, one bottle of vinegar
+        y = BY + .13; k = 0
+        while y < FY - .13:
+            zz = z + .013; x = RX - .14
+            if i == 0: r = rnd.uniform(.055, .07); hot('bags', PM.ico(r, (x, y, zz + r * 1.15), bagm[k % 3], 2, (1, 1, 1.25), .1, k), PM.torus(r * .32, .004, (x, y, zz + r * 2.15), twine, seg=10, minor=4), PM.ico(r * .34, (x, y, zz + r * 2.3), bagm[k % 3], 1, (1, 1, .7), .2, k + 9))
+            elif i == 1:
+                r = rnd.choice((.05, .06)); h = rnd.choice((.12, .16, .2))
+                if k == 2: hot('bottles', *H.crock((x, y, zz), .06, .2, slip, 'jug', None, twine, 2.), GL.turn([(0, 0, 1), (.034, 0, 1), (.034, .12), (.013, .17), (.012, .22, 1), (.008, .22, 1)], (x, y + .13, zz), GL.glass_m('greenglass-vinegar', (.1, .26, .12)), 12, 1, 'bottle'), GL.cork(.011, (x, y + .13, zz + .22), corkm)); y += .16; r = .06
+                elif k % 2: hot('tins', box((r * 2, r * 1.6, h * .8), (x, y, zz + h * .4), tinm[k % 4], .006), box((r * 2.04, r * 1.64, .014), (x, y, zz + h * .8), tin, .004))
+                else: hot('tins', cyl(r, h, (x, y, zz + h / 2), tinm[k % 4], verts=14, bevel=.003), cyl(r * 1.02, .014, (x, y, zz + h), tin, verts=14, bevel=.003))
+            elif i == 2: r = rnd.choice((.042, .05)); hot('preserves', *jar((x, y, zz), r, rnd.choice((.11, .14)), glass, put[(int(y * 71) + i) % 7], tin))
+            else:
+                r = .1
+                if k < 3: l = GL.turn([(0, 0, 1), (.07, 0), (.1, .02), (.095, .055), (.06, .082), (0, .09, 1)], (0, 0, 0), crust, 18, 2, 'loaf'); l.scale = (1, 1.5, 1); PM.place([l], (x, y + .06, zz), rnd.uniform(-.2, .2)); hot('bread', l); r = .16
+                else: hot('tins', cyl(.11, .1, (x, y + .03, zz + .05), tinm[1], verts=18, bevel=.004), cyl(.113, .014, (x, y + .03, zz + .1), tin, verts=18, bevel=.004)); r = .13
+            y += 2 * r + rnd.uniform(.03, .06); k += 1
+    # the lowest shelf on the north side: squashes, cabbages, a basket of apples, a basket of eggs
+    zq = zs[0] + .014; sq = mat('squash', (.62, .3, .05), rough=.5, coat=.2); cab = mat('cabbage', (.3, .42, .2), rough=.8); apm = mat('apple', (.5, .08, .05), rough=.35, coat=.4); egg = mat('egg', (.55, .36, .22), rough=.55)
+    for k, x in enumerate((x0 + .2, x0 + .52)):
+        o = PM.ico(.14, (x, BY + .2, zq + .095), sq, 3, (1, 1, .66), 0, k); [setattr(v.co, 'xy', v.co.xy * (1 + .06 * math.cos(math.atan2(v.co.y, v.co.x) * 9))) for v in o.data.vertices]; hot('squash', o, PM.rod((x, BY + .2, zq + .18), (x + .01, BY + .2, zq + .22), .01, mat('stalk', (.3, .26, .12), rough=.9), 7))
+    for k, x in enumerate((x0 + .84, x0 + 1.1)): hot('cabbages', PM.ico(.11, (x, BY + .2, zq + .1), cab, 3, (1, 1, .9), .09, k + 4))
+    ax = x0 + 1.45; hot('apples', *H.basket((ax, BY + .21, zq), wk, .15, .1), *[PM.ico(.034, (ax + .08 * math.cos(k * 2.4) * (k % 3) / 2, BY + .21 + .08 * math.sin(k * 2.4) * (k % 3) / 2, zq + .1 + .025 * (k % 2)), apm, 2, (1, 1, .9)) for k in range(11)])
+    ex = x1 - .2; hot('eggs', *H.basket((ex, BY + .21, zq), wk, .12, .08), *[PM.ico(.024, (ex + .055 * math.cos(k * 2.4) * (k % 3) / 2, BY + .21 + .055 * math.sin(k * 2.4) * (k % 3) / 2, zq + .085 + .02 * (k % 2)), egg, 2, (1, 1, 1.28)) for k in range(9)])
+    # hung from hooks in the ceiling: a ham, and a string of sausages
+    import house_props2 as HP
+    hot('ham', *HP.ham(-.55, -.1, 2.5, False), PM.rod((-.55, -.1, Hh), (-.55, -.1, 2.47), .004, iron, 6)); sg = mat('sausage', (.38, .13, .09), rough=.4, coat=.3); sx_, sy_ = 1.2, -.3
+    P = [(sx_ + .11 * math.sin(t * math.pi), sy_, 2.62 - .5 * math.sin(t * math.pi) ** .8 * (1 if t < .5 else 1)) for t in np.linspace(0.02, .98, 13)]; hot('sausages', PM.rod((sx_, sy_, Hh), (sx_, sy_, 2.62), .004, iron, 6), *[PM.rod(tuple(Vector(a).lerp(Vector(b), .08)), tuple(Vector(a).lerp(Vector(b), .92)), .017, sg, 8) for a, b in zip(P, P[1:])])
     on = mat('onionskin', (.4, .17, .06), rough=.35, coat=.35, tex=T['woodv'], scale=9, amt=.35); ga = mat('garlicskin', (.62, .57, .48), rough=.6, tex=T['woodv'], scale=9, amt=.25)
     hot('rail', box((1.3, .022, .05), (-.28, FY - .012, 2.2), shelf, .005)); [hot('onions', *H.plait((x, FY - .05, 2.19), n, m, twine, .03 if g else .038, k + 5, bool(g), .042 if g else .054)) for k, (x, m, n, g) in enumerate(((-.75, on, 9, 0), (-.35, ga, 9, 1), (.1, on, 8, 0)))]
     # ---- south, between the shaft and the kitchen's door: a cupboard with a cold slate top, and the dining room's china over it

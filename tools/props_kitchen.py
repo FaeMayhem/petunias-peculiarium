@@ -91,7 +91,7 @@ def log_basket(at, wicker, bark, cut, n=6, seed=5):
 
 # ------------------------------------------------------------------------------------------------------------ the sink, its taps and the water heater
 def enamel_sink(cx, BY, en, nickel, brass, china, rubber, dark, soap, wood, top=.9):
-    """a deep roll-rim sink of enamelled iron, about 1915, in one piece with its high back and its ribbed drainboard, on painted legs; two pairs of taps through the back. Returns (parts, spots)"""
+    """a deep roll-rim sink of enamelled iron, about 1915, in one piece with its high back and its ribbed drainboard, on painted legs; two taps through the back, hot and cold (Marie, 31 Dec: one of each, as such sinks had). Returns (parts, spots)"""
     cy = BY + .325; w, d, dp = .78, .54, .33; o = []; S = {}
     b = box((w, d, dp), (cx, cy, top - dp / 2), en, .035); o.append(PS.carve(b, box((w - .1, d - .1, dp), (cx, cy, top - dp / 2 + .04), None, .06)))
     for i, m in enumerate(b.data.materials): b.data.materials[i] = m or en
@@ -108,7 +108,7 @@ def enamel_sink(cx, BY, en, nickel, brass, china, rubber, dark, soap, wood, top=
     o.append(PS.tube([(px + (cx + .24 - px) * t, py + (BY + .04 - py) * t, top + .034 + (.19 - .034) * t - .06 * math.sin(math.pi * t)) for t in np.linspace(0, 1, 16)], .0022, brass, res=2))
     # two pairs of taps: a hot and a cold, twice over
     tz = top + .21; S['spouts'] = []; S['taps'] = []
-    for k, tx in enumerate((cx - .27, cx - .13, cx + .13, cx + .27)):
+    for k, tx in enumerate((cx - .14, cx + .14)):
         o += [cyl(.024, .01, (tx, BY + .041, tz), nickel, rot=RY, verts=16, bevel=.002), PM.rod((tx, BY + .04, tz), (tx, BY + .15, tz), .0135, nickel, 10), sph(.0165, (tx, BY + .15, tz), nickel), CH.tube(CH.smooth([(tx, BY + .15, tz), (tx, BY + .19, tz - .012), (tx, BY + .2, tz - .07)], 5), [.012, .0115, .0125], nickel, 9, 'spout')]
         o += cross_tap((tx, BY + .15, tz + .028), nickel, china, (0, 0, 1), 1.); S['spouts'].append([tx, BY + .2, tz - .07]); S['taps'].append([tx, BY + .15, tz + .05])
     S['basin'] = [cx, cy, top - .05, (w - .12) / 2, (d - .12) / 2, fl]; S['top'] = top; S['back'] = top + .42; S['box'] = [da, xb, BY, yb]
@@ -118,11 +118,10 @@ def enamel_sink(cx, BY, en, nickel, brass, china, rubber, dark, soap, wood, top=
     return o, S
 
 def supply(xs, z_hot, z_cold, BY, tz, copper, lead, brass, x_from, x_cold):
-    """the pipes on the wall over the sink's back: hot (copper) from the heater, cold (painted iron) from the main, a drop to each tap"""
-    o = [PM.rod((x_from, BY + .03, z_hot), (xs[2] + .0, BY + .03, z_hot), .011, copper, 10), PM.rod((x_cold, BY + .06, z_cold), (xs[3], BY + .06, z_cold), .012, lead, 10)]
-    for k, x in enumerate(xs):
-        hot = k % 2 == 0; y = BY + (.03 if hot else .06); z = z_hot if hot else z_cold; m = copper if hot else lead; o += [PM.rod((x, y, z), (x, y, tz + .012), .01, m, 9), sph(.013, (x, y, z), m)]
-    o += [box((.03, .012, .03), (x, BY + .008, z_cold), brass, .003) for x in (x_cold + .05, xs[1] + .07, xs[3] - .06)] + [PM.rod((x, BY + .01, z_cold), (x, BY + .06, z_cold), .005, brass, 6) for x in (x_cold + .05, xs[1] + .07, xs[3] - .06)]
+    """the pipes on the wall over the sink's back: hot (copper) from the heater to the first tap, cold (painted iron) from the main to the second, a drop to each"""
+    o = [PM.rod((x_from, BY + .03, z_hot), (xs[0], BY + .03, z_hot), .011, copper, 10), PM.rod((x_cold, BY + .06, z_cold), (xs[1], BY + .06, z_cold), .012, lead, 10)]
+    for x, y, z, m in ((xs[0], BY + .03, z_hot, copper), (xs[1], BY + .06, z_cold, lead)): o += [PM.rod((x, y, z), (x, y, tz + .012), .01, m, 9), sph(.013, (x, y, z), m)]
+    cl = (xs[1] + .12, x_cold - .08); o += [box((.03, .012, .03), (x, BY + .008, z_cold), brass, .003) for x in cl] + [PM.rod((x, BY + .01, z_cold), (x, BY + .06, z_cold), .005, brass, 6) for x in cl]
     return o
 
 def geyser(x, BY, z0, Hh, copper, brass, iron, mica, china, label, to):
@@ -251,3 +250,16 @@ def spread_morning(tx, ty, T0, bowl_m, dough, cloth, granite, china, egg):
     o += coffee_pot((tx + .2, ty + .38, T0), 2.2, granite, granite); ex, ey = tx - .2, ty + .72; q = .12
     o.append(GL.turn([(0, 0, 1), (q * .5, 0, 1), (q * .55, .008), (q * .98, q * .5), (q * 1.02, q * .56), (q, q * .58, 1), (q * .9, q * .5), (q * .5, .016), (0, .014, 1)], (ex, ey, T0), china, 28, 2, 'turned-eggbowl'))
     o += [PM.ico(.026, (ex + .045 * math.cos(k * 1.5), ey + .045 * math.sin(k * 1.5), T0 + .042 + (.03 if k == 4 else 0)), egg, 2, (1, 1, 1.28)) for k in range(4)] + [PM.ico(.026, (ex, ey, T0 + .075), egg, 2, (1.28, 1, 1))]; return o
+
+
+# ------------------------------------------------------------------------------------------------------------ the electric icebox
+def refrigerator(at, ang, en, nickel, dark, flex):
+    """an electric refrigerator of about 1930 (Marie, 31 Dec: she still calls it the icebox): a white enamelled cabinet on four legs, one door with nickel hinges and a lever latch, and the round
+    works on top, ringed with cooling fins. 2 ft wide, 5 ft 3 to the top of the works. Built facing -y at the origin, then put in place. Returns (parts, the height of its top)"""
+    w, d, z0, z1 = .62, .56, .3, 1.3; o = [box((w, d, z1 - z0), (0, 0, (z0 + z1) / 2), en, .03), box((w - .07, .03, z1 - z0 - .1), (0, -d / 2 - .012, (z0 + z1) / 2), en, .022), box((w + .02, d + .02, .03), (0, 0, z0 + .012), en, .01)]
+    for sx in (-1, 1):
+        for sy in (-1, 1): o += [GL.turn([(.016, 0, 1), (.02, .01), (.024, .2), (.04, .29), (.045, .3, 1)], (sx * (w / 2 - .06), sy * (d / 2 - .06), 0), en, 10, 2, 'turned-leg')]
+    o += [box((.014, .03, .09), (w / 2 - .045, -d / 2 - .03, z), nickel, .004) for z in (z0 + .2, z1 - .2)] + [box((.03, .022, .15), (-w / 2 + .075, -d / 2 - .036, 0.86), nickel, .008), PM.rod((-w / 2 + .075, -d / 2 - .04, .9), (-w / 2 + .13, -d / 2 - .075, .9), .009, nickel, 8)]
+    o += [box((.16, .006, .05), (0, -d / 2 - .029, z1 - .13), nickel, .003)]
+    r = .2; o += [GL.turn([(0, 0, 1), (r * .82, 0, 1), (r * .86, .01), (r * .86, .22), (r * .7, .27), (r * .3, .29), (0, .292, 1)], (0, 0, z1), en, 30, 2, 'turned-works')] + [PM.torus(r * .9, .006, (0, 0, z1 + .03 + k * .022), en, seg=30, minor=5) for k in range(8)] + [cyl(r * .5, .02, (0, 0, z1 + .005), dark, verts=20, bevel=0)]
+    o.append(CH.tube(CH.smooth([(.15, d / 2 - .02, z1 + .05), (.2, d / 2 + .03, z1 - .1), (.26, d / 2 + .035, .6), (.34, d / 2 + .04, .42)], 5), [.0045] * 3, flex, 6, 'tube-cord')); bpy.context.view_layer.update(); return PM.place(o, at, ang), z1 + .292

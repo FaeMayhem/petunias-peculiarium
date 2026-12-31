@@ -1275,12 +1275,17 @@
      "to": "pantry",
      "at": "kitchendoor",
      "label": "The pantry door"
+    },
+    "backdoor": {
+     "page": "out",
+     "label": "The back door, out to the yard"
     }
    },
    "arrive": {
     "baize": "baize",
     "glassdoor": "glassdoor",
-    "pantry": "pantry"
+    "pantry": "pantry",
+    "backdoor": "backdoor"
    },
    "bright": 1.2,
    "out": "baize",
