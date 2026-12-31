@@ -164,7 +164,7 @@ test('the lodgers’ doors carry names, the linen cupboard opens, and the way go
 /* visitors */
 const HOLDER = { 'pec-old-rooms': '', 'pec-housekey': '1', 'pec-house-turned': '1', 'pec-games': { signed: true, house: false, works: false }, 'pec-specimens': { splinter: 5 } };
 const MEMBER = (tester) => Object.assign({}, HOLDER, { 'pec-member': 'tok', 'pec-member-info': { id: 6, name: 'Max', pattern: 'moths', painted: true, tester } });
-const LET = { society: MEMBER(false), penelope: MEMBER(true), astro: MEMBER(true), occult: MEMBER(true), refuge: MEMBER(true), refuge1871: MEMBER(true), celkitchen: MEMBER(true) };                                  // a room with a list: someone who is on it
+const LET = { society: MEMBER(false), penelope: MEMBER(true), astro: MEMBER(true), occult: MEMBER(true), refuge: MEMBER(true), refuge1871: MEMBER(true) };                                  // a room with a list: someone who is on it
 const picture = (pg, room) => pg.waitForFunction((r) => window.PeculiariumRooms && window.PeculiariumRooms.current() === r, room, { timeout: 40000 });
 const at3d = async (q, room) => { await q.waitForURL(new RegExp('lab/house\\.html\\?.*room=' + room), { timeout: 40000 }); await ready(q, room); };
 test('the doors of the house open onto the 3D rooms for a visitor with the house key, and lead on to the picture rooms and back', async () => {
@@ -190,7 +190,7 @@ test('the chained case and the astrology room stay shut to a visitor with the ho
   try {
     await q.goto(PAGE + '&room=library' + NIGHT); await ready(q, 'library'); await q.evaluate(() => window.__pb.use('case')); await q.waitForTimeout(2500); assert.equal(await q.evaluate(() => window.__pb.current()), 'library'); assert.ok((await q.locator('#pb-say').textContent()).length > 12);
     await q.evaluate(() => window.__pb.use('swing')); await ready(q, 'seance'); await q.evaluate(() => window.__pb.use('astro')); await q.waitForTimeout(2500); assert.equal(await q.evaluate(() => window.__pb.current()), 'seance');
-    for (const r of ['astro', 'occult', 'refuge', 'refuge1871', 'celkitchen']) { await q.goto(PAGE + '&room=' + r + NIGHT); await q.waitForURL((u) => /room=hall/.test(u.search) && !/house\.html/.test(u.pathname), { timeout: 20000 }); }
+    for (const r of ['astro', 'occult', 'refuge', 'refuge1871']) { await q.goto(PAGE + '&room=' + r + NIGHT); await q.waitForURL((u) => /room=hall/.test(u.search) && !/house\.html/.test(u.pathname), { timeout: 20000 }); }
   } finally { await v.close(); }
 });
 test('the astrology room’s sun comes in at the east window: across the floor on a June morning, on the north wall on a winter one, never held up by the roofs outside the other window, and gone by noon', async () => {
@@ -292,6 +292,17 @@ test('the way through 1871: the clearing’s door into the office, up the steps 
     await q.evaluate(() => window.__pb.use('wayback')); await q.waitForURL(/index\.html\?room=beyond/, { timeout: 40000 }); await q.waitForFunction(() => window.PeculiariumRooms && window.PeculiariumRooms.current() === 'beyond', null, { timeout: 60000 }); await go('refuge1871'); await q.waitForURL(/house\.html\?room=refuge1871&from=wayback/, { timeout: 40000 });
     await q.goto(PAGE + '&room=refuge' + NIGHT); await ready(q, 'refuge'); await q.evaluate(() => window.__pb.use('wayback')); await ready(q, 'hall'); assert.deepEqual(v.seen.errors, []);
   } finally { await v.close(); }
+});
+test('Celandine’s kitchen is open to a visitor with the house key: no note, and its door leads to the hall, because the 1871 street is still shut to them', async () => {
+  for (const extra of ['', '&flat=1']) {
+    const v = await T.visitor(house, 'phone', HOLDER), q = v.page;
+    try {
+      await q.goto('/index.html?room=celkitchen', { waitUntil: 'commit' }); await at3d(q, 'celkitchen'); await q.waitForTimeout(800); assert.equal(await q.locator('.pb-card').filter({ hasText: 'Not released' }).count(), 0);
+      if (!extra) { await q.evaluate(() => window.__pb.use('door')); await ready(q, 'hall'); const s = await q.evaluate(() => window.__pb.state().at); assert.ok(s[1] > 2, 'just inside the baize door: ' + s); }
+      else { await q.goto(PAGE + '&room=celkitchen' + extra); const b = q.locator('button.door'); await b.waitFor({ timeout: 20000 }); assert.equal(await b.textContent(), 'The door to the hall'); await b.click(); await q.waitForURL(/house\.html\?room=hall&from=baize/, { timeout: 40000 }); }
+      assert.deepEqual(v.seen.errors, []);
+    } finally { await v.close(); }
+  }
 });
 test('Celandine’s kitchen, 1871: her fire, lamp and candles are lit when you come in, every picture-room line is there, and the door leads to the 1871 street and back', async () => {
   await p.evaluate(() => localStorage.removeItem('pec-lights3-celkitchen')); await open('celkitchen'); assert.deepEqual(await p.evaluate(() => { const o = window.__pb.state().on; return [o.fire, o.lamp, o.candle]; }), [1, 1, 1]);

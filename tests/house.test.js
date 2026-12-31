@@ -66,7 +66,7 @@ for (const size of Object.keys(T.SIZES)) {
 /* Rooms that aren't released: shut to visitors by every way in, open to beta testers with a note. A tester is a Society member Marie ticked. */
 const KEYED = { 'pec-housekey': '1', 'pec-games': SIGNED };
 const member = (more) => Object.assign({ 'pec-member': 'test-token', 'pec-member-info': Object.assign({ id: 1, name: 'T.', shown: 'initials', pattern: 'willow', room: {}, jars: {}, rank: 0, painted: true }, more) }, KEYED);
-const NOT_YET = ['penelope', 'occult', 'astro', 'beyond', 'celkitchen', 'refuge1871', 'street1871', 'refuge'].concat(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date()) < '2027-01-03' ? ['tunnels'] : []);
+const NOT_YET = ['penelope', 'occult', 'astro', 'beyond', 'refuge1871', 'street1871', 'refuge'].concat(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date()) < '2027-01-03' ? ['tunnels'] : []);
 async function byAddress(keep, r) {
   const v = await T.visitor(house, 'phone', keep);
   try {
@@ -100,12 +100,11 @@ test('the locked doors themselves: shut for a visitor, open for a tester', async
 test('a tester is shown the note once, can read it again from the tag, and the way out of the 1871 kitchen is signed', async () => {
   const v = await T.visitor(house, 'phone', member({ tester: true })), p = v.page;
   try {
-    await T.enter(p); await p.evaluate(() => window.PeculiariumRooms.go('celkitchen')); await inRoom(p, 'celkitchen');
-    await p.locator('.rm-ok').click(); await p.locator('.rm-paper').waitFor({ state: 'detached' });
+    await T.enter(p); await p.evaluate(() => window.PeculiariumRooms.go('celkitchen')); await inRoom(p, 'celkitchen'); await p.waitForTimeout(1200); assert.equal(await p.locator('.rm-paper').count(), 0, 'the kitchen is open to everyone (Marie, 30 Dec): no note');
     // 24 Dec (Marie): the kitchen's door now opens on the 1871 street, which leads on to the refuge office and back to the snow
     const out = p.locator('.rm-exit[data-exit="Out to the street"]'); assert.equal(await out.count(), 1);
-    await out.evaluate((b) => b.click()); await inRoom(p, 'street1871'); await p.locator('.rm-ok').click();
-    await p.evaluate(() => window.PeculiariumRooms.go('celkitchen')); await inRoom(p, 'celkitchen'); await p.waitForTimeout(1200); assert.equal(await p.locator('.rm-paper').count(), 0, 'the note came up twice');
+    await out.evaluate((b) => b.click()); await inRoom(p, 'street1871'); await p.locator('.rm-ok').click(); await p.locator('.rm-paper').waitFor({ state: 'detached' });
+    await p.evaluate(() => window.PeculiariumRooms.go('celkitchen')); await inRoom(p, 'celkitchen'); await p.evaluate(() => window.PeculiariumRooms.go('street1871')); await inRoom(p, 'street1871'); await p.waitForTimeout(1200); assert.equal(await p.locator('.rm-paper').count(), 0, 'the note came up twice');
     await T.more(p, 'Not released yet'); assert.match(await p.locator('.rm-paper').innerText(), /beta testers/); assert.deepEqual(v.seen.errors, []);
   } finally { await v.close(); }
 });

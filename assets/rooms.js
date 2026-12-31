@@ -300,7 +300,7 @@
   /* ---------- who may go where (24 Dec 2026, Marie: shut to visitors until they open, but beta testers can explore further) ----------
      The one list, asked by the doors, the ?room= address and go() alike. A room listed here isn't released: null = no day chosen yet, or
      the day it opens (Boston date). To open one, give it its day, or take it out. Testers are Society members Marie has ticked as testers. */
-  var UNRELEASED = { penelope: null, occult: null, astro: null, beyond: null, celkitchen: null, refuge1871: null, street1871: null, refuge: null, tunnels: '2027-01-03' };
+  var UNRELEASED = { penelope: null, occult: null, astro: null, beyond: null, refuge1871: null, street1871: null, refuge: null, tunnels: '2027-01-03' };
   function unreleased(r) { return UNRELEASED.hasOwnProperty(r) && !(UNRELEASED[r] && bostonDay() >= UNRELEASED[r]); }
   function curator() { return ls('pec-curator') === '1'; }
   function member() { var So = window.PeculiariumSociety; return !!(So && So.hasRoom && So.hasRoom()); }

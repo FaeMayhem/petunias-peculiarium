@@ -15,7 +15,7 @@ import { Reflector } from '../vendor/three/Reflector.js';
 import { MeshoptDecoder } from '../vendor/three/meshopt_decoder.module.js';
 
 const $ = id => document.getElementById(id);
-const HV = '?v=14', MAXL = 4;                                             // MAXL: baked lights a room may add up besides the sky (the shader's vec4); group lamps in the bake if a room has more
+const HV = '?v=15', MAXL = 4;                                             // MAXL: baked lights a room may add up besides the sky (the shader's vec4); group lamps in the bake if a room has more
 /* how solid a glass is, seen straight on and at its edge, where you look through more of it (tools/props_glass.py names them). A lamp's shine on it is always solid. */
 const GLASS = { clearglass: [0.07, 0.5], spiritglass: [0.16, 0.5], greenglass: [0.6, 0.97], brownglass: [0.62, 0.97], decanterglass: [0.12, 0.5], rubyglass: [0.42, 0.9], bottleglass: [0.12, 0.5], lanternglass: [0.1, 0.45] };
 /* a clear drink (see drinkBody): how much the room seen through it is blurred, how strongly light gathers on its far side and how tightly, and a little glow of its own */
@@ -31,7 +31,8 @@ const letIn = id => { const o = (house.rooms[id] || {}).open; return mine || o =
 const keyed = () => { try { return localStorage.getItem('pec-housekey') === '1' || !!localStorage.getItem('pec-member'); } catch (e) { return false; } };
 let house = null, flatNow = false;
 fetch('assets/house3d/house.json' + HV).then(r => r.json()).then(j => {
-  house = j; const q = new URLSearchParams(location.search), ask = q.get('room'), id = ask && house.rooms[ask] ? ask : house.first;
+  house = j; Object.values(house.rooms).forEach(r => Object.values(r.doors || {}).forEach(d => { if (d.else && !mine && !HOUSEHOLD.may(d.page)) { Object.assign(d, d.else); delete d.page; } }));   // `else`: where a door leads for someone who may not go on yet (Celandine's kitchen is open, the 1871 street isn't)
+  const q = new URLSearchParams(location.search), ask = q.get('room'), id = ask && house.rooms[ask] ? ask : house.first;
   if (ask && !house.rooms[ask] && /^[a-z0-9]+$/.test(ask) && !window.__pbOpen) { location.replace('index.html?room=' + ask); return; }   // a room not rebuilt yet: its picture room, never the wrong room
   // the house key (or a Society room) opens the house, here as on the front page; the front parlor is for anyone who finds it
   if (!mine && id !== 'parlor' && !keyed()) { location.replace('index.html?room=' + (house.rooms[id].page || 'hall')); return; }
@@ -1537,7 +1538,7 @@ const HOUSEHOLD = (() => {
     tone, raw: ls, kept: k => { try { return JSON.parse(ls(k) || '{}') || {}; } catch (e) { return {}; } }, keep: (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); } catch (e) {} },
     me: () => { if (!member()) return null; try { return JSON.parse(ls('pec-member-info')); } catch (e) { return null; } }, noise: (dur, freq, vol) => sound(dur, freq, vol, t => 1 - t),
     water: (dur, freq, vol, away) => { const f = sound(dur, freq, vol, t => Math.min(1, t * 12) * (away ? Math.pow(1 - t, 1.4) : Math.min(1, (1 - t) * 6))); if (!f) return; f.Q.value = 0.7; if (away) { f.frequency.setValueAtTime(freq, ac.currentTime); f.frequency.exponentialRampToValueAtTime(freq * 0.25, ac.currentTime + dur); for (let k = 0; k < 7; k++) tone(180 + Math.random() * 260, 0.12, 'sine', 0.03, 90, 0.6 + k * 0.18 + Math.random() * 0.12); } },
-    found, keeping: () => on('house'), may: r => curator || (K() && K().holds && K().holds(r)) || (r === 'society' ? member() : ['penelope', 'astro', 'occult', 'refuge', 'refuge1871', 'celkitchen'].includes(r) ? member() && !!(JSON.parse(ls('pec-member-info') || '{}') || {}).tester : r === 'lab' ? member() || on('works') || found() >= 5 : false),
+    found, keeping: () => on('house'), may: r => curator || (K() && K().holds && K().holds(r)) || (r === 'society' ? member() : ['penelope', 'astro', 'occult', 'refuge', 'refuge1871', 'street1871'].includes(r) ? member() && !!(JSON.parse(ls('pec-member-info') || '{}') || {}).tester : r === 'lab' ? member() || on('works') || found() >= 5 : false),
     leave: (r, words) => { $('pb-wait').hidden = false; $('pb-wait').textContent = words; $('pb-dark').classList.add('on'); setTimeout(() => { location.href = 'index.html?room=' + r; }, 420); },
     // Marie's devices only: every lodger with a room, by their real name (the same list as Personal parcels on backstage)
     lodgers: () => { const key = ls('pec-curator-key'); if (!key) return Promise.reject(new Error('no key')); return fetch('data/notes.json', { cache: 'no-store' }).then(r => r.json()).then(c => fetch(String(c.api_url || '').replace(/\/$/, '') + '/tidy', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key, action: 'members' }) })).then(r => r.json()).then(j => { if (!j.ok) throw new Error('refused'); return j.members.filter(m => m.painted && m.status !== 'gone').map(m => ({ id: m.id, label: m.name })).reverse(); }); },
