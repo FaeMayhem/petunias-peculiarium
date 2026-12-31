@@ -119,7 +119,12 @@ function aimBeam(from) {
 }
 
 /* ---------- things you can tap ---------- */
-function tappable(obj, fn) { obj.traverse(o => { o.userData.tap = fn; }); }
+/* every thing you can tap is also a button for a keyboard or a screen reader, seen only when it has the focus; reaching it turns you to face it (as in the house) */
+const things = document.createElement('nav'); things.className = 'th-things'; things.setAttribute('aria-label', 'Things in the room'); document.getElementById('r3-stage').after(things);
+function tappable(obj, fn, label) { obj.traverse(o => { o.userData.tap = fn; });
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.addEventListener('click', () => fn());
+  b.addEventListener('focus', () => { const c = new THREE.Box3().setFromObject(obj).getCenter(new THREE.Vector3()).sub(cam.position); const y = Math.atan2(c.x, -c.z); tYaw = y + Math.round((yaw - y) / (2 * Math.PI)) * 2 * Math.PI; tPitch = THREE.MathUtils.clamp(-Math.atan2(c.y, Math.hypot(c.x, c.z)), -1.2, 1.2); });
+  things.append(b); }
 let sayT = 0;
 function say(t) { bubble.textContent = t; bubble.classList.add('on'); clearTimeout(sayT); sayT = setTimeout(() => bubble.classList.remove('on'), 5200); }
 const pick = (k, l) => { let i = 0; try { i = +sessionStorage.getItem('th-' + k) || 0; sessionStorage.setItem('th-' + k, i + 1); } catch (e) {} return l[i % l.length]; };
@@ -174,13 +179,15 @@ async function playReel(r) {
   try { await video.play(); } catch (e) { say('Tap the screen to start the reel.'); }
 }
 const card = document.getElementById('th-card'), cardList = document.getElementById('th-list'), cardNow = document.getElementById('th-now');
+let cameFrom = null;   // what had the focus when the case was opened: it goes back there
 function openCard() {
+  if (!card.classList.contains('on')) cameFrom = document.activeElement;
   cardList.innerHTML = reels.map((r, i) => '<li><button type="button" data-i="' + i + '"' + (playing === r ? ' class="on"' : '') + '><b>' + r.title + '</b> <span>' + r.year + ' · ' + r.from + '</span><em>' + r.note + '</em></button></li>').join('');
   cardList.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { playReel(reels[+b.dataset.i]); card.classList.remove('on'); }));
-  updateCard(); card.classList.add('on');
+  updateCard(); card.classList.add('on'); card.scrollTop = 0; const first = cardList.querySelector('button'); if (first) first.focus({ preventScroll: true });
 }
 function updateCard() { cardNow.textContent = playing ? 'Now showing: ' + playing.title + ' (' + playing.year + ')' : 'Nothing threaded.'; cardList.querySelectorAll('button').forEach(b => b.classList.toggle('on', reels[+b.dataset.i] === playing)); }
-document.getElementById('th-close').addEventListener('click', () => card.classList.remove('on'));
+document.getElementById('th-close').addEventListener('click', () => { card.classList.remove('on'); if (cameFrom && cameFrom.isConnected) cameFrom.focus({ preventScroll: true }); });
 document.getElementById('th-stop').addEventListener('click', () => { stopFilm(); card.classList.remove('on'); say('The lamp goes out. The reel ticks as it cools.'); });
 document.getElementById('th-roku').addEventListener('click', () => { say('On a Roku, the same reels play through Roku Link: Vault, then search the title.'); });
 
@@ -196,18 +203,18 @@ function clack() {   // the projector's clatter: a short run of ticks, made here
 /* ---------- furnish ---------- */
 (async () => {
   const rc = await place('reelcase', -HX + .3, 0, -.3, Math.PI / 2, { against: 'left' });
-  tappable(rc, openCard);
+  tappable(rc, openCard, 'The reel case: choose a film');
   const pj = await place('projector', 0, 0, HZ - .55, 0, { against: 'back', scale: 1.25 });
   const pb = bounds(pj); projLight.position.set(0, pb.max.y - .22, pb.min.z + .35); projGlow.position.copy(projLight.position); aimBeam(projLight.position.clone().add(new THREE.Vector3(0, 0, -.3)));
-  tappable(pj, () => { if (playing) { say(pick('pj', ['The lamp house is hot enough to cook on. Don’t.', 'Thirty-five millimetres of somebody’s nightmare, going past at sixteen a second.'])); if (video && video.paused) video.play(); } else openCard(); });
+  tappable(pj, () => { if (playing) { say(pick('pj', ['The lamp house is hot enough to cook on. Don’t.', 'Thirty-five millimetres of somebody’s nightmare, going past at sixteen a second.'])); if (video && video.paused) video.play(); } else openCard(); }, 'The projector');
   const pc = await place('popcorn', HX - .5, 0, -.5, -Math.PI / 2, { against: 'right' });
-  tappable(pc, () => say(pick('pop', ['Popcorn. Five cents in 1912, and the machine was the price of a horse. Take a bag.', 'The kettle sticks. Everything in this house sticks.', 'My grandmother said the smell was the only honest thing about the pictures.'])));
+  tappable(pc, () => say(pick('pop', ['Popcorn. Five cents in 1912, and the machine was the price of a horse. Take a bag.', 'The kettle sticks. Everything in this house sticks.', 'My grandmother said the smell was the only honest thing about the pictures.'])), 'The popcorn machine');
   const st = await place('snacktable', HX - .5, 0, .7, -Math.PI / 2, { against: 'right' });
-  tappable(st, () => say(pick('snack', ['Humbugs and port. The port is older than the films.', 'Take a humbug. They outlast everything, including teeth.'])));
+  tappable(st, () => say(pick('snack', ['Humbugs and port. The port is older than the films.', 'Take a humbug. They outlast everything, including teeth.'])), 'Humbugs and port');
   const c1 = await place('theatrechair', -.5, 0, .35, Math.PI), c2 = await place('theatrechair', .5, 0, .35, Math.PI);
   const sit = (x) => () => { walkTo = new THREE.Vector3(x, EYE - .35, .55); tYaw = 0; tPitch = .06; say(pick('sit', ['Velvet. Mind the springs.', 'The best seat is whichever one the cat isn’t in.'])); };
-  tappable(c1, sit(-.5)); tappable(c2, sit(.5));
-  tappable(screen, () => { if (!playing) return openCard(); if (video) { if (video.paused) { video.play(); say('…and on.'); } else { video.pause(); say('Held. The frame burns a little if you leave it.'); } } });
+  tappable(c1, sit(-.5), 'The left-hand seat'); tappable(c2, sit(.5), 'The right-hand seat');
+  tappable(screen, () => { if (!playing) return openCard(); if (video) { if (video.paused) { video.play(); say('…and on.'); } else { video.pause(); say('Held. The frame burns a little if you leave it.'); } } }, 'The screen');
   document.documentElement.classList.add('r3-ready');
 })();
 
@@ -228,6 +235,10 @@ stage.addEventListener('wheel', e => { e.preventDefault(); fov = THREE.MathUtils
 if (window.StepBack) StepBack({ cam, min: 30, home: 70, max: 105, get: () => fov, set: v => { fov = v; },
   move: (x, z) => { walkTo = null; cam.position.set(THREE.MathUtils.clamp(x, -HX + .3, HX - .3), EYE, THREE.MathUtils.clamp(z, -HZ + .3, HZ - .3)); },
   reset: () => { walkTo = new THREE.Vector3(0, EYE, .75); fov = 70; tYaw = 0; tPitch = .05; } });
+// the arrow keys, the same as everywhere else in the house: left and right turn, up and down walk
+addEventListener('keydown', e => { if (!/^Arrow/.test(e.key) || (e.target.closest && e.target.closest('input,select,textarea,[role=slider]')) || card.classList.contains('on')) return; e.preventDefault();
+  if (e.key === 'ArrowLeft') tYaw -= .12; else if (e.key === 'ArrowRight') tYaw += .12;
+  else { const d = e.key === 'ArrowUp' ? .5 : -.5, at = walkTo || cam.position; walkTo = new THREE.Vector3(THREE.MathUtils.clamp(at.x + Math.sin(tYaw) * d, -HX + .3, HX - .3), EYE, THREE.MathUtils.clamp(at.z - Math.cos(tYaw) * d, -HZ + .3, HZ - .3)); } });
 function tapAt(cx, cy) {
   const r = stage.getBoundingClientRect(); ndc.set((cx - r.left) / r.width * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ndc, cam); const hit = ray.intersectObjects(scene.children, true).find(h => h.object !== beam); if (!hit) return;
