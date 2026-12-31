@@ -13,7 +13,7 @@ os.environ.setdefault('PEC_ALB_PX', '6144' if ROOM == 'kitchen' else '4096'); os
 RM = importlib.import_module(ROOM + '_bake'); import roombake as RB, room3d as R; KEEP = {k: getattr(RB.R, k) for k in ('WORK', 'BLEND', 'DEST', 'W', 'D') if hasattr(RB.R, k)}
 from roombake import *                     # noqa
 import props_icefood, props_victorian as VI, props_cookbooks as CB, props_medium as PM, props_china as CH
-[setattr(RB.R, k, v) for k, v in KEEP.items()]; WHOLE = ('turned-leaf', 'label', 'spine-end', 'tube-toe', 'tube-claw', 'tube-shank', 'turned-parsley', 'page', 'edge')
+[setattr(RB.R, k, v) for k, v in KEEP.items()]; WHOLE = ('turned-leaf', 'label', 'spine-end', 'tube-toe', 'tube-claw', 'tube-shank', 'turned-parsley', 'page', 'edge', 'turned-calfhead', 'turned-pigface')
 
 def new_things():
     """{key: (parts, alt, first)} in the room's own place; and boxes for the taps"""

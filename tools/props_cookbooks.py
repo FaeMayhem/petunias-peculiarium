@@ -53,7 +53,7 @@ def shelf(wood):
     ims = [spine(b, k) for k, b in enumerate(TOP + LOW)]; g = 10; w_ = sum(i.width + g for i in ims); h_ = max(i.height for i in ims); at = Image.new('RGB', (w_, h_), (40, 30, 22)); x = 0; uv = []
     for i in ims: at.paste(i, (x, h_ - i.height)); uv.append(((x + .5) / w_, (x + i.width - .5) / w_, 0., i.height / h_)); x += i.width + g
     p = os.path.join(SP.TEX, 'cookspines.png'); at.save(p); im = R.imgmat('label-cookspines', p, .6); T = .018
-    o = [R.box((W, DEEP, T), (0, -DEEP / 2, z), wood, .003) for z in (-T / 2, UP - T / 2)] + [R.box((T, DEEP, H + .06), (s * (W / 2 + T / 2), -DEEP / 2, H / 2 - .02), wood, .004) for s in (-1, 1)] + [R.box((W, .01, H), (0, -.005, H / 2 - .02), wood, .001), R.box((W + .07, DEEP + .02, T), (0, -DEEP / 2 - .004, H + .015), wood, .004)]
+    o = [R.box((W, DEEP, T), (0, -DEEP / 2, z), wood, .003) for z in (-T / 2, UP - T / 2)] + [R.box((T, DEEP, H + .06), (s * (W / 2 + T / 2), -DEEP / 2, H / 2 - .02), wood, .004) for s in (-1, 1)] + [R.box((W, .01, H + .03), (0, -.005, H / 2 - .005), wood, .001), R.box((W + .07, DEEP + .02, T), (0, -DEEP / 2 - .004, H + .015), wood, .004)]
     for j, L in enumerate((TOP, LOW)):
         z = UP + .0005 if j == 0 else .0005; x = -W / 2 + .012; rnd = random.Random(j + 3)
         for k, b in enumerate(L):
