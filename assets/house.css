@@ -89,7 +89,7 @@ body.in-house { overflow: hidden; }
 @keyframes hFigure { 0% { opacity: 0; transform: translateX(0); } 30% { opacity: .9; } 70% { opacity: .9; transform: translateX(120%); } 100% { opacity: 0; transform: translateX(200%); } }
 
 /* Petunia's notes, the way out, and the turning arrows */
-.house .h-note { position: absolute; left: 50%; bottom: max(1.2rem, env(safe-area-inset-bottom)); z-index: 40; max-width: min(84vw, 26rem); padding: .65rem .9rem; border-radius: 4px;
+.house .h-note { position: absolute; left: 50%; bottom: max(1.2rem, env(safe-area-inset-bottom)); z-index: 40; box-sizing: border-box; width: max-content; max-width: min(92vw, 26rem); padding: .65rem .9rem; border-radius: 4px;
   background: #efe4c6; color: #2a1c12; font: italic 1rem/1.4 'IM Fell English', serif; box-shadow: 0 8px 22px rgba(0,0,0,.6);
   transform: translateX(-50%) translateY(8px); opacity: 0; pointer-events: none; transition: opacity .3s, transform .3s; }
 .house .h-note.on { opacity: 1; transform: translateX(-50%); }
@@ -186,7 +186,8 @@ html.calm .house .h-keyring img { animation: none; }
 .house .h-closer img { max-width: 100%; max-height: 72vh; object-fit: contain; box-shadow: 0 10px 30px rgba(0,0,0,.7); }
 .house .h-closer figcaption { color: #e9dcbc; font: 16px/1.4 Georgia, serif; text-align: center; max-width: 34em; }
 .house .h-closer figcaption b { display: block; font-style: italic; }
-.house .h-closer figcaption small { display: block; margin-top: 6px; opacity: .6; font-size: 13px; }
+.house .h-x { position: absolute; top: max(8px, env(safe-area-inset-top)); right: 8px; z-index: 2; width: 48px; height: 48px; border: 0; border-radius: 50%; background: rgba(239,230,207,.9); color: #2a1a10; font: 1.8rem/1 Georgia, serif; cursor: pointer; }
+.house .h-x:focus-visible { outline: 2px dashed #e0b868; outline-offset: 3px; }
 /* zoom out button: shows only while zoomed in (9 Dec) */
 .house .h-unzoom { position: absolute; right: 14px; top: 14px; z-index: 30; display: none; font: italic 600 15px Georgia, serif; color: #2b1d10;
   background: linear-gradient(#e6c98e, #b88d4a); border: 1px solid #6b4a1c; border-radius: 4px; padding: 10px 14px; min-height: 44px; cursor: pointer; box-shadow: 0 2px 0 #5a3d14; }
@@ -292,3 +293,12 @@ html.calm .house .h-glint, html.calm .house .h-glint::before { animation: none; 
 .house .h-gearpanel .hg-note { margin: 0 0 8px; font-size: 13px; opacity: .7; }
 .house .h-gearpanel .hg-done { font: inherit; padding: 5px 14px; background: linear-gradient(#e6c784, #b08a44); border: 1px solid #6a4a1c; border-radius: 4px; cursor: pointer; color: #2a1a0c; }
 .house .h-unzoom { top: 50px; }   /* below the Settings and Clock buttons (22 Dec) */
+
+/* one thing in view catches the light, once, if you stand still a while (31 Dec 2026, gleams() in house.js): lamplight passing over it, and gone */
+.house .h-gleam { position: absolute; left: 50%; top: 50%; width: max(130%, 46px); height: max(130%, 46px); transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none; mix-blend-mode: screen; opacity: 0;
+  background: radial-gradient(closest-side, rgba(255,224,150,.5), rgba(255,200,110,.16) 55%, transparent); animation: hGleam 2.6s ease-in-out both; }
+@keyframes hGleam { 0%, 100% { opacity: 0; } 45% { opacity: 1; } }
+/* the crosses on the other cards, big enough for a thumb */
+body.in-house .pg-card .pg-x { width: 44px; height: 44px; top: .2rem; right: .2rem; padding: 0; }
+.house .h-gearpanel .hg-done { min-height: 44px; min-width: 88px; }
+.house .h-gearpanel .hg-check { min-height: 32px; align-items: center; }

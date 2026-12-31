@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-turns>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -24,6 +24,8 @@
     /* the reel case, opened */
     #th-card { position: fixed; inset: 0; z-index: 8; background: rgba(10,6,8,.78); display: none; overflow: auto; -webkit-overflow-scrolling: touch; }
     #th-card.on { display: block; }
+    .th-things button { position: fixed; left: .8rem; top: .8rem; z-index: 7; opacity: 0; pointer-events: none; color: #1a0f10; background: #ffce86; border: 0; border-radius: 5px; min-height: 44px; padding: 0 .9rem; font: inherit; }
+    .th-things button:focus-visible { opacity: 1; outline: 2px solid #2a1810; outline-offset: -5px; }
     .th-in { max-width: 40rem; margin: 6vh auto 4vh; background: #f1e6cc; color: #2a1a10; border-radius: 4px; box-shadow: 0 10px 40px rgba(0,0,0,.7); padding: 1.2rem 1.3rem 1.4rem; }
     .th-in h2 { margin: 0 0 .2rem; font-weight: normal; font-size: 1.5rem; }
     .th-in .k { font-style: italic; opacity: .75; margin: 0 0 .8rem; }
@@ -42,7 +44,7 @@
   </style>
 </head>
 <body>
-  <div id="r3-stage" aria-label="The Theatre: Petunia’s screening room. Drag to look around, tap the floor to walk, tap the reel case to choose a film."></div>
+  <div id="r3-stage" aria-label="The Theatre: Petunia’s screening room. Drag to look around, tap the floor to walk, tap the reel case to choose a film. The arrow keys turn and walk, and Tab goes from one thing to the next."></div>
   <div class="r3-bar"><span class="t">The Theatre · a phantasmagoria</span><button id="th-open" type="button">The reels</button></div>
   <a class="r3-out" href="index.html?room=study">← Back to the study</a>
   <p class="r3-hint">Threading the lamp…</p>
@@ -65,8 +67,8 @@
   <script src="assets/curios.js?v=67" data-notebook-only="right:12px;top:64px"></script>
   <script src="assets/fullscreen.js?v=1" data-at="right:12px;top:114px"></script>
   <script src="assets/stepback.js?v=1"></script>
-  <script type="module" src="assets/theatre3d.js?v=1"></script>
+  <script type="module" src="assets/theatre3d.js?v=2"></script>
   <script>document.getElementById('th-open').addEventListener('click', function () { if (window.R3) R3.openCard(); });</script>
-  <script src="assets/bar.js?v=2"></script>
+  <script src="assets/bar.js?v=3"></script>
 </body>
 </html>

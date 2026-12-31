@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-turns>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -20,7 +20,7 @@
     #ch-card .ch-name { margin: 0; font-size: 1.2rem; }
     #ch-card .ch-none { margin: .4rem 0 0; font-style: italic; color: #4a3a2a; }
     #ch-card .ch-src { margin: .8rem 0 0; font-size: .78rem; color: #6a5a4a; font-style: italic; }
-    #ch-card .ch-x { position: absolute; right: .4rem; top: .2rem; border: 0; background: none; font-size: 1.6rem; cursor: pointer; color: #4a3a2a; }
+    #ch-card .ch-x { position: absolute; right: .1rem; top: .1rem; width: 44px; height: 44px; border: 0; background: none; font-size: 1.6rem; cursor: pointer; color: #4a3a2a; }
     #ch-find { position: fixed; right: 1rem; top: 3.6rem; width: min(22rem, 90vw); z-index: 4; background: #e9e3d4; color: #1e1a16; border-radius: 4px; padding: .7rem; box-shadow: 0 8px 26px rgba(0,0,0,.55); }
     #ch-find input { width: 100%; box-sizing: border-box; font: inherit; padding: .45rem; }
     #ch-res { list-style: none; margin: .5rem 0 0; padding: 0; max-height: 45vh; overflow: auto; }
@@ -33,7 +33,7 @@
   </style>
 </head>
 <body>
-  <div id="ch-stage" aria-label="Copp's Hill burying ground in 3D. Drag to look, tap the grass to walk, tap a stone to read it."></div>
+  <div id="ch-stage" aria-label="Copp's Hill burying ground in 3D. Drag to look, tap the grass to walk, tap a stone to read it. The arrow keys turn and walk; Find a name, under More, reads any stone."></div>
   <div class="ch-bar"><span class="t">Copp’s Hill burying ground · test</span><button id="ch-search" type="button">Find a name</button></div>
   <div id="ch-find" hidden><input id="ch-q" type="search" placeholder="A name, a year, a word on a stone" aria-label="Search the stones"><ul id="ch-res"></ul></div>
   <div id="ch-card" hidden role="dialog" aria-label="The stone"></div>
@@ -46,7 +46,7 @@
   <script src="../assets/curios.js?v=67" data-notebook-only="right:12px;bottom:12px"></script>
   <script src="../assets/fullscreen.js?v=1" data-at="right:12px;bottom:64px"></script>
   <script src="../assets/stepback.js?v=1"></script>
-  <script type="module" src="../assets/copps/copps.js?v=15"></script>
-  <script src="../assets/bar.js?v=2"></script>
+  <script type="module" src="../assets/copps/copps.js?v=16"></script>
+  <script src="../assets/bar.js?v=3"></script>
 </body>
 </html>

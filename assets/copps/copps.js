@@ -429,7 +429,7 @@ function read(s) {
   const words = s.text ? '<p class="ch-text">' + esc(s.text) + '</p>'
     : '<p class="ch-name">' + esc(s.name || 'A stone with no legible name') + '</p><p class="ch-none">' + (s.name ? 'Whitmore didn’t copy this one in 1878, or it was set up after him. The city’s list gives the name' + (s.name.includes(',') ? 's' : '') + (s.year ? ' and ' + s.year : '') + '.' : 'The city’s survey found the stone but could not read it.') + '</p>';
   card.innerHTML = '<button class="ch-x" aria-label="Close">×</button><p class="ch-no">' + esc(head || 'Not placed on the ground') + '</p>' + words + '<p class="ch-src">' + esc(SRC) + '</p>';
-  card.hidden = false; card.querySelector('.ch-x').onclick = () => { card.hidden = true; };
+  const from = document.activeElement; card.hidden = false; const x = card.querySelector('.ch-x'); x.onclick = () => { card.hidden = true; if (from && from.isConnected && from.offsetWidth) from.focus({ preventScroll: true }); }; x.focus({ preventScroll: true });
 }
 let sayT = 0; function say_(t) { say.textContent = t; say.classList.add('on'); clearTimeout(sayT); sayT = setTimeout(() => say.classList.remove('on'), 5000); }
 
@@ -461,6 +461,10 @@ const FOV0 = cam.fov;
 if (window.StepBack) StepBack({ cam, min: 30, home: FOV0, max: 100, get: () => cam.fov, set: v => { cam.fov = v; cam.updateProjectionMatrix(); },
   move: (x, z) => { walkTo = lookAt = null; cam.position.x = Math.max(1.5, Math.min(W - 1.5, x)); cam.position.z = Math.max(1.5, Math.min(D - 1.5, z)); },
   reset: () => { walkTo = lookAt = null; cam.position.set(GATES[0].x, 0, GATES[0].z - 2.2); cam.fov = FOV0; cam.updateProjectionMatrix(); tYaw = turn(.35, tYaw); tPitch = .1; } });
+// the arrow keys, the same as everywhere else in the house: left and right turn, up and down walk
+addEventListener('keydown', e => { if (!/^Arrow/.test(e.key) || (e.target.closest && e.target.closest('input,select,textarea,[role=slider]'))) return; e.preventDefault(); lookAt = null;
+  if (e.key === 'ArrowLeft') tYaw -= .12; else if (e.key === 'ArrowRight') tYaw += .12;
+  else { const d = e.key === 'ArrowUp' ? 1.2 : -1.2, p = cam.position; walkTo = null; p.x = Math.max(1.5, Math.min(W - 1.5, p.x + Math.sin(tYaw) * d)); p.z = Math.max(1.5, Math.min(D - 1.5, p.z - Math.cos(tYaw) * d)); } });
 function tap(cx, cy) {
   const r = stage.getBoundingClientRect(); ndc.set((cx - r.left) / r.width * 2 - 1, -((cy - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, cam);
   const hit = ray.intersectObjects(scene.children, true)[0]; if (!hit) return;

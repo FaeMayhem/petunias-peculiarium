@@ -337,11 +337,13 @@
   /* ---------- rooms built in 3D (16 Dec 2026, tools/room3d*.py): Blender writes where everything landed, per face ---------- */
   var HOTV = 19;   // raise it when a room's -hot.json changes; every fetch of one uses it
   var R3D = { refuge1871: 1, refuge: 1, street1871: 1, celkitchen: 1, beyond: 1, astro: 1, society: 1, library: 1, hall: 1, private: 1, lab: 1, penelope: 1, kitchen: 1, wing: 1, bath: 1, parlor: 1, land: 1, music: 1, map: 1, occult: 1, tunnels: 1, roof: 1, attic: 1, glass: 1, out: 1, street: 1, gatel: 1, gater: 1 }, HOTJ = {};
-  Object.keys(R3D).forEach(function (r) {
+  // fetched once you step into the house, not on the front page (31 Dec: they were 28 of its 124 requests), and not for rooms that open on the 3D page. build() fetches one itself if you get there first
+  window.addEventListener('pec-house-built', function () { Object.keys(R3D).forEach(function (r) {
+    if (HOTJ[r] || in3d(r)) return;
     fetch(A + r + '-hot.json?v=' + HOTV).then(function (x) { return x.json(); }).then(function (j) {
       HOTJ[r] = j; if (j.lights) LIGHTS[r] = j.lights.map(function (l) { return [l[0], l[1], l[2], l[3], l[4], null, true]; });
     }).catch(function () {});
-  });
+  }); });
   function hotTaps(L, room, defs, after) {
     function place(j) {
       if (after) after(j);
