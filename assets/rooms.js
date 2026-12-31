@@ -337,11 +337,13 @@
   /* ---------- rooms built in 3D (16 Dec 2026, tools/room3d*.py): Blender writes where everything landed, per face ---------- */
   var HOTV = 19;   // raise it when a room's -hot.json changes; every fetch of one uses it
   var R3D = { refuge1871: 1, refuge: 1, street1871: 1, celkitchen: 1, beyond: 1, astro: 1, society: 1, library: 1, hall: 1, private: 1, lab: 1, penelope: 1, kitchen: 1, wing: 1, bath: 1, parlor: 1, land: 1, music: 1, map: 1, occult: 1, tunnels: 1, roof: 1, attic: 1, glass: 1, out: 1, street: 1, gatel: 1, gater: 1 }, HOTJ = {};
-  Object.keys(R3D).forEach(function (r) {
+  // fetched once you step into the house, not on the front page (31 Dec: they were 28 of its 124 requests), and not for rooms that open on the 3D page. build() fetches one itself if you get there first
+  window.addEventListener('pec-house-built', function () { Object.keys(R3D).forEach(function (r) {
+    if (HOTJ[r] || in3d(r)) return;
     fetch(A + r + '-hot.json?v=' + HOTV).then(function (x) { return x.json(); }).then(function (j) {
       HOTJ[r] = j; if (j.lights) LIGHTS[r] = j.lights.map(function (l) { return [l[0], l[1], l[2], l[3], l[4], null, true]; });
     }).catch(function () {});
-  });
+  }); });
   function hotTaps(L, room, defs, after) {
     function place(j) {
       if (after) after(j);
@@ -510,7 +512,7 @@
   /* the house rules (16 Dec, Marie: "update the rules card to match the house rules elsewhere"): the first four are the ones in the
      tenancy agreement (games.js), word for word and in the same order; the rest are the long version on the card in the hall */
   var RULES = ['Rent is due Fridays, in coin or in curiosities.', 'No specimens in the bathtub.', 'Do not feed Vesalius, the cat, after midnight. He will tell you he hasn’t eaten. He has.',
-    'Lights out at three. The house prefers it.',
+    'Come in as late as you please. If something else comes in with you, it pays rent too.',
     'The cellar opens to lodgers who have found five specimens, or have a hand in The Works, or belong to the Society. The cellar knows which.',
     'Gentlemen callers leave their hats in the hall. Ladies may keep theirs, and their hatpins.', 'Anything left on the slab overnight is considered donated.',
     'Keep the lid down. Whatever comes up the pipes, do not feed it.'];

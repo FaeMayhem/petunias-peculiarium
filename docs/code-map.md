@@ -37,6 +37,19 @@ The site is plain HTML, CSS and JavaScript with no build step. Each script is on
 
 A room is drawn inside the study's own box: `rooms.js` puts a layer over each face and turns it on with `ui.guest(true)`. Where things sit in a room comes from `assets/rooms/<room>-hot.json`, written by Blender.
 
+### One way to do each thing (31 December 2026)
+
+| To | By touch or mouse | By keyboard | Where it lives |
+|---|---|---|---|
+| Look round | Drag; or the two turning buttons on the bar, a quarter turn each | Left and right arrows | `house.js`, `bar.js`, each 3D page |
+| Look up and down, or walk | Drag; in 3D, tap the floor | Up and down arrows: look in a picture room, walk in a 3D one | the same |
+| Look closer, stand back, straighten up | Pinch or scroll; Closer, Farther, Straight on the bar | `+`, `-`, `0` | `house.js`, `bar.js` |
+| Touch a thing | Tap it. A finger that lands within 22 pixels of it on bare wall counts (`thumbs()`) | Tab: the room turns to face it (`keyboardLook()`), then Enter | `house.js`; `listed()` in `house3d/house.js`; `.th-things` in the Theatre |
+| Shut a card | Its × at the top right, or a tap outside it | Escape. The focus goes into a card and back to the thing it came from (`minder()`) | `house.js`; `HOUSEHOLD.card` in `house3d/house.js` |
+| Leave | Out on the bar, or the door | Escape, with nothing open | `bar.js` |
+
+What can be touched isn't labelled. If you stand still, one thing in view catches the light, once (`gleams()`, three at most a visit; it sends `pec-gleam`), and never while anything else is asking (`.h-glint`). A new 3D page that answers the arrow keys puts `data-turns` on its `<html>`.
+
 ## Finds, games and the ledger
 
 | File | What it does | Offers |
@@ -48,7 +61,7 @@ A room is drawn inside the study's own box: `rooms.js` puts a layer over each fa
 | `wonders.js` | Seasonal outfits, the visiting specimen, the locked drawer, weather on the jar | `PeculiariumWonders` |
 | `carry.js` | The ledger's rank, with a line for each game, and "Bring your collection" | |
 | `notebook.js` | The lodger's notebook, on every page and in every room: found, still to find, the rules. Reads the keep, `games.js` (the rule books), `weekly.js`, `subject.js`, `wonders.js`. Saves nothing | `PeculiariumNotebook` (`open`, `close`) |
-| `bar.js` | The one bar at the foot of every room and 3D page: Out, Notebook, Keys, Closer, Straighten, Farther, Full screen, More. It presses the old controls, which are hidden (`JOBS`, `HIDE`); More lists what belongs to one room. A new 3D page needs its tag last, and a way out marked `data-out` | |
+| `bar.js` | The one bar at the foot of every room and 3D page: Out, Notebook, Keys, Closer, Straighten, Farther, Full screen, More, with Turn left and Turn right at the two ends of the room's name. It presses the old controls, which are hidden (`JOBS`, `HIDE`); More lists what belongs to one room. A new 3D page needs its tag last, and a way out marked `data-out` | |
 | `fullscreen.js` | The full screen button in the house and on the 3D pages. `data-at` places it; a new 3D page needs the tag. Not shown on iPhones, which have no full screen for a page | |
 | `keeping.js` | Keeping House: where Petunia and Atticus are and what they are doing, worked out from the date and Boston's clock. Once a fortnight a question takes hold of her for six days (`QUESTIONS`, `LOOKS`, `CAT`, `NOTES`; the days are `STAGES`): she gets worse by the calendar, the same for everyone, and on the sixth evening Atticus sees to her. Step 2 (27 Dec): bringing her back (`COAX`, `SIGNS`, `PAGES` on the questions; `coax`, `dish`, `tube`, `here` for rooms.js; the study's bottle and lamp here). Opened to visitors 27 Dec: `games.js` loads it for anyone with Keeping House ticked, and always on Marie's devices; the backstage panel stays hers. `tests/keys.test.js` has the night padlock and the Season One case | `PeculiariumKeeping` (`at(date)`, `coax`, `dish`, `tube`, `here`, `state`) |
 | **`keep.js`** | **The shared keep: finds, rank and settings in one place ** | `PeculiariumKeep` |
