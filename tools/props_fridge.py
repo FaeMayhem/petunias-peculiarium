@@ -11,7 +11,7 @@ GLB = 'glb' in sys.argv; sys.argv = sys.argv[:1]; os.environ.pop('PEC_ICE_GLB', 
 src = open(os.path.join(HERE, 'props_icebox.py'), encoding='utf-8').read(); exec(compile(src[:src.index("lamp_glow((0")], 'props_icebox.py', 'exec'))
 import bpy, numpy as np, mathutils
 from mathutils import Vector, Matrix
-import roombake as RB, props_spreads as SP, props_china as CH, props_glass as GL, props_medium as PM, props_hearth as H, sdf3d as SD, props_eyes as PE
+import roombake as RB, props_spreads as SP, props_china as CH, props_glass as GL, props_medium as PM, props_hearth as H, sdf3d as SD, props_eyes as PE, props_icefood as IF
 os.makedirs(RB.TEX if hasattr(RB, 'TEX') else '/tmp/room3d-tex', exist_ok=True)
 
 # ---- the old things, each as a group; the oak and the zinc go
@@ -76,6 +76,9 @@ for o in G['oysters']:                                # the oysters' jar had the
 for o in G['eyes']: bpy.data.objects.remove(o)      # the old jar of eyes (31 Dec: "don't look right"): made again in props_eyes.py
 NEW['eyes'] = PE.jar_of_eyes
 for k, f in NEW.items(): G[k] = f(); FLOOR[k] = (0, 0, 0)
+for k in ('heart', 'brain', 'hand'):                  # made again (Marie, 31 Dec: "Heart, brain and hand could use work"); their models come from props_icefood.py glb
+    for o in G[k]: bpy.data.objects.remove(o)
+    G[k] = [] if GLB else IF.SPECIMENS[k](); FLOOR[k] = (0, 0, 0)
 bpy.context.view_layer.update()
 allo = {o for v in G.values() for o in v}
 if GLB:
@@ -91,10 +94,10 @@ for (a, b, x, z) in ((.016, 1.27, -L / 2 - .004, .62), (.016, 1.27, L / 2 + .004
 for z in (.42, .82):
     case += [R.cyl(.0032, L - .01, (0, -Dp / 2 + .012 + k * .0415, z), wire, rot=(0, math.pi / 2, 0), verts=8, bevel=0) for k in range(11)] + [R.cyl(.005, Dp - .02, (x, 0, z - .007), wire, rot=(math.pi / 2, 0, 0), verts=8, bevel=0) for x in (-L / 2 + .012, 0, L / 2 - .012)] + [R.cyl(.0055, L - .01, (0, -Dp / 2 + .012, z + .012), wire, rot=(0, math.pi / 2, 0), verts=8, bevel=0)]
 ex, ez = -.175, 1.03; case += [box((.33, .34, .012), (ex, .02, ez), en, .004), box((.33, .34, .012), (ex, .02, ez + .19), en, .004), box((.012, .34, .19), (ex - .16, .02, ez + .095), en, .004), box((.012, .34, .19), (ex + .16, .02, ez + .095), en, .004), box((.33, .01, .19), (ex, .19, ez + .095), en, .002)] + [box((.004, .32, .17), (ex + .169, .02, ez + .095), M('frost', (.9, .94, .96), rough=.9), .001)] + [R.cyl(.007, .32, (ex, .02 - .165, ez + .006 + .18 * k), en, rot=(0, math.pi / 2, 0), verts=10, bevel=0) for k in (0, 1)]
-T1, S2, B0 = .828, .428, .001; SETS = [
-    {'trays': (ex, .0, ez + .008), 'milk': (.1, .02, T1), 'butter': (.26, -.02, T1), 'kidneys': (-.19, -.03, T1), 'heart': (-.23, -.05, S2), 'cheese': (-.04, .06, S2), 'eggs': (.09, .0, S2), 'oysters': (.27, .0, S2), 'brain': (-.22, 0, B0), 'eyes': (-.02, 0, B0), 'hand': (.18, .06, B0), 'lemon': (.28, -.1, B0)},
-    {'trays': (ex, .0, ez + .008), 'beets': (.09, .02, T1), 'milk': (.26, .0, T1), 'butter': (-.2, -.02, T1), 'heart': (-.23, -.05, S2), 'cod': (.07, .0, S2), 'lemon': (.28, -.06, S2), 'soup': (-.225, .02, B0), 'tongue': (.025, -.03, B0), 'foot': (.232, .03, B0)},
-    {'trays': (ex, .0, ez + .008), 'bottle': (.09, .02, T1), 'milk': (.27, .02, T1), 'cheese': (-.17, .02, T1), 'heart': (-.23, -.05, S2), 'jelly': (.05, .0, S2), 'eggs': (.27, .0, S2), 'eyes': (-.27, 0, B0), 'kidneys': (-.08, -.02, B0), 'brain': (.17, .03, B0), 'hand': (.21, -.13, B0)}]
+T1, S2, B0 = .828, .428, .001; SETS = [                          # the left of the top shelf stays empty in all three: the page stands the leftovers there (props_icefood.py)
+    {'trays': (ex, .0, ez + .008), 'milk': (.06, .02, T1), 'butter': (.25, -.02, T1), 'heart': (-.225, -.04, S2), 'cheese': (-.04, .06, S2), 'eggs': (.09, .0, S2), 'oysters': (.27, .0, S2), 'brain': (-.235, 0, B0), 'eyes': (-.05, 0, B0), 'hand': (.17, .05, B0), 'lemon': (.29, -.12, B0)},
+    {'trays': (ex, .0, ez + .008), 'beets': (.09, .02, T1), 'milk': (.26, .0, T1), 'heart': (-.225, -.04, S2), 'cod': (.07, .0, S2), 'lemon': (.28, -.06, S2), 'soup': (-.225, .02, B0), 'tongue': (.025, -.03, B0), 'foot': (.232, .03, B0)},
+    {'trays': (ex, .0, ez + .008), 'bottle': (.05, .02, T1), 'milk': (.27, .02, T1), 'heart': (-.225, -.04, S2), 'jelly': (.03, .0, S2), 'kidneys': (.255, .0, S2), 'eyes': (-.28, 0, B0), 'brain': (-.095, 0, B0), 'hand': (.18, .0, B0)}]
 s = bpy.context.scene; base = {o: o.matrix_world.copy() for o in allo}
 for o in allo:
     if o.parent: mw = o.matrix_world.copy(); o.parent = None; o.matrix_world = mw

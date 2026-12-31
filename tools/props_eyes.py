@@ -82,8 +82,8 @@ def jar_of_eyes(r=.0205, Rj=.06, h=.176, count=11, seed=5):
     brass = R.mat('eyelid', (.5, .37, .15), metal=.75, rough=.36); q = Rj - .0065; lid = GL.turn([(q - .002, h - .016, 1), (q + .0015, h - .016, 1), (q + .0015, h - .012), (q, h - .009), (q, h + .003), (q - .004, h + .0065, 1), (0, h + .0065, 1)], (0, 0, 0), brass, 48, 2, 'turned-eyelid')
     return out + [g, b, lid]
 
-def oysters(c, Rj=.05, count=12):
-    """shucked oysters in a heap: a plump pale belly, a thin grey body round it and a dark frilled edge. c = the middle of the jar's floor"""
+def oysters(c, Rj=.05, count=8):
+    """shucked oysters in brine: a plump pale belly, a thin grey body round it and a dark frilled edge. c = the middle of the jar's floor"""
     import props_spreads as SP, sdf3d as SD, props_medium as PM
     m = SP.coloured('coldoyster', .2, 0 if GLB else .8); m.use_backface_culling = True; rnd = random.Random(8); out = []; A = lambda P: np.arctan2(P[..., 1] / .62, P[..., 0])
     for k in range(count):
@@ -93,6 +93,6 @@ def oysters(c, Rj=.05, count=12):
             return SD.U(flat, SD.ell(P, (-.004, .001, .0035), (.0165, .0118, .0075)), .008)
         def col(P, N, k=k):
             a = A(P); q = np.sqrt((P[:, 0] / .0265) ** 2 + (P[:, 1] / .0185) ** 2); c = SP.mix(SP.C(.52, .45, .31), SP.C(.33, .3, .22), np.clip((q - .4) * 1.6, 0, 1)); return SP.mix(c, SP.C(.11, .1, .075), np.clip((q - .8) * 4 + .25 * np.sin(a * 11), 0, .75))
-        o = SP.sculpt(f, (-.034, -.026, -.014), (.034, .026, .016), m, 2600, .0014, 'turned-oyster', col); lay, i = divmod(k, 3); a = i * 2.094 + lay * 1.05 + rnd.uniform(-.2, .2); d = .0235 - .002 * lay
-        out += PM.place([o], (c[0] + d * math.cos(a), c[1] + d * math.sin(a), c[2] + .0095 + .0135 * lay + .003 * i), a + 1.57 + rnd.uniform(-.4, .4), (rnd.uniform(-.15, .15) + (.3 if lay else .08), rnd.uniform(-.2, .2), 0))
+        o = SP.sculpt(f, (-.034, -.026, -.014), (.034, .026, .016), m, 2600, .0014, 'turned-oyster', col); a = k * 2.4 + rnd.uniform(-.3, .3); low = k < 3; d = .0225 if low else rnd.uniform(.012, .0225)      # Marie, 31 Dec: "disburse them a little more in the brine": three settled, the rest adrift, each at its own height and tilt
+        out += PM.place([o], (c[0] + d * math.cos(a), c[1] + d * math.sin(a), c[2] + (.0085 + .003 * k if low else .012 + .0128 * (k - 1))), a + 1.57 + rnd.uniform(-.5, .5), (rnd.uniform(-.12, .12), rnd.uniform(-.12, .12), 0) if low else (rnd.choice([-1, 1]) * rnd.uniform(.25, .95), rnd.uniform(-.5, .5), 0))
     return out
