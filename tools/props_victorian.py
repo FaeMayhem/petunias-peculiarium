@@ -150,7 +150,7 @@ def celeryvase():
 def jellyglass(col=(.62, .3, .03), k=0):
     g = GL.glass_m('spiritglass-jelly', (.74, .8, .78)); j = M('fruitjelly%d' % k, col, rough=.06, coat=coat(1.)); n = 20; return [GL.turn([(0, 0, 1), (.026, 0, 1), (.0265, .003), (.006, .008), (.0055, .03), (.014, .04), (.023, .06), (.026, .092, 1), (.0245, .092, 1), (.0215, .062), (.0, .044, 1)], (0, 0, 0), g, n, 3, 'turned-jellyglass'), GL.turn([(0, .045, 1), (.0205, .061), (.0238, .086, 1), (.015, .094), (0, .097, 1)], (0, 0, 0), j, n, 2, 'turned-glassjelly')]
 def soupplate(w):
-    s = M('mockturtle', (.13, .055, .018), rough=.08, coat=coat(.9)); rnd = random.Random(2); o = [GL.turn([(0, 0, 1), (.05, 0, 1), (.052, .004), (.078, .024), (.112, .034, 1), (.113, .036, 1), (.08, .028), (.05, .008), (0, .007, 1)], (0, 0, 0), w['glaze'], 34, 2, 'turned-soupplate'), GL.turn([(0, .0225, 1), (.0735, .0225, 1)], (0, 0, 0), s, 30, 1, 'turned-mockturtle')]; fb, yk = M('forcemeat', (.4, .22, .09), rough=.5), M('eggball', (.8, .56, .14), rough=.5)
+    s = M('mockturtle', (.13, .055, .018), rough=.42, coat=coat(.15)); rnd = random.Random(2); o = [GL.turn([(0, 0, 1), (.05, 0, 1), (.052, .004), (.078, .024), (.112, .034, 1), (.113, .036, 1), (.08, .028), (.05, .008), (0, .007, 1)], (0, 0, 0), w['glaze'], 34, 2, 'turned-soupplate'), GL.turn([(.0735, .0225, 1), (0, .0225, 1)], (0, 0, 0), s, 30, 1, 'turned-mockturtle')]; fb, yk = M('forcemeat', (.4, .22, .09), rough=.5), M('eggball', (.8, .56, .14), rough=.5)
     for k in range(9): a, r = rnd.uniform(0, 6.28), rnd.uniform(.01, .058); q = PM.ico(.0095, (r * math.cos(a), r * math.sin(a), .0245), yk if k % 3 == 0 else fb, 2 if LIGHT >= 1 else 1, (1, 1, 1), .1, k); q.name = 'turned-forcemeat'; o.append(q)
     return o
 
