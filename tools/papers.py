@@ -370,8 +370,17 @@ def hang(old, al, mat, room_of, H, base=0.):
         rng = np.random.default_rng(7); age = cv2.GaussianBlur(rng.normal(0, 1, (512, 512)).astype(np.float32), (0, 0), 14); age /= age.std(); stain = 1 + .05 * cv2.remap(np.tile(age, (2, 2)), ((u * 90) % 512).astype(np.float32), ((z * 90) % 512).astype(np.float32), cv2.INTER_LINEAR)
         new = srgb(new * k * (stain * (1 + .05 * rng.normal(0, 1, u.shape).astype(np.float32)))[..., None]); im[me] = np.clip(new[me] * 255 + .5, 0, 255).astype(np.uint8)
     print('   hung on', mat, ', '.join(note), flush=True); return im
+def shadows(room, im, al, D):
+    """the soft shadow of each picture that tools/dress.py hung (tools/dress/<room>.json), laid on the paper round it"""
+    f = os.path.join(ROOT, 'tools/dress/%s.json' % room); L = json.load(open(f))['shadows'] if os.path.exists(f) else []
+    if not L: return im
+    own, pos, nrm, d = lay(al['wall']); own[(others(al, ('wall',)) > 0) & (d > 0)] = 0; k = np.ones(own.shape, np.float32); W, H = D[0] / 2, D[1] / 2; side = {'front': (1, H), 'back': (1, -H), 'left': (0, -W), 'right': (0, W)}; st = lambda q: 1 / (1 + np.exp(-np.clip(q, -30, 30)))
+    for wall, u, z, w, h in L:
+        ax, at = side[wall]; me = (own > 0) & (nrm == ax) & (np.abs(pos[..., ax] - at) < .06) & (np.abs(pos[..., 1 - ax] - u) < w / 2 + .12) & (np.abs(pos[..., 2] - z) < h / 2 + .14); U, Z = pos[..., 1 - ax][me] - u, pos[..., 2][me] - z
+        for drop, soft, much in ((.006, .006, .4), (.03, .016, .34)): k[me] *= 1 - much * st((w / 2 - np.abs(U)) / soft) * st((h / 2 - np.abs(Z + drop)) / soft)
+    return np.clip(im * k[..., None], 0, 255).astype(np.uint8)
 def paint(room):
-    H = json.load(open(os.path.join(ROOT, 'assets/%s-baked/room.json' % room)))['size'][2]; im = hang(master(room, 'alb-shell.webp'), tris(room, 'shell', 'wall'), 'wall', lambda x, y, z: np.full(x.shape, room), H)
+    D = json.load(open(os.path.join(ROOT, 'assets/%s-baked/room.json' % room)))['size']; al = tris(room, 'shell', 'wall'); im = shadows(room, hang(master(room, 'alb-shell.webp'), al, 'wall', lambda x, y, z: np.full(x.shape, room), D[2]), al, D)
     p = os.path.join(ROOT, 'assets/%s-baked/alb-shell.webp' % room); Image.fromarray(im).save(p, quality=86, method=6); print('%-9s %d kB' % (room, os.path.getsize(p) // 1000), flush=True)
 
 def main():
