@@ -77,7 +77,8 @@
      "label": "The map room door"
     },
     "baize": {
-     "page": "kitchen",
+     "to": "kitchen",
+     "at": "baize",
      "label": "A green baize door to the kitchen"
     },
     "diningdoor": {
@@ -1300,7 +1301,26 @@
      0.215,
      0.8625
     ]
-   }
+   },
+   "open": true,
+   "flat": [
+    [
+     "baize",
+     "From the baize door, facing the range"
+    ],
+    [
+     "table",
+     "The table under the window"
+    ],
+    [
+     "sink",
+     "The sink, the dumbwaiter and the bells"
+    ],
+    [
+     "dresser",
+     "The dresser"
+    ]
+   ]
   },
   "pantry": {
    "dir": "assets/pantry-baked/",
@@ -1334,7 +1354,22 @@
     "diningdoor": "diningdoor"
    },
    "bright": 1.3,
-   "out": "kitchendoor"
+   "out": "kitchendoor",
+   "open": true,
+   "flat": [
+    [
+     "kitchendoor",
+     "From the kitchen’s door"
+    ],
+    [
+     "middle",
+     "The end shelves"
+    ],
+    [
+     "stores",
+     "The long shelves"
+    ]
+   ]
   }
  }
 }

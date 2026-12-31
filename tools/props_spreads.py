@@ -214,7 +214,7 @@ def tripe(at, r, dishm, rim):
 def fluted_mould(at, r, h, copper, jelly, n=12):
     """a fluted copper jelly mould, full, setting"""
     f = lambda a, k: 1 + k * np.abs(np.cos(a * n / 2)) ** .7; R_ = [lambda a: (r * .3, .0), lambda a: (r * .56 * f(a, .1), .0), lambda a: (r * .6 * f(a, .13), h * .06), lambda a: (r * .66 * f(a, .15), h * .42), lambda a: (r * .78 * f(a, .04), h * .46), lambda a: (r * .82 * f(a, .13), h * .52), lambda a: (r * .88 * f(a, .13), h * .9), lambda a: (r * 1.02, h * .95), lambda a: (r * 1.02, h), lambda a: (r * 1.1, h + .001), lambda a: (r * 1.1, h + .004), lambda a: (r * .99, h + .004), lambda a: (r * .97, h - .02)]
-    c = radial(R_, 72, copper, 'turned-mould', False); s = radial([lambda a: (r * .3, h - .010), lambda a: (r * .8, h - .0105), lambda a: (r * .94, h - .009), lambda a: (r * .975, h - .006)], 72, jelly, 'turned-jelly'); ring = PM.torus(.016, .0028, (r * 1.1 + .013, 0, h), copper, seg=16, minor=6); ring.name = 'turned-ring'; return PM.place([c, s, ring], at, .3)
+    c = radial(R_, 72, copper, 'turned-mould', False); c.data.flip_normals(); s = radial([lambda a: (r * .3, h - .010), lambda a: (r * .8, h - .0105), lambda a: (r * .94, h - .009), lambda a: (r * .975, h - .006)], 72, jelly, 'turned-jelly'); ring = PM.torus(.016, .0028, (r * 1.1 + .013, 0, h), copper, seg=16, minor=6); ring.name = 'turned-ring'; return PM.place([c, s, ring], at, .3)
 
 def pot(at, r, h, m, inside, stuff, level):
     """an open soup pot with two ears"""

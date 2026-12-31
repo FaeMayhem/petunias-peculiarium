@@ -865,9 +865,19 @@ async function main(firstRoom) {
      place. What moves is a loose thing swung or swapped (roombake.loose), or drawn here; nothing runs unless something is moving. ---------- */
   const clockNow = () => { const d = new Date(q.get('hourt') ? q.get('hourt') + ':00-05:00' : Date.now()), f = o => new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', ...o }).format(d), ymd = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(d); return { hour: +f({ hour: 'numeric', hourCycle: 'h23' }), wd: f({ weekday: 'short' }), day: Math.floor(Date.parse(ymd + 'T00:00:00Z') / 864e5) }; };
   function spreadNow() { const t = clockNow(), h = t.hour, slot = h >= 5 && h < 11 ? 'morning' : h >= 11 && h < 14 ? 'midday' : h >= 14 && h < 18 ? 'afternoon' : h >= 18 && h < 23 ? 'evening' : 'night'; return t.wd === 'Sat' && slot === 'evening' ? 'saturday' : slot + t.day % 2; }      // rooms.js's own rule
+  /* the soft dark where loose things stand: their bakes light them but can't darken the table under them, which was baked bare. Drawn once for each set, from its own shape: everything within
+     4 in of what it stands on, blurred wide, and within an inch, blurred narrow */
+  function standing(r, key) {
+    const n = r.loose[key], b = r.info.loose[key].box; if (!n || n.userData.stood || key === 'cat-up') return; n.userData.stood = true;
+    const top0 = Math.max(b[4], { spread: 0.855, hoosier: 0.866, drain: 0.912, tea: 0.863, slate: 0.891, cat: 0 }[key.split('-')[0]] || 0), pad = 0.09, x0 = b[0] - pad, y0 = b[2] - pad, w = b[1] - b[0] + 2 * pad, d = b[3] - b[2] + 2 * pad, s = Math.min(640 / Math.max(w, d), 700), W = Math.ceil(w * s), H = Math.ceil(d * s), mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; }, c = mk(), g = c.getContext('2d'), v = new THREE.Vector3();
+    n.updateWorldMatrix(true, true); const T = []; n.traverse(o => { if (!o.isMesh || /glass/.test(o.userData.stuff || '')) return; const p = o.geometry.attributes.position, ix = o.geometry.index, N = ix ? ix.count : p.count, P = []; for (let i = 0; i < N; i++) { v.fromBufferAttribute(p, ix ? ix.getX(i) : i).applyMatrix4(o.matrixWorld); P.push((v.x - x0) * s, (y0 + d + v.z) * s, v.y - top0); if (P.length === 9) T.push(P.splice(0)); } });
+    [[0.1, 0.026, 0.5], [0.022, 0.007, 0.5]].forEach(([top, blur, dark]) => { const m = mk(), q2 = m.getContext('2d'); T.forEach(t => { if (Math.min(t[2], t[5], t[8]) > top) return; q2.beginPath(); q2.moveTo(t[0], t[1]); q2.lineTo(t[3], t[4]); q2.lineTo(t[6], t[7]); q2.fill(); }); g.save(); g.shadowColor = `rgba(0,0,0,${dark})`; g.shadowBlur = blur * s * 2; g.shadowOffsetX = W * 2; g.drawImage(m, -W * 2, 0); g.restore(); });
+    const t = new THREE.CanvasTexture(c), geo = new THREE.PlaneGeometry(w, d), mat = new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), m = new THREE.Mesh(geo, mat); r.disposables.push(t, geo, mat);
+    m.position.copy(Y([x0 + w / 2, y0 + d / 2, top0 + 0.0015])); m.rotation.x = -Math.PI / 2; m.renderOrder = -1; scene.add(m); m.updateMatrixWorld(); n.attach(m);
+  }
   /* one of several loose things that take each other's place: show it, and make it what a tap there finds */
   function swapIn(r, SAY, out, id, key, label, use) {
-    if (!q.get('loose')) r.show(key); else key = r.shown(r.info.loose[key].alt) || key; SAY[id] = [label, use]; const b = r.info.loose[key].box, o = { k: id, id, box: new THREE.Box3(Y([b[0], b[3], b[4]]), Y([b[1], b[2], b[5]])) };
+    if (!q.get('loose')) r.show(key); else key = r.shown(r.info.loose[key].alt) || key; standing(r, key); SAY[id] = [label, use]; const b = r.info.loose[key].box, o = { k: id, id, box: new THREE.Box3(Y([b[0], b[3], b[4]]), Y([b[1], b[2], b[5]])) };
     if (out) out.push(o); else { r.boxes = r.boxes.filter(x => x.id !== id); [...$('pb-list').children].forEach(x => { if (x.dataset.k === id) x.remove(); }); bring(r, o); } return key;
   }
   /* what stands on a worktop changes by the day (Marie, 31 Dec): set n of `alt` for `every` days, then the next */
@@ -1105,7 +1115,7 @@ async function main(firstRoom) {
   // the bar's Out: through this room's own way out (`out` in house.json), walking there as if you'd tapped it
   const leave = () => { const k = R && R.spec.out; if (k && R.spec.doors[k]) through(k, R.spec.doors[k]); };
   const keys = () => keyRing(R && R.id, id => { if (busy) return; busy = true; $('pb-dark').classList.add('on'); enter(id).then(() => { busy = false; }, () => { busy = false; location.href = 'lab/house.html?room=' + id; }); });
-  window.__pb = { leave, keys: mine ? keys : null, sunAt, enter, through, rooms: () => Object.keys(house.rooms), current: () => R && R.id, seen: () => R.seen, flameSaw: () => R.flameSaw, way: () => R && R.way, look: () => lookAt(R), on: () => R.on, set, go: d => R.go(d), bank: b => bank(R, b), shine: () => shine(R), draw, tap, under, boxes: () => R.boxes, SAY: () => R.SAY, prop: k => R.props.find(p => p.k === k), size: () => R.info.size, use: id => R.use(id), straighten, grid: () => R.grid, goTo: (x, z) => R.goTo(x, z), walking: () => !!(R && R.walk), busy: () => busy,
+  window.__pb = { leave, shown: a => R.shown(a), keys: mine ? keys : null, sunAt, enter, through, rooms: () => Object.keys(house.rooms), current: () => R && R.id, seen: () => R.seen, flameSaw: () => R.flameSaw, way: () => R && R.way, look: () => lookAt(R), on: () => R.on, set, go: d => R.go(d), bank: b => bank(R, b), shine: () => shine(R), draw, tap, under, boxes: () => R.boxes, SAY: () => R.SAY, prop: k => R.props.find(p => p.k === k), size: () => R.info.size, use: id => R.use(id), straighten, grid: () => R.grid, goTo: (x, z) => R.goTo(x, z), walking: () => !!(R && R.walk), busy: () => busy,
     state: () => ({ room: R && R.id, on: { ...R.on }, banked: R.banked, at: [+pos.x.toFixed(2), +pos.z.toFixed(2)], yaw, frames, running: !!R.timer, tris: R.tris, day: { level: +day.level.toFixed(3), alt: +day.alt.toFixed(1), cloud: day.cloud }, sun: R.sun ? { k: +R.sun.k.toFixed(3), alt: +(R.sun.alt || 0).toFixed(1), facing: +(R.sun.c || 0).toFixed(2), open: R.sun.open, bounce: +R.sun.bounce.toFixed(2) } : null, panels: R.panels.map(p => p.el.style.visibility), held: { geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures } }),
     stand: (x, y, z, yw, p) => { pos.set(x, z, -y); yaw = yw; pitch = p; draw(); }, view: (y, p) => { yaw = y; pitch = p; draw(); }, hours: hoursNow, renderer, scene, camera };
   void r0;
@@ -1605,7 +1615,6 @@ function linesFor(h) {
       tapcold: ['The cold tap', () => h.works('tapcold')],
       sinkcurtain: ['A gingham curtain under the sink', ['Gingham. It hides the pipes. It also hides whatever’s behind the pipes.']],
       floordrain: ['A drain in the floor, in front of the sink', () => h.works('floordrain')],
-      bellboard: ['The bell board', ['Nine bells, one for every place in the house where somebody might want something. Eight of them have names.']],
       pantryplate: ['The pantry door', () => h.step('pantry')]
     },
     // the pantry (tools/pantry_bake.py): a new room, so every word here is a draft for Marie (31 Dec 2026)

@@ -89,7 +89,7 @@ def build():
     for k in range(6): M.hot('beams', box((.14, D, .2), (-W / 2 + .45 + k * (W - .9) / 5, 0, Hh - .1), beam, .02))
     bxs = [-W / 2 + .45 + k * (W - .9) / 5 for k in range(6)]; zb = Hh - .2
     for k, (bi, y, q) in enumerate(((1, 1.15, 'sage'), (1, .75, 'lavender'), (2, 1.3, 'rosemary'), (2, .95, 'yarrow'), (3, 1.2, 'tansy'), (3, .8, 'sage'), (4, 1.25, 'rue'), (4, .9, 'lavender'), (1, -1.5, 'rosemary'), (2, -1.6, 'feverfew'))): M.hot('herbs', *H.hang(q, (bxs[bi], y, zb + .004), .3 + .03 * (k % 3), k + 31, .06 + .02 * (k % 2), k * 1.3))
-    hm = HP.ham(bxs[0] + .0, .95, zb - .02, False); M.hot('ham', *hm, PM.rod((bxs[0], .95, zb + .005), (bxs[0], .95, zb - .03), .004, iron, 6))
+    hm = lean(HP.ham(bxs[0] + .0, .95, zb - .02, True)); M.hot('ham', *hm, PM.rod((bxs[0], .95, zb + .005), (bxs[0], .95, zb - .03), .004, iron, 6))
     # ---- ahead (south): the old hearth, the range in it, the gas side, the kettle; copper on the breast; the sampler and the clock
     br, hs = K.breast(FY, Hh, brick, soot, hstone); shell += br; M.hot('hearthstone', *hs)
     mica = glow('glow_fire_mica', (.5, .2, .06), (1, .36, .08), 3.2, rough=.3); dial = PM.dial_png('kheat', 2, 40, 300); rg, S = K.range_(RC, FY, iron, top_m, nickel, enw, brass, mica, dial); M.hot('range', *rg); light('L_fire0', S['lightat'], 80, (1, .48, .17), .07)

@@ -615,6 +615,16 @@
 "curator": false
 },
 {
+"id": "room-pantry",
+"kind": "place",
+"title": "The pantry",
+"link": "lab/house.html?room=pantry",
+"things": [],
+"ways": [],
+"text": "Off the kitchen, by the glasshouse end. Flour, preserves, potatoes, a ham on a hook, and one bulb on a string.",
+"curator": false
+},
+{
 "id": "room-roof",
 "kind": "place",
 "title": "The roof",

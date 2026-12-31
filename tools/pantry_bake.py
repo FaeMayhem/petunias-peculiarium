@@ -37,6 +37,7 @@ def jar(at, r, h, glass, stuff, lid):
     x, y, z = at; return [cyl(r, h, (x, y, z + h / 2), glass, verts=12, bevel=.003), cyl(r * .9, h * .78, (x, y, z + h * .41), stuff, verts=10, bevel=0), cyl(r * .82, .014, (x, y, z + h + .007), lid, verts=12, bevel=.002)]
 
 def build():
+    N_ = {}; one = lambda k: (N_.__setitem__(k, N_.get(k, -1) + 1), '%s%d' % (k, N_[k]))[1]      # a box for every tin and every jar, so a tap on one never answers as the other
     s = reset(); T = gen_textures(); H.herb_mats(T); rnd = random.Random(1911); HOT.clear()
     lime = img_wall_mat(H.limewash_png(), 1 / 2.4, .95); lime.name = 'limewashed'; cream = mat('creampaint', (.6, .55, .42), rough=.5, coat=.2, tex=T['woodv'], scale=1.6, amt=.07); dado = mat('beadboard', (.5, .46, .35), rough=.5, coat=.2, tex=T['woodv'], scale=3., amt=.12)
     floor = img_floor_mat(flag_png('kflags', seed=8), .6, rough=.55, coat=.2); ceil = mat('ceil', (.6, .55, .45), rough=.9, tex=T['plaster'], scale=.5, amt=.25); trim = mat('wood', (.35, .22, .12), rough=.5, tex=T['woodv'], scale=.9, amt=.4)
@@ -56,8 +57,8 @@ def build():
         while x < x1 - .1:
             r = rnd.choice((.045, .05, .058)); h = rnd.choice((.13, .16, .19)) if i < 3 else .12; yy = BY + .2 + rnd.uniform(-.03, .03)
             if (int(x * 37) + i) % 6 == 0: hot('stores', *H.crock((x, yy, z + .0145), r + .012, h, slip if i % 2 else mat('redware%d' % i, (.3, .105, .045), rough=.3, coat=.55), 'jar', cloth, twine, x))
-            elif (int(x * 37) + i) % 6 == 3: hot('tins', cyl(r, h, (x, yy, z + .014 + h / 2), tin, verts=14, bevel=.003))
-            else: hot('preserves', *jar((x, yy, z + .014), r, h, glass, put[(int(x * 91) + i * 3) % 7], tin))
+            elif (int(x * 37) + i) % 6 == 3: hot(one('tins'), cyl(r, h, (x, yy, z + .014 + h / 2), tin, verts=14, bevel=.003))
+            else: hot(one('preserves'), *jar((x, yy, z + .014), r, h, glass, put[(int(x * 91) + i * 3) % 7], tin))
             x += 2 * r + rnd.uniform(.02, .05)
     # under them: two sacks, a basket of potatoes, the big crocks
     for k, (x, word) in enumerate(((x0 + .3, 'FLOUR'), (x0 + .72, 'SUGAR'))):
@@ -76,13 +77,13 @@ def build():
             elif i == 1:
                 r = rnd.choice((.05, .06)); h = rnd.choice((.12, .16, .2))
                 if k == 2: hot('bottles', *H.crock((x, y, zz), .06, .2, slip, 'jug', None, twine, 2.), GL.turn([(0, 0, 1), (.034, 0, 1), (.034, .12), (.013, .17), (.012, .22, 1), (.008, .22, 1)], (x, y + .13, zz), GL.glass_m('greenglass-vinegar', (.1, .26, .12)), 12, 1, 'bottle'), GL.cork(.011, (x, y + .13, zz + .22), corkm)); y += .16; r = .06
-                elif k % 2: hot('tins', box((r * 2, r * 1.6, h * .8), (x, y, zz + h * .4), tinm[k % 4], .006), box((r * 2.04, r * 1.64, .014), (x, y, zz + h * .8), tin, .004))
-                else: hot('tins', cyl(r, h, (x, y, zz + h / 2), tinm[k % 4], verts=14, bevel=.003), cyl(r * 1.02, .014, (x, y, zz + h), tin, verts=14, bevel=.003))
-            elif i == 2: r = rnd.choice((.042, .05)); hot('preserves', *jar((x, y, zz), r, rnd.choice((.11, .14)), glass, put[(int(y * 71) + i) % 7], tin))
+                elif k % 2: hot(one('tins'), box((r * 2, r * 1.6, h * .8), (x, y, zz + h * .4), tinm[k % 4], .006), box((r * 2.04, r * 1.64, .014), (x, y, zz + h * .8), tin, .004))
+                else: hot(one('tins'), cyl(r, h, (x, y, zz + h / 2), tinm[k % 4], verts=14, bevel=.003), cyl(r * 1.02, .014, (x, y, zz + h), tin, verts=14, bevel=.003))
+            elif i == 2: r = rnd.choice((.042, .05)); hot(one('preserves'), *jar((x, y, zz), r, rnd.choice((.11, .14)), glass, put[(int(y * 71) + i) % 7], tin))
             else:
                 r = .1
                 if k < 3: l = GL.turn([(0, 0, 1), (.07, 0), (.1, .02), (.095, .055), (.06, .082), (0, .09, 1)], (0, 0, 0), crust, 18, 2, 'loaf'); l.scale = (1, 1.5, 1); PM.place([l], (x, y + .06, zz), rnd.uniform(-.2, .2)); hot('bread', l); r = .16
-                else: hot('tins', cyl(.11, .1, (x, y + .03, zz + .05), tinm[1], verts=18, bevel=.004), cyl(.113, .014, (x, y + .03, zz + .1), tin, verts=18, bevel=.004)); r = .13
+                else: hot(one('tins'), cyl(.11, .1, (x, y + .03, zz + .05), tinm[1], verts=18, bevel=.004), cyl(.113, .014, (x, y + .03, zz + .1), tin, verts=18, bevel=.004)); r = .13
             y += 2 * r + rnd.uniform(.03, .06); k += 1
     # the lowest shelf on the north side: squashes, cabbages, a basket of apples, a basket of eggs
     zq = zs[0] + .014; sq = mat('squash', (.62, .3, .05), rough=.5, coat=.2); cab = mat('cabbage', (.3, .42, .2), rough=.8); apm = mat('apple', (.5, .08, .05), rough=.35, coat=.4); egg = mat('egg', (.55, .36, .22), rough=.55)
@@ -90,10 +91,10 @@ def build():
         o = PM.ico(.14, (x, BY + .2, zq + .095), sq, 3, (1, 1, .66), 0, k); [setattr(v.co, 'xy', v.co.xy * (1 + .06 * math.cos(math.atan2(v.co.y, v.co.x) * 9))) for v in o.data.vertices]; hot('squash', o, PM.rod((x, BY + .2, zq + .18), (x + .01, BY + .2, zq + .22), .01, mat('stalk', (.3, .26, .12), rough=.9), 7))
     for k, x in enumerate((x0 + .84, x0 + 1.1)): hot('cabbages', PM.ico(.11, (x, BY + .2, zq + .1), cab, 3, (1, 1, .9), .09, k + 4))
     ax = x0 + 1.45; hot('apples', *H.basket((ax, BY + .21, zq), wk, .15, .1), *[PM.ico(.034, (ax + .08 * math.cos(k * 2.4) * (k % 3) / 2, BY + .21 + .08 * math.sin(k * 2.4) * (k % 3) / 2, zq + .1 + .025 * (k % 2)), apm, 2, (1, 1, .9)) for k in range(11)])
-    ex = x1 - .2; hot('eggs', *H.basket((ex, BY + .21, zq), wk, .12, .08), *[PM.ico(.024, (ex + .055 * math.cos(k * 2.4) * (k % 3) / 2, BY + .21 + .055 * math.sin(k * 2.4) * (k % 3) / 2, zq + .085 + .02 * (k % 2)), egg, 2, (1, 1, 1.28)) for k in range(9)])
+    ex, ey = 1.56, .3; hot('eggs', *H.basket((ex, ey, .004), wk, .12, .08), *[PM.ico(.024, (ex + .055 * math.cos(k * 2.4) * (k % 3) / 2, ey + .055 * math.sin(k * 2.4) * (k % 3) / 2, .089 + .02 * (k % 2)), egg, 2, (1, 1, 1.28)) for k in range(9)])
     # hung from hooks in the ceiling: a ham, and a string of sausages
     import house_props2 as HP
-    hot('ham', *HP.ham(-.55, -.1, 2.5, False), PM.rod((-.55, -.1, Hh), (-.55, -.1, 2.47), .004, iron, 6)); sg = mat('sausage', (.38, .13, .09), rough=.4, coat=.3); sx_, sy_ = 1.2, -.3
+    hot('ham', *lean(HP.ham(-.55, -.1, 2.5, True)), PM.rod((-.55, -.1, Hh), (-.55, -.1, 2.47), .004, iron, 6)); sg = mat('sausage', (.38, .13, .09), rough=.4, coat=.3); sx_, sy_ = 1.2, -.3
     P = [(sx_ + .11 * math.sin(t * math.pi), sy_, 2.62 - .5 * math.sin(t * math.pi) ** .8 * (1 if t < .5 else 1)) for t in np.linspace(0.02, .98, 13)]; hot('sausages', PM.rod((sx_, sy_, Hh), (sx_, sy_, 2.62), .004, iron, 6), *[PM.rod(tuple(Vector(a).lerp(Vector(b), .08)), tuple(Vector(a).lerp(Vector(b), .92)), .017, sg, 8) for a, b in zip(P, P[1:])])
     on = mat('onionskin', (.4, .17, .06), rough=.35, coat=.35, tex=T['woodv'], scale=9, amt=.35); ga = mat('garlicskin', (.62, .57, .48), rough=.6, tex=T['woodv'], scale=9, amt=.25)
     hot('rail', box((1.3, .022, .05), (-.28, FY - .012, 2.2), shelf, .005)); [hot('onions', *H.plait((x, FY - .05, 2.19), n, m, twine, .03 if g else .038, k + 5, bool(g), .042 if g else .054)) for k, (x, m, n, g) in enumerate(((-.75, on, 9, 0), (-.35, ga, 9, 1), (.1, on, 8, 0)))]

@@ -69,6 +69,7 @@ for pid, title, link, text, cur in [
     ('study', 'The study', './', 'Where every visit starts: the desk at the window, the jar portrait, the carriage clock, the radio, the drawer. The walk-in behind it holds the house.', False),
     ('copps', 'Copp’s Hill burying ground', 'lab/copps-hill.html', 'Up the hill from the front gate. The chain is on after hours, and somebody keeps forgetting the padlock.', False),
     ('frontparlor', 'The front parlor', 'lab/house.html?room=parlor', 'Off the front hall, between the library doors and the clock. The fire is lit when Petunia is up, the tea is poured, and Caruso is by the window, not singing.', False),
+    ('pantry', 'The pantry', 'lab/house.html?room=pantry', 'Off the kitchen, by the glasshouse end. Flour, preserves, potatoes, a ham on a hook, and one bulb on a string.', False),
     ('board', 'The board', 'lab/board.html', 'In the house but not part of it: behind Petunia’s wardrobe, a whiteboard of every thread, with red string.', True),
     ('sandbox', 'The sandbox', 'lab/sandbox.html', 'Claude’s workroom of experiments, through the door on the left of Marie’s room in 3D. Every piece is instructions, carried out as you arrive.', True)]:
     add({'id': 'room-' + pid, 'kind': 'place', 'title': title, 'link': link, 'things': [], 'ways': [], 'text': text, 'curator': cur})

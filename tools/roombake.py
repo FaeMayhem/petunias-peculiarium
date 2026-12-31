@@ -50,7 +50,7 @@ def show_loose(only_=None, room=False):
         d = L.get(o.name[6:], {}); a = d.get('alt')
         o.hide_render = bool(a) and (room or (not d.get('first') if only_ is None or L.get(only_, {}).get('alt') != a else o.name[6:] != only_))
 
-def face_out(bm):
+def face_out(bm, open_too=False):
     """turn every closed piece the right way out. An open one (a cut face, a label, a cloth) stays as it was made: Blender would only be guessing (31 Dec: the tag on the pie turned its back)"""
     left = set(bm.faces)
     while left:
@@ -62,13 +62,40 @@ def face_out(bm):
                     if g not in C: C.add(g); st.append(g)
         left -= C
         if closed: bmesh.ops.recalc_face_normals(bm, faces=list(C)); continue
-        c = sum((f.calc_center_median() for f in C), Vector()) / len(C); A = sum(f.calc_area() for f in C); v = sum((f.calc_center_median() - c).dot(f.normal) * f.calc_area() for f in C) / 3
-        if v < -.02 * A ** 1.5: bmesh.ops.reverse_faces(bm, faces=list(C))                     # a nearly whole shape that is inside out (the cat, cut flat where he sits)
+        if open_too:
+            c = sum((f.calc_center_median() for f in C), Vector()) / len(C); A = sum(f.calc_area() for f in C); v = sum((f.calc_center_median() - c).dot(f.normal) * f.calc_area() for f in C) / 3
+            if v < -.02 * A ** 1.5: bmesh.ops.reverse_faces(bm, faces=list(C))                 # a nearly whole shape that is inside out (the cat, cut flat where he sits). Never a dish or a cup's lining: they look the same to this sum, and the plates lost their tops by it (31 Dec)
+
+def lean(parts, n=3400, key='ham'):
+    """a sculpted thing brought down to n faces (its name begins with `key`)"""
+    for o in parts:
+        if o.type == 'MESH' and len(o.data.polygons) > n * 1.3: m = o.modifiers.new('lean', 'DECIMATE'); m.ratio = n / sum(len(p.vertices) - 2 for p in o.data.polygons); only(o); bpy.ops.object.modifier_apply(modifier='lean'); [setattr(p, 'use_smooth', True) for p in o.data.polygons]
+    return parts
+
+def turn_out(o):
+    """the furniture's closed shapes that were made inside out (both hams, 31 Dec): they would be thrown away as unseen"""
+    me = o.data; bm = bmesh.new(); bm.from_mesh(me); bm.faces.ensure_lookup_table(); left = set(bm.faces); n = {}
+    while left:
+        f = left.pop(); C = {f}; st = [f]; closed = True
+        while st:
+            for e in st.pop().edges:
+                if len(e.link_faces) != 2: closed = False
+                for g in e.link_faces:
+                    if g not in C: C.add(g); st.append(g)
+        left -= C
+        if not closed or len(C) < 6: continue
+        q = next(iter(C)).verts[0].co.copy(); v = 0.
+        for f in C:
+            w = [x.co - q for x in f.verts]
+            for a, b in zip(w[1:], w[2:]): v += w[0].dot(a.cross(b))
+        if v < -1e-9: bmesh.ops.reverse_faces(bm, faces=list(C)); m = me.materials[f.material_index].name; n[m] = n.get(m, 0) + 1
+    if n: print('turned the right way out:', n)
+    bm.to_mesh(me); bm.free()
 
 def seen_only(o):
     """a loose thing without the faces no visitor can see (undersides, the insides of closed shapes): they had taken over a third of the loose map. Seen from anywhere a visitor can stand, eyes at 4 ft 5 to 5 ft 5"""
     from mathutils.bvhtree import BVHTree
-    me = o.data; bm = bmesh.new(); bm.from_mesh(me); face_out(bm); bm.to_mesh(me); bm.free(); glass = {i for i, m in enumerate(me.materials) if 'glass' in m.name}      # a jar doesn't hide what is in it
+    me = o.data; bm = bmesh.new(); bm.from_mesh(me); face_out(bm, o.name.startswith('loose_cat')); bm.to_mesh(me); bm.free(); glass = {i for i, m in enumerate(me.materials) if 'glass' in m.name}      # a jar doesn't hide what is in it
     tree = BVHTree.FromPolygons([v.co.copy() for v in me.vertices], [tuple(p.vertices) for p in me.polygons if p.material_index not in glass]); c = [o.matrix_world @ Vector(q) for q in o.bound_box]; c = sum(c, Vector()) / 8; M = o.matrix_world.inverted()
     E = [c + Vector((r * math.cos(a), r * math.sin(a), 0)) for r in (.5, .95, 1.7, 2.8) for a in np.linspace(0, 2 * math.pi, 16, endpoint=False)]; E = [M @ Vector((q.x, q.y, z)) for q in E if abs(q.x) < R.W / 2 - .15 and abs(q.y) < R.D / 2 - .15 for z in (1.34, 1.64)]
     bm = bmesh.new(); bm.from_mesh(me); bm.faces.ensure_lookup_table(); gone = []
@@ -312,7 +339,7 @@ def finish(shell, glass, bounds=None):
     gone = [f for f in bm.faces if buried(f)]
     print('shell: %d of %d faces buried or outside' % (len(gone), len(bm.faces)))
     bmesh.ops.delete(bm, geom=gone, context='FACES'); bm.to_mesh(sh_o.data); bm.free()
-    hide_unseen(sh_o, th_o); weigh(th_o)
+    turn_out(th_o); hide_unseen(sh_o, th_o); weigh(th_o)
     for o in (sh_o, th_o):
         if not o.data.uv_layers: o.data.uv_layers.new(name='UVMap')
         uv = o.data.uv_layers.new(name='atlas'); o.data.uv_layers.active = uv
