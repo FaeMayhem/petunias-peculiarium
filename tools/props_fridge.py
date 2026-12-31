@@ -11,7 +11,7 @@ GLB = 'glb' in sys.argv; sys.argv = sys.argv[:1]; os.environ.pop('PEC_ICE_GLB', 
 src = open(os.path.join(HERE, 'props_icebox.py'), encoding='utf-8').read(); exec(compile(src[:src.index("lamp_glow((0")], 'props_icebox.py', 'exec'))
 import bpy, numpy as np, mathutils
 from mathutils import Vector, Matrix
-import roombake as RB, props_spreads as SP, props_china as CH, props_glass as GL, props_medium as PM, props_hearth as H, sdf3d as SD
+import roombake as RB, props_spreads as SP, props_china as CH, props_glass as GL, props_medium as PM, props_hearth as H, sdf3d as SD, props_eyes as PE
 os.makedirs(RB.TEX if hasattr(RB, 'TEX') else '/tmp/room3d-tex', exist_ok=True)
 
 # ---- the old things, each as a group; the oak and the zinc go
@@ -65,11 +65,21 @@ def bottle():
     P_ = [(0, 0, 1), (.034, 0, 1), (.037, .006), (.037, .15), (.03, .185), (.0145, .215), (.0135, .255), (.0165, .258), (.0165, .272, 1), (.011, .272, 1)]; g = GL.glass_m('greenglass-beer', (.1, .3, .13)); o = [GL.turn(P_, (0, 0, 0), g, 32, 3, 'turned-bottle'), GL.drink(P_, .19, (0, 0, 0), M('gingerbeer', (.3, .26, .08), rough=.1, coat=.5), .004, .008, 3, 30), GL.cork(.0105, (0, 0, .272), M('corkm', (.42, .26, .13), rough=.9), .014)]
     return o + [CH.tube([(-.0165, 0, .25), (-.014, 0, .28), (0, 0, .2885), (.014, 0, .28), (.0165, 0, .25)], [.0012] * 2, twine, 5, 'tube-tie'), CH.tube([(0, -.0165, .25), (0, -.014, .28), (0, 0, .2888), (0, .014, .28), (0, .0165, .25)], [.0012] * 2, twine, 5, 'tube-tie'), PM.torus(.0168, .0014, (0, 0, .25), twine, seg=20, minor=5)]
 NEW = {f.__name__: f for f in (trays, cod, beets, foot, jelly, tongue, kidneys, soup, bottle)}
+PE.GLB = GLB
+for o in [o for o in G['oysters'] if any(m.material and m.material.name.split('.')[0] == 'oyster' for m in o.material_slots)]: G['oysters'].remove(o); bpy.data.objects.remove(o)
+G['oysters'] += PE.oysters((.24, 0, .436))
+for o in G['oysters']:                                # the oysters' jar had the same murky brine
+    for ms in o.material_slots:
+        k = ms.material.name.split('.')[0] if ms.material else ''
+        if k == 'brine': ms.material = PE.clear('oysterbrine', (.42, .45, .33), .2)
+        elif k == 'glass': ms.material = PE.glass()
+for o in G['eyes']: bpy.data.objects.remove(o)      # the old jar of eyes (31 Dec: "don't look right"): made again in props_eyes.py
+NEW['eyes'] = PE.jar_of_eyes
 for k, f in NEW.items(): G[k] = f(); FLOOR[k] = (0, 0, 0)
 bpy.context.view_layer.update()
 allo = {o for v in G.values() for o in v}
 if GLB:
-    for k in NEW:
+    for k in (os.environ['PEC_ONE'].split(',') if os.environ.get('PEC_ONE') else [*NEW, 'oysters']):
         for o in allo: o.hide_render = o not in G[k]
         export_glb('assets/3d/ice-%s.png' % k)
     sys.exit()
