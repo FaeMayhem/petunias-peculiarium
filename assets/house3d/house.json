@@ -1159,7 +1159,11 @@
     "door": {
      "page": "street1871",
      "label": "The door to the hall, and out to the street",
-     "else": {"to": "hall", "at": "baize", "label": "The door to the hall"}
+     "else": {
+      "to": "hall",
+      "at": "baize",
+      "label": "The door to the hall"
+     }
     }
    },
    "arrive": {
@@ -1241,6 +1245,80 @@
      "shell": 0.00488
     }
    }
+  },
+  "kitchen": {
+   "dir": "assets/kitchen-baked/",
+   "v": "?v=1",
+   "name": "The kitchen",
+   "first": "baize",
+   "page": "kitchen",
+   "wait": "Through the baize door…",
+   "lamps": {
+    "fire": "The range",
+    "lamp": "Kerosene lamp",
+    "electric": "Electric light"
+   },
+   "lit": [
+    "fire"
+   ],
+   "doors": {
+    "baize": {
+     "to": "hall",
+     "at": "baize",
+     "label": "The green baize door, back to the hall"
+    },
+    "glassdoor": {
+     "page": "glass",
+     "label": "The door to the glasshouse"
+    },
+    "pantry": {
+     "to": "pantry",
+     "at": "kitchendoor",
+     "label": "The pantry door"
+    }
+   },
+   "arrive": {
+    "baize": "baize",
+    "glassdoor": "glassdoor",
+    "pantry": "pantry"
+   },
+   "bright": 1.2,
+   "out": "baize",
+   "coals": true
+  },
+  "pantry": {
+   "dir": "assets/pantry-baked/",
+   "v": "?v=1",
+   "name": "The pantry",
+   "first": "kitchendoor",
+   "page": "kitchen",
+   "wait": "Into the pantry…",
+   "lamps": {
+    "electric": "Electric light"
+   },
+   "lit": [
+    "electric"
+   ],
+   "doors": {
+    "kitchendoor": {
+     "to": "kitchen",
+     "at": "pantry",
+     "label": "The door back to the kitchen"
+    },
+    "diningdoor": {
+     "label": "The dining room door",
+     "locked": [
+      "Locked from the other side. The dining room isn’t ready to be seen, and neither is the soup.",
+      "Not that way. Not yet."
+     ]
+    }
+   },
+   "arrive": {
+    "kitchendoor": "kitchendoor",
+    "diningdoor": "diningdoor"
+   },
+   "bright": 1.3,
+   "out": "kitchendoor"
   }
  }
 }

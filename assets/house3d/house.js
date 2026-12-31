@@ -15,7 +15,7 @@ import { Reflector } from '../vendor/three/Reflector.js';
 import { MeshoptDecoder } from '../vendor/three/meshopt_decoder.module.js';
 
 const $ = id => document.getElementById(id);
-const HV = '?v=15', MAXL = 4;                                             // MAXL: baked lights a room may add up besides the sky (the shader's vec4); group lamps in the bake if a room has more
+const HV = '?v=16', MAXL = 4;                                             // MAXL: baked lights a room may add up besides the sky (the shader's vec4); group lamps in the bake if a room has more
 /* how solid a glass is, seen straight on and at its edge, where you look through more of it (tools/props_glass.py names them). A lamp's shine on it is always solid. */
 const GLASS = { clearglass: [0.07, 0.5], spiritglass: [0.16, 0.5], greenglass: [0.6, 0.97], brownglass: [0.62, 0.97], decanterglass: [0.12, 0.5], rubyglass: [0.42, 0.9], bottleglass: [0.12, 0.5], lanternglass: [0.1, 0.45] };
 /* a clear drink (see drinkBody): how much the room seen through it is blurred, how strongly light gathers on its far side and how tightly, and a little glow of its own */
@@ -216,15 +216,15 @@ async function main(firstRoom) {
       if (srgb) t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); return t; });
     await Promise.all((spec.scripts || []).map(script));
     const info = await fetch(D + 'room.json' + V).then(r => r.json());
-    const SRC = info.sources.filter(s => s !== 'sky').slice(0, MAXL), GR = ['shell', 'things'], SKY = info.sources.includes('sky') ? ['sky'] : [];   // a room with no window has no sky maps
+    const SRC = info.sources.filter(s => s !== 'sky').slice(0, MAXL), GR = info.loose ? ['shell', 'things', 'loose'] : ['shell', 'things'], SKY = info.sources.includes('sky') ? ['sky'] : [];   // a room with no window has no sky maps
     const [gltf, ...maps] = await Promise.all([new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(D + 'room.glb' + V),
       ...GR.flatMap(g => [tex('alb-' + g + '.webp', true), ...SRC.concat(SKY).map(s => tex('lm-' + g + '-' + s + '.webp', false))])]);
     const NS = SRC.length + 1 + SKY.length, T = {}; GR.forEach((g, i) => { const lm = maps.slice(i * NS + 1, i * NS + NS); T[g] = { alb: maps[i * NS], lm: lm.slice(0, SRC.length), sky: lm[SRC.length], w: { value: new THREE.Vector4() }, skyw: { value: new THREE.Vector3() } }; });
-    const r = { id, spec, info, SRC, GR, T, on: startLevels(id, SRC), flick: 1, banked: false, glowMats: [], made: {}, plainMade: {}, painted: [], solids: [], outside: [], lits: [], flames: [], panels: [], boxes: [], props: [], disposables: [], fov: info.fov, way: 0, seen: [], flameSaw: [], drinks: [], nearU: { value: null }, nearC: { value: new THREE.Vector4() } };
+    const r = { id, spec, info, SRC, GR, T, on: startLevels(id, SRC), flick: 1, banked: false, glowMats: [], made: {}, plainMade: {}, painted: [], solids: [], outside: [], lits: [], flames: [], panels: [], boxes: [], props: [], disposables: [], fov: info.fov, way: 0, seen: [], flameSaw: [], drinks: [], loose: {}, nearU: { value: null }, nearC: { value: new THREE.Vector4() } };
     maps.forEach(t => r.disposables.push(t));
     // the real sun (a room with a window and `sun` in house.json): its patch is worked out live, see sunSet(); what bounces off the patch is one more baked map, in the next free place
     r.sun = spec.sun && info.win && !q.get('nosun') ? { M: { value: new THREE.Matrix4() }, map: { value: black }, C: { value: new THREE.Vector4() }, L: { value: new THREE.Vector3(0, 1, 0) }, P: { value: new THREE.Vector4() }, T: { value: new THREE.Vector2() }, k: 0, bounce: 0, at: -1, tops: null } : null;
-    if (r.sun && spec.sun.tops && SRC.length < MAXL) { const sm_ = await Promise.all(GR.map(g => tex('lm-' + g + '-sun.webp', false))); GR.forEach((g, i) => { T[g].lm[SRC.length] = sm_[i]; r.disposables.push(sm_[i]); }); r.sun.at = SRC.length; r.sun.tops = spec.sun.tops; }
+    if (r.sun && spec.sun.tops && SRC.length < MAXL) { const sm_ = await Promise.all(GR.map(g => spec.sun.tops[g] ? tex('lm-' + g + '-sun.webp', false) : null)); GR.forEach((g, i) => { if (!sm_[i]) return; T[g].lm[SRC.length] = sm_[i]; r.disposables.push(sm_[i]); }); r.sun.at = SRC.length; r.sun.tops = spec.sun.tops; }
     const level = s => s === 'sky' ? 0 : (r.on[s] || 0) * (s === 'fire' ? (r.banked ? 0.2 : r.flick) : 1);
     r.level = level;
     function weights() {
@@ -362,7 +362,7 @@ async function main(firstRoom) {
     const dayFrom = new THREE.Vector3(info.win ? (info.winwall === 'right' ? 0.85 : -0.85) : 0.2, 0.45, 0.3).normalize();        // where the light on a shade that is out mostly comes from: the window, or above
     room.traverse(o => {
       if (!o.isMesh) return;
-      let g = null; for (let n = o; n && !g; n = n.parent) { const k = (n.name || '').split(/[_.]/)[0]; if (k === 'shell' || k === 'things' || k === 'glows' || k === 'mirror') g = k; }
+      let g = null; for (let n = o; n && !g; n = n.parent) { const k = (n.name || '').split(/[_.]/)[0]; if (k === 'shell' || k === 'things' || k === 'glows' || k === 'mirror') g = k; else if (k === 'loose') { g = k; r.loose[n.name.slice(6)] = n; o.userData.loose = n; } }
       r.tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; r.disposables.push(o.geometry);
       o.userData.stuff = o.material.name; r.solids.push(o);
       if (g === 'mirror') { mirrorSrc = o; return; }
@@ -372,6 +372,11 @@ async function main(firstRoom) {
       if (o.material.name.startsWith('liq')) { drinkBody(o); r.drinks.push(o); }
       r.painted.push([o, o.material.name, g || 'things']); o.material = material(o.material.name, g || 'things');
     });
+    /* the loose things (the kitchen's spreads, the cat's two places, the bells: roombake.loose): each its own node on the `loose` maps. Those that take each other's place share an `alt`,
+       and one is there at a time: the `first`, until r.show(key) says otherwise. ?loose=key,key tries others. A thing that isn't there can't be tapped or stand in the way of a tap */
+    { const L = info.loose || {}; r.show = key => { const a = (L[key] || {}).alt; if (!r.loose[key]) return false; Object.keys(r.loose).forEach(k => { if (a ? L[k] && L[k].alt === a : k === key) r.loose[k].visible = k === key; }); draw(); return true; };
+      r.shown = alt => Object.keys(r.loose).find(k => L[k] && L[k].alt === alt && r.loose[k].visible);
+      Object.keys(r.loose).forEach(k => { r.loose[k].visible = !(L[k] && L[k].alt) || !!L[k].first; }); (q.get('loose') || '').split(',').filter(Boolean).forEach(k => r.show(k)); }
     /* the overmantel mirror, where a room has one */
     r.mirror = null;
     if (mirrorSrc) {
@@ -923,7 +928,7 @@ async function main(firstRoom) {
      (the birdcage, a glass) counts if the ray crosses it first; and where no box holds the spot (the open window) the nearest box on the way does. */
   function under(x, y) {
     place(); camera.updateMatrixWorld(); nd.set(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2); ray.setFromCamera(nd, camera);
-    const seen = ray.intersectObjects(R.solids, false).find(h => !/glass/.test(h.object.userData.stuff || '')), far = seen ? seen.distance : 1e9, crossed = [];
+    const seen = ray.intersectObjects(R.solids, false).find(h => !/glass/.test(h.object.userData.stuff || '') && !(h.object.userData.loose && !h.object.userData.loose.visible)), far = seen ? seen.distance : 1e9, crossed = [];
     R.boxes.forEach(o => { if (o.box.containsPoint(camera.position)) return; const h = ray.ray.intersectBox(o.box, hit); if (h) { const d = h.distanceTo(camera.position); if (d < far + 0.03) crossed.push([o, d]); } });
     const size = o => { const v = o.box.getSize(new THREE.Vector3()); return v.x * v.y * v.z; }, small = crossed.filter(([o]) => size(o) < 0.07).sort((a, b) => a[1] - b[1])[0]; if (small) return small[0];
     if (seen) { const on = crossed.filter(([o]) => o.box.distanceToPoint(seen.point) < 0.03).sort((a, b) => size(a[0]) - size(b[0]))[0]; if (on) return on[0]; }

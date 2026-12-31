@@ -35,6 +35,21 @@ def glow(name, col, emit_col, strength, rough=.35):
     """a material for a thing that gives light (a globe, a shade, embers): glow_<source>_<what>, switched with its source"""
     m = mat(name, col, rough=rough, emit=(emit_col, strength)); m['emit'] = strength; return m
 
+def loose(key, objs, alt=None, first=False, pivot=None):
+    """things that the page moves, swaps or takes away (31 Dec 2026, Petunia's kitchen: the table's eleven spreads, the cat's two places, nine bells): each stays a mesh of its own, `loose_<key>`,
+    and all of them share a third set of maps, `loose`. alt = a word shared by things that take each other's place (only one of them is there at a time; each is baked with the others gone, and
+    none of them is there while the room itself is baked); first = the one that is there to begin with; pivot = the point it swings about. Call it before finish(); the meshes are joined there."""
+    R.__dict__.setdefault('LOOSE', []).append((key, [o for o in objs if o], alt, bool(first), pivot)); return objs
+
+def _loose_objs(): return [o for o in bpy.data.objects if o.name.startswith('loose_')]
+def _loose_info(): return json.loads(bpy.context.scene.get('loose', '{}'))
+def show_loose(only_=None, room=False):
+    """which loose things are in the picture. room: the room's own bakes (no alternatives at all). only_: one alternative, with its rivals gone. Neither: the first of each"""
+    L = _loose_info()
+    for o in _loose_objs():
+        d = L.get(o.name[6:], {}); a = d.get('alt')
+        o.hide_render = bool(a) and (room or (not d.get('first') if only_ is None or L.get(only_, {}).get('alt') != a else o.name[6:] != only_))
+
 def sky_light(loc, rot, w, h, energy=220, name='L_sky'):
     """the sky's light through an opening: a white area light, which the page tints and dims by the hour and the weather"""
     ld = bpy.data.lights.new(name, 'AREA'); ld.shape = 'RECTANGLE'; ld.size = h; ld.size_y = w; ld.energy = energy; ld.color = (1, 1, 1)
@@ -210,12 +225,27 @@ def finish(shell, glass, bounds=None):
     """after the room script has made everything: join into shell, things, glows (and keep the mirror), lay the maps out, save the scene.
     `shell` is the list of the room's own boxes (walls, floor, ceiling, breast); `glass` the mirror object or None; `bounds` a list of
     (lo, hi) boxes for the buried-face test (the shell's own boxes by default)."""
-    s = bpy.context.scene; W, D, Hh = R.W, R.D, R.Hh
-    helpers = [o for o in bpy.data.objects if o.type == 'MESH' and o.hide_render and o not in shell]   # collision shapes, ghost boxes: never joined in (removed after the cloth is settled)
-    glows = [o for o in bpy.data.objects if o.type == 'MESH' and o.data.materials and o.data.materials[0].name.startswith('glow_')]
+    s = bpy.context.scene; W, D, Hh = R.W, R.D, R.Hh; lo_ = []; linfo = {}
+    for key, objs, alt, first, pivot in getattr(R, 'LOOSE', []):                             # the loose things: one mesh each, kept out of `things`
+        for c in objs:                                                                       # the picture rooms' round things (balls of 960 faces) are far finer than a phone needs; turned and drawn shapes are left as they are
+            n_ = sum(p.loop_total - 2 for p in c.data.polygons) if c.type == 'MESH' else 0
+            if n_ > 500 and not c.name.startswith(('turned', 'tube', 'cat')): bpy.context.view_layer.objects.active = c; md = c.modifiers.new('few', 'DECIMATE'); md.ratio = max(.18, 260 / n_); bpy.ops.object.select_all(action='DESELECT'); c.select_set(True); bpy.ops.object.convert(target='MESH')
+        bpy.ops.object.select_all(action='DESELECT')
+        for c in objs:
+            c.hide_render = False; c.select_set(True)
+        bpy.context.view_layer.objects.active = objs[0]; bpy.ops.object.make_single_user(object=True, obdata=True); bpy.ops.object.convert(target='MESH'); bpy.ops.object.transform_apply(location=True, rotation=True, scale=True); bpy.ops.object.join()
+        o = bpy.context.active_object; o.name = 'loose_' + key; lo_.append(o)
+        c = [o.matrix_world @ Vector(q) for q in o.bound_box]; d = {'box': [round(f(q[i] for q in c), 3) for i in range(3) for f in (min, max)]}
+        if alt: d['alt'] = alt
+        if first: d['first'] = 1
+        if pivot: s.cursor.location = pivot; bpy.ops.object.origin_set(type='ORIGIN_CURSOR'); d['pivot'] = [round(v, 4) for v in pivot]
+        linfo[key] = d
+    s['loose'] = json.dumps(linfo)
+    helpers = [o for o in bpy.data.objects if o.type == 'MESH' and o.hide_render and o not in shell and o not in lo_]   # collision shapes, ghost boxes: never joined in (removed after the cloth is settled)
+    glows = [o for o in bpy.data.objects if o.type == 'MESH' and o.data.materials and o.data.materials[0].name.startswith('glow_') and o not in lo_]
     for c in [o for o in bpy.data.objects if o.type == 'CURVE']:                            # curves must be meshes, or they are left behind
         bpy.ops.object.select_all(action='DESELECT'); c.select_set(True); bpy.context.view_layer.objects.active = c; bpy.ops.object.convert(target='MESH')
-    things = [o for o in bpy.data.objects if o.type == 'MESH' and o not in shell and o not in glows and o is not glass and o not in helpers]
+    things = [o for o in bpy.data.objects if o.type == 'MESH' and o not in shell and o not in glows and o is not glass and o not in helpers and o not in lo_]
     def join(objs, name):
         bpy.ops.object.select_all(action='DESELECT')
         for o in objs: o.hide_render = False; o.select_set(True)
@@ -269,9 +299,28 @@ def finish(shell, glass, bounds=None):
                     if not way: raise
                     print('packing again,', way); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.pack_islands(margin_method='ADD', shape_method='CONCAVE', **way); bpy.ops.object.mode_set(mode='OBJECT')
         for m in o.data.materials:
-            nt = m.node_tree; u = nt.nodes.new('ShaderNodeUVMap'); u.uv_map = 'atlas'; n = nt.nodes.new('ShaderNodeTexImage'); n.name = 'BAKE'
+            nt = m.node_tree
+            if 'BAKE' in nt.nodes: continue
+            u = nt.nodes.new('ShaderNodeUVMap'); u.uv_map = 'atlas'; n = nt.nodes.new('ShaderNodeTexImage'); n.name = 'BAKE'
             nt.links.new(u.outputs['UV'], n.inputs['Vector'])
         print(o.name, sum(p.loop_total - 2 for p in o.data.polygons), 'triangles,', len(o.data.polygons), 'faces,', len(o.data.materials), 'materials')
+    if lo_:                                                                                  # the loose things' own map: every one laid out by itself, brought to one scale, packed together
+        for o in lo_:
+            bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(o.data); bm.free()
+            if not o.data.uv_layers: o.data.uv_layers.new(name='UVMap')
+            o.data.uv_layers.active = o.data.uv_layers.new(name='atlas'); only(o); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
+            bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0., area_weight=0., correct_aspect=True, scale_to_bounds=False); bpy.ops.object.mode_set(mode='OBJECT')
+        bpy.ops.object.select_all(action='DESELECT')
+        for o in lo_: o.select_set(True)
+        bpy.context.view_layer.objects.active = lo_[0]; bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.average_islands_scale()
+        bpy.ops.uv.pack_islands(margin=.004, margin_method='ADD', shape_method='CONCAVE', rotate=False); bpy.ops.object.mode_set(mode='OBJECT')
+        for o in lo_:
+            for m in o.data.materials:
+                nt = m.node_tree
+                if 'BAKE' in nt.nodes: continue
+                u = nt.nodes.new('ShaderNodeUVMap'); u.uv_map = 'atlas'; n = nt.nodes.new('ShaderNodeTexImage'); n.name = 'BAKE'; nt.links.new(u.outputs['UV'], n.inputs['Vector'])
+        print('loose: %d things, %d triangles' % (len(lo_), sum(p.loop_total - 2 for o in lo_ for p in o.data.polygons)))
+    show_loose()
     s.cycles.diffuse_bounces = 4; s.cycles.sample_clamp_indirect = 8.
     a, b, f = R.STANDS[R.FIRST]
     cam = bpy.data.cameras.new('cam'); co = bpy.data.objects.new('cam', cam); bpy.context.collection.objects.link(co); s.camera = co
@@ -454,6 +503,11 @@ def albedo():
         bpy.ops.object.bake(type='EMIT', margin=max(4, px // 256), use_clear=True)
         a = pixels(img); cv2.imwrite(os.path.join(R.WORK, 'alb-%s.png' % name), cv2.cvtColor((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8), cv2.COLOR_RGBA2BGRA))
         print('albedo', name, px, 'covered %.0f%%' % (100 * (a[..., 3] > .5).mean()))
+    L = _loose_objs()
+    if L:
+        px = int(os.environ.get('PEC_ALB_PX', 4096)) // 2; img = bpy.data.images.new('alb-loose', px, px, alpha=True); img.generated_color = (0, 0, 0, 0)
+        for k, o in enumerate(L): o.hide_render = False; aim(o, img); only(o); bpy.ops.object.bake(type='EMIT', margin=max(2, px // 512), use_clear=k == 0)
+        a = pixels(img); cv2.imwrite(os.path.join(R.WORK, 'alb-loose.png'), cv2.cvtColor((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8), cv2.COLOR_RGBA2BGRA)); print('albedo loose', px, 'covered %.0f%%' % (100 * (a[..., 3] > .5).mean()))
 
 def bake_light(src, name):
     px = int(os.environ.get('PEC_LM_PX', 1024)); smp = int(os.environ.get('PEC_LM_SAMPLES', 96))
@@ -468,9 +522,17 @@ def bake_light(src, name):
                 nt = m.node_tree; b = nt.nodes['Principled BSDF']; b.inputs['Alpha'].default_value = 1.; out = next(n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL')
                 lp = nt.nodes.new('ShaderNodeLightPath'); tr = nt.nodes.new('ShaderNodeBsdfTransparent'); mx = nt.nodes.new('ShaderNodeMixShader')
                 nt.links.new(lp.outputs['Is Camera Ray'], mx.inputs[0]); nt.links.new(tr.outputs[0], mx.inputs[1]); nt.links.new(b.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], out.inputs['Surface'])
-    o = bpy.data.objects[name]; img = bpy.data.images.new('lm', px, px, alpha=False, float_buffer=True); img.colorspace_settings.name = 'Non-Color'
-    aim(o, img); only(o)
-    bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'}, margin=8, use_clear=True)
+    img = bpy.data.images.new('lm', px, px, alpha=False, float_buffer=True); img.colorspace_settings.name = 'Non-Color'
+    if name == 'loose':                                                                   # every alternative by itself, its rivals gone; the ones that are always there, all at once
+        L = _loose_objs(); info = _loose_info(); alts = [o for o in L if info.get(o.name[6:], {}).get('alt')]; rest = [o for o in L if o not in alts]; mg = max(1, px // 340)
+        for o in L: aim(o, img)
+        for k, grp in enumerate(([rest] if rest else []) + [[o] for o in alts]):
+            show_loose(grp[0].name[6:] if grp[0] in alts else None); bpy.ops.object.select_all(action='DESELECT')
+            for o in grp: o.hide_render = False; o.select_set(True)
+            bpy.context.view_layer.objects.active = grp[0]; bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'}, margin=mg, use_clear=k == 0)
+    else:
+        show_loose(room=True); o = bpy.data.objects[name]; aim(o, img); only(o)
+        bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'}, margin=8, use_clear=True)
     a = pixels(img)[..., :3]; np.save(os.path.join(R.WORK, 'lm-%s-%s.npy' % (name, src)), a.astype(np.float16))
     print('light', src, name, px, smp, 'mean %.4f max %.2f' % (a.mean(), a.max()))
 
@@ -482,6 +544,11 @@ def ref():
             nt.links.new(lp.outputs['Is Camera Ray'], mx.inputs[0]); nt.links.new(tr.outputs[0], mx.inputs[1]); nt.links.new(b.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], out.inputs['Surface'])
     on = tuple(x for x in os.environ.get('PEC_REF', ','.join(k for k in R.SOURCES if k != 'sky')).split(',') if x); sources(s, on)
     if 'hidden' in bpy.data.objects: bpy.data.objects['hidden'].visible_camera = False
+    show_loose()
+    for k in [x for x in os.environ.get('PEC_LOOSE', '').split(',') if x]:                # PEC_LOOSE=spread-evening0,cat-down : other alternatives than the first
+        a = _loose_info().get(k, {}).get('alt')
+        for o in _loose_objs():
+            if _loose_info().get(o.name[6:], {}).get('alt') == a: o.hide_render = o.name[6:] != k
     s.cycles.samples = int(os.environ.get('PEC_SAMPLES', 64)); s.cycles.use_denoising = True
     s.render.resolution_x, s.render.resolution_y = 1200, 750; s.render.filepath = os.path.join(R.WORK, 'ref-%s%s.png' % ('-'.join(on), os.environ.get('PEC_TAG', '')))
     if os.environ.get('PEC_STAND'):
@@ -547,10 +614,17 @@ def export():
         al = cv2.imread(os.path.join(R.WORK, 'alb-%s.png' % name), cv2.IMREAD_UNCHANGED)
         Image.fromarray(cv2.cvtColor(al[..., :3], cv2.COLOR_BGR2RGB)).save(os.path.join(R.DEST, 'alb-%s.webp' % name), quality=R.EXTRA.get('albq', 86), method=6)
         info['tops'][name] = {src: round(encode(name, src, al[..., 3]), 5) for src in R.SOURCES}
+    if _loose_objs():
+        al = cv2.imread(os.path.join(R.WORK, 'alb-loose.png'), cv2.IMREAD_UNCHANGED); Image.fromarray(cv2.cvtColor(al[..., :3], cv2.COLOR_BGR2RGB)).save(os.path.join(R.DEST, 'alb-loose.webp'), quality=R.EXTRA.get('albq', 86), method=6)
+        info['tops']['loose'] = {src: round(encode('loose', src, al[..., 3]), 5) for src in R.SOURCES}; info['loose'] = _loose_info()
+        for o in _loose_objs():
+            o.hide_render = False
+            for l in [l.name for l in o.data.uv_layers if l.name != 'atlas']: o.data.uv_layers.remove(o.data.uv_layers[l])
     if R.EXTRA.get('thrift'): thrift(info)
     bpy.ops.object.select_all(action='DESELECT')
     for n in ('shell', 'things', 'mirror', 'glows'):
         if n in bpy.data.objects and len(bpy.data.objects[n].data.vertices): bpy.data.objects[n].select_set(True)
+    for o in _loose_objs(): o.select_set(True)
     raw = os.path.join(R.WORK, 'room-raw.glb')
     bpy.ops.export_scene.gltf(filepath=raw, export_format='GLB', use_selection=True, export_apply=True, export_yup=True,
                               export_cameras=False, export_lights=False, export_tangents=False, export_animations=False)
