@@ -938,7 +938,8 @@ async function main(firstRoom) {
     KITCHEN.bells.forEach((b, k) => { const id = 'bell' + k, x = r.info.loose['bell-' + k].box; SAY[id] = [k === 8 ? 'The ninth bell on the bell board. Its plaque is painted over' : 'The bell board: the bell for ' + b[0], () => ring(k)]; out.push({ k: id, id, box: new THREE.Box3(Y([x[0], x[3], 2.53]), Y([x[1], x[2] - 0.03, x[5]])) }); });
     if (chance === 'bell' || (!quiet && !chance && Math.random() < 0.45)) later(() => { if (up) return; const k = Math.random() < 0.12 ? 8 : Math.floor(Math.random() * 8); ring(k, true); later(() => say(k === 8 ? 'Did you hear that? Don’t look at the board. Look at me.' : 'There goes ' + KITCHEN.bells[k][0] + '. Nobody here rang it. Nobody here ever does.'), 900); }, 5000 + Math.random() * 7000);
     // the dumbwaiter: a box on ropes behind the half-open hatch
-    const [dx, dy, dz, dw, dh] = S.dw, crate = put('crate', new THREE.PlaneGeometry(dw * 0.92, dh * 0.8), [dx, dy, dz], [0.42, 0.26, 0.13], 1, { transparent: false, depthWrite: true }); crate.rotation.y = Math.PI; crate.visible = true; let tug = false; const ride = k => { crate.position.y = dz - dh * 0.06 + dh * 1.9 * k; crate.visible = k < 0.55; }; ride(0);
+    const [dx, dy, dz, dw, dh] = S.dw, box_ = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 192; const g = c.getContext('2d'); g.fillStyle = '#5d3f24'; g.fillRect(0, 0, 256, 192); for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(${i % 2 ? '30,17,8' : '150,108,66'},${0.05 + (i * 37 % 10) / 130})`; g.fillRect((i * 83) % 256 - 30, (i * 53) % 192, 40 + (i * 29) % 90, 1); } for (let y = 48; y < 192; y += 48) { g.fillStyle = '#1c1009'; g.fillRect(0, y - 1, 256, 3); } g.fillStyle = '#6d4b2c'; [[0, 0, 22, 192], [234, 0, 22, 192]].forEach(b => { g.fillRect(...b); }); g.fillStyle = '#22140b'; [[22, 0, 3, 192], [231, 0, 3, 192]].forEach(b => g.fillRect(...b)); [[11, 22], [11, 168], [245, 22], [245, 168]].forEach(([x, y]) => { g.beginPath(); g.arc(x, y, 3.4, 0, 7); g.fill(); }); const s = g.createLinearGradient(0, 0, 0, 192); s.addColorStop(0, 'rgba(8,4,2,.92)'); s.addColorStop(0.45, 'rgba(8,4,2,.5)'); s.addColorStop(1, 'rgba(8,4,2,.25)'); g.fillStyle = s; g.fillRect(0, 0, 256, 192); const x = new THREE.CanvasTexture(c); x.colorSpace = THREE.SRGBColorSpace; r.disposables.push(x); return x; })(),
+      crate = put('crate', new THREE.PlaneGeometry(dw * 0.92, dh * 0.8), [dx, dy, dz], null, 1, { map: box_, transparent: false, depthWrite: true }); crate.rotation.y = Math.PI; crate.visible = true; let tug = false; const ride = k => { crate.position.y = dz - dh * 0.06 + dh * 1.9 * k; crate.visible = k < 0.55; }; ride(0);
     const send = i => { if (tug) return; tug = true; say('Creak… creak… creak…'); if (i === 'ring') { tone(1500, 0.5, 'sine', 0.04); later(() => tone(1500, 0.5, 'sine', 0.04), 400); } [0, 1, 2, 3].forEach(n => later(() => tone(150 + n * 10, 0.3, 'sawtooth', 0.012, 110), 300 + n * 450)); over(1000, ride, () => later(() => over(900, k => ride(1 - k)), 200));
       later(() => { tug = false; tone(120, 0.2, 'square', 0.03); const one = l => l[Math.floor(Math.random() * l.length)]; say(i === 'ring' || Math.random() < 0.12 ? (i === 'ring' ? '' : 'Before it comes back, something else comes down instead. ') + one(KITCHEN.dwdown) : one(KITCHEN.dw[i][1])); }, 2300); };
     W.dumbwaiter = () => { tone(160, 0.7, 'sawtooth', 0.015, 120); HOUSEHOLD.card('The dumbwaiter', KITCHEN.dw.map((d, i) => ['Send up: ' + d[0], () => send(i)]).concat([['Ring the bell', () => send('ring')]]), { list: 'ul', head: 'A box on ropes that goes up to the rooms. Put something in, give it a tug, and see what comes down. Or ring the bell.' }); };
@@ -1581,9 +1582,9 @@ function linesFor(h) {
     // Petunia's kitchen (tools/kitchen_bake.py): rooms.js's words, where the thing is still the same; new, drafts for Marie (31 Dec 2026): the gas side, the Hoosier, the icebox's electricity, the milk door, the lights, and the
     // smaller things. What moves or changes is kitchen() above, with its words in KITCHEN
     kitchen: {
-      range: ['The kitchen range. Tap to stoke it up or bank it down', () => h.works('range')],
+      range: ['The kitchen range. Tap to stoke it up or bank it down', () => act('range', pick('w-range', ['Coal on, damper open. Hear it roar? It eats more than the lodgers.', 'Banked down for the night. It keeps a little red heart in there, always.']))],
       gasside: ['The gas side of the range: three burners', ['This end’s gas, and I cook on it. That end’s coal, and it’s for the kettle, the cat and my opinions.', 'Three burners. One for supper, one for tea, and one nobody should ask about while it’s simmering.'], () => h.tone(1300, 0.08, 'square', 0.012)],
-      kettle: ['The kettle on the range. Tap to put it on to boil', () => h.works('kettle')],
+      kettle: ['The kettle on the range. Tap to put it on to boil', () => act('kettle', pick('w-kettle', ['There she blows. Tea’s in the pantry cabinet in your room.', 'Boiled. This kettle is for emergencies, and for the cat.']))],
       pot: ['A lidded pot on the range', ['Stock. It’s been going since October. I add to it. I don’t look.']],
       pans: ['Copper pans', ['Copper. You can see your face in them. Don’t look too long; sometimes it isn’t your face.'], () => h.tone(880, 0.8, 'triangle', 0.03)],
       mantel: ['The shelf over the range', ['Salt, molasses, and a jar I can’t get the lid off. I’ve stopped trying. It hasn’t.']],
@@ -1597,7 +1598,7 @@ function linesFor(h) {
       hoosier: ['A Hoosier cabinet: flour bin, sifter, spices and all', ['A Hoosier, 1913. Flour in that bin, sugar in this one, and everything I need without taking a step. It was built for one busy woman. It got me.', 'There’s a sifter under the flour bin. If anything other than flour comes out, stop.']],
       dresser: ['The dresser, with the good china', ['The willow pattern. The two birds on it were lovers once. Everybody in this house was something once.', 'Count the cups. There’s always one more than yesterday.']],
       crock: ['The bread crock', ['Bread from the baker on Charles Street. Day-old, because day-old is cheaper and nobody here is fussy.']],
-      icebox: ['The icebox. Tap to open it', () => h.works('icebox')],
+      icebox: ['The icebox. Tap to open it', () => { if (!(h.works && h.works('icebox'))) h.card('The icebox', KITCHEN.ice[2].map(([k]) => [KITCHEN.things[k][0], () => say(KITCHEN.things[k][1])]), { list: 'ul', head: KITCHEN.icehead }); }],
       herbs: ['Herbs drying from the beams', ['Sage, thyme, rosemary, and some things that are not for cooking. They hang the same way. Ask before you use any.']],
       ham: ['A ham, hanging', ['A ham. It goes up in the dumbwaiter now and then. It always comes back changed.']],
       table: ['The scrubbed table', ['Scrubbed white with sand every morning. You can still see the knife marks. Some of them aren’t from bread.'], () => h.tone(300, 0.06, 'triangle', 0.03)],
@@ -1608,13 +1609,13 @@ function linesFor(h) {
       switch: ['The light switch, by the baize door', lampLine('electric', 'On. I had it put in the year I got the icebox. It’s a plain sort of light. It has no conversation.', 'Off. The range gives enough to see by, if you know where everything is.')],
       tablelight: ['The electric light over the table, under a green shade', lampLine('electric', 'On. The shade’s for the flies to stand on.', 'Off. Supper tastes the same.')],
       sinklight: ['A bare bulb over the sink', lampLine('electric', 'On. You can see every spot on the plates. I didn’t ask to.', 'Off. The plates look cleaner already.')],
-      dumbwaiter: ['The dumbwaiter', () => h.works('dumbwaiter')],
-      geyser: ['A small copper water heater, with a flame behind mica. Tap to light it, or put it out', () => h.works('heater')],
-      sink: ['The enamel sink. Tap to fill it, or to pull the plug', () => h.works('sink')],
-      taphot: ['The hot tap', () => h.works('taphot')],
-      tapcold: ['The cold tap', () => h.works('tapcold')],
+      dumbwaiter: ['The dumbwaiter', () => act('dumbwaiter', pick('w-dumbwaiter', ['A box on ropes that goes up to the rooms. Put something in, give it a tug, and see what comes down.']))],
+      geyser: ['A small copper water heater, with a flame behind mica. Tap to light it, or put it out', () => act('heater', pick('w-heater', KITCHEN.heateron.concat(KITCHEN.heateroff)))],
+      sink: ['The enamel sink. Tap to fill it, or to pull the plug', () => act('sink', pick('w-sink', ['Plug out. It goes to the drain, then the sewer, then the harbour. Everything in Boston ends up in the harbour.', 'Empty. Rinse the jar before you put it back.']))],
+      taphot: ['The hot tap', () => act('taphot', pick('w-taphot', KITCHEN.taphot))],
+      tapcold: ['The cold tap', () => act('tapcold', pick('w-tapcold', KITCHEN.tapcold))],
       sinkcurtain: ['A gingham curtain under the sink', ['Gingham. It hides the pipes. It also hides whatever’s behind the pipes.']],
-      floordrain: ['A drain in the floor, in front of the sink', () => h.works('floordrain')],
+      floordrain: ['A drain in the floor, in front of the sink', () => act('floordrain', pick('w-floordrain', KITCHEN.drain))],
       pantryplate: ['The pantry door', () => h.step('pantry')]
     },
     // the pantry (tools/pantry_bake.py): a new room, so every word here is a draft for Marie (31 Dec 2026)
@@ -1735,6 +1736,7 @@ function flatRoom(id, why) {
   const show = i => { at = i; pic.src = spec.dir + 'flat-' + spec.flat[i][0] + '.webp' + (spec.v || ''); pic.alt = spec.name + ': ' + spec.flat[i][1]; [...views.children].forEach((b, k) => b.setAttribute('aria-pressed', k === i ? 'true' : 'false')); };
   spec.flat.forEach((f, i) => btn(f[1], () => show(i), views));
   Object.entries(spec.doors || {}).forEach(([k, d]) => { if (d.own) return; const b = btn(d.label, () => { if (d.locked) { say(pick(k, d.locked)); return; } const n = house.rooms[d.to]; location.href = n && letIn(d.to) ? 'lab/house.html?room=' + d.to + (d.at ? '&from=' + d.at : '') + (new URLSearchParams(location.search).get('flat') ? '&flat=1' : '') : 'index.html?room=' + (d.page || (n || {}).page || 'hall'); }, things); b.className = 'door'; });
+  if (id === 'kitchen') { delete lines.glasspanes; delete lines.pantryplate; Object.assign(lines, { spread: ['Supper on the table', [KITCHEN.spread.evening1[0]]], cat: ['Vesalius, the cat, on the floor by the dresser', ['Down on the floor, sulking. He likes the range warm, not on fire.', 'He’ll be back up the moment it’s banked. He keeps an eye on it.']] }); KITCHEN.bells.forEach((b, k) => { lines['bell' + k] = [k === 8 ? 'The ninth bell on the bell board' : 'The bell for ' + b[0], b[1]]; }); }      // the two door plates are doors already
   Object.entries(lines).forEach(([k, l]) => btn(l[0], () => { if (typeof l[1] === 'function') l[1](); else say(pick(k, l[1]), l[3]); }, things));
   const way = (spec.doors || {})[spec.out], a = document.querySelector('a[data-out]'), nx = way && house.rooms[way.to]; if (a && way) { a.href = nx && letIn(way.to) ? 'lab/house.html?room=' + way.to + '&from=' + way.at : 'index.html?room=' + (way.page || (nx || {}).page || 'hall'); a.textContent = '← ' + way.label; }
   box.append(pic, views, things); document.body.append(box); show(0); if (why) say(why);

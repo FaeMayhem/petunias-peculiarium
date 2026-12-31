@@ -127,7 +127,7 @@ def was(name): return Image.open(io.BytesIO(subprocess.run(['git', '-C', RB.ROOT
 
 def bake():
     sys.argv = ['room_sun.py', 'celkitchen']; import room_sun as RS
-    info = json.load(open(os.path.join(DEST, 'room.json'))); sun = json.load(open(os.path.join(RB.ROOT, 'assets/house3d/house.json')))['rooms']['celkitchen']['sun']; smp = int(os.environ.get('PEC_ICE_SAMPLES', 256))
+    info = json.load(open(os.path.join(DEST, 'room.json'))); sun = json.load(open(os.path.join(RB.ROOT, 'assets/house3d/house.json')))['rooms']['celkitchen']['sun']; smp = int(os.environ.get('PEC_ICE_SAMPLES', 128))
     f = os.path.join(B, 'scene.blend'); op = lambda: (bpy.ops.wm.open_mainfile(filepath=f), bpy.context.scene)[1]; RB.opened = op
     s = op(); s.cycles.samples = 8; s.cycles.use_denoising = False; o = bpy.data.objects['loose_icebox']
     for m in o.data.materials:
@@ -136,8 +136,13 @@ def bake():
         else: e.inputs['Color'].default_value = src.default_value
         nt.links.new(e.outputs[0], out.inputs['Surface'])
     img = bpy.data.images.new('alb', N, N, alpha=True); img.generated_color = (0, 0, 0, 0); RB.aim(o, img); RB.only(o); bpy.ops.object.bake(type='EMIT', margin=3, use_clear=True); a = RB.pixels(img); Image.fromarray((np.clip(a[::1][..., :3], 0, 1) * 255 + .5).astype(np.uint8)).save(os.path.join(DEST, 'alb-loose.webp'), quality=84, method=6); T_ = {'tops': {}, 'sun': 0}
+    df = os.path.join(B, 'icebox-done.json'); done = []                          # what is finished, so a stopped run goes on where it was (a new `make` starts over)
+    if os.path.exists(df) and os.path.getmtime(df) > os.path.getmtime(f): done, T_ = json.load(open(df))
     for src in ('fire', 'lamp', 'candle', 'sky', 'sun'):
         for name, group in (('loose_icebox', 'loose'), ('shell', 'shell'), ('things', 'things')):
+            if [src, name] in done: continue
+            if done or T_['tops']: json.dump([done, T_], open(df, 'w'))
+            done.append([src, name])
             s = op(); t = bpy.data.objects[name]
             px = 1024
             if name == 'loose_icebox': px = 512
