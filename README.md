@@ -22,3 +22,5 @@ After those bakes the table ends were moved a tenth of an inch and the brass mad
 
 31 Dec 2026 (segment 7, first chat): added kitchen (Petunia's kitchen) and pantry, with every picture packed in, and celkitchen is now the one WITH the ice cupboard (tools/celkitchen_icebox.py; the one before it is in commit 2cb0213). Each fits its own full bakes: never run build on them.
 After the kitchen's bakes the ends of the wainscot at the window went 3 mm back into the wall (tools/kitchen_touch.py), with the maps still fitting; this file has that in it.
+
+- pantry, 31 Dec, afternoon: with the vegetable bin (tools/pantry_veg.py). To add to it again, start from the commit before this one.
