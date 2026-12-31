@@ -17,11 +17,41 @@
   3.2
  ],
  "mats": {
+  "appleskin": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.45,
+   "sheen": 0.0
+  },
+  "applestalk": {
+   "rough": 0.8,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
   "baize": {
    "rough": 0.95,
    "metal": 0.0,
    "coat": 0.0,
    "sheen": 0.7
+  },
+  "bakedbean": {
+   "rough": 0.22,
+   "metal": 0.0,
+   "coat": 0.7,
+   "sheen": 0.0
+  },
+  "bakedcrust": {
+   "rough": 0.62,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "bakingtin": {
+   "rough": 0.42,
+   "metal": 0.75,
+   "coat": 0.0,
+   "sheen": 0.0
   },
   "beam": {
    "rough": 0.7,
@@ -71,10 +101,112 @@
    "coat": 0.6,
    "sheen": 0.0
   },
+  "beanpotclay": {
+   "rough": 0.4,
+   "metal": 0.0,
+   "coat": 0.4,
+   "sheen": 0.0
+  },
+  "beansauce": {
+   "rough": 0.15,
+   "metal": 0.0,
+   "coat": 0.7,
+   "sheen": 0.0
+  },
   "beet": {
    "rough": 0.4,
    "metal": 0.0,
    "coat": 0.5,
+   "sheen": 0.0
+  },
+  "beetbrine": {
+   "rough": 0.12,
+   "metal": 0.0,
+   "coat": 0.6,
+   "sheen": 0.0
+  },
+  "beetcut-m": {
+   "rough": 0.16,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "beetcut-m.001": {
+   "rough": 0.16,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "beetcut-m.002": {
+   "rough": 0.16,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "beetcut-m.003": {
+   "rough": 0.16,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "beetcut-m.004": {
+   "rough": 0.16,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "beetcut-m.005": {
+   "rough": 0.16,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "beetcut-m.006": {
+   "rough": 0.16,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "beetjuice": {
+   "rough": 0.1,
+   "metal": 0.0,
+   "coat": 0.8,
+   "sheen": 0.0
+  },
+  "beetroot": {
+   "rough": 0.5,
+   "metal": 0.0,
+   "coat": 0.15,
+   "sheen": 0.0
+  },
+  "biscuitdough": {
+   "rough": 0.85,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "boardhole": {
+   "rough": 1.0,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "boardhole.001": {
+   "rough": 1.0,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "boardhole.002": {
+   "rough": 1.0,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "boardhole.003": {
+   "rough": 1.0,
+   "metal": 0.0,
+   "coat": 0.0,
    "sheen": 0.0
   },
   "bones": {
@@ -86,6 +218,18 @@
   "brass": {
    "rough": 0.28,
    "metal": 1.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "breadboard": {
+   "rough": 0.7,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "brinestone": {
+   "rough": 0.85,
+   "metal": 0.0,
    "coat": 0.0,
    "sheen": 0.0
   },
@@ -155,8 +299,50 @@
    "coat": 0.0,
    "sheen": 0.0
   },
+  "brownbreadcut-m": {
+   "rough": 0.85,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "brownbreadcut-m.001": {
+   "rough": 0.85,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "brownbreadcut-m.002": {
+   "rough": 0.85,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
   "butter": {
    "rough": 0.5,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "cakecrumb": {
+   "rough": 0.8,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "calfsjelly": {
+   "rough": 0.05,
+   "metal": 0.0,
+   "coat": 1.0,
+   "sheen": 0.0
+  },
+  "carrotskin": {
+   "rough": 0.55,
+   "metal": 0.0,
+   "coat": 0.1,
+   "sheen": 0.0
+  },
+  "carrottop": {
+   "rough": 0.7,
    "metal": 0.0,
    "coat": 0.0,
    "sheen": 0.0
@@ -195,6 +381,24 @@
    "rough": 0.2,
    "metal": 0.0,
    "coat": 0.6,
+   "sheen": 0.0
+  },
+  "china-jar": {
+   "rough": 0.16,
+   "metal": 0.0,
+   "coat": 0.7,
+   "sheen": 0.0
+  },
+  "clearglass-dome": {
+   "rough": 0.03,
+   "metal": 0.0,
+   "coat": 1.0,
+   "sheen": 0.0
+  },
+  "clearglass-jar": {
+   "rough": 0.03,
+   "metal": 0.0,
+   "coat": 1.0,
    "sheen": 0.0
   },
   "clearglass-pane": {
@@ -270,6 +474,12 @@
    "coat": 0.0,
    "sheen": 0.0
   },
+  "drybone": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
   "egg": {
    "rough": 0.6,
    "metal": 0.0,
@@ -288,6 +498,12 @@
    "coat": 0.8,
    "sheen": 0.0
   },
+  "enamelblue": {
+   "rough": 0.2,
+   "metal": 0.0,
+   "coat": 0.7,
+   "sheen": 0.0
+  },
   "face": {
    "rough": 0.4,
    "metal": 0.0,
@@ -300,10 +516,28 @@
    "coat": 0.0,
    "sheen": 0.6
   },
+  "featherwhite": {
+   "rough": 0.95,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.5
+  },
   "firedoor": {
    "rough": 0.5,
    "metal": 0.0,
    "coat": 0.0,
+   "sheen": 0.0
+  },
+  "forknickel": {
+   "rough": 0.22,
+   "metal": 1.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "friedonion": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.5,
    "sheen": 0.0
   },
   "gbill": {
@@ -428,6 +662,24 @@
     0.8
    ]
   },
+  "goosebead": {
+   "rough": 0.08,
+   "metal": 0.0,
+   "coat": 1.0,
+   "sheen": 0.0
+  },
+  "goosefoot": {
+   "rough": 0.45,
+   "metal": 0.0,
+   "coat": 0.2,
+   "sheen": 0.0
+  },
+  "gooseskin": {
+   "rough": 0.62,
+   "metal": 0.0,
+   "coat": 0.05,
+   "sheen": 0.0
+  },
   "graniteware": {
    "rough": 0.25,
    "metal": 0.0,
@@ -464,11 +716,23 @@
    "coat": 0.0,
    "sheen": 0.0
   },
+  "heartblood": {
+   "rough": 0.12,
+   "metal": 0.0,
+   "coat": 0.7,
+   "sheen": 0.0
+  },
   "heatdial-m": {
    "rough": 0.3,
    "metal": 0.0,
    "coat": 0.0,
    "sheen": 0.0
+  },
+  "herb-rose": {
+   "rough": 0.92,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.3
   },
   "herb-stem": {
    "rough": 0.92,
@@ -517,6 +781,12 @@
    "metal": 0.0,
    "coat": 0.0,
    "sheen": 0.4
+  },
+  "honeycombtripe": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.5,
+   "sheen": 0.0
   },
   "hoosieroak": {
    "rough": 0.42,
@@ -578,6 +848,30 @@
    "coat": 0.5,
    "sheen": 0.0
   },
+  "kitchenflesh": {
+   "rough": 0.34,
+   "metal": 0.0,
+   "coat": 0.45,
+   "sheen": 0.0
+  },
+  "knifehaft": {
+   "rough": 0.45,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "knifesteel": {
+   "rough": 0.28,
+   "metal": 0.95,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "label-tag-m": {
+   "rough": 0.8,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
   "leadpipe": {
    "rough": 0.5,
    "metal": 0.6,
@@ -614,16 +908,34 @@
    "coat": 1.0,
    "sheen": 0.0
   },
+  "leechskin": {
+   "rough": 0.14,
+   "metal": 0.0,
+   "coat": 1.0,
+   "sheen": 0.0
+  },
   "leechwater": {
    "rough": 0.05,
    "metal": 0.0,
    "coat": 0.0,
    "sheen": 0.0
   },
+  "marrowpith": {
+   "rough": 0.4,
+   "metal": 0.0,
+   "coat": 0.3,
+   "sheen": 0.0
+  },
   "meat": {
    "rough": 0.5,
    "metal": 0.0,
    "coat": 0.3,
+   "sheen": 0.0
+  },
+  "milk": {
+   "rough": 0.2,
+   "metal": 0.0,
+   "coat": 0.5,
    "sheen": 0.0
   },
   "muslin": {
@@ -716,6 +1028,30 @@
    "coat": 0.0,
    "sheen": 0.0
   },
+  "onioncut-m": {
+   "rough": 0.35,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "onioncut-m.001": {
+   "rough": 0.35,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "onionskin": {
+   "rough": 0.38,
+   "metal": 0.0,
+   "coat": 0.3,
+   "sheen": 0.0
+  },
+  "panfat": {
+   "rough": 0.1,
+   "metal": 0.0,
+   "coat": 0.8,
+   "sheen": 0.0
+  },
   "pastry": {
    "rough": 0.6,
    "metal": 0.0,
@@ -732,6 +1068,36 @@
    "rough": 0.6,
    "metal": 0.0,
    "coat": 0.0,
+   "sheen": 0.0
+  },
+  "pickledbeet": {
+   "rough": 0.15,
+   "metal": 0.0,
+   "coat": 0.7,
+   "sheen": 0.0
+  },
+  "pickleface": {
+   "rough": 0.15,
+   "metal": 0.0,
+   "coat": 0.7,
+   "sheen": 0.0
+  },
+  "piedark": {
+   "rough": 0.4,
+   "metal": 0.0,
+   "coat": 0.4,
+   "sheen": 0.0
+  },
+  "piedark.001": {
+   "rough": 0.4,
+   "metal": 0.0,
+   "coat": 0.4,
+   "sheen": 0.0
+  },
+  "pieenamel": {
+   "rough": 0.16,
+   "metal": 0.0,
+   "coat": 0.8,
    "sheen": 0.0
   },
   "plankjoin": {
@@ -777,6 +1143,24 @@
    "coat": 0.3,
    "sheen": 0.0
   },
+  "roastbone": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "roastcrust": {
+   "rough": 0.5,
+   "metal": 0.0,
+   "coat": 0.12,
+   "sheen": 0.0
+  },
+  "rosemarysprig": {
+   "rough": 0.8,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
   "rtray": {
    "rough": 0.4,
    "metal": 0.7,
@@ -787,6 +1171,12 @@
    "rough": 0.7,
    "metal": 0.0,
    "coat": 0.0,
+   "sheen": 0.0
+  },
+  "saltpork": {
+   "rough": 0.35,
+   "metal": 0.0,
+   "coat": 0.5,
    "sheen": 0.0
   },
   "samplerframe": {
@@ -811,6 +1201,30 @@
    "rough": 0.2,
    "metal": 0.0,
    "coat": 0.0,
+   "sheen": 0.0
+  },
+  "soupbroth": {
+   "rough": 0.12,
+   "metal": 0.0,
+   "coat": 0.7,
+   "sheen": 0.0
+  },
+  "soupcarrot": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.4,
+   "sheen": 0.0
+  },
+  "souphalf": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.4,
+   "sheen": 0.0
+  },
+  "souponion": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.4,
    "sheen": 0.0
   },
   "steel": {
@@ -867,8 +1281,26 @@
    "coat": 0.0,
    "sheen": 0.0
   },
+  "stringm": {
+   "rough": 0.95,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "stripedtowel": {
+   "rough": 0.95,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
   "tag": {
    "rough": 0.9,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "tagpaper": {
+   "rough": 0.95,
    "metal": 0.0,
    "coat": 0.0,
    "sheen": 0.0
@@ -938,26 +1370,32 @@
    "metal": 0.0,
    "coat": 0.2,
    "sheen": 0.0
+  },
+  "yellowware": {
+   "rough": 0.25,
+   "metal": 0.0,
+   "coat": 0.6,
+   "sheen": 0.0
   }
  },
  "tops": {
   "shell": {
-   "fire": 3.77832,
-   "lamp": 2.39648,
-   "electric": 1.44971,
-   "sky": 2.29883
+   "fire": 3.78689,
+   "lamp": 2.02322,
+   "electric": 1.41504,
+   "sky": 1.1582
   },
   "things": {
-   "fire": 6.80331,
-   "lamp": 3.9427,
-   "electric": 1.51041,
-   "sky": 22.30187
+   "fire": 8.10156,
+   "lamp": 3.6574,
+   "electric": 1.37695,
+   "sky": 20.65625
   },
   "loose": {
-   "fire": 0.98163,
-   "lamp": 0.69444,
-   "electric": 2.09976,
-   "sky": 7.47686
+   "fire": 0.73294,
+   "lamp": 0.36841,
+   "electric": 1.8125,
+   "sky": 6.17578
   }
  },
  "lights": {
@@ -1421,6 +1859,30 @@
    0.736,
    0.81
   ],
+  "gasside": [
+   -0.99,
+   -0.54,
+   1.5,
+   2.6,
+   0,
+   1.3
+  ],
+  "taphot": [
+   0.6000000000000001,
+   0.7200000000000001,
+   -2.6,
+   -2.3200000000000003,
+   1.01,
+   1.2
+  ],
+  "tapcold": [
+   0.88,
+   1.0,
+   -2.6,
+   -2.3200000000000003,
+   1.01,
+   1.2
+  ],
   "backdoor": [
    -2.66,
    -2.46,
@@ -1641,113 +2103,215 @@
   },
   "spread-morning1": {
    "box": [
-    -1.71,
-    -1.15,
-    -0.68,
-    0.54,
-    0.855,
-    1.055
+    -1.627,
+    -1.178,
+    -0.699,
+    0.482,
+    0.851,
+    1.015
    ],
    "alt": "spread"
   },
   "spread-midday0": {
    "box": [
-    -1.789,
-    -1.095,
-    -0.8,
-    0.5,
-    0.85,
-    1.098
+    -1.876,
+    -1.0,
+    -0.976,
+    0.444,
+    0.843,
+    1.071
    ],
    "alt": "spread"
   },
   "spread-midday1": {
    "box": [
-    -1.7,
-    -1.12,
-    -0.704,
-    0.5,
-    0.855,
-    1.105
+    -1.608,
+    -1.193,
+    -0.698,
+    0.338,
+    0.838,
+    1.067
    ],
    "alt": "spread"
   },
   "spread-afternoon0": {
    "box": [
-    -1.65,
-    -1.25,
-    -0.58,
-    0.6,
+    -1.708,
+    -1.193,
+    -0.795,
+    0.355,
     0.855,
-    0.967
+    0.952
    ],
    "alt": "spread"
   },
   "spread-afternoon1": {
    "box": [
-    -1.675,
-    -1.225,
-    -0.54,
-    0.6,
-    0.855,
-    1.045
+    -1.602,
+    -1.228,
+    -0.692,
+    0.397,
+    0.849,
+    0.989
    ],
    "alt": "spread"
   },
   "spread-evening0": {
    "box": [
-    -1.65,
-    -1.25,
-    -0.64,
-    0.6,
+    -1.666,
+    -1.158,
+    -0.741,
+    0.33,
     0.855,
-    1.085
+    1.215
    ],
    "alt": "spread"
   },
   "spread-evening1": {
    "box": [
-    -1.625,
-    -1.275,
-    -0.62,
-    0.575,
+    -1.647,
+    -1.191,
+    -0.727,
+    0.388,
     0.855,
-    1.051
+    0.957
    ],
    "alt": "spread"
   },
   "spread-night0": {
    "box": [
-    -1.59,
-    -1.31,
-    -0.6,
-    0.59,
-    0.855,
-    1.155
+    -1.575,
+    -1.325,
+    -0.657,
+    0.204,
+    0.848,
+    1.144
    ],
    "alt": "spread"
   },
   "spread-night1": {
    "box": [
-    -1.71,
-    -1.225,
-    -0.56,
-    0.485,
-    0.855,
-    0.962
+    -1.627,
+    -1.234,
+    -0.806,
+    0.337,
+    0.848,
+    1.065
    ],
    "alt": "spread"
   },
   "spread-saturday": {
    "box": [
-    -1.6,
-    -1.3,
-    -0.6,
-    0.52,
+    -1.617,
+    -1.18,
+    -0.647,
+    0.477,
     0.855,
-    1.155
+    1.056
    ],
    "alt": "spread"
+  },
+  "hoosier-0": {
+   "box": [
+    1.957,
+    2.39,
+    -1.201,
+    -0.709,
+    0.866,
+    1.012
+   ],
+   "alt": "hoosier",
+   "first": 1
+  },
+  "hoosier-1": {
+   "box": [
+    1.875,
+    2.142,
+    -1.071,
+    -0.384,
+    0.866,
+    0.952
+   ],
+   "alt": "hoosier"
+  },
+  "hoosier-2": {
+   "box": [
+    1.92,
+    2.245,
+    -1.201,
+    -0.506,
+    0.865,
+    1.002
+   ],
+   "alt": "hoosier"
+  },
+  "drain-0": {
+   "box": [
+    0.158,
+    0.342,
+    -2.205,
+    -2.061,
+    0.912,
+    1.137
+   ],
+   "alt": "drain",
+   "first": 1
+  },
+  "drain-1": {
+   "box": [
+    -0.127,
+    0.357,
+    -2.23,
+    -2.016,
+    0.912,
+    0.974
+   ],
+   "alt": "drain"
+  },
+  "drain-2": {
+   "box": [
+    0.105,
+    0.355,
+    -2.267,
+    -2.019,
+    0.909,
+    1.033
+   ],
+   "alt": "drain"
+  },
+  "tea-0": {
+   "box": [
+    2.232,
+    2.462,
+    0.462,
+    1.801,
+    0.863,
+    1.082
+   ],
+   "alt": "tea",
+   "first": 1
+  },
+  "tea-1": {
+   "box": [
+    2.212,
+    2.468,
+    0.752,
+    1.725,
+    0.863,
+    1.109
+   ],
+   "alt": "tea"
+  },
+  "tea-2": {
+   "box": [
+    2.251,
+    2.412,
+    0.401,
+    1.433,
+    0.863,
+    1.171
+   ],
+   "alt": "tea"
   },
   "cat-up": {
    "box": [
