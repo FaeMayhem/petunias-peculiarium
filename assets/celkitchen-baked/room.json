@@ -1604,6 +1604,72 @@
    "metal": 0.0,
    "coat": 0.0,
    "sheen": 0.0
+  },
+  "iceboxash": {
+   "rough": 0.5,
+   "metal": 0.0,
+   "coat": 0.15,
+   "sheen": 0.0
+  },
+  "iceboxbrass": {
+   "rough": 0.3,
+   "metal": 0.95,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "iceboxdark": {
+   "rough": 1.0,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "iceboxflannel": {
+   "rough": 1.0,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.5
+  },
+  "iceboxflat": {
+   "rough": 0.5,
+   "metal": 0.0,
+   "coat": 0.15,
+   "sheen": 0.0
+  },
+  "iceboxiron": {
+   "rough": 0.5,
+   "metal": 0.7,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "iceboxlead": {
+   "rough": 0.5,
+   "metal": 0.6,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "iceboxpan": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.55,
+   "sheen": 0.0
+  },
+  "iceboxpanel": {
+   "rough": 0.5,
+   "metal": 0.0,
+   "coat": 0.15,
+   "sheen": 0.0
+  },
+  "iceboxwater": {
+   "rough": 0.05,
+   "metal": 0.0,
+   "coat": 1.0,
+   "sheen": 0.0
+  },
+  "iceplate-m": {
+   "rough": 0.35,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
   }
  },
  "tops": {
@@ -1618,6 +1684,12 @@
    "lamp": 4.82812,
    "candle": 4.97266,
    "sky": 23.51297
+  },
+  "loose": {
+   "fire": 0.21902,
+   "lamp": 0.12098,
+   "candle": 1.76347,
+   "sky": 0.84384
   }
  },
  "lights": {
@@ -2005,6 +2077,14 @@
    -0.05,
    2.13
   ],
+  "icebox": [
+   1.848,
+   2.412,
+   -2.075,
+   -1.405,
+   -0.01,
+   1.357
+  ],
   "door": [
    -0.3,
    0.8999999999999999,
@@ -2089,6 +2169,12 @@
     0.34
    ],
    [
+    1.84,
+    2.4,
+    -2.08,
+    -1.4
+   ],
+   [
     1.2,
     2.4,
     1.95,
@@ -2109,5 +2195,17 @@
   1.15
  ],
  "name": "Celandine\u2019s kitchen, 1871",
- "heading": 90
+ "heading": 90,
+ "loose": {
+  "icebox": {
+   "box": [
+    1.848,
+    2.412,
+    -2.075,
+    -1.405,
+    -0.01,
+    1.357
+   ]
+  }
+ }
 }

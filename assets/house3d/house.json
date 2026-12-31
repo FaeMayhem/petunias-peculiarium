@@ -1141,7 +1141,7 @@
   },
   "celkitchen": {
    "dir": "assets/celkitchen-baked/",
-   "v": "?v=1",
+   "v": "?v=2",
    "name": "Celandine’s kitchen, 1871",
    "first": "door",
    "page": "celkitchen",
@@ -1243,7 +1243,8 @@
     ],
     "tops": {
      "things": 0.01729,
-     "shell": 0.00488
+     "shell": 0.00488,
+     "loose": 0.00346
     }
    }
   },
