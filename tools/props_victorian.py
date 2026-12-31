@@ -67,7 +67,7 @@ def trotter(seed=0):
     return [sculpt(f, (-.08, -.02, -.018), (.042, .02, .018), skin('trotterskin', .3, .6), few(1500), step(.0022), 'turned-trotter', col)]
 def trotters(n=6):
     F_ = F(); o = F_.enamel(.095, .03); rnd = random.Random(5); L = M('parsleyliquor', (.42, .45, .2), rough=.15, coat=coat(.7)); o.append(SP.radial([lambda a: (.02 + 0 * a, .019), lambda a: (.078 + 0 * a, .019), lambda a: (.081 + 0 * a, .0175)], 48, L, 'turned-liquor'))
-    for k in range(n): a = k * 1.05 + .3; r = .032 if k < 4 else .012; o += PM.place(trotter(k), (r * math.cos(a), r * math.sin(a), .029 + (.0 if k < 4 else .022)), a + rnd.uniform(1.0, 2.0), (rnd.uniform(-.4, .4), rnd.uniform(-.35, -.05), 0))
+    for k in range(n): a = k * 1.05 + .3; r = .032 if k < 4 else .012; o += PM.place(trotter(k), (r * math.cos(a), r * math.sin(a), .031 + (.0 if k < 4 else .022)), a + rnd.uniform(1.0, 2.0), (rnd.uniform(-.4, .4), rnd.uniform(-.35, -.05) * .4, 0))
     for k in range(26): a, r = rnd.uniform(0, 6.28), rnd.uniform(.01, .072); q = R.box((.0045, .003, .0007), (r * math.cos(a), r * math.sin(a), .0197), F_.M('parsley', (.07, .2, .04), rough=.6), .0002, rot=(0, rnd.uniform(-.3, .3), rnd.uniform(0, 3))); q.name = 'turned-parsley'; o.append(q)
     return o
 
@@ -85,9 +85,10 @@ def pigeonpie(r=.092):
         def g(a): n = np.stack([x * r * np.cos(a), x * r * np.sin(a), 0 * a], -1); return x * r, .046 + .026 * (1 - x ** 2.2) + .0016 * nz(n, 70, 3) - (.006 if x > .93 else 0) - (.012 if x < .1 else 0)
         return g
     cr = skin('pigeoncrust', .38, .4); k_ = 120 if LIGHT >= 1 else 48; crust = SP.radial([top(x) for x in (.03, .13, .17, .26, .38, .5, .62, .74, .84, .92, .97)] + [lambda a: (r * 1.04 + .002 * np.sin(a * 26), .047 + .0032 * np.sin(a * 26)), lambda a: (r * 1.09, .043 + .002 * np.sin(a * 26)), lambda a: (r * 1.05, .037 + 0 * a)], k_, cr, 'turned-pcrust'); col = lambda P, N: SP.crust(P, N, 7., (.7, .42, .13), (.4, .16, .03)); SP.paint(crust, col); o = [crust]
+    was, PV.LIGHT = PV.LIGHT, .42                                              # the pastry leaves need a real underside: the pie is turned in the hand
     for k in range(6):
         a = k * math.pi / 3 + .3; q = PV.leaf(.044, .024, .3, ((.55, .3, .08), (.68, .42, .14)), (.4, .18, .04), k, .0012, 6, 4, 1.); mt = cr; q.data.materials[0] = mt; q.matrix_world = Euler((0, .2, a)).to_matrix().to_4x4() @ Matrix.Translation((.024, 0, .071)); q.matrix_world = Matrix.Translation((0, 0, .008)) @ q.matrix_world; o.append(q)
-    pie = M('piedishwhite', (.82, .8, .73), rough=.18, coat=coat(.7)); o.append(GL.turn([(0, 0, 1), (r * .74, 0, 1), (r * .77, .004), (r * .97, .036), (r * 1.1, .041, 1), (r * 1.11, .044, 1), (r * .98, .042, 1)], (0, 0, 0), pie, 44, 2, 'turned-piedish'))
+    PV.LIGHT = was; pie = M('piedishwhite', (.82, .8, .73), rough=.18, coat=coat(.7)); o.append(GL.turn([(0, 0, 1), (r * .74, 0, 1), (r * .77, .004), (r * .97, .036), (r * 1.1, .041, 1), (r * 1.11, .044, 1), (r * .98, .042, 1)], (0, 0, 0), pie, 44, 2, 'turned-piedish'))
     for k in range(3): a = -1.57 + k * 2.094; o += PM.place(birdfoot(k), (.0085 * math.cos(a), .0085 * math.sin(a), .066), [0, .9, -.8][k], (.16 * math.sin(a) * -1, .22 * math.cos(a), 0))
     return o
 
