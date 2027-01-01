@@ -86,11 +86,11 @@
       '<p class="sc-line">“' + f.line + '”<span class="sc-sig">P. P.</span></p><p class="sc-fact">' + f.fact + "</p>" +
       (first ? '<p class="sc-whisper"><span>Petunia leans close</span> ' + FIRST + "</p>" : "") +
       '<p class="sc-count">' + f.ep + '. <a class="wk-ep" href="' + f.link + '" target="_blank" rel="noopener">' + f.linkText + "</a></p>" +
-      '<p class="sc-actions"><a href="' + root + 'ledger.html#weekly">Open the ledger</a><button type="button" class="sc-close">Put it back</button></p></div>';
+      '<p class="sc-actions">' + (f.id === "slide" && window.PeculiariumScope ? '<button type="button" class="sc-scope">Put it under the microscope</button>' : "") + '<a href="' + root + 'ledger.html#weekly">Open the ledger</a><button type="button" class="sc-close">Put it back</button></p></div>';
     function esc(e) { if (e.key === "Escape") shut(); }
     function shut() { w.remove(); document.removeEventListener("keydown", esc); var to = back && back.isConnected && !back.closest(".soc-ov") ? back : document.querySelector(".st-wktag"); if (to) to.focus({ preventScroll: true }); }
     w.addEventListener("click", function (e) { if (e.target === w) shut(); });
-    w.querySelector(".sc-close").addEventListener("click", shut); document.addEventListener("keydown", esc);
+    w.querySelector(".sc-close").addEventListener("click", shut); var sc = w.querySelector(".sc-scope"); if (sc) sc.addEventListener("click", function () { shut(); window.PeculiariumScope.open("slide" === f.id ? "alley" : ""); }); document.addEventListener("keydown", esc);
     document.body.appendChild(w); w.querySelector(".sc-close").focus();
     page(f).then(function (u) { var a = w.querySelector(".wk-ep"); if (u && a) { a.href = u; a.removeAttribute("target"); a.textContent = "Go to the episode"; } });
   }
