@@ -2190,7 +2190,7 @@
       tunneldoor: ['An arched door, chained shut', function (b) {
         if (tunnelsOpen()) { creak(); go('tunnels', 'down'); return; }
         b.classList.add('rattle'); setTimeout(function () { b.classList.remove('rattle'); }, 600); noise(.3, 900, .08);
-        say(pick('chain', ['Chained. Atticus keeps his own hours. After the third of January, he says.', 'His door, his chain, his padlock. January, he says. He’s very firm about January.'])); }],
+        say(pick('chain', ['Chained. Atticus keeps his own hours. After the tenth of January, he says.', 'His door, his chain, his padlock. January, he says. He’s very firm about January.'])); }],
       labkit: ['The lab kit on its pegs: a holland coat, a leather apron, face shields, goggles, gauntlets, and waders', function () { say(pick('kit', ['My apron. That stain was there when I bought it, I promise you.', 'Goggles for the coil, the shield for the alembic, gauntlets for the jars. The waders are for… reasons. We don’t discuss the waders.', 'The holland coat is the clean one. It has never once been clean.'])); }],
       rack: ['A rack of surgical instruments on the wall', function () { tone(2400, .2, 'triangle', .02); say(pick('rack', ['The amputation saw, a trephine for opening skulls, bone forceps, a catlin knife, a mallet, and a tourniquet. In that order, usually.', 'The trephine. Twist it and it cuts a neat round door in the skull. People have been doing that for seven thousand years, and some of them lived.'])); }],
       roll: ['A roll of surgical instruments', function () { tone(2200, .25, 'triangle', .03); say('Scalpels, lancets, a tenaculum. Clean, all of them. Cleaner than you’d think.'); }],
