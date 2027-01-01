@@ -57,7 +57,7 @@ test('a new visitor starts at the hints; before 3 January it says what comes nex
   const v = await T.visitor(house, 'phone'), p = v.page;
   try {
     await p.clock.setFixedTime(new Date('2026-12-28T17:00:00Z')); await p.goto('/petunia.html'); const before = await p.evaluate(() => Object.keys(localStorage).sort()); await p.locator('.nb-btn').click();
-    await p.waitForFunction(() => /arrives with Episode 9/.test(document.querySelector('.nb-page').textContent)); const t = await page(p); assert.match(t, /January 3/); assert.doesNotMatch(t, /green|salts|White Crow/i); assert.equal((t.match(/Somewhere (in|on)/g) || []).length, 10);
+    await p.waitForFunction(() => /arrives with Episode 9/.test(document.querySelector('.nb-page').textContent)); const t = await page(p); assert.match(t, /January 3/); assert.doesNotMatch(t, /green|salts|slide|barrel|Medium Is/i); assert.equal((t.match(/Somewhere (in|on)/g) || []).length, 10);
     await turn(p, 'have'); assert.match(await page(p), /Nothing yet/); assert.deepEqual(await p.evaluate(() => Object.keys(localStorage).sort()), before); assert.deepEqual(v.seen.errors, []);
   } finally { await v.close(); }
 });

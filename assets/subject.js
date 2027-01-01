@@ -31,13 +31,13 @@
 
   // the works: one organ with each episode that gives one (Marie's yes, 27 Dec 2026, to the list in "Pickman House – organs, keys and
   // Keeping House phase 3"). The organ fits something that happened in the story; stories about a murdered woman or the Tewksbury dead give
-  // none (Eps 8, 10, 14, 18, 20, 22). From its episode's day the jar sits in a room of the house (where: ORGANS in rooms.js) until somebody
+  // none (Eps 8, 9, 14, 18, 20, 22). From its episode's day the jar sits in a room of the house (where: ORGANS in rooms.js) until somebody
   // takes it down to the laboratory. date is the episode's Sunday, Boston's. Eps 16 to 22 aren't confirmed: if a story moves, its organ moves.
   // hint: the ledger's clue once the jar is out. The pineal gland (No. 22) comes last by the séance table; the coat (No. 23) with the finale.
   var WORKS = [
     { n: 11, ep: "Episode 6, Boon Appétit", date: "2026-12-13", organ: "liver", hint: "Down the hill, with the salvage." },
     { n: 12, ep: "Episode 7, A Long Winter’s Nap", date: "2026-12-20", organ: "eyes", hint: "On the cart, among the bottles." },
-    { n: 13, ep: "Episode 9", date: "2027-01-03", organ: "tongue", hint: "Where the dead take their calls." },
+    { n: 13, ep: "Episode 10", date: "2027-01-10", organ: "tongue", hint: "Where the dead take their calls." },
     { n: 14, ep: "Episode 11", date: "2027-01-17", organ: "stomach", hint: "On the dresser, by the cups." },
     { n: 15, ep: "Episode 12", date: "2027-01-24", organ: "larynx", hint: "Where the seasons go when they’re over." },
     { n: 16, ep: "Episode 13", date: "2027-01-31", organ: "lungs", hint: "Among the lodgers." },

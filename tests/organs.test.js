@@ -12,14 +12,14 @@ const jars = (p) => p.locator('.h-glayer button[aria-label^="A jar"]').evaluateA
 test('after its episode the jar stands in its room; tap it and it is in the laboratory, and gone from the room', async () => {
   const v = await T.visitor(house, 'phone', WORKS), p = v.page;
   try {
-    await p.clock.setFixedTime(new Date('2026-12-28T20:00:00Z'));   // Eps 6 and 7 are out, Ep 9 is not
+    await p.clock.setFixedTime(new Date('2026-12-28T20:00:00Z'));   // Eps 6 and 7 are out, Ep 10 is not
     await T.enter(p);
     await go(p, 'gater'); assert.deepEqual(await jars(p), ['A jar on the crates, labelled: the liver (disputed)']);
     await p.locator('.h-glayer button[aria-label^="A jar"]').click();
     assert.deepEqual(Object.keys(await T.saved(p, 'pec-organs')), ['liver']); assert.equal(await p.locator('.h-glayer button[aria-label^="A jar"]').count(), 0);
     await p.waitForFunction(() => /^The liver\./.test((document.querySelector('.h-note') || {}).textContent || ''));
     await go(p, 'library'); assert.deepEqual(await jars(p), ['A jar on the bar cart: a pair of eyes']);   // the brain's day hasn't come
-    await go(p, 'parlor'); assert.deepEqual(await jars(p), []);   // the tongue comes with Episode 9
+    await go(p, 'parlor'); assert.deepEqual(await jars(p), []);   // the tongue comes with Episode 10
     await go(p, 'lab');
     assert.equal(await p.locator('.rm-jar.got .rm-organ[src*="organ-liver"]').count(), 1, 'the liver should be in its shelf jar');
     await p.evaluate(() => document.querySelector('.h-glayer button[aria-label="A specimen jar labelled Eyes"]').click());

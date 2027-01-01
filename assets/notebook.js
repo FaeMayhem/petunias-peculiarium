@@ -105,7 +105,7 @@
   function shut() { if (!wrap) return; wrap.remove(); wrap = null; btn.setAttribute("aria-expanded", "false"); if (back && back.isConnected) back.focus({ preventScroll: true }); }
   // the episode finds are listed in weekly.js, which only the front page and the ledger load for themselves
   var asked = false;
-  function weekly() { if (window.PeculiariumWeekly || asked) return; asked = true; var s = document.createElement("script"); s.src = root + "assets/weekly.js?v=6"; s.onload = function () { draw(true); }; document.head.appendChild(s); }
+  function weekly() { if (window.PeculiariumWeekly || asked) return; asked = true; var s = document.createElement("script"); s.src = root + "assets/weekly.js?v=7"; s.onload = function () { draw(true); }; document.head.appendChild(s); }
   function open(which, game) {
     shut(); weekly(); back = document.activeElement;
     tab = which || (["specimens", "weekly", "visitors"].some(function (k) { return K.finds.count(k); }) ? "have" : "want"); book = game || null;

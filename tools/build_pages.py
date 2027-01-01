@@ -504,6 +504,42 @@ def chapters_html(chs):
 # On release day: add its Spotify episode id and transcript, then move the entry
 # into NEW_EPISODES, build, and do the rest of the new-episode checklist.
 PENDING_EPISODES = {
+    "ep09-the-barrels-in-the-charles": dict(   # out Sun 3 Jan 2027. Still to add: spotify id, chapters and transcript (from the final mix), images (images/ep09/)
+        release="2027-01-03",
+        kicker='Season 1, Episode 9 · <span class="tag">Dark history</span>',
+        title="The Barrels in the Charles",
+        tagline="November 1872, the Charles River, and a stable on Hunneman Street",
+        desc="Sources, images and transcript for Episode 9: the murder of Abijah Ellis, 1872, the trial of Leavitt Alley, and an early try at blood evidence.",
+        spotify="", transcript="ep09-the-barrels-in-the-charles",
+        house="A microscope slide has turned up in the drawer of Petunia’s desk, in the study on the front page. Listen for the glass.",
+        chapters=[],
+        story=["On the afternoon of November 6, 1872, two barrels came down the Charles River. Men from the gas-works in Cambridge hauled them ashore and found a man inside, packed in wood shavings and horse manure. He was Abijah Ellis, a real estate broker known all over Boston. A scrap of brown paper among the shavings led the police to a stable in Roxbury, and to Leavitt Alley, who owed Mr. Ellis money. There was blood under the manure and blood on Alley's clothes. He said it came from a sick horse. At his trial the doctors brought out a microscope, and Petunia was paying attention.",
+               "Then Marie's footnotes: the police chief who wrote a book, the sickness that took the city's horses, the Great Boston Fire, the test that could finally tell a man's blood from a horse's, what one juror told the Globe years later, and the dam under Beacon Street."],
+        note="This episode describes a murder and a dismemberment.",
+        images=[],  # Marie's downloads go in images/ep09/
+        visit="The old Mill-dam, where witnesses said they saw Alley's wagon, is under Beacon Street, from the foot of Beacon Hill to Kenmore Square.",
+        sources=[
+            ("Robert Wilhelm, Murder by Gaslight, “The Boston Barrel Tragedy”", "http://www.murderbygaslight.com/2011/09/boston-barrel-tragedy.html"),
+            ("Franklin Fiske Heard, Report of the Trial of Leavitt Alley (Little, Brown, 1875), Wellcome Collection", "https://wellcomecollection.org/works/bkkrtfaf"),
+            ("Portland Daily Press, 11 November 1872, “The Charles River Horror”", "https://digitalmaine.com/cgi/viewcontent.cgi?params=%2Fcontext%2Fpdp_1872%2Farticle%2F1175%2F&path_info=uuw96kmkck0uatarfjilvqp8lqfrs1rw.pdf"),
+            ("Mass Moments, “Great Fire Devastates Boston”", "https://www.massmoments.org/moment-details/great-fire-devastates-boston.html"),
+            ("Boston Public Library, “The Great Boston Fire of 1872”", "https://www.bpl.org/blogs/post/the-great-boston-fire-of-1872/"),
+            ("Wikipedia, “Great Boston Fire of 1872”", "https://en.wikipedia.org/wiki/Great_Boston_Fire_of_1872"),
+            ("JSTOR Daily, “Civilization without Horses: The Epizootic of 1872”", "https://daily.jstor.org/civilization-without-horses-the-epizootic-of-1872"),
+            ("Boston College, Ellerton J. Brehaut collection of Edward Hartwell Savage papers", "https://findingaids.bc.edu/repositories/2/resources/201"),
+            ("Edward H. Savage, Police Records and Recollections; or, Boston by Daylight and Gaslight (1873)", ""),
+            ("Wikipedia, “Paul Uhlenhuth”", "https://en.wikipedia.org/wiki/Paul_Uhlenhuth"),
+            ("Wikipedia, “Boston and Roxbury Mill Dam”", "https://en.wikipedia.org/wiki/Boston_and_Roxbury_Mill_Dam"),
+            ("Massachusetts Historical Society, Boston and Roxbury Mill Corporation records", "https://www.masshist.org/collection-guides/view/fa0342"),
+            ("UCSB Cylinder Audio Archive, “Asleep in the Deep”", "https://alexandria.ucsb.edu/lib/ark:/48907/f3pv6hsd"),
+        ],
+        music=["“Petunia's Peculiarium” theme.",
+               "“Asleep in the Deep,” William Meyer, Edison Blue Amberol 2710, 1915. Courtesy of University of California, Santa Barbara Library.",
+               "Glass ting: BigSoundBank 2887 (CC0).",
+               "River (ceich93, 318064), barrel lid (craigsmith, 438345) and distant fire (483318): Freesound (CC0).",
+               "Horse stable ambience: dobroide, Freesound 392637 (CC BY 4.0).",
+               "Horse stable snort and stomp: BudgetPixel (CC BY 4.0)."],   # check against the final mix
+    ),
 }
 
 
