@@ -195,7 +195,7 @@ def export():
             if src in info['tops'][g]: info['tops'][g][src] = round(info['tops'][g][src] * k, 5)
     for l in new['lamps']: info['lights'][l[0]] = {'at': l[2], 'watts': l[3], 'col': l[4], 'r': l[5], 'quiet': 1}
     for m in bpy.data.objects['loose_dress'].data.materials:
-        b = m.node_tree.nodes['Principled BSDF']; info['mats'][m['name0']] = {k: round(b.inputs[i].default_value, 3) for k, i in (('rough', 'Roughness'), ('metal', 'Metallic'), ('coat', 'Coat Weight'), ('sheen', 'Sheen Weight'))}
+        b = m.node_tree.nodes['Principled BSDF']; info['mats']['dresspic' if m['name0'].startswith('dresspic') else m['name0']] = {k: round(b.inputs[i].default_value, 3) for k, i in (('rough', 'Roughness'), ('metal', 'Metallic'), ('coat', 'Coat Weight'), ('sheen', 'Sheen Weight'))}
     L = [o for o in bpy.data.objects if o.type == 'MESH']; gl = [o for o in L if o.name.startswith('newglow')]
     for o in L:
         for l in [l.name for l in o.data.uv_layers if l.name != 'atlas']: o.data.uv_layers.remove(o.data.uv_layers[l])
@@ -203,7 +203,7 @@ def export():
     by = {}
     for o in [o for o in bpy.data.objects if o.type == 'MESH']:           # plain materials, with the names the page knows
         for i, m in enumerate(o.data.materials):
-            n = m.get('name0', m.name)
+            n = m.get('name0', m.name); n = 'dresspic' if n.startswith('dresspic') else n          # one material for all the pictures: one thing for a phone to draw, not seventeen
             if n not in by: q = bpy.data.materials.new('x'); by[n] = q
             o.data.materials[i] = by[n]
     for m in list(bpy.data.materials):

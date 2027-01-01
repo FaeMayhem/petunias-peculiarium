@@ -498,19 +498,7 @@
    "coat": 0.0,
    "sheen": 0.0
   },
-  "dresspic-sea-c": {
-   "rough": 0.6,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "dresspic-concert": {
-   "rough": 0.6,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "dresspic-waltz": {
+  "dresspic": {
    "rough": 0.6,
    "metal": 0.0,
    "coat": 0.0,
@@ -522,76 +510,10 @@
    "coat": 0.4,
    "sheen": 0.0
   },
-  "dresspic-nocturne": {
-   "rough": 0.6,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "dresspic-sil1": {
-   "rough": 0.6,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "dresspic-sil4": {
-   "rough": 0.6,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "dresspic-lyre": {
-   "rough": 0.6,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
   "dresswalnut": {
    "rough": 0.45,
    "metal": 0.0,
    "coat": 0.3,
-   "sheen": 0.0
-  },
-  "dresspic-polka": {
-   "rough": 0.6,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "dresspic-dirge": {
-   "rough": 0.6,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "dresspic-clefs": {
-   "rough": 0.6,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "dresspic-sea-b": {
-   "rough": 0.6,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "dresspic-feather": {
-   "rough": 0.6,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "dresspic-sil6": {
-   "rough": 0.6,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "dresspic-fern": {
-   "rough": 0.6,
-   "metal": 0.0,
-   "coat": 0.0,
    "sheen": 0.0
   }
  },

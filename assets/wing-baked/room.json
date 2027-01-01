@@ -402,13 +402,7 @@
    "coat": 0.3,
    "sheen": 0.0
   },
-  "dresspic-moths-c": {
-   "rough": 0.6,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "dresspic-moths-b": {
+  "dresspic": {
    "rough": 0.6,
    "metal": 0.0,
    "coat": 0.0,
@@ -420,63 +414,9 @@
    "coat": 0.4,
    "sheen": 0.0
   },
-  "dresspic-fern": {
-   "rough": 0.6,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
   "dressgilt": {
    "rough": 0.38,
    "metal": 0.7,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "dresspic-sea-a": {
-   "rough": 0.6,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "dresspic-moths-a": {
-   "rough": 0.6,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "dresspic-poppy": {
-   "rough": 0.6,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "dresspic-sil2": {
-   "rough": 0.6,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "dresspic-feather": {
-   "rough": 0.6,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "dresspic-sea-b": {
-   "rough": 0.6,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "dresspic-sil5": {
-   "rough": 0.6,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "dresspic-gray-eye": {
-   "rough": 0.6,
-   "metal": 0.0,
    "coat": 0.0,
    "sheen": 0.0
   },

@@ -456,13 +456,7 @@
    "coat": 0.3,
    "sheen": 0.0
   },
-  "dresspic-instruments": {
-   "rough": 0.6,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "dresspic-gray-spine": {
+  "dresspic": {
    "rough": 0.6,
    "metal": 0.0,
    "coat": 0.0,
@@ -474,99 +468,9 @@
    "coat": 0.4,
    "sheen": 0.0
   },
-  "dresspic-diploma": {
-   "rough": 0.6,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
   "dressgilt": {
    "rough": 0.38,
    "metal": 0.7,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "dresspic-gray-hand": {
-   "rough": 0.6,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "dresspic-gray-skull": {
-   "rough": 0.6,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "dresspic-gray-heart": {
-   "rough": 0.6,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "dresspic-gray-lungs": {
-   "rough": 0.6,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "dresspic-gray-brain": {
-   "rough": 0.6,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "dresspic-crest": {
-   "rough": 0.6,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "dresspic-gray-eye": {
-   "rough": 0.6,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "dresspic-gray-foot": {
-   "rough": 0.6,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "dresspic-gray-ribs": {
-   "rough": 0.6,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "dresspic-gray-larynx": {
-   "rough": 0.6,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "dresspic-poppy": {
-   "rough": 0.6,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "dresspic-moths-a": {
-   "rough": 0.6,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "dresspic-sil3": {
-   "rough": 0.6,
-   "metal": 0.0,
-   "coat": 0.0,
-   "sheen": 0.0
-  },
-  "dresspic-heavens": {
-   "rough": 0.6,
-   "metal": 0.0,
    "coat": 0.0,
    "sheen": 0.0
   },
