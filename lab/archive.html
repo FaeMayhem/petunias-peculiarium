@@ -20,6 +20,11 @@
     #r3-say { position: fixed; left: 50%; bottom: max(4.6rem, calc(env(safe-area-inset-bottom) + 3.6rem)); transform: translate(-50%, 1rem); max-width: min(34rem, 88vw); padding: .7rem 1rem;
       background: #f1e6cc; color: #2a1a10; border-radius: 4px; box-shadow: 0 6px 20px rgba(0,0,0,.5); opacity: 0; transition: opacity .3s, transform .3s; pointer-events: none; font-style: italic; }
     #r3-say.on { opacity: 1; transform: translate(-50%, 0); }
+    /* long notes on a phone (Marie, 1 Jan 2027: the board covered the top of one): the words sit above the board, scroll inside
+       their own box, and a tap puts them away */
+    #r3-say { z-index: 6; width: max-content; max-height: calc(100dvh - 10.5rem); overflow-y: auto; overscroll-behavior: contain; }
+    #r3-say.on { pointer-events: auto; cursor: pointer; }
+    @media (max-width: 600px) { #r3-say { font-size: .92rem; line-height: 1.35; } }
     .r3-hint { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); font-style: italic; opacity: .8; pointer-events: none; transition: opacity .6s; }
     html.r3-ready .r3-hint { opacity: 0; }
     .sb-board { position: fixed; right: max(1rem, env(safe-area-inset-right)); top: 3.4rem; z-index: 5; width: min(22rem, 86vw); max-height: 70vh; overflow: auto;
@@ -37,6 +42,7 @@
   <a class="r3-out" href="lab/sandbox.html">← Back to the sandbox</a>
   <p class="r3-hint">Lighting the cases…</p>
   <div id="r3-say" role="status"></div>
+  <script>document.getElementById('r3-say').addEventListener('click', e => e.currentTarget.classList.remove('on'));</script>
   <script src="assets/stepback.js?v=1"></script>
   <script type="module" src="assets/sandbox/archive.js?v=3"></script>
 </body>
