@@ -3,7 +3,7 @@
  "rooms": {
   "parlor": {
    "dir": "assets/parlor-baked/",
-   "v": "?v=9",
+   "v": "?v=10",
    "name": "The front parlor",
    "first": "door",
    "wait": "Into the parlor…",
@@ -47,7 +47,7 @@
   },
   "hall": {
    "dir": "assets/hall-baked/",
-   "v": "?v=6",
+   "v": "?v=7",
    "name": "The front hall",
    "first": "door",
    "wait": "Through the door…",
@@ -209,7 +209,7 @@
   },
   "music": {
    "dir": "assets/music-baked/",
-   "v": "?v=4",
+   "v": "?v=5",
    "name": "The music room",
    "first": "door",
    "page": "music",
@@ -258,7 +258,7 @@
   },
   "library": {
    "dir": "assets/library-baked/",
-   "v": "?v=6",
+   "v": "?v=7",
    "name": "The library",
    "first": "doors",
    "page": "library",
@@ -365,7 +365,7 @@
   },
   "map": {
    "dir": "assets/map-baked/",
-   "v": "?v=3",
+   "v": "?v=4",
    "name": "The map room",
    "first": "door",
    "page": "map",
@@ -421,7 +421,7 @@
   },
   "land": {
    "dir": "assets/land-baked/",
-   "v": "?v=1",
+   "v": "?v=2",
    "name": "The landing",
    "first": "door",
    "page": "land",
@@ -577,7 +577,7 @@
   },
   "wing": {
    "dir": "assets/wing-baked/",
-   "v": "?v=1",
+   "v": "?v=2",
    "name": "The Lodger Wing",
    "first": "arch",
    "page": "wing",
@@ -628,7 +628,7 @@
   },
   "society": {
    "dir": "assets/society-baked/",
-   "v": "?v=1",
+   "v": "?v=2",
    "name": "The Society room",
    "first": "door",
    "page": "society",
@@ -740,7 +740,7 @@
   },
   "penelope": {
    "dir": "assets/penelope-baked/",
-   "v": "?v=2",
+   "v": "?v=3",
    "name": "Penelope’s room",
    "first": "door",
    "page": "penelope",
@@ -815,7 +815,7 @@
   },
   "seance": {
    "dir": "assets/seance-baked/",
-   "v": "?v=1",
+   "v": "?v=2",
    "name": "The séance parlor",
    "first": "door",
    "page": "parlor",
@@ -883,7 +883,7 @@
   },
   "astro": {
    "dir": "assets/astro-baked/",
-   "v": "?v=2",
+   "v": "?v=3",
    "name": "Celandine’s astrology room",
    "first": "door",
    "page": "astro",
@@ -941,7 +941,7 @@
   },
   "occult": {
    "dir": "assets/occult-baked/",
-   "v": "?v=1",
+   "v": "?v=2",
    "name": "Behind the chained case",
    "first": "arch",
    "page": "occult",
@@ -1070,7 +1070,7 @@
   },
   "refuge": {
    "dir": "assets/refuge-baked/",
-   "v": "?v=1",
+   "v": "?v=2",
    "name": "Under Archway Street",
    "first": "wayback",
    "page": "refuge",

@@ -449,18 +449,149 @@
    "metal": 0.9,
    "coat": 0.0,
    "sheen": 0.0
+  },
+  "dresswalnut": {
+   "rough": 0.45,
+   "metal": 0.0,
+   "coat": 0.3,
+   "sheen": 0.0
+  },
+  "dresspic-instruments": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "dresspic-gray-spine": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "dressblack": {
+   "rough": 0.35,
+   "metal": 0.0,
+   "coat": 0.4,
+   "sheen": 0.0
+  },
+  "dresspic-diploma": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "dressgilt": {
+   "rough": 0.38,
+   "metal": 0.7,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "dresspic-gray-hand": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "dresspic-gray-skull": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "dresspic-gray-heart": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "dresspic-gray-lungs": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "dresspic-gray-brain": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "dresspic-crest": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "dresspic-gray-eye": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "dresspic-gray-foot": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "dresspic-gray-ribs": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "dresspic-gray-larynx": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "dresspic-poppy": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "dresspic-moths-a": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "dresspic-sil3": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "dresspic-heavens": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "dressbrass": {
+   "rough": 0.32,
+   "metal": 0.75,
+   "coat": 0.0,
+   "sheen": 0.0
   }
  },
  "tops": {
   "shell": {
    "gas": 3.76953,
-   "sconce": 4.04688,
+   "sconce": 5.10927,
    "candle": 0.23035
   },
   "things": {
    "gas": 9.51562,
-   "sconce": 1.95739,
+   "sconce": 1.97065,
    "candle": 1.03027
+  },
+  "loose": {
+   "gas": 1.35254,
+   "sconce": 6.85547,
+   "candle": 0.33667
   }
  },
  "lights": {
@@ -715,6 +846,66 @@
     0.5
    ],
    "r": 0.05
+  },
+  "L_sconce90": {
+   "at": [
+    -2.794,
+    -0.1,
+    2.35
+   ],
+   "watts": 18.0,
+   "col": [
+    1.0,
+    0.78,
+    0.5
+   ],
+   "r": 0.05,
+   "quiet": 1
+  },
+  "L_sconce91": {
+   "at": [
+    2.794,
+    0.8,
+    2.35
+   ],
+   "watts": 18.0,
+   "col": [
+    1.0,
+    0.78,
+    0.5
+   ],
+   "r": 0.05,
+   "quiet": 1
+  },
+  "L_sconce92": {
+   "at": [
+    -2.794,
+    3.05,
+    2.35
+   ],
+   "watts": 18.0,
+   "col": [
+    1.0,
+    0.78,
+    0.5
+   ],
+   "r": 0.05,
+   "quiet": 1
+  },
+  "L_sconce93": {
+   "at": [
+    2.794,
+    3.05,
+    2.35
+   ],
+   "watts": 18.0,
+   "col": [
+    1.0,
+    0.78,
+    0.5
+   ],
+   "r": 0.05,
+   "quiet": 1
   }
  },
  "stands": {
@@ -1063,5 +1254,17 @@
   "sconce",
   "candle"
  ],
- "name": "The Society room"
+ "name": "The Society room",
+ "loose": {
+  "dress": {
+   "box": [
+    -3.0,
+    3.0,
+    -3.996,
+    3.996,
+    1.238,
+    2.4
+   ]
+  }
+ }
 }

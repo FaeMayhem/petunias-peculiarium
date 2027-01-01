@@ -395,18 +395,113 @@
    "metal": 0.0,
    "coat": 0.5,
    "sheen": 0.0
+  },
+  "dresswalnut": {
+   "rough": 0.45,
+   "metal": 0.0,
+   "coat": 0.3,
+   "sheen": 0.0
+  },
+  "dresspic-moths-c": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "dresspic-moths-b": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "dressblack": {
+   "rough": 0.35,
+   "metal": 0.0,
+   "coat": 0.4,
+   "sheen": 0.0
+  },
+  "dresspic-fern": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "dressgilt": {
+   "rough": 0.38,
+   "metal": 0.7,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "dresspic-sea-a": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "dresspic-moths-a": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "dresspic-poppy": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "dresspic-sil2": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "dresspic-feather": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "dresspic-sea-b": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "dresspic-sil5": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "dresspic-gray-eye": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "dressbrass": {
+   "rough": 0.32,
+   "metal": 0.75,
+   "coat": 0.0,
+   "sheen": 0.0
   }
  },
  "tops": {
   "shell": {
    "gas": 2.46094,
-   "sconce": 3.47656,
-   "far": 0.06903
+   "sconce": 4.34601,
+   "far": 0.16567
   },
   "things": {
    "gas": 2.21875,
-   "sconce": 1.27734,
-   "far": 1.97408
+   "sconce": 2.42026,
+   "far": 4.73779
+  },
+  "loose": {
+   "gas": 0.72161,
+   "sconce": 4.83154,
+   "far": 0.11762
   }
  },
  "lights": {
@@ -562,6 +657,36 @@
     2.2
    ],
    "watts": 16.0,
+   "col": [
+    1.0,
+    0.78,
+    0.5
+   ],
+   "r": 0.05,
+   "quiet": 1
+  },
+  "L_sconce90": {
+   "at": [
+    -0.346,
+    -3.75,
+    2.4
+   ],
+   "watts": 15.0,
+   "col": [
+    1.0,
+    0.78,
+    0.5
+   ],
+   "r": 0.05,
+   "quiet": 1
+  },
+  "L_sconce91": {
+   "at": [
+    -0.346,
+    -6.7,
+    2.4
+   ],
+   "watts": 13.0,
    "col": [
     1.0,
     0.78,
@@ -827,5 +952,17 @@
   "sconce",
   "far"
  ],
- "name": "The Lodger Wing"
+ "name": "The Lodger Wing",
+ "loose": {
+  "dress": {
+   "box": [
+    -2.496,
+    2.496,
+    -6.75,
+    2.496,
+    1.182,
+    2.382
+   ]
+  }
+ }
 }

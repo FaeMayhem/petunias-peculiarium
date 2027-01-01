@@ -586,6 +586,24 @@
    "metal": 1.0,
    "coat": 0.0,
    "sheen": 0.0
+  },
+  "dresscloth": {
+   "rough": 0.9,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.6
+  },
+  "cosy-strands": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.2
+  },
+  "dressgold": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.3
   }
  },
  "tops": {
@@ -600,6 +618,12 @@
    "sconce": 1.2627,
    "lamp": 1.61524,
    "sky": 9.26562
+  },
+  "loose": {
+   "gas": 1.17868,
+   "sconce": 0.94383,
+   "lamp": 0.07971,
+   "sky": 9.35938
   }
  },
  "lights": {
@@ -1398,5 +1422,17 @@
   2.4
  ],
  "name": "The library",
- "heading": 180
+ "heading": 180,
+ "loose": {
+  "dress": {
+   "box": [
+    -2.927,
+    -2.678,
+    -2.496,
+    -0.104,
+    0.87,
+    3.399
+   ]
+  }
+ }
 }

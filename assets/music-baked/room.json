@@ -491,6 +491,108 @@
    "metal": 0.0,
    "coat": 0.5,
    "sheen": 0.0
+  },
+  "dressgilt": {
+   "rough": 0.38,
+   "metal": 0.7,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "dresspic-sea-c": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "dresspic-concert": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "dresspic-waltz": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "dressblack": {
+   "rough": 0.35,
+   "metal": 0.0,
+   "coat": 0.4,
+   "sheen": 0.0
+  },
+  "dresspic-nocturne": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "dresspic-sil1": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "dresspic-sil4": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "dresspic-lyre": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "dresswalnut": {
+   "rough": 0.45,
+   "metal": 0.0,
+   "coat": 0.3,
+   "sheen": 0.0
+  },
+  "dresspic-polka": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "dresspic-dirge": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "dresspic-clefs": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "dresspic-sea-b": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "dresspic-feather": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "dresspic-sil6": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "dresspic-fern": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
   }
  },
  "tops": {
@@ -503,6 +605,11 @@
    "gas": 4.89453,
    "sconce": 0.62435,
    "candle": 1.03711
+  },
+  "loose": {
+   "gas": 1.03613,
+   "sconce": 0.55929,
+   "candle": 2.625
   }
  },
  "lights": {
@@ -893,5 +1000,17 @@
   "sconce",
   "candle"
  ],
- "name": "The music room"
+ "name": "The music room",
+ "loose": {
+  "dress": {
+   "box": [
+    -2.396,
+    2.394,
+    -2.396,
+    2.396,
+    1.253,
+    2.161
+   ]
+  }
+ }
 }

@@ -461,6 +461,24 @@
    "metal": 1.0,
    "coat": 1.0,
    "sheen": 0.0
+  },
+  "dresscloth": {
+   "rough": 0.9,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.7
+  },
+  "cosy-strands": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.2
+  },
+  "dressgold": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.3
   }
  },
  "tops": {
@@ -473,6 +491,11 @@
    "gas": 5.41797,
    "candle": 1.47949,
    "ember": 2.44141
+  },
+  "loose": {
+   "gas": 0.93292,
+   "candle": 0.07642,
+   "ember": 0.07306
   }
  },
  "lights": {
@@ -872,5 +895,17 @@
   "candle",
   "ember"
  ],
- "name": "The s\u00e9ance parlor"
+ "name": "The s\u00e9ance parlor",
+ "loose": {
+  "dress": {
+   "box": [
+    -2.196,
+    -0.655,
+    -2.266,
+    -2.018,
+    0.03,
+    2.799
+   ]
+  }
+ }
 }

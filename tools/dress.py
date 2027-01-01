@@ -15,12 +15,12 @@ from roombake import *                       # noqa
 from mathutils.bvhtree import BVHTree
 GP = os.environ.get('PEC_GLTFPACK', '/home/claude/scratch/three170/node_modules/.bin/gltfpack')
 SPEC = {
- 'music': {'walls': 14, 'big': 1.32, 'keep': .5, 'lamps': []},
+ 'music': {'walls': 14, 'big': 1.32, 'keep': .5, 'pin': [('sea-c', 'front', 0, 1.87), ('concert', 'front', .76, 1.74), ('waltz', 'front', 1.29, 1.76), ('nocturne', 'front', -.75, 1.76), ('sil1', 'front', -1.2, 1.95), ('sil4', 'front', -1.2, 1.48)], 'lamps': []},
  'land': {'walls': 15, 'big': 1.2, 'keep': .5, 'lamps': [], 'win': ['left']},
- 'wing': {'walls': 12, 'big': 1.25, 'keep': .5, 'lamps': [('sconce', (-.546, -3.75, 2.2), (1, 0), 15), ('sconce', (-.546, -6.7, 2.2), (1, 0), 13)]},
+ 'wing': {'walls': 12, 'up': {'far': 2.4, 'sconce': 1.25}, 'big': 1.25, 'keep': .5, 'lamps': [('sconce', (-.546, -3.75, 2.2), (1, 0), 15), ('sconce', (-.546, -6.7, 2.2), (1, 0), 13)]},
  'society': {'walls': 17, 'big': 1.15, 'keep': .45, 'lamps': [('sconce', (-2.994, -.1, 2.15), (1, 0), 18), ('sconce', (2.994, .8, 2.15), (-1, 0), 18), ('sconce', (-2.994, 3.05, 2.15), (1, 0), 18), ('sconce', (2.994, 3.05, 2.15), (-1, 0), 18)]},
- 'hall': {'walls': 0, 'lamps': [('sconce', (1.894, 3.72, 2.12), (-1, 0), 26), ('sconce', (-1.894, 3.3, 2.12), (1, 0), 26), ('sconce', (-1.894, -.78, 2.15), (1, 0), 22), ('sconce', (1.894, -3.75, 2.12), (-1, 0), 24), ('sconce', (-1.894, -3.75, 2.12), (1, 0), 24)]},
- 'library': {'walls': 0, 'lamps': [], 'win': ['left']}, 'astro': {'walls': 0, 'lamps': [], 'win': ['right', 'front']}, 'seance': {'walls': 0, 'lamps': [], 'door': (-1.425, .97, 2.7)}, 'penelope': {'walls': 0, 'lamps': [], 'win': ['left'], 'plain': True}}
+ 'hall': {'walls': 0, 'up': {'gas': 1.4, 'sconce': 1.3}, 'lamps': [('sconce', (1.894, 3.72, 2.12), (-1, 0), 26), ('sconce', (-1.894, 3.3, 2.12), (1, 0), 26), ('sconce', (-1.894, -.78, 2.15), (1, 0), 22), ('sconce', (1.894, -3.75, 2.12), (-1, 0), 24), ('sconce', (-1.894, -3.75, 2.12), (1, 0), 24)]},
+ 'library': {'walls': 0, 'lamps': [], 'win': ['left']}, 'astro': {'walls': 0, 'up': {'gas': 1.5}, 'lamps': [], 'win': ['right', 'front']}, 'seance': {'walls': 0, 'lamps': [], 'door': (-1.425, .97, 2.7)}, 'penelope': {'walls': 0, 'lamps': [], 'win': ['left'], 'plain': True}}
 room = sys.argv[2]; S = SPEC[room]; DEST = os.path.join(ROOT, 'assets/%s-baked' % room); W0 = '/home/claude/scratch/dress-' + room; os.makedirs(W0, exist_ok=True)
 INFO = json.loads(subprocess.check_output(['git', '-C', ROOT, 'show', '%s:assets/%s-baked/room.json' % (os.environ.get('PEC_BASE', '7bfed355'), room)])); WW, DD, HH = INFO['size']
 RB.setup(room, INFO['size'], INFO['sources'], INFO['stands'], {}, []); RB.R.WORK = W0; RB.R.BLEND = os.path.join(W0, 'scene.blend'); RB.R.GROUPS = {}; RB.R.STANDS = {k: (v['at'], v['look'], v['fov']) for k, v in INFO['stands'].items()}
@@ -68,11 +68,15 @@ def free(walls=None):
                 z = z0 + (j + .5) * q; w = Vector((u, D_ * -n.y, z)) if n.y else Vector((D_ * -n.x, u, z)); h = T.ray_cast(w + n * .42, -n, .5); A[j, i] = h[0] is not None and mt[h[2]].startswith('wall') and abs((h[0] - w).dot(n)) < .03
         for l in S['lamps']:                                      # and room for the new lamps
             if (n.x and l[2][0] == n.x) or (n.y and l[2][1] == n.y): c = int(((l[1][1] if n.x else l[1][0]) + L / 2 - .1) / q); A[int((l[1][2] - .34 - z0) / q):, max(0, c - 9):max(0, c + 10)] = False
+        for w_, u0, u1, top in S.get('not', []):                  # what stands well out from the wall and would hide them: the piano's music
+            if w_ == name: A[:int((top - z0) / q), int((u0 + L / 2 - .1) / q):int((u1 + L / 2 - .1) / q)] = False
         out[name] = (A, n, D_, L, z0, q)
     return out
 def hang(seed=3):
     """crowds of pictures, the big ones first and near eye level, the small ones round them"""
     import gallery; todo = list(gallery.HANG[room])[:S['walls']]; W_ = free(); put = []; tot = {k: v[0].sum() for k, v in W_.items()}; used = {k: 0 for k in W_}; print({k: round(float(v) * 4e-4, 2) for k, v in tot.items()}, 'square metres of bare paper'); gap = .035; first = {}
+    for n, k, u, z in S.get('pin', []):                              # a wall arranged by hand
+        n, w, h, fr = next(t for t in todo if t[0] == n); todo = [t for t in todo if t[0] != n]; w, h = w * S.get('big', 1), h * S.get('big', 1); b = {'gilt': .042, 'walnut': .03, 'black': .024}[fr]; put.append((n, w, h, fr, b, k, u, z)); W_[k][0][:] = False
     for (n, w, h, fr) in todo:
         w, h = w * S.get('big', 1), h * S.get('big', 1); b = {'gilt': .042, 'walnut': .03, 'black': .024}[fr]; best = None; fw, fh = w + 2 * b + gap, h + 2 * b + gap
         for k, (A, nrm_, D_, L, z0, q) in W_.items():
@@ -113,6 +117,7 @@ def drape(wall, wt, ww, top, cloth, gold, plain=False, lo=1.05, side=.5, hang=Fa
         for c in [-hw + .0] + [-hw + (i + 1) * 2 * hw / k for i in range(k - 1)] + [hw]: O += [sph(.034, tuple(P(c, .285, zt + .005)), gold)] + PC.tassel(tuple(P(c, .3, zt - .05)), gold, 1.6)
     for sg in (-1, 1):                                                   # the tie-back: a cord round the curtain, a tassel hanging from it
         c = sg * (ww / 2 + (.29 if side == .5 else side * .55)); r = .2 if side == .5 else side * .62
+        if plain: c, r = sg * (ww / 2 + .26), .176
         if hang:                                                         # a door's curtain, drawn in at the tie
             def cur(u, v, c=c, sg=sg): z = zt - .02 - v * (zt - .05); g = math.exp(-((z - lo) / .3) ** 2); hw_ = side * (.62 - .2 * g) if z > lo else side * (.6 - .18 * g); return P(c + (u - .5) * 2 * hw_, .16 + math.sin(u * 7 * 2 * math.pi) * (.03 + .012 * v) * (1 - .3 * g), z)
             O.append(PC._grid('portiere', 70, 40, cur, cloth, uv=lambda u, v: (u * .8, v * 2), out=n))
@@ -185,6 +190,9 @@ def export():
         for g in ('shell', 'things'):                                      # what was there, and the new lamps' light on top of it
             top = base['tops'][g][src]; old = (np.asarray(Image.open(io.BytesIO(was('lm-%s-%s.webp' % (g, src)))).convert('RGB'), np.float32) / 255) ** 3 * top; inc = np.nan_to_num(np.load(os.path.join(W0, 'lm-%s-new.npy' % g)).astype(np.float32)); inc = cv2.resize(inc, old.shape[1::-1], interpolation=cv2.INTER_AREA) if inc.shape != old.shape else inc; q = np.cbrt(np.maximum(inc, 0)); q = cv2.bilateralFilter(cv2.medianBlur(q, 3), 7, .06, 2.4); a = old + q ** 3; lum = a.max(2); t = float(np.percentile(lum[lum > 0], 99.85)); a *= np.minimum(1, t / np.maximum(lum, 1e-9))[..., None]
             rng = np.random.default_rng(5); Image.fromarray(np.clip(np.cbrt(a / t) * 255 + rng.uniform(-.5, .5, a.shape), 0, 255).astype(np.uint8)).save(os.path.join(DEST, 'lm-%s-%s.webp' % (g, src)), quality=90, method=6); info['tops'][g][src] = round(t, 5); print(g, src, 'top', top, '->', round(t, 4), 'mean', round(float(old.mean()), 4), '->', round(float(a.mean()), 4))
+    for src, k in S.get('up', {}).items():                                 # a source turned up, by its tops
+        for g in info['tops']:
+            if src in info['tops'][g]: info['tops'][g][src] = round(info['tops'][g][src] * k, 5)
     for l in new['lamps']: info['lights'][l[0]] = {'at': l[2], 'watts': l[3], 'col': l[4], 'r': l[5], 'quiet': 1}
     for m in bpy.data.objects['loose_dress'].data.materials:
         b = m.node_tree.nodes['Principled BSDF']; info['mats'][m['name0']] = {k: round(b.inputs[i].default_value, 3) for k, i in (('rough', 'Roughness'), ('metal', 'Metallic'), ('coat', 'Coat Weight'), ('sheen', 'Sheen Weight'))}

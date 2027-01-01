@@ -352,6 +352,132 @@
    "metal": 0.0,
    "coat": 0.5,
    "sheen": 0.0
+  },
+  "dressgilt": {
+   "rough": 0.38,
+   "metal": 0.7,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "dresspic-petunia": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "dresspic-sea-a": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "dresspic-sil0": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "dresspic-sil3": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "dressblack": {
+   "rough": 0.35,
+   "metal": 0.0,
+   "coat": 0.4,
+   "sheen": 0.0
+  },
+  "dresspic-poppy": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "dresswalnut": {
+   "rough": 0.45,
+   "metal": 0.0,
+   "coat": 0.3,
+   "sheen": 0.0
+  },
+  "dresspic-sil5": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "dresspic-fern": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "dresspic-sil2": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "dresspic-moths-a": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "dresspic-sil7": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "dresspic-sea-b": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "dresspic-feather": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "dresspic-sil4": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "dresspic-heavens": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "dresspic-sil6": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "dresscloth": {
+   "rough": 0.9,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.6
+  },
+  "cosy-strands": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.2
+  },
+  "dressgold": {
+   "rough": 0.6,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.3
   }
  },
  "tops": {
@@ -366,6 +492,12 @@
    "lamp": 0.5523,
    "below": 2.51758,
    "sky": 10.41406
+  },
+  "loose": {
+   "gas": 6.12109,
+   "lamp": 0.6582,
+   "below": 0.03183,
+   "sky": 5.63592
   }
  },
  "lights": {
@@ -764,5 +896,17 @@
   2.2
  ],
  "name": "The landing",
- "heading": 270
+ "heading": 270,
+ "loose": {
+  "dress": {
+   "box": [
+    -2.227,
+    2.296,
+    -2.296,
+    2.296,
+    0.87,
+    3.049
+   ]
+  }
+ }
 }
