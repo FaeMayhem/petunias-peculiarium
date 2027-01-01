@@ -14,9 +14,9 @@
   var UM = 25400, FIELD = 74, DIV = UM / 16000;                       // the field is 74 microns across; one line of the scale
   var SLIDES = [
     { id: "man", tag: "Man", size: UM / 3200, sharp: .62, blind: "A man’s blood. Turn the brass wheel, slowly.",
-      line: "A man’s. I won’t say whose. Lay one against the scale: five of my little lines, near enough." },
+      line: "A man’s. I won’t say whose. Slide one up to my ruler and count the marks. About five." },
     { id: "horse", tag: "Horse", size: UM / 4200, sharp: .44, blind: "A horse’s. It wants the wheel again. Every slide does.",
-      line: "A cab horse called Duke. He coughed on me the whole time. Not quite four lines, and they will stack themselves up like pennies." },
+      line: "A cab horse called Duke. He coughed on me the whole time. Not quite four marks across, and they will stack themselves up like pennies." },
     { id: "alley", tag: "Man, or horse?", find: "slide", size: 7.0, sharp: .55, blind: "There it is, the one from my drawer. Bring it up sharp.",
       line: "Bigger than the horse’s and smaller than the man’s. Blood shrinks when it dries. Now tell twelve men which it is." }
   ];
@@ -120,8 +120,8 @@
       var o = off(), z = 1 + (focus - at.sharp) * .05, b = o < .012 ? 0 : Math.pow(o - .012, 1.15) * px * .11;
       blood.style.transform = "translate(" + (-.45 + ox) * px + "px," + (-.45 + oy) * px + "px) scale(" + z + ")"; blood.style.filter = b ? "blur(" + b.toFixed(2) + "px)" : "none";
       rib.style.transform = "translateX(" + ((focus * 900) % 10) + "px)"; eye.dataset.sharp = o < .03 ? "1" : "0";
-      if (o < .03 && !seen[at.id]) { seen[at.id] = 1; tell(at.line + (at.id === "alley" ? "<small>At Leavitt Alley’s trial the doctors gave a man’s blood cell as 1/3200 of an inch, and a horse’s as 1/4200. Each line on this scale is 1/16,000.</small>" : "")); }
-      eye.setAttribute("aria-label", "The round view: " + at.tag + (o < .03 ? ", sharp. " + (at.id === "man" ? "Each cell covers about five lines of the scale." : at.id === "horse" ? "Each cell covers not quite four lines of the scale, and some are stacked like coins." : "Dried, shrunken cells, most of them between four and five lines of the scale.") : ", a blur.") + " Arrow keys slide the glass.");
+      if (o < .03 && !seen[at.id]) { seen[at.id] = 1; tell(at.line + (at.id === "alley" ? "<small>At Leavitt Alley’s trial the doctors gave a man’s blood cell as 1/3200 of an inch, and a horse’s as 1/4200. Each mark on the ruler is 1/16,000.</small>" : "")); }
+      eye.setAttribute("aria-label", "The round view: " + at.tag + (o < .03 ? ", sharp. " + (at.id === "man" ? "Each cell is about five marks of the ruler across." : at.id === "horse" ? "Each cell is not quite four marks of the ruler across, and some are stacked like coins." : "Dried, shrunken cells, most of them between four and five marks of the ruler across.") : ", a blur.") + " Arrow keys slide the glass.");
     }
     function tell(t) { say.innerHTML = t; }
     function lay(s) {

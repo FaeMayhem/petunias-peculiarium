@@ -16,7 +16,7 @@ for (const size of Object.keys(T.SIZES)) {
     try {
       await p.goto('/index.html?scene-day=2027-01-03'); await p.locator('.st-scope').click(); await p.locator('.scope-wrap').waitFor();
       assert.equal(await p.locator('.sp-slip[data-s]').count(), 2); await p.locator('.sp-slip.gone').click(); assert.match(await p.locator('.sp-say').innerText(), /third that belongs here/);
-      assert.equal(await sharp(p), '0'); await turn(p, 620); assert.equal(await sharp(p), '1'); assert.match(await p.locator('.sp-say').innerText(), /five of my little lines/);
+      assert.equal(await sharp(p), '0'); await turn(p, 620); assert.equal(await sharp(p), '1'); assert.match(await p.locator('.sp-say').innerText(), /count the marks. About five/);
       await p.locator('.sp-slip[data-s=horse]').click(); assert.equal(await sharp(p), '0', 'every slide wants the wheel again'); await turn(p, 440); assert.match(await p.locator('.sp-say').innerText(), /Duke/);
       const r = await p.evaluate(() => { const e = document.querySelector('.scope-wrap'), b = document.querySelector('.sp-shut').getBoundingClientRect(); return { wide: e.scrollWidth <= innerWidth, seen: b.bottom <= innerHeight }; });
       assert.ok(r.wide, 'nothing runs off the side'); assert.ok(r.seen, 'the way out is on the screen');
