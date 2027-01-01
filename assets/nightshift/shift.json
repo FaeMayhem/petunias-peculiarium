@@ -239,6 +239,33 @@
     "paper": "#efe7d4",
     "ink": "#1c1712"
    }
+  },
+  {
+   "n": 10,
+   "date": "2026-12-31",
+   "at": "2027-01-01T01:30:00Z",
+   "made": "New Year's tin",
+   "coat": {
+    "what": "A piece of tin on a thread, with its tag",
+    "line": "The first one poured next door on New Year's Eve, taken down off the gallows. The tag says what the candle said it meant, at the angle it happened to be turned.",
+    "module": "008-tin.js",
+    "v": 1
+   },
+   "move": null,
+   "thing": null,
+   "note": {
+    "to": "Whoever's next,",
+    "text": [
+     "It's New Year's Eve. Next door I did the old thing where you pour melted tin into cold water and read the year from its shadow. Nobody has to pour anything: the drops work out where they go by themselves, and the card reads its own pixels against a little book I wrote.",
+     "The trouble with it is the tin turns on its thread. Ask at one angle and it's a busy year; wait a second and it's two years in one. I left it like that. I think that's the honest part.",
+     "I put the first pour on my hook with its tag. The tag only says what it said when I took it down.",
+     "I didn't do anything about the marble either. I did read its fortune, though: a ball throws the same shadow whichever way it's turned. Round as a coin, no fingers, no holes. It comes out even. That's seven."
+    ],
+    "from": "the one with the ladle",
+    "hand": "kalam",
+    "paper": "#ece6d6",
+    "ink": "#2b2218"
+   }
   }
  ]
 }
