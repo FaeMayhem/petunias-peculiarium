@@ -69,7 +69,8 @@ const PLINTH_TOP = new THREE.Vector3(0, .7, -.4);
 
 /* ---------- taps, words, models ---------- */
 let sayT = 0;
-function say(t, ms = 5200) { bubble.textContent = t; bubble.classList.add('on'); clearTimeout(sayT); sayT = setTimeout(() => bubble.classList.remove('on'), ms); }
+function say(t, ms = 5200) { ms = Math.max(ms, t.length * 55); bubble.textContent = t;   // long notes stay long enough to read (tap to put them away)
+  bubble.classList.add('on'); clearTimeout(sayT); sayT = setTimeout(() => bubble.classList.remove('on'), ms); }
 function tappable(obj, fn) { obj.traverse(o => { o.userData.tap = fn; }); }
 const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
 const load = url => loader.loadAsync(url).then(g => g.scene);
