@@ -24,41 +24,13 @@ def scale(objs, k):
     for o in objs: o.matrix_world = S @ o.matrix_world
     return objs
 
-MOUTH = [(.19, .05), (.15, .044), (.11, .045), (.072, .056)]; LID = [(-.012, .1), (-.002, .0955), (.008, .0945), (.019, .0985)]
-def xz(P, pts):
-    """how far each point is from a line drawn on the side of the head"""
-    q = P[..., [0, 2]]; d = np.full(q.shape[:-1], 9.)
-    for a, b in zip(pts, pts[1:]): a, b = np.array(a), np.array(b); k = np.clip(((q - a) @ (b - a)) / ((b - a) @ (b - a)), 0, 1); d = np.minimum(d, np.linalg.norm(q - a - k[..., None] * (b - a), axis=-1))
-    return d
-def calfhead():
-    """scalded and shaved, about 14 inches from nose to nape, looking along +x, its eyes shut"""
-    A = lambda P: np.stack([P[..., 0], np.abs(P[..., 1]), P[..., 2]], -1)
-    def f(P):
-        Q = A(P); d = SD.ell(P, (-.07, 0, .098), (.088, .07, .068)); d = SD.U(d, SD.cap(P, (-.03, 0, .098), (.12, 0, .068), .056, .041), .03); d = SD.U(d, SD.ell(P, (.142, 0, .067), (.03, .041, .034)), .018); d = SD.U(d, SD.cap(Q, (-.09, .032, .05), (.105, .014, .033), .036, .022), .02)
-        d = SD.U(d, SD.ell(Q, (-.012, .05, .118), (.03, .017, .016)), .012); d = SD.U(d, SD.ell(Q, (.004, .056, .102), (.0165, .009, .0125)), .005)                                                       # the brow, and the shut lid
-        e = Q - np.array([-.098, .066, .112]); u = e @ np.array([-.38, .88, .2]); v = e @ np.array([.92, .36, .12]); w = e @ np.array([.03, -.23, .97]); ear = np.maximum(SD.ell(np.stack([u, v, w + 9 * v * v + 1.6 * u * u], -1), (.058, 0, 0), (.068, .038, .0075)), -u - .006); 
-        d = SD.S(d, SD.ell(Q, (.163, .02, .078), (.012, .0075, .0065)), .004); d = d + .0085 * np.exp(-(xz(P, MOUTH) / .003) ** 2) - .003 * np.exp(-(xz(P, [(.172, .036), (.09, .038)]) / .008) ** 2) + .0035 * (Q[..., 1] > .03) * np.exp(-(xz(P, LID) / .0016) ** 2)
-        d = np.maximum(d, -.142 - P[..., 0]); d = SD.U(d, ear, .01); return np.maximum(d, .004 - P[..., 2]) + .0007 * nz(P, 90, 2)
-    def col(P, N):
-        Q = A(P); c = mix(C(.74, .56, .46), C(.62, .4, .32), .5 + .9 * nz(P, 26, 1)); c = mix(c, C(.6, .3, .28), np.clip(1.3 - np.linalg.norm(P - [.165, 0, .062], axis=1) / .035, 0, .7)); c = mix(c, C(.5, .22, .2), np.clip(1.25 - np.linalg.norm(Q - [-.12, .115, .118], axis=1) / .045, 0, .45))
-        c = mix(c, C(.13, .05, .045), (Q[:, 1] > .03) * np.clip(1.4 - xz(P, LID) / .0024, 0, .9)); c = mix(c, C(.2, .05, .05), np.clip(1.4 - xz(P, MOUTH) / .0036, 0, .9)); c = mix(c, C(.3, .17, .15), np.clip((P[:, 0] - .15) * 45, 0, .75) * np.clip((P[:, 2] - .056) * 90, 0, 1)); c = mix(c, C(.8, .68, .58), np.clip(.5 - np.abs(P[:, 0] - .02) * 6, 0, .35)); cut = (P[:, 0] < -.1405) & (Q[:, 1] < .068)
-        r = np.linalg.norm(P[:, 1:] - [0, .088], axis=1); m = mix(mix(C(.42, .06, .05), C(.62, .2, .16), .5 + nz(P, 70, 4)), C(.8, .72, .56), np.clip((.02 - r) * 300, 0, 1)); m = mix(m, C(.5, .12, .1), np.clip((.0075 - r) * 600, 0, 1)); return np.where(cut[:, None], m, c)
-    t = lambda P: SD.ell(P, (.0, 0, 0), (.036, .015, .0075)) + .0004 * nz(P, 240, 3)
-    return [sculpt(f, (-.21, -.21, -.002), (.185, .21, .19), skin('calfskin', .42, .25), 14000 if LIGHT >= 1 else 11000, .0026, 'turned-calfhead', col)] + PM.place([sculpt(t, (-.04, -.018, -.01), (.04, .018, .01), skin('tonguepink', .3, .5), few(500), step(.0022), 'turned-calftongue', lambda P, N: mix(C(.6, .22, .2), C(.45, .13, .13), .5 + nz(P, 80, 1)))], (.13, -.034, .036), -.75, (0, .22, 0))
 def PV_line(P, pts): return F().line(P, pts)
 
+def calfhead(): import props_heads as PH; return PH.calfhead()
 def pigface():
     """boiled with calves' feet, pressed and brined, then glazed; a lemon in its mouth"""
-    A = lambda P: np.stack([P[..., 0], np.abs(P[..., 1]), P[..., 2]], -1)
-    def f(P):
-        Q = A(P); d = SD.ell(P, (-.02, 0, .046), (.062, .056, .05)); d = SD.U(d, SD.ell(Q, (.0, .034, .03), (.05, .03, .03)), .015); d = SD.U(d, SD.cap(P, (.02, 0, .046), (.073, 0, .044), .032, .024), .018); d = SD.U(d, np.maximum(np.linalg.norm(P[..., 1:] * [1, 1.12] - np.array([0, .0515]), axis=-1) - .0255, np.abs(P[..., 0] - .081) - .005), .004)
-        d = SD.S(d, SD.ell(Q, (.089, .009, .049), (.007, .0042, .0062)), .002); d = SD.S(d, SD.ell(P, (.082, 0, .017), (.03, .021, .011)), .006); d = SD.U(d, SD.ell(Q, (.018, .037, .066), (.013, .008, .009)), .004); d = SD.S(d, SD.cap(Q, (.028, .0415, .064), (.01, .044, .065), .001), .0012)
-        e = Q - np.array([-.026, .036, .078]); u = e @ np.array([-.15, .42, .895]); v = e @ np.array([.96, .28, .03]); w = e @ np.array([-.24, .863, -.445]); ear = np.maximum(SD.ell(np.stack([u, v, w - 7 * v * v + 5 * u * u], -1), (.026, 0, 0), (.044, .027, .0048)), -u - .012); d = SD.U(d, ear, .006)
-        for k in range(3): d = d + .0008 * np.exp(-((P[..., 0] - .05 - .0085 * k + .004 * np.abs(P[..., 1]) / .02) / .0016) ** 2) * (P[..., 2] > .05)
-        return np.maximum(d, .0005 - P[..., 2])
-    def col(P, N): Q = A(P); c = mix(C(.52, .19, .06), C(.3, .085, .025), .42 + .8 * nz(P, 36, 1)); c = mix(c, C(.66, .34, .15), np.clip(N[:, 2] * .5 + nz(P, 22, 5), 0, .5)); c = mix(c, C(.13, .03, .012), np.clip(1.3 - PV_line(Q, [(.028, .0415, .064), (.01, .044, .065)]) / .0022, 0, .9)); c = mix(c, C(.16, .04, .02), np.clip(1.1 - np.linalg.norm(Q - [-.03, .06, .116], axis=1) / .022, 0, .7)); c = mix(c, C(.5, .13, .07), np.clip((P[:, 0] - .076) * 160, 0, .5)); return mix(c, C(.06, .012, .008), np.clip(1.5 - np.linalg.norm((Q - [.086, .009, .049]) * [.6, 1.4, 1], axis=1) / .0058, 0, .92))
-    o = [sculpt(f, (-.085, -.1, -.001), (.097, .1, .19), skin('pigglaze', .2, .8), few(9000), step(.0021), 'turned-pigface', col)]; l = PM.ico(.0165, (.082, 0, .018), M('lemonrind', (.72, .5, .03), rough=.4), 3 if LIGHT >= 1 else 2, (1.2, 1, .95), .06, 2); l.name = 'turned-lemon'; return o + [l]
-def pigplate(): F_ = F(); o = PM.place(pigface(), (.0, .004, .0125), -math.pi / 2 + .55); m = M('mustard', (.55, .36, .03), rough=.35); d = PM.ico(.013, (.078, -.052, .0145), m, 2, (1.3, 1, .5), .3, 4); d.name = 'turned-mustard'; return F_.plate(.122) + o + [d] + sum((F_.sprig((x, y, .012), k) for k, (x, y) in enumerate(((-.075, -.035), (.075, .03), (-.045, .07)))), [])
+    import props_heads as PH; l = PM.ico(.0105, (.07, 0, .0262), M('lemonrind', (.72, .5, .03), rough=.4), 3 if LIGHT >= 1 else 2, (1.25, 1, .92), .06, 2); l.name = 'turned-lemon'; return PH.pigface() + [l]
+def pigplate(): F_ = F(); o = PM.place(pigface(), (.0, .004, .0125), -math.pi / 2 + .55); m = M('mustard', (.55, .36, .03), rough=.35); d = PM.ico(.013, (.07, -.05, .0185), m, 2, (1.3, 1, .5), .3, 4); d.name = 'turned-mustard'; return F_.plate(.122) + o + [d] + sum((F_.sprig((x, y, .0165), k) for k, (x, y) in enumerate(((-.066, -.042), (.07, .032), (-.045, .066)))), [])
 
 def trotter(seed=0):
     """a sheep's foot, boiled: the shank along -x, the two toes at +x"""

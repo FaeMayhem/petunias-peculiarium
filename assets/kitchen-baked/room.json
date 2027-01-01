@@ -353,6 +353,18 @@
    "coat": 0.0,
    "sheen": 0.0
   },
+  "calfeye": {
+   "rough": 0.12,
+   "metal": 0.0,
+   "coat": 0.8,
+   "sheen": 0.0
+  },
+  "calfmeat": {
+   "rough": 0.35,
+   "metal": 0.0,
+   "coat": 0.5,
+   "sheen": 0.0
+  },
   "calfsjelly": {
    "rough": 0.05,
    "metal": 0.0,
@@ -360,9 +372,15 @@
    "sheen": 0.0
   },
   "calfskin": {
-   "rough": 0.42,
+   "rough": 0.5,
    "metal": 0.0,
-   "coat": 0.25,
+   "coat": 0.12,
+   "sheen": 0.0
+  },
+  "calfteeth": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.4,
    "sheen": 0.0
   },
   "carrotskin": {
@@ -656,6 +674,30 @@
     0.8
    ]
   },
+  "gone-calfskin": {
+   "rough": 0.42,
+   "metal": 0.0,
+   "coat": 0.25,
+   "sheen": 0.0
+  },
+  "gone-lemonrind": {
+   "rough": 0.4,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "gone-pigglaze": {
+   "rough": 0.2,
+   "metal": 0.0,
+   "coat": 0.8,
+   "sheen": 0.0
+  },
+  "gone-tonguepink": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.5,
+   "sheen": 0.0
+  },
   "goosebead": {
    "rough": 0.08,
    "metal": 0.0,
@@ -926,10 +968,28 @@
    "coat": 0.1,
    "sheen": 0.0
   },
-  "pigglaze": {
-   "rough": 0.2,
+  "pigeye": {
+   "rough": 0.25,
    "metal": 0.0,
-   "coat": 0.8,
+   "coat": 0.5,
+   "sheen": 0.0
+  },
+  "pigglaze": {
+   "rough": 0.46,
+   "metal": 0.0,
+   "coat": 0.16,
+   "sheen": 0.0
+  },
+  "pigmeat": {
+   "rough": 0.45,
+   "metal": 0.0,
+   "coat": 0.3,
+   "sheen": 0.0
+  },
+  "pigteeth": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.3,
    "sheen": 0.0
   },
   "rangesoot": {
@@ -1110,10 +1170,10 @@
    "sky": 35.71875
   },
   "loose": {
-   "fire": 0.83471,
-   "lamp": 0.65063,
-   "electric": 1.9502,
-   "sky": 7.125
+   "fire": 0.82861,
+   "lamp": 0.6462,
+   "electric": 1.95898,
+   "sky": 7.11328
   }
  },
  "lights": {
@@ -2210,12 +2270,12 @@
   },
   "spread-midday2": {
    "box": [
-    -1.707,
+    -1.68,
     -1.186,
     -0.944,
     0.279,
     0.855,
-    1.043
+    1.052
    ],
    "alt": "spread"
   },
@@ -2248,7 +2308,7 @@
     -0.755,
     0.182,
     0.852,
-    1.038
+    1.032
    ],
    "alt": "spread"
   },
