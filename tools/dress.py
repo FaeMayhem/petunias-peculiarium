@@ -16,7 +16,7 @@ from mathutils.bvhtree import BVHTree
 GP = os.environ.get('PEC_GLTFPACK', '/home/claude/scratch/three170/node_modules/.bin/gltfpack')
 SPEC = {
  'music': {'walls': 14, 'big': 1.32, 'keep': .5, 'pin': [('sea-c', 'front', 0, 1.87), ('concert', 'front', .76, 1.74), ('waltz', 'front', 1.29, 1.76), ('nocturne', 'front', -.75, 1.76), ('sil1', 'front', -1.2, 1.95), ('sil4', 'front', -1.2, 1.48)], 'lamps': []},
- 'land': {'walls': 15, 'big': 1.2, 'keep': .5, 'lamps': [], 'win': ['left']},
+ 'land': {'walls': 15, 'big': 1.2, 'keep': .5, 'not': [('right', -1.62, -.3, 9)], 'lamps': [('gas', (2.294, -1.9, 2.3), (-1, 0), 17)], 'win': ['left']},
  'wing': {'walls': 12, 'up': {'far': 2.4, 'sconce': 1.25}, 'big': 1.25, 'keep': .5, 'lamps': [('sconce', (-.546, -3.75, 2.2), (1, 0), 15), ('sconce', (-.546, -6.7, 2.2), (1, 0), 13)]},
  'society': {'walls': 17, 'big': 1.15, 'keep': .45, 'lamps': [('sconce', (-2.994, -.1, 2.15), (1, 0), 18), ('sconce', (2.994, .8, 2.15), (-1, 0), 18), ('sconce', (-2.994, 3.05, 2.15), (1, 0), 18), ('sconce', (2.994, 3.05, 2.15), (-1, 0), 18)]},
  'hall': {'walls': 0, 'up': {'gas': 1.4, 'sconce': 1.3}, 'lamps': [('sconce', (1.894, 3.72, 2.12), (-1, 0), 26), ('sconce', (-1.894, 3.3, 2.12), (1, 0), 26), ('sconce', (-1.894, -.78, 2.15), (1, 0), 22), ('sconce', (1.894, -3.75, 2.12), (-1, 0), 24), ('sconce', (-1.894, -3.75, 2.12), (1, 0), 24)]},
@@ -140,7 +140,7 @@ def add():
         c0 = next((m for m in bpy.data.objects['things'].data.materials if m['name0'].startswith(('curt', 'farcurt'))), None); col = {'library': (.26, .03, .035), 'land': (.3, .03, .05), 'astro': (.2, .025, .045), 'penelope': (.5, .25, .26)}[room]; cloth = mat('dresscloth', col, rough=.9, tex=T['nap'], scale=2.5, amt=.3, sheen=.6); gold = mat('dressgold', (.55, .36, .12) if room != 'penelope' else (.3, .42, .36), rough=.6, tex=T['nap'], scale=6, amt=.3, sheen=.3)
         w = INFO['front'] if wl == 'front' else INFO['win']; OBJ += drape(wl, w[0], w[1], w[2] + w[3] + .2, cloth, gold, S.get('plain'))
     if S.get('door'): d = S['door']; OBJ += drape('back', d[0], d[1], d[2], mat('dresscloth', (.13, .02, .085), rough=.9, tex=T['nap'], scale=2.5, amt=.3, sheen=.7), mat('dressgold', (.55, .36, .12), rough=.6, tex=T['nap'], scale=6, amt=.3, sheen=.3), side=.22, hang=True, fwd=.16)
-    shade = [o for o in bpy.data.objects['glows'].data.materials if 'sconce' in o.name]; g0 = shade[0] if shade else None
+    shade = [o for o in bpy.data.objects['glows'].data.materials if 'sconce' in o.name or o.name == 'glow_gas_shade']; g0 = shade[0] if shade else None
     for i, (src, loc, ax, watts) in enumerate(S['lamps']):
         before = set(bpy.data.objects); tmp = mat('tmpshade', (1, 1, 1)); RB.sconce(loc, ax, brass, tmp, 'L_new%d' % i, watts); got = [o for o in bpy.data.objects if o not in before]
         for o in got:
@@ -203,6 +203,7 @@ def export():
     by = {}
     for o in [o for o in bpy.data.objects if o.type == 'MESH']:           # plain materials, with the names the page knows
         for i, m in enumerate(o.data.materials):
+            m = m or bpy.data.materials['glow_gas_shade']
             n = m.get('name0', m.name); n = 'dresspic' if n.startswith('dresspic') else n          # one material for all the pictures: one thing for a phone to draw, not seventeen
             if n not in by: q = bpy.data.materials.new('x'); by[n] = q
             o.data.materials[i] = by[n]
@@ -212,8 +213,21 @@ def export():
     bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in bpy.data.objects if o.type == 'MESH']; raw = os.path.join(W0, 'raw.glb'); bpy.ops.export_scene.gltf(filepath=raw, export_format='GLB', use_selection=True, export_apply=True, export_yup=True, export_cameras=False, export_lights=False, export_tangents=False, export_animations=False)
     subprocess.run([GP, '-i', raw, '-o', os.path.join(DEST, 'room.glb'), '-cc', '-kn', '-km', '-kv', '-vtf', '-vp', '15'], check=True); json.dump(info, open(os.path.join(DEST, 'room.json'), 'w'), indent=1); print(room, 'room.glb', len(was('room.glb')) // 1000, '->', os.path.getsize(os.path.join(DEST, 'room.glb')) // 1000, 'kB')
 
+KINDS = ('concert', 'waltz', 'nocturne', 'dirge', 'polka', 'clefs', 'lyre', 'petunia', 'fern', 'poppy', 'feather', 'moths', 'sea', 'diploma', 'instruments', 'crest', 'heavens', 'gray', 'sil')
+def taps():
+    """a place to tap for every picture that was hung (hung-<kind><n>; the words are HUNG in assets/house3d/house.js) and for every new lamp (sconce9<n>, which the room's own sconce lines answer)"""
+    s = opened(); new = json.loads(s['new']); f = os.path.join(DEST, 'room.json'); info = json.load(open(f)); T = {k: v for k, v in info['taps'].items() if not k.startswith(('hung-', 'sconce9'))}; me = bpy.data.objects['loose_dress'].data; seen = {}
+    for i, m in enumerate(me.materials):
+        if not m['name0'].startswith('dresspic-'): continue
+        P = [me.vertices[v].co for p in me.polygons if p.material_index == i for v in p.vertices]; lo, hi = [min(p[k] for p in P) for k in range(3)], [max(p[k] for p in P) for k in range(3)]; kind = next(k for k in KINDS if m['name0'][9:].startswith(k)); seen[kind] = seen.get(kind, -1) + 1
+        for k in (0, 1):                                              # a picture is thin: give the finger a little depth
+            if hi[k] - lo[k] < .05: lo[k] -= .025; hi[k] += .025
+        T['hung-%s%d' % (kind, seen[kind])] = [round(q, 3) for k in range(3) for q in (lo[k], hi[k])]
+    for i, l in enumerate(new['lamps']): x, y, z = l[2]; T['sconce9%d' % i] = [round(q, 3) for q in (x - .13, x + .13, y - .13, y + .13, z - .25, z + .15)]
+    info['taps'] = T; json.dump(info, open(f, 'w'), indent=1); print(room, len(T), 'taps;', seen)
+
 def look():
     s = opened(); s.cycles.samples = 20; s.cycles.use_denoising = False; a, b, l = sys.argv[3].split(';'); a, b = (Vector(map(float, q.split(','))) for q in (a, b)); c = bpy.data.cameras.new('c'); c.lens = float(l); o = bpy.data.objects.new('c', c); bpy.context.collection.objects.link(o); o.location = a; o.rotation_euler = (b - a).to_track_quat('-Z', 'Y').to_euler(); s.camera = o; s.render.resolution_x, s.render.resolution_y = 900, 600; s.render.filepath = sys.argv[4]; s.view_settings.exposure = 1.2
     for m in bpy.data.objects['glows'].data.materials: m.use_nodes = True
     bpy.ops.render.render(write_still=True)
-if __name__ == '__main__': {'add': add, 'bake': bake, 'export': export, 'look': look}[sys.argv[1]]()
+if __name__ == '__main__': {'add': add, 'bake': bake, 'export': export, 'look': look, 'taps': taps}[sys.argv[1]]()

@@ -1297,6 +1297,29 @@ const FAMILY = { celandine: ['Great-Aunt Celandine', 'The medium. She signs ever
   delphine: ['Delphine, my mother', 'Mother. She cut that silhouette herself, from a mirror, with nail scissors. She was proud of the nose.'], obadiah: ['Captain Obadiah Pickman', 'He sailed out of Salem in 1798 and came back with a crate he never opened. It’s in the attic. Still shut.'],
   hieronymus: ['Cousin Hieronymus', 'He went to one of Mr. Crowley’s parties in 1910 and came back with a tattoo and opinions.'], prudence: ['Great-Grandmother Prudence', 'She married at sixteen, buried three husbands, and kept the rings in a jar on the mantel. Labelled.'],
   lucretia: ['Aunt Lucretia', 'Poisoner. Allegedly. Acquitted, definitely. She made wonderful jam.'], josiah: ['Josiah Pickman, 1692', 'He sat on a jury in Salem in 1692. We don’t talk about which way he voted. We don’t talk about him at all, so I’ve put him in the corridor.'] };
+// the pictures hung in crowds on New Year's Eve (tools/dress.py taps puts a hung-<kind> box in room.json for each): drafts for Marie, 1 Jan
+const HUNG = {
+  concert: ['A concert bill: Grand Concert of Vocal and Instrumental Musick', ['Doors at eight. Nobody who went could tell me afterwards what time they left.']],
+  waltz: ['Sheet music, framed: The Midnight Waltz', ['Three beats to the bar. In this house you’ll sometimes hear a fourth.']],
+  nocturne: ['Sheet music, framed: Nocturne for an Empty House', ['It’s written for an empty house. It’s never been played in one. I’ve checked, and there was always somebody.']],
+  dirge: ['Sheet music, framed: A Dirge, in four sharps', ['Four sharps can be a cheerful key or a miserable one. It depends who’s been left what.']],
+  polka: ['Sheet music, framed: The Bone Polka', ['As danced by Persons of Taste. You want loose hips for it. Mr. Bones does it beautifully.']],
+  clefs: ['A treble clef, framed', ['A treble clef. Look at it long enough and it’s an ear.']],
+  lyre: ['A picture of a lyre', ['They say the first lyre was a tortoise shell, strung with gut. Somebody looked at a tortoise and thought of music. I think of soup.']],
+  petunia: ['A botanical plate: Petunia violacea', ['Petunia violacea. She’s sticky. Small flies land on her and never leave, and she doesn’t eat them. That’s where we differ.']],
+  fern: ['A botanical plate: the royal fern', ['Osmunda. It has no flowers, so people decided the seed must be invisible, and that carrying it would make you invisible too. I’ve never met anyone who managed it. I suppose I wouldn’t know.']],
+  poppy: ['A botanical plate: the opium poppy', ['Papaver somniferum. You cut the pod and it weeps, and the weeping is the useful part.']],
+  feather: ['A plate of a peacock’s feather', ['They say a peacock’s feather indoors brings bad luck. This one’s been up for years, and look how well I’m doing.']],
+  moths: ['A case of moths, pinned and labelled', ['One line each, on the labels. It’s as much as most of us get.', 'I didn’t catch them. They came in to the lamp one night and wouldn’t leave. I know how they felt.']],
+  sea: ['A little painting of the sea by moonlight', ['Mine. I paint the sea, and that ship turns up. I’ve stopped asking it where it’s bound.', 'It gets a little darker every year. That’s only the varnish. I’m nearly sure.']],
+  diploma: ['A diploma from the Lantern & Lancet', ['You have to stand very close to read the small print. That’s how they get you.']],
+  instruments: ['A plate of surgeon’s instruments', ['“Of the present day,” it says. It was, when I hung it. Figure three still gets out now and then.']],
+  crest: ['The crest again, in a frame', ['We had it done twice, in case anybody sat down and forgot whose room it was.']],
+  heavens: ['A chart of the heavens', ['A planet, a comet, and some stars that don’t match any sky I know. Celandine says to wait.']],
+  gray: ['A plate from Gray’s Anatomy', ['From Gray’s. Dr. Carter drew these, and Mr. Gray had his name set in smaller type. I say it out loud when I walk by. Carter.', 'Mr. Gray died at thirty-four, of smallpox, nursing his nephew. The nephew lived. I think of that when I’m cross about the type.']],
+  sil: ['A silhouette in an oval frame', ['I don’t know who this is. They came with the frame. I hadn’t the heart to turn them out.', 'Two minutes with the scissors, and it’s the nose that lasts.', 'I bought this one for the frame. Lately it’s begun to look like family.']]
+};
+const hung = (...kinds) => Object.fromEntries(kinds.map(k => ['hung-' + k, HUNG[k]]));
 function linesFor(h) {
   const { R, set, say, pick, chord, chirp, lampLine, woke } = h, note = (type, m, dur, vol, o) => { const P = window.PeculiariumMusic; P.voice(type, P.mtof(m), dur, vol, o); };
   const frame = (t, u) => window.__pbOpen ? say('(Test copy) In the real house this opens: ' + t.toLowerCase() + '.') : h.frame(t, u);
@@ -1394,6 +1417,7 @@ function linesFor(h) {
       sconce: ['The gas brackets', lampLine('sconce', 'Both lit. You can count the wrecks from here.', 'Down, and the whole coast goes with them.')]
     },
     music: {                                                                // word for word from rooms.js, with the same sounds (assets/instruments.js)
+      ...hung('sea', 'concert', 'waltz', 'nocturne', 'sil', 'lyre', 'polka', 'dirge', 'clefs', 'feather', 'fern'),
       piano: ['The player piano. Tap to choose a roll', () => { const P = window.PeculiariumMusic; if (!P) { say('The piano’s still finding its place. Give it a moment.'); return; } h.card('The player piano', P.rolls.map(r => [r[0] + ' (' + r[1] + ')', () => { h.theme(false); P.play(r); say('“' + r[0] + '.” The roll turns, and the keys go down on their own.'); }]).concat([['Stop the roll', () => P.stop()]]), { list: 'ul', head: 'Pick a roll, pump the pedals, and the keys go down by themselves. Atticus finds this restful. Nobody else does.' }); }],
       sheet: ['Sheet music on the piano', ['“Rocked in the Cradle of the Deep.” Atticus sings the low part, very low, very badly.']],
       stool: ['The piano stool', ['It winds up and it winds down. Atticus winds it down. He thinks I haven’t noticed.']],
@@ -1418,6 +1442,7 @@ function linesFor(h) {
       sconce: ['The gas brackets', lampLine('sconce', 'Both lit. The gramophone likes an audience.', 'Down, for the slow movement.')]
     },
     land: {                                                                 // rooms.js first, drafts for the new things
+      ...hung('petunia', 'sea', 'sil', 'poppy', 'fern', 'feather', 'heavens'),
       penny: ['A red door marked PENELOPE, with a press card tucked in the frame', () => { if (h.may('penelope')) { h.step('penny'); return; } say(pick('penny', ['Penelope’s. Locked: she’s out on a story. Her press card stays in the frame so you know whose door it is.', 'She lets people in when she has something to show them. Not yet.'])); }],
       linen: ['The linen cupboard. Tap to open it.', () => linen()],
       seat: ['A window seat with cushions, and books in the base', ['A good place to sit and watch the street. Vesalius thinks so too.', 'The cushion’s warm. Something was just sitting here.', 'The books under the seat are the ones I read twice. The ones I read three times are upstairs.']],
@@ -1459,6 +1484,7 @@ function linesFor(h) {
       book: ['A book by the tub', ['Poe. “The Premature Burial,” in a hot bath. I sleep like the dead.']]
     },
     wing: {
+      ...hung('moths', 'fern', 'sea', 'poppy', 'sil', 'feather', 'gray'),
       corridor: ['The corridor, running on', ['It goes on further than the house is wide. There was a door at the end, for a while. I’ve moved it to the front hall, where a parlor belongs.', 'More rooms down there, for the lodgers to come.']],
       ...Object.fromEntries(Object.entries(FAMILY).map(([k, f]) => ['sil-' + k, ['A silhouette: ' + f[0], [f[1]]]])),
       gasolier: ['The gasolier', lampLine('gas', 'Lit. Lodgers like to see their own keyholes.', 'Out. They’ll find their doors by counting.')],
@@ -1468,6 +1494,7 @@ function linesFor(h) {
     },
     // the Society room (tools/society_bake.py): word for word from rooms.js, but for the wall lamps, the candles when they are out and the gasolier when it is (drafts for Marie)
     society: {
+      ...hung('instruments', 'gray', 'diploma', 'crest', 'poppy', 'moths', 'sil', 'heavens'),
       crest: ['The crest of the Lantern & Lancet', ['A lantern to see by and a lancet to find out. That’s the whole of it. The motto is in Latin and means roughly “we looked.”']],
       table: ['The long table, set for a meeting', ['Places laid for everyone. Nobody sits at the head. That chair is for whoever finds the next story.', 'The candles are always lit before anyone arrives. Nobody admits to lighting them.', 'Mahogany. You can see your face in it, and on meeting nights, other faces.']],
       headchair: ['The chair at the head of the table', ['Empty. It belongs to whoever brings the next story. Sit in it and you’d better have one.']],

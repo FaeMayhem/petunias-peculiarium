@@ -47,7 +47,7 @@
   },
   "hall": {
    "dir": "assets/hall-baked/",
-   "v": "?v=7",
+   "v": "?v=8",
    "name": "The front hall",
    "first": "door",
    "wait": "Through the door…",
@@ -209,7 +209,7 @@
   },
   "music": {
    "dir": "assets/music-baked/",
-   "v": "?v=5",
+   "v": "?v=6",
    "name": "The music room",
    "first": "door",
    "page": "music",
@@ -421,7 +421,7 @@
   },
   "land": {
    "dir": "assets/land-baked/",
-   "v": "?v=2",
+   "v": "?v=3",
    "name": "The landing",
    "first": "door",
    "page": "land",
@@ -577,7 +577,7 @@
   },
   "wing": {
    "dir": "assets/wing-baked/",
-   "v": "?v=2",
+   "v": "?v=3",
    "name": "The Lodger Wing",
    "first": "arch",
    "page": "wing",
@@ -628,7 +628,7 @@
   },
   "society": {
    "dir": "assets/society-baked/",
-   "v": "?v=2",
+   "v": "?v=3",
    "name": "The Society room",
    "first": "door",
    "page": "society",
