@@ -25,9 +25,9 @@ for (const size of Object.keys(T.SIZES)) {
     } finally { await v.close(); }
   });
   test(`the find that comes with an episode is saved and shown in the ledger (${size})`, async () => {
-    const v = await T.visitor(house, size), p = v.page, day = '?scene-day=2027-01-03';   // the day the first one arrives
+    const v = await T.visitor(house, size), p = v.page, day = '?scene-day=2027-01-10';   // the day the second one arrives: the first, in the drawer, has its own test below
     try {
-      await p.goto('/index.html' + day); await p.locator('.st-weekly').first().click(); await p.locator('.specimen-card .wk-art').waitFor();
+      await p.goto('/index.html' + day); await p.locator('.st-weekly:not(.st-wktag)').click(); await p.locator('.specimen-card .wk-art').waitFor();
       assert.ok((await T.saved(p, 'pec-weekly')).salts); await p.locator('.sc-close').click();
       await p.goto('/ledger.html' + day); assert.match(await p.locator('#weekly .jar.got').first().innerText(), /green bottle/i); assert.deepEqual(v.seen.errors, []);
     } finally { await v.close(); }
@@ -55,11 +55,25 @@ test('an episode’s find stays apart from the body game, and tapping it again c
   const had = { splinter: 111 }, organs = { heart: 5 };
   const v = await T.visitor(house, 'phone', { 'pec-specimens': had, 'pec-organs': organs, 'pec-games': { signed: true, house: false, works: true } }), p = v.page;
   try {
-    await p.goto('/index.html?scene-day=2027-01-03'); const b = p.locator('.st-weekly').first(); await b.click(); const first = await T.saved(p, 'pec-weekly');
+    await p.goto('/index.html?scene-day=2027-01-10'); const b = p.locator('.st-weekly:not(.st-wktag)'); await b.click(); const first = await T.saved(p, 'pec-weekly');
     assert.deepEqual(Object.keys(first), ['salts']); await p.locator('.sc-close').click(); await b.click(); assert.deepEqual(await T.saved(p, 'pec-weekly'), first);
     assert.deepEqual(await T.saved(p, 'pec-specimens'), had); assert.deepEqual(await T.saved(p, 'pec-organs'), organs);
     assert.equal(await p.evaluate(() => window.PeculiariumSubject.total()), 2, 'the episode’s find is not a piece of the Subject'); assert.deepEqual(v.seen.errors, []);
   } finally { await v.close(); }
+});
+test('Episode 9’s slide lies in the desk drawer: nothing before its day, then a tag on the drawer, the slide inside, and the same glass as the podcast', async () => {
+  for (const size of ['phone', 'desktop']) {
+    const v = await T.visitor(house, size), p = v.page;
+    try {
+      await p.addInitScript(() => { window.played = []; HTMLMediaElement.prototype.play = function () { window.played.push(this.src); return Promise.resolve(); }; });
+      await p.goto('/index.html?scene-day=2027-01-02'); await p.locator('.st-drawer').waitFor(); assert.equal(await p.locator('.st-weekly').count(), 0);
+      await p.goto('/index.html?scene-day=2027-01-03'); assert.equal(await p.locator('.st-weekly').count(), 1); assert.match(await p.locator('.st-wktag').getAttribute('aria-label'), /No\. 9/);
+      await p.locator('.st-wktag').click(); await p.locator('.soc-drawer .wk-in').click(); await p.locator('.specimen-card .wk-art').waitFor(); await p.locator('.soc-drawer').waitFor({ state: 'detached' });   // the card is not under the drawer
+      assert.match(await p.locator('.specimen-card').innerText(), /microscope slide[\s\S]*Episode 9, The Barrels in the Charles/i);
+      assert.deepEqual(Object.keys(await T.saved(p, 'pec-weekly')), ['slide']); assert.ok((await p.evaluate(() => window.played)).some((s) => /glass-ting\.mp3/.test(s)));
+      await p.locator('.sc-close').click(); await p.goto('/ledger.html?scene-day=2027-01-03'); assert.match(await p.locator('#weekly .jar.got').innerText(), /microscope slide/i); assert.deepEqual(v.seen.errors, []);
+    } finally { await v.close(); }
+  }
 });
 test('a visiting specimen is saved under its month, and the ledger lists it with the ones from before', async () => {
   const v = await T.visitor(house, 'phone', { 'pec-visitors': { '2026-12': 'A silver dime, warm to the touch' } }), p = v.page;

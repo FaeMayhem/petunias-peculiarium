@@ -573,8 +573,8 @@ T['airplant'] = airplant('airplant'); T['airplant-s'] = airplant('airplant-s'); 
 T['musicbox'] = musicbox(False); T['musicbox-open'] = musicbox(True)
 
 def salts():
-    """the green smelling-salts bottle, Episode 9's find (21 Dec 2026): ribbed green glass, a silver collar, a round ground-glass
-    stopper, a small paper label. It stands on the study desk from 3 January (assets/weekly.js)"""
+    """the green smelling-salts bottle, Episode 10's find (21 Dec 2026): ribbed green glass, a silver collar, a round ground-glass
+    stopper, a small paper label. It stands on the study desk from 10 January (assets/weekly.js)"""
     s = reset(); g = (.16, .62, .32)
     gm = glass(g, rough=.04)
     body = lathe([(.0, 0), (.030, 0), (.034, .004), (.034, .085), (.030, .096), (.016, .106), (.014, .112), (.014, .124), (.0, .124)], (0, 0, 0), gm, segs=96)
