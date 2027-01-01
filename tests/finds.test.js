@@ -47,7 +47,7 @@ test('finds made in two open tabs are both kept', async () => {
   const v = await T.visitor(house, 'phone'), a = v.page, b = await v.ctx.newPage();
   try {
     await a.goto('/episodes/ep01-forty-feet-down.html'); await b.goto('/episodes/ep02-lady-in-black.html');
-    await a.locator('.keyhole').click(); await b.locator('.keyhole').click();
+    await a.locator('.keyhole:not(.visiting)').click(); await b.locator('.keyhole:not(.visiting)').click();
     assert.deepEqual(Object.keys(await T.saved(a, 'pec-specimens')).sort(), ['lantern', 'splinter']);
   } finally { await v.close(); }
 });
