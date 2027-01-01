@@ -66,7 +66,7 @@ for (const size of Object.keys(T.SIZES)) {
 /* Rooms that aren't released: shut to visitors by every way in, open to beta testers with a note. A tester is a Society member Marie ticked. */
 const KEYED = { 'pec-housekey': '1', 'pec-games': SIGNED };
 const member = (more) => Object.assign({ 'pec-member': 'test-token', 'pec-member-info': Object.assign({ id: 1, name: 'T.', shown: 'initials', pattern: 'willow', room: {}, jars: {}, rank: 0, painted: true }, more) }, KEYED);
-const NOT_YET = ['penelope', 'occult', 'astro', 'beyond', 'refuge1871', 'street1871', 'refuge'].concat(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date()) < '2027-01-03' ? ['tunnels'] : []);
+const NOT_YET = ['penelope', 'occult', 'astro', 'beyond', 'refuge1871', 'street1871', 'refuge'].concat(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date()) < '2027-01-10' ? ['tunnels'] : []);
 async function byAddress(keep, r) {
   const v = await T.visitor(house, 'phone', keep);
   try {

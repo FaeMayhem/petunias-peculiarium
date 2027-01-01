@@ -264,7 +264,7 @@
    "page": "library",
    "wait": "Into the library…",
    "scripts": [
-    "assets/shelves.js?v=7"
+    "assets/shelves.js?v=8"
    ],
    "lamps": {
     "gas": "Gasolier",
@@ -634,7 +634,7 @@
    "page": "society",
    "wait": "The cupboard swings out from the wall…",
    "scripts": [
-    "assets/shelves.js?v=7"
+    "assets/shelves.js?v=8"
    ],
    "lamps": {
     "gas": "Gasolier",
@@ -947,7 +947,7 @@
    "page": "occult",
    "wait": "The chain falls loose for you. The case swings back…",
    "scripts": [
-    "assets/shelves.js?v=7"
+    "assets/shelves.js?v=8"
    ],
    "lamps": {
     "lantern": "Hanging lantern",
@@ -1250,11 +1250,14 @@
   },
   "kitchen": {
    "dir": "assets/kitchen-baked/",
-   "v": "?v=2",
+   "v": "?v=3",
    "name": "The kitchen",
    "first": "baize",
    "page": "kitchen",
    "wait": "Through the baize door…",
+   "scripts": [
+    "assets/shelves.js?v=8"
+   ],
    "lamps": {
     "fire": "The range",
     "lamp": "Kerosene lamp",
@@ -1330,13 +1333,13 @@
     "tops": {
      "things": 0.0491,
      "shell": 0.04518,
-     "loose": 0.08075
+     "loose": 0.11407
     }
    }
   },
   "pantry": {
    "dir": "assets/pantry-baked/",
-   "v": "?v=3",
+   "v": "?v=4",
    "name": "The pantry",
    "first": "kitchendoor",
    "page": "kitchen",

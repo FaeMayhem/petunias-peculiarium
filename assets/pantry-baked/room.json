@@ -17,6 +17,12 @@
   3.2
  ],
  "mats": {
+  "almond": {
+   "rough": 0.5,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
   "bakedcrust": {
    "rough": 0.62,
    "metal": 0.0,
@@ -37,6 +43,12 @@
   },
   "binwood": {
    "rough": 0.7,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "birdclaw": {
+   "rough": 0.35,
    "metal": 0.0,
    "coat": 0.0,
    "sheen": 0.0
@@ -77,10 +89,40 @@
    "coat": 1.0,
    "sheen": 0.0
   },
+  "codpupil": {
+   "rough": 0.08,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "currant": {
+   "rough": 0.35,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "eelskin": {
+   "rough": 0.18,
+   "metal": 0.0,
+   "coat": 0.8,
+   "sheen": 0.0
+  },
   "enamelblue": {
    "rough": 0.2,
    "metal": 0.0,
    "coat": 0.7,
+   "sheen": 0.0
+  },
+  "fisheye2": {
+   "rough": 0.1,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "fridgewhite": {
+   "rough": 0.14,
+   "metal": 0.0,
+   "coat": 0.8,
    "sheen": 0.0
   },
   "glow_electric_bulb": {
@@ -143,10 +185,28 @@
    "coat": 0.4,
    "sheen": 0.0
   },
+  "piedishwhite": {
+   "rough": 0.18,
+   "metal": 0.0,
+   "coat": 0.7,
+   "sheen": 0.0
+  },
   "pieenamel": {
    "rough": 0.16,
    "metal": 0.0,
    "coat": 0.8,
+   "sheen": 0.0
+  },
+  "pigeoncrust": {
+   "rough": 0.38,
+   "metal": 0.0,
+   "coat": 0.4,
+   "sheen": 0.0
+  },
+  "pigeonfoot": {
+   "rough": 0.5,
+   "metal": 0.0,
+   "coat": 0.1,
    "sheen": 0.0
   },
   "porcelain": {
@@ -185,6 +245,18 @@
    "coat": 0.0,
    "sheen": 0.0
   },
+  "sponge": {
+   "rough": 0.65,
+   "metal": 0.0,
+   "coat": 0.1,
+   "sheen": 0.0
+  },
+  "trotterskin": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.6,
+   "sheen": 0.0
+  },
   "turnipskin": {
    "rough": 0.4,
    "metal": 0.0,
@@ -218,7 +290,7 @@
    "electric": 3.78213
   },
   "loose": {
-   "electric": 0.83887
+   "electric": 0.86377
   }
  },
  "lights": {
@@ -1020,6 +1092,28 @@
     0.0,
     0.873
    ]
+  },
+  "slate-3": {
+   "box": [
+    -0.236,
+    0.449,
+    0.316,
+    0.671,
+    0.891,
+    1.057
+   ],
+   "alt": "slate"
+  },
+  "slate-4": {
+   "box": [
+    -0.248,
+    0.454,
+    0.367,
+    0.683,
+    0.891,
+    1.162
+   ],
+   "alt": "slate"
   }
  }
 }

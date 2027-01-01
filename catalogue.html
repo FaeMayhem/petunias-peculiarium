@@ -101,7 +101,7 @@
     var insider = curator; try { var mi = JSON.parse(localStorage.getItem('pec-member-info') || 'null'); if (mi && mi.tester && localStorage.getItem('pec-member')) insider = true; } catch (e) {}
     function shutYet(r) {
       if (insider) return false;
-      return r === 'penelope' || (r === 'tunnels' && new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date()) < '2027-01-03');
+      return r === 'penelope' || (r === 'tunnels' && new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date()) < '2027-01-10');
     }
     function goLink(p) { return p.link || ('./?room=' + p.room); }
     function cardHTML(c) {
@@ -149,7 +149,7 @@
     });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') open.hidden = true; });
     search.addEventListener('input', function () { q = search.value.trim().toLowerCase(); render(); });
-    fetch('data/catalogue.json?v=1').then(function (r) { return r.json(); }).then(function (j) {
+    fetch('data/catalogue.json?v=2').then(function (r) { return r.json(); }).then(function (j) {
       all = j.cards; all.forEach(function (c) { byId[c.id] = c; });
       cab.innerHTML = DRAWERS.map(function (d) {
         var n = all.filter(visible).filter(function (c) { return inDrawer(c, d[0]); }).length;

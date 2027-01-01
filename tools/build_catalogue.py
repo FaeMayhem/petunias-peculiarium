@@ -14,7 +14,7 @@ JS = open(os.path.join(ROOT, 'assets/rooms.js'), encoding='utf-8').read()
 
 # rooms that only Petunia's own devices can enter (and those that open on a date)
 CURATOR = {'private', 'occult', 'astro', 'beyond', 'celkitchen'}
-OPENS = {'tunnels': 'Opens 3 January 2027, with Episode 9.'}
+OPENS = {'tunnels': 'Opens 10 January 2027, with Episode 10.'}
 
 # ---------------------------------------------------------------- the rooms
 FIRST = {k: v.replace("\\'", "'") for k, v in re.findall(r"\n    (\w+): '((?:[^'\\\\]|\\\\.)+)',?", JS[JS.index('var FIRST = {'): JS.index('};', JS.index('var FIRST = {'))])}

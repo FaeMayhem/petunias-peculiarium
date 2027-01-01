@@ -20,7 +20,7 @@
     var sj = document.createElement("script"); sj.src = root + "assets/subject.js?v=7"; sj.async = false; document.head.appendChild(sj);
     var nj = document.createElement("script"); nj.src = root + "assets/notebook.js?v=4"; nj.async = false; if (ONLY) nj.setAttribute("data-place", me.getAttribute("data-notebook-only")); document.head.appendChild(nj);   // the lodger's notebook, on every page
     if (ONLY) return;
-    var bj = document.createElement("script"); bj.src = root + "assets/shelves.js?v=7"; bj.async = false; document.head.appendChild(bj);
+    var bj = document.createElement("script"); bj.src = root + "assets/shelves.js?v=8"; bj.async = false; document.head.appendChild(bj);
     var mj = document.createElement("script"); mj.src = root + "assets/motion.js?v=1"; mj.async = true; document.head.appendChild(mj);
   })();
   var html = document.documentElement;
