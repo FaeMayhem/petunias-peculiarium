@@ -1528,6 +1528,82 @@
      "The urn"
     ]
    ]
+  },
+  "lab": {
+   "dir": "assets/lab-baked/",
+   "v": "?v=1",
+   "name": "The laboratory",
+   "first": "stairs",
+   "page": "lab",
+   "wait": "Down to the cellar…",
+   "lamps": {
+    "lamp": "Operating lamp",
+    "bench": "Bench lamp",
+    "fire": "The furnace"
+   },
+   "lit": [
+    "lamp",
+    "bench",
+    "fire",
+    "stair"
+   ],
+   "fixed": [
+    "stair"
+   ],
+   "doors": {
+    "stairs": {
+     "to": "hall",
+     "at": "cellar",
+     "label": "The stairs, up to the hall"
+    }
+   },
+   "arrive": {
+    "stairs": "stairs",
+    "tunneldoor": "tunneldoor"
+   },
+   "out": "stairs",
+   "bright": 1.3,
+   "spots": {
+    "bottle": [
+     -2.3,
+     1.02,
+     0.93
+    ]
+   }
+  },
+  "tunnels": {
+   "dir": "assets/tunnels-baked/",
+   "v": "?v=1",
+   "name": "Atticus’s tunnels",
+   "first": "steps",
+   "page": "tunnels",
+   "wait": "Down the steps…",
+   "lamps": {
+    "fire": "The furnace",
+    "wall": "The bulb",
+    "candle": "The candle"
+   },
+   "lit": [
+    "fire",
+    "wall",
+    "candle",
+    "stair"
+   ],
+   "fixed": [
+    "stair"
+   ],
+   "doors": {
+    "steps": {
+     "to": "lab",
+     "at": "tunneldoor",
+     "label": "The steps, up to the laboratory"
+    }
+   },
+   "arrive": {
+    "steps": "steps"
+   },
+   "out": "steps",
+   "bright": 1.15
   }
  }
 }
