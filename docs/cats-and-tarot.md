@@ -227,7 +227,7 @@ A flat version of all this is already working in the `roku-link` repo: `channel/
 - The same, second tap: "My aunt would have had your fortune done before your coat was off. I'm only tidying."
 - The Star: "That one's always on top. I've stopped putting it back."
 - Where the deck came from: "It was on the table one morning. I've asked everyone in the house. I've asked some of them twice."
-- Tommy, after the canary: "He's been planning that since Tuesday."
+- Tommy, after the canary: "He's been planning that all week. Caruso has been planning it longer."
 - Paws from under something: "Don't put your hand down there. I don't say that about most things in this house."
 - A cat on the mantel: "He knows he's not allowed up there. That's why he's up there."
 - Tommy and the tentacle: "They've never been introduced. I think it's going rather well."
