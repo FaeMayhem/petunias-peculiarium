@@ -1,4 +1,4 @@
-# The cats, their tree and beds, and the tarot table
+# The cats, their tree and beds, and the fortune-telling room
 
 Asked for by Marie on 2 January 2027. She wants all three cats, the cat tree, the beds and the tarot deck in Petunia's house. **It has to be done in real 3D**, to the same standard as the other rebuilt rooms: modelled, with real materials, and the light baked.
 
@@ -12,13 +12,13 @@ They were first made as flat cartoons for her Roku Link app, which is a separate
 |---|---|---|
 | 1. Tommy, Yin and Vesalius | Front parlor first, then other rooms | New sculpts, a fur method, baked as `loose` things |
 | 2. Cat tree, three beds, hearth rug | Front parlor | New furniture, added to the saved scene |
-| 3. Tarot table and a working deck | Celandine's astrology room | A table, a deck, a page for readings, added to the saved scene |
+| 3. Madame Verdigris, and a working tarot deck | Celandine's astrology room | The automaton in her cabinet, the deck, a page for readings, added to the saved scene |
 
 What's ready to use:
 
 - `assets/tarot/0.jpg` to `77.jpg`, `back.jpg`, `suits.jpg`, `title.jpg`: the cards, trimmed, 550 x 950. Marie has them at 600 dpi if a close-up needs more.
 - `assets/tarot/tarot.json`: every card's name and both meanings, eleven spreads with where each card lies, and what every card says in each place of the two house spreads.
-- `docs/cats-and-tarot/cats-drawn.jpg`: the three cats' markings. `beds-and-tree.jpg`: the furniture. `whole-deck.jpg`: all 78 cards.
+- `docs/cats-and-tarot/cats-drawn.jpg`: the three cats' markings. `beds-and-tree.jpg`: the furniture. `whole-deck.jpg`: all 78 cards. `madame-verdigris.jpg`: the automaton.
 - Marie's own photos of Tommy and Yin are at the end of the Claude doc "Peculiarium house: fix list". **Work from the photos.** They're her real cats. Keep the photos out of this repo, which is public.
 
 ## 1. The cats
@@ -103,25 +103,56 @@ Put cat hair on the velvet, pulls in the rope, and a flattened place on the top 
 
 **Tommy's dish:** blue enamel with his name on it. Always two bites gone.
 
-## 3. The tarot table
+## 3. The fortune-telling room
 
-**Where:** Celandine's astrology room, 14 ft 5 in square. The middle of the floor is taken: the brass sun there is something people tap. The south-west corner, behind you to the left as you come in, looks free in `SOLID` in `tools/astro_bake.py`. About x -1.4, y -1.5. The brass sphere at (-1.5, -0.6) leaves about 6 inches between it and the table, and the shelf of meteorites is on the wall above. Add a stand for it, looking down at the table:
+**Decided by Marie, 2 January 2027:**
 
-`'tarot': ((-.75, -.95, 1.5), (-1.4, -1.5, .74), 50)`
+- It all goes in Celandine's astrology room (`astro`; Marie also calls it the astronomy room). The whole room should be about telling fortunes.
+- Nobody knows where the deck came from. It appeared.
+- Madame Verdigris reads the cards, as a 3D automaton.
+- Petunia calls herself a woman of science and dismisses all of it. She enjoys the cards anyway, and likes looking at them, because they make her think of her aunt.
 
-**What to build**
+Most of the room already suits this: the twelve signs on the ceiling, the brass sun in the floor, the horoscope wheel, the ephemeris and the charts. Keep every one. Celandine's telescope and her real sky are what she told fortunes from. Spirits stay next door in the séance parlor.
 
-- **Table:** round, 30 in across, 29 in high, on a turned stem. `PM.tripod_table((x, y, 0), .38, .74, wood)` is nearly it. The legs are made for a smaller top, so spread them or it will look as if it's about to fall over.
-- **Cloth:** midnight-blue velvet with a worn gold fringe, hanging 9 in.
-- **Deck:** 78 cards, 2.75 x 4.75 in, rounded corners. The stack is about 1 in high and not quite square, face down.
-- **Beside it:** the deck's box with `title.jpg` on the lid, `suits.jpg` leaning against the candle, and a candle in brass. One chair, pulled out.
-- **On the cloth when nobody's playing:** three cards, face up, different each day.
+### Where things go
 
-Thirty inches is enough for the widest spread. The Celtic Cross needs about 15 x 21 in and the Horseshoe about 18 x 17.
+The room is 14 ft 5 in square with its door in the south wall. The numbers are metres, as in `assets/astro-baked/room.json`. This layout is a suggestion, so try it in small test pictures first.
+
+- **Madame Verdigris's cabinet: south-east corner,** her back to the east wall, about x 1.0 to 2.2, y -2.1 to -1.34. It's clear of the door and stops just short of the desk. It will cover `chart0`, so move that chart and its tap to clear wall.
+- **A small round table and a chair: south-west corner,** about x -1.4, y -1.5. This is where Petunia looks at the cards by herself. `PM.tripod_table` will do at about 20 in across. Mind the brass sphere at (-1.5, -0.6) and the meteorite shelf on the wall above.
+- The middle of the floor stays clear for the brass sun.
+- Add stands facing each, `verdigris` and `cards`, and add both pieces to `solid`.
+
+### Madame Verdigris
+
+A clockwork fortune teller of about 1890, half figure, in a glazed cabinet. `docs/cats-and-tarot/madame-verdigris.jpg` shows the cartoon one. Take her colours, her cabinet and her character from it, not her drawing style.
+
+- **Cabinet:** walnut, 30 in wide, about 5 ft 8 in tall. An arched top with small bulbs round it, a brass moon, purple velvet behind her, her name in gilt on glass, a coin slot and a ticket slot. In front of the glass, a counter 30 in wide and 22 in deep, covered in midnight-blue velvet. The cards are dealt there, and it holds the widest spread.
+- **Her head and hands:** glazed porcelain, faintly cracked, one chip at the jaw. Painted brows and cheeks. Blown-glass eyes. Real-looking hair in heavy blonde ringlets; see the project note "Petunia hair – Blender groom method".
+- **Her dress:** teal silk with puffed sleeves, lace and ruffles in verdigris, mauve and gold. Look up dress of about 1890 before designing it. Build it in real layers that hang on a body, as Marie asked for Petunia's.
+- **What moves:** make each of these a `loose()` piece with its own pivot. Head (turns and tips), eyelids, eyes, jaw on a hinge, right forearm, chest (a slow breath), and two gears.
+- **How she moves:** small, slightly late, with a stop at the end of each movement, like clockwork. Her jaw moves when her words appear. Her hand lifts as each card is laid.
+- **When nobody has woken her:** still, eyes shut, bulbs out, nothing running. Tap her and the bulbs come up one after another, she breathes in, and her eyes open. When the visitor leaves she's simply asleep again next time.
+- Under calm motion she opens her eyes and stays still.
+- Sounds, all recorded and quiet: a key winding, gears, a bellows, a card on velvet.
+
+### Three ways to have your fortune told
+
+1. **The cards,** with Madame Verdigris. How it works is below.
+2. **The stars.** Choose a sign on the floor's brass sun or the wheel, and she reads today's real sky for it. Marie wants real astrology, so the planets must be where they truly are. The working is in the `roku-link` repo, in `channel/components/arcade/oracle.brs`.
+3. **A ticket.** One tap, and a printed fortune comes out of the slot. The fortunes are in the same place, in `oracle.json`.
+
+### The deck
+
+- 78 cards, 2.75 x 4.75 in, rounded corners, in a stack about 1 in high and not quite square.
+- Its box has `title.jpg` on the lid. `suits.jpg` leans against a brass candlestick.
+- When nobody is having a reading, the deck is on the small table in the south-west corner with a few cards face up, as if someone has just got up. Change them every day. The Star is always one of them. It shows Celandine.
+- The chair there is not Celandine's. Nobody sits in hers.
+- The cards show things from long after Celandine died in 1871. Never explain it.
 
 **How a reading works**
 
-1. Tap the deck. The view moves to the `tarot` stand and a list of spreads opens: big buttons, single taps, no dragging or holding, and no time limits.
+1. Tap Madame Verdigris or the deck. The view moves to her counter and a list of spreads opens: big buttons, single taps, no dragging or holding, and no time limits.
 2. Draw without repeats. One card in three comes up upside down. Offer a setting to keep them all upright.
 3. Lay the cards face down, one at a time. Use real thin boxes with rounded corners, `back.jpg` on one side and the card on the other. Load only the pictures that were drawn, never all 78.
 4. The visitor taps a card, or a **Next card** button. It lifts, turns and settles. Under calm motion it just changes.
@@ -142,21 +173,34 @@ Keep what people ask the cards private. Don't log it or send it anywhere.
 
 A flat version of all this is already working in the `roku-link` repo: `channel/components/arcade/oracle.brs`, from `layOut` to `turn`. The spreads' shapes and the order of events can be copied from there.
 
+## Petunia's lines
+
+**Approved by Marie, 2 January 2027:**
+
+- The deck: "Seventy-eight pictures and a great deal of nerve. I counted them twice. The second time there were seventy-nine."
+- The empty chair: "Sit, if you must. It will tell you something you already knew, and you'll thank it."
+- The Death card: "People always gasp at that one. I've never seen why."
+- The cat tree: "It was meant to be one shelf."
+- Tommy's dish: "He's eaten two bites. That's supper. Don't argue with him, I've tried."
+- Yin: "You may look. That's the arrangement."
+
+**New drafts, not approved yet.** They come from what Marie said about Petunia and her aunt. Petunia never says outright that she misses her.
+
+- The cards on the small table: "I like the pictures. I don't ask them anything."
+- The same, second tap: "My aunt would have had your fortune done before your coat was off. I'm only tidying."
+- The Star: "That one's always on top. I've stopped putting it back."
+- Where the deck came from: "It was on the table one morning. I've asked everyone in the house. I've asked some of them twice."
+- Madame Verdigris: "Springs, a bellows, and a very good wig. I've had the back off her. There's nothing in there that could know about Tuesday."
+
 ## For Marie to decide
 
-1. **Whose deck is it?** Celandine died in 1871, and the cards show an 1883 dime, a gramophone and Petunia's hat. So it can't simply be hers. One idea: it turned up on her table long after, and nobody in the house admits to buying it.
-2. **Who reads the cards?** The meanings were written for Madame Verdigris, the clockwork fortune teller on the Roku. Marie said on 31 December that Petunia needs a Victorian automaton somewhere, and it has no place yet. This could be her: a porcelain face, glass eyes, real hair, a jaw on a hinge, and breath. Or there's no reader, and the words are on a card.
-3. **What Petunia says about it.** She doesn't believe in any of this. Drafts to change or throw out:
-   - The deck: "Seventy-eight pictures and a great deal of nerve. I counted them twice. The second time there were seventy-nine."
-   - The empty chair: "Sit, if you must. It will tell you something you already knew, and you'll thank it."
-   - The Death card: "People always gasp at that one. I've never seen why."
-   - The cat tree: "It was meant to be one shelf."
-   - Tommy's dish: "He's eaten two bites. That's supper. Don't argue with him, I've tried."
-   - Yin: "You may look. That's the arrangement."
+1. Which side of the parlor fire the cat tree goes on (part 2).
+2. The five new drafts above.
+3. Where Madame Verdigris came from. Suggested, not agreed: she turned up with the deck, and the cabinet is wider than the stairs.
 
 ## When a part is done
 
-- Run the tests, and add one that opens the tarot table, deals a Celtic Cross and turns all ten cards.
+- Run the tests, and add one that wakes Madame Verdigris, deals a Celtic Cross and turns all ten cards.
 - Look at it on a phone. Most visitors are on one.
 - Check what it adds to the download. The cards are 6 MB altogether, and a reading should fetch well under 1 MB of them.
 - Add the new files and saved names to `docs/code-map.md`, and the new things to the catalogue and the credits.
