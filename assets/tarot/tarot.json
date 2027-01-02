@@ -1,0 +1,2379 @@
+{
+ "about": "The Peculiarium tarot. Drawn 2 Jan 2027. x and y count in cards: 1 across is a card width and a bit, 1 down is a card height and a bit. turned = laid across the one before.",
+ "cardInches": [
+  2.75,
+  4.75
+ ],
+ "cards": [
+  {
+   "id": 0,
+   "name": "The Fool",
+   "picture": "0.jpg",
+   "suit": null,
+   "old": null,
+   "rank": null,
+   "upright": "Go before you feel ready. You have packed enough.",
+   "upsideDown": "You're leaping to get away from something. Look at what it is first."
+  },
+  {
+   "id": 1,
+   "name": "The Magician",
+   "picture": "1.jpg",
+   "suit": null,
+   "old": null,
+   "rank": null,
+   "upright": "Every tool you need is already on the table. Start tonight.",
+   "upsideDown": "Somebody is putting on a show. Watch their hands."
+  },
+  {
+   "id": 2,
+   "name": "The High Priestess",
+   "picture": "2.jpg",
+   "suit": null,
+   "old": null,
+   "rank": null,
+   "upright": "You already know the answer. You've known since about Tuesday.",
+   "upsideDown": "You've been talking yourself out of a good hunch."
+  },
+  {
+   "id": 3,
+   "name": "The Empress",
+   "picture": "3.jpg",
+   "suit": null,
+   "old": null,
+   "rank": null,
+   "upright": "Good food, soft blankets, things that grow. Take all of it.",
+   "upsideDown": "You're looking after everyone in the house except you."
+  },
+  {
+   "id": 4,
+   "name": "The Emperor",
+   "picture": "4.jpg",
+   "suit": null,
+   "old": null,
+   "rank": null,
+   "upright": "Make the rule and keep it. Somebody has to be in charge.",
+   "upsideDown": "Somebody is being bossy. It may be you."
+  },
+  {
+   "id": 5,
+   "name": "The Hierophant",
+   "picture": "5.jpg",
+   "suit": null,
+   "old": null,
+   "rank": null,
+   "upright": "Ask the person who has done this forty years. They'd love to tell you.",
+   "upsideDown": "The usual way won't do this time. Break with it politely."
+  },
+  {
+   "id": 6,
+   "name": "The Lovers",
+   "picture": "6.jpg",
+   "suit": null,
+   "old": null,
+   "rank": null,
+   "upright": "Two of you, one choice. Pick the one you'd brag about.",
+   "upsideDown": "You want two things that can't share a shelf."
+  },
+  {
+   "id": 7,
+   "name": "The Chariot",
+   "picture": "7.jpg",
+   "suit": null,
+   "old": null,
+   "rank": null,
+   "upright": "Hold on tight and steer. Speed is on your side.",
+   "upsideDown": "You're going very fast in no direction at all."
+  },
+  {
+   "id": 8,
+   "name": "Strength",
+   "picture": "8.jpg",
+   "suit": null,
+   "old": null,
+   "rank": null,
+   "upright": "Gentleness will do it. You can't wrestle a cat into liking you.",
+   "upsideDown": "You're more tired than you admit. Sit down before you fall down."
+  },
+  {
+   "id": 9,
+   "name": "The Hermit",
+   "picture": "9.jpg",
+   "suit": null,
+   "old": null,
+   "rank": null,
+   "upright": "Shut the door and put the kettle on. You'll hear yourself think.",
+   "upsideDown": "You've been alone with this long enough. Tell somebody."
+  },
+  {
+   "id": 10,
+   "name": "Wheel of Fortune",
+   "picture": "10.jpg",
+   "suit": null,
+   "old": null,
+   "rank": null,
+   "upright": "It's turning your way. Be standing where it can find you.",
+   "upsideDown": "A run of bad luck, and it does end. Don't bet the house meanwhile."
+  },
+  {
+   "id": 11,
+   "name": "Justice",
+   "picture": "11.jpg",
+   "suit": null,
+   "old": null,
+   "rank": null,
+   "upright": "Tell it straight and it will come back to you straight.",
+   "upsideDown": "Something's unfair and you've been polite about it. Stop that."
+  },
+  {
+   "id": 12,
+   "name": "The Hanged Man",
+   "picture": "12.jpg",
+   "suit": null,
+   "old": null,
+   "rank": null,
+   "upright": "Wait. Look at it upside down. It makes more sense that way.",
+   "upsideDown": "You're waiting for permission nobody is going to send."
+  },
+  {
+   "id": 13,
+   "name": "Death",
+   "picture": "13.jpg",
+   "suit": null,
+   "old": null,
+   "rank": null,
+   "upright": "Something's finished. Bury it nicely and go home for supper. No one is dying, dear.",
+   "upsideDown": "You keep digging up a thing you've already buried."
+  },
+  {
+   "id": 14,
+   "name": "Temperance",
+   "picture": "14.jpg",
+   "suit": null,
+   "old": null,
+   "rank": null,
+   "upright": "A little of this, a little of that. Don't pour it all at once.",
+   "upsideDown": "Too much of something. You know which thing."
+  },
+  {
+   "id": 15,
+   "name": "The Devil",
+   "picture": "15.jpg",
+   "suit": null,
+   "old": null,
+   "rank": null,
+   "upright": "You could put it down any time. The chain has never been locked.",
+   "upsideDown": "You've got one foot out of a bad habit. Bring the other."
+  },
+  {
+   "id": 16,
+   "name": "The Tower",
+   "picture": "16.jpg",
+   "suit": null,
+   "old": null,
+   "rank": null,
+   "upright": "It was going to fall anyway. Better now, while you're awake.",
+   "upsideDown": "You've been holding up a wall that wants to come down."
+  },
+  {
+   "id": 17,
+   "name": "The Star",
+   "picture": "17.jpg",
+   "suit": null,
+   "old": null,
+   "rank": null,
+   "upright": "The worst is behind you. Drink some water and look up.",
+   "upsideDown": "You've stopped hoping out loud. Start again, quietly."
+  },
+  {
+   "id": 18,
+   "name": "The Moon",
+   "picture": "18.jpg",
+   "suit": null,
+   "old": null,
+   "rank": null,
+   "upright": "Things look stranger at night. Decide in the morning.",
+   "upsideDown": "The fog's lifting. You'll feel silly about what scared you."
+  },
+  {
+   "id": 19,
+   "name": "The Sun",
+   "picture": "19.jpg",
+   "suit": null,
+   "old": null,
+   "rank": null,
+   "upright": "A good plain happy day. Lie in it, belly up.",
+   "upsideDown": "It's still a good day. You're just squinting."
+  },
+  {
+   "id": 20,
+   "name": "Judgement",
+   "picture": "20.jpg",
+   "suit": null,
+   "old": null,
+   "rank": null,
+   "upright": "You're being called to something. You've heard it twice now.",
+   "upsideDown": "You've been harder on yourself than any jury would be."
+  },
+  {
+   "id": 21,
+   "name": "The World",
+   "picture": "21.jpg",
+   "suit": null,
+   "old": null,
+   "rank": null,
+   "upright": "Finished, and done well. Take your bow before the next thing.",
+   "upsideDown": "One last bit left undone. It would take you an afternoon."
+  },
+  {
+   "id": 22,
+   "name": "Ace of Jars",
+   "picture": "22.jpg",
+   "suit": "Jars",
+   "old": "Ace of Cups",
+   "rank": 1,
+   "upright": "A new feeling turns up. Let it in, it's wiped its feet.",
+   "upsideDown": "You're pouring from an empty jar. Fill yours first."
+  },
+  {
+   "id": 23,
+   "name": "Two of Jars",
+   "picture": "23.jpg",
+   "suit": "Jars",
+   "old": "Two of Cups",
+   "rank": 2,
+   "upright": "Somebody likes you precisely as much as you like them.",
+   "upsideDown": "The two of you are having different conversations."
+  },
+  {
+   "id": 24,
+   "name": "Three of Jars",
+   "picture": "24.jpg",
+   "suit": "Jars",
+   "old": "Three of Cups",
+   "rank": 3,
+   "upright": "A night with friends and too much laughing. Go.",
+   "upsideDown": "Three's a crowd this week. Pick one of them."
+  },
+  {
+   "id": 25,
+   "name": "Four of Jars",
+   "picture": "25.jpg",
+   "suit": "Jars",
+   "old": "Four of Cups",
+   "rank": 4,
+   "upright": "You're bored with what's offered. Look again at the fourth one.",
+   "upsideDown": "The sulk is over. You're hungry again. Good."
+  },
+  {
+   "id": 26,
+   "name": "Five of Jars",
+   "picture": "26.jpg",
+   "suit": "Jars",
+   "old": "Five of Cups",
+   "rank": 5,
+   "upright": "Three jars spilled, two still standing. Count those.",
+   "upsideDown": "You've mopped up. You can stop apologizing to the floor."
+  },
+  {
+   "id": 27,
+   "name": "Six of Jars",
+   "picture": "27.jpg",
+   "suit": "Jars",
+   "old": "Six of Cups",
+   "rank": 6,
+   "upright": "Someone from the old days, and a kindness from them.",
+   "upsideDown": "The past had worse plumbing than you remember."
+  },
+  {
+   "id": 28,
+   "name": "Seven of Jars",
+   "picture": "28.jpg",
+   "suit": "Jars",
+   "old": "Seven of Cups",
+   "rank": 7,
+   "upright": "Too many pretty choices, and half of them are fog.",
+   "upsideDown": "You've finally picked one. Now don't peek at the others."
+  },
+  {
+   "id": 29,
+   "name": "Eight of Jars",
+   "picture": "29.jpg",
+   "suit": "Jars",
+   "old": "Eight of Cups",
+   "rank": 8,
+   "upright": "Walk away from a thing that's fine but isn't enough.",
+   "upsideDown": "You keep going back to check if it's changed. It hasn't."
+  },
+  {
+   "id": 30,
+   "name": "Nine of Jars",
+   "picture": "30.jpg",
+   "suit": "Jars",
+   "old": "Nine of Cups",
+   "rank": 9,
+   "upright": "You get your wish. Yes, that one.",
+   "upsideDown": "You got what you wanted and now you want a different one."
+  },
+  {
+   "id": 31,
+   "name": "Ten of Jars",
+   "picture": "31.jpg",
+   "suit": "Jars",
+   "old": "Ten of Cups",
+   "rank": 10,
+   "upright": "Everybody home, everybody fed, nobody shouting.",
+   "upsideDown": "The family's out of tune. Somebody has to sing first."
+  },
+  {
+   "id": 32,
+   "name": "Page of Jars",
+   "picture": "32.jpg",
+   "suit": "Jars",
+   "old": "Page of Cups",
+   "rank": 11,
+   "upright": "A small surprise, probably with fur on.",
+   "upsideDown": "Somebody's being a baby about it. Possibly you."
+  },
+  {
+   "id": 33,
+   "name": "Knight of Jars",
+   "picture": "33.jpg",
+   "suit": "Jars",
+   "old": "Knight of Cups",
+   "rank": 12,
+   "upright": "An invitation arrives with flowers and very little planning.",
+   "upsideDown": "Lovely words, no follow-through. Wait for the deed."
+  },
+  {
+   "id": 34,
+   "name": "Queen of Jars",
+   "picture": "34.jpg",
+   "suit": "Jars",
+   "old": "Queen of Cups",
+   "rank": 13,
+   "upright": "You understand people without their saying so. Use it kindly.",
+   "upsideDown": "You've soaked up everyone's mood. Wring yourself out."
+  },
+  {
+   "id": 35,
+   "name": "King of Jars",
+   "picture": "35.jpg",
+   "suit": "Jars",
+   "old": "King of Cups",
+   "rank": 14,
+   "upright": "Calm in a storm. People will steer by you.",
+   "upsideDown": "All that calm is a lid. Something's boiling."
+  },
+  {
+   "id": 36,
+   "name": "Ace of Lanterns",
+   "picture": "36.jpg",
+   "suit": "Lanterns",
+   "old": "Ace of Wands",
+   "rank": 1,
+   "upright": "A spark. Do something with it before breakfast.",
+   "upsideDown": "It's a damp match. Dry it off and try next week."
+  },
+  {
+   "id": 37,
+   "name": "Two of Lanterns",
+   "picture": "37.jpg",
+   "suit": "Lanterns",
+   "old": "Two of Wands",
+   "rank": 2,
+   "upright": "You're looking at the map with your coat on. Nearly time.",
+   "upsideDown": "Afraid to leave the porch. The porch will still be here."
+  },
+  {
+   "id": 38,
+   "name": "Three of Lanterns",
+   "picture": "38.jpg",
+   "suit": "Lanterns",
+   "old": "Three of Wands",
+   "rank": 3,
+   "upright": "The ships are on their way. Watch the water.",
+   "upsideDown": "A delay, and not your doing. Have a sandwich."
+  },
+  {
+   "id": 39,
+   "name": "Four of Lanterns",
+   "picture": "39.jpg",
+   "suit": "Lanterns",
+   "old": "Four of Wands",
+   "rank": 4,
+   "upright": "Something to celebrate at home. Use the good plates.",
+   "upsideDown": "A party you don't want to go to. Then don't."
+  },
+  {
+   "id": 40,
+   "name": "Five of Lanterns",
+   "picture": "40.jpg",
+   "suit": "Lanterns",
+   "old": "Five of Wands",
+   "rank": 5,
+   "upright": "Five people, five opinions, one lantern each. It's only noise.",
+   "upsideDown": "The squabble's run out of breath. Somebody offer biscuits."
+  },
+  {
+   "id": 41,
+   "name": "Six of Lanterns",
+   "picture": "41.jpg",
+   "suit": "Lanterns",
+   "old": "Six of Wands",
+   "rank": 6,
+   "upright": "You win this one, and people see you win it.",
+   "upsideDown": "You did well and nobody clapped. I saw it."
+  },
+  {
+   "id": 42,
+   "name": "Seven of Lanterns",
+   "picture": "42.jpg",
+   "suit": "Lanterns",
+   "old": "Seven of Wands",
+   "rank": 7,
+   "upright": "Hold your ground. You're higher up than they are.",
+   "upsideDown": "You're defending a hill you don't even like."
+  },
+  {
+   "id": 43,
+   "name": "Eight of Lanterns",
+   "picture": "43.jpg",
+   "suit": "Lanterns",
+   "old": "Eight of Wands",
+   "rank": 8,
+   "upright": "Everything at once, and quickly. Answer your letters.",
+   "upsideDown": "Crossed wires. Read it again before you reply."
+  },
+  {
+   "id": 44,
+   "name": "Nine of Lanterns",
+   "picture": "44.jpg",
+   "suit": "Lanterns",
+   "old": "Nine of Wands",
+   "rank": 9,
+   "upright": "Battered but upright. One more push and then bed.",
+   "upsideDown": "You're guarding against something that already went home."
+  },
+  {
+   "id": 45,
+   "name": "Ten of Lanterns",
+   "picture": "45.jpg",
+   "suit": "Lanterns",
+   "old": "Ten of Wands",
+   "rank": 10,
+   "upright": "You're carrying all of it. Put two down. No one will die.",
+   "upsideDown": "You've finally dropped something. Leave it there."
+  },
+  {
+   "id": 46,
+   "name": "Page of Lanterns",
+   "picture": "46.jpg",
+   "suit": "Lanterns",
+   "old": "Page of Wands",
+   "rank": 11,
+   "upright": "Good news from somebody excitable.",
+   "upsideDown": "A grand idea with no handle on it. Give it a handle."
+  },
+  {
+   "id": 47,
+   "name": "Knight of Lanterns",
+   "picture": "47.jpg",
+   "suit": "Lanterns",
+   "old": "Knight of Wands",
+   "rank": 12,
+   "upright": "Off at a gallop. Thrilling. Check your laces.",
+   "upsideDown": "All that hurry, and you've left your hat behind."
+  },
+  {
+   "id": 48,
+   "name": "Queen of Lanterns",
+   "picture": "48.jpg",
+   "suit": "Lanterns",
+   "old": "Queen of Wands",
+   "rank": 13,
+   "upright": "You walk in and the lamps get brighter.",
+   "upsideDown": "You're snapping at people. Eat something."
+  },
+  {
+   "id": 49,
+   "name": "King of Lanterns",
+   "picture": "49.jpg",
+   "suit": "Lanterns",
+   "old": "King of Wands",
+   "rank": 14,
+   "upright": "A big bold plan and the nerve to match.",
+   "upsideDown": "The loudest person present isn't the one who's right."
+  },
+  {
+   "id": 50,
+   "name": "Ace of Lancets",
+   "picture": "50.jpg",
+   "suit": "Lancets",
+   "old": "Ace of Swords",
+   "rank": 1,
+   "upright": "A clean thought cuts straight through the muddle.",
+   "upsideDown": "You're being clever when you ought to be clear."
+  },
+  {
+   "id": 51,
+   "name": "Two of Lancets",
+   "picture": "51.jpg",
+   "suit": "Lancets",
+   "old": "Two of Swords",
+   "rank": 2,
+   "upright": "You won't choose because you won't look. Take the blindfold off.",
+   "upsideDown": "You've looked. Now you can't pretend you haven't."
+  },
+  {
+   "id": 52,
+   "name": "Three of Lancets",
+   "picture": "52.jpg",
+   "suit": "Lancets",
+   "old": "Three of Swords",
+   "rank": 3,
+   "upright": "That one hurt. It was supposed to. It also heals.",
+   "upsideDown": "The stitches are coming out. Don't pick at them."
+  },
+  {
+   "id": 53,
+   "name": "Four of Lancets",
+   "picture": "53.jpg",
+   "suit": "Lancets",
+   "old": "Four of Swords",
+   "rank": 4,
+   "upright": "Lie down. That's the whole reading. Lie down.",
+   "upsideDown": "You've rested enough to be annoying. Up you get."
+  },
+  {
+   "id": 54,
+   "name": "Five of Lancets",
+   "picture": "54.jpg",
+   "suit": "Lancets",
+   "old": "Five of Swords",
+   "rank": 5,
+   "upright": "You could win this argument and eat supper alone.",
+   "upsideDown": "Somebody's ready to make up. Meet them on the stairs."
+  },
+  {
+   "id": 55,
+   "name": "Six of Lancets",
+   "picture": "55.jpg",
+   "suit": "Lancets",
+   "old": "Six of Swords",
+   "rank": 6,
+   "upright": "Leaving for calmer water. Bring the cat.",
+   "upsideDown": "You keep packing and not going."
+  },
+  {
+   "id": 56,
+   "name": "Seven of Lancets",
+   "picture": "56.jpg",
+   "suit": "Lancets",
+   "old": "Seven of Swords",
+   "rank": 7,
+   "upright": "Somebody's sneaking about. Count the spoons.",
+   "upsideDown": "The truth comes out, and it's smaller than you feared."
+  },
+  {
+   "id": 57,
+   "name": "Eight of Lancets",
+   "picture": "57.jpg",
+   "suit": "Lancets",
+   "old": "Eight of Swords",
+   "rank": 8,
+   "upright": "You feel tied up. Wiggle. The knots are terrible.",
+   "upsideDown": "There, you've got a hand loose."
+  },
+  {
+   "id": 58,
+   "name": "Nine of Lancets",
+   "picture": "58.jpg",
+   "suit": "Lancets",
+   "old": "Nine of Swords",
+   "rank": 9,
+   "upright": "Three in the morning thoughts. None of them count until sunrise.",
+   "upsideDown": "The worry's shrinking. It was mostly shadow."
+  },
+  {
+   "id": 59,
+   "name": "Ten of Lancets",
+   "picture": "59.jpg",
+   "suit": "Lancets",
+   "old": "Ten of Swords",
+   "rank": 10,
+   "upright": "It can't get more finished than this. That's rather a relief.",
+   "upsideDown": "You're sitting up already. I'm impressed."
+  },
+  {
+   "id": 60,
+   "name": "Page of Lancets",
+   "picture": "60.jpg",
+   "suit": "Lancets",
+   "old": "Page of Swords",
+   "rank": 11,
+   "upright": "Ask nosy questions. You'll learn something.",
+   "upsideDown": "Gossip. Don't hand it on."
+  },
+  {
+   "id": 61,
+   "name": "Knight of Lancets",
+   "picture": "61.jpg",
+   "suit": "Lancets",
+   "old": "Knight of Swords",
+   "rank": 12,
+   "upright": "Charging in, mouth first. Mind who's standing there.",
+   "upsideDown": "You were right and you were rude about it."
+  },
+  {
+   "id": 62,
+   "name": "Queen of Lancets",
+   "picture": "62.jpg",
+   "suit": "Lancets",
+   "old": "Queen of Swords",
+   "rank": 13,
+   "upright": "Say the true thing plainly, once, and sit down.",
+   "upsideDown": "Your tongue's got an edge on it today. Sheathe it."
+  },
+  {
+   "id": 63,
+   "name": "King of Lancets",
+   "picture": "63.jpg",
+   "suit": "Lancets",
+   "old": "King of Swords",
+   "rank": 14,
+   "upright": "Think it through cold. Write it down. Then decide.",
+   "upsideDown": "Somebody's using big words to hide a small idea."
+  },
+  {
+   "id": 64,
+   "name": "Ace of Dimes",
+   "picture": "64.jpg",
+   "suit": "Dimes",
+   "old": "Ace of Pentacles",
+   "rank": 1,
+   "upright": "A seed of something useful. Put it in dirt, not in a drawer.",
+   "upsideDown": "A good offer with a hole in it. Turn it over and look."
+  },
+  {
+   "id": 65,
+   "name": "Two of Dimes",
+   "picture": "65.jpg",
+   "suit": "Dimes",
+   "old": "Two of Pentacles",
+   "rank": 2,
+   "upright": "You're juggling, and you're good at it. Drop nothing tonight.",
+   "upsideDown": "One ball too many. Hand one to Atticus."
+  },
+  {
+   "id": 66,
+   "name": "Three of Dimes",
+   "picture": "66.jpg",
+   "suit": "Dimes",
+   "old": "Three of Pentacles",
+   "rank": 3,
+   "upright": "Good work, noticed by people who know good work.",
+   "upsideDown": "Too many cooks, and one of them is a ghost."
+  },
+  {
+   "id": 67,
+   "name": "Four of Dimes",
+   "picture": "67.jpg",
+   "suit": "Dimes",
+   "old": "Four of Pentacles",
+   "rank": 4,
+   "upright": "You're holding on so tight your hands hurt.",
+   "upsideDown": "You spent it, or you let it go. Either way, breathe."
+  },
+  {
+   "id": 68,
+   "name": "Five of Dimes",
+   "picture": "68.jpg",
+   "suit": "Dimes",
+   "old": "Five of Pentacles",
+   "rank": 5,
+   "upright": "A lean spell. There's a lit window nearby. Knock on it.",
+   "upsideDown": "The cold part's ending. Somebody saved you a plate."
+  },
+  {
+   "id": 69,
+   "name": "Six of Dimes",
+   "picture": "69.jpg",
+   "suit": "Dimes",
+   "old": "Six of Pentacles",
+   "rank": 6,
+   "upright": "Somebody gives, somebody takes. Notice which you are this week.",
+   "upsideDown": "A gift with a string on it. Tug the string first."
+  },
+  {
+   "id": 70,
+   "name": "Seven of Dimes",
+   "picture": "70.jpg",
+   "suit": "Dimes",
+   "old": "Seven of Pentacles",
+   "rank": 7,
+   "upright": "You planted it. Now leave it alone and stop digging it up to check.",
+   "upsideDown": "You're watering a fence post."
+  },
+  {
+   "id": 71,
+   "name": "Eight of Dimes",
+   "picture": "71.jpg",
+   "suit": "Dimes",
+   "old": "Eight of Pentacles",
+   "rank": 8,
+   "upright": "Do it again, and again, and a bit better.",
+   "upsideDown": "You're bored of practicing. That's usually right before it gets good."
+  },
+  {
+   "id": 72,
+   "name": "Nine of Dimes",
+   "picture": "72.jpg",
+   "suit": "Dimes",
+   "old": "Nine of Pentacles",
+   "rank": 9,
+   "upright": "Your own garden, your own gate, a good robe. Enjoy it.",
+   "upsideDown": "You've made it lovely and let nobody in to see."
+  },
+  {
+   "id": 73,
+   "name": "Ten of Dimes",
+   "picture": "73.jpg",
+   "suit": "Dimes",
+   "old": "Ten of Pentacles",
+   "rank": 10,
+   "upright": "Old houses, old money, old dogs. Something lasting.",
+   "upsideDown": "A family argument about a teapot. It's not about the teapot."
+  },
+  {
+   "id": 74,
+   "name": "Page of Dimes",
+   "picture": "74.jpg",
+   "suit": "Dimes",
+   "old": "Page of Pentacles",
+   "rank": 11,
+   "upright": "Start learning the thing. You've bought the book already.",
+   "upsideDown": "You've bought the book and not opened it."
+  },
+  {
+   "id": 75,
+   "name": "Knight of Dimes",
+   "picture": "75.jpg",
+   "suit": "Dimes",
+   "old": "Knight of Pentacles",
+   "rank": 12,
+   "upright": "Slow, dull, and it gets there. Bet on the slow horse.",
+   "upsideDown": "You're stuck in a rut and you've hung curtains in it."
+  },
+  {
+   "id": 76,
+   "name": "Queen of Dimes",
+   "picture": "76.jpg",
+   "suit": "Dimes",
+   "old": "Queen of Pentacles",
+   "rank": 13,
+   "upright": "Warm kitchen, practical shoes, money in the tin.",
+   "upsideDown": "You're fussing over the house so you needn't sit still in it."
+  },
+  {
+   "id": 77,
+   "name": "King of Dimes",
+   "picture": "77.jpg",
+   "suit": "Dimes",
+   "old": "King of Pentacles",
+   "rank": 14,
+   "upright": "Solid, generous, possibly asleep in a chair.",
+   "upsideDown": "All that money and he counts the candles."
+  }
+ ],
+ "spreads": [
+  {
+   "key": "one",
+   "name": "One Card",
+   "places": [
+    {
+     "name": "Your card",
+     "what": ""
+    }
+   ],
+   "at": [
+    {
+     "x": 0.5,
+     "y": 0.5,
+     "turned": false
+    }
+   ]
+  },
+  {
+   "key": "three",
+   "name": "Three Cards",
+   "places": [
+    {
+     "name": "Behind you",
+     "what": ""
+    },
+    {
+     "name": "Now",
+     "what": ""
+    },
+    {
+     "name": "Ahead",
+     "what": ""
+    }
+   ],
+   "at": [
+    {
+     "x": 0.5,
+     "y": 0.5,
+     "turned": false
+    },
+    {
+     "x": 1.5,
+     "y": 0.5,
+     "turned": false
+    },
+    {
+     "x": 2.5,
+     "y": 0.5,
+     "turned": false
+    }
+   ]
+  },
+  {
+   "key": "roads",
+   "name": "Two Roads",
+   "places": [
+    {
+     "name": "Where you stand",
+     "what": "as things are"
+    },
+    {
+     "name": "The first road",
+     "what": "what it asks of you"
+    },
+    {
+     "name": "Down the first road",
+     "what": "where it goes"
+    },
+    {
+     "name": "The second road",
+     "what": "what it asks of you"
+    },
+    {
+     "name": "Down the second road",
+     "what": "where it goes"
+    }
+   ],
+   "at": [
+    {
+     "x": 1.6,
+     "y": 2.5,
+     "turned": false
+    },
+    {
+     "x": 0.85,
+     "y": 1.5,
+     "turned": false
+    },
+    {
+     "x": 0.5,
+     "y": 0.5,
+     "turned": false
+    },
+    {
+     "x": 2.35,
+     "y": 1.5,
+     "turned": false
+    },
+    {
+     "x": 2.7,
+     "y": 0.5,
+     "turned": false
+    }
+   ]
+  },
+  {
+   "key": "cross",
+   "name": "The Cross",
+   "places": [
+    {
+     "name": "The heart of it",
+     "what": "what this is about"
+    },
+    {
+     "name": "Behind it",
+     "what": "how it got here"
+    },
+    {
+     "name": "Ahead of it",
+     "what": "where it is heading"
+    },
+    {
+     "name": "Under it",
+     "what": "what nobody has mentioned"
+    },
+    {
+     "name": "Over it",
+     "what": "the best you can make of it"
+    }
+   ],
+   "at": [
+    {
+     "x": 1.5,
+     "y": 1.5,
+     "turned": false
+    },
+    {
+     "x": 0.5,
+     "y": 1.5,
+     "turned": false
+    },
+    {
+     "x": 2.5,
+     "y": 1.5,
+     "turned": false
+    },
+    {
+     "x": 1.5,
+     "y": 2.5,
+     "turned": false
+    },
+    {
+     "x": 1.5,
+     "y": 0.5,
+     "turned": false
+    }
+   ]
+  },
+  {
+   "key": "pair",
+   "name": "You and Them",
+   "places": [
+    {
+     "name": "You",
+     "what": "what you bring"
+    },
+    {
+     "name": "Them",
+     "what": "what they bring"
+    },
+    {
+     "name": "Between you",
+     "what": "what you have made together"
+    },
+    {
+     "name": "What helps",
+     "what": "do more of this"
+    },
+    {
+     "name": "What gets in the way",
+     "what": "do less of this"
+    }
+   ],
+   "at": [
+    {
+     "x": 0.5,
+     "y": 1.5,
+     "turned": false
+    },
+    {
+     "x": 2.5,
+     "y": 1.5,
+     "turned": false
+    },
+    {
+     "x": 1.5,
+     "y": 1.5,
+     "turned": false
+    },
+    {
+     "x": 1.5,
+     "y": 0.5,
+     "turned": false
+    },
+    {
+     "x": 1.5,
+     "y": 2.5,
+     "turned": false
+    }
+   ]
+  },
+  {
+   "key": "horseshoe",
+   "name": "The Horseshoe",
+   "places": [
+    {
+     "name": "The past",
+     "what": "what led here"
+    },
+    {
+     "name": "The present",
+     "what": "how it is now"
+    },
+    {
+     "name": "Hidden",
+     "what": "what you haven't seen"
+    },
+    {
+     "name": "You",
+     "what": "how you are going about it"
+    },
+    {
+     "name": "Other people",
+     "what": "what they think and do"
+    },
+    {
+     "name": "In the way",
+     "what": "what has to be got round"
+    },
+    {
+     "name": "What comes of it",
+     "what": "if you carry on"
+    }
+   ],
+   "at": [
+    {
+     "x": 0.5,
+     "y": 0.5,
+     "turned": false
+    },
+    {
+     "x": 0.7,
+     "y": 1.55,
+     "turned": false
+    },
+    {
+     "x": 1.6,
+     "y": 2.55,
+     "turned": false
+    },
+    {
+     "x": 2.75,
+     "y": 2.75,
+     "turned": false
+    },
+    {
+     "x": 3.9,
+     "y": 2.55,
+     "turned": false
+    },
+    {
+     "x": 4.8,
+     "y": 1.55,
+     "turned": false
+    },
+    {
+     "x": 5,
+     "y": 0.5,
+     "turned": false
+    }
+   ]
+  },
+  {
+   "key": "celtic",
+   "name": "The Celtic Cross",
+   "places": [
+    {
+     "name": "The matter",
+     "what": "what this is about"
+    },
+    {
+     "name": "What crosses it",
+     "what": "help or hindrance"
+    },
+    {
+     "name": "Over it",
+     "what": "the best you can hope for"
+    },
+    {
+     "name": "Under it",
+     "what": "what it is built on"
+    },
+    {
+     "name": "Behind it",
+     "what": "what is passing"
+    },
+    {
+     "name": "Ahead of it",
+     "what": "what is coming next"
+    },
+    {
+     "name": "Yourself",
+     "what": "how you are handling it"
+    },
+    {
+     "name": "Your house",
+     "what": "the people round you"
+    },
+    {
+     "name": "Hopes and fears",
+     "what": "often the same thing"
+    },
+    {
+     "name": "What comes of it",
+     "what": "where it all leads"
+    }
+   ],
+   "at": [
+    {
+     "x": 1.75,
+     "y": 2,
+     "turned": false
+    },
+    {
+     "x": 1.75,
+     "y": 2,
+     "turned": true
+    },
+    {
+     "x": 1.75,
+     "y": 1,
+     "turned": false
+    },
+    {
+     "x": 1.75,
+     "y": 3,
+     "turned": false
+    },
+    {
+     "x": 0.5,
+     "y": 2,
+     "turned": false
+    },
+    {
+     "x": 3,
+     "y": 2,
+     "turned": false
+    },
+    {
+     "x": 4.3,
+     "y": 3.5,
+     "turned": false
+    },
+    {
+     "x": 4.3,
+     "y": 2.5,
+     "turned": false
+    },
+    {
+     "x": 4.3,
+     "y": 1.5,
+     "turned": false
+    },
+    {
+     "x": 4.3,
+     "y": 0.5,
+     "turned": false
+    }
+   ]
+  },
+  {
+   "key": "body",
+   "name": "The Anatomy Lesson",
+   "places": [
+    {
+     "name": "Your head",
+     "what": "what you think about it",
+     "cardSays": [
+      "You've already left, up there. The rest of you is still looking for its shoes.",
+      "You know how to do this. You keep asking other people anyway.",
+      "You've an answer. You're waiting for somebody to make you say it.",
+      "You're thinking about everybody's supper but your own.",
+      "You've made a rule about this. Check whether you still agree with it.",
+      "You're thinking what you were taught to think. See if it's still true.",
+      "You're of two minds, and both of them are charming.",
+      "You're steering with your teeth clenched. Loosen your jaw.",
+      "You're calmer about this than you let on.",
+      "You need an evening with nobody talking at you.",
+      "You think it's luck. Some of it was you.",
+      "You're adding it up fairly. Most people don't bother.",
+      "Try thinking about it from the other end. Start with what you'd miss.",
+      "You keep thinking about how it was. It isn't.",
+      "You're mixing two worries together. Take them one at a time.",
+      "You're going round and round on it like that machine on the carpet.",
+      "One thing you were sure of has come loose. Good. It was holding up the wrong wall.",
+      "You've let yourself think it might turn out well. Carry on.",
+      "It's two in the morning in there. Don't decide anything.",
+      "You're thinking clearly. Write it down while it lasts.",
+      "You keep hearing it call. You can answer.",
+      "You've thought it all the way through. You can stop now.",
+      "There's a new feeling up there pretending to be an idea.",
+      "There's a new feeling up there pretending to be an idea.",
+      "There's a new feeling up there pretending to be an idea.",
+      "You're brooding, dear. It's only dressed up as thinking.",
+      "You're brooding, dear. It's only dressed up as thinking.",
+      "You're brooding, dear. It's only dressed up as thinking.",
+      "You're brooding, dear. It's only dressed up as thinking.",
+      "You've a picture in your head of how happy looks. Dust it.",
+      "You've a picture in your head of how happy looks. Dust it.",
+      "You've a picture in your head of how happy looks. Dust it.",
+      "You're thinking about a particular person. So am I, now.",
+      "You're thinking about a particular person. So am I, now.",
+      "You're thinking about a particular person. So am I, now.",
+      "You're thinking about a particular person. So am I, now.",
+      "Here's an idea with its sleeves rolled up.",
+      "Here's an idea with its sleeves rolled up.",
+      "Here's an idea with its sleeves rolled up.",
+      "You're arguing with somebody who isn't here.",
+      "You're arguing with somebody who isn't here.",
+      "You're arguing with somebody who isn't here.",
+      "You're arguing with somebody who isn't here.",
+      "You've too many things on the go in there. Put one down.",
+      "You've too many things on the go in there. Put one down.",
+      "You've too many things on the go in there. Put one down.",
+      "You want to run at it. At least look which way it's facing.",
+      "You want to run at it. At least look which way it's facing.",
+      "You want to run at it. At least look which way it's facing.",
+      "You want to run at it. At least look which way it's facing.",
+      "That's a sharp clean thought. Don't wave it about.",
+      "That's a sharp clean thought. Don't wave it about.",
+      "That's a sharp clean thought. Don't wave it about.",
+      "You're rehearsing what you should've said. Nobody's going to ask for it.",
+      "You're rehearsing what you should've said. Nobody's going to ask for it.",
+      "You're rehearsing what you should've said. Nobody's going to ask for it.",
+      "You're rehearsing what you should've said. Nobody's going to ask for it.",
+      "It looks worse from in there than it does from out here.",
+      "It looks worse from in there than it does from out here.",
+      "It looks worse from in there than it does from out here.",
+      "You're cross-examining yourself. Let the witness sit down.",
+      "You're cross-examining yourself. Let the witness sit down.",
+      "You're cross-examining yourself. Let the witness sit down.",
+      "You're cross-examining yourself. Let the witness sit down.",
+      "You're doing sums. They come out better than you feared.",
+      "You're doing sums. They come out better than you feared.",
+      "You're doing sums. They come out better than you feared.",
+      "You're counting what you've got, over and over. It hasn't moved.",
+      "You're counting what you've got, over and over. It hasn't moved.",
+      "You're counting what you've got, over and over. It hasn't moved.",
+      "You're counting what you've got, over and over. It hasn't moved.",
+      "You've learned this slowly and you've learned it properly.",
+      "You've learned this slowly and you've learned it properly.",
+      "You've learned this slowly and you've learned it properly.",
+      "Be practical. You're good at it.",
+      "Be practical. You're good at it.",
+      "Be practical. You're good at it.",
+      "Be practical. You're good at it."
+     ]
+    },
+    {
+     "name": "Your tongue",
+     "what": "what needs saying",
+     "cardSays": [
+      "Say it before you've polished it. It'll be better.",
+      "Say what you're going to do, then do it. In that order.",
+      "There's something you've not been told. Ask for it out loud.",
+      "Say something kind, and then offer them something to eat.",
+      "Say no. You needn't bring a reason.",
+      "Ask somebody who's done it before. They love being asked.",
+      "Tell them. They half know already.",
+      "Say where you're going. People keep guessing.",
+      "Say it quietly. They'll lean in.",
+      "Say you'd like to be left alone for a bit. It isn't rude.",
+      "Say 'I didn't expect that.' It's true, and it buys you time.",
+      "Tell it exactly as it happened, including your part.",
+      "Say 'not yet.' It's a whole answer.",
+      "Say that it's over. It's been over for a while.",
+      "Say half of it today and the other half when they've sat down.",
+      "Say the thing you'd be embarrassed to want.",
+      "Say it plainly. It's going to make a noise whatever you do.",
+      "Tell somebody what you're hoping for.",
+      "Ask the question you've been pretending not to have.",
+      "Say well done. Start with yourself.",
+      "Say you're sorry, or that you forgive them. You know which.",
+      "Say thank you, and then stop talking.",
+      "Tell them you're fond of them. The sky won't fall in.",
+      "Tell them you're fond of them. The sky won't fall in.",
+      "Tell them you're fond of them. The sky won't fall in.",
+      "Say you're bored, or sad, or whichever it is. Use the real word.",
+      "Say you're bored, or sad, or whichever it is. Use the real word.",
+      "Say you're bored, or sad, or whichever it is. Use the real word.",
+      "Say you're bored, or sad, or whichever it is. Use the real word.",
+      "Say you've had enough. Or that you've plenty. Both need saying.",
+      "Say you've had enough. Or that you've plenty. Both need saying.",
+      "Say you've had enough. Or that you've plenty. Both need saying.",
+      "Say it gently. This one bruises.",
+      "Say it gently. This one bruises.",
+      "Say it gently. This one bruises.",
+      "Say it gently. This one bruises.",
+      "Ask for the thing while you're still excited about it.",
+      "Ask for the thing while you're still excited about it.",
+      "Ask for the thing while you're still excited about it.",
+      "There's a row waiting. Have the short version.",
+      "There's a row waiting. Have the short version.",
+      "There's a row waiting. Have the short version.",
+      "There's a row waiting. Have the short version.",
+      "Say you can't carry any more. Then put something down so they believe you.",
+      "Say you can't carry any more. Then put something down so they believe you.",
+      "Say you can't carry any more. Then put something down so they believe you.",
+      "Say it boldly and smile. It usually works.",
+      "Say it boldly and smile. It usually works.",
+      "Say it boldly and smile. It usually works.",
+      "Say it boldly and smile. It usually works.",
+      "Say the true thing. Once. Don't decorate it.",
+      "Say the true thing. Once. Don't decorate it.",
+      "Say the true thing. Once. Don't decorate it.",
+      "Somebody's not being straight, and it may be you.",
+      "Somebody's not being straight, and it may be you.",
+      "Somebody's not being straight, and it may be you.",
+      "Somebody's not being straight, and it may be you.",
+      "Tell one person how bad the nights have been.",
+      "Tell one person how bad the nights have been.",
+      "Tell one person how bad the nights have been.",
+      "Say it as if you were writing it on a label.",
+      "Say it as if you were writing it on a label.",
+      "Say it as if you were writing it on a label.",
+      "Say it as if you were writing it on a label.",
+      "Name your price.",
+      "Name your price.",
+      "Name your price.",
+      "Ask what it costs before you say yes.",
+      "Ask what it costs before you say yes.",
+      "Ask what it costs before you say yes.",
+      "Ask what it costs before you say yes.",
+      "Say what you've finished. You keep leaving it out.",
+      "Say what you've finished. You keep leaving it out.",
+      "Say what you've finished. You keep leaving it out.",
+      "Talk about money. Nobody will faint.",
+      "Talk about money. Nobody will faint.",
+      "Talk about money. Nobody will faint.",
+      "Talk about money. Nobody will faint."
+     ]
+    },
+    {
+     "name": "Your heart",
+     "what": "what you want",
+     "cardSays": [
+      "You want to start. You don't much mind what.",
+      "You want to be good at it, and you want somebody to see.",
+      "You want the whole story. You'll know when you've been given half.",
+      "You want to be looked after, for once.",
+      "You want somebody to be in charge. It might have to be you.",
+      "You want to belong to something with rules and biscuits.",
+      "Well, that's plain enough. I'd look away if I had the neck for it.",
+      "You want to win this one. That's allowed.",
+      "You want to be brave without having to shout.",
+      "You want peace and quiet, and one good lamp.",
+      "You want your turn.",
+      "You want it to have been fair.",
+      "You want everybody to stop asking until you're ready.",
+      "You want it done with. That's not the same as wanting it gone.",
+      "You want a bit of both, and you might get it.",
+      "You want it very badly. Ask what it's had off you so far.",
+      "You want the truth, even if it knocks the chimney off.",
+      "You want to believe it. Go on, then.",
+      "You want something you haven't a name for yet.",
+      "You want an ordinary lovely day. They're not as rare as you think.",
+      "You want to be forgiven. Somebody has done it already.",
+      "You want to stand back and look at the finished thing.",
+      "You want this. Your face has been saying so for weeks.",
+      "You want this. Your face has been saying so for weeks.",
+      "You want this. Your face has been saying so for weeks.",
+      "You want what you had before. You can't have it, but you can have tea.",
+      "You want what you had before. You can't have it, but you can have tea.",
+      "You want what you had before. You can't have it, but you can have tea.",
+      "You want what you had before. You can't have it, but you can have tea.",
+      "You want to be content, and you're closer than you let on.",
+      "You want to be content, and you're closer than you let on.",
+      "You want to be content, and you're closer than you let on.",
+      "You want somebody to be gentle with you. Ask for that.",
+      "You want somebody to be gentle with you. Ask for that.",
+      "You want somebody to be gentle with you. Ask for that.",
+      "You want somebody to be gentle with you. Ask for that.",
+      "You want something to set light to. Do be careful of the curtains.",
+      "You want something to set light to. Do be careful of the curtains.",
+      "You want something to set light to. Do be careful of the curtains.",
+      "You want them to admit you were right.",
+      "You want them to admit you were right.",
+      "You want them to admit you were right.",
+      "You want them to admit you were right.",
+      "You want a rest, and you want it without asking.",
+      "You want a rest, and you want it without asking.",
+      "You want a rest, and you want it without asking.",
+      "You want an adventure and your own bed at the end of it.",
+      "You want an adventure and your own bed at the end of it.",
+      "You want an adventure and your own bed at the end of it.",
+      "You want an adventure and your own bed at the end of it.",
+      "You want a clear answer, even a hard one.",
+      "You want a clear answer, even a hard one.",
+      "You want a clear answer, even a hard one.",
+      "You want to walk off without anybody noticing.",
+      "You want to walk off without anybody noticing.",
+      "You want to walk off without anybody noticing.",
+      "You want to walk off without anybody noticing.",
+      "You want the worrying to stop. It does stop.",
+      "You want the worrying to stop. It does stop.",
+      "You want the worrying to stop. It does stop.",
+      "You want to be taken seriously.",
+      "You want to be taken seriously.",
+      "You want to be taken seriously.",
+      "You want to be taken seriously.",
+      "You want something solid that's yours.",
+      "You want something solid that's yours.",
+      "You want something solid that's yours.",
+      "You want to feel safe. Count what you have before you count what you lack.",
+      "You want to feel safe. Count what you have before you count what you lack.",
+      "You want to feel safe. Count what you have before you count what you lack.",
+      "You want to feel safe. Count what you have before you count what you lack.",
+      "You want a garden, or a door you can shut, or both.",
+      "You want a garden, or a door you can shut, or both.",
+      "You want a garden, or a door you can shut, or both.",
+      "You want it to last.",
+      "You want it to last.",
+      "You want it to last.",
+      "You want it to last."
+     ]
+    },
+    {
+     "name": "Your hands",
+     "what": "what to do about it",
+     "cardSays": [
+      "Pack less. You'll only carry it.",
+      "Everything you need's on the table. Pick one up.",
+      "Sit on them. Not everything wants doing today.",
+      "Make something. It needn't be useful.",
+      "Put it in order. Start with the nearest drawer.",
+      "Do it the usual way first. Then break the rules on purpose.",
+      "Hold somebody's.",
+      "Take hold of it and go. You can wave on the way past.",
+      "Gently. You'd be surprised what comes to a soft hand.",
+      "Put the telephone in a drawer.",
+      "Keep them ready. Something's about to be thrown to you.",
+      "Write both sides down. Then sign it.",
+      "Leave it be. That's harder work than it looks.",
+      "Clear the shelf. You don't have to look at every bit of it.",
+      "A little at a time, and wipe up as you go.",
+      "Open them. You've been gripping that for years.",
+      "Stand back and let it come down. Then sweep.",
+      "Do one small hopeful thing before bed.",
+      "Leave the light on and go slowly.",
+      "Get outside while it's warm.",
+      "Pick up. It's been ringing.",
+      "Put the last piece in. Then go and wash.",
+      "Write them the note.",
+      "Write them the note.",
+      "Write them the note.",
+      "Pour yourself something and look at what's really in front of you.",
+      "Pour yourself something and look at what's really in front of you.",
+      "Pour yourself something and look at what's really in front of you.",
+      "Pour yourself something and look at what's really in front of you.",
+      "Lay the table for more people than you think are coming.",
+      "Lay the table for more people than you think are coming.",
+      "Lay the table for more people than you think are coming.",
+      "Put an arm round somebody. Ask first.",
+      "Put an arm round somebody. Ask first.",
+      "Put an arm round somebody. Ask first.",
+      "Put an arm round somebody. Ask first.",
+      "Light it. You've struck the match six times.",
+      "Light it. You've struck the match six times.",
+      "Light it. You've struck the match six times.",
+      "Unclench them. Show your plans instead, and hold your ground.",
+      "Unclench them. Show your plans instead, and hold your ground.",
+      "Unclench them. Show your plans instead, and hold your ground.",
+      "Unclench them. Show your plans instead, and hold your ground.",
+      "You've your arms full. Hand something over, now, to whoever's nearest.",
+      "You've your arms full. Hand something over, now, to whoever's nearest.",
+      "You've your arms full. Hand something over, now, to whoever's nearest.",
+      "Do it with a flourish. You know you want to.",
+      "Do it with a flourish. You know you want to.",
+      "Do it with a flourish. You know you want to.",
+      "Do it with a flourish. You know you want to.",
+      "Cut one thing. One.",
+      "Cut one thing. One.",
+      "Cut one thing. One.",
+      "Count the spoons after they've gone.",
+      "Count the spoons after they've gone.",
+      "Count the spoons after they've gone.",
+      "Count the spoons after they've gone.",
+      "Unpick it from the end. Knots like that.",
+      "Unpick it from the end. Knots like that.",
+      "Unpick it from the end. Knots like that.",
+      "Keep the blade clean and your temper cleaner.",
+      "Keep the blade clean and your temper cleaner.",
+      "Keep the blade clean and your temper cleaner.",
+      "Keep the blade clean and your temper cleaner.",
+      "Plant it. Put a label on.",
+      "Plant it. Put a label on.",
+      "Plant it. Put a label on.",
+      "Share a bit of it. Not all.",
+      "Share a bit of it. Not all.",
+      "Share a bit of it. Not all.",
+      "Share a bit of it. Not all.",
+      "Keep on. This is the part that looks like nothing and isn't.",
+      "Keep on. This is the part that looks like nothing and isn't.",
+      "Keep on. This is the part that looks like nothing and isn't.",
+      "Mend something you already own.",
+      "Mend something you already own.",
+      "Mend something you already own.",
+      "Mend something you already own."
+     ]
+    },
+    {
+     "name": "Your guts",
+     "what": "what you already know",
+     "cardSays": [
+      "You knew you'd go the minute it was mentioned.",
+      "You know it isn't a trick. You did that.",
+      "You know. You've known since before you asked me.",
+      "You know when you're hungry and when you're lonely. Tell them apart.",
+      "You know who's really in charge here.",
+      "You know which rules are only habits.",
+      "You knew when they walked in.",
+      "You know you can't drive two carts at once.",
+      "You know you're stronger than this. So does the cat.",
+      "You know who you are when nobody's in.",
+      "You know it'll turn. It always has.",
+      "You know whose fault it is. Be fair, though.",
+      "You know you're not stuck. You're waiting.",
+      "You know it's finished. You smelled it.",
+      "You know how much is enough. You just like a bit over.",
+      "You know what it's costing you.",
+      "You felt the floor go before anybody heard it.",
+      "You know it's going to be all right. You don't like to say.",
+      "You know something's off. Trust the hair on your arms.",
+      "You know a good thing when you're standing in it.",
+      "You know what you'd say if you had it to do again.",
+      "You know it's done. You can feel the quiet.",
+      "You felt something, and it wasn't the fish.",
+      "You felt something, and it wasn't the fish.",
+      "You felt something, and it wasn't the fish.",
+      "You know what's missing. It's why you keep looking in the cupboard.",
+      "You know what's missing. It's why you keep looking in the cupboard.",
+      "You know what's missing. It's why you keep looking in the cupboard.",
+      "You know what's missing. It's why you keep looking in the cupboard.",
+      "You know when you've had enough. You've known for some time.",
+      "You know when you've had enough. You've known for some time.",
+      "You know when you've had enough. You've known for some time.",
+      "You can tell who's sad from across the street. It's tiring, isn't it?",
+      "You can tell who's sad from across the street. It's tiring, isn't it?",
+      "You can tell who's sad from across the street. It's tiring, isn't it?",
+      "You can tell who's sad from across the street. It's tiring, isn't it?",
+      "You've butterflies. They're pointing somewhere.",
+      "You've butterflies. They're pointing somewhere.",
+      "You've butterflies. They're pointing somewhere.",
+      "You know this fight isn't about the thing it's about.",
+      "You know this fight isn't about the thing it's about.",
+      "You know this fight isn't about the thing it's about.",
+      "You know this fight isn't about the thing it's about.",
+      "You know you've taken on too much. Your shoulders told you.",
+      "You know you've taken on too much. Your shoulders told you.",
+      "You know you've taken on too much. Your shoulders told you.",
+      "You know a dare when you feel one.",
+      "You know a dare when you feel one.",
+      "You know a dare when you feel one.",
+      "You know a dare when you feel one.",
+      "You know the answer. You don't care for the shape of it.",
+      "You know the answer. You don't care for the shape of it.",
+      "You know the answer. You don't care for the shape of it.",
+      "You noticed. Don't talk yourself out of what you noticed.",
+      "You noticed. Don't talk yourself out of what you noticed.",
+      "You noticed. Don't talk yourself out of what you noticed.",
+      "You noticed. Don't talk yourself out of what you noticed.",
+      "You know it isn't as dark as all that. You've been in darker.",
+      "You know it isn't as dark as all that. You've been in darker.",
+      "You know it isn't as dark as all that. You've been in darker.",
+      "You know when somebody's being clever at you.",
+      "You know when somebody's being clever at you.",
+      "You know when somebody's being clever at you.",
+      "You know when somebody's being clever at you.",
+      "You know it's a good offer. Or you know it isn't. Either way, you know.",
+      "You know it's a good offer. Or you know it isn't. Either way, you know.",
+      "You know it's a good offer. Or you know it isn't. Either way, you know.",
+      "You know exactly what's in your purse.",
+      "You know exactly what's in your purse.",
+      "You know exactly what's in your purse.",
+      "You know exactly what's in your purse.",
+      "You know good work. You can tell by how long it took.",
+      "You know good work. You can tell by how long it took.",
+      "You know good work. You can tell by how long it took.",
+      "You know what's worth keeping.",
+      "You know what's worth keeping.",
+      "You know what's worth keeping.",
+      "You know what's worth keeping."
+     ]
+    },
+    {
+     "name": "Your feet",
+     "what": "where you are going",
+     "cardSays": [
+      "Off the edge of something. Look down once and then don't.",
+      "Towards your own front door, with the tools to fix it.",
+      "Somewhere quiet, where things are explained later.",
+      "Somewhere with a kitchen garden.",
+      "Uphill, to a chair with your name on it.",
+      "To someone who'll teach you properly.",
+      "Towards somebody. Mind the step.",
+      "Fast, and mostly forwards.",
+      "Steadily, past the thing that used to frighten you.",
+      "Down the long way by yourself, with a lamp. You come back.",
+      "Round again, but higher up this time.",
+      "To where it gets put right.",
+      "Nowhere, for now. Put them up.",
+      "Out. Shut the door behind you and take your coat.",
+      "Between two places, not hurrying.",
+      "Back to the same old shop. You could walk past it.",
+      "Out of there, quickly. You won't want to go back for your hat.",
+      "To water, and a good night's sleep.",
+      "Through the dark bit. There's a path, it's only narrow.",
+      "Outdoors.",
+      "Towards whoever's calling you.",
+      "All the way round to where you started, and it looks different.",
+      "To somebody's table.",
+      "To somebody's table.",
+      "To somebody's table.",
+      "Away from the spilt ones, towards the two still standing.",
+      "Away from the spilt ones, towards the two still standing.",
+      "Away from the spilt ones, towards the two still standing.",
+      "Away from the spilt ones, towards the two still standing.",
+      "Home, with company.",
+      "Home, with company.",
+      "Home, with company.",
+      "To the edge of the water. You needn't go in.",
+      "To the edge of the water. You needn't go in.",
+      "To the edge of the water. You needn't go in.",
+      "To the edge of the water. You needn't go in.",
+      "Anywhere, so long as it's soon.",
+      "Anywhere, so long as it's soon.",
+      "Anywhere, so long as it's soon.",
+      "Into a bit of a crowd. Keep your elbows in.",
+      "Into a bit of a crowd. Keep your elbows in.",
+      "Into a bit of a crowd. Keep your elbows in.",
+      "Into a bit of a crowd. Keep your elbows in.",
+      "The last stretch. It's the heavy part, and it's short.",
+      "The last stretch. It's the heavy part, and it's short.",
+      "The last stretch. It's the heavy part, and it's short.",
+      "Off at a gallop. Somebody ought to hold your hat.",
+      "Off at a gallop. Somebody ought to hold your hat.",
+      "Off at a gallop. Somebody ought to hold your hat.",
+      "Off at a gallop. Somebody ought to hold your hat.",
+      "Straight there. No detours.",
+      "Straight there. No detours.",
+      "Straight there. No detours.",
+      "Away, by boat, and it's calmer on the other side.",
+      "Away, by boat, and it's calmer on the other side.",
+      "Away, by boat, and it's calmer on the other side.",
+      "Away, by boat, and it's calmer on the other side.",
+      "Out of the house, whatever the hour, and round the block.",
+      "Out of the house, whatever the hour, and round the block.",
+      "Out of the house, whatever the hour, and round the block.",
+      "Into an argument you can win. See if you want to.",
+      "Into an argument you can win. See if you want to.",
+      "Into an argument you can win. See if you want to.",
+      "Into an argument you can win. See if you want to.",
+      "To the bank, or the seed shop.",
+      "To the bank, or the seed shop.",
+      "To the bank, or the seed shop.",
+      "The long way, because the long way's free.",
+      "The long way, because the long way's free.",
+      "The long way, because the long way's free.",
+      "The long way, because the long way's free.",
+      "To work, and then home from it with something to show.",
+      "To work, and then home from it with something to show.",
+      "To work, and then home from it with something to show.",
+      "Slowly. You'll arrive, and you won't be out of breath.",
+      "Slowly. You'll arrive, and you won't be out of breath.",
+      "Slowly. You'll arrive, and you won't be out of breath.",
+      "Slowly. You'll arrive, and you won't be out of breath."
+     ]
+    }
+   ],
+   "at": [
+    {
+     "x": 1.5,
+     "y": 0.5,
+     "turned": false
+    },
+    {
+     "x": 2.6,
+     "y": 0.8,
+     "turned": false
+    },
+    {
+     "x": 1.5,
+     "y": 1.5,
+     "turned": false
+    },
+    {
+     "x": 0.4,
+     "y": 1.8,
+     "turned": false
+    },
+    {
+     "x": 1.5,
+     "y": 2.5,
+     "turned": false
+    },
+    {
+     "x": 1.5,
+     "y": 3.5,
+     "turned": false
+    }
+   ]
+  },
+  {
+   "key": "house",
+   "name": "The House",
+   "places": [
+    {
+     "name": "The attic",
+     "what": "what you have put away",
+     "cardSays": [
+      "You packed a bag once and never used it. It's still up there.",
+      "There's something you used to be good at, under a sheet.",
+      "There's a letter up there you've never opened.",
+      "You've put away the person who made things. She's only dusty.",
+      "Somebody's rules are in that trunk. They weren't yours.",
+      "Your old schoolbooks. Half of it was wrong.",
+      "An old love, wrapped in newspaper. Leave it or look, but don't dither on the ladder.",
+      "An old race you didn't finish. Nobody's keeping time.",
+      "You put away the time you were brave. Bring it down.",
+      "You left yourself up there once, for some peace. Go and see how you are.",
+      "An old piece of bad luck. It's worn off.",
+      "An old wrong. Yours or theirs, it's the same box.",
+      "Something you've been meaning to decide since spring.",
+      "Somebody's coat. You know whose.",
+      "You put half of yourself away so as not to spill.",
+      "An old habit, and it isn't as dead as you think. I heard it scratching.",
+      "The pieces of something that came down. You kept them. People do.",
+      "There's a wish up there with your name on the label.",
+      "Something you were frightened of as a child. It's much smaller now.",
+      "A box of good days. You're allowed to open it on a weekday.",
+      "Something you never forgave. The moths have been at it.",
+      "A thing you finished and never showed anyone.",
+      "A feeling you put away before it got going.",
+      "A feeling you put away before it got going.",
+      "A feeling you put away before it got going.",
+      "Somebody you miss. You've been walking round that box.",
+      "Somebody you miss. You've been walking round that box.",
+      "Somebody you miss. You've been walking round that box.",
+      "Somebody you miss. You've been walking round that box.",
+      "You were happy once in a way you've stopped mentioning.",
+      "You were happy once in a way you've stopped mentioning.",
+      "You were happy once in a way you've stopped mentioning.",
+      "A softer version of you, folded up with lavender.",
+      "A softer version of you, folded up with lavender.",
+      "A softer version of you, folded up with lavender.",
+      "A softer version of you, folded up with lavender.",
+      "An idea from years back. It's still warm.",
+      "An idea from years back. It's still warm.",
+      "An idea from years back. It's still warm.",
+      "An old quarrel. You can't remember who started it, and nor can they.",
+      "An old quarrel. You can't remember who started it, and nor can they.",
+      "An old quarrel. You can't remember who started it, and nor can they.",
+      "An old quarrel. You can't remember who started it, and nor can they.",
+      "All the things you said you'd carry for other people.",
+      "All the things you said you'd carry for other people.",
+      "All the things you said you'd carry for other people.",
+      "The one who'd have gone. She's still got her ticket.",
+      "The one who'd have gone. She's still got her ticket.",
+      "The one who'd have gone. She's still got her ticket.",
+      "The one who'd have gone. She's still got her ticket.",
+      "Something you knew and agreed not to mention.",
+      "Something you knew and agreed not to mention.",
+      "Something you knew and agreed not to mention.",
+      "Something you got away with. It's been up there making a noise.",
+      "Something you got away with. It's been up there making a noise.",
+      "Something you got away with. It's been up there making a noise.",
+      "Something you got away with. It's been up there making a noise.",
+      "Old worries. You could burn them. They've gone quite dry.",
+      "Old worries. You could burn them. They've gone quite dry.",
+      "Old worries. You could burn them. They've gone quite dry.",
+      "A hard word, kept sharp all this time. What for?",
+      "A hard word, kept sharp all this time. What for?",
+      "A hard word, kept sharp all this time. What for?",
+      "A hard word, kept sharp all this time. What for?",
+      "Money, or the lack of it, from long ago. It still makes your decisions.",
+      "Money, or the lack of it, from long ago. It still makes your decisions.",
+      "Money, or the lack of it, from long ago. It still makes your decisions.",
+      "You were poor once, in some way, and you've never unpacked it.",
+      "You were poor once, in some way, and you've never unpacked it.",
+      "You were poor once, in some way, and you've never unpacked it.",
+      "You were poor once, in some way, and you've never unpacked it.",
+      "Something you made with your own hands. Why's it up there?",
+      "Something you made with your own hands. Why's it up there?",
+      "Something you made with your own hands. Why's it up there?",
+      "Somebody left you something. It may not be a thing.",
+      "Somebody left you something. It may not be a thing.",
+      "Somebody left you something. It may not be a thing.",
+      "Somebody left you something. It may not be a thing."
+     ]
+    },
+    {
+     "name": "The parlor",
+     "what": "what you show people",
+     "cardSays": [
+      "They think you're not worried. That's the hat.",
+      "They think it comes easily. You let them.",
+      "They can tell you're not saying something.",
+      "They see somebody who copes, with cushions.",
+      "They see somebody who's in charge. Sit down now and then.",
+      "They see good manners. It's a good curtain.",
+      "They can see it from the street, dear.",
+      "They see somebody going places. You didn't mention you were lost.",
+      "They don't see you being brave, because you do it so quietly.",
+      "They think you've gone off them. You're only tired.",
+      "They think you're lucky. You've let them think it.",
+      "They see somebody fair. That's why they keep bringing you their squabbles.",
+      "They think you're doing nothing.",
+      "They see that you've changed. They're being polite about it.",
+      "They see somebody calm. They should see the sink.",
+      "They see you enjoying yourself. Are you?",
+      "They saw it come down. They brought cake. Let them.",
+      "They see the hopeful one. It isn't an act.",
+      "They can't quite make you out. You rather like that.",
+      "They see the best of you, and it's real.",
+      "They see somebody who got up again.",
+      "They see it finished. They didn't see the string.",
+      "They see you're sweet on something.",
+      "They see you're sweet on something.",
+      "They see you're sweet on something.",
+      "They see you looking out of the window. They wonder.",
+      "They see you looking out of the window. They wonder.",
+      "They see you looking out of the window. They wonder.",
+      "They see you looking out of the window. They wonder.",
+      "They see a full table. Good. It is one.",
+      "They see a full table. Good. It is one.",
+      "They see a full table. Good. It is one.",
+      "They see a kind face, and they come and sit by it.",
+      "They see a kind face, and they come and sit by it.",
+      "They see a kind face, and they come and sit by it.",
+      "They see a kind face, and they come and sit by it.",
+      "They see the spark. Somebody's going to want a go.",
+      "They see the spark. Somebody's going to want a go.",
+      "They see the spark. Somebody's going to want a go.",
+      "They see you hold your own. It's tiring, holding it.",
+      "They see you hold your own. It's tiring, holding it.",
+      "They see you hold your own. It's tiring, holding it.",
+      "They see you hold your own. It's tiring, holding it.",
+      "They see you managing. You might let one of them see you not.",
+      "They see you managing. You might let one of them see you not.",
+      "They see you managing. You might let one of them see you not.",
+      "They see a show. It's a good show.",
+      "They see a show. It's a good show.",
+      "They see a show. It's a good show.",
+      "They see a show. It's a good show.",
+      "They see somebody sharp. They mind their words.",
+      "They see somebody sharp. They mind their words.",
+      "They see somebody sharp. They mind their words.",
+      "They see you being very reasonable. That's how I know you're cross.",
+      "They see you being very reasonable. That's how I know you're cross.",
+      "They see you being very reasonable. That's how I know you're cross.",
+      "They see you being very reasonable. That's how I know you're cross.",
+      "They can see you're not sleeping. Powder only does so much.",
+      "They can see you're not sleeping. Powder only does so much.",
+      "They can see you're not sleeping. Powder only does so much.",
+      "They see the clever one, and they're a little afraid of her.",
+      "They see the clever one, and they're a little afraid of her.",
+      "They see the clever one, and they're a little afraid of her.",
+      "They see the clever one, and they're a little afraid of her.",
+      "They see nice things, nicely kept.",
+      "They see nice things, nicely kept.",
+      "They see nice things, nicely kept.",
+      "They see you being careful. They think it's about them.",
+      "They see you being careful. They think it's about them.",
+      "They see you being careful. They think it's about them.",
+      "They see you being careful. They think it's about them.",
+      "They see how hard you work. They think you like it.",
+      "They see how hard you work. They think you like it.",
+      "They see how hard you work. They think you like it.",
+      "They see somebody who's done well. You have.",
+      "They see somebody who's done well. You have.",
+      "They see somebody who's done well. You have.",
+      "They see somebody who's done well. You have."
+     ]
+    },
+    {
+     "name": "The kitchen",
+     "what": "what keeps you going",
+     "cardSays": [
+      "A bit of foolishness, daily, before breakfast.",
+      "You can make supper out of nothing. You're doing it now.",
+      "What you don't say keeps as well as jam.",
+      "Food, flowers, somebody to feed. Don't forget you're on the list.",
+      "Getting up at the same time every day. It's dull and it works.",
+      "The way your grandmother did it.",
+      "Love, and who does the washing up.",
+      "Momentum. Don't stop on the stairs.",
+      "Patience. You've a bigger pot of it than you thought.",
+      "Ten minutes alone with the kettle.",
+      "Knowing it can't stay like this.",
+      "Knowing you did right by them.",
+      "Doing nothing, properly, on a chair.",
+      "Throwing out what's gone off.",
+      "A little of everything and not too much salt.",
+      "Something bad for you. Keep it to Sundays.",
+      "You ate standing up, after, and you were all right.",
+      "One nice thing to look forward to. Keep it where you can see it.",
+      "You run on dreams and toast. Have an egg.",
+      "Sun on the floor. Move your chair into it.",
+      "Being wanted. Somebody called you, and you got up.",
+      "Finishing things, and a good dinner after.",
+      "Somebody's good opinion. It's very filling.",
+      "Somebody's good opinion. It's very filling.",
+      "Somebody's good opinion. It's very filling.",
+      "You've been living on leftovers. Cook something.",
+      "You've been living on leftovers. Cook something.",
+      "You've been living on leftovers. Cook something.",
+      "You've been living on leftovers. Cook something.",
+      "Company. Lay another place.",
+      "Company. Lay another place.",
+      "Company. Lay another place.",
+      "Being needed. Just see they feed you back.",
+      "Being needed. Just see they feed you back.",
+      "Being needed. Just see they feed you back.",
+      "Being needed. Just see they feed you back.",
+      "New projects. You eat them like buns.",
+      "New projects. You eat them like buns.",
+      "New projects. You eat them like buns.",
+      "A good argument keeps you warm.",
+      "A good argument keeps you warm.",
+      "A good argument keeps you warm.",
+      "A good argument keeps you warm.",
+      "Sheer stubbornness, and it's nearly run out. Sit.",
+      "Sheer stubbornness, and it's nearly run out. Sit.",
+      "Sheer stubbornness, and it's nearly run out. Sit.",
+      "Cheek.",
+      "Cheek.",
+      "Cheek.",
+      "Cheek.",
+      "The truth, neat.",
+      "The truth, neat.",
+      "The truth, neat.",
+      "Your wits. They want feeding as well.",
+      "Your wits. They want feeding as well.",
+      "Your wits. They want feeding as well.",
+      "Your wits. They want feeding as well.",
+      "Worry isn't food, however much of it there is.",
+      "Worry isn't food, however much of it there is.",
+      "Worry isn't food, however much of it there is.",
+      "Being right. It's thin stuff on its own.",
+      "Being right. It's thin stuff on its own.",
+      "Being right. It's thin stuff on its own.",
+      "Being right. It's thin stuff on its own.",
+      "Wages, or something like them. Nothing wrong with that.",
+      "Wages, or something like them. Nothing wrong with that.",
+      "Wages, or something like them. Nothing wrong with that.",
+      "You make a little go a long way. You always have.",
+      "You make a little go a long way. You always have.",
+      "You make a little go a long way. You always have.",
+      "You make a little go a long way. You always have.",
+      "Work you can be proud of.",
+      "Work you can be proud of.",
+      "Work you can be proud of.",
+      "Plain good sense, and a full larder.",
+      "Plain good sense, and a full larder.",
+      "Plain good sense, and a full larder.",
+      "Plain good sense, and a full larder."
+     ]
+    },
+    {
+     "name": "The front door",
+     "what": "what is coming in",
+     "cardSays": [
+      "Somebody new, with no luggage and no plan.",
+      "A chance to show what you can do. Wipe your hands.",
+      "News, and not all of it. Ask who sent it.",
+      "Something growing. It'll want water.",
+      "Somebody who likes things done properly.",
+      "A teacher, or somebody who thinks they are.",
+      "Oh, answer it. Answer it.",
+      "Something fast. Stand back from the door, then jump on.",
+      "Somebody difficult who only wants a kind word.",
+      "Nobody, for a bit. Enjoy it.",
+      "The post's come, and it's changed its mind.",
+      "A bill, or a thank you. Either way it's what's owed.",
+      "It's on its way. It's stopped to look at something.",
+      "An ending's on the step. It's very polite. It'll wait while you get your coat.",
+      "Something that needs mixing with what you've got.",
+      "Somebody selling something you like too much.",
+      "A bang. Nobody's hurt. Open a window.",
+      "Good news, late, and out of breath.",
+      "You can't see who it is. Use the chain.",
+      "The sun, and somebody you like with it.",
+      "Somebody you thought you'd heard the last of.",
+      "What you sent out a long time ago, home again.",
+      "Somebody with flowers, or the next best thing.",
+      "Somebody with flowers, or the next best thing.",
+      "Somebody with flowers, or the next best thing.",
+      "An offer. Don't say no just because you're sulking.",
+      "An offer. Don't say no just because you're sulking.",
+      "An offer. Don't say no just because you're sulking.",
+      "An offer. Don't say no just because you're sulking.",
+      "Guests. More than you've chairs for.",
+      "Guests. More than you've chairs for.",
+      "Guests. More than you've chairs for.",
+      "Somebody with their heart on a plate. Be nice.",
+      "Somebody with their heart on a plate. Be nice.",
+      "Somebody with their heart on a plate. Be nice.",
+      "Somebody with their heart on a plate. Be nice.",
+      "A bright idea, and it hasn't wiped its feet.",
+      "A bright idea, and it hasn't wiped its feet.",
+      "A bright idea, and it hasn't wiped its feet.",
+      "Somebody wanting a word. Stand in the doorway while you have it.",
+      "Somebody wanting a word. Stand in the doorway while you have it.",
+      "Somebody wanting a word. Stand in the doorway while you have it.",
+      "Somebody wanting a word. Stand in the doorway while you have it.",
+      "A great deal all at once. Don't try to carry it in one trip.",
+      "A great deal all at once. Don't try to carry it in one trip.",
+      "A great deal all at once. Don't try to carry it in one trip.",
+      "Somebody in a very good coat with a very big plan.",
+      "Somebody in a very good coat with a very big plan.",
+      "Somebody in a very good coat with a very big plan.",
+      "Somebody in a very good coat with a very big plan.",
+      "The plain truth. It won't stay long.",
+      "The plain truth. It won't stay long.",
+      "The plain truth. It won't stay long.",
+      "Somebody you should count your spoons around.",
+      "Somebody you should count your spoons around.",
+      "Somebody you should count your spoons around.",
+      "Somebody you should count your spoons around.",
+      "Only the wind, dear. It sounds like more.",
+      "Only the wind, dear. It sounds like more.",
+      "Only the wind, dear. It sounds like more.",
+      "Somebody with questions. Have your answers ready.",
+      "Somebody with questions. Have your answers ready.",
+      "Somebody with questions. Have your answers ready.",
+      "Somebody with questions. Have your answers ready.",
+      "A bit of money, or a way to get some.",
+      "A bit of money, or a way to get some.",
+      "A bit of money, or a way to get some.",
+      "Somebody who needs a hand. You were them once.",
+      "Somebody who needs a hand. You were them once.",
+      "Somebody who needs a hand. You were them once.",
+      "Somebody who needs a hand. You were them once.",
+      "What you've been working for. Sign here.",
+      "What you've been working for. Sign here.",
+      "What you've been working for. Sign here.",
+      "Somebody steady. You'll overlook them at first.",
+      "Somebody steady. You'll overlook them at first.",
+      "Somebody steady. You'll overlook them at first.",
+      "Somebody steady. You'll overlook them at first."
+     ]
+    },
+    {
+     "name": "The basement",
+     "what": "what you are working on",
+     "cardSays": [
+      "You've started before reading the instructions. I approve.",
+      "You've all the tools out. Now pick one.",
+      "You're working on something you've not told anybody.",
+      "Something's growing down there. Don't keep pulling it up to look.",
+      "You're building shelves for your life. Leave one empty.",
+      "You're learning it properly, step by step. It shows.",
+      "You're making something for somebody. Or making somebody something.",
+      "You're fixing the engine with it running.",
+      "You're working on your temper. It's going better than you think.",
+      "You're better down there by yourself. Leave the door ajar.",
+      "You can't see which way it'll go yet. Keep the lamp lit.",
+      "You're getting the balance right. It takes ages and nobody claps.",
+      "You've stopped in the middle. That's part of it.",
+      "You're taking something apart for good. Keep the screws.",
+      "Two drops of this, one of that. You're nearly there.",
+      "You keep going back to that one. Ask it what it's for.",
+      "It blew up. You learned more from that than from the rest.",
+      "You're working on something hopeful, and you've put a cloth over it.",
+      "You're working in the dark. Feel for the edges.",
+      "It's going well. Bring it upstairs where people can see.",
+      "You're making it up to somebody.",
+      "It's finished. You're only polishing because you'll miss it.",
+      "You're learning to like somebody. It's fiddly work.",
+      "You're learning to like somebody. It's fiddly work.",
+      "You're learning to like somebody. It's fiddly work.",
+      "You're trying to mend a feeling with a spanner.",
+      "You're trying to mend a feeling with a spanner.",
+      "You're trying to mend a feeling with a spanner.",
+      "You're trying to mend a feeling with a spanner.",
+      "You're making a life that fits. It's nearly done.",
+      "You're making a life that fits. It's nearly done.",
+      "You're making a life that fits. It's nearly done.",
+      "You're practising being kind when you're tired.",
+      "You're practising being kind when you're tired.",
+      "You're practising being kind when you're tired.",
+      "You're practising being kind when you're tired.",
+      "It's only a drawing yet. It's a good drawing.",
+      "It's only a drawing yet. It's a good drawing.",
+      "It's only a drawing yet. It's a good drawing.",
+      "You're working against somebody. Try working next to them.",
+      "You're working against somebody. Try working next to them.",
+      "You're working against somebody. Try working next to them.",
+      "You're working against somebody. Try working next to them.",
+      "You've six jobs on the bench. Five of them can wait.",
+      "You've six jobs on the bench. Five of them can wait.",
+      "You've six jobs on the bench. Five of them can wait.",
+      "You're building something loud.",
+      "You're building something loud.",
+      "You're building something loud.",
+      "You're building something loud.",
+      "You're sharpening. Mind you don't sharpen it away.",
+      "You're sharpening. Mind you don't sharpen it away.",
+      "You're sharpening. Mind you don't sharpen it away.",
+      "You're planning a way out. Check whether the door's locked first.",
+      "You're planning a way out. Check whether the door's locked first.",
+      "You're planning a way out. Check whether the door's locked first.",
+      "You're planning a way out. Check whether the door's locked first.",
+      "You're unpicking a knot you tied yourself.",
+      "You're unpicking a knot you tied yourself.",
+      "You're unpicking a knot you tied yourself.",
+      "You're getting your argument ready. It's ready.",
+      "You're getting your argument ready. It's ready.",
+      "You're getting your argument ready. It's ready.",
+      "You're getting your argument ready. It's ready.",
+      "You're putting something by. Good.",
+      "You're putting something by. Good.",
+      "You're putting something by. Good.",
+      "You're doing it on a shoestring. It's a good shoestring.",
+      "You're doing it on a shoestring. It's a good shoestring.",
+      "You're doing it on a shoestring. It's a good shoestring.",
+      "You're doing it on a shoestring. It's a good shoestring.",
+      "You're getting better at it every day, and you're too close to see.",
+      "You're getting better at it every day, and you're too close to see.",
+      "You're getting better at it every day, and you're too close to see.",
+      "You're making something that'll outlast the fashion.",
+      "You're making something that'll outlast the fashion.",
+      "You're making something that'll outlast the fashion.",
+      "You're making something that'll outlast the fashion."
+     ]
+    },
+    {
+     "name": "The tunnels",
+     "what": "what is underneath it all",
+     "cardSays": [
+      "Under all of it, you still think it could be fun.",
+      "Under all of it, you're able. That's been true the whole time.",
+      "There's something down there that knows more than you. Be polite to it.",
+      "Somebody loved you well, early on, or ought to have. It starts there.",
+      "Somebody told you how things had to be. You've been building on it ever since.",
+      "It's an old belief, and everything's stacked on top.",
+      "It's love. I'm sorry. It nearly always is.",
+      "You've been running from something down there. It's stopped chasing you.",
+      "There's an animal under this. It likes you.",
+      "You've been alone with this a long time.",
+      "It was chance. You've been looking for the reason ever since.",
+      "There's a debt down there. Find out if it's been paid.",
+      "You've been holding still so long you've forgotten you were doing it.",
+      "Something ended, and nobody had the funeral.",
+      "Two halves of you don't speak. They share a wall.",
+      "It's a want. It's bigger than you let on, and it pays its rent in lost things.",
+      "The ground moved once. You've been walking carefully since.",
+      "There's water down there, and it's clean.",
+      "You don't know what's down there. Nor do I. I can hear it, though.",
+      "You're happy underneath. It's an awful thing to have to hide.",
+      "Somebody's been calling up the pipes. It's you.",
+      "It's all one tunnel, dear. It comes up where you started.",
+      "You love somebody. Everything else is plumbing.",
+      "You love somebody. Everything else is plumbing.",
+      "You love somebody. Everything else is plumbing.",
+      "You're grieving. It's been let out as temper.",
+      "You're grieving. It's been let out as temper.",
+      "You're grieving. It's been let out as temper.",
+      "You're grieving. It's been let out as temper.",
+      "You're all right, down there. It's only loud upstairs.",
+      "You're all right, down there. It's only loud upstairs.",
+      "You're all right, down there. It's only loud upstairs.",
+      "You feel more than you've been told is sensible.",
+      "You feel more than you've been told is sensible.",
+      "You feel more than you've been told is sensible.",
+      "You feel more than you've been told is sensible.",
+      "There's a fire down there. It's why you're never properly cold.",
+      "There's a fire down there. It's why you're never properly cold.",
+      "There's a fire down there. It's why you're never properly cold.",
+      "You're still cross about it.",
+      "You're still cross about it.",
+      "You're still cross about it.",
+      "You're still cross about it.",
+      "You're tired to the bone, and you've dressed it up as busy.",
+      "You're tired to the bone, and you've dressed it up as busy.",
+      "You're tired to the bone, and you've dressed it up as busy.",
+      "You were always going to do it. We've only been talking.",
+      "You were always going to do it. We've only been talking.",
+      "You were always going to do it. We've only been talking.",
+      "You were always going to do it. We've only been talking.",
+      "It's one plain fact. Everybody's been stepping over it.",
+      "It's one plain fact. Everybody's been stepping over it.",
+      "It's one plain fact. Everybody's been stepping over it.",
+      "Somebody lied. It was a while ago. It still tilts the floor.",
+      "Somebody lied. It was a while ago. It still tilts the floor.",
+      "Somebody lied. It was a while ago. It still tilts the floor.",
+      "Somebody lied. It was a while ago. It still tilts the floor.",
+      "It's fear. It's old, and it's got very small teeth.",
+      "It's fear. It's old, and it's got very small teeth.",
+      "It's fear. It's old, and it's got very small teeth.",
+      "You want to understand it more than you want to fix it.",
+      "You want to understand it more than you want to fix it.",
+      "You want to understand it more than you want to fix it.",
+      "You want to understand it more than you want to fix it.",
+      "It's about being safe. Most things are.",
+      "It's about being safe. Most things are.",
+      "It's about being safe. Most things are.",
+      "You're afraid there won't be enough.",
+      "You're afraid there won't be enough.",
+      "You're afraid there won't be enough.",
+      "You're afraid there won't be enough.",
+      "You built this. Every brick. You can change it.",
+      "You built this. Every brick. You can change it.",
+      "You built this. Every brick. You can change it.",
+      "You come from people who lasted. So do you.",
+      "You come from people who lasted. So do you.",
+      "You come from people who lasted. So do you.",
+      "You come from people who lasted. So do you."
+     ]
+    }
+   ],
+   "at": [
+    {
+     "x": 1.5,
+     "y": 0.5,
+     "turned": false
+    },
+    {
+     "x": 1,
+     "y": 1.5,
+     "turned": false
+    },
+    {
+     "x": 2,
+     "y": 1.5,
+     "turned": false
+    },
+    {
+     "x": 1,
+     "y": 2.5,
+     "turned": false
+    },
+    {
+     "x": 2,
+     "y": 2.5,
+     "turned": false
+    },
+    {
+     "x": 1.5,
+     "y": 3.5,
+     "turned": false
+    }
+   ]
+  },
+  {
+   "key": "week",
+   "name": "The Week Ahead",
+   "places": "the seven days, starting today",
+   "at": [
+    {
+     "x": 0.5,
+     "y": 0.5,
+     "turned": false
+    },
+    {
+     "x": 1.5,
+     "y": 0.5,
+     "turned": false
+    },
+    {
+     "x": 2.5,
+     "y": 0.5,
+     "turned": false
+    },
+    {
+     "x": 3.5,
+     "y": 0.5,
+     "turned": false
+    },
+    {
+     "x": 1.0,
+     "y": 1.5,
+     "turned": false
+    },
+    {
+     "x": 2.0,
+     "y": 1.5,
+     "turned": false
+    },
+    {
+     "x": 3.0,
+     "y": 1.5,
+     "turned": false
+    }
+   ]
+  },
+  {
+   "key": "year",
+   "name": "The Year Ahead",
+   "places": "the twelve months, starting with this one",
+   "at": [
+    {
+     "x": 0.5,
+     "y": 0.5,
+     "turned": false
+    },
+    {
+     "x": 1.5,
+     "y": 0.5,
+     "turned": false
+    },
+    {
+     "x": 2.5,
+     "y": 0.5,
+     "turned": false
+    },
+    {
+     "x": 3.5,
+     "y": 0.5,
+     "turned": false
+    },
+    {
+     "x": 0.5,
+     "y": 1.5,
+     "turned": false
+    },
+    {
+     "x": 1.5,
+     "y": 1.5,
+     "turned": false
+    },
+    {
+     "x": 2.5,
+     "y": 1.5,
+     "turned": false
+    },
+    {
+     "x": 3.5,
+     "y": 1.5,
+     "turned": false
+    },
+    {
+     "x": 0.5,
+     "y": 2.5,
+     "turned": false
+    },
+    {
+     "x": 1.5,
+     "y": 2.5,
+     "turned": false
+    },
+    {
+     "x": 2.5,
+     "y": 2.5,
+     "turned": false
+    },
+    {
+     "x": 3.5,
+     "y": 2.5,
+     "turned": false
+    }
+   ]
+  }
+ ],
+ "closing": {
+  "halfOrMoreNamed": "Mostly big cards, the ones with names. This isn't a small matter, and it isn't all up to you.",
+  "manyUpsideDown": "A lot of these are on their heads. Slow down. Something's being gone about the wrong way.",
+  "halfOrMoreOfSuit": {
+   "Jars": "Mostly Jars. This is about feelings, whatever anybody says it's about.",
+   "Lanterns": "Mostly Lanterns. There's plenty of fire here. Use it before it goes out.",
+   "Lancets": "Mostly Lancets. You're doing this in your head. Somebody needs to speak plainly.",
+   "Dimes": "Mostly Dimes. It comes down to work, money, or who does the washing up."
+  },
+  "otherwise": [
+   "A bit of everything. Look at the card you liked least. Start there.",
+   "No one thing is running this. Go back to the first card and read it again.",
+   "That's all of them. The one you keep looking at is the one that matters."
+  ]
+ }
+}
