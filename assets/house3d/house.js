@@ -499,9 +499,9 @@ async function main(firstRoom) {
       G.weigh = () => { const gnd = q.get('season') || (window.PecSky && window.PecSky.groundNow ? window.PecSky.groundNow() : ''), k = day.level * 3 + 0.006, s = r.sun ? r.sun.k : 0; G.u.snow.value = gnd === 'snow' ? 1 : 0;
         G.u.day.value.set(...day.tint.map(c => c * k)); const C = r.sun ? r.sun.C.value : null; if (C && s > 0.003) G.u.sun.value.set(C.x, C.y, C.z).multiplyScalar(9 / SUNGAIN); else G.u.sun.value.set(0, 0, 0);
         const late = window.PecSky && day.level < 0.1 ? 1 : 0; G.lit.forEach(m => m.color.setRGB(...(late ? [0.62, 0.34, 0.12] : [0.05, 0.055, 0.075].map(c => c * (day.level + 0.02))))); };
-      (r.spec.garden.blocks || []).forEach(([x0, x1, y0, y1, z0, z1]) => { const b = out(new THREE.BoxGeometry(x1 - x0, z1 - z0, y1 - y0), [0, 0, 0], 0, [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2]); b.visible = false; b.userData.block = true; });     // never drawn: what stands between the glass and the sun
       const back = out(new THREE.SphereGeometry(45, 24, 12), [1, 1, 1], 5, [0, 0, 0]); back.material.side = THREE.BackSide; return back; };
     const backdrop = r.spec.garden ? garden() : scenery(); backdrop.visible = false; r.backdrop = backdrop;
+    ((r.spec.garden || r.spec.sun || {}).blocks || []).forEach(([x0, x1, y0, y1, z0, z1]) => { const b = out(new THREE.BoxGeometry(x1 - x0, z1 - z0, y1 - y0), [0, 0, 0], 0, [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2]); b.visible = false; b.userData.block = true; });     // never drawn: what stands between the glass and the sun (the library’s: the house's own dining room, kitchen wing and bedrooms, by the plan)
     if (info.front) { turnBy = SG * Math.PI / 2; const had = r.outside.length, b2 = scenery(); r.outside.slice(had).forEach(o => { o.userData.second = true; }); backdrop.updateMatrixWorld();   // the second window's houses: never in the way of the sun at the first (sunSet)
       backdrop.attach(b2); }
     if (r.mirror) { const draw0 = r.mirror.onBeforeRender; r.mirror.onBeforeRender = function () { backdrop.visible = true; draw0.apply(this, arguments); backdrop.visible = false; }; }

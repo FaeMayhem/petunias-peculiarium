@@ -125,7 +125,11 @@ def base():
             u = (k / n - .5) * (L - .4); p = (at[0] + (u if big else .12), at[1] + (-.12 if big and at[1] > 0 else .12 if big else u)); S.box((.44, .44, 2.42), (p[0], p[1], G0 + 1.21), brick, 'brick', 0, .9, skip='d'); S.box((.54, .54, .12), (p[0], p[1], G0 + 2.47), cop)
     # ---- the house itself, where it is seen past the glass: the kitchen wing running on south, the room behind the chained case, the library over the north side
     S.box((1.75, .5, 4.6), (-W2 - .875, -D2 - .35, G0 + 2.3), brick, 'brick', 0, .8, skip='d'); S.box((1.95, 5.3, .1), (-W2 - .875, -D2 - 2.7, G0 + 4.65), (.06, .065, .075)); S.box((.5, 4.8, 4.6), (-W2 - 1.5, -D2 - 2.9, G0 + 2.3), brick, 'brick', 0, .8, skip='d')
-    S.box((4.6, 4.6, 3.9), (2.45, 5.7, G0 + 1.95), brick, 'brick', 0, .8, skip='d'); S.box((4.9, 4.9, .14), (2.45, 5.7, G0 + 3.96), cop); S.box((.36, 2.2, 2.9), (W2 + .2, D2 + .95, G0 + 1.45), brick, 'brick', 0, .8, skip='d'); S.box((.5, 2.3, .09), (W2 + .2, D2 + .95, G0 + 2.94), cop)
+    # (1 Jan, the corrected plan: the room behind the chained case is in the cellar now, so the court north of the glass is open to the garden, and the library stands across the end of it
+    # with the séance parlor over it, Celandine's tower room over that, and the roof walk on top)
+    S.box((.6, 6.3, 7.9), (5.25, 4.7, G0 + 3.95), brick, 'brick', 0, .9, skip='d'); S.box((.7, 6.5, .16), (5.22, 4.7, G0 + 7.95), cop); S.box((.5, 4.6, 3.4), (5.75, 3.5, G0 + 9.7), brick, 'brick', 0, .9, skip='d'); S.box((.7, 4.9, .14), (5.7, 3.5, G0 + 11.42), cop)
+    for k in range(12): S.box((.03, .03, .95), (5.45, 1.25 + k * .41, G0 + 11.95), (.05, .05, .055))
+    S.box((.04, 4.6, .05), (5.45, 3.5, G0 + 12.42), (.05, .05, .055))
     S.box((.4, 9., 8.5), (5.3, 12.4, G0 + 4.25), brick, 'brick', 0, 1.2, skip='d')
     def sash(x, y, z, w, h, face, lit):
         """a window set in a wall that faces `face`: stone sill and lintel, the sash and its bars; the panes are their own set, so some light up at night"""
@@ -135,7 +139,7 @@ def base():
         for c in (-h / 2 + .03, 0, h / 2 - .03): S.box(sz(w, .05, .06), at(0, .02, c), paint, skip='d')
         S.box(sz(.025, .035, h), at(0, .018, 0), paint, skip='ud')
         P = [at(-w / 2, .008, -h / 2), at(w / 2, .008, -h / 2), at(w / 2, .008, h / 2), at(-w / 2, .008, h / 2)]; S.put('lit' if lit else 'dark', P, [(0, 1, 2, 3)], (1, .58, .24) if lit == 1 else (.95, .68, .38) if lit else (.03, .035, .045))
-    sash(.15 - .002, 4.9, G0 + 1.9, .8, 1.4, (-1, 0, 0), 0)
+    sash(4.95 - .002, 3.2, G0 + 1.9, 1.3, 1.9, (-1, 0, 0), 2)
     # ---- over the walls: the backs of the houses on the next street, and their fire escapes
     for k in range(6):
         y = -15 + k * 7.1; h = (10.2, 11.6, 9.4, 12.2, 10.6, 11.2)[k]; tone = (.95, .9, .8, 1.05, .85, 1.)[k]; X = -24.; S.box((6, 6.9, h), (X - 3, y, G0 + h / 2), (tone, tone * .97, tone * .95), 'brick', 0, 3., skip='dx'); S.box((6.3, 7., .22), (X - 3, y, G0 + h + .1), (.06, .06, .065)); S.box((.8, 1.1, 1.7), (X - 1.6, y + (2 if k % 2 else -2), G0 + h + .9), (tone, tone, tone), 'brick', skip='d')

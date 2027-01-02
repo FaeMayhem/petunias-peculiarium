@@ -4,7 +4,7 @@
    ?floor=ground&shot=1 hides the buttons, for pictures. ?stack=1 shows the floors one above the other. */
 import * as THREE from '../vendor/three/three.module.min.js';
 const Q = new URLSearchParams(location.search), stage = document.getElementById('hp-stage'), labels = document.getElementById('hp-labels');
-const data = await (await fetch('assets/house-plan/plan.json?v=4')).json();
+const data = await (await fetch('assets/house-plan/plan.json?v=5')).json();
 const KIND = { room: 0xe9dcbc, planned: 0xd9a441, members: 0xb9574f, private: 0x9a6f8e, secret: 0x5f7488, soon: 0x9c9484, glass: 0xa9cbb0, way: 0xc9b48c, hidden: 0x5f7488, stairs: 0xb59a6c, idea: 0x3a4a5a, out: 0x8d8a86 };
 const THING = { wood: 0x6b4226, brick: 0x8a4636, red: 0x8c2430, rug: 0xa8442e, brass: 0xc09a45, iron: 0x3a3a3c, marble: 0xe6e2da, green: 0x4f7a4a, dark: 0x241a14, stair: 0x8a6b45 };
 const LV = { cellar: 0, ground: 1, upstairs: 2, attic: 3, roof: 3.65 }, WALL = 1.25, T = .14;
