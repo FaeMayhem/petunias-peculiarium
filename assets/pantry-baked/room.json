@@ -143,6 +143,12 @@
     0.6
    ]
   },
+  "gone-trotterskin": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.6,
+   "sheen": 0.0
+  },
   "greenglass-vinegar": {
    "rough": 0.03,
    "metal": 0.0,
@@ -154,6 +160,12 @@
    "metal": 0.0,
    "coat": 0.0,
    "sheen": 0.3
+  },
+  "hoofhorn": {
+   "rough": 0.42,
+   "metal": 0.0,
+   "coat": 0.25,
+   "sheen": 0.0
   },
   "imgfloor": {
    "rough": 0.55,
@@ -251,10 +263,16 @@
    "coat": 0.1,
    "sheen": 0.0
   },
-  "trotterskin": {
-   "rough": 0.3,
+  "trottercut": {
+   "rough": 0.4,
    "metal": 0.0,
-   "coat": 0.6,
+   "coat": 0.3,
+   "sheen": 0.0
+  },
+  "trotterskin": {
+   "rough": 0.46,
+   "metal": 0.0,
+   "coat": 0.2,
    "sheen": 0.0
   },
   "turnipskin": {
@@ -290,7 +308,7 @@
    "electric": 3.78213
   },
   "loose": {
-   "electric": 0.86377
+   "electric": 0.86328
   }
  },
  "lights": {

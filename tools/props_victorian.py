@@ -32,14 +32,40 @@ def pigface():
     import props_heads as PH; l = PM.ico(.0105, (.07, 0, .0262), M('lemonrind', (.72, .5, .03), rough=.4), 3 if LIGHT >= 1 else 2, (1.25, 1, .92), .06, 2); l.name = 'turned-lemon'; return PH.pigface() + [l]
 def pigplate(): F_ = F(); o = PM.place(pigface(), (.0, .004, .0125), -math.pi / 2 + .55); m = M('mustard', (.55, .36, .03), rough=.35); d = PM.ico(.013, (.07, -.05, .0185), m, 2, (1.3, 1, .5), .3, 4); d.name = 'turned-mustard'; return F_.plate(.122) + o + [d] + sum((F_.sprig((x, y, .0165), k) for k, (x, y) in enumerate(((-.066, -.042), (.07, .032), (-.045, .066)))), [])
 
+HN = np.array([.62, 0, -.785]); HC = np.array([.0295, .0088, -.003])      # the way a hoof's sole faces, and its middle
 def trotter(seed=0):
-    """a sheep's foot, boiled: the shank along -x, the two toes at +x"""
-    f = lambda P: SD.U(SD.U(SD.U(SD.cap(P, (-.06, 0, .0), (-.005, 0, .0), .0105, .0095), np.linalg.norm(P - [-.062, 0, 0], axis=-1) - .0135, .006), np.linalg.norm(P - [.0, 0, .001], axis=-1) - .0135, .008), np.minimum(SD.cap(P, (.006, .0062, 0), (.03, .0085, -.004), .0085, .0062), SD.cap(P, (.006, -.0062, 0), (.03, -.0085, -.004), .0085, .0062)), .004) + .0004 * nz(P, 120, seed)
-    def col(P, N): c = mix(C(.72, .56, .42), C(.55, .36, .26), .5 + .9 * nz(P, 50, seed)); c = mix(c, C(.3, .22, .15), np.clip((P[:, 0] - .0285) * 260, 0, .9)); return mix(c, C(.82, .76, .62), np.clip((-.0735 - P[:, 0]) * 700, 0, 1))
-    return [sculpt(f, (-.08, -.02, -.018), (.042, .02, .018), skin('trotterskin', .3, .6), few(1500), step(.0022), 'turned-trotter', col)]
+    """a sheep's foot, scalded and boiled (1 Jan 2027, Marie, of the first ones: they "almost look like duck's heads"): the sawn shank along -x with its bone showing, the thick joint with two dew claws behind it, and two hooves with the cleft between, at +x. +z is the front of the leg"""
+    mir = lambda P: np.stack([P[..., 0], np.abs(P[..., 1]), P[..., 2]], -1); rn = random.Random(seed); sp = rn.uniform(.0, .0016)
+    def f(P):
+        Q = mir(P); d = SD.cap(P * [1, 1.06, .94], (-.075, 0, .0005), (-.008, 0, .0005), .0112, .0108); d = SD.U(d, SD.ell(P, (-.004, 0, -.0016), (.021, .0146, .0152)), .016)            # shank, and the joint
+        d = SD.U(d, SD.cap(P, (-.06, 0, .0085), (-.012, 0, .0085), .0042, .0042), .005); d = SD.U(d, SD.cap(P, (-.06, 0, -.0095), (-.012, 0, -.0115), .0032, .0036), .003)             # the shin's ridge in front, the tendon behind
+        d = SD.U(d, SD.cap(Q, (.004, .0066, 0), (.0195, .0086 + sp, -.0012), .0102, .0094), .007); w = P[..., 0] + .25 * P[..., 2] + .004 * nz(P, 60, seed + 1); d = d + .0009 * np.exp(-((w - .0095) / .0013) ** 2) + .0007 * np.exp(-((w - .0045) / .0011) ** 2) + .0006 * np.exp(-((w + .014) / .0013) ** 2) + .0005 * np.exp(-((w + .0195) / .0011) ** 2)      # the toes, and the creases where it bends
+        d = d + .0007 * nz(P, 110, seed) + .0016 * nz(P, 42, seed + 3); return np.maximum(d, -.0588 - P[..., 0])
+    def col(P, N):
+        w = P[:, 0] + .25 * P[:, 2] + .004 * nz(P, 60, seed + 1); c = mix(C(.55, .39, .25), C(.36, .2, .125), .5 + 1.5 * nz(P, 50, seed)); c = mix(c, C(.63, .52, .35), np.clip(nz(P, 34, seed + 5) * 2, 0, .75)); c = mix(c, C(.27, .095, .07), np.clip(nz(P, 40, seed + 8) * 2 - .4, 0, .65)); c = mix(c, c * .7, np.clip(nz(P, 200, seed + 9) * 1.6, 0, 1))
+        for x, k in ((.0095, .7), (.0045, .55), (-.014, .5), (-.0195, .4)): c = mix(c, C(.2, .09, .055), k * np.exp(-((w - x) / .0013) ** 2))
+        c = mix(c, C(.16, .085, .055), np.clip((P[:, 0] - .0165) * 130, 0, .75)); c = mix(c, C(.14, .05, .035), .8 * np.clip(1 - np.abs(P[:, 1]) / .0028, 0, 1) * (P[:, 0] > .01)); return mix(c, C(.42, .2, .14), np.clip((-.0585 - P[:, 0]) * 900, 0, .8))
+    o = [sculpt(f, (-.066, -.0225, -.0215), (.033, .0225, .0205), skin('trotterskin', .46, .2), 1300 if F().GLB else few(3600), .00125 if LIGHT >= 1 or F().GLB else .0015, 'turned-trotter', col)]
+    q, m = (6, 16) if F().GLB else (11, 22); W_ = [(-.0603 + .0006 * rn.uniform(-1, 1) * (k < 7), .0118 * (k + 1) / q * 1.0 * math.cos(a * 2 * math.pi / m), .0005 + .0112 * (k + 1) / q * math.sin(a * 2 * math.pi / m)) for k in range(q) for a in range(m)] + [(-.0592, 0, .0005)]; e = GL._mesh(W_, [(k * m + a, (k + 1) * m + a, (k + 1) * m + (a + 1) % m, k * m + (a + 1) % m) for k in range(q - 1) for a in range(m)] + [(q * m, a, (a + 1) % m) for a in range(m)], skin('trottercut', .4, .3), (0, 0, 0), True, 'turned-trotter-cut')
+    if e.data.polygons[m * 4].normal.x > 0: e.data.flip_normals()
+    def sawn(P, N): r = np.hypot(P[:, 1], P[:, 2] - .0005) + .0009 * nz(P, 160, seed); c = mix(C(.4, .13, .09), C(.6, .36, .24), .5 + 1.2 * nz(P, 190, 3)); c = mix(c, C(.78, .7, .52), np.clip((.0078 - r) * 1500, 0, 1)); return mix(c, C(.3, .09, .06), np.clip((.0045 - r) * 1500, 0, 1))
+    SP.paint(e, sawn); o.append(e)                                                            # the sawn end: bone, and the marrow in it
+    def horn(P, N): c = mix(C(.045, .03, .023), C(.1, .068, .045), np.clip(.5 + 1.1 * nz(P * [1, .3, .3], 190, 4), 0, 1)); c = mix(c, C(.3, .21, .13), np.clip((.0235 - P[:, 0] - .5 * P[:, 2]) * 260, 0, .8) * (P[:, 0] > .008)); return mix(c, C(.34, .27, .19), np.clip((N @ HN - .8) * 6, 0, .75))
+    for q in (1, -1):
+        def hoof(P, q=q): Q = P * [1, q, 1]; e = Q - HC - [0, sp, 0]; d = SD.ell(Q, HC + [0, sp, 0], (.0205, .0112, .0135)); d = SD.I(d, e @ HN - .0062, .0015); d = SD.I(d, .0013 - Q[..., 1] + .04 * (P[..., 0] - .046), .001); return np.maximum(d, .0205 - P[..., 0] - .42 * (P[..., 2] + .003)) + .0003 * nz(P * [1, .3, .3], 170, 4)
+        o.append(sculpt(hoof, (.01, min(0, q * .026), -.021), (.054, max(0, q * .026), .016), skin('hoofhorn', .42, .25), 180 if F().GLB else few(620), .0011 if LIGHT >= 1 or F().GLB else .0014, 'turned-trotter-hoof', horn)); o += [sculpt(lambda P, q=q: SD.cap(P, (-.007, q * .0076, -.0112), (-.001, q * .0088, -.0162), .0046, .003), (-.012, min(0, q * .016), -.023), (.006, max(0, q * .016), -.006), skin('hoofhorn', .42, .25), 140 if LIGHT >= 1 and not F().GLB else 70, .0013, 'turned-trotter-claw', horn)]
+    return o
+def feet(n=6, k=1., z=.0325, seed=5):
+    """a heap of them: three side by side, heads to tails, and the rest across the top, hooves outward"""
+    rnd = random.Random(seed); o = []
+    for i in range(n):
+        low = i < 3; fl = i % 2; roll = (.45, -.55, 2.5, .2, -.5, .3, .1)[i % 7] + rnd.uniform(-.12, .12)
+        if low: a = (math.pi if fl else 0) + rnd.uniform(-.13, .13); p = ((.008 if not fl else -.008) * k, (i - 1) * .037 * k, z)
+        else: j = i - 3; a = (1.4, 1.5 + math.pi, 1.62)[j] + rnd.uniform(-.1, .1); p = (((-.037, .001, .039) if n > 5 else (-.022, .024))[j] * k, (-.006, .006, -.004)[j] * k, z + .0265 * k)
+        o += PM.place(scale(trotter(i + 20), k), p, a, (roll, 0, 0))
+    return o
 def trotters(n=6):
-    F_ = F(); o = F_.enamel(.095, .03); rnd = random.Random(5); L = M('parsleyliquor', (.42, .45, .2), rough=.15, coat=coat(.7)); o.append(SP.radial([lambda a: (.02 + 0 * a, .019), lambda a: (.078 + 0 * a, .019), lambda a: (.081 + 0 * a, .0175)], 48, L, 'turned-liquor'))
-    for k in range(n): a = k * 1.05 + .3; r = .032 if k < 4 else .012; o += PM.place(trotter(k), (r * math.cos(a), r * math.sin(a), .031 + (.0 if k < 4 else .022)), a + rnd.uniform(1.0, 2.0), (rnd.uniform(-.4, .4), rnd.uniform(-.35, -.05) * .4, 0))
+    F_ = F(); o = F_.enamel(.095, .03); rnd = random.Random(5); L = M('parsleyliquor', (.42, .45, .2), rough=.15, coat=coat(.7)); o.append(SP.radial([lambda a: (.02 + 0 * a, .019), lambda a: (.078 + 0 * a, .019), lambda a: (.081 + 0 * a, .0175)], 48, L, 'turned-liquor')); o += feet(n)
     for k in range(26): a, r = rnd.uniform(0, 6.28), rnd.uniform(.01, .072); q = R.box((.0045, .003, .0007), (r * math.cos(a), r * math.sin(a), .0197), F_.M('parsley', (.07, .2, .04), rough=.6), .0002, rot=(0, rnd.uniform(-.3, .3), rnd.uniform(0, 3))); q.name = 'turned-parsley'; o.append(q)
     return o
 
@@ -83,7 +109,7 @@ def eel(pts, r=.0135, seed=0):
 def hedgehog(s=1.):
     """sponge soaked in wine and brandy, stuck all over with slivered almonds; currants for its eyes"""
     f = lambda P: np.maximum(SD.U(SD.ell(P, (-.012, 0, .016), (.066, .046, .05)), SD.ell(P, (.056, 0, .017), (.034, .02, .019)), .02), -P[..., 2]) + .0009 * nz(P, 190, 2); col = lambda P, N: mix(mix(C(.7, .46, .17), C(.5, .26, .07), .5 + .8 * nz(P, 60, 1)), C(.3, .13, .035), np.clip(.4 - P[:, 2] * 22, 0, .5))
-    o = [sculpt(f, (-.085, -.05, -.002), (.095, .05, .07), skin('sponge', .65, .1), few(3600), step(.0024), 'turned-hedgehog', col)]; al = M('almond', (.8, .68, .46), rough=.5); rnd = random.Random(3); n = 190 if LIGHT >= 1 else 110; k = 0
+    o = [sculpt(f, (-.085, -.05, -.002), (.095, .05, .07), skin('sponge', .65, .1), 1300 if F().GLB else few(3600), step(.0024), 'turned-hedgehog', col)]; al = M('almond', (.8, .68, .46), rough=.5); rnd = random.Random(3); n = 190 if LIGHT >= 1 else 110; k = 0
     while k < n:
         i = k + .5; ph = math.acos(1 - i / n); th = i * 2.39996; d = Vector((math.sin(ph) * math.cos(th), math.sin(ph) * math.sin(th), math.cos(ph))); k += 1
         p = Vector((-.012 + .066 * d.x, .046 * d.y, .016 + .05 * d.z))
@@ -150,13 +176,13 @@ def bookpage():
             y += 30
         d.ellipse((430, 640, 560, 760), outline=(170, 120, 70), width=9); p = os.path.join(SP.TEX, 'receipt-%d.png' % n); im.save(p); ims.append(p)
     return ims
+def slatedish(): return F().enamel(.105, .04) + feet(6, 1.15, .036, 9)
 def slate(w):
     """two more for the pantry's cold slate"""
-    global LIGHT; LIGHT = PV.LIGHT = .42; F_ = F(); X = SP.gen_textures(); o = F_.enamel(.105, .04); rnd = random.Random(1)
-    for k in range(7): a = k * .9; o += PM.place(scale(trotter(k + 20), 1.25), (.036 * math.cos(a) * (k < 5), .036 * math.sin(a) * (k < 5), .04 + .026 * (k > 4)), a + 1.3, (rnd.uniform(-.4, .4), rnd.uniform(-.3, 0), 0))
+    global LIGHT; LIGHT = PV.LIGHT = .42; F_ = F(); X = SP.gen_textures(); o = slatedish(); rnd = random.Random(1)
     slip = M('albanyslip', (.085, .04, .02), rough=.22, coat=.7, tex=X['plaster'], scale=5, amt=.35); iron = M('castiron', (.05, .05, .054), rough=.33, metal=.8); q = [GL.turn([(0, 0, 1), (.075, 0, 1), (.082, .01), (.088, .06), (.084, .115), (.09, .124, 1), (.09, .13, 1), (.08, .13, 1), (.076, .11), (.07, .02), (0, .014, 1)], (0, 0, 0), slip, 26, 2, 'turned-eelcrock')] + CH.plate((0, 0, .122), .098, w, segs=26)
     q += [R.box((.05, .088, .024), (.0, 0, .149), iron, .008), CH.tube(CH.smooth([(0, -.036, .16), (0, -.03, .198), (0, .03, .198), (0, .036, .16)], 4), [.006] * 2, iron, 7, 'tube-iron')] + eel([(.05, .02, .1), (.078, -.01, .128), (.1, -.03, .13), (.112, -.05, .1), (.118, -.075, .062)], .0115, 3)
     at = lambda v, x, y, k=1.: PM.place(scale(v, k), (x, y, 0), 0); a = at(o, .13, -.04, 1.3) + at(pigeonpie(.1), -.24, .0, 1.5); b = at(q, .12, .02, 1.3) + at(cakestand(w) + PM.place(hedgehog(1.35), (0, 0, .115), -.4), -.26, .02); LIGHT = PV.LIGHT = 1.; return [a, b]
 
 def toastplate(): return F().plate(.112) + PM.place(toastsandwich(), (0, 0, .0125), .3)
-VICTORIAN = dict(pigeonpie=lambda: pigeonpie(), eels=jelliedeels, hedgehog=hogplate, trotters=trotters, pigface=pigplate, toastsandwich=toastplate)
+VICTORIAN = dict(pigeonpie=lambda: pigeonpie(), eels=jelliedeels, hedgehog=hogplate, trotters=lambda: PM.place(trotters(), (0, 0, 0), -.85), pigface=pigplate, toastsandwich=toastplate)

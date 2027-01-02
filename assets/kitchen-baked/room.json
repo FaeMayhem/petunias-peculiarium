@@ -698,6 +698,12 @@
    "coat": 0.5,
    "sheen": 0.0
   },
+  "gone-trotterskin": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.6,
+   "sheen": 0.0
+  },
   "goosebead": {
    "rough": 0.08,
    "metal": 0.0,
@@ -756,6 +762,12 @@
    "rough": 0.3,
    "metal": 0.0,
    "coat": 0.5,
+   "sheen": 0.0
+  },
+  "hoofhorn": {
+   "rough": 0.42,
+   "metal": 0.0,
+   "coat": 0.25,
    "sheen": 0.0
   },
   "hoosieroak": {
@@ -1119,10 +1131,16 @@
    "coat": 0.5,
    "sheen": 0.0
   },
-  "trotterskin": {
-   "rough": 0.3,
+  "trottercut": {
+   "rough": 0.4,
    "metal": 0.0,
-   "coat": 0.6,
+   "coat": 0.3,
+   "sheen": 0.0
+  },
+  "trotterskin": {
+   "rough": 0.46,
+   "metal": 0.0,
+   "coat": 0.2,
    "sheen": 0.0
   },
   "vegleaf": {
@@ -1170,10 +1188,10 @@
    "sky": 35.71875
   },
   "loose": {
-   "fire": 0.82861,
-   "lamp": 0.6462,
-   "electric": 1.95898,
-   "sky": 7.11328
+   "fire": 0.81494,
+   "lamp": 0.63135,
+   "electric": 1.94922,
+   "sky": 7.08203
   }
  },
  "lights": {
@@ -2263,7 +2281,7 @@
     -1.145,
     -0.72,
     0.198,
-    0.85,
+    0.855,
     0.977
    ],
    "alt": "spread"
