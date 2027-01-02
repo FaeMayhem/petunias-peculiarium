@@ -333,6 +333,12 @@ test('Petunia’s kitchen says what the picture kitchen says, and everything on 
   assert.ok(Object.keys(K.left).length % 3, 'leftovers and sets don’t come round together'); Object.entries(K.left).forEach(([k, [w, h, m]]) => { assert.ok(K.things[k], k); [`assets/rooms/icebox-left-${k}.webp`, `assets/3d/ice-${k}.glb`].forEach((f) => assert.ok(fs.existsSync(path.join(ROOT, f)), f)); assert.ok(270 - m >= 118 && h < 190, k + ' fits under the freezing box'); K.ice.forEach((set) => set.forEach(([o, b]) => assert.ok(b[1] > 465 || b[3] < 300 || b[0] >= 270 - m + w - 14, k + ' stands clear of ' + o))); });
   assert.ok(!/\bpump\b/i.test(JSON.stringify(K)), 'the pump is gone');
 });
+test('Celandine’s ice cupboard opens: two sets of 1871 things, each with its words, its place and a model to turn', async () => {
+  const C = inHouse('CUP'); assert.equal(C.sets.length, 2);
+  C.sets.forEach((set, n) => { assert.ok(fs.existsSync(path.join(ROOT, `assets/rooms/icecup-${n}.webp`))); assert.ok(set.length >= 7 && set.some(([k]) => k === 'ice')); set.forEach(([k, b]) => { assert.ok(C.things[k], k); assert.ok(fs.existsSync(path.join(ROOT, `assets/3d/ice-${k}.glb`)), k); assert.ok(b[0] >= 0 && b[2] <= 900 && b[1] >= 0 && b[3] <= 1300 && b[2] > b[0], k + ' ' + b); }); });
+  assert.ok(!/[—]/.test(JSON.stringify(C)), 'no long dashes');
+  for (const n of [0, 1]) { await open('celkitchen', KQ('2027-01-02T12:00', '&lodger=none&ice=' + n)); await use('icebox'); await p.waitForSelector('.pb-ice img'); const at = await p.evaluate(() => [document.querySelector('.pb-ice img').src, document.querySelectorAll('.pb-ice button').length]); assert.ok(at[0].includes('icecup-' + n)); assert.equal(at[1], C.sets[n].length); await p.locator('.pb-ice button').first().click(); await p.waitForSelector('.pb-ice-hand canvas', { timeout: 20000 }); assert.ok((await p.locator('.pb-card').textContent()).includes(C.things[C.sets[n][0][0]][0])); }
+});
 test('what is on the kitchen table goes by the hour, the worktops by the day, and the icebox twice a week', async () => {
   const seen = async (t) => { await open('kitchen', KQ(t)); return p.evaluate(() => ['spread', 'hoosier', 'tea', 'drain'].map((a) => window.__pb.shown(a))); };
   const m = await seen('2026-12-31T08:00'), e = await seen('2026-12-31T20:00'), next = await seen('2027-01-01T08:00'), sat = await seen('2027-01-02T19:00');

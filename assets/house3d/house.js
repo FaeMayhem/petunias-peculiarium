@@ -799,7 +799,7 @@ async function main(firstRoom) {
         use: () => { if (!S.collectOrgan(w.organ)) return; say(o[1]); takeAway(r, k); setTimeout(() => { if (R === r) say('Down to the laboratory with it. No. ' + w.n + ' of twenty-three. Your ledger has the chart.'); }, 6500); } })); });
     if (K && K.here && spots.bottle && HOUSEHOLD.keeping() && K.here(houseName(r.id))) out.push(stand3(r, SAY, { k: 'herbottle', at: spots.bottle, h: 0.13, shape: 0.5, pics: [['assets/house/vial-prussian.png?v=3d1', 0, 0, 1, 1]], label: 'Her potion bottle, full, the cork in',
       use: () => { const t = K.coax('potion'); if (t) say(t); if (!K.here(houseName(r.id))) takeAway(r, 'herbottle'); } }));
-    if (r.id === 'bath') plumbing(r, SAY, out); if (r.id === 'wing') lodgers(r, SAY, out); if (r.id === 'kitchen') kitchen(r, SAY, out); if (r.id === 'glass') glasshouse(r, SAY, out); if (r.id === 'lab') laboratory(r, SAY, out); if (r.id === 'tunnels') tunnels(r, SAY, out); if (r.id === 'private') sheeted(r, SAY, out); if (r.id === 'pantry') { daily(r, SAY, out, 'slate', 3); standing(r, 'bin'); } if (spots.ball) ballFog(r, spots.ball); if (spots.story) story(r, spots.story); if (spots.press) out.push(press(r, SAY, spots.press));
+    if (r.id === 'bath') plumbing(r, SAY, out); if (r.id === 'wing') lodgers(r, SAY, out); if (r.id === 'kitchen') kitchen(r, SAY, out); if (r.id === 'glass') glasshouse(r, SAY, out); if (r.id === 'lab') laboratory(r, SAY, out); if (r.id === 'celkitchen') r.works = Object.assign(r.works || {}, { icecup }); if (r.id === 'tunnels') tunnels(r, SAY, out); if (r.id === 'private') sheeted(r, SAY, out); if (r.id === 'pantry') { daily(r, SAY, out, 'slate', 3); standing(r, 'bin'); } if (spots.ball) ballFog(r, spots.ball); if (spots.story) story(r, spots.story); if (spots.press) out.push(press(r, SAY, spots.press));
     return out;
   }
 
@@ -1112,15 +1112,20 @@ async function main(firstRoom) {
       if (busy_) return; if (calm || still) { turned += 6; show(side()); return; } busy_ = true; let n = 6; (function step() { if (R !== r) return; if (!n--) { busy_ = false; return; } turned++; show(side()); setTimeout(step, 110); })(); }];
     out.push({ k: 'sheeted', id: 'sheeted', box: new THREE.Box3().setFromPoints([Y([x - 0.28, y - 0.28, z]), Y([x + 0.28, y + 0.28, z + h])]) }); show(side());
   }
-  function fridge() {
-    const d = clockNow().day + 3, n = q.get('ice') ? +q.get('ice') : (Math.floor(d / 7) * 2 + (d % 7 >= 3 ? 1 : 0)) % KITCHEN.ice.length, set_ = KITCHEN.ice[n], dish = KITCHEN.left[q.get('left')] ? q.get('left') : Object.keys(KITCHEN.left)[(Math.floor(d / 7) * 2 + (d % 7 >= 3 ? 1 : 0)) % Object.keys(KITCHEN.left).length], [dw, dh, dm] = KITCHEN.left[dish];      // day 0 was a Thursday: +3 starts the count on a Monday. Nineteen dishes of leftovers against three sets
-    HOUSEHOLD.card('The icebox', [], { list: 'ul', head: KITCHEN.icehead }); const c = document.querySelector('.pb-card > div'), box = document.createElement('div'), line = document.createElement('p'), hand = document.createElement('div'); box.className = 'pb-ice'; hand.className = 'pb-ice-hand'; line.setAttribute('aria-live', 'polite');
-    const im = document.createElement('img'); im.src = 'assets/rooms/icebox-electric-' + n + '.webp?v=3'; im.alt = 'The icebox standing open: ' + [[dish], ...set_].map(k => KITCHEN.things[k[0]][0].toLowerCase()).join('; '); box.append(im);
-    const at = [270 - dm, 460 - dh, 270 - dm + dw, 460], di = document.createElement('img'); di.src = 'assets/rooms/icebox-left-' + dish + '.webp?v=3'; di.alt = ''; di.className = 'left'; di.style.cssText = `left:${at[0] / 9}%;top:${at[1] / 13}%;width:${dw / 9}%`; box.append(di);      // the leftovers, stood on the left of the top shelf
-    const bk = q.get('basket') ? +q.get('basket') : (Math.floor(d / 7) * 2 + (d % 7 >= 3 ? 1 : 0)) % KITCHEN.baskets.length, [bw, bh, bm] = KITCHEN.baskets[bk], bat = [450 - bm, 815, 450 - bm + bw, 815 + bh], bi = document.createElement('img'); bi.src = 'assets/rooms/icebox-left-basket' + bk + '.webp?v=1'; bi.alt = ''; bi.className = 'left'; bi.style.cssText = `left:${bat[0] / 9}%;top:${bat[1] / 13}%;width:${bw / 9}%`; box.append(bi);      // the vegetables, in a wire basket hung under the second shelf; four fillings, so nineteen dishes, three sets and four baskets take more than two years to come round
-    [[dish, at], ['basket' + bk, bat], ...set_].forEach(([k, b]) => { const [name, words] = KITCHEN.things[k], e = document.createElement('button'); e.type = 'button'; e.setAttribute('aria-label', name); e.style.cssText = `left:${b[0] / 9}%;top:${b[1] / 13}%;width:${(b[2] - b[0]) / 9}%;height:${(b[3] - b[1]) / 13}%`;
+  /* an icebox's card: its picture, a button over each thing in it, and the thing to turn in the hand. `extra`: pictures stood in front of the first, each [src, its place] */
+  function coldCard(title, head, src, alt, rows, things, extra = []) {
+    HOUSEHOLD.card(title, [], { list: 'ul', head }); const c = document.querySelector('.pb-card > div'), box = document.createElement('div'), line = document.createElement('p'), hand = document.createElement('div'); box.className = 'pb-ice'; hand.className = 'pb-ice-hand'; line.setAttribute('aria-live', 'polite');
+    const im = document.createElement('img'); im.src = src; im.alt = alt; box.append(im); extra.forEach(([u, at]) => { const i = document.createElement('img'); i.src = u; i.alt = ''; i.className = 'left'; i.style.cssText = `left:${at[0] / 9}%;top:${at[1] / 13}%;width:${(at[2] - at[0]) / 9}%`; box.append(i); });
+    rows.forEach(([k, b]) => { const [name, words] = things[k], e = document.createElement('button'); e.type = 'button'; e.setAttribute('aria-label', name); e.style.cssText = `left:${b[0] / 9}%;top:${b[1] / 13}%;width:${(b[2] - b[0]) / 9}%;height:${(b[3] - b[1]) / 13}%`;
       e.addEventListener('click', () => { line.textContent = ''; const h = document.createElement('b'); h.textContent = name + '. '; line.append(h, words); HOUSEHOLD.tone(900, 0.06, 'sine', 0.02, 500); import(new URL('../turntable.js?v=2', import.meta.url).href).then(T => { if (!c.isConnected) return; T.spin(hand, 'assets/3d/ice-' + k + '.glb?v=5', { dim: 0.5 }); hand.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); }).catch(() => {}); }); box.append(e); });
     c.append(box, line, hand); new MutationObserver((m, o) => { if (!c.isConnected) { o.disconnect(); import(new URL('../turntable.js?v=2', import.meta.url).href).then(T => T.stop()).catch(() => {}); } }).observe(document.body, { childList: true, subtree: true });
+  }
+  const iceDay = (n, of) => q.get('ice') ? +q.get('ice') % of : (Math.floor(n / 7) * 2 + (n % 7 >= 3 ? 1 : 0)) % of;      // changed on Mondays and Thursdays
+  function icecup() { const n = iceDay(clockNow().day + 3, CUP.sets.length), set_ = CUP.sets[n]; HOUSEHOLD.tone(300, 0.1, 'square', 0.02); coldCard('The ice cupboard', CUP.head, 'assets/rooms/icecup-' + n + '.webp?v=1', 'The ice cupboard standing open: ' + set_.map(k => CUP.things[k[0]][0].toLowerCase()).join('; '), set_, CUP.things); }
+  function fridge() {
+    const d = clockNow().day + 3, n = iceDay(d, KITCHEN.ice.length), set_ = KITCHEN.ice[n], dish = KITCHEN.left[q.get('left')] ? q.get('left') : Object.keys(KITCHEN.left)[(Math.floor(d / 7) * 2 + (d % 7 >= 3 ? 1 : 0)) % Object.keys(KITCHEN.left).length], [dw, dh, dm] = KITCHEN.left[dish];      // day 0 was a Thursday: +3 starts the count on a Monday. Nineteen dishes of leftovers against three sets
+    const at = [270 - dm, 460 - dh, 270 - dm + dw, 460], bk = q.get('basket') ? +q.get('basket') : (Math.floor(d / 7) * 2 + (d % 7 >= 3 ? 1 : 0)) % KITCHEN.baskets.length, [bw, bh, bm] = KITCHEN.baskets[bk], bat = [450 - bm, 815, 450 - bm + bw, 815 + bh];      // the leftovers, stood on the left of the top shelf; the vegetables, in a wire basket hung under the second shelf; four fillings, so nineteen dishes, three sets and four baskets take more than two years to come round
+    coldCard('The icebox', KITCHEN.icehead, 'assets/rooms/icebox-electric-' + n + '.webp?v=3', 'The icebox standing open: ' + [[dish], ...set_].map(k => KITCHEN.things[k[0]][0].toLowerCase()).join('; '), [[dish, at], ['basket' + bk, bat], ...set_], KITCHEN.things, [['assets/rooms/icebox-left-' + dish + '.webp?v=3', at], ['assets/rooms/icebox-left-basket' + bk + '.webp?v=1', bat]]);
   }
 
   /* ---------- the lodgers' doors (as in rooms.js): whose name is on each card, and what happens when you try the door ---------- */
@@ -1337,6 +1342,26 @@ const SEEDS = [['Mandragora officinarum', 'Mandrake', 'Plant it at night. When i
 const MANDRAKE = 'Don’t pull it up. The old herbals say its scream kills whoever hears it. I’ve never tested it. I’ve been tempted.', TENT = ['Atticus brought it back from somewhere he won’t name. It isn’t in any book. Don’t feed it.', 'It likes you. That’s not good news.', 'It ate a sparrow on Tuesday. And a glove. The glove was still on someone.'];
 /* ---------- Petunia's kitchen and pantry: what changes there, and what is said about it. `spread`, `bells`, `dw` and `dwdown` are rooms.js's own words (SPREAD, TAKE, BELLS, DW, DW_DOWN; a test compares them). Everything
    from `sets` down is new for the 3D kitchen, drafts for Marie (31 Dec 2026): the taps, the heater, the floor drain, the worktops, the electric icebox ---------- */
+/* Celandine's ice cupboard, 1871 (Marie, 2 Jan: "with dishes appropriate to the era"): two sets, changed on Mondays and Thursdays. The pictures, the places and the models are tools/props_icecup.py's */
+const CUP = {
+  head: 'The latch is stiff and the cold comes out along the floor. Ice on top, wrapped in flannel; the cold falls through the slats to what’s below.',
+  things: {
+    ice: ['A block of ice, in red flannel', 'Fresh Pond ice, cut last January and packed in sawdust. A hundred pounds of winter, and by Sunday it’s a pan of water.'],
+    fowl: ['A cold fowl, one leg gone', 'Roasted Sunday. It’s been supper, and it’ll be soup. She says a bird isn’t finished till it’s finished.'],
+    saltpork: ['Salt pork, in brine', 'It goes in the beans, the chowder and the greens. If she could get it in the tea, she would.'],
+    milkpan: ['A pan of milk, the cream risen', 'You leave it a night and the cream comes up by itself. So does most of what you need to know about people.'],
+    bundle: ['Something in a cloth', 'She says it’s cheese. She’s said so since the spring.'],
+    plumpudding: ['A plum pudding, cold', 'There isn’t a plum in it, and there never was. It’s raisins. Nobody’s ever been able to tell me why.'],
+    cranberries: ['A bowl of cranberries', 'From the Cape, by the barrel. They keep till March. They bounce, if they’re good. I’ve tested it.'],
+    creamjug: ['A redware jug of cream', 'For the porridge, and the cat, and anyone who’s had a fright.'],
+    cod: ['A cod’s head, on a plate', 'The cheeks are the best of it. The eyes are for people who didn’t get the cheeks.'],
+    foot: ['A calf’s foot, in muslin', 'For jelly. She gives it to the sick. They get better, and I think it’s so they won’t be given more.'],
+    pigeonpie: ['A pigeon pie, its feet up', 'The feet are so you’ll know. She doesn’t hold with a pie you have to ask about.']
+  },
+  sets: [
+    [['fowl', [145, 691, 398, 806]], ['creamjug', [422, 676, 550, 801]], ['cranberries', [564, 718, 719, 804]], ['milkpan', [158, 1089, 415, 1197]], ['bundle', [394, 1056, 524, 1195]], ['saltpork', [552, 1014, 750, 1195]], ['ice', [242, 181, 606, 379]]],
+    [['pigeonpie', [163, 691, 362, 805]], ['plumpudding', [382, 681, 590, 804]], ['creamjug', [618, 676, 746, 801]], ['cod', [141, 1086, 376, 1197]], ['foot', [381, 1070, 604, 1203]], ['saltpork', [565, 1013, 763, 1195]], ['ice', [242, 181, 606, 379]]]]
+};
 const KITCHEN = {
   spread: {
     morning0: ['Bread dough rising under a cloth, the coffee pot, eggs in a bowl. Don’t poke the dough. It pokes back.', 'an egg'],
@@ -1808,7 +1833,7 @@ function linesFor(h) {
       kettle: ['A copper kettle on the hob', ['Always just short of the boil. Tea’s the first thing she offers, and the last thing she’d let you leave without.']],
       mantel: ['The mantel shelf, bunches drying under it', ['Yarrow, tansy, feverfew, rue. And the one at the end, which isn’t for tea, and which she’d rather you didn’t touch.']],
       settle: ['A high-backed settle by the fire, a shawl, a basket of herbs', ['Her seat. The shawl is still warm. The basket’s from the morning: she walks to the Common before light, while the dew’s on.', 'Sit. The settle keeps the draught off your back. Petunia used to fall asleep here as a child, when she was allowed to visit. She was not often allowed.']],
-      icebox: ['An upright ice cupboard, with tongs and a flannel on its lid', ['The ice goes in at the top, and the butter and the milk go in below. The pan catches what melts. Forget the pan and the floor will remind you.', 'Fresh Pond ice, cut last January and kept in sawdust. She wraps it in flannel and it lasts the week. It outlasts most promises, she says.', 'Butter, cream, a cold fowl. And at the back, something in a cloth that she says is cheese.'], () => h.tone(300, 0.1, 'square', 0.02)],      // new, a draft for Marie (31 Dec)
+      icebox: ['An upright ice cupboard, with tongs and a flannel on its lid. Tap to open it', () => act('icecup', 'The ice goes in at the top, and the butter and the milk go in below. The pan catches what melts. Forget the pan and the floor will remind you.')],      // it opens (Marie, 2 Jan)
       stool: ['A three-legged stool', ['Three legs, so it never rocks. Sit on it and she’ll hand you something to stir.']],
       dresser: ['The dresser: crocks, stoneware and pewter', ['Lard, honey, salt, goose grease, and a crock marked DON’T in her hand. Every jar on this dresser is food. Every jar on the other wall is not.']],
       jars: ['The jar wall: tinctures in brown and green glass, labelled by hand', ['Tinctures, steeped in brandy. Valerian, motherwort, skullcap, black cohosh, and a dozen with labels in a script that isn’t English.', 'Her labels say what it is, what it’s for, and who it’s for. Some just have a name. Some of the names are family.', 'Petunia keeps bottles. Her aunt keeps jars. Same shelves, a hundred years apart; one of them will tell you she learned nothing here.']],

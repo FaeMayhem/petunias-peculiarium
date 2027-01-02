@@ -8,6 +8,10 @@
 import os, math, random
 import numpy as np
 from roombake import *                     # noqa
+_gt, _tx = gen_textures, {}
+def gen_textures():                                                           # once is enough: it paints every scan again each time it is asked
+    if not _tx: _tx.update(_gt())
+    return _tx
 import props_medium as PM
 import props_glass as GL
 import props_china as CH
