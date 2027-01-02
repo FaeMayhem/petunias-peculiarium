@@ -97,6 +97,21 @@
     "assets/nightshift/things/005-amaryllis.js",
     "assets/nightshift/coats/005-mittens.js"
    ]
+  },
+  {
+   "n": 11,
+   "hours": [
+    [
+     "2027-01-02T00:20:00Z",
+     "2027-01-02T00:35:00Z"
+    ]
+   ],
+   "hand": "reenie",
+   "words": "New Year's night. I made something that isn't finished when I stop: a pear that goes on rotting by the clock after I've gone, and a strip of flypaper that counts along with it. I only ever saw the ending with the clock wound forward, the same as the one who planted the bulb. It's brown, then it's blue-green, then it's very small.",
+   "wrote": [
+    "assets/sandbox/exp-006-two-pears.js",
+    "assets/nightshift/coats/009-flypaper.js"
+   ]
   }
  ]
 }
