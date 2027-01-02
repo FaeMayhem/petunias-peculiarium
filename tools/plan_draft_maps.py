@@ -28,7 +28,7 @@ def mainstairs(ax, r, fs):
         for k in range(6): ax.plot([.02, 1.6], [-5.8 + k * .27] * 2, **T)
         ax.plot([.02, .02], [-6.98, -4.5], color=INK, lw=1.4, zorder=4); ax.plot([-1.6, .02], [-6.98] * 2, color=INK, lw=.9, zorder=4); ax.plot([.02, 1.6], [-5.8] * 2, color=INK, lw=.9, zorder=4)
         ax.add_patch(FancyArrow(-1.25, -4.8, 0, -1.7, width=.03, head_width=.22, color=INK, zorder=5)); ax.add_patch(FancyArrow(1.25, -5.75, 0, 1.0, width=.03, head_width=.22, color=INK, zorder=5))
-        ax.text(-.55, -5.1, 'up from\nthe hall', **{**lab, 'fontweight': 'normal'}); ax.text(.6, -5.2, 'up to the\nlanding', **{**lab, 'fontweight': 'normal'}); ax.text(0, -7.3, 'HALF-LANDING, 6 ft 7 up', **lab); ax.text(.82, -6.5, 'MAIN STAIRS', **lab); ax.text(.6, -7.72, 'tall stair window', **{**lab, 'fontweight': 'normal'})
+        ax.text(-.55, -5.1, 'up from\nthe hall', **{**lab, 'fontweight': 'normal'}); ax.text(.6, -5.2, 'up to the\nlanding', **{**lab, 'fontweight': 'normal'}); ax.text(0, -7.3, 'HALF-LANDING, 6 ft 7 up', **lab); ax.text(.82, -6.5, 'MAIN STAIRS', **lab); ax.text(-.78, -7.72, 'tall stair window', **{**lab, 'fontweight': 'normal'})
 def draw(ax, r, fs=1., size=True, names=True, view=None):
     x0, y0, x1, y1 = r['box']; w, h = x1 - x0, y1 - y0; k = kind(r)
     ax.add_patch(Rectangle((x0, y0), w, h, fc=C[k], ec=INK, lw=1.6, zorder=2, clip_on=True, hatch='//' if r['kind'] in ('planned', 'idea') else None, alpha=.95))

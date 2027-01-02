@@ -96,7 +96,11 @@
     "stairs": {
      "label": "The stairs, up to the landing",
      "to": "land",
-     "at": "stairs"
+     "at": "stairs",
+     "via": {
+      "to": "stairs",
+      "at": "foot"
+     }
     },
     "cellar": {
      "page": "lab",
@@ -178,6 +182,19 @@
       1.2
      ],
      "fov": 60
+    },
+    "stairfoot": {
+     "at": [
+      -0.78,
+      -4.15,
+      1.5
+     ],
+     "look": [
+      -0.5,
+      4.5,
+      1.3
+     ],
+     "fov": 52
     }
    },
    "page": "hall",
@@ -436,7 +453,11 @@
     "stairs": {
      "to": "hall",
      "at": "stairs",
-     "label": "The stairs, down to the hall"
+     "label": "The stairs, down to the hall",
+     "via": {
+      "to": "stairs",
+      "at": "top"
+     }
     },
     "bath": {
      "to": "bath",
@@ -470,7 +491,20 @@
     "study": "study",
     "arch": "arch",
     "penny": "penny",
-    "ladder": "door"
+    "ladder": "door",
+    "stairtop": {
+     "at": [
+      0.83,
+      -0.6,
+      1.5
+     ],
+     "look": [
+      0.5,
+      2.3,
+      1.35
+     ],
+     "fov": 60
+    }
    },
    "sun": {
     "at": [
@@ -1385,6 +1419,40 @@
      "The long shelves"
     ]
    ]
+  },
+  "stairs": {
+   "dir": "assets/stairs-baked/",
+   "v": "?v=1",
+   "name": "The stairs",
+   "first": "foot",
+   "page": "hall",
+   "soft": true,
+   "cards": true,
+   "lit": [
+    "gas"
+   ],
+   "bright": 1.45,
+   "lamps": {
+    "gas": "Gas brackets"
+   },
+   "doors": {
+    "foot": {
+     "to": "hall",
+     "at": "stairfoot",
+     "label": "Down to the hall"
+    },
+    "top": {
+     "to": "land",
+     "at": "stairtop",
+     "label": "Up to the landing"
+    }
+   },
+   "arrive": {
+    "foot": "foot",
+    "top": "top",
+    "half": "half"
+   },
+   "out": "foot"
   }
  }
 }

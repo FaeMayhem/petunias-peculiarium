@@ -1,0 +1,159 @@
+"""The main stairs as a place you climb (1 Jan 2027, the stairs chat; Marie: "I would like to be able to see locomotion on the stairs rather than
+magically have everything go black and now you're on another floor"). Small test bakes only so far.
+
+A dog-leg stair in its own bay, between the hall's arch and the landing's well, built to the corrected plan (tools/plan_draft.py):
+    the lower flight, on the west: ten risers of .2 from the hall's arch south, the hall's own baked steps carried on
+    the half-landing, 2.0 m up (6 ft 7), across the south end; a tall window of coloured glass in the south wall, facing you as you climb the lower flight
+    the upper flight, on the east: the landing's own ten steps of .195, up through the landing's floor to its edge
+A solid wall stands between the flights as far as the half-landing (the landing's baked well has it), then a balustrade.
+Numbers below are the PLAN's (x east, y north, metres); the room's own frame is the plan's with y moved by OY.
+
+Light, one bake each: `gas` (three brackets: one on each flight's wall, one on the half-landing), `sky` (the stair window, white; the page tints it).
+What is seen of the hall through the arch and of the landing at the top are flat pictures the page hangs (`cards` in house.json, tools/house_cards.js):
+the page changes room at either end by a dissolve, not a dark.
+
+`climb` in room.json is the way the eye goes: points on the floor, and where it rests. The page's part is `climbing()` in assets/house3d/house.js.
+
+    python3 tools/stairs_bake.py build | albedo | light <src> <shell|things> | ref | export      (see tools/roombake.py)
+"""
+import sys, os, math, json
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from roombake import *                     # noqa
+
+OY = 5.35                                                                 # the plan's y -5.35 is this room's middle
+W, D, Hh = 3.4, 5.1, 6.65
+SOURCES = ('gas', 'sky')
+X0, XS, X1 = -1.6, .02, 1.6                                               # the west wall, the wall between the flights, the east wall
+YA, YS = -4.5, -7.9                                                       # the hall's arch (and the landing's back wall); the south wall
+N1, R1, G = 10, .2, .27                                                   # the lower flight: risers, rise, going
+Y1 = YA - .05                                                             # its first riser, where the hall's baked steps begin
+YP = Y1 - (N1 - 1) * G                                                    # its last riser: the half-landing's edge (-6.98)
+HL = N1 * R1                                                              # the half-landing's height
+N2, R2 = 10, .195                                                         # the upper flight, as the landing has it
+YT = -3.1; YU = YT - (N2 - 1) * G                                         # its top riser (the landing's edge), its first (-5.53)
+L = HL + N2 * R2                                                          # the landing's floor (3.95)
+YD = -5.8                                                                 # the wall between the flights ends here
+WIN = (-.78, 1.1, HL + .9, HL + 3.3)                                        # the stair window in the south wall: middle, width, sill, head
+P = lambda x, y, z: (x, y + OY, z)
+PATH = [(-.78, -4.15, 0), (-.78, Y1, 0), (-.78, YP, HL), (-.78, -7.45, HL), (.83, -7.45, HL), (.83, YU, HL), (.83, YT, L), (.83, -2.8, L)]
+REST = [0, 3.5, 7]                                                         # the foot, the half-landing (between points 3 and 4), the top
+STANDS = {'foot': (P(-.78, -4.15, 1.5), P(-.78, -7.0, 2.3), 62), 'half': (P(-.2, -7.2, HL + 1.5), P(.9, -7.9, HL + 2.1), 62), 'top': (P(.83, -2.8, L + 1.5), P(.83, -7.0, HL + 1.0), 62),
+          'up': (P(.83, -7.3, HL + 1.5), P(.83, -3.0, L + 1.3), 62)}
+TAPS = {'foot': [X0, XS, YA + OY - .1, YA + OY + .15, 0, 2.6], 'top': [XS, X1, YA + OY - .1, YA + OY + .15, L, L + 2.4]}      # the two ways out: the hall's arch, the landing's opening. The window's tap and Petunia's line for it come with the full bakes
+SOLID = {'round': [], 'box': []}
+EYES = []
+for i in range(len(PATH) - 1):
+    a, b = PATH[i], PATH[i + 1]; n = max(2, int(math.dist(a, b) / .3))
+    for k in range(n + 1):
+        t = k / n; q = [a[j] + (b[j] - a[j]) * t for j in range(3)]
+        for h in (1.05, 1.5, 1.72):
+            for dx, dy in ((0, 0), (.38, 0), (-.38, 0), (0, .3)): EYES.append(P(q[0] + dx, q[1] + dy, q[2] + h))
+setup('stairs', (W, D, Hh), SOURCES, STANDS, TAPS, SOLID, first='foot', finer=(('pane', 1.5), ('runner', 1.2)),
+      extra={'keep_outside': True, 'eyes': EYES, 'name': 'The stairs', 'albq': 80})
+
+
+def build():
+    s = reset(); T = gen_textures(); sh = []; B = lambda size, at, m, bev=0, **k: box(size, P(*at), m, bev, **k)
+    wall = mat('wall', (.3, .055, .055), rough=.8, tex=T['damask'], scale=.75, amt=.5, sheen=.35, bump=.12)      # the hall's crimson damask, all the way up
+    wains = mat('wains', (.11, .055, .035), rough=.35, tex=T['woodv'], scale=.9, amt=.45, coat=.5)
+    trim = mat('trim', (.09, .045, .03), rough=.35, tex=T['woodv'], scale=1.2, amt=.4, coat=.5)
+    boards = mat('boards', (.15, .08, .045), rough=.4, tex=T['wood'], scale=1.1, amt=.5, coat=.4)
+    ceil = mat('ceil', (.6, .55, .46), rough=.9, tex=T['plaster'], scale=.5, amt=.25)
+    brass = mat('brass-polish', (.78, .56, .22), metal=1, rough=.26, tex=T['scratch'], scale=3, amt=.15)
+    iron = mat('iron', (.05, .045, .045), metal=.8, rough=.5, tex=T['stone'], scale=4, amt=.4, bump=.3)
+    runner = mat('runner', (.33, .04, .05), rough=.95, sheen=.8, tex=T['nap'], scale=1.4, amt=.35)
+    wood = wains; t = .1
+    # ---------------------------------------------------------------- the bay: walls one board thick, the ceiling, the floor at the foot
+    sh.append(B((t, YA - YS, Hh), (X0 - t / 2, (YA + YS) / 2, Hh / 2), wall))                                      # west
+    sh.append(B((t, YA - YS + 1.5, Hh), (X1 + t / 2, (YA + YS) / 2 + .75, Hh / 2), wall))                          # east, on past the landing's back wall, beside the upper flight
+    wx, ww, wz0, wz1 = WIN                                                                                         # south, round the window
+    for (a, b, z0, z1) in ((X0, wx - ww / 2, 0, Hh), (wx + ww / 2, X1, 0, Hh), (wx - ww / 2, wx + ww / 2, 0, wz0), (wx - ww / 2, wx + ww / 2, wz1, Hh)):
+        sh.append(B((b - a, t, z1 - z0), ((a + b) / 2, YS - t / 2, (z0 + z1) / 2), wall))
+    sh.append(B((t, YA - YD, Hh), (XS, (YA + YD) / 2, Hh / 2), wall))                                               # between the flights, full height
+    sh.append(B((t, YD - YP, HL), (XS, (YD + YP) / 2, HL / 2), wall))                                               # and below the half-landing's open edge
+    sh.append(B((XS - X0, t, Hh - 2.62), ((X0 + XS) / 2, YA + t / 2, (Hh + 2.62) / 2), wall))                       # over the hall's arch
+    sh.append(B((X1 - XS, t, Hh - (L + 2.42)), ((XS + X1) / 2, YA + t / 2, (Hh + L + 2.42) / 2), wall))             # over the landing's opening
+    sh.append(B((t, YT - YA + .4, L), (XS, (YT + YA) / 2 + .2, L / 2), wall))                                       # the well's west side, under the landing's floor
+    sh.append(B((X1 - X0 + .2, YA - YS + .2, t), ((X0 + X1) / 2, (YA + YS) / 2, Hh + t / 2), ceil))
+    sh.append(B((XS - X0, .5, .06), ((X0 + XS) / 2, YA + .2, -.045), boards))                                         # the floor under the arch, where the hall's tiles stop
+    for xx in (X0 + .07, XS - .12): B((.14, .16, 2.62), (xx, YA + .04, 1.31), trim, .02)                            # the arch's jambs and lintel, from inside
+    B((XS - X0, .16, .16), ((X0 + XS) / 2 - .02, YA + .04, 2.7), trim, .02)
+    # ---------------------------------------------------------------- the lower flight
+    xa, xb = X0, XS - t / 2; cx = (xa + xb) / 2; sw = xb - xa
+    def flight(cx, sw, y0, z0, n, rise, sgn):
+        """n risers from (y0, z0); sgn -1 climbs south, +1 north. The last tread is the landing it meets, so n - 1 treads are made"""
+        for k in range(n):
+            y = y0 + sgn * k * G; z = z0 + k * rise
+            B((sw, .02, rise), (cx, y + sgn * .01, z + rise / 2), trim, .002)                                         # the riser
+            B((.8, .012, rise - .03), (cx, y - sgn * .008, z + rise / 2), runner)
+            cyl(.0055, .88, P(cx, y - sgn * .022, z + .017), brass, rot=(0, math.pi / 2, 0), verts=8, bevel=0)        # a rod in the angle of each step
+            if k < n - 1:
+                B((sw, G + .03, .035), (cx, y + sgn * (G / 2 - .015), z + rise - .0175), wood, .006)                  # the tread, with its nosing
+                B((.8, G + .028, .01), (cx, y + sgn * (G / 2 - .014), z + rise + .005), runner)
+        ang = math.atan2(rise, G) * sgn; Lr = math.hypot((n - 1) * G, (n - 1) * rise); ym = y0 + sgn * (n - 1) * G / 2; zm = z0 + (n - 1) * rise / 2
+        for sx in (-1, 1): B((.03, Lr - .32, .3), (cx + sx * (sw / 2 - .015), ym, zm + .0), trim, .003, rot=(ang, 0, 0))   # the strings
+        return ang, Lr, ym, zm
+    a1, L1, ym1, zm1 = flight(cx, sw, Y1, 0, N1, R1, -1)
+    cyl(.026, L1 + .1, P(X0 + .075, ym1, zm1 + 1.0), wood, rot=(math.pi / 2 + a1, 0, 0), verts=14)                    # a rail on the west wall
+    for tt in (-.4, 0, .4): cyl(.008, .075, P(X0 + .037, ym1 + tt * L1 * math.cos(a1), zm1 + 1.0 + tt * L1 * math.sin(a1)), brass, rot=(0, math.pi / 2, 0), verts=8, bevel=0)
+    # ---------------------------------------------------------------- the half-landing
+    sh.append(B((X1 - X0, YP - YS, .07), ((X0 + X1) / 2, (YP + YS) / 2, HL - .035), boards))
+    sh.append(B((X1 - XS - t / 2, YU - YP, .07), ((XS + t / 2 + X1) / 2, (YU + YP) / 2, HL - .035), boards))
+    B((sw, .06, .05), (cx, YP - .02, HL - .025), wood, .008)                                                         # its nosing, at the head of the lower flight
+    B((1.0, YP - YS - .25, .012), (cx, (YP + YS) / 2, HL + .006), runner); B((X1 - X0 - .5, 1.0, .012), ((X0 + X1) / 2, YS + .62, HL + .0065), runner)   # the carpet turns the corner
+    B((1.0, YU - YS - .6, .012), (.83, (YU + YS) / 2 + .2, HL + .007), runner)
+    for (a, b, c, d) in ((X0, X1, YS, YS), (X0, X0, YS, YP), (X1, X1, YS, YU)):                                      # a skirting round it
+        B((abs(b - a) + .02 if a != b else .025, abs(d - c) + .02 if c != d else .025, .22), ((a + b) / 2 + (.012 if a == b == X0 else -.012 if a == b == X1 else 0), (c + d) / 2 + (.012 if c == d else 0), HL + .11), trim, .004)
+    # the open edge over the lower flight: newels and balusters from the wall's end to the flight's head
+    bal = lambda x, y, z: lathe([(.021, 0), (.021, .06), (.012, .1), (.022, .24), (.014, .5), (.011, .74), (.019, .8), (.017, .9)], P(x, y, z), wood, segs=10)
+    def newel(x, y, z, h=1.02):
+        B((.1, .1, h), (x, y, z + h / 2), wood, .012); B((.135, .135, .035), (x, y, z + h + .015), wood, .01); B((.128, .128, .16), (x, y, z + .08), wood, .008)
+        lathe([(.03, 0), (.022, .015), (.05, .06), (.052, .085), (.034, .12), (.012, .135), (.0, .14)], P(x, y, z + h + .03), wood, segs=16)
+    newel(XS, YP - .02, HL)
+    ys = [YD - .12 - k * .13 for k in range(int((YD - YP - .2) / .13))]
+    for y in ys: bal(XS, y, HL)
+    B((.062, YD - YP, .05), (XS, (YD + YP) / 2, HL + .925), wood, .018); B((.05, YD - YP, .03), (XS, (YD + YP) / 2, HL + .015), trim, .004)
+    # ---------------------------------------------------------------- the upper flight, through the landing's floor to its edge
+    xc, xd = XS + t / 2, X1; cx2 = (xc + xd) / 2; sw2 = xd - xc
+    a2, L2, ym2, zm2 = flight(cx2, sw2, YU, HL, N2, R2, 1)
+    B((sw2, .06, .05), (cx2, YT + .02, L - .025), wood, .008)                                                        # the landing's own nosing
+    cyl(.026, L2 - .1, P(X1 - .075, ym2, zm2 + 1.0), wood, rot=(math.pi / 2 + a2, 0, 0), verts=14)                   # a rail on the east wall
+    for tt in (-.4, 0, .4): cyl(.008, .075, P(X1 - .037, ym2 + tt * L2 * math.cos(a2), zm2 + 1.0 + tt * L2 * math.sin(a2)), brass, rot=(0, math.pi / 2, 0), verts=8, bevel=0)
+    sh.append(B((sw2, YT - YU + .3, .06), (cx2, (YT + YU) / 2, (HL + L) / 2 - .32), ceil, rot=(math.atan2(R2, G), 0, 0)))   # its underside is never seen; it keeps the sky's light out of the hall side
+    # the landing's floor round the well, its rail on the well's west side, the posts and lintel of its opening
+    sh.append(B((XS - X0 + .5, YT - YA + .5, .2), ((X0 + XS) / 2 - .2, (YT + YA) / 2 + .25, L - .115), boards))
+    sh.append(B((X1 - X0 + 1.4, .6, .2), ((X0 + X1) / 2, YT + .3, L - .115), boards))
+    newel(XS - .03, YT + .03, L)
+    for y in [YT - .1 - k * .125 for k in range(int((YT - YA - .12) / .125))]: bal(XS - .03, y, L)
+    B((.062, YT - YA, .05), (XS - .03, (YT + YA) / 2, L + .925), wood, .018); B((.05, YT - YA, .03), (XS - .03, (YT + YA) / 2, L + .015), trim, .004)
+    for x in (XS, X1): B((.13, .16, 2.42), (x, YA + .02, L + 1.21), trim, .015)
+    B((X1 - XS + .3, .16, .16), ((XS + X1) / 2, YA + .02, L + 2.46), trim, .02)
+    # ---------------------------------------------------------------- the stair window: a deep frame, leaded panes of coloured glass, the sky's light just inside
+    panes = [glow('glow_sky_' + n, c, c, e, rough=.2) for (n, c, e) in (('amber', (.95, .5, .08), 1.0), ('straw', (.96, .86, .6), .9), ('ruby', (.5, .03, .05), .9), ('blue', (.08, .17, .5), .9), ('clear', (.88, .9, .84), 1.0))]
+    def pane(x0, z0, x1, z1, m):
+        me = bpy.data.meshes.new('pane'); me.from_pydata([P(x0, YS - .05, z0), P(x1, YS - .05, z0), P(x1, YS - .05, z1), P(x0, YS - .05, z1)], [], [(0, 1, 2, 3)]); me.update()
+        if me.polygons[0].normal.y < 0: me.flip_normals()
+        me.materials.append(m); o = bpy.data.objects.new('pane', me); bpy.context.collection.objects.link(o); o.visible_shadow = False
+    wh = wz1 - wz0
+    for (dx, dz, a_, b_) in ((-ww / 2 - .04, wh / 2, .09, wh + .17), (ww / 2 + .04, wh / 2, .09, wh + .17), (0, -.045, ww + .17, .09), (0, wh + .045, ww + .17, .09)): B((a_, .16, b_), (wx + dx, YS - .02, wz0 + dz), trim, .01)
+    B((ww + .3, .22, .05), (wx, YS + .07, wz0 - .03), wood, .01)                                                     # the sill
+    cols, rows = 4, 8; cw_, rh = ww / cols, wh / rows
+    for r in range(rows):
+        for c in range(cols):
+            edge = c in (0, cols - 1) or r in (0, rows - 1)
+            corner = c in (0, cols - 1) and r in (0, rows - 1)
+            m = panes[0] if corner else panes[(2, 3)[(r + c) % 2]] if edge else panes[4 if (r + c) % 2 else 1]
+            pane(wx - ww / 2 + c * cw_, wz0 + r * rh, wx - ww / 2 + (c + 1) * cw_, wz0 + (r + 1) * rh, m)
+    for c in range(1, cols): B((.012, .02, wh), (wx - ww / 2 + c * cw_, YS - .035, wz0 + wh / 2), iron, .002)          # the leads
+    for r in range(1, rows): B((ww, .02, .012), (wx, YS - .035, wz0 + r * rh), iron, .002)
+    sl = sky_light(P(wx, YS + .06, wz0 + wh / 2), (-math.pi / 2, 0, math.pi), ww, wh, 80, 'L_sky0')
+    # ---------------------------------------------------------------- gas: a bracket on each flight's wall and one on the half-landing
+    sshade = glow('glow_gas_shade', (.95, .8, .6), (1, .72, .4), 6.)
+    sconce(P(X0 + .006, Y1 - 1.2, 2.9), (1, 0), brass, sshade, 'L_gas0', watts=46)
+    sconce(P(X0 + .006, -7.45, HL + 1.95), (1, 0), brass, sshade, 'L_gas1', watts=46)
+    sconce(P(X1 - .006, YU + 1.5, HL + 2.95), (-1, 0), brass, sshade, 'L_gas2', watts=46)
+    bpy.context.scene['info'] = json.dumps({'climb': {'path': [[round(v, 3) for v in P(*p)] for p in PATH], 'rest': REST, 'eye': 1.5, 'tread': G}})
+    finish(sh, None, bounds=[])
+
+
+main(build, __doc__)

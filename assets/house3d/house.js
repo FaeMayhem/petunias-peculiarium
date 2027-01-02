@@ -387,15 +387,78 @@ async function main(firstRoom) {
       if (side) { r.mirror.rotation.y = -sg * Math.PI / 2; r.mirror.position.set((sg > 0 ? bb.min.x : bb.max.x) - sg * 0.001, c.y, c.z); } else r.mirror.position.set(c.x, c.y, bb.max.z + 0.001); scene.add(r.mirror); r.mirrorAt = { side, sg, w: mw, h: sz.y, at: r.mirror.position.clone() };
     }
     (spec.behind || []).forEach(b => { const g = new THREE.BoxGeometry(b[1] - b[0], b[5] - b[4], b[3] - b[2]), m = new THREE.MeshBasicMaterial({ color: 0x060404 }), o = new THREE.Mesh(g, m); o.position.copy(Y([(b[0] + b[1]) / 2, (b[2] + b[3]) / 2, (b[4] + b[5]) / 2])); room.add(o); r.disposables.push(g, m); });      // something dark behind a joint, so neither the sky nor pale plaster glints through it
+    if (spec.cards) await cards(r, room, D, V);
     if (info.win) street(r); else r.skyPanels = null;
     if (info.lights.L_fire) fire(r);
     shineSetup(r);
-    walking(r);
+    walking(r); if (info.climb) climbing(r);
     taps(r);
     lampsPanel(r);
-    R = r; standAt(arrival(r, arriveKey));
+    R = r; standAt(arrival(r, arriveKey)); if (r.climb) r.climb.arrive(arriveKey);
     r.frontier = {}; Object.entries(spec.doors || {}).forEach(([k, d]) => { r.frontier[k] = d; });
     return r;
+  }
+  /* ---------- stairs you climb (1 Jan 2027; Marie: "I would like to be able to see locomotion on the stairs rather than magically have everything go black
+     and now you're on another floor"). A room with `climb` in its room.json is walked along one line, `path` (points on the floor, in the room's metres), resting
+     at `rest` (the foot, the half-landing, the top). Step forward, a tap, or the up arrow climbs to the next rest in the direction you face; the eye rises with the
+     treads and turns with the stair unless a finger is turning it. At either end the next room is come into by a dissolve (softTo), never a dark.
+     Nothing runs while you stand still. Calm motion goes from rest to rest at once. ---------- */
+  function climbing(r) {
+    const c = r.info.climb, P = c.path.map(Y), cum = [0]; for (let i = 1; i < P.length; i++) cum.push(cum[i - 1] + P[i].distanceTo(P[i - 1]));
+    const total = cum[cum.length - 1], rests = c.rest.map(k => { const i = Math.min(P.length - 2, Math.floor(k)); return cum[i] + (cum[i + 1] - cum[i]) * (k - i); });
+    const seg = s => { let i = 0; while (i < P.length - 2 && s > cum[i + 1]) i++; return i; };
+    const at = s => { const i = seg(s), t = (s - cum[i]) / Math.max(1e-6, cum[i + 1] - cum[i]); return P[i].clone().lerp(P[i + 1], Math.max(0, Math.min(1, t))); };
+    const st = r.climb = { s: 0, to: null, raf: 0, rests, total };
+    const put = () => { const i = seg(st.s), p = at(st.s), slope = (P[i + 1].y - P[i].y) / Math.max(1e-6, Math.hypot(P[i + 1].x - P[i].x, P[i + 1].z - P[i].z));
+      const run = Math.hypot(p.x - P[i].x, p.z - P[i].z), bob = slope && !calm ? Math.abs(Math.sin(Math.PI * run / c.tread)) * 0.03 : 0; pos.set(p.x, p.y + c.eye + bob, p.z); return [i, slope]; };
+    const ends = { 0: r.spec.doors && r.spec.doors.foot, 1: r.spec.doors && r.spec.doors.top };
+    const arrived = () => { st.to = null; home.copy(pos); yaw0 = yaw; pitch0 = pitch; const e = st.s < 0.01 ? 0 : st.s > total - 0.01 ? 1 : -1; if (e >= 0 && st.out && ends[e]) { st.out = false; const d_ = ends[e]; setTimeout(() => softTo(d_), 0); } st.out = false;
+      if (e < 0 && st.dir && !pts.size) { const f = at(Math.max(0, Math.min(total, st.s + st.dir * 2.4))); f.y += c.eye + (st.dir > 0 ? 0.1 : -0.5); face(f); home.copy(pos); }      // on the half-landing, turn to the flight that comes next
+      draw(); };
+    function step(now) {
+      st.raf = 0; if (R !== r || st.to == null) return; const dt = st.t ? Math.min(0.05, (now - st.t) / 1000) : 0.016; st.t = now;
+      const dir = Math.sign(st.to - st.s), i = seg(st.s + dir * 0.01), flat = Math.abs(P[i + 1].y - P[i].y) < 0.01, v = flat ? 1.25 : 0.95;
+      st.s += dir * v * dt; if ((st.to - st.s) * dir <= 0) st.s = st.to;
+      const [, slope] = put(), ahead = at(Math.max(0, Math.min(total, st.s + dir * 1.7))), here = at(st.s), d = ahead.clone().sub(here);
+      if (!pts.size && d.lengthSq() > 1e-4) {                              // the head turns with the stair, and looks a little up a flight going up, down one going down
+        const y1 = Math.atan2(-d.x, -d.z), dy = Math.atan2(Math.sin(y1 - yaw), Math.cos(y1 - yaw)), p1 = slope ? (dir * slope > 0 ? 0.03 : -0.4) : -0.04, k = 1 - Math.exp(-dt * 3.2);
+        yaw += dy * k; pitch += (p1 - pitch) * k; }
+      if (st.s === st.to) arrived(); else { draw(); st.raf = requestAnimationFrame(step); }
+    }
+    const start = (to, out) => { st.to = to; st.dir = Math.sign(to - st.s) || st.dir; st.out = !!out; st.t = 0; r.turn = r.walk = null; if (calm || still) { st.s = to; put(); const a = at(Math.max(0, Math.min(total, to + (to > 0.01 ? -0.6 : 0.6)))), h = at(to), d = to > total - 0.01 || to < 0.01 ? h.clone().sub(a) : a.clone().sub(h); if (to > total - 0.01 || to < 0.01) { yaw = Math.atan2(-d.x, -d.z); pitch = 0; } arrived(); return; } if (!st.raf) st.raf = requestAnimationFrame(step); };
+    st.toEnd = k => start(k === 'top' ? total : 0, true);                    // a tap on the arch below or the landing above: all the way there, and on through
+    st.arrive = key => { st.s = key === 'top' ? total : key === 'half' ? rests[1] : 0; st.to = null; put(); home.copy(pos); };
+    st.begin = () => { const up = st.s < total / 2; start(up ? rests.find(x => x > st.s + 0.01) : [...rests].reverse().find(x => x < st.s - 0.01)); };      // come in at the foot: up to the half-landing; at the top: down to it
+    r.go = function (dir) {                                                // forward is the way you face: up if you look up the stair, down if you look down it
+      if (st.to != null) { const back = Math.sign(st.to - st.s); start(back * dir > 0 ? st.to : rests.filter(x => (x - st.s) * -back > 0.01).sort((a, b) => Math.abs(a - st.s) - Math.abs(b - st.s))[0] ?? st.s); return; }
+      const a = at(Math.min(total, st.s + 0.5)), b = at(Math.max(0, st.s - 0.5)), t = a.sub(b), f = -Math.sin(yaw) * t.x - Math.cos(yaw) * t.z, sg = (f >= 0 ? 1 : -1) * dir;
+      const next = sg > 0 ? rests.find(x => x > st.s + 0.01) : [...rests].reverse().find(x => x < st.s - 0.01);
+      if (next == null) { const e = ends[sg > 0 ? 1 : 0]; if (e) softTo(e); return; }
+      start(next, next < 0.01 || next > total - 0.01);
+    };
+    r.goTo = function (x, z, then) { r.go(1); if (then) then(); return true; };
+    st.state = () => ({ s: +st.s.toFixed(2), total: +total.toFixed(2), moving: st.to != null, y: +pos.y.toFixed(2) });
+  }
+  /* into the next room by a dissolve: the last picture of this room stays up while the next is fetched, then fades off the new one */
+  let ghostEl = null;
+  function softTo(d) {
+    if (busy && !softTo.mid) return; busy = true; softTo.mid = false;
+    if (!ghostEl) { ghostEl = document.createElement('canvas'); ghostEl.id = 'pb-ghost'; ghostEl.setAttribute('aria-hidden', 'true'); ghostEl.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;opacity:0'; stage.parentNode.insertBefore(ghostEl, stage.nextSibling); }
+    const g = ghostEl, cv = renderer.domElement; place(); renderer.render(scene, camera); g.width = cv.width; g.height = cv.height; g.getContext('2d').drawImage(cv, 0, 0); g.style.transition = 'none'; g.style.opacity = '1';
+    const next = house.rooms[d.to]; if (!next || !letIn(d.to)) { location.href = 'index.html?room=' + ((next || {}).page || d.page || 'hall'); return; }
+    const going = enter(d.to, d.at); $('pb-wait').hidden = true;
+    going.then(r => { busy = false; $('pb-wait').hidden = true; requestAnimationFrame(() => requestAnimationFrame(() => { g.style.transition = calm ? 'none' : 'opacity .9s ease'; g.style.opacity = '0'; })); if (r.climb) r.climb.begin(); },
+      e => { busy = false; g.style.opacity = '0'; say('That way wouldn’t open. ' + String(e && e.message || e).slice(0, 120)); });
+  }
+  const softDoor = d => d && d.to && letIn(d.to) && (house.rooms[d.to].soft || (R && R.spec.soft));
+  const viaOf = d => d && d.via && (window.__pbOpen || q.get('stairs') === '1') && letIn(d.via.to) ? { ...d, ...d.via } : d;      // a door that leads by way of the stairs, once they are tried (the test copy, or ?stairs=1)
+  /* flat pictures of the rooms next door, hung where their walls are (`cards: true` in house.json; the list is cards.json beside the room, made by tools/house_cards.js) */
+  async function cards(r, room, D, V) {
+    let list = []; try { list = await fetch(D + 'cards.json' + V).then(x => x.json()); } catch (e) { return; }
+    const texs = {}; await Promise.all([...new Set(list.map(c => c.img))].map(f => new THREE.TextureLoader().loadAsync(D + f + V).then(t => { t.colorSpace = THREE.SRGBColorSpace; texs[f] = t; r.disposables.push(t); }, () => {})));
+    list.forEach(c => { if (!texs[c.img]) return; const q4 = c.quad.map(Y), [u0, v0, u1, v1] = c.uv || [0, 0, 1, 1], g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(q4.flatMap(p => [p.x, p.y, p.z]), 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute([u0, v0, u1, v0, u1, v1, u0, v1], 2)); g.setIndex([0, 1, 2, 0, 2, 3]);
+      const m = new THREE.MeshBasicMaterial({ map: texs[c.img], toneMapped: false, side: THREE.DoubleSide }), o = new THREE.Mesh(g, m); o.name = 'card'; room.add(o); r.disposables.push(g, m); });
   }
   function arrival(r, key) {
     const st = key && r.spec.arrive && r.spec.arrive[key]; if (st) return typeof st === 'string' ? r.info.stands[st] : st;
@@ -1036,16 +1099,18 @@ async function main(firstRoom) {
   }
   function tap(x, y) {
     const r = R; if (!r || busy) return; const o = under(x, y); if (o) { if (o.id === 'fire' && justWoke) { woke = true; r.SAY.fire[1](); woke = false; } else r.use(o.id); return; }
+    if (r.climb) { r.go(1); return; }
     if (ray.ray.intersectPlane(FLOOR, hit) && Math.abs(hit.x) < r.RX && Math.abs(hit.z) < r.RZ) r.goTo(hit.x, hit.z);
   }
   /* through a door: walk up to it, the room goes dark for a moment, the next room is fetched and the last let go; a room without a
      3D version yet goes to its picture page */
   let busy = false;
   function through(k, d) {
-    const r = R; if (busy) return; const b = r.info.taps[k], at = [(b[0] + b[1]) / 2, (b[2] + b[3]) / 2]; busy = true;
+    const r = R; if (busy) return; if (r.climb) { r.climb.toEnd(k); return; } d = viaOf(d); const b = r.info.taps[k], at = [(b[0] + b[1]) / 2, (b[2] + b[3]) / 2]; busy = true;
     const inward = r.info.size[0] / 2 - Math.abs(at[0]) < r.info.size[1] / 2 - Math.abs(at[1]) ? [-Math.sign(at[0]) * 0.8, 0] : [0, -Math.sign(at[1]) * 0.8];   // a step in from the wall the door is on
     const stand = [at[0] + inward[0], at[1] + inward[1]];
     const go = () => {
+      if (softDoor(d)) { softTo.mid = true; setTimeout(() => softTo(d), 0); return; }
       creak(); $('pb-dark').classList.add('on');
       const after = () => {
         const next = d.to && house.rooms[d.to];
@@ -1118,7 +1183,7 @@ async function main(firstRoom) {
   // the bar's Out: through this room's own way out (`out` in house.json), walking there as if you'd tapped it
   const leave = () => { const k = R && R.spec.out; if (k && R.spec.doors[k]) through(k, R.spec.doors[k]); };
   const keys = () => keyRing(R && R.id, id => { if (busy) return; busy = true; $('pb-dark').classList.add('on'); enter(id).then(() => { busy = false; }, () => { busy = false; location.href = 'lab/house.html?room=' + id; }); });
-  window.__pb = { leave, shown: a => R.shown(a), keys: mine ? keys : null, sunAt, enter, through, rooms: () => Object.keys(house.rooms), current: () => R && R.id, seen: () => R.seen, flameSaw: () => R.flameSaw, way: () => R && R.way, look: () => lookAt(R), on: () => R.on, set, go: d => R.go(d), bank: b => bank(R, b), shine: () => shine(R), draw, tap, under, boxes: () => R.boxes, SAY: () => R.SAY, prop: k => R.props.find(p => p.k === k), size: () => R.info.size, use: id => R.use(id), straighten, grid: () => R.grid, goTo: (x, z) => R.goTo(x, z), walking: () => !!(R && R.walk), busy: () => busy,
+  window.__pb = { leave, shown: a => R.shown(a), keys: mine ? keys : null, sunAt, enter, through, rooms: () => Object.keys(house.rooms), current: () => R && R.id, seen: () => R.seen, flameSaw: () => R.flameSaw, way: () => R && R.way, look: () => lookAt(R), on: () => R.on, set, go: d => R.go(d), bank: b => bank(R, b), shine: () => shine(R), draw, tap, under, boxes: () => R.boxes, SAY: () => R.SAY, prop: k => R.props.find(p => p.k === k), size: () => R.info.size, use: id => R.use(id), straighten, grid: () => R.grid, goTo: (x, z) => R.goTo(x, z), walking: () => !!(R && R.walk), busy: () => busy, climb: () => R && R.climb && R.climb.state(), softTo,
     state: () => ({ room: R && R.id, on: { ...R.on }, banked: R.banked, at: [+pos.x.toFixed(2), +pos.z.toFixed(2)], yaw, frames, running: !!R.timer, tris: R.tris, day: { level: +day.level.toFixed(3), alt: +day.alt.toFixed(1), cloud: day.cloud }, sun: R.sun ? { k: +R.sun.k.toFixed(3), alt: +(R.sun.alt || 0).toFixed(1), facing: +(R.sun.c || 0).toFixed(2), open: R.sun.open, bounce: +R.sun.bounce.toFixed(2) } : null, panels: R.panels.map(p => p.el.style.visibility), held: { geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures } }),
     stand: (x, y, z, yw, p) => { pos.set(x, z, -y); yaw = yw; pitch = p; draw(); }, view: (y, p) => { yaw = y; pitch = p; draw(); }, hours: hoursNow, renderer, scene, camera };
   void r0;
