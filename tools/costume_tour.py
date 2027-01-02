@@ -679,6 +679,13 @@ def form_raw(z, a, ms):
     hipr = max(ms.radius_at(zz, a, 0, SK_CY, half=.2) for zz in (.84, .87, .9))
     if z >= .87: return ms.radius_at(min(z, 1.0), a, 0, SK_CY, half=.2) + .002
     t = min(1, (.87 - z) / .12)
+    if FREE_HANG:
+        # 2 Jan, Marie: "boxiness at the front ... like she has a hanger stuck in it". The line below took the fullest reach of
+        # her legs from ankle to hip, and that included her feet: the front of the skirt hung from the line of her toes, 5 cm
+        # forward of her just under the bodice point and 8 to 15 cm off her thighs and shins. Here the front and sides are her
+        # own hips and thighs at each height (held at the thigh's line below it); only the back still falls straight from the hips
+        zz = max(z, FREE_FROM + .02); own = max(leg_at(q, a, ms) for q in (zz - .03, zz, zz + .03)) + .006
+        back = max(0, math.sin(a)); return own + max(0., (hipr - .01 * t) - own) * back
     # 1880s skirts are tied back: front and sides lie close, drawn back by tapes inside, the fullness all behind (research,
     # 21 Dec). So below her hips the front and sides draw in toward her legs; the back falls straight from the hips.
     legs = leg_envelope(a, ms) + .015
@@ -758,7 +765,7 @@ def soft_supports(ms, M):
             # the sides, most behind. (Cut as a tube it hung straight down like a column: the "basket" Marie saw)
             back = max(0, math.sin(a)); front = max(0, -math.sin(a)); side = 1 - back - front
             u = min(1, max(0, (.8 - z) / .7)) ** 1.4
-            r += u * (.02 * front + .04 * side + .17 * back) + .006 * min(1, max(0, (.9 - z) / .1))   # darted flat in front
+            r += u * ((.07 if FREE_HANG else .02) * front + (.06 if FREE_HANG else .04) * side + .17 * back) + .006 * min(1, max(0, (.9 - z) / .1))   # darted flat in front
             col.append((r * math.cos(a), SK_CY + r * math.sin(a), z))
         cols.append(col)
     P = np.array(cols).transpose(1, 0, 2)
@@ -793,11 +800,11 @@ def soft_supports(ms, M):
     # two hem ruffles, all round: deeper and fuller behind
     # (FREE_HANG, 2 Jan: the two starched ruffles stood out from the free-hanging petticoat as a ledge, and the lower tiers
     # bunched up on it in a lumpy ring. One soft flounce at the very hem instead, lying close.)
-    hems = ((0, .2, .1),) if FREE_HANG else ((1, .28, .13), (0, .17, .12))
+    hems = () if FREE_HANG else ((1, .28, .13), (0, .17, .12))
     if FREE_HANG: starched = cotton
     hr = [ruffle('pet_hem_%d' % n, zt, dp, -math.pi / 2, 3 * math.pi / 2 - .001, 2.1, 220, NZ_=11, flare=.1 if FREE_HANG else .35)   # flatter: a wide one rolled the bottom tier up
           for n, zt, dp in hems]
-    CS.settle(30, label='hem ruffles')
+    if hr: CS.settle(30, label='hem ruffles')
     for o in hr: CS.freeze(o); CS.finish(o, .0012); CS.collider(o, thick=.002)
     out += hr
     # the petticoats' outer surface, for laying the skirt out over them
@@ -1011,7 +1018,9 @@ def sewn_tier(n, ms, M, gather=None, bend=None, sp=None, frames=None):
         p, a = line_at(li[k]); key = round(a, 2)
         if key not in dcache: dcache[key] = depth_at(a, p.z)
         depth.append(dcache[key])
-        rout = math.hypot(p.x, p.y - SK_CY) * (1 + .5 * (gather - 1) / gather) + .01
+        sp_k = 1 + .5 * (gather - 1) / gather
+        if FREE_HANG: sp_k = 1.05 + (sp_k - 1.05) * max(0, math.sin(a)) ** 1.1      # front and side gores fit smooth; the fullness is all behind (2 Jan)
+        rout = math.hypot(p.x, p.y - SK_CY) * sp_k + .01
         wv = sum(am * math.sin(fr * k * sp * 40 + ph) for fr, ph, am in waves) * .006
         cols.append((a, rout + wv, p.z)); rout_base.append(rout)
     NZ = max(8, int(max(depth) / sp) + 1)
@@ -1026,8 +1035,9 @@ def sewn_tier(n, ms, M, gather=None, bend=None, sp=None, frames=None):
     for k, (a, r, zt) in enumerate(cols):
         for i in range(NZ):
             t = i / (NZ - 1); z = max(.035, zt - depth[k] * t)
-            rr = max(r, under_at(a, z) * spread + .015 + (r - rout_base[k]))
-            rr *= 1 + (.14 if n < 4 else 0.) * t ** 1.3      # cut wider at the hem than at the top, so the folds open out (not the bottom tier: flared, it ballooned out on the floor)
+            sp_h = spread if not FREE_HANG else 1.05 + (spread - 1.05) * max(0, math.sin(a)) ** 1.1
+            rr = max(r, under_at(a, z) * sp_h + (.008 if FREE_HANG else .015) + (r - rout_base[k]))
+            rr *= 1 + ((.07 + .07 * max(0, math.sin(a))) if FREE_HANG and n < 4 else .14 if n < 4 else 0.) * t ** 1.3      # cut wider at the hem than at the top, so the folds open out (not the bottom tier: flared, it ballooned out on the floor)
             verts.append((rr * math.cos(a), SK_CY + rr * math.sin(a), z))
     faces = [(k * NZ + i, (k + 1) * NZ + i, (k + 1) * NZ + i + 1, k * NZ + i + 1) for k in range(NC - 1) for i in range(NZ - 1)]
     anc0 = len(verts)
