@@ -361,10 +361,10 @@ test('something comes up the kitchen’s floor drain now and then, and goes back
     await q.goto(PAGE + '&room=kitchen' + KQ('2026-12-31T19:00', '&lodger=sink')); await ready(q, 'kitchen'); await use('sink', q); await q.waitForFunction(() => (JSON.parse(localStorage.getItem('pec-lodger-took') || '[]')).length === 1); assert.equal(await has('drainarm'), false); assert.deepEqual(v.seen.errors, []);
   } finally { await v.close(); }
 });
-test('the way through: hall, baize door, kitchen, pantry and back; the pantry’s other door leads to the dining room, and that to the hall; the back door leads to the yard', async () => {
+test('the way through: hall, baize door, kitchen, pantry and back; the pantry’s other door is locked until there is a dining room; the back door leads to the yard', async () => {
   const v = await T.visitor(house, 'phone', HOLDER), q = v.page;
   try {
-    await q.goto('/index.html?room=kitchen', { waitUntil: 'commit' }); await at3d(q, 'kitchen'); await use('pantryplate', q); await ready(q, 'pantry'); await use('diningdoor', q); await ready(q, 'dining'); await use('gong', q); await use('door', q); await ready(q, 'hall'); await use('diningdoor', q); await ready(q, 'dining'); await use('pantrydoor', q); await ready(q, 'pantry');
+    await q.goto('/index.html?room=kitchen', { waitUntil: 'commit' }); await at3d(q, 'kitchen'); await use('pantryplate', q); await ready(q, 'pantry'); await use('diningdoor', q); assert.ok(HOUSE.rooms.pantry.doors.diningdoor.locked.includes(await said(q))); assert.equal(await q.evaluate(() => window.__pb.current()), 'pantry');
     await use('kitchendoor', q); await ready(q, 'kitchen'); assert.ok((await q.evaluate(() => window.__pb.state().at))[0] > 1, 'just inside the pantry’s door'); await use('backdoor', q); await q.waitForURL(/index\.html\?room=out/, { timeout: 40000 }); assert.deepEqual(v.seen.errors, []); assert.deepEqual(v.seen.missing, []);
   } finally { await v.close(); }
 });

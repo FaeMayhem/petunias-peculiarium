@@ -313,16 +313,6 @@
 "curator": true
 },
 {
-"id": "room-dining",
-"kind": "place",
-"title": "The dining room",
-"link": "lab/house.html?room=dining",
-"things": [],
-"ways": [],
-"text": "Off the hall, past the library doors. Peacock feathers and palms, a long table laid for ten, a dinner gong, and Lord Byron on his pedestal.",
-"curator": false
-},
-{
 "id": "room-frontparlor",
 "kind": "place",
 "title": "The front parlor",
