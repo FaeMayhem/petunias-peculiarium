@@ -27,7 +27,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(os.path.dirname(HERE), 'assets', 'petunia3d', 'dressed')
 NECK_TOP = 1.372          # her body here ends at this height; head.glb's own neck comes down to 1.34 inside the collar
 # triangles allowed for each piece (None: leave as the single hung sheet). Names are the still gown's own.
-BUDGET = {'tier1': 12000, 'tier2': 12000, 'tier3': 12000, 'tier4': 12000, 'tier5': 12000, 'skirt': 11000, 'cuirass': 14000, 'plastron': 1500,
+# (the tiers are left as hung: thinning them by collapse broke their folds into a fringe. Their hidden upper halves can go later)
+BUDGET = {'tier1': None, 'tier2': None, 'tier3': None, 'tier4': None, 'tier5': None, 'skirt': 14000, 'cuirass': 16000, 'plastron': 1500,
           'jet': 6000, 'collar_jet': 3500, 'chemisette': 1800, 'collar_frill': 2304, 'flounce_L': 2700, 'flounce_R': 2700, 'lace_L': 2700, 'lace_R': 2700,
           'gloves': 2800, 'boots': 2200, 'boot_heels_laces': 900, 'bow_loop_big': 1400, 'bow_loop_small': 1400, 'bow_copper_l': 1000, 'bow_copper_r': 1000,
           'bow_tail_0': 500, 'bow_tail_1': 500, 'bow_tail_2': 500, 'bow_knot': 400, 'bow_rose': 1400, 'vent_ruffle': 450, 'vent_ruffle.001': 450,
@@ -161,17 +162,32 @@ def main(blend, extra):
         if o is not skin: box_uv(o)
     s.render.engine = 'CYCLES'; s.cycles.samples = 24; s.cycles.device = 'CPU'; s.render.bake.target = 'VERTEX_COLORS'
     if s.world is None: s.world = bpy.data.worlds.new('w')
-    s.world.light_settings.distance = .25
+    s.world.light_settings.distance = .09
     fl = bpy.data.meshes.new('fl'); fl.from_pydata([(-2, -2, 0), (2, -2, 0), (2, 2, 0), (-2, 2, 0)], [], [(0, 1, 2, 3)]); flo = bpy.data.objects.new('fl', fl); s.collection.objects.link(flo)
     if '--noao' not in extra:
         for o in allm:
             ca = o.data.color_attributes.new('Col', 'BYTE_COLOR', 'CORNER'); o.data.color_attributes.active_color = ca; o.data.color_attributes.render_color_index = 0
-            active(o)
-            try: bpy.ops.object.bake(type='AO')
-            except RuntimeError as e: log('no shade baked for', o.name, str(e)[:80]); continue
-            n = len(ca.data); c = np.zeros(n * 4, np.float32); ca.data.foreach_get('color', c); c = c.reshape(-1, 4)
-            a = np.clip((c[:, 0] - .04) / .80, 0, 1) ** .9; a = .20 + .80 * a                   # never to black: cloth in a fold still takes light from the room
-            c[:, 0] = c[:, 1] = c[:, 2] = a; c[:, 3] = 1; ca.data.foreach_set('color', c.ravel()); log('shade', o['piece'], round(float(a.mean()), 2))
+            # a hung sheet has two sides and the bake only looks out from one: look from both and keep the lighter, which is the
+            # side that faces out (the other looks at the petticoat an inch away and comes back black)
+            me = o.data; li = np.zeros(len(me.loops), np.int32); me.loops.foreach_get('vertex_index', li); best = None
+            for turn in (0, 1):
+                if turn:
+                    bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.reverse_faces(bm, faces=bm.faces[:]); bm.to_mesh(me); bm.free(); me.loops.foreach_get('vertex_index', li)
+                    ca = me.color_attributes['Col']
+                active(o)
+                try: bpy.ops.object.bake(type='AO')
+                except RuntimeError as e: log('no shade baked for', o.name, str(e)[:80]); break
+                c = np.zeros(len(ca.data) * 4, np.float32); ca.data.foreach_get('color', c); c = c.reshape(-1, 4)[:, 0]
+                pv = np.bincount(li, c, len(me.vertices)) / np.maximum(1, np.bincount(li, minlength=len(me.vertices)))
+                if o is skin or o['piece'] in ('jet', 'collar_jet', 'boots', 'boot_heels_laces'): best = pv; break      # closed shapes: one side only
+                if best is None: best = pv; first = pv.mean()
+                else:
+                    if pv.mean() < first:                                                        # it faced out to begin with: turn it back
+                        bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.reverse_faces(bm, faces=bm.faces[:]); bm.to_mesh(me); bm.free(); me.loops.foreach_get('vertex_index', li); ca = me.color_attributes['Col']
+                    best = np.maximum(best, pv)
+            if best is None: continue
+            a = np.clip((best - .04) / .80, 0, 1) ** .8; a = (.30 + .70 * a)[li]                 # never to black: cloth in a fold still takes light from the room
+            c = np.ones((len(li), 4), np.float32); c[:, 0] = c[:, 1] = c[:, 2] = a; ca.data.foreach_set('color', c.ravel()); log('shade', o['piece'], round(float(a.mean()), 2))
     bpy.data.objects.remove(flo, do_unlink=True)
     for o in allm:
         o.name = o['piece'].replace('.', '_'); o.data.name = o.name; o.parent = arm

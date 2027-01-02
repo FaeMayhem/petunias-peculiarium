@@ -9,7 +9,7 @@ import * as THREE from '../vendor/three/three.module.min.js';
 import { GLTFLoader } from '../vendor/three/GLTFLoader.js';
 
 const $ = id => document.getElementById(id);
-const D = 'assets/petunia3d/', V = '?v=5';
+const D = 'assets/petunia3d/', V = '?v=6';
 let curator = false; try { curator = localStorage.getItem('pec-curator') === '1'; } catch (e) {}
 if (!curator) {
   $('p3-wait').innerHTML = 'This room is Petunia’s own, and she isn’t receiving.<br><a href="index.html">Back to the house</a>';
@@ -43,6 +43,8 @@ async function main() {
     new GLTFLoader().loadAsync(D + 'head.glb' + V),
     fetch(D + 'hair.bin' + V).then(r => r.arrayBuffer()),
     new THREE.TextureLoader().loadAsync(D + 'skin.webp' + V)]);
+  // 2 Jan 2027: she is dressed (tools/petunia_dressed.py): her body, the burgundy tour gown and a skeleton. ?sheet=1 brings the dust sheet back
+  const dressed = q.get('sheet') ? null : await Promise.all([fetch(D + 'dressed/dressed.json' + V).then(r => r.json()), new GLTFLoader().loadAsync(D + 'dressed/gown.glb' + V)]).catch(() => null);
   skin.flipY = false; skin.colorSpace = THREE.SRGBColorSpace; skin.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
 
   /* ---------- putting her together: what turns with her head, and what stays with her shoulders ---------- */
@@ -71,9 +73,38 @@ async function main() {
   for (const o of parts) {
     const name = (o.name + ' ' + (o.parent ? o.parent.name : '')).toLowerCase(), g = o.geometry.clone(); g.applyMatrix4(o.matrixWorld);
     const kind = name.includes('head') ? 'skin' : name.includes('sheet') ? 'sheet' : name.includes('ribbon') ? 'ribbon' : 'pad';
+    if (dressed && (kind === 'sheet' || kind === 'ribbon')) continue;
     const m = new THREE.Mesh(g, M[kind]); (kind === 'skin' || kind === 'pad' ? inHead : body).add(m);
     if (kind === 'skin' || kind === 'sheet') tappable.push(m);
     tris += (g.index ? g.index.count : g.attributes.position.count) / 3;
+  }
+
+  /* ---------- her clothes: every garment its own piece on one skeleton. The cloth is matte crepe with a fine weave; the shade
+     between the layers came baked in the points' colours, since nothing here casts a shadow ---------- */
+  let rig = null;
+  if (dressed) {
+    const [dj, dg] = dressed, cnv = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; };
+    let a = 11; const r = () => (a = (a * 16807) % 2147483647) / 2147483647;
+    const weave = cnv(128, 128, (g, w, h) => { g.fillStyle = '#808080'; g.fillRect(0, 0, w, h);                 // crepe: threads both ways and a fine pebble
+      for (let y = 0; y < h; y += 4) for (let x = 0; x < w; x += 4) { const up = ((x + y) / 4) % 2 ? 1 : -1, v = 128 + up * 34 + (r() - 0.5) * 70; g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(x, y, 4, 4); } });
+    weave.repeat.set(70, 70);
+    const lace = cnv(256, 256, (g, w, h) => { g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.strokeStyle = '#fff'; g.fillStyle = '#fff'; g.lineWidth = 2.2;   // a net with small flowers: white is thread
+      for (let y = 0; y <= h; y += 16) for (let x = 0; x <= w; x += 16) { g.beginPath(); g.arc(x + ((y / 16) % 2 ? 8 : 0), y, 8, 0, 6.3); g.stroke(); }
+      for (const [cx, cy] of [[64, 64], [192, 192], [192, 64], [64, 192]]) { for (let k = 0; k < 6; k++) { g.beginPath(); g.ellipse(cx + Math.cos(k * 1.047) * 15, cy + Math.sin(k * 1.047) * 15, 11, 6, k * 1.047, 0, 6.3); g.fill(); } g.fillStyle = '#000'; g.beginPath(); g.arc(cx, cy, 5, 0, 6.3); g.fill(); g.fillStyle = '#fff'; }
+      g.fillRect(0, 0, w, 7); });
+    lace.repeat.set(16, 16);
+    const crepe = (hex, sheen = 0.5) => new THREE.MeshPhysicalMaterial({ color: hex, roughness: 0.86, sheen, sheenRoughness: 0.55, sheenColor: new THREE.Color(hex).lerp(new THREE.Color('#ffd8d0'), 0.35), bumpMap: weave, bumpScale: 0.6, vertexColors: true, side: THREE.DoubleSide });
+    const C = dj.cloth, lid = info.eyes.L.lid, G = {
+      crepe: crepe(C.crepe), tier: crepe(C.tier), copper: crepe(C.copper), rose: crepe(C.rose), blackcrepe: crepe('#1b1718', 0.35), petticoat: crepe('#171415', 0.15),
+      lace: new THREE.MeshStandardMaterial({ color: '#141012', roughness: 0.8, alphaMap: lace, alphaTest: 0.45, side: THREE.DoubleSide, vertexColors: true }),
+      jet: new THREE.MeshPhysicalMaterial({ color: '#0c0809', roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.1 }),
+      leather: new THREE.MeshStandardMaterial({ color: '#141112', roughness: 0.45, vertexColors: true }),
+      skin: new THREE.MeshStandardMaterial({ color: new THREE.Color(`rgb(${Math.min(255, lid[0] + 18)},${Math.min(255, lid[1] + 16)},${Math.min(255, lid[2] + 14)})`), roughness: 0.6, vertexColors: true, emissive: new THREE.Color('#5a1a12'), emissiveIntensity: 0.05 }) };
+    dg.scene.traverse(o => { if (o.isBone && !rig) rig = o.parent; if (!o.isMesh) return;
+      const mn = (o.material && o.material.name || '').replace(/^x_/, ''); o.material = G[mn] || G.crepe; o.userData.garment = o.name; o.frustumCulled = false;
+      const n = o.geometry.index ? o.geometry.index.count / 3 : o.geometry.attributes.position.count / 3; tris += n;
+      if (/cuirass|skirt|tier/.test(o.name)) tappable.push(o); });
+    body.add(dg.scene); she.userData.gown = dg.scene;
   }
 
   /* ---------- her hair: ribbons and thin tubes built here from centre lines, so the download stays small ---------- */
@@ -167,7 +198,7 @@ async function main() {
   addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); req(); });
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
   const LINES = ['There you are. Walk round, if you must. I’d do the same.', 'Yes, they move. They’re eyes. Yours do it too.', 'I’m told this is what I look like from behind. I had no idea. Nobody does.',
-    'Don’t tug the sheet. What’s under it is between me and my dressmaker.', 'I blink because I choose to. Remember that.', 'Closer, if you like. I’ve nothing to hide above the collar.'];
+    ...(dressed ? [] : ['Don’t tug the sheet. What’s under it is between me and my dressmaker.']), 'I blink because I choose to. Remember that.', 'Closer, if you like. I’ve nothing to hide above the collar.'];
   let lastLine = -1;
   function tap(x, y) { ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera); if (!ray.intersectObjects(tappable, false).length) return;
     let i; do { i = Math.floor(Math.random() * LINES.length); } while (i === lastLine); lastLine = i; say(LINES[i]); blinkAt = 0; }
@@ -212,5 +243,5 @@ async function main() {
   nb.onclick = () => { numbers = !numbers; showN(); touch(); };
   place(); views(); req(); if (!calm) wake();
   setTimeout(() => say('There you are. Walk round, if you must.'), 900);
-  window.__p3 = { blink: () => { blink = 0.08; blinkAt = 9; lastTouch = performance.now(); wake(); }, hold: v => { blink = v ? 0.09 : 0; }, set: (a, e, d) => { az = a; el = e; wantDist = dist = d; lastTouch = performance.now(); wake(); req(); }, rest: () => { lastTouch = -1e9; wake(); }, state: () => ({ awake, shut, headYaw, fps, tris, strandsDrawn }) };
+  window.__p3 = { blink: () => { blink = 0.08; blinkAt = 9; lastTouch = performance.now(); wake(); }, hold: v => { blink = v ? 0.09 : 0; }, set: (a, e, d) => { az = a; el = e; wantDist = dist = d; lastTouch = performance.now(); wake(); req(); }, rest: () => { lastTouch = -1e9; wake(); }, state: () => ({ awake, shut, headYaw, fps, tris, strandsDrawn, dressed: !!dressed }), gown: () => she.userData.gown, bones: () => { const b = {}; if (she.userData.gown) she.userData.gown.traverse(o => { if (o.isBone) b[o.name] = o; }); return b; }, draw: () => req() };
 }
