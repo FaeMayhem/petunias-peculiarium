@@ -381,7 +381,12 @@ def finish(shell, glass, bounds=None):
         bpy.ops.object.select_all(action='DESELECT')
         for o in lo_: o.select_set(True)
         bpy.context.view_layer.objects.active = lo_[0]; bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.average_islands_scale()
-        bpy.ops.uv.pack_islands(margin=.0036, margin_method='ADD', shape_method='CONCAVE', rotate=False); bpy.ops.object.mode_set(mode='OBJECT')
+        if R.EXTRA.get('finer_loose'):                                                       # a loose thing with a face on it: R.FINER counts here too (Nancy, 2 Jan)
+            bpy.ops.object.mode_set(mode='OBJECT')
+            for o in lo_:
+                k_ = np.array([next((k for (n, k) in R.FINER if m.name.startswith(n)), 1.) for m in o.data.materials]); np_ = len(o.data.polygons); mi = np.empty(np_, np.int32); o.data.polygons.foreach_get('material_index', mi); tot = np.empty(np_, np.int32); o.data.polygons.foreach_get('loop_total', tot); uv = o.data.uv_layers['atlas']; u_ = np.empty(len(uv.data) * 2, np.float32); uv.data.foreach_get('uv', u_); uv.data.foreach_set('uv', (u_.reshape(-1, 2) * np.repeat(k_[mi], tot)[:, None]).ravel())
+            bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT')
+        bpy.ops.uv.pack_islands(margin=R.EXTRA.get('loose_margin', .0036), margin_method='ADD', shape_method='CONCAVE', rotate=False); bpy.ops.object.mode_set(mode='OBJECT')
         for o in lo_:
             for m in o.data.materials:
                 nt = m.node_tree
@@ -574,7 +579,7 @@ def albedo():
         print('albedo', name, px, 'covered %.0f%%' % (100 * (a[..., 3] > .5).mean()))
     L = _loose_objs()
     if L:
-        px = int(os.environ.get('PEC_ALB_PX', 4096)) // 2; img = bpy.data.images.new('alb-loose', px, px, alpha=True); img.generated_color = (0, 0, 0, 0)
+        px = int(R.EXTRA.get('loose_px', 0)) or int(os.environ.get('PEC_ALB_PX', 4096)) // 2; img = bpy.data.images.new('alb-loose', px, px, alpha=True); img.generated_color = (0, 0, 0, 0)
         def one(k): o = L[k]; o.hide_render = False; aim(o, img); only(o); bpy.ops.object.bake(type='EMIT', margin=0, use_clear=True)
         a, full = bake_apart(L, img, one, max(3, px // 340)); a[..., 3] = full; cv2.imwrite(os.path.join(R.WORK, 'alb-loose.png'), cv2.cvtColor((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8), cv2.COLOR_RGBA2BGRA)); print('albedo loose', px, 'covered %.0f%%' % (100 * (a[..., 3] > .5).mean()))
 
