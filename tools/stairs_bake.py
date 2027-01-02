@@ -137,16 +137,40 @@ def build():
     wh = wz1 - wz0
     for (dx, dz, a_, b_) in ((-ww / 2 - .04, wh / 2, .09, wh + .17), (ww / 2 + .04, wh / 2, .09, wh + .17), (0, -.045, ww + .17, .09), (0, wh + .045, ww + .17, .09)): B((a_, .16, b_), (wx + dx, YS - .02, wz0 + dz), trim, .01)
     B((ww + .3, .22, .05), (wx, YS + .07, wz0 - .03), wood, .01)                                                     # the sill
-    cols, rows = 4, 8; cw_, rh = ww / cols, wh / rows
+    # the lower light: pale leaded squares in a border of ruby and blue; over a transom bar, a stained-glass cap, a sunburst (Marie, 1 Jan: "add stained glass caps to windows")
+    def poly(pts, m):
+        me = bpy.data.meshes.new('pane'); me.from_pydata([P(x, YS - .05, z) for (x, z) in pts], [], [tuple(range(len(pts)))]); me.update()
+        if me.polygons[0].normal.y < 0: me.flip_normals()
+        me.materials.append(m); o = bpy.data.objects.new('pane', me); bpy.context.collection.objects.link(o); o.visible_shadow = False
+    cap = .62; wzc = wz1 - cap; lh = wzc - wz0; cols, rows = 4, 7; cw_, rh = ww / cols, lh / rows
     for r in range(rows):
         for c in range(cols):
-            edge = c in (0, cols - 1) or r in (0, rows - 1)
-            corner = c in (0, cols - 1) and r in (0, rows - 1)
+            edge = c in (0, cols - 1) or r in (0, rows - 1); corner = c in (0, cols - 1) and r in (0, rows - 1)
             m = panes[0] if corner else panes[(2, 3)[(r + c) % 2]] if edge else panes[4 if (r + c) % 2 else 1]
             pane(wx - ww / 2 + c * cw_, wz0 + r * rh, wx - ww / 2 + (c + 1) * cw_, wz0 + (r + 1) * rh, m)
-    for c in range(1, cols): B((.012, .02, wh), (wx - ww / 2 + c * cw_, YS - .035, wz0 + wh / 2), iron, .002)          # the leads
+    for c in range(1, cols): B((.012, .02, lh), (wx - ww / 2 + c * cw_, YS - .035, wz0 + lh / 2), iron, .002)          # the leads
     for r in range(1, rows): B((ww, .02, .012), (wx, YS - .035, wz0 + r * rh), iron, .002)
+    B((ww + .02, .12, .06), (wx, YS - .03, wzc), trim, .008)                                                         # the transom bar
+    z0c = wzc + .03; hw, hh = ww / 2, cap - .03
+    def rim(a): t_ = min(hw / max(1e-6, abs(math.cos(a))), hh / max(1e-6, math.sin(a))) if math.sin(a) > 1e-6 else hw; return (wx + math.cos(a) * t_, z0c + max(0, math.sin(a)) * t_)
+    cor = math.atan2(hh, hw); rays = [math.pi * k / 10 for k in range(11)]
+    for k in range(10):
+        a0, a1 = rays[k], rays[k + 1]; mid = [q for q in (cor, math.pi - cor) if a0 < q < a1]; r0 = .13
+        inner = [(wx + math.cos(a) * r0, z0c + math.sin(a) * r0) for a in (a1, a0)]
+        poly([rim(a) for a in [a0] + mid + [a1]] + inner, panes[(2, 0, 3, 0, 2, 2, 0, 3, 0, 2)[k]])
+        if k: x, z = rim(a0); L_ = math.hypot(x - wx, z - z0c); B((L_, .018, .012), ((x + wx) / 2, YS - .04, (z + z0c) / 2), iron, .002, rot=(0, -a0, 0))
+    poly([(wx + math.cos(math.pi * k / 8) * .13, z0c + math.sin(math.pi * k / 8) * .13) for k in range(9)], panes[0])    # the sun at the springing
     sl = sky_light(P(wx, YS + .06, wz0 + wh / 2), (-math.pi / 2, 0, math.pi), ww, wh, 80, 'L_sky0')
+    plaster = mat('plaster', (.66, .62, .54), rough=.85, tex=T['plaster'], scale=.5, amt=.2)
+    mx, my = (X0 + X1) / 2, (YP + YS) / 2                                                                           # the medallion (Marie, 1 Jan: "those plaster medallions")
+    lathe([(.0, 0), (.09, .0), (.12, .018), (.2, .024), (.22, .04), (.36, .046), (.4, .07), (.46, .075)], P(mx, my, Hh - .076), plaster, segs=48)
+    for k in range(16):
+        a_ = k * math.pi / 8; lathe([(0, 0), (.03, .004), (.034, .02), (0, .03)], P(mx + math.cos(a_) * .29, my + math.sin(a_) * .29, Hh - .06), plaster, segs=10)
+    def fret(cx_, cz_, sx_):                                                                                        # a quarter of a wheel, pierced: gingerbread in an opening's corner
+        for k in range(5): a_ = math.pi / 2 * k / 4; Lf = .36; B((Lf, .03, .022), (cx_ + sx_ * math.cos(a_) * Lf / 2, YA - .03, cz_ - math.sin(a_) * Lf / 2), trim, .003, rot=(0, sx_ * a_, 0))
+        for k in range(8): a_ = math.pi / 2 * (k + .5) / 8; B((.075, .03, .022), (cx_ + sx_ * math.cos(a_) * .36, YA - .03, cz_ - math.sin(a_) * .36), trim, .003, rot=(0, sx_ * (a_ + math.pi / 2), 0))
+        lathe([(0, 0), (.03, .0), (.034, .03), (0, .034)], P(cx_, YA - .047, cz_), trim, segs=14, rot=(math.pi / 2, 0, 0))
+    fret(XS + .07, L + 2.38, 1); fret(X1 - .07, L + 2.38, -1); fret(X0 + .14, 2.62, 1); fret(XS - .19, 2.62, -1)
     # ---------------------------------------------------------------- gas: a bracket on each flight's wall and one on the half-landing
     sshade = glow('glow_gas_shade', (.95, .8, .6), (1, .72, .4), 6.)
     sconce(P(X0 + .006, Y1 - 1.2, 2.9), (1, 0), brass, sshade, 'L_gas0', watts=46)

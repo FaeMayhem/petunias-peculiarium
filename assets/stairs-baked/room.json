@@ -124,6 +124,12 @@
    "coat": 0.0,
    "sheen": 0.0
   },
+  "plaster": {
+   "rough": 0.85,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
   "runner": {
    "rough": 0.95,
    "metal": 0.0,
@@ -152,11 +158,11 @@
  "tops": {
   "shell": {
    "gas": 7.065,
-   "sky": 2.18555
+   "sky": 2.16844
   },
   "things": {
-   "gas": 7.28312,
-   "sky": 1.07177
+   "gas": 6.61031,
+   "sky": 1.0482
   }
  },
  "lights": {
