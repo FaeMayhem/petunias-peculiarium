@@ -23,6 +23,12 @@
    "coat": 0.0,
    "sheen": 0.0
   },
+  "almondsliver": {
+   "rough": 0.45,
+   "metal": 0.0,
+   "coat": 0.1,
+   "sheen": 0.0
+  },
   "appleskin": {
    "rough": 0.3,
    "metal": 0.0,
@@ -51,6 +57,12 @@
    "rough": 0.42,
    "metal": 0.75,
    "coat": 0.0,
+   "sheen": 0.0
+  },
+  "basin2": {
+   "rough": 0.25,
+   "metal": 0.0,
+   "coat": 0.5,
    "sheen": 0.0
   },
   "beam.006": {
@@ -413,6 +425,12 @@
    "coat": 0.0,
    "sheen": 0.0
   },
+  "celeryleaf": {
+   "rough": 0.5,
+   "metal": 0.0,
+   "coat": 0.1,
+   "sheen": 0.0
+  },
   "celerystalk": {
    "rough": 0.35,
    "metal": 0.0,
@@ -516,6 +534,18 @@
    "coat": 0.25,
    "sheen": 0.0
   },
+  "eeliris": {
+   "rough": 0.12,
+   "metal": 0.0,
+   "coat": 1.0,
+   "sheen": 0.0
+  },
+  "eeljellytop": {
+   "rough": 0.07,
+   "metal": 0.0,
+   "coat": 0.9,
+   "sheen": 0.0
+  },
   "eelskin": {
    "rough": 0.18,
    "metal": 0.0,
@@ -562,6 +592,12 @@
    "rough": 0.5,
    "metal": 0.0,
    "coat": 0.0,
+   "sheen": 0.0
+  },
+  "forcemeatball": {
+   "rough": 0.55,
+   "metal": 0.0,
+   "coat": 0.15,
    "sheen": 0.0
   },
   "forknickel": {
@@ -698,6 +734,12 @@
    "coat": 0.5,
    "sheen": 0.0
   },
+  "gone-trotterskin": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.6,
+   "sheen": 0.0
+  },
   "goosebead": {
    "rough": 0.08,
    "metal": 0.0,
@@ -756,6 +798,12 @@
    "rough": 0.3,
    "metal": 0.0,
    "coat": 0.5,
+   "sheen": 0.0
+  },
+  "hoofhorn": {
+   "rough": 0.42,
+   "metal": 0.0,
+   "coat": 0.25,
    "sheen": 0.0
   },
   "hoosieroak": {
@@ -830,6 +878,12 @@
    "coat": 0.0,
    "sheen": 0.0
   },
+  "lemonslice": {
+   "rough": 0.25,
+   "metal": 0.0,
+   "coat": 0.4,
+   "sheen": 0.0
+  },
   "marrowpith": {
    "rough": 0.4,
    "metal": 0.0,
@@ -848,6 +902,12 @@
    "coat": 0.15,
    "sheen": 0.0
   },
+  "mockturtlesoup": {
+   "rough": 0.2,
+   "metal": 0.0,
+   "coat": 0.5,
+   "sheen": 0.0
+  },
   "mortarstone": {
    "rough": 0.8,
    "metal": 0.0,
@@ -863,6 +923,12 @@
   "nickel": {
    "rough": 0.2,
    "metal": 1.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
+  "np2-m": {
+   "rough": 0.85,
+   "metal": 0.0,
    "coat": 0.0,
    "sheen": 0.0
   },
@@ -914,10 +980,22 @@
    "coat": 0.0,
    "sheen": 0.0
   },
+  "parsleyleaf": {
+   "rough": 0.55,
+   "metal": 0.0,
+   "coat": 0.1,
+   "sheen": 0.0
+  },
   "parsleyliquor": {
    "rough": 0.15,
    "metal": 0.0,
    "coat": 0.7,
+   "sheen": 0.0
+  },
+  "parsleystalk": {
+   "rough": 0.5,
+   "metal": 0.0,
+   "coat": 0.0,
    "sheen": 0.0
   },
   "pickledbeet": {
@@ -1089,6 +1167,12 @@
    "coat": 0.0,
    "sheen": 0.0
   },
+  "syllabub": {
+   "rough": 0.5,
+   "metal": 0.0,
+   "coat": 0.0,
+   "sheen": 0.0
+  },
   "tableloaf": {
    "rough": 0.85,
    "metal": 0.0,
@@ -1119,10 +1203,16 @@
    "coat": 0.5,
    "sheen": 0.0
   },
-  "trotterskin": {
-   "rough": 0.3,
+  "trottercut": {
+   "rough": 0.4,
    "metal": 0.0,
-   "coat": 0.6,
+   "coat": 0.3,
+   "sheen": 0.0
+  },
+  "trotterskin": {
+   "rough": 0.46,
+   "metal": 0.0,
+   "coat": 0.2,
    "sheen": 0.0
   },
   "vegleaf": {
@@ -1170,10 +1260,10 @@
    "sky": 35.71875
   },
   "loose": {
-   "fire": 0.82861,
-   "lamp": 0.6462,
-   "electric": 1.95898,
-   "sky": 7.11328
+   "fire": 0.73828,
+   "lamp": 0.51066,
+   "electric": 1.90568,
+   "sky": 6.91406
   }
  },
  "lights": {
@@ -2263,8 +2353,8 @@
     -1.145,
     -0.72,
     0.198,
-    0.85,
-    0.977
+    0.855,
+    0.985
    ],
    "alt": "spread"
   },
@@ -2274,7 +2364,7 @@
     -1.186,
     -0.944,
     0.279,
-    0.855,
+    0.845,
     1.052
    ],
    "alt": "spread"
@@ -2283,21 +2373,21 @@
    "box": [
     -1.608,
     -1.2,
-    -0.59,
+    -0.578,
     0.342,
     0.855,
-    1.144
+    1.129
    ],
    "alt": "spread"
   },
   "spread-evening2": {
    "box": [
-    -1.658,
+    -1.662,
     -1.235,
     -0.73,
     0.285,
     0.855,
-    1.032
+    1.029
    ],
    "alt": "spread"
   },
@@ -2306,7 +2396,7 @@
     -1.626,
     -1.202,
     -0.755,
-    0.182,
+    0.217,
     0.852,
     1.032
    ],
