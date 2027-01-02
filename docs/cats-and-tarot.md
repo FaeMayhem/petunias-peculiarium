@@ -4,13 +4,15 @@ Asked for by Marie on 2 January 2027. She wants all three cats, the cat tree, th
 
 They were first made as flat cartoons for her Roku Link app, which is a separate thing. Use those drawings for markings, colours and how the animals behave. Don't put the cartoons in the house. The one exception is the tarot deck, whose cards are drawn pictures and should look like printed cards.
 
-**Before you start:** claim this in the progress doc, one part at a time. The three parts below don't depend on each other.
+**Before you start:** claim this in the progress doc, one part at a time. The three parts below don't depend on each other. By the rebuild's own rule, Fable does the look and the layout with small test bakes, Marie sees the pictures, and Opus does the full bakes, taps and tests after her yes. Nothing goes live without it.
+
+**Never run `build` on a finished room.** The front parlor and the astrology room are both baked. Add to the saved scene and bake only the new things and the patch round them, as `tools/celkitchen_icebox.py` and `tools/bath_gown.py` do. The scenes are on the branches `scenes-parlor` (parlor) and `scenes` (`astro-scene-baked.blend`). Save the new scene back when you finish.
 
 | Part | Where | Needs |
 |---|---|---|
 | 1. Tommy, Yin and Vesalius | Front parlor first, then other rooms | New sculpts, a fur method, baked as `loose` things |
-| 2. Cat tree, three beds, hearth rug | Front parlor | New furniture; the parlor's light baked again |
-| 3. Tarot table and a working deck | Celandine's astrology room | A table, a deck, a page for readings; that room's light baked again |
+| 2. Cat tree, three beds, hearth rug | Front parlor | New furniture, added to the saved scene |
+| 3. Tarot table and a working deck | Celandine's astrology room | A table, a deck, a page for readings, added to the saved scene |
 
 What's ready to use:
 
@@ -69,10 +71,12 @@ Real cat sounds only, recorded ones with a licence, and quiet. Marie wants reali
 
 See `docs/cats-and-tarot/beds-and-tree.jpg` for the arrangement. Build them as a good Boston cabinetmaker would have in about 1880, if Petunia had insisted.
 
-**Where:** the front parlor, in the alcove to the left of the fireplace as you face it, behind the wing chair. By `tools/parlor_bake.py` that's about x -2.6 to -1.3, y 1.6 to 2.5, but check `FLIP` and the other claims on the parlor first. Two things to settle:
+**Where:** the front parlor, in one of the two alcoves beside the chimney breast. The room is turned over left for right (`FLIP`), so use the numbers in `assets/parlor-baked/room.json`, not the ones at the top of `tools/parlor_bake.py`. Facing the fire:
 
-- The tree will stand in front of `picture_nightmare` and `picture_isle`. Hang them higher or move them.
-- Caruso's cage is about three feet away. Keep it. Tommy watching the canary is a gift.
+- **Right alcove, suggested:** about x 1.4 to 2.5, y 1.7 to 2.4. It looks free, and it's beside the window and about three feet from Caruso's cage. Tommy watching the canary is a gift. The tree would stand in front of The Nightmare, so the top shelf will cover part of it.
+- **Left alcove, as on the Roku:** the oil lamp and its table stand there (-2.2, 1.88). That lamp is one of the parlor's baked lights, so moving it means baking the lamp's light again for the whole room.
+
+Ask Marie which before building. Keep the way to the fire clear, and add the tree to `solid` in room.json.
 
 **The cat tree**, 5 ft 6 in (1.68 m) tall:
 
@@ -95,13 +99,13 @@ Put cat hair on the velvet, pulls in the rope, and a flattened place on the top 
 - **Tommy:** red wool tartan, 24 x 17 in. It's usually empty, because he's on the rug.
 - **Vesalius:** a willow basket, 24 x 17 in, with a green baize cushion.
 
-**The hearth rug:** oval, about 6 ft 6 in by 3 ft 6 in, wool, knotted fringe. Burgundy ground, a teal border of moths and keys, a small medallion. The whole-house review said the present hearth rug is too bold and plain and wanted something finer and older-looking, so this can replace it. Weave it with real pile and wear it thin in front of the fire.
+**The hearth rug:** oval, about 6 ft 6 in by 3 ft 6 in, wool, knotted fringe. Burgundy ground, a teal border of moths and keys, a small medallion. The whole-house review said the present hearth rug is too bold and plain and wanted something finer and older-looking, so this can replace it. The old rug is part of the baked room, so lay the new one over it or take the old one out and bake that patch. Weave it with real pile and wear it thin in front of the fire.
 
 **Tommy's dish:** blue enamel with his name on it. Always two bites gone.
 
 ## 3. The tarot table
 
-**Where:** Celandine's astrology room, 14 ft 5 in square. The middle of the floor is taken: the brass sun there is something people tap. The south-west corner, behind you to the left as you come in, looks free in `SOLID` in `tools/astro_bake.py`. About x -1.4, y -1.5. Check the sphere at (-1.5, -0.6) still has space round it. Add a stand for it, looking down at the table:
+**Where:** Celandine's astrology room, 14 ft 5 in square. The middle of the floor is taken: the brass sun there is something people tap. The south-west corner, behind you to the left as you come in, looks free in `SOLID` in `tools/astro_bake.py`. About x -1.4, y -1.5. The brass sphere at (-1.5, -0.6) leaves about 6 inches between it and the table, and the shelf of meteorites is on the wall above. Add a stand for it, looking down at the table:
 
 `'tarot': ((-.75, -.95, 1.5), (-1.4, -1.5, .74), 50)`
 
@@ -141,7 +145,7 @@ A flat version of all this is already working in the `roku-link` repo: `channel/
 ## For Marie to decide
 
 1. **Whose deck is it?** Celandine died in 1871, and the cards show an 1883 dime, a gramophone and Petunia's hat. So it can't simply be hers. One idea: it turned up on her table long after, and nobody in the house admits to buying it.
-2. **Who reads the cards?** The meanings were written for Madame Verdigris, the clockwork fortune teller on the Roku. She could be the automaton Marie wanted for the house on 31 December: a porcelain face, glass eyes, real hair, a jaw on a hinge, and breath. Or there's no reader, and the words are on a card.
+2. **Who reads the cards?** The meanings were written for Madame Verdigris, the clockwork fortune teller on the Roku. Marie said on 31 December that Petunia needs a Victorian automaton somewhere, and it has no place yet. This could be her: a porcelain face, glass eyes, real hair, a jaw on a hinge, and breath. Or there's no reader, and the words are on a card.
 3. **What Petunia says about it.** She doesn't believe in any of this. Drafts to change or throw out:
    - The deck: "Seventy-eight pictures and a great deal of nerve. I counted them twice. The second time there were seventy-nine."
    - The empty chair: "Sit, if you must. It will tell you something you already knew, and you'll thank it."
