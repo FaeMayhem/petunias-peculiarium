@@ -97,7 +97,8 @@
      "at": "stairs"
     },
     "cellar": {
-     "page": "lab",
+     "to": "lab",
+     "at": "stairs",
      "label": "The cellar door, beside the stairs"
     },
     "plate": {
@@ -1545,6 +1546,7 @@
    "dir": "assets/lab-baked/",
    "v": "?v=1",
    "name": "The laboratory",
+   "open": "lab",
    "first": "stairs",
    "page": "lab",
    "wait": "Down to the cellar…",
@@ -1587,6 +1589,10 @@
    "dir": "assets/tunnels-baked/",
    "v": "?v=1",
    "name": "Atticus’s tunnels",
+   "open": "tunnels",
+   "spots": {
+    "spleen": [2.27, 0.58, 0.88]
+   },
    "first": "steps",
    "page": "tunnels",
    "wait": "Down the steps…",
