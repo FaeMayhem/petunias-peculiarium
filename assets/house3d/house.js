@@ -2325,7 +2325,7 @@ function allLines(h) {
       adverts: ['Framed advertisements: a nerve tonic, an embrocation, a soothing syrup', ['The tonic’s mine. It works on the nerves. It doesn’t work for them.', 'The soothing syrup was mostly morphine. It did what it said. That was the trouble with it.', 'Dr. Willard’s. I bought the stock when he died. He’d been rubbing it on.']],
       clock: ['A wall clock, stopped', ['Stopped a little after four. Nobody had anywhere to be, so I left it.', 'People kept looking at it. Now they look at me.']],
       wrongplate: ['A label on the door at the end: NOT THIS ONE', ['It says what it means. Nobody listens to a label.']],
-      wrongdoor: ['The door marked NOT THIS ONE', () => { h.tone(120, 1.4, 'sine', 0.05, 60); say('Well, I did say.'); setTimeout(() => { location.href = 'lab/sandbox.html'; }, 1100); }],
+      wrongdoor: ['The door marked NOT THIS ONE', () => { h.tone(120, 1.4, 'sine', 0.05, 60); if (window.__pbOpen) { say('(Test copy) In the real house this door opens into the sandbox.'); return; } say('Well, I did say.'); setTimeout(() => { location.href = 'lab/sandbox.html'; }, 1100); }],
       hatstand: ['A hat stand', ['One hat and one umbrella. Two people came in. I’ve decided not to count.']],
       hats: ['A bowler hat and an umbrella', ['Left behind. They so often leave something behind. I have shelves for it.']],
       plant: ['A dead aspidistra', ['They told me you couldn’t kill one. I do like a challenge.', 'Nancy waters it. It’s the thought.']],
