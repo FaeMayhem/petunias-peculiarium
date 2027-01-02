@@ -212,4 +212,14 @@ def sideboard(at, ang, wood, carve, marble, brass, mirror_m, w=2.1):
 
 def jardiniere(loc, r, h, glaze, soil): return [GL.turn([(r * .62, 0, 1), (r * .66, .012), (r * .6, .03), (r * .86, h * .3), (r, h * .62), (r * .9, h * .88), (r * 1.02, h, 1), (r * .94, h + .003, 1), (r * .86, h * .86, 1)], loc, glaze, 34, 3, 'jardiniere'), cyl(r * .87, .012, (loc[0], loc[1], loc[2] + h * .9), soil, verts=22, bevel=0)] + [PM.torus(r * .07, .008, (loc[0] + r * 1.0 * math.cos(a), loc[1] + r * 1.0 * math.sin(a), loc[2] + h * .66), glaze, rot=(PI / 2, 0, a), seg=16, minor=6) for a in (0, PI)]
 
+def gong(loc, wood, brass, cord, felt):
+    """the dinner gong: a beaten disc on two cords in a turned frame, and its stick across the foot. Faces +y"""
+    bz = mat('gongbronze', (.5, .32, .1), rough=.3, metal=.85, tex=gen_textures()['scratch'], scale=3, amt=.35); o = []
+    post = [(.03, 0, 1), (.032, .04), (.018, .07), (.026, .14), (.016, .22), (.02, .5), (.016, .78), (.026, .86), (.018, .92), (.03, .97), (.0, 1.03, 1)]
+    for q in (-1, 1): o += [GL.turn(post, (q * .3, 0, .06), wood, 18, 3, 'post'), box((.06, .3, .045), (q * .3, 0, .045), wood, .012), CH.tube([(q * .17, 0, .955), (q * .165, .004, .86), (q * .15, .006, .8)], [.005] * 3, cord, 6, 'cord')]
+    o += [box((.64, .04, .05), (0, 0, .97), wood, .012), box((.58, .035, .04), (0, 0, .2), wood, .008)]
+    d = GL.turn([(0, .012, 1), (.05, .014), (.06, .004), (.15, 0), (.2, -.002), (.215, -.012), (.212, -.04, 1), (.206, -.03, 1), (.19, -.01), (0, -.004, 1)], (0, 0, 0), bz, 44, 2, 'gong'); PM.aim_z(d, (0, .0, .62), (0, 1, .62)); o.append(d)
+    o += [PM.rod((-.2, .03, .232), (.13, .03, .232), .009, wood, 8), PM.ico(.032, (.16, .03, .238), felt, 2)]
+    return PM.place(o, loc)
+
 def plant_stand(loc, r, h, wood): return [GL.turn([(r * .2, h - .03, 1), (r, h - .02), (r * 1.02, h, 1), (0, h, 1)], loc, wood, 30, 1, 'top'), GL.turn([(.03, .12, 1), (.045, .2), (.022, .34), (.03, h * .7), (.05, h - .05), (.03, h - .02, 1)], loc, wood, 18, 3, 'stem')] + [CH.tube(CH.smooth([(loc[0], loc[1], loc[2] + .17), (loc[0] + .09 * math.cos(a), loc[1] + .09 * math.sin(a), loc[2] + .13), (loc[0] + .19 * math.cos(a), loc[1] + .19 * math.sin(a), loc[2] + .015)], 5), [.024, .019, .016], wood, 8, 'foot') for a in (.5, 2.6, 4.7)]

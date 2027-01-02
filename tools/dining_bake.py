@@ -31,7 +31,7 @@ WY, WW, WS, WH = 1.9, 1.3, 1.05, 1.6                                       # the
 TL, TW, TH, TY = 3.3, 1.14, .75, -.1                                       # the table, long along y
 STANDS = {'door': ((1.62, -2.5, 1.55), (-.5, 2.4, 1.05), 70), 'fire': ((-1.35, 2.1, 1.5), (1.2, -2.6, 1.05), 70), 'sideboard': ((1.25, .35, 1.5), (2.6, .35, 1.2), 72), 'window': ((-1.3, .9, 1.5), (-2.6, 1.9, 1.45), 66), 'pantry': ((-1.7, -2.1, 1.5), (1.4, 1.5, 1.05), 70), 'peacock': ((1.15, 1.45, 1.5), (2.1, 2.35, 1.2), 66), 'table': ((1.28, -1.2, 1.55), (-.25, .35, .85), 66)}
 TAPS = {'door': [DX - DW / 2 - .1, DX + DW / 2 + .1, BY - .1, BY + .15, 0, 2.3], 'pantrydoor': [LX - .1, LX + .15, PY - PW / 2 - .1, PY + PW / 2 + .1, 0, 2.3], 'window': [LX - .1, LX + .1, WY - WW / 2, WY + WW / 2, WS, WS + WH], 'fire': [-.42, .42, 2.5, 2.9, .05, .8]}
-SOLID = {'round': [[-2.08, .62, .33], [1.08, -2.58, .3], [2.02, 2.42, .34]], 'box': [[-1.08, 1.08, -1.78, 1.58], [-.32, .32, -2.28, -1.7], [-.32, .32, 1.5, 2.06], [2.0, 2.6, -.75, 1.45], [-1.1, 1.1, 2.3, 3.], [1.75, 2.3, 1.72, 2.5], [-2.6, -2.3, -1.35, .1]]}
+SOLID = {'round': [[-2.08, .62, .33], [-2.1, 2.56, .3], [2.02, 2.42, .34]], 'box': [[-1.08, 1.08, -1.78, 1.58], [-.32, .32, -2.28, -1.7], [-.32, .32, 1.5, 2.06], [2.0, 2.6, -.75, 1.45], [-1.1, 1.1, 2.3, 3.], [1.75, 2.3, 1.72, 2.5], [-2.6, -2.3, -1.35, .1], [.45, 1.2, -3., -2.52]]}
 FINER = (('picture', 2.2), ('china', 1.8), ('silver', 1.5), ('feather', 1.3), ('label', 2.5), ('pea', 1.5), ('damask', 1.2), ('hidden', .2))
 EYES = [(1.3, -1.0, 1.5), (1.3, .3, 1.5), (1.3, 1.6, 1.5), (-1.4, -1.0, 1.5), (-1.4, .3, 1.5), (-1.3, 1.5, 1.5), (0, 2.1, 1.5), (0, -2.4, 1.5), (1.4, .8, 1.2), (1.2, 2.0, 1.1), (-1.6, 1.2, 1.3)]
 setup('dining', (W, D, Hh), SOURCES, STANDS, TAPS, SOLID, finer=FINER, first='door', extra={'name': 'The dining room', 'thrift': True, 'eyes': EYES})
@@ -41,7 +41,7 @@ def build():
     s = reset(); T = gen_textures(); HOT.clear(); rnd = random.Random(1911); PG_ = PG.greens(T)
     eb = mat('ebonized', (.032, .022, .018), rough=.28, tex=T['woodv'], scale=1, amt=.4, coat=.6); ebf = mat('ebonizedflat', (.036, .024, .019), rough=.28, tex=T['wood'], scale=1, amt=.4, coat=.6); mah = mat('mahogany', (.13, .042, .022), rough=.25, tex=T['wood'], scale=1, amt=.4, coat=.75); mahv = mat('mahoganyv', (.13, .042, .022), rough=.28, tex=T['woodv'], scale=1, amt=.4, coat=.7); carve = mat('mahcarved', (.1, .032, .017), rough=.35, tex=T['woodv'], scale=2.5, amt=.3, coat=.5)
     brass = mat('brass', (.62, .43, .17), rough=.28, metal=.8, tex=T['scratch'], scale=4, amt=.2); silver = mat('silverplate', (.66, .65, .62), rough=.17, metal=.7, tex=T['scratch'], scale=5, amt=.12); iron = mat('iron', (.05, .048, .047), rough=.5, metal=.4); soil = mat('gh-soil2', (.045, .032, .024), rough=1)
-    wall = img_wall_mat(DN.paper(), 1 / .82, rough=.8); ceil = img_floor_mat(DN.ceiling(), 1 / 1.1, rough=.6); floor = imgmat('dinfloor', H.boards_png('dinfloor', W, D, ((96, 62, 36), (84, 52, 30), (108, 72, 42)), .13, seed=12), rough=.32)
+    wall = img_wall_mat(DN.paper(), 1 / .82, rough=.8); ceil = img_floor_mat(DN.ceiling(), 1 / 1.1, rough=.75, coat=0.); floor = imgmat('dinfloor', H.boards_png('dinfloor', W, D, ((96, 62, 36), (84, 52, 30), (108, 72, 42)), .13, seed=12), rough=.32)
     shell0 = set(bpy.data.objects); room_shell_gaps(W, D, Hh, wall, eb, floor, ceil, ebf, dado=.95, rail=2.62, gaps={'back': [(DX - DW / 2 - .09, DX + DW / 2 + .09, DH + .11)], 'left': [(PY - PW / 2 - .09, PY + PW / 2 + .09, DH + .11), (WY - WW / 2, WY + WW / 2, WS + WH)]}); sh = [o for o in bpy.data.objects if o not in shell0]
     for o in sh:                                                             # the floor is a picture laid once across the room, not a tile
         if o.data.materials and o.data.materials[0] == floor:
@@ -89,7 +89,7 @@ def build():
     for k, y in enumerate((-.78, .78)):
         o, at = DN.candelabra((0, TY + y, ZT), silver, wax, fm, 5, .44); hot('candelabra', *o); light('L_candle%d' % k, (0, TY + y, ZT + .62), 26, (1, .62, .28), .1)
     hot('cloche', *DN.cloche((.0, TY + 1.2, ZT), silver, .15)); im = DN.Image.new('RGB', (360, 220), (222, 212, 184)); d_ = DN.ImageDraw.Draw(im); d_.rectangle((9, 9, 350, 210), outline=(150, 112, 50), width=4); d_.text((180, 108), 'Reserved', font=GL.FELL('i', 74), fill=(40, 24, 34), anchor='mm'); cp = (0, TY + TL / 2 - .43, ZT + .0); hot('placecard', plane_img(PM.put(PM.old(im, 2), 'reserved'), .09, .055, (cp[0], cp[1] - .012, cp[2] + .028), (PI / 2 - .22, 0, PI), name='label-reserved', rough=.95), box((.09, .002, .056), (cp[0], cp[1] - .016, cp[2] + .0285), mat('cardstock', (.66, .6, .46), rough=.95), 0, rot=(-.22, 0, 0)))
-    hide = mat('seathide', (.022, .1, .085), rough=.5, tex=T['nap'], scale=3, amt=.35, coat=.3)
+    hide = mat('seathide', (.014, .062, .056), rough=.5, tex=T['nap'], scale=3, amt=.35, coat=.3)
     for k, (x, y, a) in enumerate(seats):
         out = .2 if k != 5 else .42; n = Vector((-math.sin(a), math.cos(a))) ; c = (x - n.x * out, y - n.y * out, 0); hot('chairs' if k < 8 else 'headchair' if k == 9 else 'footchair', *DN.dining_chair(c, a + PI + (.0 if k != 5 else -.5), mahv, hide, brass, k > 7))
     # ---- the sideboard and what is on it; the peacock
@@ -101,8 +101,10 @@ def build():
     ped = (2.02, 2.42); ph = 1.02; hot('peacock', GL.turn([(.2, 0, 1), (.21, .03), (.17, .07), (.12, .1), (.1, .2), (.12, .5), (.13, .8), (.11, .88), (.18, .93), (.21, .96), (.215, ph, 1), (0, ph, 1)], (*ped, 0), marb, 30, 3, 'pedestal'), *DN.peacock((ped[0], ped[1], ph), PI + .12, ph))
     im = DN.Image.new('RGB', (420, 130), (150, 112, 48)); d_ = DN.ImageDraw.Draw(im); d_.text((210, 62), 'LORD BYRON', font=GL.FELL('r', 62), fill=(36, 22, 10), anchor='mm'); hot('peacock', plane_img(PM.put(im, 'byron'), .2, .062, (ped[0] - .128, ped[1] - .0, .62), (PI / 2, 0, -PI / 2), name='label-byron', rough=.35))
     # ---- palms, and a console for the plates on the left wall
-    for k, (x, y, lean_) in enumerate(((-2.08, .62, -.2), (1.08, -2.58, 1.9))):
-        G_ = PG.Green(); gz = mat('jardglaze', (.02, .15, .15), rough=.1, coat=1.); hot('palm', *DN.plant_stand((x, y, 0), .2, .52, mahv), *DN.jardiniere((x, y, .52), .2, .3, gz, soil)); PG.palm(G_, PG_, (x, y, .79), 9, 1.25, random.Random(k + 4), lean=lean_, cane=.35, fan=5.6); hot('palm', *G_.done('palm%d' % k))
+    for k, (x, y, lean_) in enumerate(((-2.08, .62, -.2), (-2.1, 2.56, -.9))):
+        G_ = PG.Green(); gz = mat('jardglaze', (.02, .15, .15), rough=.1, coat=1.); hot('palm', *DN.plant_stand((x, y, 0), .2, .52, mahv), *DN.jardiniere((x, y, .52), .2, .3, gz, soil)); PG.palm(G_, PG_, (x, y, .79), 9 - 2 * k, 1.25 - .2 * k, random.Random(k + 4), lean=lean_, cane=.35, fan=5.6); hot('palm', *G_.done('palm%d' % k))
+    hot('gong', *DN.gong((.82, -2.74, 0), mahv, brass, gf, mat('gongfelt', (.16, .02, .03), rough=1, sheen=.5)))
+    hot('wallplates', *[o for x, z, r_ in ((.82, 2.14, .15), (.5, 1.78, .115), (1.14, 1.78, .115), (.82, 1.5, .1)) for o in PM.place(CH.plate((0, 0, 0), r_, w_, 0, 0, 26), (x, BY + .03, z), 0, (-PI / 2, 0, 0))])
     cy = -.62; hot('console', box((.28, 1.3, .03), (LX + .19, cy, .88), marb, .008), box((.24, 1.22, .09), (LX + .17, cy, .82), mah, .006), *[CH.tube(CH.smooth([(LX + .27, cy + q * .52, .78), (LX + .3, cy + q * .55, .6), (LX + .2, cy + q * .52, .3), (LX + .26, cy + q * .53, .02)], 6), [.03, .026, .018, .026], carve, 9, 'console') for q in (-1, 1)]); hot('tantalus', *[o for q in (-1, 0, 1) for o in CH.plate((LX + .085, cy + q * .36, .895 + .125), .12, w_, 1.3, 0, 24)], *CH.teapot((LX + .22, cy + .1, .895), w_, .6), *CH.jug((LX + .2, cy - .22, .895), w_, .4))
     s['info'] = json.dumps({'spots': {}}); M_ = type('M', (), {'HOT': HOT}); boxes_from_hot(M_, skip=('doorleaf', 'pantryleaf', 'windowframe', 'tablelegs', 'rose', 'mantel')); finish(sh, gm)
 
