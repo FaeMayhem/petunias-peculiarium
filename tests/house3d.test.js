@@ -10,12 +10,13 @@ before(async () => { house = await T.open(); her = await T.visitor(house, 'phone
 
 for (const room of Object.keys(HOUSE.rooms)) test(`${room}: everything tappable can be reached by a finger from somewhere you can stand, and answers`, async () => {
   await open(room);
-  const missed = await p.evaluate(() => {
+  const steps = ((c) => c ? c.path.slice(1).flatMap((q, i) => [0, 0.25, 0.5, 0.75, 1].map((t) => c.path[i].map((v, j) => v + (q[j] - v) * t))) : null)(JSON.parse(fs.readFileSync(path.join(ROOT, HOUSE.rooms[room].dir, 'room.json'), 'utf8')).climb);      // a stair is stood on along its own line, at every height
+  const missed = await p.evaluate((steps) => {
     const P = window.__pb, V = P.camera.position.constructor, left = new Set(P.boxes().map((b) => b.k)), spots = []; const S = P.size(), GI = Math.round(S[0] / 0.1);
-    P.grid().forEach((g, n) => { if (g && n % 7 === 0) spots.push([-S[0] / 2 + (n % GI + 0.5) * 0.1, -S[1] / 2 + (Math.floor(n / GI) + 0.5) * 0.1]); });
-    for (const [x, z] of spots) for (const b of P.boxes()) { if (!left.has(b.k)) continue; for (const [u, w] of [[0, 0], [0.3, 0], [-0.3, 0], [0, 0.3], [0, -0.3]]) { const e = b.box.getSize(new V()), c = b.box.getCenter(new V()).add(new V(e.x * u, e.y * w, e.z * u)), d = c.clone().sub(new V(x, 1.5, z));
-      P.stand(x, -z, 1.5, Math.atan2(-d.x, -d.z), Math.max(-1.1, Math.min(1.1, Math.atan2(d.y, Math.hypot(d.x, d.z))))); const s = c.project((P.under(0, 0), P.camera)), o = P.under((s.x + 1) / 2 * innerWidth, (1 - s.y) / 2 * innerHeight); if (o && o.k === b.k) { left.delete(b.k); break; } } }
-    return [...left]; });
+    P.grid().forEach((g, n) => { if (g && n % 7 === 0) spots.push([-S[0] / 2 + (n % GI + 0.5) * 0.1, -S[1] / 2 + (Math.floor(n / GI) + 0.5) * 0.1]); }); if (steps) { spots.length = 0; steps.forEach((q) => spots.push([q[0], -q[1], q[2]])); }
+    for (const [x, z, up = 0] of spots) for (const b of P.boxes()) { if (!left.has(b.k)) continue; for (const [u, w] of [[0, 0], [0.3, 0], [-0.3, 0], [0, 0.3], [0, -0.3]]) { const e = b.box.getSize(new V()), c = b.box.getCenter(new V()).add(new V(e.x * u, e.y * w, e.z * u)), d = c.clone().sub(new V(x, 1.5 + up, z));
+      P.stand(x, -z, 1.5 + up, Math.atan2(-d.x, -d.z), Math.max(-1.1, Math.min(1.1, Math.atan2(d.y, Math.hypot(d.x, d.z))))); const s = c.project((P.under(0, 0), P.camera)), o = P.under((s.x + 1) / 2 * innerWidth, (1 - s.y) / 2 * innerHeight); if (o && o.k === b.k) { left.delete(b.k); break; } } }
+    return [...left]; }, steps);
   assert.deepEqual(missed, []);
   // (Celandine signs her lines "— C.", in the picture house too: the one long dash allowed)
   const doors = Object.keys(HOUSE.rooms[room].doors).filter((k) => !HOUSE.rooms[room].doors[k].locked).concat(['plate', 'press', 'book', 'cupboard', 'case', 'roll'], room === 'wing' ? ['door-left-0', 'door-left-1'] : room === 'bath' ? ['jug', 'wc'] : room === 'kitchen' ? ['taphot', 'tapcold', 'glasspanes', 'pantryplate'] : room === 'pantry' ? ['diningplate'] : []);   // (the jug is already pouring when the washstand was tapped a moment before; one pull of the chain in six answers a few seconds late)   // (Max's and Cassidy's doors open for the curator) the four before ask the Society's shelf, or lead away: they have tests of their own
@@ -400,4 +401,55 @@ test('the glasshouse sun comes in through the glass and the roof, past the house
   await open('glass', at('2026-12-29T12:30')); assert.ok((await sun()).k > 0.3); await open('glass', at('2026-12-29T21:00')); assert.equal((await sun()).k, 0);
   for (const s of ['bare', 'spring', 'summer', 'autumn', 'snow']) { await open('glass', at('2026-12-29T12:30', '&season=' + s)); await p.waitForFunction(() => window.__pb.garden() >= 7, null, { timeout: 20000 }); }
   await open('kitchen'); assert.equal(await p.evaluate(() => window.__pb.garden()), 0); assert.deepEqual(her.seen.errors, []); assert.deepEqual(her.seen.missing, []);
+});
+
+/* ---------- the walked stairs, and the windows that open (2 Jan 2027) ---------- */
+const climb = (pg) => pg.evaluate(() => window.__pb.climb()), resting = (pg, where) => pg.waitForFunction((w) => { const c = window.__pb && window.__pb.climb(); return c && !c.moving && c.at === w && !window.__pb.busy(); }, where, { timeout: 60000 });
+test('the stairs, climbed: hall, half-landing, landing, and down again, with the eye rising on the treads and never a dark; turning round on the half-landing goes back', async () => {
+  const v = await T.visitor(house, 'phone', { 'pec-curator': '1' }, { reducedMotion: 'no-preference' }), q = v.page;
+  try {
+    await q.goto('/lab/house.html?stairs=1&room=hall' + NIGHT); await ready(q, 'hall'); await q.evaluate(() => { window.__dark = 0; new MutationObserver(() => { if (document.getElementById('pb-dark').classList.contains('on')) window.__dark++; }).observe(document.getElementById('pb-dark'), { attributes: true }); window.__pb.use('stairs'); });
+    await ready(q, 'stairs'); await q.waitForFunction(() => window.__pb.climb().moving, null, { timeout: 20000 }); const ys = []; for (let i = 0; i < 6; i++) { ys.push((await climb(q)).y); await q.waitForTimeout(250); } assert.ok(ys.every((y, i) => !i || y >= ys[i - 1] - 0.05) && ys[5] > ys[0], 'it climbs: ' + ys);
+    await resting(q, 'half'); const half = await climb(q); assert.ok(Math.abs(half.y - 3.5) < 0.05, 'eye five feet over the half-landing: ' + half.y); assert.equal((await q.evaluate(() => window.__pb.state())).running, false);
+    await q.evaluate(() => window.__pb.go(-1)); await ready(q, 'hall'); await q.evaluate(() => window.__pb.use('stairs')); await ready(q, 'stairs'); await resting(q, 'half');      // backwards from the upper flight is down to the hall
+    await q.evaluate(() => window.__pb.go(1)); await ready(q, 'land'); await q.evaluate(() => window.__pb.use('stairs')); await ready(q, 'stairs'); await resting(q, 'half'); await q.evaluate(() => window.__pb.go(1)); await ready(q, 'hall');
+    assert.equal(await q.evaluate(() => window.__dark), 0, 'the dissolve, not the dark'); assert.deepEqual(v.seen.errors, []); assert.deepEqual(v.seen.missing, []);
+  } finally { await v.close(); }
+});
+test('the stairs from a keyboard or a screen reader: a flight at a time, each button says where it leads, and calm motion goes at once', async () => {
+  await open('stairs', NIGHT + '&stairs=1'); const at = (k) => p.evaluate((k) => { const b = document.querySelector('#pb-list [data-k=' + k + ']'); return b && b.textContent; }, k), press = (k) => p.evaluate((k) => document.querySelector('#pb-list [data-k=' + k + ']').click(), k), told = () => p.locator('#pb-list [role=status]').textContent();
+  assert.equal(await at('climbup'), 'Up to the half-landing'); assert.equal(await at('climbdown'), 'Down to the hall'); assert.match(await told(), /foot of the stairs/);
+  await press('climbup'); await resting(p, 'half'); assert.equal(await at('climbup'), 'Up to the landing'); assert.match(await told(), /half-landing/); for (const k of ['window', 'cap', 'sconce', 'foot', 'top']) assert.ok(await at(k), k);
+  await press('climbup'); await ready(p, 'land'); assert.deepEqual(her.seen.errors, []);
+});
+test('the stairs are lit as the hall is, and stay shut to visitors; without ?stairs=1 the hall still leads straight to the landing', async () => {
+  await open('stairs', '&hourt=2026-12-29T09:00&skyt=2026-12-29T09:00'); const [a, h] = await p.evaluate(() => [window.__pb.on().gas, window.__pb.hours().rooms]); assert.equal(h.stairs, h.hall); assert.equal(a, h.hall); assert.ok(a > 0);
+  assert.ok(!HOUSE.rooms.stairs.open); const v = await T.visitor(house, 'phone', { 'pec-housekey': '1' }), q = v.page;
+  try { await q.goto('/lab/house.html?still=1&stairs=1&room=hall' + NIGHT); await ready(q, 'hall'); await q.evaluate(() => window.__pb.use('stairs')); await ready(q, 'land'); } finally { await v.close(); }
+});
+const WINDY = Object.keys(HOUSE.rooms).filter((k) => HOUSE.rooms[k].wind);
+test('every window that opens: the sash and the curtains are found in the room, it opens and shuts on a tap, and her old words about it are still there', async () => {
+  for (const room of WINDY) {
+    await open(room, NIGHT + '&wx=0,0,0,20,' + HOUSE.rooms[room].wind.heading); const w = await p.evaluate(() => window.__pb.wind()); assert.ok(w.sash > 0, room + ': no sash'); assert.equal(w.curtains, (HOUSE.rooms[room].wind.curtains || []).length, room); assert.deepEqual(w.things.filter(([, n]) => !n), [], room);
+    await p.evaluate(() => window.__pb.use('window')); assert.equal((await p.evaluate(() => window.__pb.wind())).open, 1, room); await p.evaluate(() => window.__pb.use('window')); assert.equal((await p.evaluate(() => window.__pb.wind())).open, 0, room);
+    const old = await p.evaluate(() => { const S = window.__pb.SAY().windowview; document.getElementById('pb-say').textContent = ''; window.__pb.use('windowview'); return [S[1], document.getElementById('pb-say').textContent]; }); assert.ok(typeof old[0] === 'string' || old[0].some((t) => old[1].includes(t)), room + ': ' + old[1]);
+  }
+  assert.deepEqual(her.seen.errors, []);
+});
+test('the wind moves the curtains only when the window is open, and in view, and blowing; harder the harder it blows; and rain runs on the glass, shut or open', async () => {
+  const v = await T.visitor(house, 'phone', { 'pec-curator': '1' }, { reducedMotion: 'no-preference' }), q = v.page, go = async (wx, extra = '') => { await q.goto('/lab/house.html?room=parlor&hourt=2026-12-29T13:00&skyt=2026-12-29T13:00&wx=' + wx + extra); await ready(q, 'parlor'); await q.evaluate(() => { const w = [2.6, -0.1, 1.6], a = [0.3, -0.1, 1.5]; window.__pb.stand(...a, Math.atan2(-(w[0] - a[0]), 0), 0); }); }, W = () => q.evaluate(() => window.__pb.wind());
+  try {
+    await go('0,0,0,30,0'); await q.waitForTimeout(700); assert.equal((await W()).clock, 0, 'shut: nothing runs'); await q.evaluate(() => window.__pb.windSet(true)); await q.waitForFunction(() => window.__pb.wind().clock > 0.3, null, { timeout: 30000 }); const stiff = (await W()).air.amp;
+    await q.evaluate(() => window.__pb.view(Math.PI / 2, -1.3)); await q.waitForTimeout(700); const c0 = (await W()).clock; await q.waitForTimeout(900); assert.ok(Math.abs((await W()).clock - c0) < 0.02, 'looking away stops it');
+    await go('0,0,0,5,0', '&window=open'); const light = (await W()).air.amp; await go('0,0,0,30,180', '&window=open'); const lee = (await W()).air.amp; assert.ok(light < stiff / 4 && lee < stiff / 3, [light, lee, stiff].join());
+    await go('65,100,0,3,0'); await q.waitForFunction(() => { const w = window.__pb.wind(); return w.sheet === 'rain' && w.glass >= 0; }, null, { timeout: 30000 }); assert.equal((await W()).open, 0); assert.deepEqual(v.seen.errors, []);
+  } finally { await v.close(); }
+});
+test('the weather’s sounds: rain is separate drops and not a hiss, still air makes no wind, gusts leave quiet between them, and thunder is the loudest', async () => {
+  await open('parlor'); const M = await p.evaluate(async () => {
+    const SR = 24000, run = async (o) => { const S = 16, oc = new OfflineAudioContext(1, SR * S, SR), w = window.__pb.weatherSounds(oc, oc.destination); w.weather(o); if (o.strike) w.thunder(o.strike, 1, 5); for (let t = 1.2; t < S - 1; t += 1.2) oc.suspend(t).then(() => { w.weather(o); oc.resume(); });
+      const d = (await oc.startRendering()).getChannelData(0), f = (n) => { const a = []; for (let i = SR * 3; i + n < SR * 15; i += n) { let q = 0; for (let k = 0; k < n; k++) q += d[i + k] * d[i + k]; a.push(Math.sqrt(q / n)); } return a.sort((x, y) => x - y); }, db = (x) => 20 * Math.log10(Math.max(1e-6, x)), at = (a, k) => db(a[Math.floor((a.length - 1) * k)]), g = f(SR / 100), s = f(SR / 5);
+      return { grain: at(g, 0.9) - at(g, 0.2), quiet: at(s, 0.1), mid: at(s, 0.5), loud: at(s, 0.97) }; };
+    return { rain: await run({ wet: 1, open: 1, mph: 3, into: 1, cross: 0 }), still: await run({ wet: 0, open: 1, mph: 5, into: 1, cross: 0 }), stiff: await run({ wet: 0, open: 1, mph: 25, into: 1, cross: 0 }), thunder: await run({ wet: 0.9, open: 1, mph: 26, into: 1, cross: 0, strike: 0.9 }) }; });
+  const j = JSON.stringify(M); assert.ok(M.rain.grain > 8, 'a hiss: ' + j); assert.ok(M.still.loud < -100, 'still air: ' + j); assert.ok(M.stiff.loud - M.stiff.quiet > 8, 'no lull: ' + j); assert.ok(M.stiff.mid < M.rain.mid - 3, 'the wind over the rain: ' + j); assert.ok(M.thunder.loud > M.rain.loud + 10, 'thunder: ' + j);
 });

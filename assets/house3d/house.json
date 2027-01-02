@@ -1535,15 +1535,12 @@
   },
   "stairs": {
    "dir": "assets/stairs-baked/",
-   "v": "?v=1",
+   "v": "?v=2",
    "name": "The stairs",
    "first": "foot",
    "page": "hall",
    "soft": true,
    "cards": true,
-   "lit": [
-    "gas"
-   ],
    "bright": 1.45,
    "lamps": {
     "gas": "Gas brackets"
@@ -1565,6 +1562,24 @@
     "top": "top",
     "half": "half"
    },
+   "flat": [
+    [
+     "foot",
+     "Up the lower flight"
+    ],
+    [
+     "half",
+     "The half-landing and its window"
+    ],
+    [
+     "up",
+     "Up the upper flight"
+    ],
+    [
+     "top",
+     "Down from the landing"
+    ]
+   ],
    "out": "foot"
   },
   "glass": {

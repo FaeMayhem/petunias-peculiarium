@@ -3,13 +3,14 @@
 // The hall and the landing are taken as Petunia keeps them of an evening (PEC_HOURT to change). Run it again when either room's look changes.
 const T = require('../tests/lib/house'), fs = require('fs'), path = require('path'), { execSync } = require('child_process');
 const OY = 5.35, L = 3.95, PX = 640, dest = path.join(__dirname, '..', 'assets', 'stairs-baked');
-const ROOMS = { hall: { W: 3.8, D: 9, H: 3.7, move: (p) => [p[0], p[1] + OY, p[2]], faces: ['n', 'e', 'w', 'floor'] },
-  land: { W: 4.6, D: 4.6, H: 3.3, move: (p) => [p[0], p[1] - 2.2 + OY, p[2] + L], faces: ['n', 'e', 'w', 'ceil', 'floor'], well: [0.02, 1.6, -2.3, -0.9] } };
+const ROOMS = { hall: { W: 3.8, D: 9, H: 3.7, move: (p) => [p[0], p[1] + OY, p[2]], faces: ['n', 'e', 'w', 'ceil', 'floor'], over: [0.02, -2.7] },      // over: the hall's ceiling stops here, where the upper flight comes through it (x from, y to)
+  land: { W: 4.6, D: 4.6, H: 3.3, move: (p) => [p[0], p[1] - 2.2 + OY, p[2] + L], faces: ['n', 'e', 'w', 's', 'ceil', 'floor'], gap: [0.02, 1.6], well: [0.02, 1.6, -2.3, -0.9] } };
 function face(r, f) {                      // the quad (bottom left, bottom right, top right, top left, as seen), where the eye looks, which way is up, how wide and tall, how far
   const { W, D, H } = r, w = W / 2, d = D / 2;
   if (f === 'n') return { q: [[-w, d, 0], [w, d, 0], [w, d, H], [-w, d, H]], to: [0, 1, 0], up: [0, 0, 1], a: W, b: H, far: d };
   if (f === 'e') return { q: [[w, d, 0], [w, -d, 0], [w, -d, H], [w, d, H]], to: [1, 0, 0], up: [0, 0, 1], a: D, b: H, far: w };
   if (f === 'w') return { q: [[-w, -d, 0], [-w, d, 0], [-w, d, H], [-w, -d, H]], to: [-1, 0, 0], up: [0, 0, 1], a: D, b: H, far: w };
+  if (f === 's') return { q: [[w, -d, 0], [-w, -d, 0], [-w, -d, H], [w, -d, H]], to: [0, -1, 0], up: [0, 0, 1], a: W, b: H, far: d };
   if (f === 'floor') return { q: [[-w, -d, 0], [w, -d, 0], [w, d, 0], [-w, d, 0]], to: [0, 0, -1], up: [0, 1, 0], a: W, b: D, far: H / 2 };
   return { q: [[w, -d, H], [-w, -d, H], [-w, d, H], [w, d, H]], to: [0, 0, 1], up: [0, 1, 0], a: W, b: D, far: H / 2 };
 }
@@ -28,6 +29,12 @@ function face(r, f) {                      // the quad (bottom left, bottom righ
       if (f === 'floor' && r.well) {                                       // the landing's floor, with the well left open
         const [a, b, c, d] = r.well, w = r.W / 2, dd = r.D / 2, piece = (x0, x1, y0, y1) => cards.push({ img: name + '.webp', quad: quad([[x0, y0, 0], [x1, y0, 0], [x1, y1, 0], [x0, y1, 0]]), uv: [(x0 + w) / r.W, (y0 + dd) / r.D, (x1 + w) / r.W, (y1 + dd) / r.D].map((n) => +n.toFixed(4)) });
         piece(-w, a, -dd, dd); piece(b, w, -dd, dd); piece(a, b, d, dd);
+      } else if (f === 's') {                                              // the landing's own stair wall, either side of the opening, just clear of the stairwell's woodwork
+        const w = r.W / 2, y = -r.D / 2 + 0.12, piece = (x0, x1) => cards.push({ img: name + '.webp', quad: quad([[x1, y, 0], [x0, y, 0], [x0, y, r.H], [x1, y, r.H]]), uv: [(w - x1) / r.W, 0, (w - x0) / r.W, 1].map((n) => +n.toFixed(4)) });
+        piece(-w, r.gap[0]); piece(r.gap[1], w);
+      } else if (f === 'ceil' && r.over) {
+        const [a, b] = r.over, w = r.W / 2, d = r.D / 2, piece = (x0, x1, y0, y1) => cards.push({ img: name + '.webp', quad: quad([[x1, y0, r.H], [x0, y0, r.H], [x0, y1, r.H], [x1, y1, r.H]]), uv: [(w - x1) / r.W, (y0 + d) / r.D, (w - x0) / r.W, (y1 + d) / r.D].map((n) => +n.toFixed(4)) });
+        piece(-w, a, -d, d); piece(a, w, b, d);
       } else cards.push({ img: name + '.webp', quad: quad(F.q) });
       console.log(name, wpx + 'x' + hpx);
     }
