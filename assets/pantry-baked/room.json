@@ -23,6 +23,12 @@
    "coat": 0.0,
    "sheen": 0.0
   },
+  "almondsliver": {
+   "rough": 0.45,
+   "metal": 0.0,
+   "coat": 0.1,
+   "sheen": 0.0
+  },
   "bakedcrust": {
    "rough": 0.62,
    "metal": 0.0,
@@ -101,6 +107,12 @@
    "coat": 0.0,
    "sheen": 0.0
   },
+  "eeliris": {
+   "rough": 0.12,
+   "metal": 0.0,
+   "coat": 1.0,
+   "sheen": 0.0
+  },
   "eelskin": {
    "rough": 0.18,
    "metal": 0.0,
@@ -143,6 +155,12 @@
     0.6
    ]
   },
+  "gone-trotterskin": {
+   "rough": 0.3,
+   "metal": 0.0,
+   "coat": 0.6,
+   "sheen": 0.0
+  },
   "greenglass-vinegar": {
    "rough": 0.03,
    "metal": 0.0,
@@ -154,6 +172,12 @@
    "metal": 0.0,
    "coat": 0.0,
    "sheen": 0.3
+  },
+  "hoofhorn": {
+   "rough": 0.42,
+   "metal": 0.0,
+   "coat": 0.25,
+   "sheen": 0.0
   },
   "imgfloor": {
    "rough": 0.55,
@@ -251,10 +275,16 @@
    "coat": 0.1,
    "sheen": 0.0
   },
-  "trotterskin": {
-   "rough": 0.3,
+  "trottercut": {
+   "rough": 0.4,
    "metal": 0.0,
-   "coat": 0.6,
+   "coat": 0.3,
+   "sheen": 0.0
+  },
+  "trotterskin": {
+   "rough": 0.46,
+   "metal": 0.0,
+   "coat": 0.2,
    "sheen": 0.0
   },
   "turnipskin": {
@@ -290,7 +320,7 @@
    "electric": 3.78213
   },
   "loose": {
-   "electric": 0.86377
+   "electric": 0.87012
   }
  },
  "lights": {
@@ -1095,23 +1125,23 @@
   },
   "slate-3": {
    "box": [
-    -0.236,
+    -0.24,
     0.449,
     0.316,
-    0.671,
+    0.675,
     0.891,
-    1.057
+    1.054
    ],
    "alt": "slate"
   },
   "slate-4": {
    "box": [
     -0.248,
-    0.454,
+    0.463,
     0.367,
     0.683,
     0.891,
-    1.162
+    1.169
    ],
    "alt": "slate"
   }
