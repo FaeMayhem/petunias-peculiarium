@@ -225,7 +225,7 @@ async function main(firstRoom) {
     // the real sun (a room with a window and `sun` in house.json): its patch is worked out live, see sunSet(); what bounces off the patch is one more baked map, in the next free place
     r.sun = spec.sun && info.win && !q.get('nosun') ? { M: { value: new THREE.Matrix4() }, map: { value: black }, C: { value: new THREE.Vector4() }, L: { value: new THREE.Vector3(0, 1, 0) }, P: { value: new THREE.Vector4() }, T: { value: new THREE.Vector2() }, k: 0, bounce: 0, at: -1, tops: null } : null;
     if (r.sun && spec.sun.tops && SRC.length < MAXL) { const sm_ = await Promise.all(GR.map(g => spec.sun.tops[g] ? tex('lm-' + g + '-sun.webp', false) : null)); GR.forEach((g, i) => { if (!sm_[i]) return; T[g].lm[SRC.length] = sm_[i]; r.disposables.push(sm_[i]); }); r.sun.at = SRC.length; r.sun.tops = spec.sun.tops; }
-    const level = s => s === 'sky' ? 0 : (r.on[s] || 0) * (s === 'fire' ? (r.banked ? 0.2 : r.flick) : 1);
+    const level = s => s === 'sky' ? 0 : (r.on[s] || 0) * (s === 'fire' ? (r.banked ? 0.2 : r.flick) : s === 'gas' && r.gasd != null ? r.gasd : 1);
     r.level = level;
     function weights() {
       GR.forEach(g => { const w = [0, 0, 0, 0]; SRC.forEach((s, i) => { w[i] = level(s) * (info.tops[g][s] || 0); }); if (r.sun && r.sun.at >= 0) w[r.sun.at] = r.sun.bounce * (r.sun.tops[g] || 0); T[g].w.value.set(...w); T[g].skyw.value.set(...day.tint.map(c => c * day.level * SKYGAIN * (info.tops[g].sky || 0))); });
@@ -485,29 +485,156 @@ async function main(firstRoom) {
       return { ...T, g, n, at: new THREE.Vector2(T.pivot[0], T.pivot[1]), s: 0, down: 0, since: 0 }; });
     things.forEach(T => { const up = T.on && things.find(x => x.k === T.on); if (up) { T.g.position.sub(up.g.position); up.g.add(T.g); } else r.root.add(T.g); });
     const winAt = new THREE.Vector2(W.normal[0] ? S[1] : W.t, W.normal[0] ? W.t : S[3]), reach = (a, x, y) => { const d = Math.hypot(x - winAt.x, y - winAt.y); return a.mph * Math.max(0.14, a.into, 0.4 * a.cross) / (1 + (d / 4.5) * (d / 4.5)); };
-    const fireAt = r.info.lights.L_fire, leaves = [], LEAFMAX = { autumn: 40, spring: 12, snow: 30 }; let leafGeo = null, leafMats = null, leafDue = 0, fireStiff = 0, told = false;
+    const fireAt = r.info.lights.L_fire, leaves = [], LEAFMAX = { autumn: 40, spring: 14, snow: 30, drop: 26 }; let leafDue = 0, dropDue = 0, fireStiff = 0, told = false, toldWet = false;
+    const NX = W.normal[0] || 0, NZ = -(W.normal[1] || 0);                   // the way into the room from the window, in the page's axes
     const seasonNow = () => { let k = ''; try { k = window.PecSky.season(); } catch (e) {} const w = wxNow || {}, c = +w.weather_code; if ((c >= 71 && c <= 77) || c === 85 || c === 86) return 'snow'; return /autumn|fall/.test(k) ? 'autumn' : /spring/.test(k) ? 'spring' : ''; };
+    const wetNow = () => { const c = +(wxNow || {}).weather_code; return c >= 95 ? 0.9 : c === 65 || c === 67 || c === 82 ? 1 : c === 63 || c === 81 ? 0.7 : c === 61 || c === 66 || c === 80 ? 0.45 : c >= 51 && c <= 57 ? 0.22 : 0; };   // how hard it is raining in Boston, 0 to 1
+    const stormy = () => +(wxNow || {}).weather_code >= 95;
+    /* what lies under a falling leaf: the room's own tops, read once from its mesh, a few thousand triangles a frame, so a leaf comes to rest on the table, a chair seat or the floor,
+       and stops against a chair's back instead of going through it */
+    const CELL = 0.06, GX = Math.ceil(2 * r.RX / CELL), GZ = Math.ceil(2 * r.RZ / CELL); let tops = null, topsJob = null;
+    function topsStart() {
+      tops = new Float32Array(GX * GZ); const list = []; r.root.traverse(o => { if (o.isMesh && o.geometry.index && !o.userData.air) list.push(o); });
+      topsJob = (function* () { const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(); let n = 0;
+        for (const o of list) { const P = o.geometry.attributes.position, I = o.geometry.index; o.updateMatrixWorld();
+          for (let t = 0; t < I.count; t += 3) { if (++n % 25000 === 0) yield;
+            a.fromBufferAttribute(P, I.getX(t)).applyMatrix4(o.matrixWorld); b.fromBufferAttribute(P, I.getX(t + 1)).applyMatrix4(o.matrixWorld); c.fromBufferAttribute(P, I.getX(t + 2)).applyMatrix4(o.matrixWorld);
+            const top = Math.max(a.y, b.y, c.y); if (top > 1.7 || top < 0.004) continue;
+            const ux = b.x - a.x, uy = b.y - a.y, uz = b.z - a.z, vx = c.x - a.x, vy = c.y - a.y, vz = c.z - a.z, ny = uz * vx - ux * vz, len = Math.hypot(uy * vz - uz * vy, ny, ux * vy - uy * vx); if (len < 1e-9 || Math.abs(ny) / len < 0.5) continue;
+            const i0 = Math.max(0, Math.floor((Math.min(a.x, b.x, c.x) + r.RX) / CELL)), i1 = Math.min(GX - 1, Math.floor((Math.max(a.x, b.x, c.x) + r.RX) / CELL)), j0 = Math.max(0, Math.floor((Math.min(a.z, b.z, c.z) + r.RZ) / CELL)), j1 = Math.min(GZ - 1, Math.floor((Math.max(a.z, b.z, c.z) + r.RZ) / CELL));
+            for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const px = (i + 0.5) * CELL - r.RX - a.x, pz = (j + 0.5) * CELL - r.RZ - a.z, s = (px * vz - pz * vx) / -ny, q = (ux * pz - uz * px) / -ny;
+              if ((i0 === i1 && j0 === j1) || (s >= -0.02 && q >= -0.02 && s + q <= 1.02)) { const y = i0 === i1 && j0 === j1 ? top : a.y + s * uy + q * vy, k = j * GX + i; if (y > tops[k] && y <= top + 0.001) tops[k] = y; } } } }
+        topsJob = null; })();
+    }
+    const hAt = (x, z) => { if (!tops) return 0; const i = Math.floor((x + r.RX) / CELL), j = Math.floor((z + r.RZ) / CELL); return i < 0 || j < 0 || i >= GX || j >= GZ ? 0 : tops[j * GX + i]; };
+    // the leaves themselves: three shapes drawn here, folded a little along the rib, darker at the rib; lit by whatever lights the floor by the window
+    let kit = null;
+    function leafKit() {
+      const blade = (rf, n, fold, rim, rib) => { const P = [0, 0, 0], C = [...rib], I = []; for (let i = 0; i <= n; i++) { const th = i / n * 6.2832, d = rf(th), x = d * Math.sin(th); P.push(x, Math.abs(x) * fold, d * Math.cos(th)); C.push(...rim); }
+        for (let i = 1; i <= n; i++) I.push(0, i, i + 1); const b = P.length / 3, L = rf(Math.PI); P.push(-0.0022, 0, -L + 0.004, 0.0022, 0, -L + 0.004, 0, 0, -L - 0.022); C.push(...rib, ...rib, ...rib); I.push(b, b + 1, b + 2); return { P, C, I }; };
+      const geo = f => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(f.P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(f.C, 3)); g.setIndex(f.I); r.disposables.push(g); return g; };
+      const oval = (L, Wd) => th => L * Wd / Math.hypot(Wd * Math.cos(th), L * Math.sin(th)) * (1 + 0.3 * Math.pow(Math.max(0, Math.cos(th)), 10)) * (1 + 0.04 * Math.sin(16 * th));
+      const one = [1, 1, 1], rib = [0.55, 0.45, 0.4], elm = oval(0.046, 0.024), oak = oval(0.055, 0.026);
+      const forms = [blade(elm, 32, 0.3, one, rib), blade(th => { const d = th > Math.PI ? th - 6.2832 : th; return 0.013 + Math.max(...[[0, 0.05], [0.95, 0.041], [-0.95, 0.041], [1.85, 0.024], [-1.85, 0.024]].map(([c, am]) => am * Math.max(0, 1 - Math.abs(d - c) / 0.44))); }, 60, 0.14, one, rib), blade(th => oak(th) * (1 + 0.24 * Math.sin(9 * th)), 45, 0.2, one, rib)].map(geo);
+      // a green twig for a stiff spring wind: a stick and five small leaves, one piece
+      const tw = { P: [-0.003, 0, -0.12, 0.003, 0, -0.12, 0.002, 0, 0.11, -0.002, 0, 0.11], C: [0.2, 0.12, 0.06, 0.2, 0.12, 0.06, 0.2, 0.12, 0.06, 0.2, 0.12, 0.06], I: [0, 1, 2, 0, 2, 3] };
+      [[-0.07, 1], [-0.03, -1], [0.01, 1], [0.05, -1], [0.1, 0]].forEach(([z, side], n) => { const f = blade(elm, 20, 0.3, [0.2 + 0.05 * (n % 2), 0.5, 0.07], [0.11, 0.3, 0.05]), b = tw.P.length / 3, an = side * 0.95, co = Math.cos(an), si = Math.sin(an), sc = 0.72;
+        for (let i = 0; i < f.P.length; i += 3) { const x = f.P[i] * sc, zz = (f.P[i + 2] + 0.05) * sc; tw.P.push(x * co + zz * si, f.P[i + 1] * sc + 0.002, z - x * si + zz * co); } tw.C.push(...f.C); f.I.forEach(i => tw.I.push(b + i)); });
+      const plain = g => { g.setAttribute('color', new THREE.Float32BufferAttribute(new Array(g.attributes.position.count * 3).fill(1), 3)); r.disposables.push(g); return g; };
+      const drop = plain(new THREE.PlaneGeometry(0.005, 0.07)); if (NX) drop.rotateY(Math.PI / 2); const flake = plain(new THREE.CircleGeometry(0.011, 6)); flake.rotateX(-Math.PI / 2);
+      const tints = { autumn: [[0.62, 0.16, 0.03], [0.72, 0.36, 0.04], [0.38, 0.05, 0.02], [0.5, 0.27, 0.05], [0.27, 0.11, 0.03]], spring: [[0.16, 0.42, 0.05], [0.26, 0.52, 0.08], [0.1, 0.3, 0.04]], twig: [[1, 1, 1]], snow: [[0.85, 0.88, 0.92]], drop: [[0.6, 0.66, 0.72]] }, mats = {}, every = [];
+      Object.keys(tints).forEach(k => { mats[k] = tints[k].map(t => { const m = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: k === 'drop', opacity: k === 'drop' ? 0.5 : 1, depthWrite: k !== 'drop' }); m.userData.t = t; r.disposables.push(m); every.push(m); return m; }); });
+      kit = { forms, twig: geo(tw), drop, flake, mats };
+      const lit = l => every.forEach(m => m.color.setRGB(...m.userData.t.map((t, i) => t * Math.min(1.2, l[i] * 0.7))));
+      const inAt = [winAt.x + (W.normal[0] || 0) * 1.1, winAt.y + (W.normal[1] || 0) * 1.1, 0.2]; r.props.push({ k: 'leaves', mesh: new THREE.Object3D(), at: inAt, air: 0.3, lit }); lit(lightAt(r, inAt, null, 0.3));
+    }
     function leafIn(kind, eff) {
-      if (!leafGeo) { leafGeo = new THREE.BufferGeometry(); leafGeo.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, -0.06, 0.02, 0, -0.022, 0.026, 0.006, 0.012, 0, 0, 0.05, -0.026, 0.006, 0.012, -0.02, 0, -0.022], 3)); leafGeo.setIndex([0, 1, 5, 1, 2, 4, 1, 4, 5, 2, 3, 4]); leafGeo.computeVertexNormals();
-        leafMats = { autumn: [0x6e3210, 0x7d5611, 0x55200e, 0x5e4216, 0x43301a], spring: [0x2f5a1c, 0x3f6a24, 0x27491a], snow: [0xc9ccd0] }; Object.keys(leafMats).forEach(k => { leafMats[k] = leafMats[k].map(c => { const m = new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide }); r.disposables.push(m); return m; }); }); r.disposables.push(leafGeo); }
-      const ms = leafMats[kind], m = new THREE.Mesh(leafGeo, ms[Math.floor(Math.random() * ms.length)]), sc = kind === 'snow' ? 0.3 : 1.0 + Math.random() * 0.9; m.scale.setScalar(sc);
+      if (!kit) leafKit(); if (!tops) topsStart();
+      const twig = kind === 'spring' && eff >= 26 && Math.random() < 0.22, ms = kit.mats[twig ? 'twig' : kind], geo = twig ? kit.twig : kind === 'snow' ? kit.flake : kind === 'drop' ? kit.drop : kit.forms[Math.floor(Math.random() * 3)];
+      const m = new THREE.Mesh(geo, ms[Math.floor(Math.random() * ms.length)]), sc = kind === 'snow' || kind === 'drop' || twig ? 1 : kind === 'spring' ? 0.5 + Math.random() * 0.25 : 0.8 + Math.random() * 0.55; m.scale.setScalar(sc); m.userData.air = true;
       const along = W.t + (Math.random() - 0.5) * (W.w - 0.2), z = S[4] + 0.08 + Math.random() * (W.travel || 0.6) * 0.9, p0 = W.normal[0] ? Y([S[1] - 0.12, along, z]) : Y([along, S[3] - 0.12, z]); m.position.copy(p0); r.root.add(m);
-      leaves.push({ m, kind, v: new THREE.Vector3((W.normal[0] || 0) * (1.2 + eff / 9) * (0.6 + Math.random() * 0.8), 0.25 + Math.random() * 0.5, -(W.normal[1] || 0) * (1.2 + eff / 9) * (0.6 + Math.random() * 0.8)), ph: Math.random() * 6.3, fly: true, age: 0 });
+      const push = (kind === 'drop' ? 0.12 + eff / 7 : 1.2 + eff / 9) * (0.6 + Math.random() * 0.8);
+      leaves.push({ m, kind, twig, v: new THREE.Vector3(NX * push, kind === 'drop' ? -2.8 : 0.25 + Math.random() * 0.5, NZ * push), ph: Math.random() * 6.3, fly: true, age: 0 });
     }
     function leavesStep(dt, a, inView) {
-      const kind = seasonNow(), eff = reach(a, winAt.x, winAt.y) * st.open, need = kind === 'autumn' ? 12 : kind === 'spring' ? 20 : kind === 'snow' ? 5 : 1e9;
-      if (kind && inView && eff >= need && leaves.filter(l => l.kind === kind).length < LEAFMAX[kind]) { leafDue -= dt; if (leafDue <= 0) { leafIn(kind, eff); leafDue = (kind === 'spring' ? 1.6 : 0.28) / Math.min(2.4, (eff - need + 4) / 8) * (0.5 + Math.random()); } }
+      if (topsJob) topsJob.next();
+      const kind = seasonNow(), eff = reach(a, winAt.x, winAt.y) * st.open, need = kind === 'autumn' ? 12 : kind === 'spring' ? 20 : kind === 'snow' ? 5 : 1e9, count = k => leaves.reduce((n, l) => n + (l.kind === k ? 1 : 0), 0);
+      if (kind && inView && eff >= need && count(kind) < LEAFMAX[kind]) { leafDue -= dt; if (leafDue <= 0) { leafIn(kind, eff); leafDue = (kind === 'spring' ? 1.6 : 0.28) / Math.min(2.4, (eff - need + 4) / 8) * (0.5 + Math.random()); } }
+      const wet = wetNow(); if (wet > 0 && inView && st.open > 0.3 && count('drop') < LEAFMAX.drop) { dropDue -= dt; if (dropDue <= 0) { leafIn('drop', eff); dropDue = 1 / (wet * (5 + 28 * a.into * Math.min(1, a.mph / 14))); } }
       let moving = false;
-      for (let i = leaves.length - 1; i >= 0; i--) { const l = leaves[i]; if (!l.fly) { if (l.kind === 'snow') { l.age += dt; if (l.age > 2.5) { r.root.remove(l.m); leaves.splice(i, 1); } else moving = true; } continue; }
-        const step = inView ? dt : 3; l.age += step; l.v.x *= Math.pow(0.3, step); l.v.z *= Math.pow(0.3, step); l.v.y = Math.max(-0.75, l.v.y - 1.6 * step);
-        l.m.position.x += (l.v.x + Math.sin(l.age * 5 + l.ph) * 0.25) * step; l.m.position.z += (l.v.z + Math.cos(l.age * 4.3 + l.ph) * 0.25) * step; l.m.position.y += l.v.y * step; l.m.rotation.set(l.age * 5 + l.ph, l.age * 3.1, l.age * 4.2);
-        l.m.position.x = Math.max(-r.RX + 0.15, Math.min(r.RX - 0.1, l.m.position.x)); l.m.position.z = Math.max(-r.RZ + 0.15, Math.min(r.RZ - 0.15, l.m.position.z));
-        if (l.m.position.y <= 0.012) { l.m.position.y = 0.012 + Math.random() * 0.004; l.m.rotation.set(0, Math.random() * 6.3, (Math.random() - 0.5) * 0.3); l.fly = false; l.age = 0; } moving = true; }
+      for (let i = leaves.length - 1; i >= 0; i--) { const l = leaves[i], p = l.m.position; if (!l.fly) { if (l.kind === 'snow') { l.age += dt; if (l.age > 2.5) { r.root.remove(l.m); leaves.splice(i, 1); } else moving = true; } continue; }
+        const step = inView ? dt : 3; l.age += step; moving = true;
+        if (l.kind === 'drop') { p.x += l.v.x * step; p.z += l.v.z * step; p.y += l.v.y * step; if (p.y <= hAt(p.x, p.z) + 0.02 || l.age > 2) { st.wet = Math.min(1, st.wet + 0.01); r.root.remove(l.m); leaves.splice(i, 1); } continue; }
+        l.v.x *= Math.pow(0.3, step); l.v.z *= Math.pow(0.3, step); l.v.y = Math.max(-0.75, l.v.y - 1.6 * step); const ox = p.x, oz = p.z;
+        p.x += (l.v.x + Math.sin(l.age * 5 + l.ph) * 0.25) * step; p.z += (l.v.z + Math.cos(l.age * 4.3 + l.ph) * 0.25) * step; p.y += l.v.y * step; l.m.rotation.set(l.age * 5 + l.ph, l.age * 3.1, l.age * 4.2);
+        p.x = Math.max(-r.RX + 0.15, Math.min(r.RX - 0.1, p.x)); p.z = Math.max(-r.RZ + 0.15, Math.min(r.RZ - 0.15, p.z));
+        if (hAt(p.x, p.z) > p.y + 0.1) { p.x = ox; p.z = oz; l.v.x = l.v.z = 0; }                                        // up against the side of something: down it goes, where it is
+        const g = hAt(p.x, p.z); if (p.y <= g + 0.012) { p.y = g + 0.006 + Math.random() * 0.005; l.m.rotation.set(0, Math.random() * 6.3, l.twig ? 0 : (Math.random() - 0.5) * 0.3); l.fly = false; l.age = 0; } }
       return moving;
     }
+    /* the weather at the window (Marie, 1 Jan: "if you open a window and it's raining, there should be water coming in... rain should spatter against the window. Both being noise and a visual").
+       Rain or snow falling outside the glass (two sheets of streaks that slide, slanted by the wind), drops on the panes that gather and run (a small picture redrawn about twelve times a second),
+       rain blown in when the sash is up (drops, and a wet patch that grows on the floor), lightning with its thunder after it, and the sound of all of it. Only while the window is in view;
+       the sounds keep on while you are in the room and stop when you leave, look at another tab, or have been gone three minutes. */
+    let glass = null, sheet = null, patch = null, gdt = 0, busyGlass = 0;
+    const winBox = new THREE.Box3().setFromPoints([Y([S[0], S[2], S[4]]), Y([S[1], S[3], S[5]])]).expandByScalar(0.25);
+    function glassMake() {
+      let gx = null; sash.forEach(m => { m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox; gx = NX ? (b.min.x + b.max.x) / 2 : (b.min.z + b.max.z) / 2; });
+      const c = document.createElement('canvas'); c.width = 160; c.height = 232; const g = c.getContext('2d'), tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; const mat = new THREE.MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+      const quad = (z0, z1) => { const a0 = W.t - W.w / 2, a1 = W.t + W.w / 2, pt = (al, z) => NX ? [gx, z, -al] : [al, z, gx], v = zz => (zz - S[4]) / (S[5] - S[4]), geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute([...pt(a0, z0), ...pt(a1, z0), ...pt(a1, z1), ...pt(a0, z1)], 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(NX > 0 || NZ < 0 ? [1, v(z0), 0, v(z0), 0, v(z1), 1, v(z1)] : [0, v(z0), 1, v(z0), 1, v(z1), 0, v(z1)], 2)); geo.setIndex([0, 1, 2, 0, 2, 3]);
+        const m = new THREE.Mesh(geo, mat); m.userData.air = true; m.renderOrder = 3; r.root.add(m); r.disposables.push(geo); return m; };
+      glass = { c, g, tx, mat, lo: quad(S[4], mid), hi: quad(mid, S[5]), drops: [] }; glass.lo.position.set(NX * 0.024, 0, NZ * 0.024); r.disposables.push(tx, mat); slide();
+    }
+    function glassStep(dt, a, wet) {
+      const G = glass, g = G.g, Wc = 160, Hc = 232; g.globalCompositeOperation = 'destination-out'; g.fillStyle = 'rgba(0,0,0,' + Math.min(0.6, dt * 0.45).toFixed(3) + ')'; g.fillRect(0, 0, Wc, Hc); g.globalCompositeOperation = 'source-over';
+      if (wet <= 0 && busyGlass <= 0) { g.clearRect(0, 0, Wc, Hc); G.drops.length = 0; }
+      let n = wet * (5 + 70 * a.into * Math.min(1, a.mph / 16)) * dt; n = Math.floor(n) + (Math.random() < n % 1 ? 1 : 0);
+      const dot = (x, y, d) => { g.fillStyle = 'rgba(12,18,26,.42)'; g.beginPath(); g.arc(x, y + d * 0.45, d, 0, 6.3); g.fill(); g.fillStyle = 'rgba(214,226,238,.66)'; g.beginPath(); g.arc(x, y - d * 0.1, d * 0.75, 0, 6.3); g.fill(); };
+      while (n-- > 0) { const x = Math.random() * Wc, y = Math.random() * Hc, d = 0.7 + Math.random() * Math.random() * 2.4; dot(x, y, d); if (d > 1.9 && G.drops.length < 30) G.drops.push({ x, y, d, v: 0 }); }
+      for (let i = G.drops.length - 1; i >= 0; i--) { const d = G.drops[i]; d.v = Math.min(130, d.v + (20 + Math.random() * 110) * dt); d.y += d.v * dt; d.x += (Math.random() - 0.5) * 0.9 - a.side * Math.min(1, a.mph / 30) * 6 * dt; dot(d.x, d.y, d.d * 0.8); if (d.y > Hc + 4) G.drops.splice(i, 1); }
+      G.mat.color.setScalar(0.28 + 0.72 * Math.min(1, day.level * 1.4)); G.tx.needsUpdate = true; busyGlass = wet > 0 ? 7 : busyGlass - dt;
+    }
+    function sheetMake(kind) {
+      if (sheet) { r.root.remove(sheet.g); }
+      const c = document.createElement('canvas'); c.width = 128; c.height = 256; const g = c.getContext('2d');
+      if (kind === 'snow') for (let i = 0; i < 44; i++) { g.fillStyle = 'rgba(240,244,248,' + (0.45 + Math.random() * 0.5).toFixed(2) + ')'; g.beginPath(); g.arc(Math.random() * 128, Math.random() * 256, 1.1 + Math.random() * 2.2, 0, 6.3); g.fill(); }
+      else for (let i = 0; i < 50; i++) { const x = Math.random() * 128, y = Math.random() * 256, l = 16 + Math.random() * 34; g.strokeStyle = 'rgba(222,230,240,' + (0.3 + Math.random() * 0.4).toFixed(2) + ')'; g.lineWidth = 0.7 + Math.random() * 0.5; [0, -256].forEach(o => { g.beginPath(); g.moveTo(x, y + o); g.lineTo(x, y + l + o); g.stroke(); }); }
+      const grp = new THREE.Group(), out = d => NX ? Y([NX < 0 ? S[1] + d : S[0] - d, W.t, mid]) : Y([W.t, W.normal[1] < 0 ? S[3] + d : S[2] - d, mid]); grp.position.copy(out(0));
+      const layers = [[0.35, 3.4, 3.4, 2.4, 1.7], [2.6, 10, 7, 7, 3.6]].map(([d, w, h, ru, rv]) => { const tx = new THREE.CanvasTexture(c); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(ru, rv); tx.colorSpace = THREE.SRGBColorSpace;
+        const geo = new THREE.PlaneGeometry(w, h), mat = new THREE.MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false, side: THREE.DoubleSide, opacity: 0 }), m = new THREE.Mesh(geo, mat); if (NX) m.rotation.y = Math.PI / 2; m.position.copy(out(d)).sub(grp.position); m.userData.air = true; grp.add(m); r.disposables.push(tx, geo, mat); return { m, tx }; });
+      r.root.add(grp); sheet = { g: grp, kind, layers, t: 0 };
+    }
+    function patchMake() {
+      const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 3, 32, 32, 31); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(0.6, 'rgba(0,0,0,.75)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+      const tx = new THREE.CanvasTexture(c), geo = new THREE.PlaneGeometry(1.25, 0.8); geo.rotateX(-Math.PI / 2); if (NX) geo.rotateY(Math.PI / 2);
+      const mat = new THREE.MeshBasicMaterial({ map: tx, color: 0x000000, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), m = new THREE.Mesh(geo, mat); m.userData.air = true;
+      const at = Y([winAt.x + (W.normal[0] || 0) * 0.55, winAt.y + (W.normal[1] || 0) * 0.55, 0]); let low = 9; for (let i = -2; i <= 2; i++) for (let j = -1; j <= 1; j++) low = Math.min(low, hAt(at.x + (NX ? j * 0.2 : i * 0.25), at.z + (NX ? i * 0.25 : j * 0.2)));
+      m.position.set(at.x, (low > 1 ? 0 : low) + 0.007, at.z); r.root.add(m); r.disposables.push(tx, geo, mat); patch = m;
+    }
+    function weatherStep(dt, a, wet, snow) {
+      const kind = snow ? 'snow' : 'rain'; if ((wet > 0 || snow) && (!sheet || sheet.kind !== kind)) sheetMake(kind);
+      if (sheet) { const on = sheet.kind === 'snow' ? (snow ? 1 : 0) : wet, lightness = 0.1 + 0.9 * Math.min(1, day.level * 1.3); sheet.t += dt;
+        sheet.layers.forEach((L, i) => { L.tx.offset.y = (L.tx.offset.y + (sheet.kind === 'snow' ? 0.2 : 2.5) * (i ? 0.62 : 1) * dt) % 1; if (sheet.kind === 'snow') L.tx.offset.x = Math.sin(sheet.t * (0.5 + i * 0.2)) * 0.03; L.m.material.opacity = on * (i ? 0.42 : 0.55); L.m.material.color.setScalar(lightness); L.m.visible = on > 0; });
+        sheet.g.rotation[NX ? 'x' : 'z'] = (NX ? -W.normal[0] : W.normal[1]) * a.side * Math.min(0.55, a.mph / 45) * (sheet.kind === 'snow' ? 1.3 : 1); }
+      if (wet > 0 && !glass && sash) glassMake();
+      if (glass) { gdt += dt; if (gdt > 0.08) { glassStep(gdt, a, wet); gdt = 0; } }
+    }
+    function patchStep(dt, rainingIn) {
+      if (!rainingIn) st.wet = Math.max(0, st.wet - dt * 0.003); if (st.wet > 0.02 && !patch && tops && !topsJob) patchMake(); if (patch) patch.material.opacity = 0.5 * st.wet;
+      if (st.wet > 0.3 && !toldWet) { toldWet = true; say('It is raining in. That carpet is older than your grandmother, and drier, until now.', 'The window'); }
+    }
+    // the sounds: two that go on (the rain, the wind), made of hiss and shaped; the rest are single noises
+    const au = { rain: null, wind: null, chk: 0, flap: 0 };
+    const AC = () => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; } catch (e) { return null; } }, live_ = () => !calm && !still && ac && ac.state === 'running';
+    const hiss = (dur, shape) => { const n = Math.ceil(ac.sampleRate * dur), b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (shape ? shape(i / n) : 1); return b; };
+    function going(type, f0, q) { const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = hiss(2.3); s.loop = true; f.type = type; f.frequency.value = f0; f.Q.value = q; g.gain.value = 0; s.connect(f); f.connect(g); g.connect(ac.destination); s.start(); return { s, f, g }; }
+    function burst(dur, type, f0, f1, vol, shape, at = 0) { if (!live_()) return; try { const t = ac.currentTime + at, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = hiss(dur, shape); f.type = type; f.frequency.setValueAtTime(f0, t); if (f1) f.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.value = vol; s.connect(f); f.connect(g); g.connect(ac.destination); s.start(t); } catch (e) {} }
+    const ping = (f0, f1, dur, vol) => { if (!live_()) return; try { const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.linearRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dur + 0.02); } catch (e) {} };
+    const thunder = (near, at) => { const v = (0.3 + 0.6 * near) * (0.4 + 0.6 * st.open), len = 2.6 + 2.2 * near; if (near > 0.6) burst(0.22, 'highpass', 900, 0, 0.1 * v, t => Math.pow(1 - t, 3), at);
+      burst(len, 'lowpass', 180 + 420 * near, 70, v, t => Math.min(1, t * (5 + 30 * near)) * Math.pow(1 - t, 1.5) * (0.55 + 0.45 * Math.sin(t * 34 + 3 * Math.sin(t * 11))), at); };
+    function stop(k) { const v = au[k]; if (!v) return; au[k] = null; try { v.g.gain.setTargetAtTime(0, ac.currentTime, 0.15); v.s.stop(ac.currentTime + 0.8); } catch (e) {} }
+    function voices() {
+      const gone = R !== r || document.hidden || performance.now() > idleAt || !live_(), a = air(), wet = gone ? 0 : wetNow(), rv = wet * (0.018 + 0.075 * st.open), wv = gone ? 0 : Math.pow(Math.min(1, a.mph / 45), 1.7) * (0.008 + 0.085 * st.open) * Math.max(0.35, a.into, 0.6 * a.cross);
+      try { if (rv > 0.0005) { if (!au.rain) au.rain = going('lowpass', 800, 0.4); au.rain.g.gain.setTargetAtTime(rv, ac.currentTime, 0.35); au.rain.f.frequency.setTargetAtTime(700 + 5200 * st.open, ac.currentTime, 0.3); } else stop('rain');
+        if (wv > 0.0015) { if (!au.wind) au.wind = going('bandpass', 420, 3.5); au.wind.g.gain.setTargetAtTime(wv, ac.currentTime, 0.5); au.wind.f.frequency.setTargetAtTime((260 + a.mph * 9) * (0.8 + 0.45 * Math.sin(performance.now() / 1700) * Math.sin(performance.now() / 4100)), ac.currentTime, 0.6); } else stop('wind'); } catch (e) {}
+      if ((au.rain || au.wind) && !au.chk) au.chk = setInterval(voices, 1200); else if (!au.rain && !au.wind && au.chk) { clearInterval(au.chk); au.chk = 0; }
+    }
+    // lightning: one strike lights the sky, the street and the room together, twice in half a second and no more, and the thunder comes after by how far off it was
+    if (!document.getElementById('pb-storm-css')) { const s = document.createElement('style'); s.id = 'pb-storm-css'; s.textContent = '#pb-sky.pb-storm .pk-flash.on{animation:none}#pb-sky.pb-storm .pk-flash.pb-strike{animation:pkfl .7s}'; document.head.appendChild(s); }
+    $('pb-sky').classList.add('pb-storm'); let stormT = 0;
+    function strike(near = Math.random()) {
+      if (R !== r || calm || still) return; document.querySelectorAll('#pb-sky .pk-flash').forEach(el => { el.classList.remove('pb-strike'); void el.offsetWidth; el.classList.add('pb-strike'); });
+      [[0, 1], [70, 0.2], [150, 0.75], [330, 0.3], [560, 0]].forEach(([ms, k]) => setTimeout(() => { if (R !== r) return; daylight(); if (k) { day.level = Math.max(day.level, (0.3 + 0.7 * near) * k); day.tint = [0.8, 0.86, 1]; } r.weights(); draw(); }, ms));
+      const wait = 0.25 + (1 - near) * 4.5; thunder(near, wait); st.struck = (st.struck || 0) + 1;
+      if (near > 0.7) setTimeout(() => { if (R === r && live_()) chirp(); }, wait * 1000 + 900);
+    }
+    function stormArm() { clearTimeout(stormT); stormT = 0; if (!stormy() || calm || still) return; stormT = setTimeout(() => { stormT = 0; if (R !== r) return; if (!document.hidden && performance.now() < idleAt) strike(); stormArm(); }, 7000 + Math.random() * 16000); }
+    const firstTap = () => { if (R === r && (wetNow() > 0 || stormy() || st.open > 0)) { AC(); setTimeout(voices, 120); } }; addEventListener('pointerdown', firstTap, { once: true });
+    { const t0 = r.tick; r.tick = () => { if (t0) t0(); if (!stormT) stormArm(); voices(); st.wake(); }; }
     function thingsStep(dt, t, a) {
       things.forEach(T => { const e = reach(a, T.at.x, T.at.y) * st.open, k = Math.min(1, e / 45), nx = W.normal[0] || 0, nz = -(W.normal[1] || 0);
-        if (T.kind === 'rock') { const th = (T.max || 0.08) * (0.35 * k + Math.pow(k, 1.3) * Math.sin(t * (2.2 + 3 * k) + 1)); T.g.rotation.set(nz * th, 0, -nx * th); }
+        if (T.kind === 'rock') { const th = (T.max || 0.08) * (0.35 * k + Math.pow(k, 1.3) * Math.sin(t * (2.2 + 3 * k) + 1)); T.g.rotation.set(nz * th, 0, -nx * th); if (e >= 16 && t - (T.sq || 0) > 2.2 + Math.random() * 2) { T.sq = t; ping(1700 + Math.random() * 500, 1300, 0.11, 0.006 + 0.01 * k); } }
         else if (T.kind === 'swing') { const th = (T.max || 0.08) * k * (0.45 + Math.sin(t * 3.2) * (0.6 + 0.4 * Math.sin(t * 0.7))); T.g.rotation.set(-nz * th, 0, nx * th); }
         else if (T.kind === 'bird') {
           T.s += ((e > 2.5 ? Math.min(1, e / 12) : 0) - T.s) * Math.min(1, dt * 3); const was = T.down;
@@ -518,14 +645,15 @@ async function main(firstRoom) {
       if (W.fire && fireAt && r.flames.length) { const e = reach(a, fireAt.at[0], fireAt.at[1]) * st.open, k = Math.min(1, e / 34), lit = r.on.fire > 0 && !r.banked;
         r.flames.forEach((m, i) => { m.rotation.z = -(W.normal[0] || 0) * k * (0.5 + 0.18 * Math.sin(t * 9 + i)); m.scale.set(1 + 0.25 * k, 1 - 0.4 * k + 0.22 * k * Math.sin(t * 11 + i * 2), 1); });
         r.draught = 1 - 0.6 * k * (0.5 + 0.5 * Math.sin(t * 13) * Math.sin(t * 5.1));
-        if (lit && e >= 24) { fireStiff += dt; if (fireStiff > 9) { fireStiff = 0; bank(r, true); if (!told) { told = true; say('There goes the fire. Shut the window and I may forgive you.', 'The fire'); } } } else fireStiff = Math.max(0, fireStiff - dt); }
+        if (lit && e >= 24) { fireStiff += dt; if (fireStiff > 9) { fireStiff = 0; bank(r, true); burst(0.5, 'lowpass', 520, 140, 0.22, q => Math.sin(Math.PI * q)); if (!told) { told = true; say('There goes the fire. Shut the window and I may forgive you.', 'The fire'); } } } else fireStiff = Math.max(0, fireStiff - dt); }
+      const gl = r.info.lights.L_gas0; if (gl && r.on.gas > 0) { const k = Math.min(1, reach(a, gl.at[0], gl.at[1]) * st.open / 40); r.gasd = 1 - 0.4 * k * (0.5 + 0.5 * Math.sin(t * 17) * Math.sin(t * 6.3)); if (k > 0.02 && !r.timer) r.weights(); }
     }
-    const still_ = () => { things.forEach(T => { if (T.kind === 'bird') { T.g.position.copy(T.home); T.g.scale.setScalar(1); T.s = 0; T.down = 0; T.fall = 0; } T.g.rotation.set(0, 0, 0); }); r.flames.forEach(m => { m.rotation.z = 0; m.scale.set(1, 1, 1); }); r.draught = 1; };
+    const still_ = () => { things.forEach(T => { if (T.kind === 'bird') { T.g.position.copy(T.home); T.g.scale.setScalar(1); T.s = 0; T.down = 0; T.fall = 0; } T.g.rotation.set(0, 0, 0); }); r.flames.forEach(m => { m.rotation.z = 0; m.scale.set(1, 1, 1); }); r.draught = 1; if (r.gasd != null && r.gasd !== 1) { r.gasd = 1; r.weights(); } };
     things.forEach(T => { T.home = T.g.position.clone(); T.box3 = new THREE.Box3().setFromObject(T.g).expandByScalar(0.3); });
-    const st = r.wind = { open: 0, to: 0, raf: 0, t: 0, clock: 0, last: 0, posed: false, things: things.map(T => [T.k, T.n]), parts: { sash: sash ? sash.length : 0, curtains: curtains.length, tris: curtains.reduce((a, c) => a + c.base.length / 9, 0) } };
-    const fr = new THREE.Frustum(), m4 = new THREE.Matrix4(), looked = () => { camera.updateMatrixWorld(); fr.setFromProjectionMatrix(m4.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); }, seen = () => { looked(); return curtains.some(c => fr.intersectsBox(c.box)); }, seenAny = () => { looked(); return curtains.some(c => fr.intersectsBox(c.box)) || things.some(T => fr.intersectsBox(T.box3)) || (W.fire && fireAt && fr.containsPoint(Y(fireAt.at))); };
+    const st = r.wind = { open: 0, to: 0, raf: 0, t: 0, clock: 0, last: 0, posed: false, wet: 0, strike, things: things.map(T => [T.k, T.n]), parts: { sash: sash ? sash.length : 0, curtains: curtains.length, tris: curtains.reduce((a, c) => a + c.base.length / 9, 0) } };
+    const fr = new THREE.Frustum(), m4 = new THREE.Matrix4(), looked = () => { camera.updateMatrixWorld(); fr.setFromProjectionMatrix(m4.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); }, winSeen = () => { looked(); return fr.intersectsBox(winBox); }, seen = () => { looked(); return curtains.some(c => fr.intersectsBox(c.box)); }, seenAny = () => { looked(); return curtains.some(c => fr.intersectsBox(c.box)) || things.some(T => fr.intersectsBox(T.box3)) || (W.fire && fireAt && fr.containsPoint(Y(fireAt.at))); };
     const air = () => { const w = wxNow || {}, mph = Math.max(0, +w.wind_speed_10m || 0), from = w.wind_direction_10m == null ? 270 : +w.wind_direction_10m, a = (from - (W.heading || 0)) * Math.PI / 180, into = Math.max(0, Math.cos(a)), cross = Math.abs(Math.sin(a));
-      return { mph, from, into, cross, amp: (W.cloth || 1) * 1.5 * (1 - Math.exp(-Math.pow(mph / 24, 1.4))) * Math.max(0.14, into, 0.4 * cross) }; };
+      return { mph, from, into, cross, side: Math.sin(a), amp: (W.cloth || 1) * 1.5 * (1 - Math.exp(-Math.pow(mph / 24, 1.4))) * Math.max(0.14, into, 0.4 * cross) }; };
     st.air = air;
     function pose(t, A, a) {
       const om = 1.1 + a.mph / 9, gust = 0.55 + 0.45 * (0.5 + 0.5 * Math.sin(0.31 * t) * Math.sin(0.73 * t + 1) + 0.25 * Math.sin(1.9 * t + 4)), Ag = A * Math.max(0.2, gust), nx = W.normal[0] || 0, nz = -(W.normal[1] || 0);
@@ -537,24 +665,30 @@ async function main(firstRoom) {
         P.needsUpdate = true; }); st.posed = A > 0;
     }
     const rest = () => { curtains.forEach(c => { c.m.geometry.attributes.position.array.set(c.base); c.m.geometry.attributes.position.needsUpdate = true; }); st.posed = false; };
-    const slide = () => { const e = st.open * st.open * (3 - 2 * st.open); (sash || []).forEach(m => { m.position.y = (W.travel || 0.6) * e; }); };
+    const slide = () => { const e = st.open * st.open * (3 - 2 * st.open); (sash || []).forEach(m => { m.position.y = (W.travel || 0.6) * e; }); if (glass) glass.lo.position.y = (W.travel || 0.6) * e; };
     function tick(now) {
       st.raf = 0; if (R !== r || document.hidden) return; const dt = st.t ? Math.min(0.06, (now - st.t) / 1000) : 0.016; st.t = now; let go = false;
       if (st.open !== st.to) { st.open = calm || still ? st.to : Math.max(0, Math.min(1, st.open + Math.sign(st.to - st.open) * dt / 0.9)); slide(); go = st.open !== st.to; draw(); }
-      const a = air(), A = a.amp * st.open;
-      const cur = A > 0.003 && !calm && !still && seen(), any = st.open > 0 && !calm && !still && (cur || seenAny());
-      if (any) { st.clock += dt; if (now - st.last > 30) { st.last = now; if (cur) pose(st.clock, A, a); thingsStep(Math.min(0.1, dt * 2), st.clock, a); draw(); } go = true; st.live = true; }
+      const a = air(), A = a.amp * st.open, live = !calm && !still;
+      const cur = A > 0.003 && live && seen(), any = st.open > 0 && live && (cur || seenAny());
+      if (any) { st.clock += dt; if (now - st.last > 30) { st.last = now; if (cur) pose(st.clock, A, a); thingsStep(Math.min(0.1, dt * 2), st.clock, a); draw(); } go = true; st.live = true;
+        if (cur && a.mph >= 22 && st.clock > au.flap) { au.flap = st.clock + 0.7 + Math.random() * 1.6; burst(0.2, 'lowpass', 300, 110, 0.1 + 0.2 * Math.min(1, a.mph / 50), q => Math.pow(1 - q, 2)); } }
       else if (st.posed && A <= 0.003) { rest(); draw(); }
-      if (st.open > 0 && !calm && !still && leavesStep(dt, a, cur) ) { draw(); go = go || cur; }
+      const wv = live && winSeen(), wet = wetNow(), snow = seasonNow() === 'snow';
+      if (st.open > 0 && live && leavesStep(dt, a, wv)) { draw(); go = go || wv; }
+      if (wv && (wet > 0 || snow || busyGlass > 0 || (sheet && sheet.layers[0].m.visible))) { weatherStep(dt, a, wet, snow); draw(); go = go || wet > 0 || snow || busyGlass > 0; }
+      if (st.wet > 0 || patch) patchStep(dt, wet > 0 && st.open > 0.3);
+      if (now - (au.at || 0) > 900) { au.at = now; voices(); }
       if (st.open === 0 && st.to === 0 && st.live) { st.live = false; still_(); draw(); }
       if (go) st.raf = requestAnimationFrame(tick); else st.t = 0;
     }
-    st.wake = () => { if (!st.raf && (st.open !== st.to || (st.open > 0 && !calm && !still))) st.raf = requestAnimationFrame(tick); };
+    st.wake = () => { if (!st.raf && (st.open !== st.to || ((st.open > 0 || wetNow() > 0 || busyGlass > 0 || seasonNow() === 'snow') && !calm && !still))) st.raf = requestAnimationFrame(tick); };
+    st.hush = () => { clearTimeout(stormT); stormT = 0; clearInterval(au.chk); au.chk = 0; stop('rain'); stop('wind'); $('pb-sky').classList.remove('pb-storm'); removeEventListener('pointerdown', firstTap); };
     const BEAU = a => a.mph < 1 ? 'Not a breath out there.' : a.mph < 8 ? 'A light breeze. The curtains will hardly trouble themselves.' : a.mph < 19 ? 'A fair breeze. It will air the place.' : a.mph < 32 ? 'That is a stiff wind. Hold on to anything you are fond of.' : 'A gale. I shall give it one minute, for the drama.';
     st.set = open => { st.to = open ? 1 : 0; st.wake(); if (calm || still) { st.open = st.to; slide(); if (!st.to) rest(); else pose(0.8, air().amp, air()); draw(); } };
-    st.toggle = () => { const open = !st.to; st.set(open); say(open ? 'Up goes the sash. ' + BEAU(air()) : 'Down again. The street can stay outside.', r.SAY.window && r.SAY.window[0]); };
+    st.toggle = () => { const open = !st.to; AC(); st.set(open); setTimeout(voices, 150); say(open ? 'Up goes the sash. ' + BEAU(air()) + (wetNow() > 0 ? ' And it is raining, you know.' : '') : 'Down again. The street can stay outside.', r.SAY.window && r.SAY.window[0]); };
     if (r.SAY.window && sash) { const was = r.SAY.window; r.SAY.window = [was[0], st.toggle, was[2], was[3]]; }
-    st.state = () => ({ open: +st.open.toFixed(2), moving: st.posed && seen(), seen: seen(), clock: +st.clock.toFixed(2), ...st.parts, things: st.things, leaves: leaves.length, flying: leaves.filter(l => l.fly).length, season: seasonNow(), bird: (things.find(T => T.kind === 'bird') || {}).down, banked: r.banked, draught: r.draught == null ? 1 : +r.draught.toFixed(2), air: air() });
+    st.state = () => ({ open: +st.open.toFixed(2), moving: st.posed && seen(), seen: seen(), clock: +st.clock.toFixed(2), ...st.parts, things: st.things, leaves: leaves.length, flying: leaves.filter(l => l.fly).length, season: seasonNow(), rain: wetNow(), rainIn: +st.wet.toFixed(2), glass: glass ? glass.drops.length : -1, sheet: sheet ? sheet.kind : '', patch: patch ? +patch.material.opacity.toFixed(2) : -1, struck: st.struck || 0, storm: stormy(), tops: tops ? (topsJob ? 'reading' : 'read') : '', sound: [!!au.rain, !!au.wind], gas: r.gasd == null ? 1 : +r.gasd.toFixed(2), bird: (things.find(T => T.kind === 'bird') || {}).down, banked: r.banked, draught: r.draught == null ? 1 : +r.draught.toFixed(2), air: air() });
     if (q.get('window') === 'open') st.set(true);
   }
   /* into the next room by a dissolve: the last picture of this room stays up while the next is fetched, then fades off the new one */
@@ -583,7 +717,7 @@ async function main(firstRoom) {
     return r.info.stands[r.spec.first || 'door'] || { at: r.info.stand, look: r.info.look, fov: r.info.fov };
   }
   function unloadRoom() {
-    const r = R; if (!r) return; R = null; HOUSEHOLD.hush(); r.walk = r.turn = null; clearInterval(r.timer); clearInterval(r.steamer); (r.timers || []).forEach(clearTimeout);
+    const r = R; if (!r) return; R = null; HOUSEHOLD.hush(); if (r.wind && r.wind.hush) r.wind.hush(); r.walk = r.turn = null; clearInterval(r.timer); clearInterval(r.steamer); (r.timers || []).forEach(clearTimeout);
     scene.remove(r.root); if (r.mirror) { scene.remove(r.mirror); r.mirror.getRenderTarget().dispose(); r.mirror.material.dispose(); r.mirror.geometry.dispose(); }
     r.outside.forEach(o => { scene.remove(o); o.geometry.dispose(); o.material.dispose(); }); r.flames.forEach(m => { scene.remove(m); m.geometry.dispose(); m.material.dispose(); });
     r.props.forEach(p => scene.remove(p.mesh)); r.panels.forEach(p => p.el.remove()); r.disposables.forEach(d => { try { d.dispose(); } catch (e) {} });
@@ -1301,7 +1435,7 @@ async function main(firstRoom) {
   // the bar's Out: through this room's own way out (`out` in house.json), walking there as if you'd tapped it
   const leave = () => { const k = R && R.spec.out; if (k && R.spec.doors[k]) through(k, R.spec.doors[k]); };
   const keys = () => keyRing(R && R.id, id => { if (busy) return; busy = true; $('pb-dark').classList.add('on'); enter(id).then(() => { busy = false; }, () => { busy = false; location.href = 'lab/house.html?room=' + id; }); });
-  window.__pb = { leave, shown: a => R.shown(a), keys: mine ? keys : null, sunAt, enter, through, rooms: () => Object.keys(house.rooms), current: () => R && R.id, seen: () => R.seen, flameSaw: () => R.flameSaw, way: () => R && R.way, look: () => lookAt(R), on: () => R.on, set, go: d => R.go(d), bank: b => bank(R, b), shine: () => shine(R), draw, tap, under, boxes: () => R.boxes, SAY: () => R.SAY, prop: k => R.props.find(p => p.k === k), size: () => R.info.size, use: id => R.use(id), straighten, grid: () => R.grid, goTo: (x, z) => R.goTo(x, z), walking: () => !!(R && R.walk), busy: () => busy, climb: () => R && R.climb && R.climb.state(), softTo, wind: () => R && R.wind && R.wind.state(), windSet: o => R && R.wind && R.wind.set(o),
+  window.__pb = { leave, shown: a => R.shown(a), keys: mine ? keys : null, sunAt, enter, through, rooms: () => Object.keys(house.rooms), current: () => R && R.id, seen: () => R.seen, flameSaw: () => R.flameSaw, way: () => R && R.way, look: () => lookAt(R), on: () => R.on, set, go: d => R.go(d), bank: b => bank(R, b), shine: () => shine(R), draw, tap, under, boxes: () => R.boxes, SAY: () => R.SAY, prop: k => R.props.find(p => p.k === k), size: () => R.info.size, use: id => R.use(id), straighten, grid: () => R.grid, goTo: (x, z) => R.goTo(x, z), walking: () => !!(R && R.walk), busy: () => busy, climb: () => R && R.climb && R.climb.state(), softTo, wind: () => R && R.wind && R.wind.state(), windSet: o => R && R.wind && R.wind.set(o), strike: n => R && R.wind && R.wind.strike(n),
     state: () => ({ room: R && R.id, on: { ...R.on }, banked: R.banked, at: [+pos.x.toFixed(2), +pos.z.toFixed(2)], yaw, frames, running: !!R.timer, tris: R.tris, day: { level: +day.level.toFixed(3), alt: +day.alt.toFixed(1), cloud: day.cloud }, sun: R.sun ? { k: +R.sun.k.toFixed(3), alt: +(R.sun.alt || 0).toFixed(1), facing: +(R.sun.c || 0).toFixed(2), open: R.sun.open, bounce: +R.sun.bounce.toFixed(2) } : null, panels: R.panels.map(p => p.el.style.visibility), held: { geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures } }),
     stand: (x, y, z, yw, p) => { pos.set(x, z, -y); yaw = yw; pitch = p; draw(); }, view: (y, p) => { yaw = y; pitch = p; draw(); }, hours: hoursNow, renderer, scene, camera };
   void r0;
