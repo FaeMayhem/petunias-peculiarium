@@ -13,8 +13,9 @@
    - MOVING. The page's own route round the furniture is used (`r.goTo`), but taken in jumps of about 4 ft with a short dip of the light, never
      a glide. The page never swings the view for you in here (`r.turn` is dropped). Turning is 30 degrees a press, from the belt.
    - POINTING. Either controller's ray. A trigger pull acts at once, on the way down: no hold, no double press. It tries, in order: the belt's
-     buttons, the card, the thing under the ray (the page's own rule for which thing, `aim` is `under` with a ray), the floor.
-   - THE BELT is a row of buttons that hangs in front of you at waist height and comes back in front after every jump or turn.
+     buttons, the thing under the ray (the page's own rule for which thing, `aim` is `under` with a ray), the floor.
+   - THE BELT is two rows of buttons that hang at waist height, round to your LEFT (`SIDE`), so they are never between a hand and the floor
+     ahead, and come back there after every jump or turn.
    - THE CARD shows whatever the page says in `#pb-say` (it watches that box; nothing in house.js knows about it). Four sizes, remembered.
    - THE PAGE'S OWN CLOCKWORK. Headset browsers stop the page's requestAnimationFrame while the goggles are on. The page's frame is called from
      the headset's frames here, and anything else waiting on requestAnimationFrame (the eye opening in the dark, the lights dipping) is run from
@@ -31,7 +32,7 @@
 export default function vr(H) {
   const { THREE, Reflector, renderer, scene, camera, q } = H, $ = id => document.getElementById(id), xr = navigator.xr;
   const SET = { light: { scale: 0.85, fov: 1, way: 1, px: 384, ms: 0, name: 'Light' }, lightest: { scale: 0.7, fov: 1, way: 2, px: 256, ms: 0, name: 'Lightest' }, full: { scale: 1, fov: 0, way: 0, px: 512, ms: 4, name: 'Full' } };
-  const HOP = 1.2, HOP_MS = 380, TURN = Math.PI / 6, SIZES = [1, 1.3, 1.7, 2.2], PULL_MS = 350;
+  const SIDE = 0.65, HOP = 1.2, HOP_MS = 380, TURN = Math.PI / 6, SIZES = [1, 1.3, 1.7, 2.2], PULL_MS = 350;
   let keep = { card: 1, level: 'light' }; try { Object.assign(keep, JSON.parse(localStorage.getItem('pec-vr') || '{}')); } catch (e) {} if (!SET[keep.level]) keep.level = 'light'; keep.card = Math.max(0, Math.min(SIZES.length - 1, keep.card | 0));
   const save = () => { try { localStorage.setItem('pec-vr', JSON.stringify(keep)); } catch (e) {} };
   const state = { on: false, why: '', fps: 0, hops: 0, pulls: 0, pump: false, said: '' }; let session = null, btn = null;
@@ -79,7 +80,7 @@ export default function vr(H) {
     const size = o => { const s = o.box.getSize(v2); return s.x * s.y * s.z; }; let got = crossed.filter(([o]) => size(o) < 0.07).sort((a, b) => a[1] - b[1])[0];
     if (!got && seen) got = crossed.filter(([o]) => o.box.distanceToPoint(seen.point) < 0.03).sort((a, b) => size(a[0]) - size(b[0]))[0];
     if (!got) got = crossed.sort((a, b) => a[1] - b[1])[0];
-    const f = ray.intersectPlane(FLOOR, hit), fd = f ? f.distanceTo(from) : 1e9, floor = f && Math.abs(f.x) < r.RX && Math.abs(f.z) < r.RZ && fd < far + 0.1 && fd < 9 ? f.clone() : null;
+    const f = ray.intersectPlane(FLOOR, hit), fd = f ? f.distanceTo(from) : 1e9, floor = f && Math.abs(f.x) < r.RX && Math.abs(f.z) < r.RZ && fd < 9 && (fd < far + 0.1 || seen.point.y < 0.12) ? f.clone() : null;      // a carpet or a rug is the floor too
     if (got && !(floor && fd < got[1] - 0.02 && quick)) return { o: got[0], d: got[1] };
     return floor ? { floor, d: fd } : seen ? { d: far } : null;
   }
@@ -98,7 +99,7 @@ export default function vr(H) {
     }
     return { m, paint, due: true, at(uv) { const x = uv.x * 1024, y = (1 - uv.y) * 352; return BTN.findIndex((b, i) => { const [bx, by, w, h] = box(i); return x >= bx && x <= bx + w && y >= by && y <= by + h; }); },
       hover(i) { if (i !== hot) { hot = i; paint(); } }, press(i) { flash = i; paint(); setTimeout(() => { flash = -1; paint(); }, 260); },
-      place() { const wy = vyaw + head.yaw; headWorld(v1); m.position.set(v1.x - Math.sin(wy) * 0.62, v1.y - 0.46, v1.z - Math.cos(wy) * 0.62); m.rotation.set(-0.7, wy, 0); this.due = false; } };
+      place() { const wy = vyaw + head.yaw + SIDE; headWorld(v1); m.position.set(v1.x - Math.sin(wy) * 0.68, v1.y - 0.42, v1.z - Math.cos(wy) * 0.68); m.rotation.set(-0.55, wy, 0); this.due = false; } };
   })();
   function press(k) {
     if (k === 'left' || k === 'right') { vyaw += k === 'left' ? TURN : -TURN; land(); dip(0.3); }
@@ -167,9 +168,10 @@ export default function vr(H) {
   let pulled = 0;
   function pull(h) {
     const now = performance.now(), r = H.R; if (!state.on || now - pulled < PULL_MS) return; pulled = now; state.pulls++; H.touched(); const ray = rayOf(h);
-    const b = rc.intersectObject(belt.m, false)[0]; if (b) { const i = belt.at(b.uv); if (i >= 0) { belt.press(i); press(BTN[i][0]); } return; }
-    if (card.m.visible && rc.intersectObject(card.m, false)[0]) { card.m.visible = false; if (sayEl && sayEl.onclick) sayEl.onclick(); return; }
-    if (!r || H.busy) return; const a = aim(r, ray, false); if (!a) return;
+    const b = rc.intersectObject(belt.m, false)[0], bi = b ? belt.at(b.uv) : -1; if (bi >= 0) { belt.press(bi); press(BTN[bi][0]); return; }   // between the buttons the ray goes on through
+    if (card.m.visible && sayEl && sayEl.onclick && sayEl.classList.contains('on') && rc.intersectObject(card.m, false)[0]) { card.m.visible = false; sayEl.onclick(); return; }   // only a card the page itself made tappable; any other card lets the ray through
+    card.m.visible = false;                                                       // the card never stands in the way: doing the next thing puts it away
+    if (!r || H.busy) return; const a = aim(r, ray, false); state.aim = a ? (a.o ? a.o.id : a.floor ? 'floor ' + a.floor.x.toFixed(2) + ',' + a.floor.z.toFixed(2) : 'wall') : 'nothing'; if (!a) return;
     if (a.o) { r.use(a.o.id); grab(r); } else if (a.floor) { r.goTo(a.floor.x, a.floor.z); grab(r); }
   }
   // a thumbstick is never needed, but if one is pushed sideways it turns a step too
@@ -194,10 +196,10 @@ export default function vr(H) {
     const r = H.R; if (r && r !== lastR && head.got) arrived(r);
     if (r) hops(now, r); setRig(); sticks();
     if (belt.due) belt.place();
-    else { const wy = vyaw + head.yaw; headWorld(v1); v2.copy(belt.m.position).sub(v1); const a = Math.atan2(-v2.x, -v2.z) - wy; if (Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) > 1.4) { belt.lost = (belt.lost || 0) + dt; if (belt.lost > 1.2) { belt.place(); belt.lost = 0; } } else belt.lost = 0; }
+    else { const wy = vyaw + head.yaw; headWorld(v1); v2.copy(belt.m.position).sub(v1); const a = Math.atan2(-v2.x, -v2.z) - wy - SIDE; if (Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) > 1.5) { belt.lost = (belt.lost || 0) + dt; if (belt.lost > 1.2) { belt.place(); belt.lost = 0; } } else belt.lost = 0; }
     // where each hand points: quick (boxes and floor only) every frame; the careful look through the room's shapes waits for the trigger
     let over = -1; hands.forEach(h => { h.line.visible = h.live && h.c.visible; if (!h.line.visible) { h.dot.visible = false; return; } const ray = rayOf(h); let d = 2.5, show = false;
-      const b = rc.intersectObject(belt.m, false)[0]; if (b) { d = b.distance; show = true; over = belt.at(b.uv); } else if (r && !H.busy) { const a = aim(r, ray, true); if (a && (a.o || a.floor)) { d = a.d; show = true; } }
+      const b = rc.intersectObject(belt.m, false)[0], bi = b ? belt.at(b.uv) : -1; if (bi >= 0) { d = b.distance; show = true; over = bi; } else if (r && !H.busy) { const a = aim(r, ray, true); if (a && (a.o || a.floor)) { d = a.d; show = true; } }
       h.line.scale.z = Math.min(d, 6); h.dot.visible = show; if (show) { h.dot.position.copy(ray.origin).addScaledVector(ray.direction, d); h.dot.scale.setScalar(Math.max(1, d * 0.9)); } });
     belt.hover(over);
     if (card.m.visible && now > card.until) card.m.visible = false;
@@ -221,7 +223,7 @@ export default function vr(H) {
     state.on = true; state.pump = false; native = 0; t0 = performance.now(); head.got = false; lastR = null; frameNo = 0; walk = null; kick = 0; fpsN = 0; fpsAt = last = t0; state.hops = state.pulls = 0;
     scene.add(rig); rig.add(camera); camera.add(fade); scene.add(belt.m, card.m); hands.forEach(h => scene.add(h.dot)); belt.paint(); belt.due = true;
     takeOver(); renderer.setAnimationLoop(loop); if (btn) btn.textContent = 'Leave VR'; H.touched();
-    setTimeout(() => { if (state.on && !card.m.visible) card.show('', 'Point at the floor and pull the trigger to go there. Point at a door or a thing and pull to use it. The buttons at your waist turn you round.', true); }, 900);
+    setTimeout(() => { if (state.on && !card.m.visible) card.show('', 'Point at the floor and pull the trigger to go there. Point at a door or a thing and pull to use it. The buttons down to your left turn you round.', true); }, 900);
   }
   function stop() {
     if (!state.on) return; state.on = false; session = null; renderer.setAnimationLoop(null); giveBack(); renderer.xr.enabled = false;
