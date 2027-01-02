@@ -32,6 +32,26 @@ HEM = .022; HIP = .84; WAIST = .965
 A0, A1 = -PI / 2 + .66, 3 * PI / 2 - .66     # the flounces' reach: all but 38 degrees either side of centre front
 TOPS = [.865, .69, .525, .365, .205]          # where each flounce is sewn on; the first is under the bodice's skirt
 
+def taut(r, angs):
+    """one level's outline (radius by angle) pulled tight: the convex outline round it, as radii again"""
+    P = np.stack([r * np.cos(angs), r * np.sin(angs)], 1); pts = sorted(map(tuple, P)); cr = lambda o, a, b: (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+    lo = []
+    for q in pts:
+        while len(lo) > 1 and cr(lo[-2], lo[-1], q) <= 0: lo.pop()
+        lo.append(q)
+    up = []
+    for q in reversed(pts):
+        while len(up) > 1 and cr(up[-2], up[-1], q) <= 0: up.pop()
+        up.append(q)
+    H = np.array(lo[:-1] + up[:-1]); A = H; B = np.roll(H, -1, 0); out = r.copy()
+    for k, a in enumerate(angs):
+        d = np.array([math.cos(a), math.sin(a)]); e = B - A; den = d[0] * e[:, 1] - d[1] * e[:, 0]
+        with np.errstate(divide='ignore', invalid='ignore'):
+            t = (A[:, 0] * e[:, 1] - A[:, 1] * e[:, 0]) / den; u = (A[:, 0] * d[1] - A[:, 1] * d[0]) / den
+        ok = (np.abs(den) > 1e-12) & (t > 0) & (u >= -1e-6) & (u <= 1 + 1e-6)
+        if ok.any(): out[k] = max(out[k], t[ok].max())
+    return out
+
 def body_table():
     """her outside, measured from the skirt's axis: T[z][angle]. Below the hips each direction takes the fullest of her within
     20 degrees, so cloth bridges the hollow between her thighs"""
@@ -48,6 +68,11 @@ def body_table():
     for i, z in enumerate(zs):
         if z > .86: M[i] = T[i]
         elif z > .80: f = (z - .80) / .06; M[i] = T[i] * f + M[i] * (1 - f)
+    # Marie, 2 Jan: "why does it take a dip between the legs?" Taking the fullest within 20 degrees still left a shallow hollow
+    # at centre front and the skirt followed it to the hem. Cloth held round her spans straight across from thigh to thigh: at
+    # each height it takes the outline a string pulled tight round her would take, so no hollow can be left anywhere
+    for i in range(len(zs)):
+        if zs[i] < .93: M[i] = taut(M[i], angs)
     for _ in range(3): M = (np.roll(M, 1, 1) + 2 * M + np.roll(M, -1, 1)) / 4
     M[1:-1] = (M[:-2] + 2 * M[1:-1] + M[2:]) / 4
     return zs, angs, M
@@ -55,7 +80,7 @@ def body_table():
 class Skirt:
     def __init__(self):
         self.zs, self.angs, self.T = body_table(); i0, i1 = int(78), int(91)
-        self.hip = self.T[i0:i1].max(axis=0) + .012
+        self.hip = taut(self.T[i0:i1].max(axis=0), self.angs) + .012
     def body(self, a, z):
         a = (a + PI) % (2 * PI) - PI; fa = (a + PI) / (2 * PI) * len(self.angs); k = int(fa) % len(self.angs); u = fa - int(fa)
         fz = min(max(z, 0), 1) * 100; i = min(99, int(fz)); v = fz - i; T = self.T; k2 = (k + 1) % len(self.angs)
@@ -75,7 +100,8 @@ class Skirt:
         return max(top, top * (1 - w) + max(top, low) * w)
     def r(self, a, z):
         front = max(0., -math.sin(a)); back = max(0., math.sin(a)); side = 1 - front - back
-        tt = max(0., (HIP - .06 - z) / (HIP - HEM)); amp = (.004 * front + .009 * side + .02 * back) * tt ** 1.25
+        tt = max(0., (HIP - .06 - z) / (HIP - HEM)); flat = min(1, abs((a + PI / 2 + PI) % (2 * PI) - PI) / .5)      # no fold at all down the middle of the front
+        amp = (.004 * front * flat ** 2 + .009 * side + .02 * back) * tt ** 1.25
         fold = math.sin(21 * a + 1.4 * math.sin(3 * a + .6) + .7 * math.sin(7 * a)) + .35 * math.sin(47 * a + 2 * math.sin(5 * a))
         return self.plain(a, z) + amp * fold
     def p(self, a, z, off=0.):
