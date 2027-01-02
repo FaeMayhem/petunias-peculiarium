@@ -86,11 +86,9 @@ def build():
     sh.append(B((t, YA - YS + 1.5, Hh), (X1 + t / 2, (YA + YS) / 2 + .75, Hh / 2), wall))                          # east, on past the landing's back wall, beside the upper flight
     wx, ww, wz0, wz1 = WIN                                                                                         # south, round the window
     sh.append(slab([X0, wx - ww / 2, wx + ww / 2, X1], [0, wz0, wz1, Hh], lambda i, j: (i, j) != (1, 1), lambda u, v, k: P(u, YS - k * t, v), wall, 'southwall'))      # one piece with a hole in it: four boxes showed their joints (2 Jan)
-    sh.append(B((t, YA - YD, Hh), (XS, (YA + YD) / 2, Hh / 2), wall))                                               # between the flights, full height
-    sh.append(B((t, YD - YP, HL), (XS, (YD + YP) / 2, HL / 2), wall))                                               # and below the half-landing's open edge
+    sh.append(slab([YP, YD, YA, YT + .4], [0, HL, L - .04, Hh], lambda i, j: j == 0 or i == 1 or (i == 2 and j == 1), lambda u, v, k: P(XS - t / 2 + k * t, u, v), wall, 'midwall'))      # between the flights, full height; below the half-landing's open edge; and the well's west side, under the landing's floor: one piece, so no joint shows
     sh.append(B((XS - X0, t, Hh - 2.62), ((X0 + XS) / 2, YA + t / 2, (Hh + 2.62) / 2), wall))                       # over the hall's arch
     sh.append(B((X1 - XS, t, Hh - (L + 2.42)), ((XS + X1) / 2, YA + t / 2, (Hh + L + 2.42) / 2), wall))             # over the landing's opening
-    sh.append(B((t, YT - YA + .4, L - .04), (XS, (YT + YA) / 2 + .2, L / 2 - .02), wall))                                       # the well's west side, under the landing's floor
     sh.append(B((X1 - X0 + .2, YA - YS + .2, t), ((X0 + X1) / 2, (YA + YS) / 2, Hh + t / 2), ceil))
     sh.append(B((XS - X0, .5, .06), ((X0 + XS) / 2, YA + .2, -.045), boards))                                         # the floor under the arch, where the hall's tiles stop
     for xx in (X0 + .07, XS - .12): B((.14, .16, 2.62), (xx, YA + .04, 1.31), trim, .02)                            # the arch's jambs and lintel, from inside
@@ -195,6 +193,9 @@ def build():
     sconce(P(X0 + .006, Y1 - 1.2, 2.9), (1, 0), brass, sshade, 'L_gas0', watts=46)
     sconce(P(X0 + .006, -7.45, HL + 1.95), (1, 0), brass, sshade, 'L_gas1', watts=46)
     sconce(P(X1 - .006, YU + 1.5, HL + 2.95), (-1, 0), brass, sshade, 'L_gas2', watts=46)
+    # what comes in from the rooms at either end: the hall's gas through the arch, the landing's at the top. On the same switch and hours as the brackets, because the hall is kept as the stairs are
+    for (n, at, rot, w, h, watts) in (('L_gas3', P((X0 + XS) / 2, YA + .25, 1.7), (math.pi / 2, 0, math.pi), 1.3, 1.5, 26), ('L_gas4', P((XS + X1) / 2, YT + .35, L + 1.7), (math.pi / 2, 0, math.pi), 1.2, 1.2, 16)):
+        o = sky_light(at, rot, w, h, watts, n); o = o or bpy.data.objects[n]; o.data.color = (1.0, .78, .5); o['quiet'] = 1; o.data['quiet'] = 1
     bpy.context.scene['info'] = json.dumps({'climb': {'path': [[round(v, 3) for v in P(*p)] for p in PATH], 'rest': REST, 'eye': 1.5, 'tread': G}})
     finish(sh, None, bounds=[])
 
