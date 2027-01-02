@@ -474,8 +474,56 @@ async function main(firstRoom) {
     const curtains = []; (W.curtains || []).forEach((b, ci) => { const test = v => v.every(q => inb(q, b, 0)), best = prims.map(o => [count(o, test), o]).sort((x, y) => y[0] - x[0])[0];      // the cloth is the one material with most of itself in the box; the pole, its rings and the wall behind stay where they are
       [best && best[0] > 50 ? best[1] : null].forEach(o => { if (!o) return; const got = take(o, test); if (!got.length) return; const m = made(got, o, true), base = m.geometry.attributes.position.array.slice(); let top = -1e9, bot = 1e9; for (let i = 1; i < base.length; i += 3) { top = Math.max(top, base[i]); bot = Math.min(bot, base[i]); }
       m.geometry.computeBoundingBox(); curtains.push({ m, base, top, bot, ph: ci * 2.1, box: m.geometry.boundingBox.clone().expandByScalar(0.9) }); }); });
-    const st = r.wind = { open: 0, to: 0, raf: 0, t: 0, clock: 0, last: 0, posed: false, parts: { sash: sash ? sash.length : 0, curtains: curtains.length, tris: curtains.reduce((a, c) => a + c.base.length / 9, 0) } };
-    const fr = new THREE.Frustum(), m4 = new THREE.Matrix4(), seen = () => { camera.updateMatrixWorld(); fr.setFromProjectionMatrix(m4.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); return curtains.some(c => fr.intersectsBox(c.box)); };
+    /* what else answers the wind (Marie, 1 Jan: "the room needed to demonstrate the wind... planned sequences for each speed"). No physics: each thing has a rehearsed answer that grows
+       with the wind that reaches it (the wind at the window, less with distance). `things` in the room's `wind`: `rock` (stands on something and tips: Caruso's cage), `swing` (hangs:
+       the gasolier), `bird` (fluffs in a little wind, shuffles in more, and in a stiff one is blown off his perch to the floor of his cage until it drops). `fire: true`: the flames
+       lean and flutter, the firelight shivers, and a wind that stays stiff banks the fire. `leaves`: in autumn a fair wind brings leaves in, in spring a stiff one green ones, and
+       when it is snowing, snow; they come to rest and stay. All of it only while the window is open and in view. */
+    const all = []; r.root.traverse(o => { if (o.isMesh && o.geometry.index && o.geometry.attributes.uv) all.push(o); });
+    const things = (W.things || []).map(T => { const g = new THREE.Group(), pv = Y(T.pivot); g.position.copy(pv); let n = 0;
+      all.forEach(o => { const got = take(o, v => v.every(q => inb(q, T.box, 0))); if (!got.length) return; got.forEach(t => t.forEach(c => c.p.sub(pv))); const m = made(got, o, false); g.add(m); n += got.length; });
+      return { ...T, g, n, at: new THREE.Vector2(T.pivot[0], T.pivot[1]), s: 0, down: 0, since: 0 }; });
+    things.forEach(T => { const up = T.on && things.find(x => x.k === T.on); if (up) { T.g.position.sub(up.g.position); up.g.add(T.g); } else r.root.add(T.g); });
+    const winAt = new THREE.Vector2(W.normal[0] ? S[1] : W.t, W.normal[0] ? W.t : S[3]), reach = (a, x, y) => { const d = Math.hypot(x - winAt.x, y - winAt.y); return a.mph * Math.max(0.14, a.into, 0.4 * a.cross) / (1 + (d / 4.5) * (d / 4.5)); };
+    const fireAt = r.info.lights.L_fire, leaves = [], LEAFMAX = { autumn: 40, spring: 12, snow: 30 }; let leafGeo = null, leafMats = null, leafDue = 0, fireStiff = 0, told = false;
+    const seasonNow = () => { let k = ''; try { k = window.PecSky.season(); } catch (e) {} const w = wxNow || {}, c = +w.weather_code; if ((c >= 71 && c <= 77) || c === 85 || c === 86) return 'snow'; return /autumn|fall/.test(k) ? 'autumn' : /spring/.test(k) ? 'spring' : ''; };
+    function leafIn(kind, eff) {
+      if (!leafGeo) { leafGeo = new THREE.BufferGeometry(); leafGeo.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, -0.06, 0.02, 0, -0.022, 0.026, 0.006, 0.012, 0, 0, 0.05, -0.026, 0.006, 0.012, -0.02, 0, -0.022], 3)); leafGeo.setIndex([0, 1, 5, 1, 2, 4, 1, 4, 5, 2, 3, 4]); leafGeo.computeVertexNormals();
+        leafMats = { autumn: [0x6e3210, 0x7d5611, 0x55200e, 0x5e4216, 0x43301a], spring: [0x2f5a1c, 0x3f6a24, 0x27491a], snow: [0xc9ccd0] }; Object.keys(leafMats).forEach(k => { leafMats[k] = leafMats[k].map(c => { const m = new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide }); r.disposables.push(m); return m; }); }); r.disposables.push(leafGeo); }
+      const ms = leafMats[kind], m = new THREE.Mesh(leafGeo, ms[Math.floor(Math.random() * ms.length)]), sc = kind === 'snow' ? 0.3 : 1.0 + Math.random() * 0.9; m.scale.setScalar(sc);
+      const along = W.t + (Math.random() - 0.5) * (W.w - 0.2), z = S[4] + 0.08 + Math.random() * (W.travel || 0.6) * 0.9, p0 = W.normal[0] ? Y([S[1] - 0.12, along, z]) : Y([along, S[3] - 0.12, z]); m.position.copy(p0); r.root.add(m);
+      leaves.push({ m, kind, v: new THREE.Vector3((W.normal[0] || 0) * (1.2 + eff / 9) * (0.6 + Math.random() * 0.8), 0.25 + Math.random() * 0.5, -(W.normal[1] || 0) * (1.2 + eff / 9) * (0.6 + Math.random() * 0.8)), ph: Math.random() * 6.3, fly: true, age: 0 });
+    }
+    function leavesStep(dt, a, inView) {
+      const kind = seasonNow(), eff = reach(a, winAt.x, winAt.y) * st.open, need = kind === 'autumn' ? 12 : kind === 'spring' ? 20 : kind === 'snow' ? 5 : 1e9;
+      if (kind && inView && eff >= need && leaves.filter(l => l.kind === kind).length < LEAFMAX[kind]) { leafDue -= dt; if (leafDue <= 0) { leafIn(kind, eff); leafDue = (kind === 'spring' ? 1.6 : 0.28) / Math.min(2.4, (eff - need + 4) / 8) * (0.5 + Math.random()); } }
+      let moving = false;
+      for (let i = leaves.length - 1; i >= 0; i--) { const l = leaves[i]; if (!l.fly) { if (l.kind === 'snow') { l.age += dt; if (l.age > 2.5) { r.root.remove(l.m); leaves.splice(i, 1); } else moving = true; } continue; }
+        const step = inView ? dt : 3; l.age += step; l.v.x *= Math.pow(0.3, step); l.v.z *= Math.pow(0.3, step); l.v.y = Math.max(-0.75, l.v.y - 1.6 * step);
+        l.m.position.x += (l.v.x + Math.sin(l.age * 5 + l.ph) * 0.25) * step; l.m.position.z += (l.v.z + Math.cos(l.age * 4.3 + l.ph) * 0.25) * step; l.m.position.y += l.v.y * step; l.m.rotation.set(l.age * 5 + l.ph, l.age * 3.1, l.age * 4.2);
+        l.m.position.x = Math.max(-r.RX + 0.15, Math.min(r.RX - 0.1, l.m.position.x)); l.m.position.z = Math.max(-r.RZ + 0.15, Math.min(r.RZ - 0.15, l.m.position.z));
+        if (l.m.position.y <= 0.012) { l.m.position.y = 0.012 + Math.random() * 0.004; l.m.rotation.set(0, Math.random() * 6.3, (Math.random() - 0.5) * 0.3); l.fly = false; l.age = 0; } moving = true; }
+      return moving;
+    }
+    function thingsStep(dt, t, a) {
+      things.forEach(T => { const e = reach(a, T.at.x, T.at.y) * st.open, k = Math.min(1, e / 45), nx = W.normal[0] || 0, nz = -(W.normal[1] || 0);
+        if (T.kind === 'rock') { const th = (T.max || 0.08) * (0.35 * k + Math.pow(k, 1.3) * Math.sin(t * (2.2 + 3 * k) + 1)); T.g.rotation.set(nz * th, 0, -nx * th); }
+        else if (T.kind === 'swing') { const th = (T.max || 0.08) * k * (0.45 + Math.sin(t * 3.2) * (0.6 + 0.4 * Math.sin(t * 0.7))); T.g.rotation.set(-nz * th, 0, nx * th); }
+        else if (T.kind === 'bird') {
+          T.s += ((e > 2.5 ? Math.min(1, e / 12) : 0) - T.s) * Math.min(1, dt * 3); const was = T.down;
+          if (!T.down && e >= 24) { T.down = 1; T.since = 0; chirp(); setTimeout(chirp, 260); } else if (T.down) { T.since = e < 17 ? T.since + dt : 0; if (T.since > 1.6) { T.down = 0; chirp(); } }
+          T.fall = (T.fall || 0) + ((T.down ? 1 : 0) - (T.fall || 0)) * Math.min(1, dt * (T.down ? 9 : 4)); const f = T.fall, fl = 1 + 0.16 * T.s + 0.03 * T.s * Math.sin(t * 7) + 0.1 * f, hop = !T.down && e > 9 ? Math.max(0, Math.sin(t * 6.5)) * 0.006 * Math.min(1, e / 20) : 0;
+          T.g.scale.setScalar(fl); T.g.position.set(T.home.x + nx * (T.lee || 0.05) * f + (e > 9 && !T.down ? Math.sin(t * 2.3) * 0.006 : 0) * (nx ? 0 : 1), T.home.y - (T.drop || 0.08) * f + hop, T.home.z + nz * (T.lee || 0.05) * f + (e > 9 && !T.down ? Math.sin(t * 2.3) * 0.006 : 0) * (nx ? 1 : 0)); T.g.rotation.set(0, f * 0.6, f * 1.1 * (nx || 1));
+        } });
+      if (W.fire && fireAt && r.flames.length) { const e = reach(a, fireAt.at[0], fireAt.at[1]) * st.open, k = Math.min(1, e / 34), lit = r.on.fire > 0 && !r.banked;
+        r.flames.forEach((m, i) => { m.rotation.z = -(W.normal[0] || 0) * k * (0.5 + 0.18 * Math.sin(t * 9 + i)); m.scale.set(1 + 0.25 * k, 1 - 0.4 * k + 0.22 * k * Math.sin(t * 11 + i * 2), 1); });
+        r.draught = 1 - 0.6 * k * (0.5 + 0.5 * Math.sin(t * 13) * Math.sin(t * 5.1));
+        if (lit && e >= 24) { fireStiff += dt; if (fireStiff > 9) { fireStiff = 0; bank(r, true); if (!told) { told = true; say('There goes the fire. Shut the window and I may forgive you.', 'The fire'); } } } else fireStiff = Math.max(0, fireStiff - dt); }
+    }
+    const still_ = () => { things.forEach(T => { if (T.kind === 'bird') { T.g.position.copy(T.home); T.g.scale.setScalar(1); T.s = 0; T.down = 0; T.fall = 0; } T.g.rotation.set(0, 0, 0); }); r.flames.forEach(m => { m.rotation.z = 0; m.scale.set(1, 1, 1); }); r.draught = 1; };
+    things.forEach(T => { T.home = T.g.position.clone(); T.box3 = new THREE.Box3().setFromObject(T.g).expandByScalar(0.3); });
+    const st = r.wind = { open: 0, to: 0, raf: 0, t: 0, clock: 0, last: 0, posed: false, things: things.map(T => [T.k, T.n]), parts: { sash: sash ? sash.length : 0, curtains: curtains.length, tris: curtains.reduce((a, c) => a + c.base.length / 9, 0) } };
+    const fr = new THREE.Frustum(), m4 = new THREE.Matrix4(), looked = () => { camera.updateMatrixWorld(); fr.setFromProjectionMatrix(m4.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); }, seen = () => { looked(); return curtains.some(c => fr.intersectsBox(c.box)); }, seenAny = () => { looked(); return curtains.some(c => fr.intersectsBox(c.box)) || things.some(T => fr.intersectsBox(T.box3)) || (W.fire && fireAt && fr.containsPoint(Y(fireAt.at))); };
     const air = () => { const w = wxNow || {}, mph = Math.max(0, +w.wind_speed_10m || 0), from = w.wind_direction_10m == null ? 270 : +w.wind_direction_10m, a = (from - (W.heading || 0)) * Math.PI / 180, into = Math.max(0, Math.cos(a)), cross = Math.abs(Math.sin(a));
       return { mph, from, into, cross, amp: (W.cloth || 1) * 1.5 * (1 - Math.exp(-Math.pow(mph / 24, 1.4))) * Math.max(0.14, into, 0.4 * cross) }; };
     st.air = air;
@@ -494,8 +542,11 @@ async function main(firstRoom) {
       st.raf = 0; if (R !== r || document.hidden) return; const dt = st.t ? Math.min(0.06, (now - st.t) / 1000) : 0.016; st.t = now; let go = false;
       if (st.open !== st.to) { st.open = calm || still ? st.to : Math.max(0, Math.min(1, st.open + Math.sign(st.to - st.open) * dt / 0.9)); slide(); go = st.open !== st.to; draw(); }
       const a = air(), A = a.amp * st.open;
-      if (A > 0.003 && !calm && !still && seen()) { st.clock += dt; if (now - st.last > 30) { st.last = now; pose(st.clock, A, a); draw(); } go = true; }
+      const cur = A > 0.003 && !calm && !still && seen(), any = st.open > 0 && !calm && !still && (cur || seenAny());
+      if (any) { st.clock += dt; if (now - st.last > 30) { st.last = now; if (cur) pose(st.clock, A, a); thingsStep(Math.min(0.1, dt * 2), st.clock, a); draw(); } go = true; st.live = true; }
       else if (st.posed && A <= 0.003) { rest(); draw(); }
+      if (st.open > 0 && !calm && !still && leavesStep(dt, a, cur) ) { draw(); go = go || cur; }
+      if (st.open === 0 && st.to === 0 && st.live) { st.live = false; still_(); draw(); }
       if (go) st.raf = requestAnimationFrame(tick); else st.t = 0;
     }
     st.wake = () => { if (!st.raf && (st.open !== st.to || (st.open > 0 && !calm && !still))) st.raf = requestAnimationFrame(tick); };
@@ -503,7 +554,7 @@ async function main(firstRoom) {
     st.set = open => { st.to = open ? 1 : 0; st.wake(); if (calm || still) { st.open = st.to; slide(); if (!st.to) rest(); else pose(0.8, air().amp, air()); draw(); } };
     st.toggle = () => { const open = !st.to; st.set(open); say(open ? 'Up goes the sash. ' + BEAU(air()) : 'Down again. The street can stay outside.', r.SAY.window && r.SAY.window[0]); };
     if (r.SAY.window && sash) { const was = r.SAY.window; r.SAY.window = [was[0], st.toggle, was[2], was[3]]; }
-    st.state = () => ({ open: +st.open.toFixed(2), moving: st.posed && seen(), seen: seen(), clock: +st.clock.toFixed(2), ...st.parts, air: air() });
+    st.state = () => ({ open: +st.open.toFixed(2), moving: st.posed && seen(), seen: seen(), clock: +st.clock.toFixed(2), ...st.parts, things: st.things, leaves: leaves.length, flying: leaves.filter(l => l.fly).length, season: seasonNow(), bird: (things.find(T => T.kind === 'bird') || {}).down, banked: r.banked, draught: r.draught == null ? 1 : +r.draught.toFixed(2), air: air() });
     if (q.get('window') === 'open') st.set(true);
   }
   /* into the next room by a dissolve: the last picture of this room stays up while the next is fetched, then fades off the new one */
@@ -685,7 +736,7 @@ async function main(firstRoom) {
       if (document.hidden || !r.on.fire || r.banked || R !== r) return;
       if (performance.now() > idleAt) { bank(r, true); return; }
       r.clock += 0.05; flameStep(0.05);
-      r.flick = 0.86 + 0.1 * Math.sin(r.clock * 11.3) * Math.sin(r.clock * 3.1) + 0.06 * Math.sin(r.clock * 23.7); r.weights(); draw();
+      r.flick = (0.86 + 0.1 * Math.sin(r.clock * 11.3) * Math.sin(r.clock * 3.1) + 0.06 * Math.sin(r.clock * 23.7)) * (r.draught == null ? 1 : r.draught); r.weights(); draw();
     }
     r.run = function () { clearInterval(r.timer); r.timer = 0; if (!calm && !still && r.on.fire && !r.banked) r.timer = setInterval(tick, 50); };
   }
