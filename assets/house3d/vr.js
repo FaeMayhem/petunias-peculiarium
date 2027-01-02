@@ -54,7 +54,7 @@ export default function vr(H) {
     xr.isSessionSupported('immersive-vr').then(ok => {
       // a phone says yes too (a cardboard viewer): the button is for goggles with controllers, or a computer with a headset plugged in
       const ua = navigator.userAgent, phone = /Android|iPhone|iPad/.test(ua) && !/OculusBrowser|Quest|Pico|Wolvic|VR/i.test(ua);
-      if (ok && (!phone || q.get('vr') === '1')) offer(); else note(ok ? 'a phone, not goggles (add ?vr=1 to try anyway).' : 'no headset found.');
+      void phone; if (ok && q.get('vr') === '1') offer(); else note(ok ? 'a headset is here.' : 'no headset found.');      // FOR NOW (Marie's yes, 2 Jan, 1:10 p.m.): the button shows only at the address with ?vr=1 (vr.html forwards there), so no visitor meets it before she has tried it. When it opens to everyone, this becomes: ok && (!phone || q.get('vr') === '1')
     }, e => note(e && e.name === 'SecurityError' ? 'the frame this page is shown in doesn’t allow VR.' : 'couldn’t ask for a headset.'));
   }
   look(); if (xr && xr.addEventListener) xr.addEventListener('devicechange', () => { if (!btn) look(); });
