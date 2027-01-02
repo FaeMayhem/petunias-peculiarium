@@ -1544,7 +1544,7 @@
   },
   "dining": {
    "dir": "assets/dining-baked/",
-   "v": "?v=1",
+   "v": "?v=2",
    "name": "The dining room",
    "first": "door",
    "page": "hall",
@@ -1575,6 +1575,8 @@
     "pantrydoor": "pantry"
    },
    "out": "door",
+   "bright": 1.7,
+   "night": 0.62,
    "open": true,
    "flat": [
     [
