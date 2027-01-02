@@ -9,7 +9,7 @@ import props_hearth as H
 import props_cosy as PC
 import papers as PA
 import rugs as RU
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 rod, place = PM.rod, PM.place; PI = math.pi
 INK, TEAL, SEA, MOSS, GOLD, PALE = '#10262c', '#16454c', '#2a6f70', '#4d7a4a', '#b08a3e', '#d8c48a'
 
@@ -64,17 +64,32 @@ def rug(w, l):
     s.at(lambda c: RU.medallion(c, .26, (GOLD, INK, '#1f7d86', GOLD, '#14255c'), 14), 0, 0); s.fringe(PALE); return _save(s, 'rug', .08)
 
 # ------------------------------------------------------------------------------------------------ the bird
+def wing_png():
+    """a folded wing: small barred coverts at the shoulder, longer ones behind, the rust-coloured quills below"""
+    im = Image.new('RGB', (1024, 384), (96, 72, 48)); d = ImageDraw.Draw(im); rn = random.Random(8)
+    for k in range(9):                                                      # the quills
+        y = 384 - k * 17; c = (128 - k * 5 + rn.randint(-5, 5), 70 - k * 2, 36); d.polygon([(200 + k * 14, y - 30), (1024, y - 16), (1024, y + 4), (200 + k * 14, y + 6)], fill=c, outline=(52, 28, 16))
+    for r_ in range(24, -1, -1):                                            # the coverts, laid like slates from the back forward
+        L = 46 + r_ * 2.2; x = r_ * 31 - 20
+        for q in range(12):
+            y = q * 27 + (r_ % 2) * 13 - 8
+            if y > 250 - r_ * 1.5 and r_ > 9: continue
+            b = rn.randint(-8, 8); d.ellipse((x, y, x + L, y + 34), fill=(150 + b - r_ * 2, 128 + b - r_ * 2, 96 + b - r_), outline=(62, 48, 36)); [d.arc((x + L * .2, y + 3, x + L * f, y + 31), -70, 70, fill=(58, 46, 36), width=4) for f in (.55, .78)]
+    return PM.put(im.filter(ImageFilter.GaussianBlur(.8)), 'peawing')
+
 def peacock(at, ang, perch_h):
     """a peacock, stuffed, on the corner of a pedestal: body, neck and crest turned over the shoulder, and the train falling to the floor. Faces -y; the train runs back (+y) and down"""
-    T = gen_textures(); blue = mat('peablue', (.012, .05, .2), rough=.35, sheen=.5, coat=.35, tex=T['nap'], scale=14, amt=.5); green = mat('peagreen', (.03, .16, .07), rough=.4, sheen=.5, coat=.3, tex=T['nap'], scale=11, amt=.5); wing = mat('peawing', (.3, .24, .17), rough=.7, tex=T['planks'], scale=7, amt=.8); leg = mat('pealeg', (.16, .13, .1), rough=.6); white = mat('peawhite', (.7, .68, .6), rough=.7); dark = mat('peadark', (.01, .01, .012), rough=.2, coat=1.); beak = mat('peabeak', (.33, .28, .2), rough=.4)
+    T = gen_textures(); blue = mat('peablue', (.012, .05, .2), rough=.35, sheen=.5, coat=.35, tex=T['nap'], scale=14, amt=.5); green = mat('peagreen', (.03, .16, .07), rough=.4, sheen=.5, coat=.3, tex=T['nap'], scale=11, amt=.5); wing = imgmat('peawing', wing_png(), rough=.7); leg = mat('pealeg', (.16, .13, .1), rough=.6); white = mat('peawhite', (.7, .68, .6), rough=.7); dark = mat('peadark', (.01, .01, .012), rough=.2, coat=1.); beak = mat('peabeak', (.33, .28, .2), rough=.4)
     z = .2; o = []
-    B = CH.smooth([(0, -.13, z + .1), (0, -.06, z + .1), (0, .05, z + .11), (0, .17, z + .12), (0, .27, z + .13)], 7); o.append(CH.tube(B, [.045, .1, .118, .1, .05], green, 22, 'body'))
+    B = CH.smooth([(0, -.13, z + .1), (0, -.06, z + .1), (0, .05, z + .11), (0, .17, z + .12), (0, .27, z + .13)], 7); o.append(CH.tube(B, [float(x) for x in np.interp(np.linspace(0, 1, len(B)), np.linspace(0, 1, 9), [.05, .085, .105, .116, .119, .114, .1, .078, .045])], green, 26, 'body'))
     N = CH.smooth([(0, -.07, z + .12), (0, -.14, z + .2), (.0, -.155, z + .32), (.015, -.13, z + .44), (.035, -.125, z + .53), (.05, -.15, z + .575)], 7); o.append(CH.tube(N, [.085, .07, .046, .034, .029, .027], blue, 18, 'neck'))
     h = Vector((.055, -.168, z + .585)); d = Vector((.35, -.94, -.06)).normalized(); o.append(PM.ico(.033, tuple(h), blue, 3, (.9, 1.15, .95))); tip = h + d * .078; o.append(rod(tuple(h + d * .026), tuple(tip), .0115, beak, 9, .002)); sd = Vector((-d.y, d.x, 0)).normalized()
     for s in (-1, 1): e = h + d * .012 + sd * s * .0275; o += [PM.ico(.0125, tuple(e), white, 2, (.6, 1.2, .9)), PM.ico(.0062, tuple(e + sd * s * .0055 + d * .003), dark, 2)]
     for k in range(11): a = (k - 5) * .15; p0 = h + Vector((0, .0, .028)); q = p0 + Vector((sd.x * math.sin(a) * .07, sd.y * math.sin(a) * .07 + .012, .078 * math.cos(a) + .004)); o += [rod(tuple(p0), tuple(q), .0011, dark, 4), PM.ico(.0072, tuple(q), blue, 1, (1, .6, 1.3))]
     for s in (-1, 1):
-        o.append(PC._grid('wing', 12, 16, lambda u, v, s=s: Vector((s * (.098 + .016 * math.sin(PI * u) * math.sin(PI * min(1, v * 1.2))) * (1 - .32 * v), -.07 + .44 * v, z + .175 - .17 * u * (1 - .35 * v) + .0 - .02 * v)), wing, uv=lambda u, v: (u, v), thick=.006, out=(s, 0, .2)))
+        def wg(u, v, s=s):                                                  # the folded wing: round at the shoulder, lying on the side of the bird, drawn out to a point over the train
+            y = -.085 + .4 * v; h = .135 * math.sqrt(max(0., 1 - (1 - min(1, v / .28)) ** 2)) * (1 - .8 * max(0, v - .35) / .65) + .004; zz = .172 - .01 * v - h * u; R = .121 * (1 - .28 * max(0, (y - .05) / .26)); dz = zz - .108; return Vector((s * (math.sqrt(max(.0009, R * R - dz * dz)) + .004 + .006 * math.sin(PI * u)), y, z + zz))
+        o.append(PC._grid('wing', 16, 24, wg, wing, uv=lambda u, v: (v, 1 - u), thick=.005, out=(s, 0, .2)))
         o += [rod((s * .045, .05, z + .03), (s * .05, .035, .012), .0085, leg, 7)] + [rod((s * .05, .035, .012), (s * .05 + .05 * math.sin(a), .035 - .055 * math.cos(a), .006), .0055, leg, 6, .003) for a in (-.5, 0, .5)] + [rod((s * .05, .035, .012), (s * .05, .075, .006), .005, leg, 6, .003)]
     # the train: a quill, a fringe and an eye to each feather, laid like slates from the back of the bird over the edge and down
     im = Image.new('RGBA', (256, 1024), (0, 0, 0, 0)); rn = random.Random(5); gold = mat('peagold', (.28, .2, .05), rough=.45, sheen=.4, coat=.25); eyeg = mat('peaeyeg', (.06, .2, .09), rough=.35, coat=.4); eyet = mat('peaeyet', (.02, .2, .22), rough=.3, coat=.5); eyeb = mat('peaeyeb', (.008, .016, .1), rough=.25, coat=.6); barb = mat('peabarb', (.05, .12, .035), rough=.5, sheen=.4, coat=.2)
@@ -83,10 +98,10 @@ def peacock(at, ang, perch_h):
     V, F = {}, {}
     def quad(m, pts): v = V.setdefault(m.name, (m, [], [])); k = len(v[1]); v[1].extend([tuple(p) for p in pts]); v[2].append(tuple(range(k, k + len(pts))))
     for k in range(84):
-        w = rn.uniform(-1, 1); t1 = .34 + .66 * (k / 83) ** .75 * rn.uniform(.9, 1.0); lift = .012 + .035 * (1 - t1) + rn.uniform(0, .008); nn = Vector((w * .25, 1, .35)).normalized(); P = [spine(t1 * i / 9, w) + nn * lift for i in range(10)]
-        for i in range(3, 10):
+        w = rn.uniform(-1, 1); t1 = .34 + .66 * (k / 83) ** .75 * rn.uniform(.9, 1.0); lift = .012 + .035 * (1 - t1) + rn.uniform(0, .008); nn = Vector((w * .25, 1, .35)).normalized(); P = [spine(t1 * i / 15, w) + nn * lift for i in range(16)]
+        for i in range(5, 16):
             a = P[i]; tg = (P[i] - P[i - 1]).normalized(); sid = tg.cross(nn).normalized()
-            for s in (-1, 1): l = .05 + .03 * (i / 9); quad(barb if (i + k) % 3 else gold, [a, a + sid * s * l * .55 - tg * .006, a + sid * s * l + tg * l * .75, a + sid * s * l * .4 + tg * l * .55])
+            for s in (-1, 1): l = .045 + .025 * (i / 15); quad(barb if (i * 5 + k * 3 + (s > 0)) % 7 else gold, [a, a + sid * s * l * .34 - tg * .002, a + sid * s * l * .8 + tg * l * 1.0, a + sid * s * l * .2 + tg * l * .6])
         e = P[-1] + nn * .003; tg = (P[-1] - P[-2]).normalized(); sid = tg.cross(nn).normalized()
         for r_, m_, up in ((.034, gold, 0), (.028, eyeg, .0015), (.0205, eyet, .003), (.0125, eyeb, .0045)): quad(m_, [e + nn * up + tg * (r_ * 1.25 * math.cos(b) + .012) + sid * r_ * math.sin(b) for b in [2 * PI * j / 9 for j in range(9)]])
     for m_, vv, ff in V.values():
@@ -218,7 +233,7 @@ def gong(loc, wood, brass, cord, felt):
     post = [(.03, 0, 1), (.032, .04), (.018, .07), (.026, .14), (.016, .22), (.02, .5), (.016, .78), (.026, .86), (.018, .92), (.03, .97), (.0, 1.03, 1)]
     for q in (-1, 1): o += [GL.turn(post, (q * .3, 0, .06), wood, 18, 3, 'post'), box((.06, .3, .045), (q * .3, 0, .045), wood, .012), CH.tube([(q * .17, 0, .955), (q * .165, .004, .86), (q * .15, .006, .8)], [.005] * 3, cord, 6, 'cord')]
     o += [box((.64, .04, .05), (0, 0, .97), wood, .012), box((.58, .035, .04), (0, 0, .2), wood, .008)]
-    d = GL.turn([(0, .012, 1), (.05, .014), (.06, .004), (.15, 0), (.2, -.002), (.215, -.012), (.212, -.04, 1), (.206, -.03, 1), (.19, -.01), (0, -.004, 1)], (0, 0, 0), bz, 44, 2, 'gong'); PM.aim_z(d, (0, .0, .62), (0, 1, .62)); o.append(d)
+    d = GL.turn([(0, .012, 1), (.05, .014), (.06, .004), (.15, 0), (.2, -.002), (.215, -.012), (.212, -.04, 1), (.206, -.03, 1), (.19, -.01), (0, -.004, 1)], (0, 0, 0), bz, 44, 2, 'gong'); PM.few(d, 1e9); PM.aim_z(d, (0, .0, .62), (0, 1, .62)); o.append(d)
     o += [PM.rod((-.2, .03, .232), (.13, .03, .232), .009, wood, 8), PM.ico(.032, (.16, .03, .238), felt, 2)]
     return PM.place(o, loc)
 

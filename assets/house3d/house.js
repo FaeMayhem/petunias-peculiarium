@@ -713,8 +713,8 @@ async function main(firstRoom) {
   let eyeTo = EXPO, eyeRaf = 0;
   function eye(now) {
     const r = R; if (!r) return;
-    const budget = r.SRC.reduce((s, src) => s + (r.on[src] || 0) * ({ gas: 1, fire: r.banked ? 0.06 : 0.22, lamp: 0.14, sconce: 0.3, stair: 0.12, candle: 0.05, below: 0.08, geyser: 0.03, far: 0.12, wall: 0.16, stove: 0.05 }[src] || 0.5), 0) + day.level * (r.info.win ? 2.2 : r.info.sources.includes('sky') ? 0.6 : 0) + (r.sun ? r.sun.k * (r.sun.open || 0) * SUNEYE : 0);
-    eyeTo = EXPO * (r.spec.bright || 1) * Math.min(3.4, Math.max(0.62, Math.pow(Math.max(budget, 0.02), -0.62)));
+    const budget = r.SRC.reduce((s, src) => s + (r.on[src] || 0) * ({ gas: 1, fire: r.banked ? 0.06 : 0.22, lamp: 0.14, sconce: 0.3, stair: 0.12, candle: 0.05, below: 0.08, geyser: 0.03, far: 0.12, wall: 0.16, stove: 0.05, house: 0.05 + 0.45 * Math.min(1, day.level * 1.6), potion: 0.01 + 0.49 * Math.min(1, day.level * 1.6) }[src] || 0.5), 0) + day.level * (r.info.win ? 2.2 : r.info.sources.includes('sky') ? 0.6 : 0) + (r.sun ? r.sun.k * (r.sun.open || 0) * SUNEYE : 0);
+    const day1 = Math.min(1, day.level * 1.6); eyeTo = EXPO * (r.spec.bright || 1) * (r.spec.night ? r.spec.night + (1 - r.spec.night) * day1 : 1) * Math.min(3.4, Math.max(0.62, Math.pow(Math.max(budget, 0.02), -0.62)));
     if (calm || still || now === true) { renderer.toneMappingExposure = eyeTo; return; }
     cancelAnimationFrame(eyeRaf);
     (function ease() { const d = eyeTo - renderer.toneMappingExposure; renderer.toneMappingExposure += d * 0.07; draw();
@@ -1925,6 +1925,36 @@ function linesFor(h) {
       bulb: ['A bare bulb on a wire', lampLine('wall', 'On. He wired it himself. Don’t touch the wire where the cloth’s worn through.', 'Out. He sees better without it. You don’t.')]
     },
     // the laboratory (tools/lab_bake.py): rooms.js's words; from `leyden` down, drafts for Marie (1 Jan 2027)
+    dining: {
+      peacock: ['A stuffed peacock on a marble pedestal, tail down. The plate says LORD BYRON', ['Lord Byron. He was beautiful, he was unbearable, and he screamed under my window for eleven years. I miss him most mornings.', 'Real feathers, all his own. He dropped them every August, and I kept every one.', 'They say peacock feathers in the house bring bad luck. By the time anybody told me, it was a bit late.']],
+      gong: ['The dinner gong', () => { h.tone(98, 3.2, 'sine', 0.09, 92); h.tone(147, 2.6, 'sine', 0.05, 143); h.tone(233, 1.8, 'triangle', 0.025, 228); h.noise(0.5, 900, 0.03); say(pick('gong', ['Dinner. Nobody’s cooked, but it’s nice to be asked.', 'They can hear that in the attic. They can hear it in Copp’s Hill.', 'Once for dinner. Twice for fire. Three times and we count the guests.'])); }],
+      places: ['The table, laid for ten', ['Ten places. We had thirteen once, in 1911. We don’t set thirteen any more.', 'Forks on the left, knives on the right, and nobody touches anything until I’ve sat down.', 'Work from the outside in. That’s cutlery. It’s also autopsies.']],
+      placecard: ['A card at the head of the table: Reserved', ['Reserved. I can’t tell you who for. I can tell you they’re late.']],
+      headchair: ['The chair at the head of the table', ['The head of the table. You may look at it.', 'I keep that place laid. It’s only manners.']],
+      footchair: ['The chair at the foot of the table', ['Mine. I like to see the door.']],
+      chairs: ['The dining chairs, in green leather', ['Green leather. It wipes clean. That’s the whole reason.', 'Somebody’s pushed their chair back and gone. I lay the place anyway.']],
+      cloche: ['A silver dish cover', () => { h.tone(1320, 0.9, 'sine', 0.03, 1310); say(pick('cloche', ['Leave the lid on. It’s resting.', 'It’s hot. It was hot an hour ago, too. I don’t ask.', 'Somebody’s supper. Or somebody.'])); }],
+      epergne: ['A silver centrepiece, with fruit', ['An épergne. You put it in the middle so you can’t see the person you’re not speaking to.', 'Peaches, plums and grapes. The feathers are the only part that won’t spoil.']],
+      candelabra: ['Two candelabra', lampLine('candle', 'Everybody looks better by candlelight. Some of us insist on it.', 'Out. Mind the wax on the damask.')],
+      gasolier: ['The gasolier', lampLine('gas', 'Up it goes. Now you can see what you’re eating.', 'Down. Some dishes want to be met in the dark.')],
+      sconce: ['A gas bracket by the chimney glass', lampLine('sconce', 'Lit. He glares in this light. That’s the bird, not the portrait. There isn’t a portrait.', 'Out.')],
+      fire: ['The fire', lampLine('fire', 'Lit. The guest nearest the fire gets the soup hot and the back scorched.', 'Out. It’ll hold its heat through the fish.')],
+      mantel: ['A chimneypiece in green marble', ['Green marble, from Connecticut. The stone’s called serpentine. Put your hand on it. It’s always cold.']],
+      mirrorframe: ['A tall glass over the fire', ['It doubles the candles, and it doubles the company. Count the guests in the room, not in the glass.']],
+      vase: ['Peacock feathers in a vase', ['More of Lord Byron. There was a great deal of him.']],
+      clock: ['A black slate clock', () => { h.tone(1046, 0.5, 'sine', 0.03, 1040); say('Dinner’s at eight. It’s been nearly eight for some time.'); }],
+      sideboard: ['A mahogany sideboard with a looking glass in it', ['It came in through the window in 1874, with six men and a good deal of language. It isn’t going out.', 'The middle drawer sticks. Good. Leave it sticking.']],
+      tureen: ['A china soup tureen', ['Soup. It’s always soup first. You learn a lot about a person from how they look at the soup.']],
+      decanters: ['Two decanters and the small glasses', ['Sherry on the left. The other’s claret, and it was a gift, so I’d let somebody else try it first.']],
+      platepile: ['Blue and white plates', ['The good plates. If you drop one I won’t be cross. I’ll be quiet. You’d rather I was cross.']],
+      wallplates: ['Four plates hung on the wall', ['They’re hung up because they’re chipped. Turn them round and every one of them has a story and a date.']],
+      palm: ['A palm on a stand', ['A Kentia. It came through that window from the glasshouse for one party, and it’s never gone home.', 'You can hide a whole person behind a palm. I’ve watched it done.']],
+      console: ['A side table', ['For the dishes coming in from the pantry, and the ones going back untouched.']],
+      tantalus: ['A teapot, a jug and the dessert plates', ['For afterward. If everybody’s still here, there’s afterward.']],
+      carpet: ['The carpet, all feathers and eyes', ['A hundred and something eyes in that carpet. They’re all very discreet.']],
+      curtain: ['Velvet curtains', ['Peacock velvet. It holds the smell of every dinner since 1890. You can still find the oysters.']],
+      window: ['The window, into the glasshouse', ['The glasshouse is on the other side. If a leaf taps on the glass during the fish, be polite and don’t let it in.']]
+    },
     lab: {
       ring: ['An iron ring let into the flagstones by the slab, with a chain and an open shackle', ['For the subjects who wake up early. It happens more than the textbooks admit.', 'Bolted through the flagstones into the bedrock. Nobody has pulled one out yet. Several have tried.', 'Open, you’ll notice. I always leave them open. It’s a courtesy.'], () => h.noise(0.3, 900, 0.05)],
       chalkboard: ['A chalkboard: the Subject’s tally', ['My tally. The frame, the works, and a good coat. The coat comes last.']],
