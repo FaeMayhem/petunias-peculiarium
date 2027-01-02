@@ -224,7 +224,7 @@ A flat version of all this is already working in the `roku-link` repo: `channel/
 
 ## Petunia's lines
 
-**Approved by Marie, 2 January 2027:**
+All approved by Marie, 2 January 2027. Use them as written. Petunia never says outright that she misses her aunt.
 
 - The deck: "Seventy-eight pictures and a great deal of nerve. I counted them twice. The second time there were seventy-nine."
 - The empty chair: "Sit, if you must. It will tell you something you already knew, and you'll thank it."
@@ -236,9 +236,6 @@ A flat version of all this is already working in the `roku-link` repo: `channel/
 - Paws from under something: "Don't put your hand down there. I don't say that about most things in this house."
 - A cat on the mantel: "He knows he's not allowed up there. That's why he's up there."
 - Tommy and the tentacle: "They've never been introduced. I think it's going rather well."
-
-**New drafts, not approved yet.** They come from what Marie said about Petunia and her aunt. Petunia never says outright that she misses her.
-
 - The cards on the small table: "I like the pictures. I don't ask them anything."
 - The same, second tap: "My aunt would have had your fortune done before your coat was off. I'm only tidying."
 - The Star: "That one's always on top. I've stopped putting it back."
@@ -249,8 +246,7 @@ A flat version of all this is already working in the `roku-link` repo: `channel/
 
 ## For Marie to decide
 
-1. The seven new drafts above.
-2. Where Madame Verdigris came from. Suggested, not agreed: she turned up with the deck, and the cabinet is wider than the stairs.
+1. Where Madame Verdigris came from. Suggested, not agreed: she turned up with the deck, and the cabinet is wider than the stairs.
 
 ## When a part is done
 
