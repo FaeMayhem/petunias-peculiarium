@@ -167,7 +167,7 @@ async function main(firstRoom) {
   const draw = () => { dirty = true; if (!raf) raf = requestAnimationFrame(frame); };
   function frame(now) {
     raf = 0; if (!dirty || !R) return; dirty = false; place(); if (R.skyPanels) R.skyPanels(); if (R.nearDue) nearShot(R); renderer.render(scene, camera); frames++;
-    if (R.walk) stride(now); if (R.turn) turning(now);
+    if (R.walk) stride(now); if (R && R.turn) turning(now); if (R && R.wind) R.wind.wake();
   }
   let pos = new THREE.Vector3(), yaw = 0, pitch = 0, zoom = 1, home = new THREE.Vector3(), yaw0 = 0, pitch0 = 0;
   function lens() {
@@ -392,7 +392,7 @@ async function main(firstRoom) {
     if (info.lights.L_fire) fire(r);
     shineSetup(r);
     walking(r); if (info.climb) climbing(r);
-    taps(r);
+    taps(r); if (spec.wind) breezes(r);
     lampsPanel(r);
     R = r; standAt(arrival(r, arriveKey)); if (r.climb) r.climb.arrive(arriveKey);
     r.frontier = {}; Object.entries(spec.doors || {}).forEach(([k, d]) => { r.frontier[k] = d; });
@@ -438,6 +438,73 @@ async function main(firstRoom) {
     };
     r.goTo = function (x, z, then) { r.go(1); if (then) then(); return true; };
     st.state = () => ({ s: +st.s.toFixed(2), total: +total.toFixed(2), moving: st.to != null, y: +pos.y.toFixed(2) });
+  }
+  /* ---------- a window that opens, and curtains in the real Boston wind (1 Jan 2027; Marie: "in breezy weather, the curtains have different responses to a light breeze
+     or a gale force"). A room with `wind` in house.json. Nothing is baked again: when the room has loaded, the lower sash's bars and the curtains are lifted out of the room's
+     own mesh, corner for corner, with the colour and light they were baked with. The sash slides up behind the upper one on a tap; the curtains hang from their pole and
+     are moved by the wind's real speed and bearing (the weather the sky already fetches), strongly when it blows at the window, a flutter when it blows across, hardly
+     at all in the lee. NOTHING MOVES UNLESS THE WINDOW IS OPEN AND THE CURTAINS ARE IN VIEW: the loop stops itself otherwise, and looking back starts it. Calm motion: the
+     sash moves at once and the curtains hang still. `?window=open` starts it open; `?wx=code,cloud,snow,mph,bearing` sets the wind. ---------- */
+  function breezes(r) {
+    const W = r.spec.wind, prims = []; r.root.traverse(o => { if (o.isMesh && o.geometry.index && o.geometry.attributes.uv && r.painted.some(p => p[0] === o)) prims.push(o); });
+    const inb = (p, b, m) => p.x > b[0] - m && p.x < b[1] + m && -p.z > b[2] - m && -p.z < b[3] + m && p.y > b[4] - m && p.y < b[5] + m, v3 = [0, 1, 2].map(() => new THREE.Vector3()), cen = new THREE.Vector3();
+    function take(o, test) {                                               // the triangles of one mesh that pass the test, in the room's own space; the mesh keeps the rest
+      const g = o.geometry, P = g.attributes.position, U = g.attributes.uv, N = g.attributes.normal, I = g.index, keep = [], out = []; o.updateMatrixWorld();
+      for (let t = 0; t < I.count; t += 3) { const ids = [I.getX(t), I.getX(t + 1), I.getX(t + 2)]; ids.forEach((i, k) => v3[k].fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld));
+        if (test(v3)) out.push(ids.map((i, k) => ({ p: v3[k].clone(), u: [U.getX(i), U.getY(i)], n: N ? [N.getX(i), N.getY(i), N.getZ(i)] : [0, 1, 0] }))); else keep.push(...ids); }
+      if (out.length) g.setIndex(keep); return out;
+    }
+    function made(tris, src, moving) {
+      const n = tris.length * 3, P = new Float32Array(n * 3), U = new Float32Array(n * 2), N = new Float32Array(n * 3); let k = 0;
+      tris.forEach(t => t.forEach(c => { P.set([c.p.x, c.p.y, c.p.z], k * 3); U.set(c.u, k * 2); N.set(c.n, k * 3); k++; }));
+      const g = new THREE.BufferGeometry(), pa = new THREE.BufferAttribute(P, 3); if (moving) pa.setUsage(THREE.DynamicDrawUsage); g.setAttribute('position', pa); g.setAttribute('uv', new THREE.BufferAttribute(U, 2)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3));
+      const m = new THREE.Mesh(g, src.material), e = r.painted.find(q => q[0] === src); m.frustumCulled = !moving; r.root.add(m); r.disposables.push(g); if (e) r.painted.push([m, e[1], e[2]]); return m;
+    }
+    // the lower sash: every bar inside the frame is cut at the meeting rail; what is below it moves
+    const S = W.sash, mid = W.mid, lerp = (a, b, t) => ({ p: a.p.clone().lerp(b.p, t), u: [a.u[0] + (b.u[0] - a.u[0]) * t, a.u[1] + (b.u[1] - a.u[1]) * t], n: a.n });
+    const cut = (tri, below) => { const o = []; for (let i = 0; i < 3; i++) { const a = tri[i], b = tri[(i + 1) % 3], ia = below ? a.p.y <= mid : a.p.y >= mid, ib = below ? b.p.y <= mid : b.p.y >= mid; if (ia) o.push(a); if (ia !== ib) o.push(lerp(a, b, (mid - a.p.y) / (b.p.y - a.p.y))); } const t = []; for (let i = 1; i + 1 < o.length; i++) t.push([o[0], o[i], o[i + 1]]); return t; };
+    const inside = v => { cen.copy(v[0]).add(v[1]).add(v[2]).multiplyScalar(1 / 3); return v.every(q => inb(q, S, 0.004)) && inb(cen, S, -0.004); };
+    let sash = null; const sgn = W.normal[0] || 0, sgz = -(W.normal[1] || 0);
+    prims.forEach(o => { const got = take(o, inside); if (!got.length) return; const lo = got.flatMap(t => cut(t, true)), hi = got.flatMap(t => cut(t, false)), copy = (t, dx, dy, dz) => t.map(c => ({ p: c.p.clone().add(new THREE.Vector3(dx, dy, dz)), u: c.u, n: c.n }));
+      const rail = lo.filter(t => t.every(c => c.p.y >= mid - 0.03)), along = c => W.normal[0] ? -c.p.z : c.p.x, stile = lo.filter(t => !rail.includes(t) && t.every(c => Math.abs(along(c) - W.t) < 0.03));
+      const extra = [...rail.map(t => copy(t, 0, -(mid - 0.026 - S[4]), 0)), ...[-1, 1].flatMap(sd => stile.map(t => W.normal[0] ? copy(t, 0, 0, -sd * (W.w / 2 - 0.024)) : copy(t, sd * (W.w / 2 - 0.024), 0, 0)))];
+      if (hi.length) made(hi, o, false); const m = made(lo.concat(extra), o, false); m.position.set(sgn * 0.024, 0, sgz * 0.024); (sash = sash || []).push(m); });
+    // the curtains
+    const count = (o, test) => { const P = o.geometry.attributes.position, I = o.geometry.index; let n = 0; o.updateMatrixWorld(); for (let t = 0; t < I.count; t += 3) { for (let k = 0; k < 3; k++) v3[k].fromBufferAttribute(P, I.getX(t + k)).applyMatrix4(o.matrixWorld); if (test(v3)) n++; } return n; };
+    const curtains = []; (W.curtains || []).forEach((b, ci) => { const test = v => v.every(q => inb(q, b, 0)), best = prims.map(o => [count(o, test), o]).sort((x, y) => y[0] - x[0])[0];      // the cloth is the one material with most of itself in the box; the pole, its rings and the wall behind stay where they are
+      [best && best[0] > 50 ? best[1] : null].forEach(o => { if (!o) return; const got = take(o, test); if (!got.length) return; const m = made(got, o, true), base = m.geometry.attributes.position.array.slice(); let top = -1e9, bot = 1e9; for (let i = 1; i < base.length; i += 3) { top = Math.max(top, base[i]); bot = Math.min(bot, base[i]); }
+      m.geometry.computeBoundingBox(); curtains.push({ m, base, top, bot, ph: ci * 2.1, box: m.geometry.boundingBox.clone().expandByScalar(0.9) }); }); });
+    const st = r.wind = { open: 0, to: 0, raf: 0, t: 0, clock: 0, last: 0, posed: false, parts: { sash: sash ? sash.length : 0, curtains: curtains.length, tris: curtains.reduce((a, c) => a + c.base.length / 9, 0) } };
+    const fr = new THREE.Frustum(), m4 = new THREE.Matrix4(), seen = () => { camera.updateMatrixWorld(); fr.setFromProjectionMatrix(m4.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); return curtains.some(c => fr.intersectsBox(c.box)); };
+    const air = () => { const w = wxNow || {}, mph = Math.max(0, +w.wind_speed_10m || 0), from = w.wind_direction_10m == null ? 270 : +w.wind_direction_10m, a = (from - (W.heading || 0)) * Math.PI / 180, into = Math.max(0, Math.cos(a)), cross = Math.abs(Math.sin(a));
+      return { mph, from, into, cross, amp: (W.cloth || 1) * 1.5 * (1 - Math.exp(-Math.pow(mph / 24, 1.4))) * Math.max(0.14, into, 0.4 * cross) }; };
+    st.air = air;
+    function pose(t, A, a) {
+      const om = 1.1 + a.mph / 9, gust = 0.55 + 0.45 * (0.5 + 0.5 * Math.sin(0.31 * t) * Math.sin(0.73 * t + 1) + 0.25 * Math.sin(1.9 * t + 4)), Ag = A * Math.max(0.2, gust), nx = W.normal[0] || 0, nz = -(W.normal[1] || 0);
+      curtains.forEach(c => { const P = c.m.geometry.attributes.position, arr = P.array, B = c.base, span = Math.max(0.1, c.top - c.bot), ph = om * t + c.ph;
+        for (let i = 0; i < B.length; i += 3) { const x = B[i], y = B[i + 1], z = B[i + 2], h = Math.min(1, Math.max(0, (c.top - y) / span)), w = h * Math.sqrt(h) * 1.0, u = nx ? z : x;
+          let dn = Ag * w * (a.into * (0.6 + 0.4 * Math.sin(ph - 2.5 * h)) + (1 - a.into) * 0.5 * Math.sin(ph * 1.3 - 3 * h + u * 4)) + Ag * 0.12 * w * Math.sin(ph * 2.7 + u * 14 - h * 6); if (dn < -0.05 * w) dn = -0.05 * w;
+          const du = Ag * 0.28 * w * Math.sin(ph * 0.8 + h * 2 + c.ph), up = Math.min(0.5 * Math.abs(dn), 0.35 * span * h) * h;
+          arr[i] = x + nx * dn + (nx ? 0 : du); arr[i + 1] = y + up; arr[i + 2] = z + nz * dn + (nx ? du : 0); }
+        P.needsUpdate = true; }); st.posed = A > 0;
+    }
+    const rest = () => { curtains.forEach(c => { c.m.geometry.attributes.position.array.set(c.base); c.m.geometry.attributes.position.needsUpdate = true; }); st.posed = false; };
+    const slide = () => { const e = st.open * st.open * (3 - 2 * st.open); (sash || []).forEach(m => { m.position.y = (W.travel || 0.6) * e; }); };
+    function tick(now) {
+      st.raf = 0; if (R !== r || document.hidden) return; const dt = st.t ? Math.min(0.06, (now - st.t) / 1000) : 0.016; st.t = now; let go = false;
+      if (st.open !== st.to) { st.open = calm || still ? st.to : Math.max(0, Math.min(1, st.open + Math.sign(st.to - st.open) * dt / 0.9)); slide(); go = st.open !== st.to; draw(); }
+      const a = air(), A = a.amp * st.open;
+      if (A > 0.003 && !calm && !still && seen()) { st.clock += dt; if (now - st.last > 30) { st.last = now; pose(st.clock, A, a); draw(); } go = true; }
+      else if (st.posed && A <= 0.003) { rest(); draw(); }
+      if (go) st.raf = requestAnimationFrame(tick); else st.t = 0;
+    }
+    st.wake = () => { if (!st.raf && (st.open !== st.to || (st.open > 0 && !calm && !still))) st.raf = requestAnimationFrame(tick); };
+    const BEAU = a => a.mph < 1 ? 'Not a breath out there.' : a.mph < 8 ? 'A light breeze. The curtains will hardly trouble themselves.' : a.mph < 19 ? 'A fair breeze. It will air the place.' : a.mph < 32 ? 'That is a stiff wind. Hold on to anything you are fond of.' : 'A gale. I shall give it one minute, for the drama.';
+    st.set = open => { st.to = open ? 1 : 0; st.wake(); if (calm || still) { st.open = st.to; slide(); if (!st.to) rest(); else pose(0.8, air().amp, air()); draw(); } };
+    st.toggle = () => { const open = !st.to; st.set(open); say(open ? 'Up goes the sash. ' + BEAU(air()) : 'Down again. The street can stay outside.', r.SAY.window && r.SAY.window[0]); };
+    if (r.SAY.window && sash) { const was = r.SAY.window; r.SAY.window = [was[0], st.toggle, was[2], was[3]]; }
+    st.state = () => ({ open: +st.open.toFixed(2), moving: st.posed && seen(), seen: seen(), clock: +st.clock.toFixed(2), ...st.parts, air: air() });
+    if (q.get('window') === 'open') st.set(true);
   }
   /* into the next room by a dissolve: the last picture of this room stays up while the next is fetched, then fades off the new one */
   let ghostEl = null;
@@ -1183,7 +1250,7 @@ async function main(firstRoom) {
   // the bar's Out: through this room's own way out (`out` in house.json), walking there as if you'd tapped it
   const leave = () => { const k = R && R.spec.out; if (k && R.spec.doors[k]) through(k, R.spec.doors[k]); };
   const keys = () => keyRing(R && R.id, id => { if (busy) return; busy = true; $('pb-dark').classList.add('on'); enter(id).then(() => { busy = false; }, () => { busy = false; location.href = 'lab/house.html?room=' + id; }); });
-  window.__pb = { leave, shown: a => R.shown(a), keys: mine ? keys : null, sunAt, enter, through, rooms: () => Object.keys(house.rooms), current: () => R && R.id, seen: () => R.seen, flameSaw: () => R.flameSaw, way: () => R && R.way, look: () => lookAt(R), on: () => R.on, set, go: d => R.go(d), bank: b => bank(R, b), shine: () => shine(R), draw, tap, under, boxes: () => R.boxes, SAY: () => R.SAY, prop: k => R.props.find(p => p.k === k), size: () => R.info.size, use: id => R.use(id), straighten, grid: () => R.grid, goTo: (x, z) => R.goTo(x, z), walking: () => !!(R && R.walk), busy: () => busy, climb: () => R && R.climb && R.climb.state(), softTo,
+  window.__pb = { leave, shown: a => R.shown(a), keys: mine ? keys : null, sunAt, enter, through, rooms: () => Object.keys(house.rooms), current: () => R && R.id, seen: () => R.seen, flameSaw: () => R.flameSaw, way: () => R && R.way, look: () => lookAt(R), on: () => R.on, set, go: d => R.go(d), bank: b => bank(R, b), shine: () => shine(R), draw, tap, under, boxes: () => R.boxes, SAY: () => R.SAY, prop: k => R.props.find(p => p.k === k), size: () => R.info.size, use: id => R.use(id), straighten, grid: () => R.grid, goTo: (x, z) => R.goTo(x, z), walking: () => !!(R && R.walk), busy: () => busy, climb: () => R && R.climb && R.climb.state(), softTo, wind: () => R && R.wind && R.wind.state(), windSet: o => R && R.wind && R.wind.set(o),
     state: () => ({ room: R && R.id, on: { ...R.on }, banked: R.banked, at: [+pos.x.toFixed(2), +pos.z.toFixed(2)], yaw, frames, running: !!R.timer, tris: R.tris, day: { level: +day.level.toFixed(3), alt: +day.alt.toFixed(1), cloud: day.cloud }, sun: R.sun ? { k: +R.sun.k.toFixed(3), alt: +(R.sun.alt || 0).toFixed(1), facing: +(R.sun.c || 0).toFixed(2), open: R.sun.open, bounce: +R.sun.bounce.toFixed(2) } : null, panels: R.panels.map(p => p.el.style.visibility), held: { geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures } }),
     stand: (x, y, z, yw, p) => { pos.set(x, z, -y); yaw = yw; pitch = p; draw(); }, view: (y, p) => { yaw = y; pitch = p; draw(); }, hours: hoursNow, renderer, scene, camera };
   void r0;
