@@ -103,7 +103,19 @@ Give each room a list of perches in its `spots`: where, which way the cat faces,
 - The kitchen's tentacle is a flat picture at present. To throw and catch it needs a real one, like the glasshouse's `loose_tentacle`.
 - It never grabs him.
 
-Under calm motion, both become a before and an after: Tommy on the tree, then Tommy in the wing chair looking dignified.
+### The cats bring the tentacle toys
+
+Marie, 2 January: the tentacle could have "some fun playing with catnip mice in the same way the cats do", and "the cats can bring toys to the tentacle to play with them."
+
+- **The toys:** three catnip mice sewn from scraps (grey wool, brown tweed, plum velvet) with string tails, and the red yarn. They're real things that lie about the house. Each one is in one place at a time, and that place is remembered.
+- **Bringing one:** the visitor finds a mouse lying beside the floor drain, with a cat sitting next to it, waiting. Tommy drops his and bats it about himself first. Yin leaves hers a foot away and watches from a distance. Vesalius sets his down exactly at the edge.
+- **The tentacle with a mouse:** it does what a cat does with one. It pokes the mouse, pats it, and snatches its tip back. Then it grabs it, rubs it all along itself, rolls over on the flags with the mouse held tight, and lies there limp and happy for a moment. Then it tosses it to whichever cat is there, and they play as in the yarn game.
+- **Afterwards:** sometimes it takes the mouse down the drain. That mouse comes back up on a later visit, damp, laid neatly by the drain. Toys are never lost for good.
+- A visitor can tap a mouse to throw it to the drain or to a cat. One tap, no aiming.
+- As with the yarn, food and the things it brings come first, and nothing runs unless someone is watching.
+- The tentacle's rolling needs the real 3D arm. Don't try it with the flat picture.
+
+Under calm motion, all of these become a before and an after: Tommy on the tree, then Tommy in the wing chair looking dignified.
 
 Real cat sounds only, recorded ones with a licence, and quiet. Marie wants realistic sound in the 3D house. She's happy to download sounds if you give her direct links.
 
@@ -220,6 +232,10 @@ A flat version of all this is already working in the `roku-link` repo: `channel/
 - The cat tree: "It was meant to be one shelf."
 - Tommy's dish: "He's eaten two bites. That's supper. Don't argue with him, I've tried."
 - Yin: "You may look. That's the arrangement."
+- Tommy, after the canary: "He's been planning that all week."
+- Paws from under something: "Don't put your hand down there. I don't say that about most things in this house."
+- A cat on the mantel: "He knows he's not allowed up there. That's why he's up there."
+- Tommy and the tentacle: "They've never been introduced. I think it's going rather well."
 
 **New drafts, not approved yet.** They come from what Marie said about Petunia and her aunt. Petunia never says outright that she misses her.
 
@@ -227,15 +243,13 @@ A flat version of all this is already working in the `roku-link` repo: `channel/
 - The same, second tap: "My aunt would have had your fortune done before your coat was off. I'm only tidying."
 - The Star: "That one's always on top. I've stopped putting it back."
 - Where the deck came from: "It was on the table one morning. I've asked everyone in the house. I've asked some of them twice."
-- Tommy, after the canary: "He's been planning that all week. Caruso has been planning it longer."
-- Paws from under something: "Don't put your hand down there. I don't say that about most things in this house."
-- A cat on the mantel: "He knows he's not allowed up there. That's why he's up there."
-- Tommy and the tentacle: "They've never been introduced. I think it's going rather well."
+- The tentacle with a catnip mouse: "Catnip isn't supposed to work on those. I've made a note."
+- A mouse left by the drain: "That's a present. Not for us."
 - Madame Verdigris: "Springs, a bellows, and a very good wig. I've had the back off her. There's nothing in there that could know about Tuesday."
 
 ## For Marie to decide
 
-1. The nine new drafts above.
+1. The seven new drafts above.
 2. Where Madame Verdigris came from. Suggested, not agreed: she turned up with the deck, and the cabinet is wider than the stairs.
 
 ## When a part is done
