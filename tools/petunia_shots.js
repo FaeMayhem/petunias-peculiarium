@@ -13,7 +13,7 @@ const VIEWS = { front: [0, 0.04, 3.9], tq: [0.7, 0.06, 3.9], side: [1.57, 0.05, 
   const page = await ctx.newPage(); page.on('pageerror', e => console.log('PAGE ERROR', e.message)); page.on('console', m => { if (m.type() === 'error') console.log('console:', m.text()); });
   await page.goto('lab/petunia-3d.html' + (Q ? '?' + Q : '')); await page.waitForFunction(() => window.__p3, null, { timeout: 120000 });
   await page.addStyleTag({ content: '.p3-bar, #p3-say, #p3-num, #pec-nb, [data-pec-fs], .pec-bar { display: none !important; }' });
-  if (process.env.POSE) await page.evaluate(p => { const b = window.__p3.bones(); for (const [k, r] of Object.entries(JSON.parse(p))) if (b[k]) { b[k].rotation.x += r[0]; b[k].rotation.y += r[1]; b[k].rotation.z += r[2]; } }, process.env.POSE);
+  if (process.env.POSE) await page.evaluate(p => { const b = window.__p3.bones(); for (const [k, r] of Object.entries(JSON.parse(p))) { const o = b[k] || b[k.replace(/\./g, '')]; if (o) { o.rotation.x += r[0]; o.rotation.y += r[1]; o.rotation.z += r[2]; } } }, process.env.POSE);
   console.log(JSON.stringify(await page.evaluate(() => window.__p3.state())));
   for (const [n, v] of Object.entries(VIEWS)) { await page.evaluate(v => window.__p3.set(v[0], v[1], v[2]), v); await page.waitForTimeout(700); await page.screenshot({ path: path.join(OUT, n + '.png') }); }
   await browser.close(); await site.close();
