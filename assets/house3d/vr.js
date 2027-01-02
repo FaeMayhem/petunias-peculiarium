@@ -19,7 +19,9 @@
    - THE CARD shows whatever the page says in `#pb-say` (it watches that box; nothing in house.js knows about it). Four sizes, remembered.
    - THE PAGE'S OWN CLOCKWORK. Headset browsers stop the page's requestAnimationFrame while the goggles are on. The page's frame is called from
      the headset's frames here, and anything else waiting on requestAnimationFrame (the eye opening in the dark, the lights dipping) is run from
-     the headset's frames too, once it is plain the browser isn't running them (`pump`). A simulated headset does run them, so nothing is run twice.
+     the headset's frames too, once it is plain the browser isn't running them (`pump`). A simulated headset does run them, so nothing is run twice;
+     and so `pump` itself has NEVER been run by a test (the simulator drives its own frames through the page's, and stops dead if they are held).
+     If walking works on the real Quest but the room stays too dark or too bright after a lamp is switched, look at `pump` first.
    - LIGHTER FOR TWO EYES (`SET`): a smaller picture, sharp only in the middle (fixed foveation), the cheaper of the page's own ways of
      drawing a room (`setWay`), and the mirror (below). `light` is what she gets first.
    - THE FLAT TRICKS, checked for two eyes:
@@ -180,9 +182,9 @@ export default function vr(H) {
     if (Math.abs(x) < 0.3) stick = 0; else if (!stick && Math.abs(x) > 0.7) { stick = 1; press(x < 0 ? 'left' : 'right'); } }
 
   /* ---------- the page's own clockwork, run from the headset's frames ---------- */
-  const raf0 = window.requestAnimationFrame, caf0 = window.cancelAnimationFrame, render0 = renderer.render; let pend = new Map(), native = 0, inFrame = false, t0 = 0; const held = q.get('vrpump') === '1';
+  const raf0 = window.requestAnimationFrame, caf0 = window.cancelAnimationFrame, render0 = renderer.render; let pend = new Map(), native = 0, inFrame = false, t0 = 0;
   function takeOver() {
-    window.requestAnimationFrame = cb => { const id = raf0.call(window, t => { if (!pend.has(id)) return; native++; pend.delete(id); if (!held) cb(t); }); pend.set(id, cb); return id; };
+    window.requestAnimationFrame = cb => { const id = raf0.call(window, t => { if (!pend.has(id)) return; native++; pend.delete(id); cb(t); }); pend.set(id, cb); return id; };
     window.cancelAnimationFrame = id => { pend.delete(id); caf0.call(window, id); };
     renderer.render = function (s, c) { if (state.on && !inFrame && c === camera) return; return render0.call(renderer, s, c); };   // the page's own frame, if the browser still runs it, must not draw into the goggles between their frames
   }
@@ -221,8 +223,7 @@ export default function vr(H) {
       renderer.xr.setReferenceSpaceType('local'); renderer.xr.setFramebufferScaleFactor(S.scale); renderer.xr.enabled = true; await renderer.xr.setSession(s); try { renderer.xr.setFoveation(S.fov); } catch (e) {}
       session = s; s.addEventListener('end', stop);
     } catch (e) { renderer.xr.enabled = false; note('the headset wouldn’t start: ' + String(e && e.message || e).slice(0, 90)); H.say('The goggles wouldn’t start. ' + String(e && e.message || e).slice(0, 90)); return; }
-    state.on = true; state.pump = q.get('vrpump') === '1';                       // ?vrpump=1: behave as a real headset's browser does, for the simulated one
-     native = 0; t0 = performance.now(); head.got = false; lastR = null; frameNo = 0; walk = null; kick = 0; fpsN = 0; fpsAt = last = t0; state.hops = state.pulls = 0;
+    state.on = true; state.pump = false; native = 0; t0 = performance.now(); head.got = false; lastR = null; frameNo = 0; walk = null; kick = 0; fpsN = 0; fpsAt = last = t0; state.hops = state.pulls = 0;
     scene.add(rig); rig.add(camera); camera.add(fade); scene.add(belt.m, card.m); hands.forEach(h => scene.add(h.dot)); belt.paint(); belt.due = true;
     takeOver(); raf0.call(window, () => { native++; });      // one plain frame asked of the browser: if it never comes, the browser has stopped the page's frames (see `pump`)
     renderer.setAnimationLoop(loop); if (btn) btn.textContent = 'Leave VR'; H.touched();
