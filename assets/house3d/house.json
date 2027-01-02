@@ -664,7 +664,8 @@
      "label": "The back of the cupboard: out to the hall"
     },
     "ppdoor": {
-     "page": "private",
+     "to": "private",
+     "at": "door",
      "label": "A door marked P. P., private",
      "own": true
     }
@@ -1482,6 +1483,62 @@
     [
      "urn",
      "The urn"
+    ]
+   ]
+  },
+  "private": {
+   "dir": "assets/private-baked/",
+   "v": "?v=1",
+   "name": "Petunia’s rooms",
+   "first": "door",
+   "page": "private",
+   "wait": "P. P., private…",
+   "lamps": {
+    "sconce": "Gas brackets",
+    "candle": "Candles",
+    "lamp": "Desk lamp"
+   },
+   "lit": [
+    "candle",
+    "lamp"
+   ],
+   "doors": {
+    "door": {
+     "to": "society",
+     "at": "ppdoor",
+     "label": "The door, back to the Society room"
+    }
+   },
+   "arrive": {
+    "door": "door"
+   },
+   "out": "door",
+   "bright": 1.2,
+   "open": "private",
+   "flat": [
+    [
+     "door",
+     "From the door: the bed"
+    ],
+    [
+     "toilette",
+     "Her toilette"
+    ],
+    [
+     "wardrobe",
+     "The wardrobe, and her gowns"
+    ],
+    [
+     "window",
+     "The window"
+    ],
+    [
+     "desk",
+     "Her desk"
+    ],
+    [
+     "pip",
+     "Pip"
     ]
    ]
   },

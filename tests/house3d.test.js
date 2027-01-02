@@ -378,9 +378,11 @@ test('if the 3D gives out part way, the pictures take over', async () => {
   try { await q.goto(PAGE); await ready(q, 'parlor'); await q.evaluate(() => window.__pb.renderer.getContext().getExtension('WEBGL_lose_context').loseContext()); await q.locator('#pb-flat img').waitFor(); assert.match(await q.locator('#pb-say').textContent(), /pictures/); } finally { await v.close(); }
 });
 test('Petunia stands under her dust sheet in her own rooms, and answers', async () => {
-  const v = await T.visitor(house, 'phone', Object.assign({ 'pec-curator': '1' }, HOLDER)), q = v.page;
-  try { await q.goto('/index.html?room=private'); await picture(q, 'private'); const b = q.locator('.rm-hot[aria-label="Petunia, under a dust sheet"]'); await b.waitFor({ state: 'attached' }); await q.waitForFunction(() => { const i = document.querySelector('.rm-sheeted img'); return i && i.naturalWidth > 0; });
-    const was = await q.locator('.rm-sheeted img').getAttribute('src'); await b.evaluate((e) => e.click()); await q.waitForTimeout(300); assert.notEqual(await q.locator('.rm-sheeted img').getAttribute('src'), was); assert.deepEqual(v.seen.errors, []); assert.deepEqual(v.seen.missing, []); } finally { await v.close(); }
+  const v = await T.visitor(house, 'phone', Object.assign({ 'pec-curator': '1' }, HOLDER)), q = v.page, say = () => q.locator('#pb-say').textContent(), use = (k) => q.evaluate((k) => { document.getElementById('pb-say').textContent = ''; window.__pb.use(k); }, k);
+  try { await q.goto('/index.html?room=private', { waitUntil: 'commit' }); await at3d(q, 'private'); await q.waitForFunction(() => window.__pb.boxes().some((b) => b.k === 'sheeted')); await use('sheeted'); assert.ok((await say()).length > 10);
+    for (const k of ['bed', 'cuff', 'skull', 'dressing', 'cage', 'moths', 'lava']) { await use(k); assert.ok((await say()).length > 10, k); } await use('desk'); assert.match(await q.locator('.pb-card').textContent(), /backstage/); await q.keyboard.press('Escape'); await use('wardrobe'); assert.match(await q.locator('.pb-card').textContent(), /Push past the gowns/); await q.keyboard.press('Escape');
+    await use('door'); await ready(q, 'society'); await use('ppdoor'); await ready(q, 'private'); assert.deepEqual(v.seen.errors, []); assert.deepEqual(v.seen.missing, []); } finally { await v.close(); }
+  const w = await T.visitor(house, 'phone', HOLDER); try { await w.page.goto('/lab/house.html?room=private'); await w.page.waitForTimeout(5000); assert.notEqual(await w.page.evaluate(() => window.__pb && window.__pb.current && window.__pb.current()), 'private', 'Petunia’s rooms are hers alone'); } finally { await w.close(); }
 });
 
 test('the glasshouse: watering, seeds that come up, the lantern for the tunnels, the great arm, and what the old one kept', async () => {
