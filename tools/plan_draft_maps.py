@@ -4,11 +4,11 @@ import matplotlib; matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib.patches import Rectangle, Circle, FancyArrow, Polygon
 out = sys.argv[1]; P = json.load(open(sys.argv[2] if len(sys.argv) > 2 else 'assets/house-plan/draft/plan.json')); R = P['rooms']
-NEW = {'backhall', 'wc', 'understair', 'cellarhead', 'receiver', 'servfoot', 'wash', 'canning', 'rootcellar', 'stair', 'stair2', 'backwell', 'backland', 'backtop', 'atticway', 'roof', 'towerhead', 'ridge', 'wingon'}
+NEW = {'backhall', 'wc', 'understair', 'cellarhead', 'receiver', 'servfoot', 'tunnels', 'dark', 'vaultway', 'wash', 'canning', 'rootcellar', 'stair', 'stair2', 'backwell', 'backland', 'backtop', 'atticway', 'roof', 'towerhead', 'ridge', 'wingon'}
 MOVED = {'occult', 'seance', 'astro', 'towerway', 'towerstair', 'bath', 'crossway', 'study', 'waiting', 'surgery', 'max', 'spare', 'mine', 'cassidy', 'secretstair2', 'glass', 'socway'}
 INK = '#2b211a'; C = {'new': '#f2c14e', 'moved': '#a9cfe8', 'same': '#efe6d2', 'planned': '#e4dccb', 'out': '#cfe3c4'}
 NAMES = {'stair': 'Main stairs', 'stair2': 'Main stairs', 'backwell': 'Back stair\n(coming up)', 'backtop': '', 'atticway': 'Attic passage', 'cellarhead': '', 'understair': '', 'servfoot': 'Service\nstair', 'receiver': '', 'wash': 'THE WASHROOM', 'canning': 'THE CANNING\nKITCHEN', 'rootcellar': 'ROOT\nCELLAR', 'stair': '', 'stair2': '', 'towerhead': 'Tower stair', 'ridge': 'Ridge walk from the attic hatch (a second way up: yours to keep or cut)',
-         'towerstair': 'Tower\nstair', 'towerway': 'Passage', 'secretstair': 'Hidden\nstair', 'secretstair2': 'Hidden\nstair', 'crossway': 'Passage', 'wingon': 'Far corridor,\ntrimmed', 'libway': 'Passage', 'wingway': 'Arch', 'socway': 'Hidden way', 'steps': 'Steps', 'dark': 'The dark', 'dstair': 'Its stair',
+         'towerstair': 'Tower\nstair', 'towerway': 'Passage', 'secretstair': 'Hidden\nstair', 'secretstair2': 'Hidden\nstair', 'crossway': 'Passage', 'wingon': 'Far corridor,\ntrimmed', 'libway': 'Passage', 'wingway': 'Arch', 'socway': 'Hidden way', 'steps': 'Steps', 'vaultway': 'Passage', 'dark': 'The dark', 'dstair': 'Its stair',
          'lobby1': '', 'lobby2': '', 'mine': 'Marie', 'spare': 'A lodger\n(shut)', 'occult': 'Behind the\nchained case', 'astro': 'Celandine’s\nastrology room', 'seance': 'The séance\nparlor', 'wc': 'W.C.', 'backhall': 'Back\npassage', 'backland': 'Back\nlanding', 'waiting': 'Doctor’s\nwaiting room', 'surgery': 'Doctor’s\nsurgery',
          'private': 'Petunia’s rooms', 'society': 'The Society\nroom', 'refuge': 'Archway St\noffice', 'tunnels': 'Atticus’s\ntunnels', 'penelope': 'Penelope’s\nroom', 'roof': 'THE ROOF WALK\nand the telescope'}
 def ft(m):
@@ -86,7 +86,7 @@ FL = [('ground', 'Ground floor', 'The back passage is a room now; the back stair
       ('upstairs', 'Upstairs', 'The back stair comes up to its own small landing over the kitchen’s corner. The Lodger Wing’s far corridor stops just past Max’s door.', (-18, 21.5, -10, 7.2)),
       ('attic', 'Attic and tower', 'An iron spiral from the back landing, then a short passage to a new door in the attic’s south wall.', (-18, 6, -10, 3)),
       ('roof', 'Roof', 'The roof walk and its telescope are on top of the astrology room. The tower stair goes on up to it.', (-18, 6, -7, 4)),
-      ('cellar', 'Below', 'New and planned: a service stair down from under the main stairs, the washroom, the canning kitchen, the root cellar. The chained-case room is down here now.', (-19, 15.5, -18.5, 9))]
+      ('cellar', 'Below', 'The canning kitchen is under the kitchen, below its dumbwaiter. Atticus’s vault is moved west, under the glasshouse. Hatched rooms are planned, not built.', (-19, 15.5, -18.5, 9))]
 for n, (f, title, sub, box) in enumerate(FL):
     w = box[1] - box[0]; h = box[3] - box[2]; fig = plt.figure(figsize=(15, 15 * h / w + 1.7), dpi=150, facecolor='#fbf7ec'); ax = fig.add_axes([.02, .11, .96, .78])
     if f in ('upstairs', 'attic', 'roof'):                                # a ghost of the floor below
