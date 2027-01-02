@@ -2125,7 +2125,7 @@ function linesFor(h) {
       epergne: ['A silver centrepiece, with fruit', ['An épergne. You put it in the middle so you can’t see the person you’re not speaking to.', 'Peaches, plums and grapes. The feathers are the only part that won’t spoil.']],
       candelabra: ['Two candelabra', lampLine('candle', 'Everybody looks better by candlelight. Some of us insist on it.', 'Out. Mind the wax on the damask.')],
       gasolier: ['The gasolier', lampLine('gas', 'Up it goes. Now you can see what you’re eating.', 'Down. Some dishes want to be met in the dark.')],
-      sconce: ['A gas bracket by the chimney glass', lampLine('sconce', 'Lit. He glares in this light. That’s the bird, not the portrait. There isn’t a portrait.', 'Out.')],
+      sconce: ['A gas bracket by the chimney glass', lampLine('sconce', 'Lit. He glares in this light. That’s the bird, not the portrait. There isn’t a portrait.', 'Out it goes.')],
       fire: ['The fire', lampLine('fire', 'Lit. The guest nearest the fire gets the soup hot and the back scorched.', 'Out. It’ll hold its heat through the fish.')],
       mantel: ['A chimneypiece in green marble', ['Green marble, from Connecticut. The stone’s called serpentine. Put your hand on it. It’s always cold.']],
       mirrorframe: ['A tall glass over the fire', ['It doubles the candles, and it doubles the company. Count the guests in the room, not in the glass.']],
