@@ -38,6 +38,7 @@ def sim():
     import costume_tour as CT
     import bpy
     CT.her_targets = head_safe_targets
+    CT.FREE_HANG = '--frame' not in EXTRA        # no rigid stand-in under the skirt below her seat (Marie, 2 Jan); --frame builds it the old way
     s, body, got = CT.dressed()
     body.obj['petunia_body'] = 1; body.arm['petunia_rig'] = 1
     bpy.ops.wm.save_as_mainfile(filepath=BLEND)

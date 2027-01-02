@@ -33,7 +33,7 @@ BUDGET = {'tier1': None, 'tier2': None, 'tier3': None, 'tier4': None, 'tier5': N
           'gloves': 2800, 'boots': 2200, 'boot_heels_laces': 900, 'bow_loop_big': 1400, 'bow_loop_small': 1400, 'bow_copper_l': 1000, 'bow_copper_r': 1000,
           'bow_tail_0': 500, 'bow_tail_1': 500, 'bow_tail_2': 500, 'bow_knot': 400, 'bow_rose': 1400, 'vent_ruffle': 450, 'vent_ruffle.001': 450,
           'pet_under': 3500, 'pet_hem_0': 1800, 'pet_hem_1': 1800}
-DROP = ('petticoat', 'floorcol', 'petticoat_pad', 'pet_ruffle_')       # never seen: the hidden forms, and the petticoat's upper ruffles
+DROP = ('petticoat', 'floorcol', 'petticoat_pad', 'pet_ruffle_', 'legs_form')       # never seen: the hidden forms, and the petticoat's upper ruffles
 # pieces that hang from the waist move with the pelvis for now (skirt bones for sway come with the animation work)
 FROM_WAIST = ('tier', 'skirt', 'pet_', 'vent_ruffle', 'bow_', 'hem_piping')
 RIGID = {'flounce_L': 'lowerarm02.L', 'lace_L': 'lowerarm02.L', 'flounce_R': 'lowerarm02.R', 'lace_R': 'lowerarm02.R'}

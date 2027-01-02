@@ -630,6 +630,12 @@ def supports(ms):
 # Then the skirt is laid out over the real outer surface of all that, and hangs on it.
 
 PET_SURF = None                     # once the petticoats have settled: their outer radius, sampled by height and angle
+# 2 Jan 2027, Marie: the bottom of the dress still looked "draped over like a laundry basket ... remove that weird framework
+# under the dress". The fine stand-in below was still a rigid tube from her hips to the floor, and every layer settled onto it.
+# With FREE_HANG the stand-in stops below her seat: under that there is only what is really there, her legs, and the petticoat
+# hangs free from her hips as cloth. (Off by default, so the earlier stills build as they did.)
+FREE_HANG = False
+FREE_FROM = .60                     # the stand-in's lowest ring when FREE_HANG is on (just below her seat)
 
 def pet_r(a, z, default):
     """outer radius of the petticoat layers alone (her bodice, arms and hands are not petticoat)"""
@@ -721,15 +727,21 @@ def soft_supports(ms, M):
     make_form_table(ms)
     # the stand-in for her, fine: 288 round x 190 down (the old shell was 96 x 40)
     rows = []
+    zlow = FREE_FROM if FREE_HANG else .01
     for i in range(190):
-        z = .965 - .955 * i / 189; row = []
+        z = .965 - (.965 - zlow) * i / 189; row = []
         for k in range(288):
             a = 2 * math.pi * k / 288; r = form_r(z, a, ms)
+            if FREE_HANG: r -= .03 * min(1, max(0, (.72 - z) / .1))       # and its last rings draw in, so no cloth catches on a rim
             row.append((r * math.cos(a), SK_CY + r * math.sin(a), z))
         rows.append(row)
     pc = CS.mesh_from_grid(np.array(rows), 'petticoat', bpy.data.materials.new('hidden'), cyclic=True)
     fl = CS.mesh_from_grid(np.array([[(-3, -3, 0), (3, -3, 0)], [(-3, 3, 0), (3, 3, 0)]]), 'floorcol', bpy.data.materials.new('hidden2'))
     for o in (pc, fl): CS.collider(o, thick=.002); o.hide_render = True
+    if FREE_HANG:                                       # her own legs, as she stands: all that is under the petticoat below her seat
+        ob = ms.b.obj; dg = bpy.context.evaluated_depsgraph_get(); lm = bpy.data.meshes.new_from_object(ob.evaluated_get(dg), depsgraph=dg); lm.transform(ob.matrix_world)
+        bm = bmesh.new(); bm.from_mesh(lm); bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z > FREE_FROM + .12], context='VERTS'); bm.to_mesh(lm); bm.free()
+        legs = bpy.data.objects.new('legs_form', lm); bpy.context.scene.collection.objects.link(legs); legs.hide_render = True; CS.collider(legs, thick=.004)
     pad = bustle_pad(ms, M)
     cotton = dict(mass=.15, tension=15, compression=15, shear=8, bending=.6, air=1.)
     starched = dict(mass=.12, tension=20, compression=20, shear=10, bending=1.4, air=1.)
@@ -779,8 +791,12 @@ def soft_supports(ms, M):
     for o in rf: CS.freeze(o); CS.finish(o, .0012); CS.collider(o, thick=.002)
     out += rf
     # two hem ruffles, all round: deeper and fuller behind
-    hr = [ruffle('pet_hem_%d' % n, zt, dp, -math.pi / 2, 3 * math.pi / 2 - .001, 2.1, 220, NZ_=11, flare=.35)   # flatter: a wide one rolled the bottom tier up
-          for n, zt, dp in ((1, .28, .13), (0, .17, .12))]
+    # (FREE_HANG, 2 Jan: the two starched ruffles stood out from the free-hanging petticoat as a ledge, and the lower tiers
+    # bunched up on it in a lumpy ring. One soft flounce at the very hem instead, lying close.)
+    hems = ((0, .2, .1),) if FREE_HANG else ((1, .28, .13), (0, .17, .12))
+    if FREE_HANG: starched = cotton
+    hr = [ruffle('pet_hem_%d' % n, zt, dp, -math.pi / 2, 3 * math.pi / 2 - .001, 2.1, 220, NZ_=11, flare=.1 if FREE_HANG else .35)   # flatter: a wide one rolled the bottom tier up
+          for n, zt, dp in hems]
     CS.settle(30, label='hem ruffles')
     for o in hr: CS.freeze(o); CS.finish(o, .0012); CS.collider(o, thick=.002)
     out += hr
@@ -1034,6 +1050,7 @@ def sewn_tier(n, ms, M, gather=None, bend=None, sp=None, frames=None):
     for v in me_.vertices:
         w = mw @ v.co; a = math.atan2(w.y - SK_CY, w.x); back = max(0, math.sin(a))
         rv = math.hypot(w.x, w.y - SK_CY); rmax = under_at(a, max(.03, w.z)) + .07 + .05 * back
+        if FREE_HANG and PET_SURF is not None: rmax = min(rmax, pet_outer(max(.03, w.z), a) + .10 + .06 * back)   # (a probe that misses answers 30 cm: a strip end flew out as a fin)
         if rv > rmax:
             f = rmax / rv; w.x *= f; w.y = SK_CY + (w.y - SK_CY) * f; v.co = inv @ w; n_ += 1
     me_.update()
