@@ -15,9 +15,9 @@ import { Reflector } from '../vendor/three/Reflector.js';
 import { MeshoptDecoder } from '../vendor/three/meshopt_decoder.module.js';
 
 const $ = id => document.getElementById(id);
-const HV = '?v=17', MAXL = 4;                                             // MAXL: baked lights a room may add up besides the sky (the shader's vec4); group lamps in the bake if a room has more
+const HV = '?v=20', MAXL = 4;                                             // MAXL: baked lights a room may add up besides the sky (the shader's vec4); group lamps in the bake if a room has more
 /* how solid a glass is, seen straight on and at its edge, where you look through more of it (tools/props_glass.py names them). A lamp's shine on it is always solid. */
-const GLASS = { clearglass: [0.07, 0.5], spiritglass: [0.16, 0.5], greenglass: [0.6, 0.97], brownglass: [0.62, 0.97], decanterglass: [0.12, 0.5], rubyglass: [0.42, 0.9], bottleglass: [0.12, 0.5], lanternglass: [0.1, 0.45] };
+const GLASS = { houseglass: [0.07, 0.3], clearglass: [0.07, 0.5], spiritglass: [0.16, 0.5], greenglass: [0.6, 0.97], brownglass: [0.62, 0.97], decanterglass: [0.12, 0.5], rubyglass: [0.42, 0.9], bottleglass: [0.12, 0.5], lanternglass: [0.1, 0.45] };
 /* a clear drink (see drinkBody): how much the room seen through it is blurred, how strongly light gathers on its far side and how tightly, and a little glow of its own */
 const DRINKQ = new URLSearchParams(location.search), DRINK = { blur: DRINKQ.get('dblur') === null ? 0.5 : +DRINKQ.get('dblur'), back: +DRINKQ.get('dback') || 1.5, gather: +DRINKQ.get('dgather') || 0.45, tight: +DRINKQ.get('dtight') || 40, body: DRINKQ.get('dbody') === null ? 0.3 : +DRINKQ.get('dbody'), rim: DRINKQ.get('drim') === null ? 0.5 : +DRINKQ.get('drim'), floor: DRINKQ.get('dfloor') === null ? 0.15 : +DRINKQ.get('dfloor'), day: DRINKQ.get('dday') === null ? 0.7 : +DRINKQ.get('dday') };
 /* the colour 8 cm of a drink gives to what is seen through it, by its material's name. The parlor's sherry and the library's amontillado share `liq-sherry` (Marie, 29 Dec: "more orange gold or browner like pale tea"; pale gold read as juice, lighter amber as worse; then "Darker", which also took the inner glow down). A room can overrule one with `drink` in its room.json; a drink not listed takes its baked paint */
@@ -128,12 +128,13 @@ async function main(firstRoom) {
     const L = new THREE.Vector3(SG * Math.cos(off) * Math.cos(a), Math.sin(a), SG * Math.sin(off) * Math.cos(a)), c = SG * L.x;   // L: the way to the sun; c: how squarely it faces the window
     const wet = wxNow && window.PecSky ? window.PecSky.kind(wxNow) : '', clear = wet ? 0 : Math.pow(1 - day.cloud, 1.5);
     const air = Math.pow(0.7, Math.pow(1 / Math.max(Math.sin(a), 0.03), 0.678)) / 0.7;        // the air's dimming toward the horizon (1 with the sun overhead)
-    const k = sm(-0.4, 2.5, alt) * sm(0.04, 0.16, c) * air * clear;
+    const k = sm(-0.4, 2.5, alt) * (r.spec.sun.all ? 1 : sm(0.04, 0.16, c)) * air * clear;
     S.k = k; S.alt = alt; S.c = c; S.bounce = 0; S.L.value.copy(L);
     const warm = [[1, 0.42, 0.16], [1, 0.74, 0.5], [1, 0.93, 0.82]], t1 = sm(0, 12, alt), t2 = sm(10, 42, alt), col = warm[0].map((v, i) => { const m = v + (warm[1][i] - v) * t1; return m + (warm[2][i] - m) * t2; });
     S.C.value.set(col[0] * k * SUNGAIN, col[1] * k * SUNGAIN, col[2] * k * SUNGAIN, k > 0.003 ? 1 : 0);
     if (k <= 0.003) return;
     // the window's opening with a little round it, on the outer face of the wall, in Blender's metres: along the wall, and up
+    if (r.spec.sun.all) { sunAll(r, S, L, alt); S.bounce = k * SUNBOUNCE * (col[0] * 0.3 + col[1] * 0.6 + col[2] * 0.1) * sm(0, 30, alt) * S.open; return; }
     const [wt, ww, sill, wh] = info.win, out = r.spec.sun.out || 0.045, pv = 0.06 + out * L.y / c, ph = 0.06 + out * Math.abs(L.z) / c,       // out: how far the frame stands out past the wall's face; the margin grows as the sun slants, so no ray that clears the frame is lost
       y0 = wt - ww / 2 - ph, dy = ww + 2 * ph, z0 = sill - pv, dz = wh + 2 * pv, x0 = SG * (info.size[0] / 2 + out), SMAX = info.size[0] + 0.4, A = -SG, B = SG * x0;
     S.M.value.set(-L.z * A / (c * dy), 0, -1 / dy, (-L.z * B / c - y0) / dy,
@@ -159,6 +160,28 @@ async function main(firstRoom) {
     S.open = open / 9;
     const at = r.spec.sun.at || [40, 15], c0 = Math.cos(at[1] * RAD) * Math.cos(at[0] * RAD);
     S.bounce = k * SUNBOUNCE * (col[0] * 0.3 + col[1] * 0.6 + col[2] * 0.1) * c / c0 * S.open;   // far more than the patch on the screen would give: the eye has closed on the patch, and the true sun is that much stronger than a lamp
+  }
+
+  /* A room that is glass on more than one side (`all` in its `sun`: the glasshouse): the picture is of the whole room, taken square on from the sun, and the house's own walls
+     (`blocks` in its `garden`) stand in it at their true places. The same shader reads it; only the edge's softness is one width everywhere. */
+  function sunAll(r, S, L, alt) {
+    const [W, D, H] = r.info.size, u = new THREE.Vector3(0, 1, 0).cross(L), v = new THREE.Vector3(), lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], p = new THREE.Vector3(); if (u.length() < 1e-3) u.set(1, 0, 0); u.normalize(); v.crossVectors(L, u);
+    for (let i = 0; i < 8; i++) { p.copy(Y([i & 1 ? W / 2 + 0.3 : -W / 2 - 0.15, i & 2 ? D / 2 + 0.15 : -D / 2 - 0.2, i & 4 ? H + 0.1 : -0.05])); [u, v, L].forEach((a, k) => { const d = a.dot(p); lo[k] = Math.min(lo[k], d); hi[k] = Math.max(hi[k], d); }); }
+    const su = 1 / (hi[0] - lo[0]), sv = 1 / (hi[1] - lo[1]), near = hi[2] + 40, sz = 1 / (near - lo[2] + 0.5);
+    S.M.value.set(u.x * su, u.y * su, u.z * su, -lo[0] * su, v.x * sv, v.y * sv, v.z * sv, -lo[1] * sv, -L.x * sz, -L.y * sz, -L.z * sz, near * sz, 0, 0, 0, 1);
+    if (!S.rt) {
+      const N = coarse ? 1024 : 1536; S.rt = new THREE.WebGLRenderTarget(N, N, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: true, generateMipmaps: false });
+      S.map.value = S.rt.texture; S.scene = new THREE.Scene(); S.scene.matrixWorldAutoUpdate = false;
+      const add = o => { const x = new THREE.Mesh(o.geometry, sunMat); o.updateWorldMatrix(true, false); x.matrixAutoUpdate = false; x.matrixWorld.copy(o.matrixWorld); x.frustumCulled = false; S.scene.add(x); };
+      r.painted.forEach(([o, name]) => { if (!glassOf(name) && !/glass/.test(name)) add(o); }); r.outside.forEach(o => { if (o.userData.block) add(o); });
+    }
+    const soft = (0.011 + 0.03 * day.cloud); S.P.value.set(0, 0, 0.012 * sz, 0); S.T.value.set(Math.max(soft * su, 0.7 / S.rt.width), Math.max(soft * sv, 0.7 / S.rt.height));
+    sunMat.uniforms.pbSunM.value.copy(S.M.value);
+    const was = renderer.getRenderTarget(), ca = renderer.getClearAlpha(), cc = renderer.getClearColor(new THREE.Color());
+    renderer.setRenderTarget(S.rt); renderer.setClearColor(0xffffff, 1); renderer.clear(); renderer.render(S.scene, sunCam); renderer.setRenderTarget(was); renderer.setClearColor(cc, ca);
+    let open = 0; const boxes = r.outside.filter(o => o.userData.block); boxes.forEach(b => { b.visible = true; b.updateWorldMatrix(true, false); });
+    for (let i = 0; i < 9; i++) { p.copy(Y([(i % 3 - 1) * W * 0.36, (Math.floor(i / 3) - 1) * D * 0.36, 0.9])); sunRay.set(p, L); sunRay.far = 80; if (!sunRay.intersectObjects(boxes, false).length) open++; }
+    boxes.forEach(b => { b.visible = false; }); S.open = open / 9;
   }
 
   /* ---------- the room that is loaded now: everything below belongs to it and is let go when you leave ---------- */
@@ -225,11 +248,11 @@ async function main(firstRoom) {
     // the real sun (a room with a window and `sun` in house.json): its patch is worked out live, see sunSet(); what bounces off the patch is one more baked map, in the next free place
     r.sun = spec.sun && info.win && !q.get('nosun') ? { M: { value: new THREE.Matrix4() }, map: { value: black }, C: { value: new THREE.Vector4() }, L: { value: new THREE.Vector3(0, 1, 0) }, P: { value: new THREE.Vector4() }, T: { value: new THREE.Vector2() }, k: 0, bounce: 0, at: -1, tops: null } : null;
     if (r.sun && spec.sun.tops && SRC.length < MAXL) { const sm_ = await Promise.all(GR.map(g => spec.sun.tops[g] ? tex('lm-' + g + '-sun.webp', false) : null)); GR.forEach((g, i) => { if (!sm_[i]) return; T[g].lm[SRC.length] = sm_[i]; r.disposables.push(sm_[i]); }); r.sun.at = SRC.length; r.sun.tops = spec.sun.tops; }
-    const level = s => s === 'sky' ? 0 : (r.on[s] || 0) * (s === 'fire' ? (r.banked ? 0.2 : r.flick) : 1);
+    const level = s => s === 'sky' ? 0 : (r.on[s] || 0) * (s === 'fire' ? (r.banked ? 0.2 : r.flick) : s === 'house' ? 1 - 0.75 * Math.min(1, day.level * 1.6) : 1);      // house: what comes from the next rooms' windows, hardly seen by day
     r.level = level;
     function weights() {
       GR.forEach(g => { const w = [0, 0, 0, 0]; SRC.forEach((s, i) => { w[i] = level(s) * (info.tops[g][s] || 0); }); if (r.sun && r.sun.at >= 0) w[r.sun.at] = r.sun.bounce * (r.sun.tops[g] || 0); T[g].w.value.set(...w); T[g].skyw.value.set(...day.tint.map(c => c * day.level * SKYGAIN * (info.tops[g].sky || 0))); });
-      r.outside.forEach(o => o.material.color.setRGB(...o.userData.col.map((c, i) => (o.userData.self && day.level >= 0.1 ? 0.05 : c) * (o.userData.self && day.level < 0.1 ? 1 : day.tint[i] * (day.level * o.userData.k + 0.004)))));
+      r.outside.forEach(o => o.material.color.setRGB(...o.userData.col.map((c, i) => (o.userData.self && day.level >= 0.1 ? 0.05 : c) * (o.userData.self && day.level < 0.1 ? 1 : day.tint[i] * (day.level * o.userData.k + 0.004))))); if (r.garden) r.garden.weigh();
       r.glowMats.forEach(m => { const e = m.userData.emit, s = m.userData.glow, k = e[3] * (s === 'sky' ? Math.min(1, day.level * 1.6) * (m.userData.frost && r.sun ? 1 + 2.5 * r.sun.k * (r.sun.open || 0) : 1) : level(s)) * (s === 'fire' ? 0.14 : s === 'sky' ? 0.9 : 1.4), t = s === 'sky' ? day.tint : [1, 1, 1];
         if (m.userData.flame) { m.visible = k > 0; }
         const o = m.userData.own, b = o ? lightAt(r, m.userData.at, s).map((v, i) => 0.012 + o[i] * v) : [0.02, 0.02, 0.02];   // a shade that is out still has its own colour, by whatever else lights it: the day, the other lamps
@@ -404,7 +427,7 @@ async function main(firstRoom) {
   function unloadRoom() {
     const r = R; if (!r) return; R = null; HOUSEHOLD.hush(); r.walk = r.turn = null; clearInterval(r.timer); clearInterval(r.steamer); (r.timers || []).forEach(clearTimeout);
     scene.remove(r.root); if (r.mirror) { scene.remove(r.mirror); r.mirror.getRenderTarget().dispose(); r.mirror.material.dispose(); r.mirror.geometry.dispose(); }
-    r.outside.forEach(o => { scene.remove(o); o.geometry.dispose(); o.material.dispose(); }); r.flames.forEach(m => { scene.remove(m); m.geometry.dispose(); m.material.dispose(); });
+    r.outside.forEach(o => { scene.remove(o); o.geometry.dispose(); o.material.dispose(); }); (r.grown || []).forEach(o => { scene.remove(o); o.geometry.dispose(); o.material.dispose(); }); r.flames.forEach(m => { scene.remove(m); m.geometry.dispose(); m.material.dispose(); });
     r.props.forEach(p => scene.remove(p.mesh)); r.panels.forEach(p => p.el.remove()); r.disposables.forEach(d => { try { d.dispose(); } catch (e) {} });
     if (r.sun && r.sun.rt) { r.sun.rt.dispose(); r.sun.scene.clear(); } if (r.envRT) r.envRT.dispose(); if (r.cubeRT) r.cubeRT.dispose(); if (r.nearRT) r.nearRT.dispose(); if (r.nzTex) r.nzTex.dispose(); if (r.pm) r.pm.dispose();
     $('pb-list').textContent = ''; $('pb-lamps').textContent = ''; r.disposed = true;
@@ -444,12 +467,46 @@ async function main(firstRoom) {
         if (rnd() < 0.7) out(new THREE.BoxGeometry(0.6, 1.3, 0.7), [0.26, 0.15, 0.12], 0.5, [XB(25.4 + row * 3.8), y + w * rnd(), h - 0.5]); y += w; }
     }
     const back = out(new THREE.PlaneGeometry(90, 60), [1, 1, 1], 5, [XB(40), 0, 12]); back.rotation.y = turnBy - SG * Math.PI / 2; return back; };
-    const backdrop = scenery(); backdrop.visible = false; r.backdrop = backdrop;
+    /* a room with glass on more than one side and a garden round it (`garden` in house.json: the glasshouse, 1 Jan 2027). Its shapes are tools/garden_build.py's: no light
+       is baked in them but how much open sky each point sees. The day colours that, the real sun falls on what faces it, and snow lies on what faces up when Boston has snow. */
+    const garden = () => {
+      const G = { lit: [], u: { day: { value: new THREE.Vector3() }, sun: { value: new THREE.Vector3() }, L: r.sun ? r.sun.L : { value: new THREE.Vector3(0, 1, 0) }, snow: { value: 0 }, turf: { value: new THREE.Vector3(1, 1, 1) } } }; r.garden = G;
+      const dir = 'assets/garden/', gv = '?v=' + (r.spec.garden.v || 1), ld = new THREE.TextureLoader(), pic = {}; ['brick', 'grass', 'flags'].forEach(n => { const t = ld.load(dir + n + '.webp' + gv, () => draw()); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; pic[n] = t; r.disposables.push(t); });
+      const VS = 'attribute vec4 paint; varying vec4 vC; varying vec3 vN; varying vec2 vUv; varying vec3 vP; void main() { vC = vec4( paint.rgb * paint.rgb, paint.a ); vN = normalize( normal ); vUv = uv; vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }';
+      const FS = (tiled, kind) => `varying vec4 vC; varying vec3 vN; varying vec2 vUv; varying vec3 vP; uniform sampler2D map; uniform vec3 day, sun, L, turf; uniform float snow;
+        void main() { vec3 n = normalize( vN ), c = vC.rgb; ${tiled ? 'c *= texture2D( map, vUv ).rgb;' : ''} ${kind === 'grass' ? 'c *= turf;' : ''}
+          float up = ${kind === 'leaf' ? 'smoothstep( 0.55, 0.95, n.y ) * 0.55' : 'smoothstep( 0.45, 0.8, n.y )'} * snow * smoothstep( 0.1, 0.45, vC.a ); c = mix( c, vec3( 0.78, 0.82, 0.88 ), up );
+          float s = ${kind === 'leaf' ? '0.25 + 0.75 * max( dot( n, L ), 0.0 )' : 'max( dot( n, L ), 0.0 )'};
+          gl_FragColor = vec4( c * ( day * vC.a + sun * s * smoothstep( 0.15, 0.5, vC.a ) ), 1.0 );
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }`;
+      const put = async (name, seasonal) => {
+        const buf = await new Response((await fetch(dir + name + '.bin' + gv)).body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); if (r.disposed) return;
+        const hl = new DataView(buf).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hl))); let o = 4 + hl;
+        head.forEach(h => {
+          const p16 = new Int16Array(buf, o, h.n * 4), nn = new Int8Array(buf, o + h.n * 8, h.n * 4), cc = new Uint8Array(buf, o + h.n * 12, h.n * 4); o += h.n * 16; let uv = null; if (h.tiled) { uv = new Int16Array(buf, o, h.n * 2); o += h.n * 4; }
+          const ix = h.n < 65536 ? new Uint16Array(buf, o, h.i) : new Uint32Array(buf, o, h.i); o += ix.byteLength; o += (4 - o % 4) % 4;
+          const P = new Float32Array(h.n * 3), N = new Int8Array(h.n * 4); for (let i = 0; i < h.n; i++) { P[i * 3] = p16[i * 4] / 800; P[i * 3 + 1] = p16[i * 4 + 2] / 800; P[i * 3 + 2] = -p16[i * 4 + 1] / 800; N[i * 4] = nn[i * 4]; N[i * 4 + 1] = nn[i * 4 + 2]; N[i * 4 + 2] = -nn[i * 4 + 1]; }
+          const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 4, true)); g.setAttribute('paint', new THREE.BufferAttribute(cc, 4, true)); if (uv) { const U = new Float32Array(h.n * 2); for (let i = 0; i < U.length; i++) U[i] = uv[i] / 800; g.setAttribute('uv', new THREE.BufferAttribute(U, 2)); }
+          g.setIndex(new THREE.BufferAttribute(ix, 1));
+          let m; if (h.name === 'lit') { m = new THREE.MeshBasicMaterial({ color: 0 }); G.lit.push(m); }
+          else m = new THREE.ShaderMaterial({ uniforms: { ...G.u, map: { value: pic[h.name] || null } }, vertexShader: VS, fragmentShader: FS(h.tiled, h.name), side: h.name === 'leaf' ? THREE.DoubleSide : THREE.FrontSide });
+          const x = new THREE.Mesh(g, m); x.renderOrder = -1; scene.add(x); r.grown.push(x); });
+        if (r.weights) shine(r); draw(); };
+      r.grown = []; const se = q.get('season') || (window.PecSky && window.PecSky.season ? window.PecSky.season() : 'summer'), name = ['bare', 'spring', 'summer', 'autumn'].includes(se) ? se : 'bare', T_ = { bare: [0.34, 0.33, 0.17], spring: [0.3, 0.56, 0.13], summer: [0.26, 0.5, 0.12], autumn: [0.38, 0.44, 0.14] }[name]; G.u.turf.value.set(...T_);
+      const quiet = e => { console.warn('the garden: ' + (e && e.message)); }; G.ready = Promise.all([put('base'), put(name)]).catch(quiet);
+      G.weigh = () => { const gnd = q.get('season') || (window.PecSky && window.PecSky.groundNow ? window.PecSky.groundNow() : ''), k = day.level * 3 + 0.006, s = r.sun ? r.sun.k : 0; G.u.snow.value = gnd === 'snow' ? 1 : 0;
+        G.u.day.value.set(...day.tint.map(c => c * k)); const C = r.sun ? r.sun.C.value : null; if (C && s > 0.003) G.u.sun.value.set(C.x, C.y, C.z).multiplyScalar(9 / SUNGAIN); else G.u.sun.value.set(0, 0, 0);
+        const late = window.PecSky && day.level < 0.1 ? 1 : 0; G.lit.forEach(m => m.color.setRGB(...(late ? [0.62, 0.34, 0.12] : [0.05, 0.055, 0.075].map(c => c * (day.level + 0.02))))); };
+      const back = out(new THREE.SphereGeometry(45, 24, 12), [1, 1, 1], 5, [0, 0, 0]); back.material.side = THREE.BackSide; return back; };
+    const backdrop = r.spec.garden ? garden() : scenery(); backdrop.visible = false; r.backdrop = backdrop;
+    ((r.spec.garden || r.spec.sun || {}).blocks || []).forEach(([x0, x1, y0, y1, z0, z1]) => { const b = out(new THREE.BoxGeometry(x1 - x0, z1 - z0, y1 - y0), [0, 0, 0], 0, [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2]); b.visible = false; b.userData.block = true; });     // never drawn: what stands between the glass and the sun (the library’s: the house's own dining room, kitchen wing and bedrooms, by the plan)
     if (info.front) { turnBy = SG * Math.PI / 2; const had = r.outside.length, b2 = scenery(); r.outside.slice(had).forEach(o => { o.userData.second = true; }); backdrop.updateMatrixWorld();   // the second window's houses: never in the way of the sun at the first (sunSet)
       backdrop.attach(b2); }
     if (r.mirror) { const draw0 = r.mirror.onBeforeRender; r.mirror.onBeforeRender = function () { backdrop.visible = true; draw0.apply(this, arguments); backdrop.visible = false; }; }
     const RAD = Math.PI / 180, PW = 560, PH = 760, HF = 44, ALT = 26, head = r.info.heading || 0;   // heading: the compass bearing straight out of the window (north by default)
-    if (window.PecSky) [-80, -40, 0, 40, 80].concat(info.front ? [-120 * SG, -160 * SG] : []).forEach(off => {
+    if (window.PecSky) (r.spec.garden ? [-160, -120, -80, -40, 0, 40, 80, 120, 160] : [-80, -40, 0, 40, 80].concat(info.front ? [-120 * SG, -160 * SG] : [])).map(o => [o, ALT, HF]).concat(r.spec.garden ? [[20, 74, 66], [-160, 74, 66]] : []).forEach(([off, ALT, HF]) => {
       const el = document.createElement('div'); el.style.width = PW + 'px'; el.style.height = PH + 'px'; $('pb-sky').appendChild(el);
       window.PecSky.paint(el, { flat: { az: (360 + head + off) % 360, alt: ALT, hfov: HF }, rect: [0, 0, PW, PH], moon: 18, star: 0.13 });
       const vec = (alt, az) => new THREE.Vector3(SG * Math.cos(az * RAD) * Math.cos(alt * RAD), Math.sin(alt * RAD), SG * Math.sin(az * RAD) * Math.cos(alt * RAD));
@@ -592,7 +649,7 @@ async function main(firstRoom) {
   function lookAt(r) {
     const rt = new THREE.WebGLRenderTarget(32, 32), px = new Uint8Array(32 * 32 * 4), eye2 = new THREE.PerspectiveCamera(60, 1, 0.05, 30), hid = [];
     const hide = o => { if (o && o.visible) { hid.push(o); o.visible = false; } };
-    r.flames.forEach(hide); r.outside.forEach(hide); hide(r.mirror); r.root.traverse(o => { if (o.isMesh && r.glowMats.includes(o.material)) hide(o); });
+    r.flames.forEach(hide); r.outside.forEach(hide); (r.grown || []).forEach(hide); hide(r.mirror); r.root.traverse(o => { if (o.isMesh && r.glowMats.includes(o.material)) hide(o); });
     eye2.position.copy(Y(r.info.stand)); eye2.lookAt(Y(r.info.look)); eye2.updateMatrixWorld();
     const was = { ...r.on }; r.SRC.forEach(s => { r.on[s] = 1; }); r.weights();
     renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, eye2); renderer.readRenderTargetPixels(rt, 0, 0, 32, 32, px); renderer.setRenderTarget(null);
@@ -656,8 +713,8 @@ async function main(firstRoom) {
   let eyeTo = EXPO, eyeRaf = 0;
   function eye(now) {
     const r = R; if (!r) return;
-    const budget = r.SRC.reduce((s, src) => s + (r.on[src] || 0) * ({ gas: 1, fire: r.banked ? 0.06 : 0.22, lamp: 0.14, sconce: 0.3, stair: 0.12, candle: 0.05, below: 0.08, geyser: 0.03, far: 0.12, wall: 0.16, stove: 0.05 }[src] || 0.5), 0) + day.level * (r.info.win ? 2.2 : r.info.sources.includes('sky') ? 0.6 : 0) + (r.sun ? r.sun.k * (r.sun.open || 0) * SUNEYE : 0);
-    eyeTo = EXPO * (r.spec.bright || 1) * Math.min(3.4, Math.max(0.62, Math.pow(Math.max(budget, 0.02), -0.62)));
+    const budget = r.SRC.reduce((s, src) => s + (r.on[src] || 0) * ({ gas: 1, fire: r.banked ? 0.06 : 0.22, lamp: 0.14, sconce: 0.3, stair: 0.12, candle: 0.05, below: 0.08, geyser: 0.03, far: 0.12, wall: 0.16, stove: 0.05, house: 0.05 + 0.45 * Math.min(1, day.level * 1.6), potion: 0.01 + 0.49 * Math.min(1, day.level * 1.6) }[src] || 0.5), 0) + day.level * (r.info.win ? 2.2 : r.info.sources.includes('sky') ? 0.6 : 0) + (r.sun ? r.sun.k * (r.sun.open || 0) * SUNEYE : 0);
+    const day1 = Math.min(1, day.level * 1.6); eyeTo = EXPO * (r.spec.bright || 1) * (r.spec.night ? r.spec.night + (1 - r.spec.night) * day1 : 1) * Math.min(3.4, Math.max(0.62, Math.pow(Math.max(budget, 0.02), -0.62)));
     if (calm || still || now === true) { renderer.toneMappingExposure = eyeTo; return; }
     cancelAnimationFrame(eyeRaf);
     (function ease() { const d = eyeTo - renderer.toneMappingExposure; renderer.toneMappingExposure += d * 0.07; draw();
@@ -730,7 +787,7 @@ async function main(firstRoom) {
   }
   function takeAway(r, k) { const p = r.props.find(p => p.k === k); if (p) { scene.remove(p.mesh); r.props = r.props.filter(q => q !== p); } r.boxes = r.boxes.filter(b => b.id !== k); [...$('pb-list').children].forEach(b => { if (b.dataset.k === k) b.remove(); }); draw(); }
   function comings(r, SAY) {
-    const today = q.get('today') || (() => { const h = hoursNow(); return h ? h.day : new Date().toISOString().slice(0, 10); })(), out = [], spots = r.spec.spots || {}, S = window.PeculiariumSubject, K = window.PeculiariumKeeping;
+    const today = dayNow(), out = [], spots = r.spec.spots || {}, S = window.PeculiariumSubject, K = window.PeculiariumKeeping;
     if (r.info.pins) PINS.forEach(([from, name, line], i) => { const at = r.info.pins[name]; if (at && today >= from) out.push(pin3(r, SAY, { k: 'pin-' + i, at, label: 'A pin on the map: ' + name, use: () => say(line) })); });
     if (r.info.souvenirs) {                                                 // one shelf, then two, then three as the season goes; the one at eye level first
       const s = r.info.souvenirs, have = SOUVENIRS.map((v, i) => [v, i]).filter(([v]) => today >= v[0]), rows = have.length <= 5 ? 1 : have.length <= 10 ? 2 : 3, per = Math.ceil(have.length / rows), order = [1, 0, 2].map(i => s.tops[i]);
@@ -742,7 +799,7 @@ async function main(firstRoom) {
         use: () => { if (!S.collectOrgan(w.organ)) return; say(o[1]); takeAway(r, k); setTimeout(() => { if (R === r) say('Down to the laboratory with it. No. ' + w.n + ' of twenty-three. Your ledger has the chart.'); }, 6500); } })); });
     if (K && K.here && spots.bottle && HOUSEHOLD.keeping() && K.here(houseName(r.id))) out.push(stand3(r, SAY, { k: 'herbottle', at: spots.bottle, h: 0.13, shape: 0.5, pics: [['assets/house/vial-prussian.png?v=3d1', 0, 0, 1, 1]], label: 'Her potion bottle, full, the cork in',
       use: () => { const t = K.coax('potion'); if (t) say(t); if (!K.here(houseName(r.id))) takeAway(r, 'herbottle'); } }));
-    if (r.id === 'bath') plumbing(r, SAY, out); if (r.id === 'wing') lodgers(r, SAY, out); if (r.id === 'kitchen') kitchen(r, SAY, out); if (r.id === 'pantry') { daily(r, SAY, out, 'slate', 3); standing(r, 'bin'); } if (spots.ball) ballFog(r, spots.ball); if (spots.story) story(r, spots.story); if (spots.press) out.push(press(r, SAY, spots.press));
+    if (r.id === 'bath') plumbing(r, SAY, out); if (r.id === 'wing') lodgers(r, SAY, out); if (r.id === 'kitchen') kitchen(r, SAY, out); if (r.id === 'glass') glasshouse(r, SAY, out); if (r.id === 'lab') laboratory(r, SAY, out); if (r.id === 'tunnels') tunnels(r, SAY, out); if (r.id === 'pantry') { daily(r, SAY, out, 'slate', 3); standing(r, 'bin'); } if (spots.ball) ballFog(r, spots.ball); if (spots.story) story(r, spots.story); if (spots.press) out.push(press(r, SAY, spots.press));
     return out;
   }
 
@@ -969,6 +1026,98 @@ async function main(firstRoom) {
       const m = put('dish', new THREE.PlaneGeometry(0.2, 0.15), [px, py, 0.065], null, 1, { map: t }); m.visible = true; r.props[r.props.length - 1].turn = true; SAY.dish = ['Vesalius’s dish, by the range', () => { const x = K.dish(filled); if (!x) { say(pick('dish', ['His dish. Empty, which is the natural state of a cat’s dish.', 'Vesalius eats at six and at ten, and at any other time he can arrange.'])); return; } say(x); filled = true; paint(); draw(); }]; out.push({ k: 'dish', id: 'dish', box: new THREE.Box3(Y([px - 0.11, py + 0.11, 0]), Y([px + 0.11, py - 0.11, 0.14])) }); }
   }
   /* the icebox, standing open: a picture with a button over each thing in it, and the thing itself to turn in your hand. What is in it changes on Mondays and Thursdays (Marie, 31 Dec: "a couple of times a week") */
+  /* ---------- the glasshouse's working things (1 Jan 2027): watering, feeding and misting, the seeds in the tray, the lantern for the tunnels, and the great arm. Kept in `pec-glass`, as the
+     picture glasshouse kept them: { w: day watered, f: day fed, sown: [[seed, day sown], ...] }. Nothing dies; plants only sulk. ---------- */
+  function glasshouse(r, SAY, out) {
+    const gs = HOUSEHOLD.kept('pec-glass'), save = () => HOUSEHOLD.keep('pec-glass', gs), S = r.info.spots, { tone, noise, water } = HOUSEHOLD, W = r.works = {}, quiet = calm || still, tm = r.timers = [], later = (f, ms) => tm.push(setTimeout(() => { if (R === r) f(); }, ms)), today = Math.floor(Date.now() / 864e5), thirsty = () => !gs.w || today - gs.w >= 2;
+    // the arm: it sways a little when you come in and now and then after; touched, it makes a grab
+    const arm = r.loose.tentacle, x = r.info.loose.tentacle.box; let busy = 0;
+    const move = (ms, f) => { if (!arm || quiet) return; const me = ++busy, t0 = performance.now(); (function go(t) { if (R !== r || me !== busy) return; const k = Math.min(1, Math.max(0, (t - t0) / ms)); f(k, (t - t0) / 1000); draw(); if (k < 1) requestAnimationFrame(go); else arm.rotation.set(0, 0, 0); })(t0); };
+    const sway = () => move(7000, (k, t) => { const e = Math.sin(Math.PI * k); arm.rotation.set(0.035 * e * Math.sin(t * 1.3), 0.06 * e * Math.sin(t * 0.7), 0.055 * e * Math.sin(t * 1.05 + 0.6)); });
+    const grab = () => move(1500, k => { const e = k < 0.16 ? k / 0.16 : Math.pow(1 - (k - 0.16) / 0.84, 1.6), j = e * (1 + 0.12 * Math.sin(k * 40)); const dx = pos.x - S.tent[0], dz = pos.z + S.tent[1], l = Math.hypot(dx, dz) || 1; arm.rotation.set(0.42 * j * dz / l, 0, -0.42 * j * dx / l); });
+    if (!quiet) { later(sway, 1800); tm.push(setInterval(() => { if (R === r && !document.hidden) sway(); }, 24000)); }
+    W.arm = () => { grab(); tone(80, 0.8, 'sawtooth', 0.025, 50); say(pick('tent', TENT)); };
+    if (x) { SAY.arm = ['A great tentacle, standing up out of its urn: do not feed', W.arm]; out.push({ k: 'arm', id: 'arm', box: new THREE.Box3(Y([x[0], x[3], x[4]]), Y([x[1], x[2], x[5]])) }); }
+    // tending
+    W.can = () => { water(2.4, 2600, 0.1); if (!thirsty()) { say('They’ve had plenty. Drown a belladonna and it sulks for a week.'); return; } gs.w = today; save(); say(pick('wat', ['Rainwater, from the butt by the door. The foxgloves perk up; the mandrake pretends it didn’t need it.', 'Watered. The tentacled one gets something else. Don’t ask what.'])); };
+    W.bonemeal = () => { if (gs.f && today - gs.f < 3) { say('Fed already. Too much bone meal and the roses start asking for more.'); return; } gs.f = today; save(); noise(0.6, 600, 0.05); say('Bone meal, from downstairs. Ground fine. I don’t tell the roses where it came from, and they don’t ask.'); };
+    if (thirsty()) later(() => { if (thirsty()) say('The foxgloves are drooping. The watering can is by the bench.'); }, 4000);
+    const soft = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), l = g.createRadialGradient(32, 32, 2, 32, 32, 31); l.addColorStop(0, 'rgba(255,255,255,.9)'); l.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = l; g.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); r.disposables.push(t); return t; })(), fb = r.info.taps.ferns;
+    const puffs = [0, 1, 2, 3, 4].map(i => { const at = [(fb[0] + fb[1]) / 2 - 0.1, fb[2] + (fb[3] - fb[2]) * (0.2 + 0.15 * i), fb[4] + (fb[5] - fb[4]) * 0.68], g = new THREE.PlaneGeometry(0.34, 0.34), m = new THREE.MeshBasicMaterial({ map: soft, transparent: true, opacity: 0, depthWrite: false }), mesh = new THREE.Mesh(g, m); mesh.position.copy(Y(at)); mesh.visible = false; mesh.renderOrder = 4; r.disposables.push(g, m); scene.add(mesh); r.props.push({ k: 'mist' + i, mesh, at, turn: true }); return mesh; });
+    W.ferns = () => { noise(0.8, 4000, 0.03); if (!quiet) { const t0 = performance.now(), y0 = Y([0, 0, fb[4] + (fb[5] - fb[4]) * 0.68]).y; puffs.forEach(m => { m.visible = true; }); r.weights(); (function go(t) { if (R !== r) return; const k = (t - t0) / 2600; puffs.forEach((m, i) => { const q = Math.min(1, Math.max(0, k * 1.5 - i * 0.1)); m.material.opacity = 0.34 * Math.sin(Math.PI * q); m.position.y = y0 - q * 0.16; m.scale.setScalar(0.5 + q * 0.7); m.visible = q > 0 && q < 1; }); draw(); if (k < 1) requestAnimationFrame(go); })(t0); }
+      say(pick('mist', ['Misted. Fern madness, they called it in the 1850s: every parlor in Boston had a case like this.', 'They like it damp and dim. So do I.'])); };
+    W.mandrake = () => { tone(900, 0.6, 'sawtooth', 0.02, 1400); say(MANDRAKE); };
+    // what has been sown, coming up in the tray: a pinch of turned soil, a pair of leaves after a day, a young plant after three
+    const [tx0, tx1, ty0, ty1, tz] = S.tray, rowed = []; const sprout = (age, seed) => {
+      const P = [], leaf = (x0, y0, z0, a, up, l, w) => { const dx = Math.cos(a), dz = Math.sin(a), ex = x0 + dx * l, ez = z0 + dz * l, mx = x0 + dx * l * 0.5, mz = z0 + dz * l * 0.5, my = y0 + up * l * 0.6, ey = y0 + up * l * 0.75, A = [x0, y0, z0], B = [mx - dz * w, my, mz + dx * w], C = [ex, ey, ez], D = [mx + dz * w, my, mz - dx * w]; P.push(...A, ...B, ...C, ...A, ...C, ...D); };
+      if (age < 1) for (let i = 0; i < 7; i++) leaf(0, 0, 0, i * 0.9 + seed, 0.35, 0.016, 0.009);
+      else { const h = age < 3 ? 0.03 : 0.085, n = age < 3 ? 2 : 9; for (let i = 0; i < 3; i++) { const a = i * 2.1; P.push(Math.cos(a) * 0.0018, 0, Math.sin(a) * 0.0018, Math.cos(a + 2.1) * 0.0018, 0, Math.sin(a + 2.1) * 0.0018, 0, h, 0); } for (let i = 0; i < n; i++) leaf(0, age < 3 ? h : h * (0.25 + 0.75 * i / n), 0, i * 2.4 + seed, 0.5, age < 3 ? 0.016 : 0.045 * (1.15 - 0.6 * i / n), age < 3 ? 0.006 : 0.012); }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); return g; };
+    const trayDraw = () => { rowed.splice(0).forEach(k => takeAway(r, k)); (gs.sown || []).slice(-6).forEach(([seed, d], i) => { const age = today - d, k = 'sown' + i, g = sprout(age, seed), m = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), mesh = new THREE.Mesh(g, m), at = [tx0 + (tx1 - tx0) * (0.12 + 0.152 * i), (ty0 + ty1) / 2 + (i % 2 ? 0.05 : -0.05), tz]; mesh.position.copy(Y(at)); r.disposables.push(g, m); scene.add(mesh); r.props.push({ k, mesh, at, tint: age < 1 ? [0.07, 0.05, 0.035] : [[0.16, 0.34, 0.07], [0.1, 0.28, 0.08], [0.2, 0.36, 0.12]][seed % 3] }); rowed.push(k); }); if (r.weights) r.weights(); draw(); };
+    trayDraw();
+    W.cabinet = () => { tone(160, 0.4, 'sawtooth', 0.012, 120); const sown = (gs.sown || []).slice(-6), state = d => { const a = today - d; return a < 1 ? ' (just sown)' : a < 3 ? ' (a seedling)' : ' (up and growing)'; };
+      HOUSEHOLD.card('The seed cabinet', SEEDS.map((sd, i) => [sd[1] + ' (' + sd[0] + ')', () => HOUSEHOLD.card(sd[1], [['Sow a few in the tray', () => { gs.sown = (gs.sown || []).concat([[i, today]]).slice(-6); save(); trayDraw(); tone(600, 0.2, 'triangle', 0.02); say('Sown. Water them, and give them a day or two. ' + (i === 0 ? 'Don’t be here when the mandrake comes up.' : 'They’ll come up when they’re ready, not when you are.')); }], ['Back to the cabinet', W.cabinet]], { list: 'ul', head: sd[0] + '. ' + sd[2] })]),
+        { list: 'ul', head: 'Rare, medicinal and poisonous, a drawer for each. Pick one and sow it in the tray; come back over the next few days to see what comes up.' + (sown.length ? ' In the tray: ' + sown.map(([k, d]) => SEEDS[k][1] + state(d)).join(', ') + '.' : '') }); };
+    W.tray = () => { const sown = (gs.sown || []).slice(-6); say(sown.length ? 'Yours: ' + sown.map(([k]) => SEEDS[k][1].toLowerCase()).join(', ') + '. Don’t breathe on them.' : pick('trayl', ['Bare soil, and plenty of patience. The seeds are in the cabinet.', 'Nothing in it yet. That’s what they always say about a fresh bed of earth.'])); };
+    // the lantern for the tunnel walk (pec-lantern)
+    let asked = false; W.lantern = () => { if (HOUSEHOLD.raw('pec-lantern') === '1') { say(pick('glantern', ['You have it already. Mind the wick, and mind what you point it at.', 'Paraffin. It keeps the frost off the belladonna on the bad nights. The tentacled one leans toward it.'])); return; }
+      if (!asked) { asked = true; say('Paraffin. It keeps the frost off the belladonna on the bad nights. The tentacled one leans toward it. Tap it again if you mean to borrow it.'); return; } HOUSEHOLD.keep('pec-lantern', '1'); HOUSEHOLD.chime(); say('Take it, then. It wants to go below; lanterns do. Have it back before the frost.'); };
+    W.vent = () => { creak(); say(pick('vent', ['It winds the roof lights open. Three turns for the ferns. Four and the crows come in.', 'Wind it back before the frost. I lost a whole shelf of henbane in 1934.'])); };
+  }
+  /* ---------- the laboratory's working things (1 Jan 2027): the Subject put together from what you have found, the jars of the works, the chalk tally, the coil's spark, the great lever ---------- */
+  function laboratory(r, SAY, out) {
+    const S = r.info.spots, { tone, noise, water } = HOUSEHOLD, W = r.works = {}, quiet = calm || still, tm = r.timers = [], later = (f, ms) => tm.push(setTimeout(() => { if (R === r) f(); }, ms)), f = HOUSEHOLD.kept('pec-specimens'), og = HOUSEHOLD.kept('pec-organs'), have = FRAME.filter(b => f[b[0]]), works = WORKS.filter(w => og[w[0]]);
+    FRAME.forEach(([k]) => { const n = r.loose['bone-' + k]; if (n) n.visible = !!f[k]; }); WORKS.forEach(([k]) => { const n = r.loose['organ-' + k]; if (n) n.visible = !!og[k]; });
+    // the tally, in chalk
+    { const [x0, x1, z0, z1, y] = S.chalk, c = document.createElement('canvas'); c.width = 512; c.height = Math.round(512 * (z1 - z0) / (x1 - x0)); const g = c.getContext('2d'), t = (w, px, yy, a = 0.86) => { g.font = px + 'px "IM Fell English", "Iowan Old Style", Georgia, serif'; g.fillStyle = `rgba(236,234,224,${a})`; g.textAlign = 'center'; g.fillText(w, 256, yy, 470); }, H = c.height;
+      t('SUBJECT', 78, H * 0.16); g.strokeStyle = 'rgba(236,234,224,.6)'; g.lineWidth = 4; g.beginPath(); g.moveTo(92, H * 0.2); g.lineTo(420, H * 0.195); g.stroke(); t('Frame  ' + have.length + '/10', 60, H * 0.38); t('Works  ' + works.length + '/12', 60, H * 0.53); t('Coat  –', 60, H * 0.68); t(have.length === 10 ? 'Frame done.' : 'Bones upstairs.', 44, H * 0.88, 0.62);
+      g.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(0,0,0,${0.1 + (i * 37 % 10) / 22})`; g.fillRect((i * 83.7) % 512, (i * 51.3) % H, 3, 1.4); }
+      const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; const q = new THREE.PlaneGeometry(x1 - x0, z1 - z0), m = new THREE.MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false }), mesh = new THREE.Mesh(q, m), at = [(x0 + x1) / 2, y - 0.0015, (z0 + z1) / 2]; mesh.position.copy(Y(at)); mesh.renderOrder = 1; r.disposables.push(tx, q, m); scene.add(mesh); r.props.push({ k: 'tally', mesh, at, tint: [0.8, 0.8, 0.77] }); }
+    // the twelve jars
+    WORKS.forEach(([k, name], i) => { const id = 'jar-' + k; SAY[id] = ['A specimen jar labelled ' + (k === 'pineal' ? 'Seat of the s, crossed out' : name), () => { const Sb = window.PeculiariumSubject, ww = Sb && Sb.works ? Sb.works.find(x => x.organ === k) : null, outNow = ww && Sb.waiting().includes(ww), n = name.toLowerCase();
+      say(og[k] ? 'The ' + n + '. Yours, safe in spirits.' : k === 'pineal' ? 'Misfiled. Somebody wrote “seat of the s…” on the label and I crossed it out. It arrives last.' : outNow ? 'Empty. The ' + n + ' came with ' + ww.ep + ' and it’s somewhere upstairs still. ' + ww.hint : ww ? 'Empty. The ' + n + ' arrives with ' + ww.ep + '.' : 'Empty. The ' + n + ' arrives with the season, with one of the episodes.'); }]; });
+    W.subject = () => { const miss = FRAME.filter(b => !f[b[0]]); say(!have.length ? 'Nothing on the slab yet. The frame comes from the specimens: find the keyholes, and the bones come down here.' : miss.length ? 'The frame so far: ' + have.length + ' of 10. Still wanted: ' + miss.map(b => b[1]).join(', ') + '.' : pick('whole', ['The whole frame. Every bone accounted for. Now he needs the works.', 'A fine skeleton. You found every piece of him.'])); };
+    // the spark: three crooked lines between the coil's balls, drawn again every few hundredths of a second; the lamp dips once while it jumps
+    const [sx, sy, sz, gap] = S.spark, P = new Float32Array(3 * 2 * 9 * 3), pg = new THREE.BufferGeometry(), pa = new THREE.BufferAttribute(P, 3); pg.setAttribute('position', pa); const arc = new THREE.LineSegments(pg, new THREE.LineBasicMaterial({ color: new THREE.Color(2.2, 2.5, 4), toneMapped: false })), gg = new THREE.SphereGeometry(0.05, 12, 8), gm = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.5, 0.6, 1.4), transparent: true, opacity: 0.25, depthWrite: false, blending: THREE.AdditiveBlending }), halo = new THREE.Mesh(gg, gm); arc.visible = halo.visible = false; arc.frustumCulled = false; halo.position.copy(Y([sx, sy, sz])); scene.add(arc, halo); r.disposables.push(pg, arc.material, gg, gm); r.props.push({ k: 'arc', mesh: arc, at: [sx, sy, sz], lit() {} }, { k: 'halo', mesh: halo, at: [sx, sy, sz], lit() {} });
+    const crackle = () => { let n = 0; for (let a = 0; a < 3; a++) { let q = [0, 0]; for (let i = 0; i < 9; i++) { const nx = i === 8 ? [0, 0] : [(Math.random() - 0.5) * 0.022, (Math.random() - 0.35) * 0.026]; const u = Y([sx + q[0], sy - gap + 2 * gap * i / 9, sz + q[1]]), v = Y([sx + nx[0], sy - gap + 2 * gap * (i + 1) / 9, sz + nx[1]]); P.set([u.x, u.y, u.z, v.x, v.y, v.z], n); n += 6; q = nx; } } pa.needsUpdate = true; };
+    const zap = (ms = 700) => { noise(0.5, 3200, 0.07); tone(60, 0.5, 'sawtooth', 0.04, 48); crackle(); arc.visible = halo.visible = true; draw(); if (quiet) { later(() => { arc.visible = halo.visible = false; draw(); }, ms); return; } const t0 = performance.now(), was = r.on.lamp; let last = 0; if (was > 0) { r.on.lamp = was * 0.45; r.weights(); } (function go(t) { if (R !== r) return; if (t - t0 > 320 && was > 0 && r.on.lamp < was) { r.on.lamp = was; r.weights(); } if (t - t0 > ms) { arc.visible = halo.visible = false; draw(); return; } if (t - last > 55) { crackle(); last = t; draw(); } requestAnimationFrame(go); })(t0); };
+    W.coil = () => { zap(); say(pick('coil', ['Don’t. Well. You did. Now your hair’s standing up.', 'Forty thousand volts, give or take. Mostly give.', 'It’s for the lever. And for keeping Atticus out of the cellar.'])); };
+    const arm = r.loose.lever, reanimate = () => { if (window.PeculiariumReanimate) { window.PeculiariumReanimate.play(); return; } const t = document.createElement('script'); t.src = 'assets/reanimate.js?v=7'; t.onload = () => { if (window.PeculiariumReanimate) window.PeculiariumReanimate.play(); }; document.head.appendChild(t); }; let pulling = false;
+    W.panel = () => { if (pulling) return; pulling = true; tone(90, 0.2, 'square', 0.05, 60);
+      const t0 = performance.now(), to = 1.75; if (arm && !quiet) (function go(t) { if (R !== r) return; const k = (t - t0) / 1000, e = k < 0.22 ? k / 0.22 : k < 0.75 ? 1 : Math.max(0, 1 - (k - 0.75) / 0.6); arm.rotation.x = to * e * e * (3 - 2 * e); draw(); if (k < 1.35) requestAnimationFrame(go); else { arm.rotation.x = 0; pulling = false; } })(t0); else later(() => { pulling = false; }, 500); later(() => zap(600), quiet ? 0 : 230);
+      if (have.length === 10 && works.length === 12) { later(reanimate, 900); return; } if (curator) { say('Curator’s privilege: a rehearsal. Nobody else gets one.'); later(reanimate, 1600); return; }
+      say(have.length < 10 ? pick('lev1', ['Not with half a frame. Find the rest of his bones first.', 'Sparks, and nothing for them to land in. Bones first.']) : pick('lev2', ['A frame, but no works. The organs arrive with the season, a jar at a time.', 'Not yet. He needs a heart, at the very least.'])); };
+    SAY.lever = ['A great lever on the electrical panel', W.panel]; { const b = r.info.loose.lever.box; out.push({ k: 'lever', id: 'lever', box: new THREE.Box3(Y([b[0], b[3], b[4]]), Y([b[1], b[2], b[5]])) }); }
+    // ether: the room goes soft for a moment
+    const veil = () => { if (quiet) return; const v = document.createElement('div'); v.style.cssText = 'position:fixed;inset:0;z-index:5;pointer-events:none;background:radial-gradient(circle at 50% 45%,rgba(236,232,220,.25),rgba(236,232,220,.85));opacity:0;transition:opacity 1s ease'; document.body.appendChild(v); requestAnimationFrame(() => requestAnimationFrame(() => { v.style.opacity = 1; })); setTimeout(() => { v.style.opacity = 0; }, 1900); setTimeout(() => v.remove(), 3200); };
+    W.ether = () => { veil(); say(pick('ether', ['Don’t sniff it! … Well. Sit down a moment.', 'Ether. They first used it for surgery across the river, at the Mass General, in 1846. Before that, they just held you down.'])); };
+    W.mask = () => { veil(); say(pick('mask', ['The mask goes over the nose and mouth, the gauze takes the drops, and you count backwards from ten. Nobody gets past six.', 'Morton used a glass globe with a sponge in it. This is kinder. Lie down first.'])); };
+    W.alembic = () => { tone(140, 1, 'sine', 0.02, 120); [0, 1, 2].forEach(i => later(() => tone(900 - i * 60, 0.08, 'sine', 0.03, 500), 300 + i * 420)); say(pick('alem', ['The alembic. Heat in the pot, vapour in the head, drops down the beak. The Pickmans have distilled everything in this house at least once.', 'Rosewater, spirits, and once, something from a chemist’s widow that she said was her husband. It wasn’t. Probably.'])); };
+    W.tunneldoor = () => { const info = HOUSEHOLD.kept('pec-member-info'); if (curator || info.tester || dayNow() >= TUNNELS) { creak(); HOUSEHOLD.leave('tunnels', 'Down the steps…'); return; } noise(0.3, 900, 0.08); say(pick('chain', ['Chained. Atticus keeps his own hours. After the tenth of January, he says.', 'His door, his chain, his padlock. January, he says. He’s very firm about January.'])); };
+    if (have.length && !HOUSEHOLD.raw('pec-rm-bonesnote')) { HOUSEHOLD.keep('pec-rm-bonesnote', '1'); later(() => say('Look at that. Every specimen you found upstairs is a bone down here. ' + have.length + ' of 10, on the slab.'), 4200); }
+  }
+  /* ---------- Atticus's tunnels: the drip, his notes one after another, and the walk into the dark ---------- */
+  function tunnels(r, SAY, out) {
+    const S = r.info.spots, { tone, noise } = HOUSEHOLD, W = r.works = {}, quiet = calm || still, tm = r.timers = [], later = (f, ms) => tm.push(setTimeout(() => { if (R === r) f(); }, ms)), lamp = HOUSEHOLD.raw('pec-lantern') === '1';
+    const plink = n => { for (let i = 0; i < n; i++) later(() => tone(1200 - i * 150, 0.12, 'sine', 0.03, 600), i * 900); };
+    // one drop at a time, from the stone in the vault to the puddle, when you tap it and now and then by itself
+    const [dx, dy, dz, d0] = S.drip, g = new THREE.SphereGeometry(0.0085, 8, 6), m = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.7 }), drop = new THREE.Mesh(g, m), rg = new THREE.RingGeometry(0.8, 1, 28), rm = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }), ripple = new THREE.Mesh(rg, rm); g.scale(1, 1.5, 1); rg.rotateX(-Math.PI / 2); drop.visible = ripple.visible = false; drop.position.copy(Y([dx, dy, dz])); ripple.position.copy(Y([dx, dy, d0 + 0.002])); scene.add(drop, ripple); r.disposables.push(g, m, rg, rm); r.props.push({ k: 'drop', mesh: drop, at: [dx, dy, 1.2], tint: [1.6, 1.7, 1.8] }, { k: 'ripple', mesh: ripple, at: [dx, dy, 0.05], tint: [1.3, 1.4, 1.5] }); let falling = false;
+    const fall = loud => { if (falling || quiet) return; falling = true; const t0 = performance.now(), y0 = Y([0, 0, dz]).y, y1 = Y([0, 0, d0]).y, T = Math.sqrt(2 * (y0 - y1) / 9.8) * 1000; drop.visible = true; let hit = false; (function go(t) { if (R !== r) return; const k = t - t0; if (k < T) drop.position.y = y0 - 4.9 * (k / 1000) ** 2; else { if (!hit) { hit = true; drop.visible = false; ripple.visible = true; if (loud) tone(1100, 0.1, 'sine', 0.03, 560); } const q = (k - T) / 700; if (q >= 1) { ripple.visible = false; falling = false; draw(); return; } ripple.scale.setScalar(0.02 + q * 0.13); rm.opacity = 0.4 * (1 - q); } draw(); requestAnimationFrame(go); })(t0); };
+    if (!quiet) { later(() => fall(false), 1500); tm.push(setInterval(() => { if (R === r && !document.hidden) fall(false); }, 11000)); }
+    W.drip = () => { if (quiet) plink(3); else { fall(true); later(() => fall(true), 1700); } say('The Charles comes through the brick at high tide. You can see the line on the walls. Keep your books off the floor.'); };
+    let n = -1; W.notes = () => { n = (n + 1) % ANOTES.length; say('“' + ANOTES[n] + '”'); };
+    W.furnace = () => { tone(70, 1.2, 'sawtooth', 0.03, 50); say(pick('furn', ['His furnace. It hasn’t gone out in sixty years. He has, several times.', 'Warm your hands. Not too close; it remembers who it’s burned.', 'He keeps it fed day and night. Something down here needs the heat.'])); };
+    W.vault = () => { noise(0.25, 500, 0.06); say('The receiving vault. In winter the ground was too hard to dig, so the dead waited here for spring. Some of them are still waiting.'); };
+    // the walk: words in the dark, one step at a time; with the lantern it ends at the culvert, and something much bigger than you throws its shadow beside yours
+    W.tunnel = () => { const ST = lamp ? LIT : DARK, was = document.activeElement; let step = 0; const v = document.createElement('div'); v.className = 'pb-walk'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); v.setAttribute('aria-label', 'The tunnel');
+      v.style.cssText = 'position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6rem;padding:1.5rem;text-align:center;opacity:0;transition:opacity .7s ease;background:' + (lamp ? 'radial-gradient(circle at 50% 62%,#3a2510 0,#120b05 34%,#030202 70%)' : '#030303');
+      const p = document.createElement('p'), sh = document.createElement('i'), row = document.createElement('div'), go = document.createElement('button'), back = document.createElement('button'); p.style.cssText = 'max-width:30rem;margin:0;font:italic 1.25rem/1.6 var(--serif,Georgia,serif);color:#e6dcc4;transition:opacity .6s ease'; p.setAttribute('aria-live', 'polite'); row.style.cssText = 'display:flex;gap:.8rem;flex-wrap:wrap;justify-content:center';
+      sh.style.cssText = 'position:absolute;left:54%;bottom:0;width:min(60vw,26rem);height:88vh;background:radial-gradient(ellipse at 50% 20%,rgba(0,0,0,.95) 0,rgba(0,0,0,.9) 26%,rgba(0,0,0,0) 62%);opacity:0;transition:opacity 2.4s ease,transform 3.5s ease;pointer-events:none;transform:translateY(12%)';
+      [go, back].forEach(b => { b.type = 'button'; b.style.cssText = 'min-height:44px;padding:.6rem 1.2rem;border:1px solid #8a6a3a;border-radius:8px;background:#1a120b;color:#f0e2c0;font:inherit;cursor:pointer'; }); go.textContent = 'Keep going'; back.textContent = 'Turn back'; row.append(go, back); v.append(sh, p, row); document.body.appendChild(v);
+      const esc = e => { if (e.key === 'Escape') { e.stopPropagation(); done(); } }, done = () => { removeEventListener('keydown', esc, true); v.style.opacity = 0; setTimeout(() => v.remove(), quiet ? 0 : 700); if (was && was.focus) was.focus(); say(lamp ? 'Not tonight. But it goes somewhere.' : pick('dark', ['It doesn’t go anywhere, says Atticus. Not without a light, it doesn’t.', 'Bring a lantern next time. The tunnel likes to be looked at.', 'You were gone four minutes. It felt like one. It always does, in there.'])); };
+      const show = () => { p.textContent = ST[step]; plink(1 + step % 4); if (step === 2) tone(55, 2.4, 'sine', 0.04, 48); const shade = /second shadow/.test(ST[step]); sh.style.opacity = shade ? 1 : 0; if (shade) { if (!quiet) sh.style.transform = 'none'; tone(38, 3.5, 'sawtooth', 0.05, 30); noise(2.5, 120, 0.08); let l = HOUSEHOLD.kept('pec-lodger'); l = Array.isArray(l) ? l : []; l.push(['culvert', Date.now()]); HOUSEHOLD.keep('pec-lodger', l.slice(-30)); } go.textContent = shade ? 'Back away' : step === ST.length - 1 ? 'Step out' : 'Keep going'; back.hidden = step === ST.length - 1; if (back.hidden) back.style.display = 'none'; };
+      addEventListener('keydown', esc, true); go.addEventListener('click', () => { if (step >= ST.length - 1) { done(); return; } step++; show(); }); back.addEventListener('click', done); requestAnimationFrame(() => requestAnimationFrame(() => { v.style.opacity = 1; })); show(); go.focus(); };
+  }
   function fridge() {
     const d = clockNow().day + 3, n = q.get('ice') ? +q.get('ice') : (Math.floor(d / 7) * 2 + (d % 7 >= 3 ? 1 : 0)) % KITCHEN.ice.length, set_ = KITCHEN.ice[n], dish = KITCHEN.left[q.get('left')] ? q.get('left') : Object.keys(KITCHEN.left)[(Math.floor(d / 7) * 2 + (d % 7 >= 3 ? 1 : 0)) % Object.keys(KITCHEN.left).length], [dw, dh, dm] = KITCHEN.left[dish];      // day 0 was a Thursday: +3 starts the count on a Monday. Nineteen dishes of leftovers against three sets
     HOUSEHOLD.card('The icebox', [], { list: 'ul', head: KITCHEN.icehead }); const c = document.querySelector('.pb-card > div'), box = document.createElement('div'), line = document.createElement('p'), hand = document.createElement('div'); box.className = 'pb-ice'; hand.className = 'pb-ice-hand'; line.setAttribute('aria-live', 'polite');
@@ -1138,7 +1287,7 @@ async function main(firstRoom) {
   // the bar's Out: through this room's own way out (`out` in house.json), walking there as if you'd tapped it
   const leave = () => { const k = R && R.spec.out; if (k && R.spec.doors[k]) through(k, R.spec.doors[k]); };
   const keys = () => keyRing(R && R.id, id => { if (busy) return; busy = true; $('pb-dark').classList.add('on'); enter(id).then(() => { busy = false; }, () => { busy = false; location.href = 'lab/house.html?room=' + id; }); });
-  window.__pb = { leave, shown: a => R.shown(a), keys: mine ? keys : null, sunAt, enter, through, rooms: () => Object.keys(house.rooms), current: () => R && R.id, seen: () => R.seen, flameSaw: () => R.flameSaw, way: () => R && R.way, look: () => lookAt(R), on: () => R.on, set, go: d => R.go(d), bank: b => bank(R, b), shine: () => shine(R), draw, tap, under, boxes: () => R.boxes, SAY: () => R.SAY, prop: k => R.props.find(p => p.k === k), size: () => R.info.size, use: id => R.use(id), straighten, grid: () => R.grid, goTo: (x, z) => R.goTo(x, z), walking: () => !!(R && R.walk), busy: () => busy,
+  window.__pb = { leave, garden: () => (R && R.grown || []).length, shown: a => R.shown(a), keys: mine ? keys : null, sunAt, enter, through, rooms: () => Object.keys(house.rooms), current: () => R && R.id, seen: () => R.seen, flameSaw: () => R.flameSaw, way: () => R && R.way, look: () => lookAt(R), on: () => R.on, set, go: d => R.go(d), bank: b => bank(R, b), shine: () => shine(R), draw, tap, under, boxes: () => R.boxes, SAY: () => R.SAY, prop: k => R.props.find(p => p.k === k), size: () => R.info.size, use: id => R.use(id), straighten, grid: () => R.grid, goTo: (x, z) => R.goTo(x, z), walking: () => !!(R && R.walk), busy: () => busy,
     state: () => ({ room: R && R.id, on: { ...R.on }, banked: R.banked, at: [+pos.x.toFixed(2), +pos.z.toFixed(2)], yaw, frames, running: !!R.timer, tris: R.tris, day: { level: +day.level.toFixed(3), alt: +day.alt.toFixed(1), cloud: day.cloud }, sun: R.sun ? { k: +R.sun.k.toFixed(3), alt: +(R.sun.alt || 0).toFixed(1), facing: +(R.sun.c || 0).toFixed(2), open: R.sun.open, bounce: +R.sun.bounce.toFixed(2) } : null, panels: R.panels.map(p => p.el.style.visibility), held: { geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures } }),
     stand: (x, y, z, yw, p) => { pos.set(x, z, -y); yaw = yw; pitch = p; draw(); }, view: (y, p) => { yaw = y; pitch = p; draw(); }, hours: hoursNow, renderer, scene, camera };
   void r0;
@@ -1154,7 +1303,9 @@ const PINS = [
   ['2026-11-26', 'the Medical College', 'The Medical College, North Grove Street. Dr. Parkman went in. Most of him didn’t come out.'],
   ['2026-12-06', 'the Dime Museum', 'Scollay Square, and the dime museums. Ten cents to see a wonder, and the wonder got nothing.'],
   ['2026-12-13', 'Boon Island', 'Boon Island, off York, Maine. December 1710. Fourteen men on a rock. You know the rest, or you will.'],
-  ['2026-12-20', 'Chicopee Falls', 'Chicopee Falls, Christmas Eve, 1919. Good French whiskey had come upriver. It wasn’t French, and it wasn’t whiskey.']];
+  ['2026-12-20', 'Chicopee Falls', 'Chicopee Falls, Christmas Eve, 1919. Good French whiskey had come upriver. It wasn’t French, and it wasn’t whiskey.'],
+  ['2026-12-27', 'Mount Auburn', 'Mount Auburn Cemetery, Cambridge. December 1910. It’s off the edge of my chart, so the pin’s in the frame. Nobody buried there has complained.'],
+  ['2027-01-03', 'the Charles', 'The Charles, 6 November 1872. Two barrels came ashore by the gas-works, and somebody had to open them.']];
 const SOUVENIRS = [
   ['2026-11-01', 'A dance card, Pickwick Club, 1925', 'A dance card from the Pickwick Club, the night of the collapse. Three dances pencilled in. The fourth never happened.'],
   ['2026-11-01', 'A spider in a matchbox', 'From John Quincy Adams’s spider diary. He watched them for hours. This one watches back.'],
@@ -1164,7 +1315,32 @@ const SOUVENIRS = [
   ['2026-11-26', 'A turkey wishbone', 'Professor Webster gave the janitor a Thanksgiving turkey. The janitor still went through the wall. Make a wish.'],
   ['2026-12-06', 'A ticket: admit one, ten cents', 'Austin & Stone’s, Scollay Square. Ten cents. The exhibits paid a good deal more.'],
   ['2026-12-13', 'A wedge of cheese, under a cloth', 'From Boon Island. Don’t eat it. Really, don’t.'],
-  ['2026-12-20', 'A little brown whiskey bottle, corked', 'From the American House in Chicopee Falls, Christmas Eve, 1919. There’s still a finger of it in the bottom. The cork went in hard, and it stays in.']];
+  ['2026-12-20', 'A little brown whiskey bottle, corked', 'From the American House in Chicopee Falls, Christmas Eve, 1919. There’s still a finger of it in the bottom. The cork went in hard, and it stays in.'],
+  ['2026-12-27', 'A telephone receiver, its cord cut', 'The receiver off a telephone, its cord cut. December 1910, when they put one in a tomb. Hold it to your ear if you like. Nobody’s on the line. That’s the good news.'],
+  ['2027-01-03', 'A scrap of brown paper in wood shavings', 'Out of the barrels in the Charles, November 1872. The shavings told them nothing. The scrap of paper led them to the stable. Always check your packing.']];
+/* ---------- Atticus's tunnels: his notes, and the walk into the dark, without a lantern and with one: rooms.js's words (ANOTES and darkWalk's STEPS; a test compares the notes) ---------- */
+const ANOTES = ['You are Atticus Nobody. You live here.', 'Petunia is upstairs. She will want to know you are back. Tell her before she finds out.', 'Mind the third stair.', 'Your coat is on the nail. Your hat is on the coat.', 'Do not open the vault before the thaw.', 'If you have forgotten the snuffbox: you sold it. On a Wednesday.', 'Eat something. She will ask.', 'The furnace must not go out.', 'Whatever you found last time, write it down this time.', 'The tide comes in at the hour on the card by the bench. Move the books.', 'Whatever you are looking for, write it down before you go looking.'];
+const DARK = ['Ten steps in, the furnace light gives up. You put a hand on the wall. It’s wet, and colder than the air.', 'Your feet find the floor sloping down. Water somewhere, dripping in no rhythm at all.', 'The tunnel bends left. Then left again. Something breathes out, slowly, a long way ahead. Or behind.', 'Left again. A warm glow ahead: the furnace. You’re back where you started, and you never turned round.'];
+const LIT = ['Your lantern makes a small room of light, and the tunnel walks along inside it.', 'Old brick, then older stone. Chalk marks at shoulder height: arrows, and a name you nearly read.', 'The way splits. One side smells of the river. The other smells of lilies. Not tonight.', 'The tunnel ends at a brick culvert: a black mouth running off under the street. The water in it moves, and there is no current.',
+  'Your lantern throws your shadow on the far wall. Then a second shadow rises beside it, much larger, and it moves when you don’t.', 'You turn back, and the workshop is right there, closer than it should be.'];
+/* ---------- the laboratory: the Subject's frame (what you found upstairs, and which bones it is) and the works; rooms.js's FRAME and WORKS, without their pictures (a test compares them) ---------- */
+const FRAME = [['teeth', 'the skull'], ['broom', 'the spine'], ['cabinet-key', 'the pelvis'], ['lantern', 'the ribcage'], ['spiders', 'the upper arms'], ['notebook', 'the forearms'], ['splinter', 'the hands'], ['orange-oil', 'the thighs'], ['spectacles', 'the shins'], ['dime', 'the feet']];
+const WORKS = [['brain', 'Brain'], ['eyes', 'Eyes'], ['tongue', 'Tongue'], ['larynx', 'Larynx'], ['lungs', 'Lungs'], ['heart', 'Heart'], ['liver', 'Liver'], ['spleen', 'Spleen'], ['stomach', 'Stomach'], ['kidneys', 'Kidneys'], ['guts', 'Guts'], ['pineal', 'Pineal gland']];
+const TUNNELS = '2027-01-10';                                          // the day Atticus takes his chain off (UNRELEASED in rooms.js)
+/* ---------- the glasshouse: rooms.js's words (SEEDS; a test compares them) ---------- */
+const SEEDS = [['Mandragora officinarum', 'Mandrake', 'Plant it at night. When it’s pulled, it screams. Use cotton wool in your ears, or a dog. I prefer cotton wool.'],
+  ['Aconitum napellus', 'Wolfsbane', 'Monkshood. A purple helmet of a flower, and every part of it will stop your heart.'],
+  ['Atropa belladonna', 'Deadly nightshade', 'Beautiful lady. Three berries for a child, ten for a grown man.'],
+  ['Digitalis purpurea', 'Foxglove', 'Dr. Withering found the heart medicine in it in 1785, from a Shropshire herb woman’s recipe.'],
+  ['Papaver somniferum', 'Opium poppy', 'Sleep-bringing. Laudanum starts here, and so do a great many sad stories.'],
+  ['Hyoscyamus niger', 'Henbane', 'Hag’s herb. Witches’ flying ointment, if you believe the trials. I believe the trials believed it.'],
+  ['Datura stramonium', 'Thorn apple', 'Jimsonweed. Jamestown soldiers ate it in 1676 and spent eleven days being very silly.'],
+  ['Conium maculatum', 'Hemlock', 'Socrates. Purple spots on the stem. Smells of mice.'],
+  ['Artemisia absinthium', 'Wormwood', 'For the absinthe. The green fairy starts as a grey-green leaf.'],
+  ['Valeriana officinalis', 'Valerian', 'For sleep. Smells of old socks. Vesalius rolls in it.'],
+  ['Ricinus communis', 'Castor bean', 'Castor oil from the seed. Something much worse from the seed as well.'],
+  ['Tanacetum parthenium', 'Feverfew', 'For headaches. One of the few things in here that only helps.']];
+const MANDRAKE = 'Don’t pull it up. The old herbals say its scream kills whoever hears it. I’ve never tested it. I’ve been tempted.', TENT = ['Atticus brought it back from somewhere he won’t name. It isn’t in any book. Don’t feed it.', 'It likes you. That’s not good news.', 'It ate a sparrow on Tuesday. And a glove. The glove was still on someone.'];
 /* ---------- Petunia's kitchen and pantry: what changes there, and what is said about it. `spread`, `bells`, `dw` and `dwdown` are rooms.js's own words (SPREAD, TAKE, BELLS, DW, DW_DOWN; a test compares them). Everything
    from `sets` down is new for the 3D kitchen, drafts for Marie (31 Dec 2026): the taps, the heater, the floor drain, the worktops, the electric icebox ---------- */
 const KITCHEN = {
@@ -1322,6 +1498,7 @@ const KITCHEN = {
     [['trays', [173, 157, 412, 272]], ['bottle', [455, 181, 535, 461]], ['milk', [649, 206, 737, 456]], ['heart', [127, 685, 369, 820]], ['jelly', [368, 702, 586, 817]], ['kidneys', [580, 735, 779, 817]], ['eyes', [138, 1017, 259, 1205]], ['brain', [262, 1026, 467, 1200]], ['hand', [497, 1127, 719, 1204]]]]
 };
 const JARS = {
+  kidneys: ['A jar by the potions: a pair of kidneys', 'The kidneys. Poison leaves by way of them, which is how the nurse was caught, and how I know these two were in good order. Until they weren’t.'],
   stomach: ['A jar on the dresser, by the cups: a stomach', 'The stomach. Found full. It has sat on the dresser all these years with a spoon of molasses for company, and the molasses has not let go.'],
   tongue: ['A jar on the whatnot: a tongue', 'The tongue. It belonged to a lady who lent it to the dead at a dollar a sitting. Hold it to the light and you’ll see it still wants to say something.'],
   eyes: ['A jar on the bar cart: a pair of eyes', 'A pair of eyes. Wood alcohol goes for the eyes first; these two never saw the new year. Mind the bottle beside them. It isn’t labelled either.'],
@@ -1354,6 +1531,7 @@ const BAR = [
   ['resurrect', 'The Resurrectionist (hers)'],
   ['dust', 'Graveyard Dust (hers)'],
   ['ethanol', 'Spirits of wine, 190 proof']];
+const dayNow = () => { const q = new URLSearchParams(location.search); try { return q.get('today') || window.PecHours.at(new Date(q.get('hourt') ? q.get('hourt') + ':00-05:00' : Date.now())).day; } catch (e) { return new Date().toISOString().slice(0, 10); } };   // Boston's day, or the one asked for
 const MAPS = [
   ['ep01', 'Beach Street', 'Episode 1: Forty Feet Down', 'episodes/ep01-forty-feet-down.html'],
   ['ep02', 'Boston Harbor', 'Episode 2: The Lady in Black', 'episodes/ep02-lady-in-black.html'],
@@ -1362,6 +1540,8 @@ const MAPS = [
   ['ep05', 'Scollay Square', 'Episode 5: Worth His Weight in Dimes', 'episodes/ep05-worth-his-weight-in-dimes.html'],
   ['ep06', 'Boon Island', 'Episode 6: Boon Appétit', 'episodes/ep06-boon-appetit.html'],
   ['ep07', 'The Whiskey’s Road', 'Episode 7: A Long Winter’s Nap', 'episodes/ep07-a-long-winters-nap.html'],
+  ['ep08', 'Mount Auburn', 'Episode 8: The Telephone in the Tomb', 'episodes/ep08-the-telephone-in-the-tomb.html'],
+  ['ep09', 'The Barrels’ River', 'Episode 9: The Barrels in the Charles', 'episodes/ep09-the-barrels-in-the-charles.html', '2027-01-03'],
   ['padihershef', 'Padihershef’s Journey', 'Bonus episode', 'episodes/bonus-padihershef.html']];
 
 /* ---------- what Petunia says about each thing: [what it is, her lines or what it does, a sound with it, a title over it]. Used by the 3D room and by its
@@ -1410,7 +1590,7 @@ function linesFor(h) {
       foot: may ? 'The cold keeps coming through. This time the wood doesn’t come back.' : 'Not yet. The family says the way opens when the planets stand in a row. Great-Aunt Celandine kept the dates in her ephemeris. Someone has circled one.' }); }]],
     { list: 'ul', img: ['assets/rooms/linen-open.webp?v=2', 'Inside the linen cupboard: folded sheets and towels, some odd things tucked among them, and a faint glow at the back'], head: 'Sheets, towels, lavender. And a set of false teeth, a porcelain doll’s arm, a horseshoe, and a box that says do not move these.' }); };
   const LEASE = ['A lease for one coal vault, for a term of years I will describe as generous. Signed by the owner’s agent. Countersigned C.', 'C. A common initial. Many people have it. I won’t be taking questions.', 'I drove a very hard bargain with that agent. That is the version I tell, and I tell it well.'];
-  const planChest = () => h.card('Maps of the Stories', MAPS.map(m => [m[1] + ' (' + m[2] + ')', () => h.card(m[1], [['Back to the drawers', planChest]], { list: 'ul', head: m[2], img: ['images/maps/' + m[0] + '.webp', 'Petunia’s hand-drawn map: ' + m[1]], link: ['The story', m[3]] })]), { list: 'ul', head: 'One drawer for every story. I drew them myself, from memory, so don’t navigate by them.', foot: 'The last drawer is empty. The next story’s. I haven’t drawn it yet.' });
+  const planChest = () => h.card('Maps of the Stories', MAPS.filter(m => !m[4] || dayNow() >= m[4]).map(m => [m[1] + ' (' + m[2] + ')', () => h.card(m[1], [['Back to the drawers', planChest]], { list: 'ul', head: m[2], img: ['images/maps/' + m[0] + '.webp', 'Petunia’s hand-drawn map: ' + m[1]], link: ['The story', m[3]] })]), { list: 'ul', head: 'One drawer for every story. I drew them myself, from memory, so don’t navigate by them.', foot: 'The last drawer is empty. The next story’s. I haven’t drawn it yet.' });
   return {
     parlor: {
       fire: ['The fire', () => { const r = R(); if (woke()) { say('There. It only wanted company.'); return; } set('fire', r.on.fire > 0 ? 0 : 1);
@@ -1745,6 +1925,129 @@ function linesFor(h) {
       sinkcurtain: ['A gingham curtain under the sink', ['Gingham. It hides the pipes. It also hides whatever’s behind the pipes.']],
       floordrain: ['A drain in the floor, in front of the sink', () => act('floordrain', pick('w-floordrain', KITCHEN.drain))],
       pantryplate: ['The pantry door', () => h.step('pantry')]
+    },
+    // the glasshouse (tools/glass_bake.py): rooms.js's words; from `gardendoor` down, and the sowing tray and the wheel, drafts for Marie (1 Jan 2027)
+    glass: {
+      foxglove: ['Foxglove', ['Foxglove. Digitalis. A little steadies a failing heart; a little more stops it. Doctors learned the dose from a Shropshire herb woman.']],
+      belladonna: ['Belladonna, with black berries', ['Belladonna. Ladies put the juice in their eyes to make the pupils big and dark. Very fetching. Rather blinding.']],
+      mandrake: ['A mandrake, with a face', () => act('mandrake', MANDRAKE)],
+      tentacle: ['Something with tentacles, in a big urn: do not feed', () => act('arm', pick('tent', TENT))],
+      poppies: ['Red poppies', ['Papaver somniferum. Laudanum, morphine, sweet dreams and no waking. Every Victorian medicine cabinet had a little of this.']],
+      wolfsbane: ['Wolfsbane', ['Wolfsbane. Aconite. Poisonous enough that you should wear gloves to pick it. Werewolves are said to dislike it. I haven’t asked one.']],
+      pitchers: ['Pitcher plants', ['Pitcher plants. Insects go in. Insects don’t come out. I find them restful.']],
+      can: ['A watering can. Tap to water the glasshouse', () => act('can', 'They’ve had plenty. Drown a belladonna and it sulks for a week.')],
+      bonemeal: ['A sack of bone meal by the door. Tap to feed the plants', () => act('bonemeal', 'Bone meal, from downstairs. Ground fine. I don’t tell the roses where it came from, and they don’t ask.')],
+      ferns: ['The fern case. Tap to mist the ferns', () => act('ferns', 'They like it damp and dim. So do I.')],
+      tools: ['A tool board: the shears, a trowel, a hand fork, gloves and a dibber', ['The shears are back on their nail, where they belong. They were floating. I asked them not to.']],
+      cabinet: ['A seed cabinet: rare, medicinal and poisonous seeds. Tap to open it', () => act('cabinet', 'Seeds labelled in my hand. Some of them I don’t remember buying.')],
+      aloe: ['Aloe', ['Aloe, for burns. In this house there are a lot of burns.']],
+      cannabis: ['A big, lush cannabis plant in a terracotta pot', ['Cannabis indica. Every chemist in Boston sells the tincture for pain and sleeplessness; I prefer to know where mine has been.', 'Hemp, Atticus calls it, as if that makes it rope. It does not make it rope.', 'For the patients. Mostly. The leaves go in the tincture, the flowers go in the tin, and the tin goes missing.', 'Water her on Sundays. Talk to her on Thursdays. She’s the only thing in this glasshouse that has never tried to poison anyone.'], () => h.tone(330, 0.25, 'sine', 0.015)],
+      feverfew: ['Feverfew', ['Feverfew, for the headaches. Also for the fevers, in theory. Mostly the headaches.']],
+      potions: ['Three potions on the shelf under the window', () => { if (window.PeculiariumPotion) window.PeculiariumPotion('tonic', 'Fresh from the bench. Brewed from something in this room. She won’t say which.'); else say('Fresh from the bench. Brewed from something in this room. I won’t say which.'); }],
+      skull: ['A skull with something growing out of it', ['Moss, and a little yellow flower. Nature finds a way to make even me look sentimental.']],
+      seeds: ['Seed packets', ['Seeds labelled in my hand. Some of them I don’t remember buying.']],
+      lantern: ['A lantern hanging from the roof', () => act('lantern', 'Paraffin. It keeps the frost off the belladonna on the bad nights. The tentacled one leans toward it.')],
+      tray: ['The sowing tray', () => act('tray', 'Bare soil, and plenty of patience. The seeds are in the cabinet.')],
+      vent: ['An iron wheel on the wall, for the roof lights', () => act('vent', 'It winds the roof lights open. Three turns for the ferns. Four and the crows come in.')],
+      diningwindow: ['The dining room’s window, curtained', ['The dining room. They can see in here over their soup. It puts some of them off the salad.', 'Somebody’s left a lamp lit in there. Nobody’s dining.']],
+      palm: ['A Kentia palm', ['Every hotel lobby had one. They’ll live on gaslight, cigar smoke and neglect. So did most of the guests.']],
+      treefern: ['A tree fern, taller than you are', ['It was old when there were no flowers yet. It looks at the geraniums as if they won’t last.', 'The brown ones are last year’s. I leave them on. It’s his only coat.']],
+      trumpets: ['An angel’s trumpet, in flower', ['Angel’s trumpet. It smells best after dark, and then it’s best not to sit under it. People have sat under it.']],
+      vine: ['A vine up the post and along the roof', ['Passionflower. The monks saw the whole crucifixion in it. I see a vine that won’t be told.']],
+      tank: ['A slate tank of rainwater', ['For dipping the cans. Something lives at the bottom. We’ve agreed on the top six inches.']],
+      tap: ['A brass tap over the tank', ['City water. The plants can tell. They don’t say anything, they just lean away.'], () => h.water(0.9, 1900, 0.06)],
+      hose: ['A coil of hose', ['It’s a hose. I check every time. In this room I’d advise you to do the same.']],
+      orchid: ['A white orchid', ['It flowers once a year, for nobody, in the worst week of winter. I respect that.']],
+      staghorns: ['Staghorn ferns, mounted on boards', ['Antlers on a board. Nobody had to be shot for these.']],
+      basket: ['A hanging basket', ['Mind your head. It drips when it’s been watered, and sometimes when it hasn’t.']],
+      chair: ['A folding garden chair', ['Sit, if you like. Not with your back to the urn.']],
+      table: ['A little iron table: a cup, and a red book', ['My herbal. It tells you what every plant in here will cure, and how much of it will cure you of everything.']],
+      thermometer: ['A thermometer on the post', ['Fifty-five at night, never less. It’s the only room in the house I’d call warm.']],
+      sillpots: ['Geraniums on the sill', ['They come in from the front path for the winter. They’re very common. I don’t mean it unkindly. So am I.']],
+      aspidistra: ['An aspidistra', ['You can’t kill an aspidistra. I’ve seen it tried, and by professionals.']],
+      shadeferns: ['Ferns under the bench', ['They like it under there. Plenty of things do.']],
+      floorferns: ['A fern in a pot', ['A sword fern. It isn’t one. I’ve tried.']]
+    },
+    // Atticus's tunnels (tools/tunnels_bake.py): rooms.js's words; the bulb's are drafts for Marie (1 Jan 2027)
+    tunnels: {
+      furnace: ['The furnace, glowing', () => act('furnace', 'His furnace. It hasn’t gone out in sixty years. He has, several times.')],
+      tunnel: ['The tunnel, going on into the dark. Tap to walk in', () => act('tunnel', 'It doesn’t go anywhere, says Atticus. Not without a light, it doesn’t.')],
+      vault: ['A bricked-up arch, the mortar still pale: VAULT, not till the thaw', () => act('vault', 'The receiving vault. In winter the ground was too hard to dig, so the dead waited here for spring. Some of them are still waiting.')],
+      retorts: ['Retorts and an alembic over a spirit lamp', ['Something distilling, a drop at a time. He says it’s the Animus. It smells of sulphur and the river.', 'Don’t touch the green one. Don’t touch the gold one either. He labels nothing, on purpose.'], () => { h.tone(900, 0.3, 'sine', 0.02); setTimeout(() => h.tone(700, 0.3, 'sine', 0.02), 400); }],
+      bench: ['The long bench, with leather straps', ['The long bench. The straps are for the work, he says. Some nights the work struggles.', 'Scrubbed, mostly. The stains are older than either of us.']],
+      bottles: ['Bottles in a row', ['Mercury, sulphur, salt, and one he only calls “the fourth”.']],
+      letter: ['A letter on the bench, sealed, addressed to P.', ['His letter to Petunia, about Mrs. Piper. It’s been opened. By her. She read it twice.']],
+      letters: ['Letters, in his hand', ['Letters he never sent. He writes them so the next Atticus will know what this one thought.']],
+      candle: ['A candle', lampLine('candle', 'Lit. He’s always just stepped out.', 'Out. He’ll blame the draught.')],
+      tools: ['Tools on a rail', ['Lock picks, mostly. And a spoon. Ask him about the spoon.']],
+      steps: ['The steps, up to the laboratory', () => h.step('steps')],
+      cane: ['His father’s cane, leaning by the steps', ['His father’s cane. The initials on the head are worn nearly smooth under his thumb.']],
+      animus: ['THE ANIMUS, chalked on the wall', ['THE ANIMUS. He’s crossed out the soul, memory, the will and the name. Under them, in fresher chalk: “Is this what remains once we’re gone?”']],
+      tally: ['A tally, chalked on the wall', ['A tally. Every mark is a time he came back. He doesn’t remember most of them; the marks do.', 'Thirty-three. He says thirty-three. The wall says otherwise, but the wall has had a hard life.']],
+      notes: ['Notes he’s pinned up for himself, in case he forgets', () => act('notes', 'Notes to himself, in case he forgets. “Mind the third stair.”')],
+      cot: ['A narrow cot', ['He doesn’t sleep. He lies down to be polite.']],
+      trunk: ['A trunk marked A. N.', ['A. N. Atticus Nobody, last of the Nobodys. The trunk is the only thing he hasn’t sold.']],
+      coat: ['His coat rack: the long black coat, the top hat, a red muffler', ['His other coat. The hat’s the same hat. He only has the one.', 'Petunia bought him the coat rack. Before that, the coat lived on the floor and the hat lived on the skull.', 'The muffler is red so she can find him in the fog.']],
+      drip: ['Water dripping from the ceiling', () => act('drip', 'The Charles comes through the brick at high tide. You can see the line on the walls. Keep your books off the floor.')],
+      bulb: ['A bare bulb on a wire', lampLine('wall', 'On. He wired it himself. Don’t touch the wire where the cloth’s worn through.', 'Out. He sees better without it. You don’t.')]
+    },
+    // the laboratory (tools/lab_bake.py): rooms.js's words; from `leyden` down, drafts for Marie (1 Jan 2027)
+    dining: {
+      peacock: ['A stuffed peacock on a marble pedestal, tail down. The plate says LORD BYRON', ['Lord Byron. He was beautiful, he was unbearable, and he screamed under my window for eleven years. I miss him most mornings.', 'Real feathers, all his own. He dropped them every August, and I kept every one.', 'They say peacock feathers in the house bring bad luck. By the time anybody told me, it was a bit late.']],
+      gong: ['The dinner gong', () => { h.tone(98, 3.2, 'sine', 0.09, 92); h.tone(147, 2.6, 'sine', 0.05, 143); h.tone(233, 1.8, 'triangle', 0.025, 228); h.noise(0.5, 900, 0.03); say(pick('gong', ['Dinner. Nobody’s cooked, but it’s nice to be asked.', 'They can hear that in the attic. They can hear it in Copp’s Hill.', 'Once for dinner. Twice for fire. Three times and we count the guests.'])); }],
+      places: ['The table, laid for ten', ['Ten places. We had thirteen once, in 1911. We don’t set thirteen any more.', 'Forks on the left, knives on the right, and nobody touches anything until I’ve sat down.', 'Work from the outside in. That’s cutlery. It’s also autopsies.']],
+      placecard: ['A card at the head of the table: Reserved', ['Reserved. I can’t tell you who for. I can tell you they’re late.']],
+      headchair: ['The chair at the head of the table', ['The head of the table. You may look at it.', 'I keep that place laid. It’s only manners.']],
+      footchair: ['The chair at the foot of the table', ['Mine. I like to see the door.']],
+      chairs: ['The dining chairs, in green leather', ['Green leather. It wipes clean. That’s the whole reason.', 'Somebody’s pushed their chair back and gone. I lay the place anyway.']],
+      cloche: ['A silver dish cover', () => { h.tone(1320, 0.9, 'sine', 0.03, 1310); say(pick('cloche', ['Leave the lid on. It’s resting.', 'It’s hot. It was hot an hour ago, too. I don’t ask.', 'Somebody’s supper. Or somebody.'])); }],
+      epergne: ['A silver centrepiece, with fruit', ['An épergne. You put it in the middle so you can’t see the person you’re not speaking to.', 'Peaches, plums and grapes. The feathers are the only part that won’t spoil.']],
+      candelabra: ['Two candelabra', lampLine('candle', 'Everybody looks better by candlelight. Some of us insist on it.', 'Out. Mind the wax on the damask.')],
+      gasolier: ['The gasolier', lampLine('gas', 'Up it goes. Now you can see what you’re eating.', 'Down. Some dishes want to be met in the dark.')],
+      sconce: ['A gas bracket by the chimney glass', lampLine('sconce', 'Lit. He glares in this light. That’s the bird, not the portrait. There isn’t a portrait.', 'Out.')],
+      fire: ['The fire', lampLine('fire', 'Lit. The guest nearest the fire gets the soup hot and the back scorched.', 'Out. It’ll hold its heat through the fish.')],
+      mantel: ['A chimneypiece in green marble', ['Green marble, from Connecticut. The stone’s called serpentine. Put your hand on it. It’s always cold.']],
+      mirrorframe: ['A tall glass over the fire', ['It doubles the candles, and it doubles the company. Count the guests in the room, not in the glass.']],
+      vase: ['Peacock feathers in a vase', ['More of Lord Byron. There was a great deal of him.']],
+      clock: ['A black slate clock', () => { h.tone(1046, 0.5, 'sine', 0.03, 1040); say('Dinner’s at eight. It’s been nearly eight for some time.'); }],
+      sideboard: ['A mahogany sideboard with a looking glass in it', ['It came in through the window in 1874, with six men and a good deal of language. It isn’t going out.', 'The middle drawer sticks. Good. Leave it sticking.']],
+      tureen: ['A china soup tureen', ['Soup. It’s always soup first. You learn a lot about a person from how they look at the soup.']],
+      decanters: ['Two decanters and the small glasses', ['Sherry on the left. The other’s claret, and it was a gift, so I’d let somebody else try it first.']],
+      platepile: ['Blue and white plates', ['The good plates. If you drop one I won’t be cross. I’ll be quiet. You’d rather I was cross.']],
+      wallplates: ['Four plates hung on the wall', ['They’re hung up because they’re chipped. Turn them round and every one of them has a story and a date.']],
+      palm: ['A palm on a stand', ['A Kentia. It came through that window from the glasshouse for one party, and it’s never gone home.', 'You can hide a whole person behind a palm. I’ve watched it done.']],
+      console: ['A side table', ['For the dishes coming in from the pantry, and the ones going back untouched.']],
+      tantalus: ['A teapot, a jug and the dessert plates', ['For afterward. If everybody’s still here, there’s afterward.']],
+      carpet: ['The carpet, all feathers and eyes', ['A hundred and something eyes in that carpet. They’re all very discreet.']],
+      curtain: ['Velvet curtains', ['Peacock velvet. It holds the smell of every dinner since 1890. You can still find the oysters.']],
+      window: ['The window, into the glasshouse', ['The glasshouse is on the other side. If a leaf taps on the glass during the fish, be polite and don’t let it in.']]
+    },
+    lab: {
+      ring: ['An iron ring let into the flagstones by the slab, with a chain and an open shackle', ['For the subjects who wake up early. It happens more than the textbooks admit.', 'Bolted through the flagstones into the bedrock. Nobody has pulled one out yet. Several have tried.', 'Open, you’ll notice. I always leave them open. It’s a courtesy.'], () => h.noise(0.3, 900, 0.05)],
+      chalkboard: ['A chalkboard: the Subject’s tally', ['My tally. The frame, the works, and a good coat. The coat comes last.']],
+      subject: ['The Subject, on the slab', () => act('subject', 'Nothing on the slab yet. The frame comes from the specimens: find the keyholes, and the bones come down here.')],
+      panel: ['The electrical panel: two gauges, three switches, and a great lever', () => act('panel', 'Sparks, and nothing for them to land in. Bones first.')],
+      lamp: ['The operating lamp', lampLine('lamp', 'Electric, these days. Atticus wired it. It hums when someone’s on the slab.', 'Out. You’ll want it on again before you put your hand down anywhere.')],
+      coil: ['An induction coil', () => act('coil', 'Forty thousand volts, give or take. Mostly give.')],
+      workslabel: ['A label: the works, keep cool', ['The works: everything that makes a body more than a coat rack. One jar for each, as the season brings them.']],
+      alembic: ['A copper alembic on a little furnace', () => act('alembic', 'The alembic. Heat in the pot, vapour in the head, drops down the beak. The Pickmans have distilled everything in this house at least once.')],
+      tunneldoor: ['An arched door, chained shut', () => act('tunneldoor', 'His door, his chain, his padlock. January, he says. He’s very firm about January.')],
+      labkit: ['The lab kit on its pegs: a holland coat, a leather apron, face shields, goggles, gauntlets, and waders', ['My apron. That stain was there when I bought it, I promise you.', 'Goggles for the coil, the shield for the alembic, gauntlets for the jars. The waders are for… reasons. We don’t discuss the waders.', 'The holland coat is the clean one. It has never once been clean.']],
+      rack: ['A rack of surgical instruments on the wall', ['The amputation saw, a trephine for opening skulls, bone forceps, a catlin knife, a mallet, and a tourniquet. In that order, usually.', 'The trephine. Twist it and it cuts a neat round door in the skull. People have been doing that for seven thousand years, and some of them lived.'], () => h.tone(2400, 0.2, 'triangle', 0.02)],
+      roll: ['A roll of surgical instruments', ['Scalpels, lancets, a tenaculum. Clean, all of them. Cleaner than you’d think.'], () => h.tone(2200, 0.25, 'triangle', 0.03)],
+      bowl: ['A pewter bleeding bowl on a hook', ['A bleeding bowl, with the lines for measuring ounces. Bleeding never cured anything. I keep it to remind me.']],
+      retort: ['A glass retort over a spirit lamp', ['Something purple, reducing nicely. Don’t breathe in for a bit.', 'The retort: the oldest shape in chemistry. The alchemists drew it as a bird.'], () => h.tone(500, 0.6, 'sine', 0.015, 520)],
+      scales: ['Brass apothecary scales', ['Grains and scruples. Twenty grains to a scruple, and I have very few scruples.']],
+      mask: ['A wire-frame ether mask', () => act('mask', 'Morton used a glass globe with a sponge in it. This is kinder. Lie down first.')],
+      ether: ['A brown bottle labelled ETHER', () => act('ether', 'Don’t sniff it! … Well. Sit down a moment.')],
+      mortar: ['A mortar and pestle', ['Ground bone, for the garden. The roses love it.']],
+      demijohn: ['A stone demijohn: Aqua Vitae', ['Water of life. Alcohol, for the specimens and occasionally for me.']],
+      books: ['A shelf of books', ['Gray’s, Vesalius, Bell on the nerves, and a cookbook. The cookbook is the most dangerous.', 'Somebody’s been at the Vesalius. Pawprints.']],
+      crate: ['A crate stamped: the Subject, parts to follow', ['Parts to follow. They come with the episodes. The first of the works is due with the next one.']],
+      leyden: ['Leyden jars, lined with foil', ['Leyden jars. They keep electricity the way a cellar keeps cider. Don’t uncork one with your tongue.']],
+      pail: ['An enamel pail under the slab', ['For drips. He hasn’t got anything to drip yet. I like to be ready.']],
+      drain: ['An iron drain in the floor', ['It goes where the kitchen’s goes. Something down there has opinions about what I pour.']],
+      benchlamp: ['A green-shaded bulb over the bench', lampLine('bench', 'On. That’s the good light. I do the fiddly work here.', 'Off. Mind the scalpels.')]
     },
     // the pantry (tools/pantry_bake.py): a new room, so every word here is a draft for Marie (31 Dec 2026)
     pantry: {

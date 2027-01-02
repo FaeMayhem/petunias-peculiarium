@@ -153,6 +153,19 @@
      ],
      "fov": 60
     },
+    "diningdoor": {
+     "at": [
+      -0.95,
+      -1.5,
+      1.5
+     ],
+     "look": [
+      1.3,
+      4.2,
+      1.15
+     ],
+     "fov": 60
+    },
     "cellar": {
      "at": [
       1.0,
@@ -333,6 +346,7 @@
    },
    "bright": 1.3,
    "sun": {
+    "blocks": [[-5.45, -0.25, -10.4, -4.4, -0.2, 4.3], [-12.2, -7, -12.1, -6.9, -0.2, 4.6], [-7, -5.45, -10.4, -6.9, -0.2, 4.3], [-5.9, -0.7, -17, -6.2, 3.9, 8], [-3.9, 1.1, -16, -11.2, 8, 11]],
     "at": [
      40.0,
      15.0
@@ -365,7 +379,7 @@
   },
   "map": {
    "dir": "assets/map-baked/",
-   "v": "?v=4",
+   "v": "?v=5",
    "name": "The map room",
    "first": "door",
    "page": "map",
@@ -1273,7 +1287,8 @@
      "label": "The green baize door, back to the hall"
     },
     "glassdoor": {
-     "page": "glass",
+     "to": "glass",
+     "at": "kitchendoor",
      "label": "The door to the glasshouse"
     },
     "pantry": {
@@ -1383,6 +1398,93 @@
     [
      "stores",
      "The long shelves"
+    ]
+   ]
+  },
+  "glass": {
+   "dir": "assets/glass-baked/",
+   "v": "?v=2",
+   "name": "The glasshouse",
+   "first": "door",
+   "page": "glass",
+   "wait": "Into the glasshouse…",
+   "lamps": {
+    "lamp": "The lantern"
+   },
+   "lit": [
+    "house",
+    "potion"
+   ],
+   "fixed": [
+    "house",
+    "potion"
+   ],
+   "doors": {
+    "kitchendoor": {
+     "to": "kitchen",
+     "at": "glassdoor",
+     "label": "The glazed door, back to the kitchen"
+    },
+    "gardendoor": {
+     "label": "The garden door",
+     "locked": [
+      "Not in this weather, and not in those shoes. There’s a path out there and it goes round to the wrong side of the sundial.",
+      "Bolted. The garden’s resting. Some of it more deeply than the rest.",
+      "It opens when I say so. You can see the whole of it from here, and it can see you."
+     ]
+    }
+   },
+   "arrive": {
+    "kitchendoor": "door",
+    "gardendoor": "garden"
+   },
+   "out": "kitchendoor",
+   "bright": 0.8,
+   "night": 1.7,
+   "garden": {
+    "v": 2,
+    "blocks": [[-4.25, 2.5, -7.6, -2.42, -0.2, 4.6], [2.53, 8, -6, 0.1, -0.2, 10], [4.95, 8, 1.3, 7.7, -0.2, 7.9], [5.5, 8, 1.3, 5.7, 7.8, 12.5], [-13.4, -13, -9, 17, -0.2, 2.2], [-13.4, 5, 17, 17.4, -0.2, 2.2], [-30, -24, -19, 24, -0.2, 10.5], [-26, 6, 27, 33, -0.2, 10.5]]
+   },
+   "sun": {
+    "all": true,
+    "at": [
+     40.0,
+     15.0
+    ],
+    "tops": {
+     "things": 0.05899,
+     "shell": 0.03488,
+     "loose": 0.04257
+    }
+   },
+   "spots": {
+    "kidneys": [
+     2.33,
+     -1.235,
+     0.965
+    ]
+   },
+   "open": true,
+   "flat": [
+    [
+     "door",
+     "From the kitchen door"
+    ],
+    [
+     "south",
+     "The poison bench"
+    ],
+    [
+     "west",
+     "The mandrake and the pitcher plants"
+    ],
+    [
+     "garden",
+     "Looking back at the house"
+    ],
+    [
+     "urn",
+     "The urn"
     ]
    ]
   }

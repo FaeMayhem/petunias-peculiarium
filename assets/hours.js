@@ -62,6 +62,7 @@
     rooms.study = Math.max(ALWAYS.study, lit ? 1 : phase === 'dimming' ? 0.7 : phase === 'afternoon' ? 0.5 : ALWAYS.study);
     rooms.hall = Math.max(ALWAYS.hall, lit ? 0.9 : phase === 'dimming' ? 0.5 : phase === 'afternoon' ? 0.4 : ALWAYS.hall);
     rooms.wing = rooms.hall;                                         // the lodgers' corridor, kept as the hall is: they come and go at all hours (29 Dec)
+    rooms.dining = rooms.library;                                    // the dining room: laid and lit when the library is (1 Jan)
     rooms.seance = ALWAYS.seance;                                    // the séance parlor: the gas turned low at all hours, and no higher ("Atticus prefers it dim"); its candles and embers are in house.json (30 Dec)
     rooms.astro = ALWAYS.astro;                                      // the astrology room: a glimmer of gas, so the candle isn't all there is to see by (30 Dec)
     for (i = 0; i < NEVER.length; i++) rooms[NEVER[i]] = 0;

@@ -99,13 +99,13 @@ test('the hall’s own things: the rules, the book, the cups, the plate, the cel
 const inRooms = (name) => { const src = fs.readFileSync(path.join(ROOT, 'assets/rooms.js'), 'utf8'), i = src.indexOf('var ' + name + ' = '); let k = i + name.length + 7, d = 0, q = ''; const from = k; for (;; k++) { const c = src[k]; if (q) { if (c === '\\') k++; else if (c === q) q = ''; } else if (c === "'" || c === '"') q = c; else if ('[{'.includes(c)) d++; else if (']}'.includes(c) && !--d) return new Function('svgs', 'return ' + src.slice(from, k + 1))(() => ''); } };
 const inHouse = (name) => { const m = fs.readFileSync(path.join(ROOT, 'assets/house3d/house.js'), 'utf8').match(new RegExp('^const ' + name + ' = ([\\s\\S]*?[\\]}]);$', 'm')); return new Function('return ' + m[1])(); };
 test('the calendar’s things say the same in both houses: pins, souvenirs, the Works’ jars, the bar cart, the plan chest', () => {
-  assert.deepEqual(inHouse('PINS'), inRooms('PINS').map((p) => [p[0], p[3], p[4]])); assert.deepEqual(inHouse('SOUVENIRS'), inRooms('SOUV').map((s) => [s[0], s[1], s[3]])); assert.deepEqual(inHouse('BAR'), inRooms('BAR')); for (const n of ['MIRROR', 'MDEF', 'MPET']) assert.deepEqual(inHouse(n), inRooms(n), n); assert.deepEqual(inHouse('MAPS'), inRooms('MAPS'));
-  const O = inRooms('ORGANS'), here = Object.keys(O).filter((k) => ['library', 'map', 'music', 'wing', 'attic', 'parlor', 'kitchen'].includes(O[k][0])), D3 = (n) => n === 'parlor' ? 'seance' : n; assert.deepEqual(inHouse('JARS'), Object.fromEntries(here.map((k) => [k, [O[k][3], O[k][4]]]))); here.forEach((k) => assert.ok(HOUSE.rooms[D3(O[k][0])].spots[k], 'nowhere to stand the ' + k));
+  assert.deepEqual(inHouse('PINS'), inRooms('PINS').map((p) => [p[0], p[3], p[4]])); assert.deepEqual(inHouse('SOUVENIRS'), inRooms('SOUV').map((s) => [s[0], s[1], s[3]])); assert.deepEqual(inHouse('BAR'), inRooms('BAR')); for (const n of ['MIRROR', 'MDEF', 'MPET']) assert.deepEqual(inHouse(n), inRooms(n), n); assert.deepEqual(inHouse('MAPS'), inRooms('MAPS')); assert.deepEqual(inHouse('SEEDS'), inRooms('SEEDS'));
+  const O = inRooms('ORGANS'), here = Object.keys(O).filter((k) => ['library', 'map', 'music', 'wing', 'attic', 'parlor', 'kitchen', 'glass'].includes(O[k][0])), D3 = (n) => n === 'parlor' ? 'seance' : n; assert.deepEqual(inHouse('JARS'), Object.fromEntries(here.map((k) => [k, [O[k][3], O[k][4]]]))); here.forEach((k) => assert.ok(HOUSE.rooms[D3(O[k][0])].spots[k], 'nowhere to stand the ' + k));
   const R = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/map-baked/room.json'), 'utf8')); inHouse('PINS').forEach((p) => assert.ok(R.pins[p[1]], 'no place on the great chart for ' + p[1])); inHouse('SOUVENIRS').forEach((s, i) => assert.ok(fs.existsSync(path.join(ROOT, 'assets/rooms/souv-' + i + '.png')), s[1]));
 });
 test('pins and souvenirs come out on their story’s day, stand on the shelves, and answer', async () => {
   const count = async (day) => { await open('map', NIGHT + '&today=' + day); return p.evaluate(() => [window.__pb.boxes().filter((b) => /^pin-/.test(b.k)).length, window.__pb.boxes().filter((b) => /^souv-/.test(b.k)).length]); };
-  assert.deepEqual(await count('2026-10-31'), [0, 0]); assert.deepEqual(await count('2026-11-01'), [4, 4]); assert.deepEqual(await count('2026-12-28'), [8, 9]);
+  assert.deepEqual(await count('2026-10-31'), [0, 0]); assert.deepEqual(await count('2026-11-01'), [4, 4]); assert.deepEqual(await count('2026-12-28'), [9, 10]); assert.deepEqual(await count('2027-01-03'), [10, 11]);
   const r = await p.evaluate(() => { const S = window.__pb.boxes().filter((b) => /^souv-/.test(b.k)).map((b) => b.box), hit = S.some((a, i) => S.some((b, j) => j > i && a.min.y < b.max.y && b.min.y < a.max.y && a.min.z < b.max.z - 0.005 && b.min.z < a.max.z - 0.005)); window.__pb.use('souv-8'); return [hit, document.getElementById('pb-say').textContent]; });
   assert.equal(r[0], false, 'two souvenirs in one place'); assert.match(r[1], /American House/); assert.deepEqual(her.seen.errors, []); assert.deepEqual(her.seen.missing, []);
 });
@@ -130,7 +130,7 @@ test('the library: the shelves open, the cart pours, the chained case and the s�
   await open('seance'); await p.evaluate(() => window.__pb.use('astro')); await ready(p, 'astro'); await p.evaluate(() => window.__pb.use('door')); await ready(p, 'seance'); assert.deepEqual(her.seen.errors, []);
 });
 test('the map room: the plan chest’s drawers open their maps, and the doors lead to the hall and back', async () => {
-  await open('map'); await p.evaluate(() => window.__pb.use('plan')); assert.equal(await p.locator('.pb-card .pick button').count(), inRooms('MAPS').length); await p.locator('.pb-card .pick button').nth(6).click(); await p.waitForFunction(() => { const i = document.querySelector('.pb-card img.pic'); return i && i.complete && i.naturalWidth > 200; }); assert.match(await p.locator('.pb-card a.go').getAttribute('href'), /ep07/); await p.keyboard.press('Escape');
+  await open('map'); await p.evaluate(() => window.__pb.use('plan')); assert.equal(await p.locator('.pb-card .pick button').count(), inRooms('MAPS').filter((m) => !m[4] || m[4] <= '2026-12-28').length); await p.locator('.pb-card .pick button').nth(6).click(); await p.waitForFunction(() => { const i = document.querySelector('.pb-card img.pic'); return i && i.complete && i.naturalWidth > 200; }); assert.match(await p.locator('.pb-card a.go').getAttribute('href'), /ep07/); await p.keyboard.press('Escape');
   for (const [room, door, back] of [['map', 'door', 'mapdoor'], ['library', 'doors', 'libdoors']]) { await open(room); await p.evaluate((d) => window.__pb.use(d), door); await ready(p, 'hall'); await p.evaluate((d) => window.__pb.use(d), back); await ready(p, room); }
   assert.deepEqual(her.seen.errors, []);
 });
@@ -172,8 +172,8 @@ test('the doors of the house open onto the 3D rooms for a visitor with the house
   try {
     await q.goto('/index.html?room=hall', { waitUntil: 'commit' }); await at3d(q, 'hall'); await q.evaluate(() => window.__pb.use('parlordoor')); await q.waitForFunction(() => window.__pb.current() === 'parlor' && !window.__pb.busy(), null, { timeout: 60000 });
     assert.equal(await q.locator('.pbar-n').textContent(), 'The front parlor'); await q.evaluate(() => window.__pb.use('parlordoor')); await q.waitForFunction(() => window.__pb.current() === 'hall' && !window.__pb.busy(), null, { timeout: 60000 });
-    await q.evaluate(() => window.__pb.use('baize')); await ready(q, 'kitchen'); await q.evaluate(() => window.__pb.use('glassdoor')); await q.waitForURL(/index\.html\?room=glass/, { timeout: 40000 }); await picture(q, 'glass');
-    await q.evaluate(() => window.PeculiariumRooms.go('kitchen', 'door')); await q.waitForURL(/house\.html\?room=kitchen&from=glassdoor/, { timeout: 40000 }); await ready(q, 'kitchen'); await q.evaluate(() => window.__pb.use('baize')); await ready(q, 'hall'); const s = await q.evaluate(() => window.__pb.state().at); assert.ok(s[1] > 2, 'just inside the baize door: ' + s);
+    await q.evaluate(() => window.__pb.use('baize')); await ready(q, 'kitchen'); await q.evaluate(() => window.__pb.use('glassdoor')); await ready(q, 'glass'); assert.ok(HOUSE.rooms.glass.doors.gardendoor.locked); await q.evaluate(() => window.__pb.use('gardendoor')); assert.equal(await q.evaluate(() => window.__pb.current()), 'glass');
+    await q.evaluate(() => window.__pb.use('kitchendoor')); await ready(q, 'kitchen'); await q.evaluate(() => window.__pb.use('baize')); await ready(q, 'hall'); const s = await q.evaluate(() => window.__pb.state().at); assert.ok(s[1] > 2, 'just inside the baize door: ' + s);
     assert.deepEqual(await T.saved(q, 'pec-specimens'), HOLDER['pec-specimens']); assert.deepEqual(v.seen.errors, []); assert.deepEqual(v.seen.missing, []);
   } finally { await v.close(); }
 });
@@ -392,4 +392,23 @@ test('Petunia stands under her dust sheet in her own rooms, and answers', async 
   const v = await T.visitor(house, 'phone', Object.assign({ 'pec-curator': '1' }, HOLDER)), q = v.page;
   try { await q.goto('/index.html?room=private'); await picture(q, 'private'); const b = q.locator('.rm-hot[aria-label="Petunia, under a dust sheet"]'); await b.waitFor({ state: 'attached' }); await q.waitForFunction(() => { const i = document.querySelector('.rm-sheeted img'); return i && i.naturalWidth > 0; });
     const was = await q.locator('.rm-sheeted img').getAttribute('src'); await b.evaluate((e) => e.click()); await q.waitForTimeout(300); assert.notEqual(await q.locator('.rm-sheeted img').getAttribute('src'), was); assert.deepEqual(v.seen.errors, []); assert.deepEqual(v.seen.missing, []); } finally { await v.close(); }
+});
+
+test('the glasshouse: watering, seeds that come up, the lantern for the tunnels, the great arm, and what the old one kept', async () => {
+  const day = Math.floor(Date.now() / 864e5), v = await T.visitor(house, 'phone', { ...HOLDER, 'pec-glass': { f: day, sown: [[3, day - 5]] } }), q = v.page, say = () => q.locator('#pb-say').textContent(), use = (k) => q.evaluate((k) => window.__pb.use(k), k);
+  try {
+    await q.goto('/index.html?room=glass', { waitUntil: 'commit' }); await at3d(q, 'glass'); await use('can'); assert.equal((await T.saved(q, 'pec-glass')).w, day); await use('can'); assert.match(await say(), /plenty/); await use('bonemeal'); assert.match(await say(), /Fed already/);
+    await use('tray'); assert.match(await say(), /foxglove/); await use('cabinet'); assert.equal(await q.locator('.pb-card .pick button').count(), inRooms('SEEDS').length); assert.match(await q.locator('.pb-card').textContent(), /Foxglove \(up and growing\)/);
+    await q.locator('.pb-card .pick button').first().click(); await q.locator('.pb-card .pick button').first().click(); assert.deepEqual((await T.saved(q, 'pec-glass')).sown, [[3, day - 5], [0, day]]); assert.match(await say(), /when the mandrake comes up/);
+    await use('lantern'); assert.equal(await q.evaluate(() => localStorage.getItem('pec-lantern')), null, 'the first tap only tells you about it'); await use('lantern'); assert.equal(await q.evaluate(() => localStorage.getItem('pec-lantern')), '1');
+    for (const k of ['arm', 'tentacle', 'mandrake', 'ferns', 'vent', 'foxglove']) { await q.evaluate(() => { document.getElementById('pb-say').textContent = ''; }); await use(k); assert.ok((await say()).length > 10, k); }
+    assert.deepEqual(v.seen.errors, []); assert.deepEqual(v.seen.missing, []);
+  } finally { await v.close(); }
+});
+test('the glasshouse sun comes in through the glass and the roof, past the house’s own walls; the garden follows the year', async () => {
+  const at = (t, x = '') => '&hourt=' + t + '&skyt=' + t + '&wx=0,0' + x, lit = () => p.evaluate(() => { let n = 0; for (let x = -1.2; x < 1.9; x += 0.1) for (let y = -1.4; y < 1.3; y += 0.1) n += window.__pb.sunAt(x, y, 0.02) === 1 ? 1 : 0; return n; }), sun = () => p.evaluate(() => window.__pb.state().sun);
+  assert.ok(HOUSE.rooms.glass.sun.all && HOUSE.rooms.glass.sun.tops); await open('glass', at('2026-06-21T14:00')); const june = await lit(); assert.ok(june > 60, 'June, early afternoon: ' + june); await open('glass', at('2026-06-21T07:30')); assert.ok(await lit() < june / 2, 'the kitchen wing keeps the early sun out');
+  await open('glass', at('2026-12-29T12:30')); assert.ok((await sun()).k > 0.3); await open('glass', at('2026-12-29T21:00')); assert.equal((await sun()).k, 0);
+  for (const s of ['bare', 'spring', 'summer', 'autumn', 'snow']) { await open('glass', at('2026-12-29T12:30', '&season=' + s)); await p.waitForFunction(() => window.__pb.garden() >= 7, null, { timeout: 20000 }); }
+  await open('kitchen'); assert.equal(await p.evaluate(() => window.__pb.garden()), 0); assert.deepEqual(her.seen.errors, []); assert.deepEqual(her.seen.missing, []);
 });

@@ -175,7 +175,53 @@ def souv_whiskey():
     d.text((210, 252), 'du Paris, France', font=ImageFont.truetype(SERIF_I, 38), fill=(110, 40, 30), anchor='mm')
     wrap_label((0, 0, .013), .0155, .024, imgmatc('wlabel', bgr(im), rough=.85), arc=2.3)
     floor_shadow(); return s
-SOUV = [souv_dance, souv_matchbox, souv_veil, souv_ether, souv_linen, souv_wishbone, souv_ticket, souv_cheese, souv_whiskey]
+def _cord(pts, r, m, name='cord'):
+    cu = bpy.data.curves.new(name, 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = r; cu.bevel_resolution = 4; cu.use_fill_caps = True
+    sp = cu.splines.new('NURBS'); sp.points.add(len(pts) - 1)
+    for q, c in zip(sp.points, pts): q.co = (*c, 1)
+    sp.order_u = 4; sp.use_endpoint_u = True; o = bpy.data.objects.new(name, cu); bpy.context.collection.objects.link(o); o.data.materials.append(m); return o
+def souv_receiver():
+    """Episode 8 (1 Jan 2027): the receiver off a telephone of 1910, black hard rubber with a flared ear-cap, lying on its side, its brown cloth cord cut and frayed"""
+    s = reset(); before = set(bpy.data.objects); rub = mat('rubber', (.018, .016, .015), rough=.32, coat=.35, tex=TX['scratch'], scale=3, amt=.1, bump=.02); br = brass((.75, .52, .22), rough=.3)
+    lathe([(0, 0), (.0052, 0), (.0066, .0014), (.0068, .006), (.0082, .016), (.0086, .034), (.0092, .046), (.0122, .055), (.0172, .060), (.0176, .0615)], (0, 0, 0), rub, segs=64)
+    lathe([(.0176, .0615), (.0190, .0622), (.0196, .0645), (.0192, .0685), (.0165, .0702), (.0120, .0694), (.0075, .0668), (.0030, .0660), (0, .0660)], (0, 0, 0), rub, segs=64)
+    lathe([(.0070, .0068), (.0078, .0070), (.0078, .0092), (.0073, .0094)], (0, 0, 0), br, segs=48)
+    for k in range(30): a = 2 * math.pi * k / 30; cyl(.0007, .0052, (.0192 * math.cos(a), .0192 * math.sin(a), .0658), rub, verts=6)         # the milled edge you unscrew it by
+    parts = [o for o in bpy.data.objects if o not in before]; e = bpy.data.objects.new('recv', None); bpy.context.collection.objects.link(e)
+    for o in parts: o.parent = e
+    e.rotation_euler = (0, math.radians(82), math.radians(-24)); e.location = (-.034, .010, .0095)
+    tail = mat('clothcord', (.20, .115, .055), rough=.95, tex=TX['nap'], scale=40, amt=.6, bump=.5); copper = mat('copper', (.62, .28, .13), rough=.35, metal=1.)
+    path = [(-.033, .0098, .0095), (-.044, .014, .008), (-.050, .006, .003), (-.046, -.010, .0020), (-.026, -.020, .0020), (-.004, -.016, .0020), (.012, -.021, .0020), (.030, -.026, .0022), (.040, -.024, .0035)]
+    _cord(path, .0018, tail); rnd = random.Random(8)
+    for k in range(9): a = k * .7; _cord([(.0395, -.0241, .0034), (.0435, -.0236 + .0011 * math.cos(a), .0040 + .0011 * math.sin(a)), (.047 + rnd.uniform(0, .003), -.0235 + .0042 * math.cos(a), .0046 + .0036 * math.sin(a))], .00026, copper if k % 2 else tail)
+    floor_shadow(); return s
+def souv_barrel():
+    """Episode 9 (1 Jan 2027): a torn scrap of brown wrapping paper, and the long curled wood shavings it was found in"""
+    s = reset(); rnd = random.Random(9); n = np.zeros((300, 420, 3), np.float32) + np.array([150, 108, 66], np.float32); g = np.random.default_rng(9)
+    n += g.normal(0, 7, (300, 420, 1)); n += cv2.GaussianBlur(g.normal(0, 60, (300, 420, 1)).astype(np.float32), (0, 0), 9)[..., None] * 1.5
+    for _ in range(260): x, y = rnd.randint(0, 419), rnd.randint(0, 299); cv2.line(n, (x, y), (x + rnd.randint(-14, 14), y + rnd.randint(-4, 4)), (118, 82, 48), 1)
+    im = Image.fromarray(np.clip(n, 0, 255).astype(np.uint8)); d = ImageDraw.Draw(im); f = ImageFont.truetype(SERIF_I, 34)
+    for k, w in enumerate((250, 190, 220)):                                                                     # a tradesman's hand, too faded to read: loops, not words
+        pts = [(60 + t * w / 60, 90 + k * 56 + 9 * math.sin(t * 1.15 + k) + 5 * math.sin(t * .47 + k * 2)) for t in range(61)]; d.line(pts, fill=(74, 48, 30), width=3)
+    paper_ = imgmatc('brownpaper', bgr(im), rough=.95)
+    def fn(u, v):
+        x = (u - .5) * .066; y = (v - .5) * .046; edge = .0016 * math.sin(v * 31 + 1) + .0011 * math.sin(v * 67); ed2 = .0014 * math.sin(u * 27) + .001 * math.sin(u * 71 + 2)
+        if u > .97: x += edge * 1.6
+        if v > .97: y += ed2 * 1.6
+        z = .004 + .020 * v + .0035 * math.sin(u * 5 + 1) + .0022 * abs(math.sin(u * 9 + v * 6)) + .010 * max(0, u - .72) ** 1.3
+        return (x - .010, y + .004, z)
+    o = cloth_mesh('scrap', 1, 1, 70, 46, fn, paper_); o.modifiers.new('s', 'SOLIDIFY').thickness = .0004
+    tones = [mat('shav%d' % k, c, rough=.72, tex=TX['nap'], scale=30, amt=.25, bump=.12) for k, c in enumerate(((.78, .55, .30), (.70, .46, .23), (.84, .63, .38)))]
+    def shaving(cx, cy, cz, r, turns, w, ax, tilt, m):
+        def g_(u, v):
+            a = u * turns * 2 * math.pi; rr = r * (.55 + .45 * u) * (1 + .05 * math.sin(a * 3)); p = (rr * math.cos(a), (v - .5) * w + u * w * 1.5, rr * math.sin(a)); y, z = p[1] * math.cos(tilt) - p[2] * math.sin(tilt), p[1] * math.sin(tilt) + p[2] * math.cos(tilt)
+            return (cx + p[0] * math.cos(ax) - y * math.sin(ax), cy + p[0] * math.sin(ax) + y * math.cos(ax), max(.0006, cz + z))
+        o_ = cloth_mesh('shaving', 1, 1, int(28 * turns), 4, g_, m); o_.modifiers.new('s', 'SOLIDIFY').thickness = .00035
+    for k in range(17):
+        x = -.046 + .0054 * k + rnd.uniform(-.004, .004); r = rnd.uniform(.0042, .0078); shaving(x, -.020 + rnd.uniform(-.006, .010), r + rnd.uniform(0, .004), r, rnd.uniform(1.4, 2.6), rnd.uniform(.005, .009), rnd.uniform(0, 6.28), rnd.uniform(-.3, .3), tones[k % 3])
+    for k in range(7): r = rnd.uniform(.0045, .0075); shaving(.030 + rnd.uniform(-.006, .014), rnd.uniform(-.010, .012), r + .003 + .002 * k, r, rnd.uniform(1.4, 2.4), .007, rnd.uniform(0, 6.28), rnd.uniform(-.3, .3), tones[(k + 1) % 3])
+    floor_shadow(); return s
+SOUV = [souv_dance, souv_matchbox, souv_veil, souv_ether, souv_linen, souv_wishbone, souv_ticket, souv_cheese, souv_whiskey, souv_receiver, souv_barrel]
 def souv(k):
     def fn():
         s = SOUV[k](); shoot(s, 'assets/rooms/souv-%d.png' % k, elev=18, target=((172, 124), (8, 6, 164, 118)))
