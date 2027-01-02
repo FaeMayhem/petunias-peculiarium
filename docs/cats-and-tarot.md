@@ -174,8 +174,11 @@ The room is 14 ft 5 in square with its door in the south wall. The numbers are m
 
 ### Madame Verdigris
 
-A clockwork fortune teller of about 1890, half figure, in a glazed cabinet. `docs/cats-and-tarot/madame-verdigris.jpg` shows the cartoon one. Take her colours, her cabinet and her character from it, not her drawing style.
+A clockwork fortune teller of about 1890, in a glazed cabinet. `docs/cats-and-tarot/madame-verdigris.jpg` shows the cartoon one. Take her colours, her cabinet and her character from it, not her drawing style.
 
+- **How she came to the house (decided by Marie, 2 January):** somebody delivered her to the front door and rang the bell. When Petunia answered it, there she was, sitting on the front steps. Nobody saw who brought her. Never explain it.
+- **So she's a whole figure,** with legs, skirts and buttoned boots, able to sit on a step. In the cabinet she's seated, and only the top half shows through the glass. Keep what's hidden simple.
+- **Suggested, not agreed:** she came with a luggage label tied to her wrist, with her name on it and no sender. She still wears it. The cabinet was Petunia's doing, afterwards.
 - **Cabinet:** walnut, 30 in wide, about 5 ft 8 in tall. An arched top with small bulbs round it, a brass moon, purple velvet behind her, her name in gilt on glass, a coin slot and a ticket slot. In front of the glass, a counter 30 in wide and 22 in deep, covered in midnight-blue velvet. The cards are dealt there, and it holds the widest spread.
 - **Her head and hands:** glazed porcelain, faintly cracked, one chip at the jaw. Painted brows and cheeks. Blown-glass eyes. Real-looking hair in heavy blonde ringlets; see the project note "Petunia hair – Blender groom method".
 - **Her dress:** teal silk with puffed sleeves, lace and ruffles in verdigris, mauve and gold. Look up dress of about 1890 before designing it. Build it in real layers that hang on a body, as Marie asked for Petunia's.
@@ -244,9 +247,11 @@ All approved by Marie, 2 January 2027. Use them as written. Petunia never says o
 - A mouse left by the drain: "That's a present. Not for us."
 - Madame Verdigris: "Springs, a bellows, and a very good wig. I've had the back off her. There's nothing in there that could know about Tuesday."
 
-## For Marie to decide
+**New drafts, not approved yet:**
 
-1. Where Madame Verdigris came from. Suggested, not agreed: she turned up with the deck, and the cabinet is wider than the stairs.
+- Madame Verdigris, second tap: "The bell rang. I opened the door, and there she was on the steps with her hands in her lap. I looked up the street and down it. Then I asked her in. It seemed rude not to."
+- Her cabinet: "The cabinet was my idea. She kept turning up in other chairs."
+- The label on her wrist: "It has her name on it, and ours. Nothing about who sent her, or why they ran."
 
 ## When a part is done
 
