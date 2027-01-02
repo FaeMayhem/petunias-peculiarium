@@ -14,8 +14,9 @@
      a glide. The page never swings the view for you in here (`r.turn` is dropped). Turning is 30 degrees a press, from the belt.
    - POINTING. Either controller's ray. A trigger pull acts at once, on the way down: no hold, no double press. It tries, in order: the belt's
      buttons, the thing under the ray (the page's own rule for which thing, `aim` is `under` with a ray), the floor.
-   - THE BELT is two rows of buttons that hang at waist height, round to your LEFT (`SIDE`), so they are never between a hand and the floor
-     ahead, and come back there after every jump or turn.
+   - THE BUTTONS (`belt`) are HIDDEN until asked for (A, X, B, Y or one squeeze of a grip), then hang in front of you, a little below your
+     eyes, and follow you round; the same press, or "Hide these", puts them away. (First they hung always, at the left: Marie, on her Quest:
+     "It keeps moving to the left. It doesn't turn when I turn... it keeps blocking my visuals." "I would prefer this to be something I can also hide.")
    - THE CARD shows whatever the page says in `#pb-say` (it watches that box; nothing in house.js knows about it). Four sizes, remembered.
    - THE PAGE'S OWN CLOCKWORK. Headset browsers stop the page's requestAnimationFrame while the goggles are on. The page's frame is called from
      the headset's frames here, and anything else waiting on requestAnimationFrame (the eye opening in the dark, the lights dipping) is run from
@@ -33,8 +34,8 @@
          one the page works out for the hour and the cloud. NO moon, stars or clouds in VR yet: that wants the sky drawn inside the 3D picture. */
 export default function vr(H) {
   const { THREE, Reflector, renderer, scene, camera, q } = H, $ = id => document.getElementById(id), xr = navigator.xr;
-  const SET = { light: { scale: 0.85, fov: 1, way: 1, px: 384, ms: 0, name: 'Light' }, lightest: { scale: 0.7, fov: 1, way: 2, px: 256, ms: 0, name: 'Lightest' }, full: { scale: 1, fov: 0, way: 0, px: 512, ms: 4, name: 'Full' } };
-  const SIDE = 0.65, HOP = 1.2, HOP_MS = 380, TURN = Math.PI / 6, SIZES = [1, 1.3, 1.7, 2.2], PULL_MS = 350;
+  const SET = { light: { scale: 0.85, fov: 1, way: 1, px: 640, ms: 4, name: 'Light' }, lightest: { scale: 0.7, fov: 1, way: 2, px: 512, ms: 0, name: 'Lightest' }, full: { scale: 1, fov: 0, way: 0, px: 768, ms: 4, name: 'Full' } };
+  const HOP = 1.2, HOP_MS = 380, TURN = Math.PI / 6, SIZES = [1, 1.3, 1.7, 2.2], PULL_MS = 350;
   let keep = { card: 1, level: 'light' }; try { Object.assign(keep, JSON.parse(localStorage.getItem('pec-vr') || '{}')); } catch (e) {} if (!SET[keep.level]) keep.level = 'light'; keep.card = Math.max(0, Math.min(SIZES.length - 1, keep.card | 0));
   const save = () => { try { localStorage.setItem('pec-vr', JSON.stringify(keep)); } catch (e) {} };
   const state = { on: false, why: '', fps: 0, hops: 0, pulls: 0, pump: false, said: '' }; let session = null, btn = null;
@@ -88,7 +89,7 @@ export default function vr(H) {
   }
 
   /* ---------- the belt: buttons at waist height, for what a thumbstick would do ---------- */
-  const BTN = [['left', '↶  Turn left'], ['right', 'Turn right  ↷'], ['bigger', 'Words bigger'], ['smaller', 'Words smaller'], ['level', ''], ['height', 'Set my height'], ['again', 'Read it again'], ['leave', 'Leave VR']];
+  const BTN = [['left', '↶  Turn left'], ['right', 'Turn right  ↷'], ['bigger', 'Words bigger'], ['smaller', 'Words smaller'], ['level', ''], ['height', 'Set my height'], ['hide', 'Hide these'], ['leave', 'Leave VR']];
   const belt = (() => {
     const c = document.createElement('canvas'); c.width = 1024; c.height = 352; const g = c.getContext('2d'), tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.generateMipmaps = false; tx.minFilter = THREE.LinearFilter;
     const m = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.72 * 352 / 1024), new THREE.MeshBasicMaterial({ map: tx, transparent: true, depthTest: false, toneMapped: false })); m.renderOrder = 980; m.rotation.order = 'YXZ';
@@ -97,18 +98,19 @@ export default function vr(H) {
       g.clearRect(0, 0, 1024, 352); g.textAlign = 'center'; g.textBaseline = 'middle';
       BTN.forEach(([k, t], i) => { const [x, y, w, h] = box(i); g.fillStyle = i === flash ? '#ffce86' : i === hot ? '#6b4a2a' : 'rgba(40,26,22,.94)'; g.strokeStyle = '#8f6a3a'; g.lineWidth = 3; g.beginPath(); g.roundRect(x, y, w, h, 14); g.fill(); g.stroke();
         g.fillStyle = i === flash ? '#1a0f10' : '#e9dcc4'; g.font = '34px Georgia, serif'; if (k === 'level') { g.fillText('Picture:', x + w / 2, y + 48); g.fillText(SET[keep.level].name, x + w / 2, y + 96); } else g.fillText(t, x + w / 2, y + h / 2); });
-      g.fillStyle = '#cbb894'; g.font = '24px Georgia, serif'; g.fillText((state.fps ? state.fps + ' pictures a second  ·  ' : '') + 'point at a button and pull the trigger', 512, 330); tx.needsUpdate = true;
+      g.fillStyle = '#cbb894'; g.font = '24px Georgia, serif'; g.fillText((state.fps ? state.fps + ' pictures a second  ·  ' : '') + 'A, X or a squeeze of the grip hides these', 512, 330); tx.needsUpdate = true;
     }
     return { m, paint, due: true, at(uv) { const x = uv.x * 1024, y = (1 - uv.y) * 352; return BTN.findIndex((b, i) => { const [bx, by, w, h] = box(i); return x >= bx && x <= bx + w && y >= by && y <= by + h; }); },
       hover(i) { if (i !== hot) { hot = i; paint(); } }, press(i) { flash = i; paint(); setTimeout(() => { flash = -1; paint(); }, 260); },
-      place() { const wy = vyaw + head.yaw + SIDE; headWorld(v1); m.position.set(v1.x - Math.sin(wy) * 0.68, v1.y - 0.42, v1.z - Math.cos(wy) * 0.68); m.rotation.set(-0.55, wy, 0); this.due = false; } };
+      place() { const wy = vyaw + head.yaw; headWorld(v1); m.position.set(v1.x - Math.sin(wy) * 0.8, v1.y - 0.34, v1.z - Math.cos(wy) * 0.8); m.rotation.set(-0.4, wy, 0); this.due = false; },
+      shown: false, show(on) { this.shown = on; m.visible = on; if (on) { paint(); this.place(); } } };
   })();
   function press(k) {
     if (k === 'left' || k === 'right') { vyaw += k === 'left' ? TURN : -TURN; land(); dip(0.3); }
     else if (k === 'bigger' || k === 'smaller') { keep.card = Math.max(0, Math.min(SIZES.length - 1, keep.card + (k === 'bigger' ? 1 : -1))); save(); card.show(card.title, card.text || 'This is how big my words will be.', true); }
-    else if (k === 'level') { const L = Object.keys(SET); keep.level = L[(L.indexOf(keep.level) + 1) % L.length]; save(); if (H.R) lighter(H.R); card.show('', SET[keep.level].name + ' picture. ' + (keep.level === 'full' ? 'Everything drawn in full for both eyes.' : keep.level === 'light' ? 'A little less sharp at the edges; the mirror keeps up turn about.' : 'The least work: plainer shine, and the mirror only catches up when you move.') + ' The sharpness changes the next time you come into VR.', true); belt.paint(); }
+    else if (k === 'level') { const L = Object.keys(SET); keep.level = L[(L.indexOf(keep.level) + 1) % L.length]; save(); if (H.R) lighter(H.R); card.show('', SET[keep.level].name + ' picture. ' + (keep.level === 'full' ? 'Everything drawn in full for both eyes.' : keep.level === 'light' ? 'A little less sharp at the edges.' : 'The least work: plainer shine, a softer mirror.') + ' The sharpness changes the next time you come into VR.', true); belt.paint(); }
     else if (k === 'height') { yOff = -head.y; land(); card.show('', 'Your eyes are at standing height now, however you’re sitting.', true); }
-    else if (k === 'again') card.show(card.title, card.text || 'Nothing has been said yet.', true);
+    else if (k === 'hide') belt.show(false);
     else if (k === 'leave' && session) session.end();
   }
 
@@ -146,9 +148,8 @@ export default function vr(H) {
       const m = new Reflector(new THREE.PlaneGeometry(A.w, A.h), { textureWidth: S.px, textureHeight: Math.round(S.px * A.h / A.w), color: r.mirror.material.uniforms.color.value.getHex(), multisample: S.ms });
       if (A.side) m.rotation.y = -A.sg * Math.PI / 2; m.position.copy(A.at); m.layers.set(layer); const draw0 = m.onBeforeRender; let shot = false;
       m.onBeforeRender = function () {
-        if (shot && keep.level === 'light' && (frameNo + e) % 2) return;                      // light: turn about, so one glass a frame
-        if (shot && keep.level === 'lightest' && !mirrorDue && frameNo % 24 !== e) return;    // lightest: when you land, and a glance about three times a second
-        const b = r.backdrop, bw = b && b.visible; if (b) b.visible = true; belt.m.visible = false; try { draw0.apply(this, arguments); } finally { if (b) b.visible = bw; belt.m.visible = true; } shot = true; if (e) mirrorDue = false; };
+        if (shot && keep.level === 'lightest' && !mirrorDue && frameNo % 2) return;             // lightest: every other frame, BOTH eyes on the same one. Never turn about: each eye then sees a different moment and the glass swims (Marie, on her Quest: "very wavy... hard on the eyes")
+        const b = r.backdrop, bw = b && b.visible; if (b) b.visible = true; belt.m.visible = false; try { draw0.apply(this, arguments); } finally { if (b) b.visible = bw; belt.m.visible = belt.shown; } shot = true; if (e) mirrorDue = false; };
       scene.add(m); return m; });
   }
   function lighter(r) { const S = SET[keep.level]; if (r.wayWas === undefined) r.wayWas = r.way; const w = Math.max(r.wayWas, S.way); if (w !== r.way) { H.setWay(r, w); H.shine(r); } mirrors(r); }
@@ -171,16 +172,22 @@ export default function vr(H) {
   let pulled = 0;
   function pull(h) {
     const now = performance.now(), r = H.R; if (!state.on || now - pulled < PULL_MS) return; pulled = now; state.pulls++; H.touched(); const ray = rayOf(h);
-    const b = rc.intersectObject(belt.m, false)[0], bi = b ? belt.at(b.uv) : -1; if (bi >= 0) { belt.press(bi); press(BTN[bi][0]); return; }   // between the buttons the ray goes on through
+    const b = belt.shown && rc.intersectObject(belt.m, false)[0], bi = b ? belt.at(b.uv) : -1; if (bi >= 0) { belt.press(bi); press(BTN[bi][0]); return; }   // between the buttons the ray goes on through
     if (card.m.visible && sayEl && sayEl.onclick && sayEl.classList.contains('on') && rc.intersectObject(card.m, false)[0]) { card.m.visible = false; sayEl.onclick(); return; }   // only a card the page itself made tappable; any other card lets the ray through
     card.m.visible = false;                                                       // the card never stands in the way: doing the next thing puts it away
     if (!r || H.busy) return; const a = aim(r, ray, false); state.aim = a ? (a.o ? a.o.id : a.floor ? 'floor ' + a.floor.x.toFixed(2) + ',' + a.floor.z.toFixed(2) : 'wall') : 'nothing'; if (!a) return;
     if (a.o) { r.use(a.o.id); grab(r); } else if (a.floor) { r.goTo(a.floor.x, a.floor.z); grab(r); }
   }
-  // a thumbstick is never needed, but if one is pushed sideways it turns a step too
-  let stick = 0;
-  function sticks() { if (!session) return; let x = 0; for (const s of session.inputSources) { const a = s.gamepad && s.gamepad.axes; if (a && a.length >= 4 && Math.abs(a[2]) > Math.abs(x)) x = a[2]; }
-    if (Math.abs(x) < 0.3) stick = 0; else if (!stick && Math.abs(x) > 0.7) { stick = 1; press(x < 0 ? 'left' : 'right'); } }
+  /* Thumbsticks and buttons (Marie, on her Quest: "I'm using the controllers to move, and I would like that to be the native way of movement").
+     Sideways: a turn of one step. Forward or back: a jump that way, the way you are facing, and another every half second while it is held.
+     A or X, B or Y, or one squeeze of a grip: the buttons come up in front of you, or go away. The trigger and the floor still do everything too. */
+  let stick = 0, stepAt = 0; const was = new Map();
+  function sticks(now) { if (!session) return; let x = 0, y = 0, tog = false;
+    for (const s of session.inputSources) { const g = s.gamepad; if (!g) continue; const a = g.axes; if (a && a.length >= 4) { if (Math.abs(a[2]) > Math.abs(x)) x = a[2]; if (Math.abs(a[3]) > Math.abs(y)) y = a[3]; }
+      [1, 4, 5].forEach(i => { const b = g.buttons[i], k = s.handedness + i, down = !!(b && b.pressed); if (down && !was.get(k)) tog = true; was.set(k, down); }); }
+    if (tog) { belt.show(!belt.shown); H.touched(); }
+    if (Math.abs(x) < 0.3) stick = 0; else if (!stick && Math.abs(x) > 0.7 && Math.abs(x) > Math.abs(y)) { stick = 1; press(x < 0 ? 'left' : 'right'); }
+    const r = H.R; if (r && !H.busy && !walk && Math.abs(y) > 0.7 && Math.abs(y) > Math.abs(x) && now > stepAt) { stepAt = now + 500; const wy = vyaw + head.yaw, k = y < 0 ? 1 : -0.7; card.m.visible = false; r.goTo(H.pos.x - Math.sin(wy) * HOP * k, H.pos.z - Math.cos(wy) * HOP * k); grab(r); H.touched(); } }
 
   /* ---------- the page's own clockwork, run from the headset's frames ---------- */
   const raf0 = window.requestAnimationFrame, caf0 = window.cancelAnimationFrame, render0 = renderer.render; let pend = new Map(), native = 0, inFrame = false, t0 = 0;
@@ -197,12 +204,12 @@ export default function vr(H) {
     const pose = xf && xf.getViewerPose(renderer.xr.getReferenceSpace());
     if (pose) { const p = pose.transform.position, o = pose.transform.orientation; head.x = p.x; head.y = p.y; head.z = p.z; v1.set(0, 0, -1).applyQuaternion(qt.set(o.x, o.y, o.z, o.w)); head.yaw = Math.atan2(-v1.x, -v1.z); if (!head.got) { head.got = true; yOff = -head.y; vyaw = H.yaw - head.yaw; land(); } }
     const r = H.R; if (r && r !== lastR && head.got) arrived(r);
-    if (r) hops(now, r); setRig(); sticks();
-    if (belt.due) belt.place();
-    else { const wy = vyaw + head.yaw; headWorld(v1); v2.copy(belt.m.position).sub(v1); const a = Math.atan2(-v2.x, -v2.z) - wy - SIDE; if (Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) > 1.5) { belt.lost = (belt.lost || 0) + dt; if (belt.lost > 1.2) { belt.place(); belt.lost = 0; } } else belt.lost = 0; }
+    if (r) hops(now, r); setRig(); sticks(now);
+    if (!belt.shown) belt.due = false; else if (belt.due) belt.place();
+    else { const wy = vyaw + head.yaw; headWorld(v1); v2.copy(belt.m.position).sub(v1); const a = Math.atan2(-v2.x, -v2.z) - wy; if (Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) > 0.9) { belt.lost = (belt.lost || 0) + dt; if (belt.lost > 0.8) { belt.place(); belt.lost = 0; } } else belt.lost = 0; }
     // where each hand points: quick (boxes and floor only) every frame; the careful look through the room's shapes waits for the trigger
     let over = -1; hands.forEach(h => { h.line.visible = h.live && h.c.visible; if (!h.line.visible) { h.dot.visible = false; return; } const ray = rayOf(h); let d = 2.5, show = false;
-      const b = rc.intersectObject(belt.m, false)[0], bi = b ? belt.at(b.uv) : -1; if (bi >= 0) { d = b.distance; show = true; over = bi; } else if (r && !H.busy) { const a = aim(r, ray, true); if (a && (a.o || a.floor)) { d = a.d; show = true; } }
+      const b = belt.shown && rc.intersectObject(belt.m, false)[0], bi = b ? belt.at(b.uv) : -1; if (bi >= 0) { d = b.distance; show = true; over = bi; } else if (r && !H.busy) { const a = aim(r, ray, true); if (a && (a.o || a.floor)) { d = a.d; show = true; } }
       h.line.scale.z = Math.min(d, 6); h.dot.visible = show; if (show) { h.dot.position.copy(ray.origin).addScaledVector(ray.direction, d); h.dot.scale.setScalar(Math.max(1, d * 0.9)); } });
     belt.hover(over);
     if (card.m.visible && now > card.until) card.m.visible = false;
@@ -233,11 +240,11 @@ export default function vr(H) {
   }
   function begin() {
     state.on = true; state.pump = false; native = 0; t0 = performance.now(); head.got = false; lastR = null; frameNo = 0; walk = null; kick = 0; fpsN = 0; fpsAt = last = t0; state.hops = state.pulls = 0;
-    scene.add(rig); rig.add(camera); camera.add(fade); scene.add(belt.m, card.m); hands.forEach(h => scene.add(h.dot)); belt.paint(); belt.due = true;
+    scene.add(rig); rig.add(camera); camera.add(fade); scene.add(belt.m, card.m); hands.forEach(h => scene.add(h.dot)); belt.show(false);
     takeOver(); raf0.call(window, () => { native++; });      // one plain frame asked of the browser: if it never comes, the browser has stopped the page's frames (see `pump`)
     let bad = 0; renderer.setAnimationLoop((t, f) => { try { loop(t, f); bad = 0; } catch (e) { if (++bad > 20 && session) { tell('drawing the room', e); const x = session; session = null; x.end().catch(() => {}); } } });   // a fault that comes back every frame ends VR and says why on the flat page, so nobody is left in the dark
     if (btn) btn.textContent = 'Leave VR'; H.touched();
-    setTimeout(() => { if (state.on && !card.m.visible) card.show('', 'Point at the floor and pull the trigger to go there. Point at a door or a thing and pull to use it. The buttons down to your left turn you round.', true); }, 900);
+    setTimeout(() => { if (state.on && !card.m.visible) card.show('', 'Point at the floor and pull the trigger to go there, or push a thumbstick. Point at a door or a thing and pull to use it. For the buttons (turning, bigger words, leaving), press A or X, or squeeze a grip once.', true); }, 900);
   }
   function stop() {
     session = null; starting = false; if (btn) btn.textContent = 'Enter VR'; if (!state.on) return; state.on = false; renderer.setAnimationLoop(null); giveBack(); renderer.xr.enabled = false;
