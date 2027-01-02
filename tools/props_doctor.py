@@ -213,7 +213,7 @@ def moulage(k, at, face, board, wax_, sore, linen_):
     """a wax cast of a complaint, on a black board with a linen edge and a label"""
     import props_wunder as PW; o = [box((.27, .018, .33), (0, 0, 0), board, .005), PC._grid('ruff', 60, 3, lambda u, v: Vector(((.085 + .03 * v) * math.cos(u * 2 * PI) * (1 + .05 * math.sin(u * 2 * PI * 14) * v), -.012 - .012 * (1 - v) - .006 * math.sin(u * 2 * PI * 14) * v, .03 + (.1 + .03 * v) * math.sin(u * 2 * PI) * (1 + .05 * math.sin(u * 2 * PI * 14) * v))), linen_, thick=.003, out=(0, -1, 0))]; rn = random.Random(k)
     if k % 3 == 0: o += place(face_cast(wax_, sore, rn), (0, -.0, .03), 0)
-    elif k % 3 == 1: o += [q for q in place(PW.hand_wax((0, 0, 0), 0, wax_, sore, board)[1:], (0, -.03, -.08), 0)]
+    elif k % 3 == 1: hw = PW.hand_wax((0, 0, 0), 0, wax_, sore, board); bpy.data.objects.remove(hw[0]); o += place(hw[1:], (0, -.03, -.08), 0)
     else:
         P = [(0, -.02, .12), (0, -.03, .03), (-.004, -.034, -.03), (-.03, -.045, -.055)]; o += [CH.tube(CH.smooth(P, 6), [.034, .03, .026], wax_, 16, 'foot'), ico(.03, (-.05, -.045, -.058), wax_, 3, (1.5, .9, .6))] + [ico(.0095 - .0012 * j, (-.094 + .004 * j, -.066 + .011 * j, -.062), wax_, 2, (1.3, 1, .9)) for j in range(5)] + [ico(rn.uniform(.003, .007), (rn.uniform(-.02, .02), -.055, rn.uniform(-.01, .09)), sore, 1) for _ in range(9)]
     im = Image.new('RGB', (420, 90), (222, 212, 184)); d = ImageDraw.Draw(im); d.text((210, 44), ('Barber’s Rash', 'Sailor’s Hand', 'Dancer’s Foot', 'Scrivener’s Brow', 'Glover’s Thumb', 'Trench Toe')[k % 6], font=GL.FELL('i', 52), fill=(44, 30, 26), anchor='mm'); o.append(plane_img(PM.put(im, 'label-moulage%d' % k), .15, .032, (0, -.0105, -.142), (PI / 2, 0, 0), name='label-moulage%d' % k, rough=.7))

@@ -53,7 +53,7 @@ def build_body(targets, name='body', expression=None, side_weights=None):
     P = [_conv(v) for v in V]
     floor = min(p.z for i, p in enumerate(P))
     # the skin: only the body group; keep a map from MakeHuman vertex index to ours
-    bm = bmesh.new(); uvl = bm.loops.layers.uv.new(); vmap = {}
+    bm = bmesh.new(); uvl = bm.loops.layers.uv.new('UVMap'); vmap = {}
     for (fv, ft), g in zip(F, G):
         if g != 'body': continue
         for i in fv:

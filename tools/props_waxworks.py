@@ -113,7 +113,7 @@ def votives(A, B, drop, iron, cord, seed=1, n=10):
 def skeleton(loc, ang, lean_, iron, wood, k=.94):
     """the ten sets of bones the laboratory knows, strung upright from a hook in the crown, his feet a hand's breadth off the base"""
     B = PL.frame_bones((0, 0, 0), lean_); [PM.few(q, int(len(q.data.polygons) * .6)) for v in B.values() for q in v if not AU.DET[0] and len(q.data.polygons) > 300]; o = [q for v in B.values() for q in v]; bpy.context.view_layer.update(); U = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1))) @ Matrix.Rotation(-PL.TILT, 4, 'X')
-    SH = {'teeth': (0, -.062), 'spiders': (.058, -.012), 'notebook': (.055, .0), 'splinter': (.052, .028), 'orange-oil': (0, .012), 'spectacles': (0, .02), 'dime': (0, .036)}      # drawn together where the table had them laid apart
+    SH = {}
     for n_, v in B.items():
         sx, sz = SH.get(n_, (0, 0)); c_ = lambda q: sum((q.matrix_world @ Vector(c)).x for c in q.bound_box) / 8
         for q in v: g = c_(q); q.matrix_world = Matrix.Translation((0, 0, .1)) @ Matrix.Scale(k, 4) @ Matrix.Translation((-sx * (1 if g > 0 else -1), 0, sz)) @ U @ q.matrix_world
