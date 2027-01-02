@@ -18,7 +18,7 @@ for (const room of Object.keys(HOUSE.rooms)) test(`${room}: everything tappable 
     return [...left]; });
   assert.deepEqual(missed, []);
   // (Celandine signs her lines "— C.", in the picture house too: the one long dash allowed)
-  const doors = Object.keys(HOUSE.rooms[room].doors).filter((k) => !HOUSE.rooms[room].doors[k].locked).concat(['plate', 'press', 'book', 'cupboard', 'case', 'roll'], room === 'wing' ? ['door-left-0', 'door-left-1'] : room === 'bath' ? ['jug', 'wc'] : room === 'kitchen' ? ['taphot', 'tapcold', 'glasspanes', 'pantryplate'] : room === 'pantry' ? ['diningplate'] : room === 'lab' ? ['tunneldoor', 'lever'] : []);   // (the jug is already pouring when the washstand was tapped a moment before; one pull of the chain in six answers a few seconds late)   // (Max's and Cassidy's doors open for the curator) the four before ask the Society's shelf, or lead away: they have tests of their own
+  const doors = Object.keys(HOUSE.rooms[room].doors).filter((k) => !HOUSE.rooms[room].doors[k].locked).concat(['plate', 'press', 'book', 'cupboard', 'case', 'roll'], room === 'wing' ? ['door-left-0', 'door-left-1'] : room === 'bath' ? ['jug', 'wc'] : room === 'kitchen' ? ['taphot', 'tapcold', 'glasspanes', 'pantryplate'] : room === 'pantry' ? ['diningplate'] : room === 'lab' ? ['tunneldoor', 'lever'] : room === 'waiting' ? ['wrongdoor', 'bell', 'nancy'] : []);   // (the jug is already pouring when the washstand was tapped a moment before; one pull of the chain in six answers a few seconds late)   // (Max's and Cassidy's doors open for the curator) the four before ask the Society's shelf, or lead away: they have tests of their own
   const dumb = await p.evaluate((doors) => { const P = window.__pb, ids = [...new Set(P.boxes().map((b) => b.id))].filter((k) => !doors.includes(k)); return ids.filter((k) => { document.getElementById('pb-say').textContent = ''; P.use(k); const c = document.querySelector('.pb-card,.pg-wrap'), t = (document.getElementById('pb-say').textContent + (c ? c.textContent : '')).replace(/\u2014 C\./g, 'C.'); if (c) c.remove(); return t.length < 8 || /\u2014|undefined/.test(t); }); }, doors);
   assert.deepEqual(dumb, []); assert.deepEqual(await p.evaluate(() => Object.keys(window.__pb.SAY()).filter((k) => !window.__pb.boxes().some((b) => b.id === k))), [], 'a line with nothing to tap'); assert.deepEqual(her.seen.errors, []); assert.deepEqual(her.seen.missing, []);
 });
@@ -466,4 +466,13 @@ test('the dining room: laid for ten, the gong, Lord Byron, the lamps, and a door
   await open('dining', NIGHT); const use = (k) => p.evaluate((k) => { document.getElementById('pb-say').textContent = ''; window.__pb.use(k); }, k), say = () => p.locator('#pb-say').textContent();
   for (const k of ['gong', 'peacock', 'places', 'headchair', 'epergne', 'sideboard', 'palm', 'window']) { await use(k); assert.ok((await say()).length > 10, k); }
   const on = () => p.evaluate(() => window.__pb.state().on.gas), was = await on(); await use('gasolier'); assert.notEqual(await on(), was); assert.deepEqual(her.seen.errors, []); assert.deepEqual(her.seen.missing, []);
+});
+test('Petunia’s practice: the hall’s front door offers the side door, Nancy answers her bell and blinks, the surgery is through the waiting room, and the door marked NOT THIS ONE goes to the sandbox', async () => {
+  const v = await T.visitor(house, 'phone', HOLDER), q = v.page, use = (k) => q.evaluate((k) => { document.getElementById('pb-say').textContent = ''; window.__pb.use(k); }, k), heard = (re) => q.waitForFunction((re) => new RegExp(re).test(document.getElementById('pb-say').textContent), re);
+  try {
+    await q.goto('/lab/house.html?room=hall'); await ready(q, 'hall'); await use('frontdoor'); await q.locator('.pb-card button', { hasText: 'side door' }).click(); await ready(q, 'waiting');
+    await use('bell'); await heard('see you shortly'); await use('nancy'); await heard('.{20}'); await use('patient'); await heard('.{20}');
+    assert.equal(await q.evaluate(() => window.__pb.shown('lids')), 'lids-open'); await use('surgerydoor'); await ready(q, 'surgery'); for (const k of ['waxlady', 'vanitas', 'votives', 'skeleton', 'wonders', 'eyechart']) { await use(k); await heard('.{12}'); }
+    await use('door'); await ready(q, 'waiting'); assert.deepEqual(v.seen.errors, []); assert.deepEqual(v.seen.missing, []); await use('wrongdoor'); await q.waitForURL(/lab\/sandbox\.html/, { waitUntil: 'commit' });
+  } finally { await v.close(); }
 });
