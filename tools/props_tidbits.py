@@ -103,8 +103,23 @@ def g_tooth(): f = lambda P: SD.U(SD.I(SD.ell(P, (0, 0, .009), (.0125, .0105, .0
 def dough(): return blob((.026, .022, .018), (.8, .7, .5), (.7, .57, .37), 61, .7, 0., .35, 60)
 def parsley(): return D.parsley((0, 0, 0), 2, 1.4)
 def trotter(): return PM.place(VI.trotter(1), (0, 0, 0), -.5, (.2, 0, 0))
+def g_book():
+    """one of the cookbooks, held open: calf boards, two leaves of print with the place marked in red ribbon"""
+    from PIL import ImageDraw
+    im = Image.new('RGB', (900, 640), (214, 196, 154)); d = ImageDraw.Draw(im); rn = random.Random(8)
+    for s in (0, 1):
+        x0, x1 = 60 + s * 450, 390 + s * 450; d.text(((x0 + x1) / 2, 70), ('To make a', 'Another way')[s], font=GL.FELL('i', 54), fill=(60, 34, 20), anchor='mm'); d.line((x0 + 60, 108, x1 - 60, 108), fill=(110, 40, 26), width=4)
+        for k in range(13): y = 142 + k * 35; d.line([(x, y + rn.uniform(-1, 1)) for x in range(x0, int(x1 if k not in (5, 12) else x0 + 170), 11)], fill=(92, 72, 50), width=9)
+    for k in range(70): x = 450 + rn.gauss(0, 60); d.point((x, rn.randrange(640)), fill=(170, 140, 96))
+    d.ellipse((640, 420, 800, 560), outline=(168, 136, 88), width=12); q = '/tmp/tid/page.png'; im.save(q); m = R.imgmat('openpage', q, .9)
+    n = 24; V, U, F = [], [], []; zz = lambda u: .006 * math.sin(min(1, abs(u)) * math.pi * .9) + .0012
+    for i in range(n + 1): u = -1 + 2 * i / n; V += [(u * .05, -.036, zz(u)), (u * .05, .036, zz(u))]; U += [((u + 1) / 2, 0), ((u + 1) / 2, 1)]
+    F = [(2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1) for i in range(n)]; top = GL._mesh(V, F, m, (0, 0, 0), True, 'label-page', [[U[k] for k in f] for f in F]); calf = R.mat('bitcalf', (.13, .045, .02), rough=.5, coat=.25); edge = R.mat('bitedge', (.5, .41, .26), rough=.95)
+    o = [top, R.box((.104, .078, .0025), (0, 0, -.0055), calf, .001), R.box((.098, .071, .0045), (0, 0, -.002), edge, .0008), CH.tube(CH.smooth([(.004, .036, .004), (.003, 0, .0035), (.006, -.036, .004), (.01, -.047, -.004), (.008, -.056, -.006)], 5), [.0016] * 2, R.mat('ribbon', (.5, .02, .02), rough=.5), 6, 'tube-ribbon')]
+    return PM.place(o, (0, 0, 0), .12, (.95, 0, 0))
+
 ALL = dict(egg=egg, butter=butter, bread=bread, beet=beet, trotter=trotter, toast=toast, parsley=parsley, feather=feather, onion=onion, liver=liver, tripe=tripe, brain=brain, tongue=tongue, scone=scone, pie=wedge, jelly=jelly, hedgehog=hog, celery=celery, roast=roast, kidney=kidney, potato=potato, heart=heart, pigeonfoot=pigeonfoot, eelround=eelround, meatball=meatball, lemon=lemon, leech=leech, brined=brined, smallbone=smallbone, marrow=marrow, donot=lambda: wedge(True), eel=eel, pigear=pigear, beans=beans, brownbread=brownbread,
-           spoon=g_spoon, button=g_button, key=g_key, thimble=g_thimble, eye=g_eye, tooth=g_tooth, dough=dough); NAMES = list(ALL); TILE, COLS = 144, 7
+           spoon=g_spoon, button=g_button, key=g_key, thimble=g_thimble, eye=g_eye, tooth=g_tooth, dough=dough, book=g_book); NAMES = list(ALL); TILE, COLS = 144, 7
 if __name__ == '__main__':
     os.makedirs('/tmp/tid', exist_ok=True)
     for n in sys.argv[1:] or NAMES:
