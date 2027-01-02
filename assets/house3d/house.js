@@ -587,7 +587,7 @@ async function main(firstRoom) {
       let moving = false;
       for (let i = leaves.length - 1; i >= 0; i--) { const l = leaves[i], p = l.m.position; if (!l.fly) { if (l.kind === 'snow') { l.age += dt; if (l.age > 2.5) { r.root.remove(l.m); leaves.splice(i, 1); } else moving = true; } continue; }
         const step = inView ? dt : 3; l.age += step; moving = true;
-        if (l.kind === 'drop') { p.x += l.v.x * step; p.z += l.v.z * step; p.y += l.v.y * step; if (l.loose) l.v.y -= 6 * step; const h = hAt(p.x, p.z); if (p.y <= h + 0.02 || l.age > 2) { if (!l.loose) st.wet = Math.min(1, st.wet + 0.01 * (0.5 + wet)); if (l.age <= 2 && tops && !topsJob) speckAt(kit.splat, p.x, h + 0.004, p.z, 0.5 + Math.random() * 1.3); if (inView && Math.random() < 0.25) ping(500 + Math.random() * 900, 260, 0.03, 0.012); r.root.remove(l.m); leaves.splice(i, 1); } continue; }
+        if (l.kind === 'drop') { p.x += l.v.x * step; p.z += l.v.z * step; p.y += l.v.y * step; if (l.loose) l.v.y -= 6 * step; const h = hAt(p.x, p.z); if (p.y <= h + 0.02 || l.age > 2) { if (!l.loose) st.wet = Math.min(1, st.wet + 0.01 * (0.5 + wet)); if (l.age <= 2 && tops && !topsJob) speckAt(kit.splat, p.x, h + 0.004, p.z, 0.5 + Math.random() * 1.3); r.root.remove(l.m); leaves.splice(i, 1); } continue; }
         l.v.x *= Math.pow(0.3, step); l.v.z *= Math.pow(0.3, step); l.v.y = Math.max(-0.75, l.v.y - 1.6 * step); const ox = p.x, oz = p.z;
         p.x += (l.v.x + Math.sin(l.age * 5 + l.ph) * 0.25) * step; p.z += (l.v.z + Math.cos(l.age * 4.3 + l.ph) * 0.25) * step; p.y += l.v.y * step; l.m.rotation.set(l.age * 5 + l.ph, l.age * 3.1, l.age * 4.2);
         p.x = Math.max(-r.RX + 0.15, Math.min(r.RX - 0.1, p.x)); p.z = Math.max(-r.RZ + 0.15, Math.min(r.RZ - 0.15, p.z));
@@ -673,44 +673,39 @@ async function main(firstRoom) {
       if (wet > 0 && !glass && sash) glassMake();
       if (glass) { gdt += dt; if (gdt > 0.08) { glassStep(gdt, a, wet); gdt = 0; } }
     }
-    /* The sounds, remade 2 Jan after Marie listened: "All you hear is wind, wind, wind. It sounds like a vacuum", "I don't hear the pitter pat of fat raindrops hitting anything".
-       RAIN IS DROPS, not hiss: three short recordings made here once, each a few seconds of separate ticks at moments of their own (a light patter, a heavy patter, and fat slow
-       drops on the sill), played round and round and mixed by how hard it rains; duller through the shut sash. THE WIND is one narrow band that comes in gusts: silent in still air,
-       silent between gusts until the wind is stiff, and rising to a howl in a gale. Loudest to quietest: thunder, the rain's drops, the wind (a gale's gusts may top the rain for a
-       moment). Every level is set as a loudness (root mean square, 1 is full) and worked back to a gain from what each voice measures; one limiter stands before the speaker. */
+    /* The sounds are REAL RECORDINGS (2 Jan; Marie, of the ones worked out by the page: first "a vacuum", then "a rain stick or instruments... this needs to sound like rain and wind"). She downloaded
+       them; tools/weather_clips.py cuts them into loops, all levelled alike. Each is fetched when its weather first wants it, and let go when you leave. CLOSE DROPS LEAD (`sill`, on the sill; `glass`, on the
+       pane; `driven`, thrown at the glass by wind) and the downpour in the street lies quietly behind, because by itself a downpour is an even roar. Wind: `gust`, small gusts, from about 7 mph; `howl` comes in
+       from 24. Thunder by how far off it was. Loudest to quietest: thunder, drops, wind (a gale's gusts may top the rain). Loudness is root mean square, 1 is full, as a phone's speaker gives it. */
     const au = { chk: 0, flap: 0, v: {} }; let bus = null; let st_meter = null;
     const AC = () => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; } catch (e) { return null; } }, live_ = () => !calm && !still && ac && ac.state === 'running';
     const out = () => { if (!bus) { bus = ac.createDynamicsCompressor(); bus.threshold.value = -9; bus.knee.value = 6; bus.ratio.value = 10; bus.attack.value = 0.004; bus.release.value = 0.2; bus.connect(ac.destination); } return bus; };
     const rmsOf = d => { let s = 0; for (let i = 0; i < d.length; i++) s += d[i] * d[i]; return Math.sqrt(s / d.length) || 1; };
     const hiss = (dur, shape) => { const n = Math.ceil(ac.sampleRate * dur), b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (shape ? shape(i / n) : 1); return b; };
-    function patter(secs, perSec, f0, f1, tau0, tau1, thud) {                // separate drops: each a ring of its own pitch that dies in a few thousandths of a second, with a little splash in it
-      const sr = ac.sampleRate, n = Math.ceil(sr * secs), b = ac.createBuffer(1, n, sr), d = b.getChannelData(0), drops = Math.round(secs * perSec);
-      for (let k = 0; k < drops; k++) { const at = Math.floor(Math.random() * n), f = f0 * Math.pow(f1 / f0, Math.random()), tau = (tau0 + Math.random() * (tau1 - tau0)) * sr, amp = 0.2 + 0.8 * Math.random() * Math.random(), len = Math.floor(tau * 5), ph = Math.random() * 6.28;
-        for (let i = 0; i < len; i++) d[(at + i) % n] += amp * Math.exp(-i / tau) * Math.min(1, i / 5) * (Math.sin(ph + 6.2832 * f * i / sr * (1 - 0.2 * i / len)) * 0.7 + (Math.random() * 2 - 1) * (thud ? 0.22 : 0.5)); }
-      b.rms = rmsOf(d); return b; }
-    const MADE = { light: () => patter(5.3, 13, 2400, 7000, 0.0014, 0.004), heavy: () => patter(6.1, 55, 1700, 8000, 0.0012, 0.0035), fat: () => patter(7.3, 3.4, 330, 1100, 0.011, 0.028, true), far: () => { const b = hiss(2.3); b.rms = 0.5; return b; }, wind: () => { const b = hiss(3.1); b.rms = 0.056; return b; }, rush: () => { const b = hiss(2.7); b.rms = 0.14; return b; } };
-    const FILT = { light: ['lowpass', 9000, 0.5], heavy: ['lowpass', 9000, 0.5], fat: ['lowpass', 6000, 0.5], far: ['highpass', 5200, 0.5], wind: ['bandpass', 380, 9], rush: ['lowpass', 300, 0.6] };
-    function voice(k, loud, freq, slow) {                                    // one going sound at a loudness; made when first wanted, let go when it falls silent
-      let v = au.v[k]; if (loud < 0.0004) { if (v) { au.v[k] = null; try { v.g.gain.setTargetAtTime(0, ac.currentTime, 0.2); v.s.stop(ac.currentTime + 1.2); } catch (e) {} } return; }
-      if (!v) { const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), F = FILT[k]; s.buffer = MADE[k](); s.loop = true; f.type = F[0]; f.frequency.value = F[1]; f.Q.value = F[2]; g.gain.value = 0; s.connect(f); f.connect(g); g.connect(out()); s.start(); v = au.v[k] = { s, f, g, rms: s.buffer.rms }; }
-      v.g.gain.setTargetAtTime(loud / v.rms, ac.currentTime, slow || 0.4); if (freq) v.f.frequency.setTargetAtTime(freq, ac.currentTime, slow || 0.4);
+    const clips = {}, fetched = k => { if (clips[k]) return clips[k].b; const c = clips[k] = { b: null }; fetch('assets/house3d/weather/' + k + '.m4a?v=1').then(x => { if (!x.ok) throw 0; return x.arrayBuffer(); }).then(x => new Promise((ok, no) => ac.decodeAudioData(x, ok, no))).then(b => { c.b = b; if (R === r) voices(); }).catch(() => {}); return null; };
+    const LOOP = { street: 24, sill: 22, glass: 20, driven: 9, gust: 34, howl: 44 }, LEVEL = 0.1;             // seconds round; every loop is this loud as it lies in its file
+    function voice(k, loud, freq, slow) {                                    // one going sound at a loudness; fetched and begun when first wanted (somewhere in its middle, so no two visits begin alike), let go when it falls silent
+      let v = au.v[k]; if (loud < 0.0004) { if (v) { au.v[k] = null; try { v.g.gain.setTargetAtTime(0, ac.currentTime, 0.4); v.s.stop(ac.currentTime + 2.4); } catch (e) {} } return; }
+      if (!v) { const b = fetched(k); if (!b) return; const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; s.loop = true; s.loopStart = 0.25; s.loopEnd = 0.25 + LOOP[k]; f.type = 'lowpass'; f.frequency.value = freq || 14000; f.Q.value = 0.4; g.gain.value = 0; s.connect(f); f.connect(g); g.connect(out()); s.start(0, 0.25 + Math.random() * LOOP[k]); v = au.v[k] = { s, f, g }; }
+      v.g.gain.setTargetAtTime(loud / LEVEL, ac.currentTime, slow || 0.4); if (freq) v.f.frequency.setTargetAtTime(freq, ac.currentTime, slow || 0.4);
     }
+    function shot(k, vol, at = 0, from = 0, dur = 0, freq = 0) { if (!live_()) return; const b = fetched(k); if (!b) return; try { const t = ac.currentTime + at, s = ac.createBufferSource(), g = ac.createGain(), f = ac.createBiquadFilter(); s.buffer = b; f.type = 'lowpass'; f.frequency.value = freq || 15000; f.Q.value = 0.4; g.gain.value = vol; s.connect(f); f.connect(g); g.connect(out()); if (dur) s.start(t, from, dur); else s.start(t); } catch (e) {} }
     function burst(dur, type, f0, f1, vol, shape, at = 0) { if (!live_()) return; try { const t = ac.currentTime + at, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = hiss(dur, shape); f.type = type; f.frequency.setValueAtTime(f0, t); if (f1) f.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.value = vol; s.connect(f); f.connect(g); g.connect(out()); s.start(t); } catch (e) {} }
     const ping = (f0, f1, dur, vol) => { if (!live_()) return; try { const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.linearRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(g); g.connect(out()); o.start(t); o.stop(t + dur + 0.02); } catch (e) {} };
-    const thunder = (near, at) => { const o = 0.55 + 0.45 * st.open, len = 2.8 + 2.4 * near; if (near > 0.55) burst(0.25, 'highpass', 800, 0, 0.3 * near * o, t => Math.pow(1 - t, 3), at);          // the loudest thing there is: about .1 far off to .3 overhead
-      burst(len, 'lowpass', 320 + 700 * near, 110, (0.8 + 1.9 * near) * o, t => Math.min(1, t * (5 + 30 * near)) * Math.pow(1 - t, 1.5) * (0.55 + 0.45 * Math.sin(t * 34 + 3 * Math.sin(t * 11))), at); };
+    const thunder = (near, at) => { const k = near > 0.66 ? 'near' : near > 0.33 ? 'mid' : 'far', shut = 1 - st.open; shot(k, (0.38 + 0.62 * near) * (0.6 + 0.4 * st.open), at, 0, 0, 15000 - 12500 * shut); };      // the loudest thing there is
+    const flap = k => { const n = Math.floor(Math.random() * 6); shot('cloth', 0.06 + 0.24 * k, 0, 0.02 + n, 0.74, 5000); };       // velvet, cracked by the wind: one of six
     const gustNow = mph => { const t = performance.now() / 1000, g = 0.5 + 0.5 * Math.sin(t / 2.3) * Math.sin(t / 5.3 + 1) + 0.3 * Math.sin(t / 0.9 + 2), lull = Math.max(0, Math.min(0.6, (mph - 22) / 20)); return Math.max(lull, Math.max(0, Math.min(1, (g - 0.45) / 0.6))); };   // 0 between gusts (until the wind is stiff), 1 at a gust's height
-    const LOUD = (wet, mph, open, dir, env) => { const k = Math.max(0, (mph - 4) / 41), w = 0.075 * Math.pow(Math.min(1.2, k), 1.6) * env * (0.3 + 0.7 * open) * dir;
-      return { light: 0.012 * Math.min(1, wet / 0.4) * (1 - 0.5 * Math.max(0, (wet - 0.5) / 0.5)) * (0.45 + 0.55 * open), heavy: 0.036 * Math.max(0, (wet - 0.3) / 0.7) * (0.4 + 0.6 * open), fat: 0.03 * Math.pow(wet, 0.7) * (0.5 + 0.5 * open), far: 0.003 * wet * (0.3 + 0.7 * open), wind: w, rush: 0.02 * Math.max(0, Math.min(1, (mph - 25) / 20)) * (0.4 + 0.6 * env) * (0.3 + 0.7 * open) }; };
+    const LOUD = (wet, mph, open, dir, env, into) => { const k = Math.max(0, Math.min(1.1, (mph - 7) / 38)), h = Math.max(0, Math.min(1.1, (mph - 24) / 21)), thrown = wet * into * Math.min(1, mph / 20), w = (0.25 + 0.75 * open) * dir;
+      return { sill: 0.021 * Math.pow(wet, 0.8) * (0.14 + 0.86 * open), glass: 0.0125 * Math.pow(wet, 0.6) * (1 - 0.45 * open), driven: 0.0145 * thrown * (1 - 0.3 * open), street: 0.0065 * wet * (0.12 + 0.88 * open), gust: 0.017 * Math.pow(k, 1.2) * (0.35 + 0.65 * env) * w, howl: 0.021 * Math.pow(h, 1.1) * (0.45 + 0.55 * env) * w }; };
     function voices() {
-      const gone = R !== r || document.hidden || performance.now() > idleAt || !live_(); if (!ac) return; const a = air(), env = gustNow(a.mph), L = gone ? {} : LOUD(wetNow(), a.mph, st.open, Math.max(0.5, a.into, 0.7 * a.cross), env), shut = 1 - st.open;
-      try { voice('light', L.light || 0, 9000 - 7200 * shut); voice('heavy', L.heavy || 0, 9000 - 7300 * shut); voice('fat', L.fat || 0, 6000 - 4200 * shut); voice('far', L.far || 0);
-        voice('wind', L.wind || 0, (250 + 270 * Math.min(1, a.mph / 45)) * (0.8 + 0.5 * env), 0.7); voice('rush', L.rush || 0, 0, 0.7); } catch (e) {}
-      const any = Object.values(au.v).some(Boolean) || (!gone && a.mph > 4 && (st.open > 0 || a.mph > 12)); if (any && !au.chk) au.chk = setInterval(voices, 500); else if (!any && au.chk) { clearInterval(au.chk); au.chk = 0; }
+      const gone = R !== r || document.hidden || performance.now() > idleAt || !live_(); if (!ac) return; const a = air(), env = gustNow(a.mph), L = gone ? {} : LOUD(wetNow(), a.mph, st.open, Math.max(0.5, a.into, 0.7 * a.cross), env, a.into), shut = 1 - st.open;
+      try { voice('sill', L.sill || 0, 12000 - 10200 * shut); voice('glass', L.glass || 0, 12000 - 7000 * shut); voice('driven', L.driven || 0, 11000 - 6000 * shut); voice('street', L.street || 0, 9000 - 8000 * shut);
+        voice('gust', L.gust || 0, 6000 - 4800 * shut, 0.9); voice('howl', L.howl || 0, 7000 - 4500 * shut, 0.9); if (!gone && stormy()) ['near', 'mid', 'far'].forEach(fetched); if (!gone && st.open > 0 && a.mph >= 20) fetched('cloth'); } catch (e) {}
+      const any = Object.values(au.v).some(Boolean) || (!gone && a.mph > 7 && (st.open > 0 || a.mph > 12)); if (any && !au.chk) au.chk = setInterval(voices, 500); else if (!any && au.chk) { clearInterval(au.chk); au.chk = 0; }
       st.loud = gone ? {} : L;
     }
     st_meter = () => { if (!bus) return null; if (!au.an) { au.an = ac.createAnalyser(); au.an.fftSize = 32768; bus.connect(au.an); } const d = new Float32Array(au.an.fftSize); au.an.getFloatTimeDomainData(d); let pk = 0; for (let i = 0; i < d.length; i++) pk = Math.max(pk, Math.abs(d[i])); return { rms: +rmsOf(d).toFixed(4), peak: +pk.toFixed(3) }; };
-    const hushAll = () => { Object.keys(au.v).forEach(k => { const v = au.v[k]; if (v) { au.v[k] = null; try { v.g.gain.setTargetAtTime(0, ac.currentTime, 0.1); v.s.stop(ac.currentTime + 0.6); } catch (e) {} } }); };
+    const hushAll = () => { if (R !== r) Object.keys(clips).forEach(k => delete clips[k]); Object.keys(au.v).forEach(k => { const v = au.v[k]; if (v) { au.v[k] = null; try { v.g.gain.setTargetAtTime(0, ac.currentTime, 0.1); v.s.stop(ac.currentTime + 0.6); } catch (e) {} } }); };
     // lightning: one strike lights the sky, the street and the room together, twice in half a second and no more, and the thunder comes after by how far off it was
     if (!document.getElementById('pb-storm-css')) { const s = document.createElement('style'); s.id = 'pb-storm-css'; s.textContent = '#pb-sky.pb-storm .pk-flash.on{animation:none}#pb-sky.pb-storm .pk-flash.pb-strike{animation:pkfl .7s}'; document.head.appendChild(s); }
     $('pb-sky').classList.add('pb-storm'); let stormT = 0;
@@ -767,7 +762,7 @@ async function main(firstRoom) {
       const a = air(), A = a.amp * st.open, live = !calm && !still;
       const cur = A > 0.003 && live && seen(), any = st.open > 0 && live && (cur || seenAny());
       if (any) { st.clock += dt; if (now - st.last > 30) { st.last = now; if (cur) pose(st.clock, A, a); thingsStep(Math.min(0.1, dt * 2), st.clock, a); draw(); } go = true; st.live = true;
-        if (cur && a.mph >= 22 && st.clock > au.flap) { au.flap = st.clock + 0.7 + Math.random() * 1.6; burst(0.2, 'lowpass', 300, 110, 0.22 + 0.4 * Math.min(1, a.mph / 50), q => Math.pow(1 - q, 2)); } }
+        if (cur && a.mph >= 22 && st.clock > au.flap) { au.flap = st.clock + 0.7 + Math.random() * 1.6; flap(Math.min(1, a.mph / 50)); } }
       else if (st.posed && A <= 0.003) { rest(); draw(); }
       const wv = live && winSeen(), wet = wetNow(), snow = seasonNow() === 'snow';
       if (st.open > 0 && live && leavesStep(dt, a, wv)) { draw(); go = go || wv; }

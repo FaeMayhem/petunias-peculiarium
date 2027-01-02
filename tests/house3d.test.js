@@ -445,3 +445,11 @@ test('the wind moves the curtains only when the window is open, and in view, and
     await go('65,100,0,3,0'); await q.waitForFunction(() => { const w = window.__pb.wind(); return w.sheet === 'rain' && w.glass >= 0; }, null, { timeout: 30000 }); assert.equal((await W()).open, 0); assert.deepEqual(v.seen.errors, []);
   } finally { await v.close(); }
 });
+test('the window’s weather is heard from real recordings: drops lead in rain, still air is silent, gusts then the howl as the wind rises, and every recording is there and credited', async () => {
+  const C = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/house3d/weather/clips.json'), 'utf8')), credits = fs.readFileSync(path.join(ROOT, 'credits.html'), 'utf8'); for (const k in C) { assert.ok(fs.statSync(path.join(ROOT, 'assets/house3d/weather', k + '.m4a')).size > 20000, k); assert.ok(credits.includes('/sounds/' + C[k].from + '/'), 'not credited: ' + k); }
+  const v = await T.visitor(house, 'phone', { 'pec-curator': '1' }, { reducedMotion: 'no-preference' }), q = v.page, hear = async (wx) => { await q.goto('/lab/house.html?room=parlor&hourt=2026-12-29T13:00&skyt=2026-12-29T13:00&wx=' + wx); await ready(q, 'parlor'); await q.mouse.click(5, 300); await q.evaluate(() => window.__pb.windSet(true)); await q.waitForFunction(() => window.__pb.wind().open === 1, null, { timeout: 30000 }); await q.waitForTimeout(2500); return q.evaluate(() => window.__pb.wind().loud); };
+  try {
+    const rain = await hear('65,100,0,3,0'), still = await hear('0,0,0,4,0'), stiff = await hear('0,0,0,20,0'), gale = await hear('3,100,0,45,0');
+    assert.ok(rain.sill > 3 * rain.street && !rain.gust && !rain.howl, JSON.stringify(rain)); assert.ok(Object.values(still).every((x) => x < 0.0004), JSON.stringify(still)); assert.ok(stiff.gust > 0 && !stiff.howl, JSON.stringify(stiff)); assert.ok(gale.howl > 0 && gale.gust > stiff.gust, JSON.stringify(gale)); assert.deepEqual(v.seen.errors, []); assert.deepEqual(v.seen.missing, []);
+  } finally { await v.close(); }
+});
