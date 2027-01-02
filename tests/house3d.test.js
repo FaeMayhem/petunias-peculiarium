@@ -62,7 +62,7 @@ test('the library’s sun: a patch where the real sun puts it, shadowed by the w
   const NOON = '&hourt=2026-12-29T12:00&skyt=2026-12-29T12:00', at = (...q) => p.evaluate((q) => window.__pb.sunAt(...q), q), sun = () => p.evaluate(() => window.__pb.state().sun);
   assert.ok(HOUSE.rooms.library.sun && HOUSE.rooms.library.sun.tops, 'the library has its sun in house.json'); for (const g of ['shell', 'things']) assert.ok(fs.existsSync(path.join(ROOT, 'assets/library-baked/lm-' + g + '-sun.webp')), 'the bounce map for ' + g);
   await open('library', NOON + '&wx=0,0'); let s = await sun(); assert.ok(s.k > 0.5 && s.open === 1 && s.bounce > 10, JSON.stringify(s));                     // a clear winter noon: 24 degrees up, straight in at the south window
-  assert.equal(await at(0, -1.8, 0.005), 1, 'the boards ten feet in from the window are in the sun'); { const row = await p.evaluate(() => { let t = ''; for (let y = -2.3; y < -1.1; y += 0.01) t += window.__pb.sunAt(0, y, 0.02); return t; }); assert.match(row, /1{8,}0{2,7}1{8,}/, 'the upright glazing bar’s shadow down the middle of the patch: ' + row); }
+  assert.equal(await at(0.3, -1.8, 0.005), 1, 'the boards ten feet in from the window are in the sun'); { const row = await p.evaluate(() => { let t = ''; for (let y = -2.3; y < -1.1; y += 0.01) t += window.__pb.sunAt(0.3, y, 0.02); return t; }); assert.match(row, /1{8,}0{2,7}1{8,}/, 'the upright glazing bar’s shadow down the middle of the patch: ' + row); }
   assert.equal(await at(0, -2.6, 0.005), 0, 'beside the patch'); assert.equal(await at(1, 0.5, 0.03), 0, 'the carpet by the table is not in it at noon');
   const held = () => p.evaluate(() => window.__pb.state().held.textures), round = async () => { await p.evaluate(() => window.__pb.enter('hall', 'libdoors')); await ready(p, 'hall'); const h = await p.evaluate(() => window.__pb.state().sun); await p.evaluate(() => window.__pb.enter('library', 'doors')); await ready(p, 'library'); return h; };
   assert.equal(await round(), null, 'the hall has no sun of its own'); const once = await held(); await round(); await round(); assert.equal(await held(), once, 'the sun’s picture is let go with the room, however often you come back');
@@ -479,6 +479,28 @@ test('the wind moves the curtains only when the window is open, and in view, and
     await go('0,0,0,5,0', '&window=open'); const light = (await W()).air.amp; await go('0,0,0,30,180', '&window=open'); const lee = (await W()).air.amp; assert.ok(light < stiff / 4 && lee < stiff / 3, [light, lee, stiff].join());
     await go('65,100,0,3,0'); await q.waitForFunction(() => { const w = window.__pb.wind(); return w.sheet === 'rain' && w.glass >= 0; }, null, { timeout: 30000 }); assert.equal((await W()).open, 0); assert.deepEqual(v.seen.errors, []);
   } finally { await v.close(); }
+});
+test('the library’s and the landing’s windows: only the sash’s own bars go up (the cushions stay put), the book’s leaves riffle in a stiff wind and lie flat again when it is shut, the chain and the pictures knock, and the sun’s patch has the raised sash in it', async () => {
+  const v = await T.visitor(house, 'phone', { 'pec-curator': '1' }, { reducedMotion: 'no-preference' }), q = v.page, W = () => q.evaluate(() => window.__pb.wind());
+  try {
+    for (const [room, at] of [['library', [-0.4, -1.3, 1.5, 1.571, 0]], ['land', [0.9, 0.2, 1.5, 1.571, 0]]]) {
+      const w = HOUSE.rooms[room].wind; await q.goto('/lab/house.html?room=' + room + '&hourt=2026-12-29T13:00&skyt=2026-12-29T13:00&sunat=35,' + w.heading + '&wx=0,0,0,42,' + w.heading); await ready(q, room); await q.evaluate((a) => window.__pb.stand(...a), at);
+      const shut = await W(); assert.equal(shut.sash, 1, room + ': something besides the sash would go up with it'); assert.equal(shut.sunSash, 0, room); assert.ok(shut.leafs.length === 3 && shut.leafs.every((x) => !x), room);
+      await q.evaluate(() => window.__pb.windSet(true)); await q.waitForFunction(() => { const x = window.__pb.wind(); return x.open === 1 && x.leafs.some((l) => l > 0.3) && x.knocks > 0; }, null, { timeout: 60000 }); assert.ok((await W()).sunSash > 0.8, room + ': the patch on the floor has the sash still down');
+      await q.evaluate(() => window.__pb.windSet(false)); await q.waitForFunction(() => window.__pb.wind().open === 0, null, { timeout: 30000 }); await q.waitForTimeout(400); assert.equal((await W()).sunSash, 0, room);
+    }
+    assert.deepEqual(v.seen.errors, []);
+  } finally { await v.close(); }
+});
+test('lightning: a near strike draws a forked bolt for half a second and takes it away, a far one only lights the sky, no two are alike, and none for a visitor who wants less motion', async () => {
+  const v = await T.visitor(house, 'phone', { 'pec-curator': '1' }, { reducedMotion: 'no-preference' }), q = v.page, W = () => q.evaluate(() => window.__pb.wind());
+  try {
+    await q.goto('/lab/house.html?room=library&hourt=2026-12-29T22:30&skyt=2026-12-29T22:30&wx=3,100,0,5,180'); await ready(q, 'library'); await q.evaluate(() => window.__pb.stand(-0.4, -1.3, 1.5, 1.571, 0.1)); await q.waitForTimeout(700);
+    const one = await q.evaluate(() => { window.__pb.strike(0.9); return window.__pb.wind().bolt; }); assert.ok(one && one[2] >= 2, 'no forks'); await q.waitForTimeout(1500); assert.equal((await W()).bolt, null, 'it stayed in the sky');
+    const two = await q.evaluate(() => { window.__pb.strike(0.9); return window.__pb.wind().bolt; }); assert.notDeepEqual(one, two); await q.waitForTimeout(1500); await q.evaluate(() => window.__pb.strike(0.2)); const w = await W(); assert.equal(w.bolts, 2); assert.equal(w.struck, 3);
+    await q.evaluate(() => window.__pb.stand(0, 0, 1.5, -1.571, 0)); await q.waitForTimeout(700); await q.evaluate(() => window.__pb.strike(0.9)); assert.equal((await W()).bolts, 2, 'nobody is looking out'); assert.deepEqual(v.seen.errors, []);
+  } finally { await v.close(); }
+  await open('library', NIGHT + '&wx=95,100,0,5,180'); assert.equal(await p.evaluate(() => { window.__pb.strike(0.9); return window.__pb.wind().bolts; }), 0);
 });
 test('the window’s weather is heard from real recordings: drops lead in rain, still air is silent, gusts then the howl as the wind rises, and every recording is there and credited', async () => {
   const C = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/house3d/weather/clips.json'), 'utf8')), credits = fs.readFileSync(path.join(ROOT, 'credits.html'), 'utf8'); for (const k in C) { assert.ok(fs.statSync(path.join(ROOT, 'assets/house3d/weather', k + '.mp3')).size > 20000, k); assert.ok(credits.includes('/sounds/' + C[k].from + '/'), 'not credited: ' + k); }

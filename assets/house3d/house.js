@@ -15,7 +15,7 @@ import { Reflector } from '../vendor/three/Reflector.js';
 import { MeshoptDecoder } from '../vendor/three/meshopt_decoder.module.js';
 
 const $ = id => document.getElementById(id);
-const HV = '?v=24', MAXL = 4;                                             // MAXL: baked lights a room may add up besides the sky (the shader's vec4); group lamps in the bake if a room has more
+const HV = '?v=25', MAXL = 4;                                             // MAXL: baked lights a room may add up besides the sky (the shader's vec4); group lamps in the bake if a room has more
 /* how solid a glass is, seen straight on and at its edge, where you look through more of it (tools/props_glass.py names them). A lamp's shine on it is always solid. */
 const GLASS = { houseglass: [0.07, 0.3], clearglass: [0.07, 0.5], spiritglass: [0.16, 0.5], greenglass: [0.6, 0.97], brownglass: [0.62, 0.97], decanterglass: [0.12, 0.5], rubyglass: [0.42, 0.9], bottleglass: [0.12, 0.5], lanternglass: [0.1, 0.45] };
 /* a clear drink (see drinkBody): how much the room seen through it is blurred, how strongly light gathers on its far side and how tightly, and a little glow of its own */
@@ -144,11 +144,12 @@ async function main(firstRoom) {
     if (!S.rt) {
       const H = SUNPX * 2, W = Math.max(64, Math.round(H * (ww + 0.12) / (wh + 0.12))); S.rt = new THREE.WebGLRenderTarget(W, H, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: true, generateMipmaps: false });
       S.map.value = S.rt.texture; S.scene = new THREE.Scene(); S.scene.matrixWorldAutoUpdate = false;
-      const add = (o, m) => { const x = new THREE.Mesh(o.geometry, m); o.updateWorldMatrix(true, false); x.matrixAutoUpdate = false; x.matrixWorld.copy(o.matrixWorld); x.frustumCulled = false; S.scene.add(x); };
+      const add = (o, m) => { const x = new THREE.Mesh(o.geometry, m); o.updateWorldMatrix(true, false); x.matrixAutoUpdate = false; x.matrixWorld.copy(o.matrixWorld); x.frustumCulled = false; S.scene.add(x); if (o.userData.slides) S.slid.push([x, o]); }; S.slid = [];
       r.painted.forEach(([o, name]) => { if (!glassOf(name)) add(o, sunMat); });                    // glass lets the sun by
       r.root.traverse(o => { if (o.isMesh && o.material.userData.frost) add(o, sunMat); });       // a frosted pane scatters it: no patch, but the pane itself glows
       r.outside.forEach(o => { if (o.geometry.type === 'BoxGeometry' && !o.userData.second) add(o, sunFlat); });          // the houses across the way stand in the sun's way when it is low
     }
+    S.slid.forEach(([x, o]) => { o.updateWorldMatrix(true, false); x.matrixWorld.copy(o.matrixWorld); });                       // a raised sash: its bars stand where they now are in the sun's way too
     const soft = 1 + 3 * day.cloud, rad = 0.00465 * SMAX / c * soft;                              // the sun's half-width, as a blur on the window, per unit of depth
     S.P.value.set(rad / dy, rad / dz, 0.011 * c / SMAX, 0); S.T.value.set(0.9 / S.rt.width, 0.9 / S.rt.height);
     sunMat.uniforms.pbSunM.value.copy(S.M.value); sunFlat.uniforms.pbSunM.value.copy(S.M.value);
@@ -478,11 +479,11 @@ async function main(firstRoom) {
   function breezes(r) {
     const W = r.spec.wind, prims = []; r.root.traverse(o => { if (o.isMesh && o.geometry.index && o.geometry.attributes.uv && r.painted.some(p => p[0] === o)) prims.push(o); });
     const inb = (p, b, m) => p.x > b[0] - m && p.x < b[1] + m && -p.z > b[2] - m && -p.z < b[3] + m && p.y > b[4] - m && p.y < b[5] + m, v3 = [0, 1, 2].map(() => new THREE.Vector3()), cen = new THREE.Vector3();
-    function take(o, test) {                                               // the triangles of one mesh that pass the test, in the room's own space; the mesh keeps the rest
+    function take(o, test, leave) {                                               // the triangles of one mesh that pass the test, in the room's own space; the mesh keeps the rest
       const g = o.geometry, P = g.attributes.position, U = g.attributes.uv, N = g.attributes.normal, I = g.index, keep = [], out = []; o.updateMatrixWorld();
       for (let t = 0; t < I.count; t += 3) { const ids = [I.getX(t), I.getX(t + 1), I.getX(t + 2)]; ids.forEach((i, k) => v3[k].fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld));
         if (test(v3)) out.push(ids.map((i, k) => ({ p: v3[k].clone(), u: [U.getX(i), U.getY(i)], n: N ? [N.getX(i), N.getY(i), N.getZ(i)] : [0, 1, 0] }))); else keep.push(...ids); }
-      if (out.length) g.setIndex(keep); return out;
+      if (out.length && !leave) g.setIndex(keep); return out;
     }
     function made(tris, src, moving) {
       const n = tris.length * 3, P = new Float32Array(n * 3), U = new Float32Array(n * 2), N = new Float32Array(n * 3); let k = 0;
@@ -491,17 +492,18 @@ async function main(firstRoom) {
       const m = new THREE.Mesh(g, src.material), e = r.painted.find(q => q[0] === src); m.frustumCulled = !moving; r.root.add(m); r.disposables.push(g); if (e) r.painted.push([m, e[1], e[2]]); return m;
     }
     // the lower sash: every bar inside the frame is cut at the meeting rail; what is below it moves
+    const called = o => { const e = r.painted.find(q => q[0] === o); return e ? e[1] : o.material.name || ''; }, fits = (T, o) => (!T.of || new RegExp(T.of).test(called(o))) && !(T.not && new RegExp(T.not).test(called(o)));   // `of`, `not`: which materials, by name, where the box alone is not enough
     const S = W.sash, mid = W.mid, lerp = (a, b, t) => ({ p: a.p.clone().lerp(b.p, t), u: [a.u[0] + (b.u[0] - a.u[0]) * t, a.u[1] + (b.u[1] - a.u[1]) * t], n: a.n });
     const cut = (tri, below) => { const o = []; for (let i = 0; i < 3; i++) { const a = tri[i], b = tri[(i + 1) % 3], ia = below ? a.p.y <= mid : a.p.y >= mid, ib = below ? b.p.y <= mid : b.p.y >= mid; if (ia) o.push(a); if (ia !== ib) o.push(lerp(a, b, (mid - a.p.y) / (b.p.y - a.p.y))); } const t = []; for (let i = 1; i + 1 < o.length; i++) t.push([o[0], o[i], o[i + 1]]); return t; };
     const inside = v => { cen.copy(v[0]).add(v[1]).add(v[2]).multiplyScalar(1 / 3); return v.every(q => inb(q, S, 0.004)) && inb(cen, S, -0.004); };
     let sash = null; const sgn = W.normal[0] || 0, sgz = -(W.normal[1] || 0);
-    prims.forEach(o => { const got = take(o, inside); if (!got.length) return; const lo = got.flatMap(t => cut(t, true)), hi = got.flatMap(t => cut(t, false)), copy = (t, dx, dy, dz) => t.map(c => ({ p: c.p.clone().add(new THREE.Vector3(dx, dy, dz)), u: c.u, n: c.n }));
+    prims.forEach(o => { if (W.frame && called(o) !== W.frame) return; const got = take(o, inside); if (!got.length) return; const lo = got.flatMap(t => cut(t, true)), hi = got.flatMap(t => cut(t, false)), copy = (t, dx, dy, dz) => t.map(c => ({ p: c.p.clone().add(new THREE.Vector3(dx, dy, dz)), u: c.u, n: c.n }));
       const rail = lo.filter(t => t.every(c => c.p.y >= mid - 0.03)), along = c => W.normal[0] ? -c.p.z : c.p.x, stile = lo.filter(t => !rail.includes(t) && t.every(c => Math.abs(along(c) - W.t) < 0.03));
       const extra = [...rail.map(t => copy(t, 0, -(mid - 0.026 - S[4]), 0)), ...[-1, 1].flatMap(sd => stile.map(t => W.normal[0] ? copy(t, 0, 0, -sd * (W.w / 2 - 0.024)) : copy(t, sd * (W.w / 2 - 0.024), 0, 0)))];
-      if (hi.length) made(hi, o, false); const m = made(lo.concat(extra), o, false); m.position.set(sgn * 0.024, 0, sgz * 0.024); (sash = sash || []).push(m); });
+      if (hi.length) made(hi, o, false); const m = made(lo.concat(extra), o, false); m.position.set(sgn * 0.024, 0, sgz * 0.024); m.userData.slides = true; (sash = sash || []).push(m); });
     // the curtains
     const count = (o, test) => { const P = o.geometry.attributes.position, I = o.geometry.index; let n = 0; o.updateMatrixWorld(); for (let t = 0; t < I.count; t += 3) { for (let k = 0; k < 3; k++) v3[k].fromBufferAttribute(P, I.getX(t + k)).applyMatrix4(o.matrixWorld); if (test(v3)) n++; } return n; };
-    const curtains = []; (W.curtains || []).forEach((b, ci) => { const test = v => v.every(q => inb(q, b, 0)), best = prims.map(o => [count(o, test), o]).sort((x, y) => y[0] - x[0])[0];      // the cloth is the one material with most of itself in the box; the pole, its rings and the wall behind stay where they are
+    const curtains = []; (W.curtains || []).forEach((b, ci) => { const test = v => v.every(q => inb(q, b, 0)), best = prims.filter(o => !W.drape || called(o) === W.drape).map(o => [count(o, test), o]).sort((x, y) => y[0] - x[0])[0];      // the cloth is the one material with most of itself in the box; the pole, its rings and the wall behind stay where they are
       [best && best[0] > 50 ? best[1] : null].forEach(o => { if (!o) return; const got = take(o, test); if (!got.length) return; const m = made(got, o, true), base = m.geometry.attributes.position.array.slice(); let top = -1e9, bot = 1e9; for (let i = 1; i < base.length; i += 3) { top = Math.max(top, base[i]); bot = Math.min(bot, base[i]); }
       m.geometry.computeBoundingBox(); curtains.push({ m, base, top, bot, ph: ci * 2.1, box: m.geometry.boundingBox.clone().expandByScalar(0.9) }); }); });
     /* what else answers the wind (Marie, 1 Jan: "the room needed to demonstrate the wind... planned sequences for each speed"). No physics: each thing has a rehearsed answer that grows
@@ -509,11 +511,22 @@ async function main(firstRoom) {
        the gasolier), `bird` (fluffs in a little wind, shuffles in more, and in a stiff one is blown off his perch to the floor of his cage until it drops). `fire: true`: the flames
        lean and flutter, the firelight shivers, and a wind that stays stiff banks the fire. `leaves`: in autumn a fair wind brings leaves in, in spring a stiff one green ones, and
        when it is snowing, snow; they come to rest and stay. All of it only while the window is open and in view. */
+    /* an open book's leaves: three copies of the page on the window's side lie on it unseen; the wind gets under the free edge, and they rise, riffle over and fall back. Each corner is
+       kept as how far it is from the spine and where it is along it, so a leaf can be bent without a bone in it. */
+    function leaves3(lot) {
+      const mean = tr => { const c = new THREE.Vector3(); tr.forEach(t => t.forEach(q => c.add(q.p))); return c.multiplyScalar(1 / (tr.length * 3)); }, c = lot.map(l => mean(l[0])), w = W.normal[0] ? c.map(v => v.x * W.normal[0]) : c.map(v => -v.z * W.normal[1]), i = w[0] < w[1] ? 0 : 1;
+      const out = c[i].clone().sub(c[1 - i]).setY(0).normalize(), side = new THREE.Vector3(-out.z, 0, out.x), [tris, src] = lot[i]; let lo = 1e9, hi = -1e9, low = 1e9; tris.forEach(t => t.forEach(q => { const d = q.p.dot(out); lo = Math.min(lo, d); hi = Math.max(hi, d); low = Math.min(low, q.p.y); }));
+      const both = tris.concat(tris.map(t => [t[0], t[2], t[1]]));
+      return [0, 1, 2].map(k => { const m = made(both.map(t => t.map(q => ({ ...q, p: q.p.clone() }))), src, true); m.visible = false; const B = m.geometry.attributes.position.array, at = new Float32Array(B.length); for (let j = 0; j < B.length; j += 3) { const v = new THREE.Vector3(B[j], B[j + 1], B[j + 2]); at[j] = (v.dot(out) - lo) / (hi - lo); at[j + 1] = v.dot(side); at[j + 2] = v.y; }
+        return { m, leaf: { at, out, side, lo, w: hi - lo, low, k, th: 0 } }; }).map(x => x);
+    }
     const all = []; r.root.traverse(o => { if (o.isMesh && o.geometry.index && o.geometry.attributes.uv) all.push(o); });
-    const things = (W.things || []).map(T => { const g = new THREE.Group(), pv = Y(T.pivot); g.position.copy(pv); let n = 0;
-      all.forEach(o => { const got = take(o, v => v.every(q => inb(q, T.box, 0))); if (!got.length) return; got.forEach(t => t.forEach(c => c.p.sub(pv))); const m = made(got, o, false); g.add(m); n += got.length; });
-      return { ...T, g, n, at: new THREE.Vector2(T.pivot[0], T.pivot[1]), s: 0, down: 0, since: 0 }; });
-    things.forEach(T => { const up = T.on && things.find(x => x.k === T.on); if (up) { T.g.position.sub(up.g.position); up.g.add(T.g); } else r.root.add(T.g); });
+    const things = (W.things || []).map(T => { const g = new THREE.Group(), pv = Y(T.pivot), soft = [], leafs = T.kind === 'riffle', lot = []; g.position.copy(pv); let n = 0;
+      all.forEach(o => { if (!fits(T, o)) return; const got = take(o, v => v.every(q => inb(q, T.box, 0)), leafs); if (!got.length) return; got.forEach(t => t.forEach(c => c.p.sub(pv))); n += got.length; if (leafs) { lot.push([got, o]); return; }
+        const m = made(got, o, T.kind === 'flutter'); g.add(m); if (T.kind === 'flutter') soft.push({ m, base: m.geometry.attributes.position.array.slice() }); });
+      if (leafs && lot.length === 2) soft.push(...leaves3(lot));
+      return { ...T, g, n, soft, at: new THREE.Vector2(T.pivot[0], T.pivot[1]), s: 0, down: 0, since: 0 }; });
+    things.forEach(T => { const up = T.on && things.find(x => x.k === T.on); if (up) { T.g.position.sub(up.g.position); up.g.add(T.g); } else r.root.add(T.g); T.soft.forEach(f => T.g.add(f.m)); });
     const winAt = new THREE.Vector2(W.normal[0] ? S[1] : W.t, W.normal[0] ? W.t : S[3]), reach = (a, x, y) => { const d = Math.hypot(x - winAt.x, y - winAt.y); return a.mph * Math.max(0.14, a.into, 0.4 * a.cross) / (1 + (d / 4.5) * (d / 4.5)); };
     const fireAt = r.info.lights.L_fire, leaves = [], LEAFMAX = { autumn: 40, spring: 14, snow: 30, drop: 26 }; let leafDue = 0, dropDue = 0, fireStiff = 0, told = false, toldWet = false;
     const NX = W.normal[0] || 0, NZ = -(W.normal[1] || 0);                   // the way into the room from the window, in the page's axes
@@ -637,15 +650,15 @@ async function main(firstRoom) {
       g2.fillStyle = 'rgba(255,255,255,.55)'; for (let i = 0; i < 16; i++) { g2.beginPath(); g2.ellipse(64 + (rnd() - 0.5) * 70, 64 + (rnd() - 0.5) * 52, 9 + rnd() * 20, 6 + rnd() * 13, rnd() * 3, 0, 6.3); g2.fill(); }
       g2.globalCompositeOperation = 'source-atop'; const sh = g2.createLinearGradient(0, 20, 0, 108); sh.addColorStop(0, 'rgba(255,255,255,.95)'); sh.addColorStop(0.35, 'rgba(255,255,255,.25)'); sh.addColorStop(1, 'rgba(255,255,255,.5)'); g2.fillStyle = sh; g2.fillRect(0, 0, 128, 128);
       const flat = (w, d) => { const geo = new THREE.PlaneGeometry(w, d); geo.rotateX(-Math.PI / 2); if (NX) geo.rotateY(NX < 0 ? -Math.PI / 2 : Math.PI / 2); r.disposables.push(geo); return geo; };
-      const tx = new THREE.CanvasTexture(c), tx2 = new THREE.CanvasTexture(c2), mat = new THREE.MeshBasicMaterial({ map: tx, color: 0x000000, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), m = new THREE.Mesh(flat(1.5, 1.0), mat); m.userData.air = true;
+      const tx = new THREE.CanvasTexture(c), tx2 = new THREE.CanvasTexture(c2), mat = new THREE.MeshBasicMaterial({ map: tx, color: 0x000000, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), m = new THREE.Mesh(W.seat ? flat(W.seat[1], W.seat[2]) : flat(1.5, 1.0), mat); m.userData.air = true;
       const mat2 = new THREE.MeshBasicMaterial({ map: tx2, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 }), pool = new THREE.Mesh(flat(1.2, 0.8), mat2); pool.userData.air = true; mat2.userData.t = [0.5, 0.56, 0.64];
       const at = Y([winAt.x + (W.normal[0] || 0) * 0.6, winAt.y + (W.normal[1] || 0) * 0.6, 0]); let low = 9; for (let i = -2; i <= 2; i++) for (let j = -1; j <= 1; j++) low = Math.min(low, hAt(at.x + (NX ? j * 0.2 : i * 0.25), at.z + (NX ? i * 0.25 : j * 0.2)));
-      m.position.set(at.x, (low > 1 ? 0 : low) + 0.006, at.z); pool.position.copy(m.position); pool.position.y += 0.002; r.root.add(m, pool); r.disposables.push(tx, tx2, mat, mat2); patch = m; patch.pool = pool;
+      m.position.set(at.x, (low > 1 ? 0 : low) + 0.006, at.z); pool.position.copy(m.position); pool.position.y += 0.002; r.root.add(m, pool); r.disposables.push(tx, tx2, mat, mat2); if (W.seat) m.position.copy(Y([winAt.x + (W.normal[0] || 0) * W.seat[0], winAt.y + (W.normal[1] || 0) * W.seat[0], W.seat[3]])); patch = m; patch.pool = pool;                 // `seat` (how far in, how wide, how deep, how high): under this window there is a cushion, which soaks up what the boards would have let stand
       const lit = l => mat2.color.setRGB(...mat2.userData.t.map((t, i) => Math.min(1, t * (l[i] + day.tint[i] * day.level * 0.8)))); r.props.push({ k: 'pool', mesh: new THREE.Object3D(), at: [winAt.x + (W.normal[0] || 0) * 0.6, winAt.y + (W.normal[1] || 0) * 0.6, 0.1], air: 0.4, lit }); lit(lightAt(r, [winAt.x, winAt.y, 0.1], null, 0.4));
     }
     function patchStep(dt, rainingIn) {
       if (!rainingIn) st.wet = Math.max(0, st.wet - dt * 0.003); if (st.wet > 0.02 && !patch && tops && !topsJob) patchMake();
-      if (patch) { patch.material.opacity = 0.62 * Math.min(1, st.wet * 1.6); const k = Math.max(0, (st.wet - 0.22) / 0.78); patch.pool.material.opacity = 0.75 * Math.min(1, k * 1.5); patch.pool.scale.setScalar(0.45 + 0.75 * k); patch.pool.visible = k > 0; }
+      if (patch) { patch.material.opacity = 0.62 * Math.min(1, st.wet * 1.6); const k = Math.max(0, (st.wet - 0.22) / 0.78); patch.pool.material.opacity = 0.75 * Math.min(1, k * 1.5); patch.pool.scale.setScalar(0.45 + 0.75 * k); patch.pool.visible = k > 0 && !W.seat; }
       if (kit) kit.splat.m.material.opacity = 0.42 * Math.min(1, st.wet * 3);
       if (st.wet > 0.3 && !toldWet) { toldWet = true; say('It is raining in. That carpet is older than your grandmother, and drier, until now.', 'The window'); }
     }
@@ -711,9 +724,22 @@ async function main(firstRoom) {
     // lightning: one strike lights the sky, the street and the room together, twice in half a second and no more, and the thunder comes after by how far off it was
     if (!document.getElementById('pb-storm-css')) { const s = document.createElement('style'); s.id = 'pb-storm-css'; s.textContent = '#pb-sky.pb-storm .pk-flash.on{animation:none}#pb-sky.pb-storm .pk-flash.pb-strike{animation:pkfl .7s}'; document.head.appendChild(s); }
     $('pb-sky').classList.add('pb-storm'); let stormT = 0;
+    /* the bolt itself, on the nearer strikes (Marie, 2 Jan): a forked one behind the roofs across the way, a new shape every time, drawn as one strip of light with a soft edge. It stands where
+       whoever is looking would see it through the window, the houses in front hide its foot, and it pulses with the same light as the room. */
+    let bolt = null;
+    function boltMake(near) {
+      boltGone(); looked(); const SGN = -(W.normal[0] || 0), far = (r.spec.rise || 0) > 6 ? 33 : 26; if (!SGN || !fr.intersectsBox(winBox)) return; const px = SGN * (r.RX + far), c = camera.position, wy = W.t + (Math.random() - 0.5) * W.w * 0.7, k = (px - c.x) / (S[SGN > 0 ? 1 : 0] - c.x), y0 = -c.z + (wy + c.z) * k, tall = (S[5] - 0.1 - c.y) * k + c.y;
+      const P = [], C = [], I = [], lean = (Math.random() - 0.5) * 5, top = Math.max(tall, 9) + 5, foot = -1, jag = (a, b, am) => { let L = [a, b]; for (let n = 0; n < 6; n++) { const o = []; for (let i = 0; i + 1 < L.length; i++) { const [y, z] = L[i], [v, w] = L[i + 1]; o.push(L[i], [(y + v) / 2 + (Math.random() - 0.5) * am, (z + w) / 2 + (Math.random() - 0.5) * am * 0.35]); } o.push(L[L.length - 1]); L = o; am *= 0.54; } return L; };
+      const strip = (L, w0, w1, lit) => { const b = P.length / 3; L.forEach(([y, z], i) => { const [ya, za] = L[Math.max(0, i - 1)], [yb, zb] = L[Math.min(L.length - 1, i + 1)], d = Math.hypot(yb - ya, zb - za) || 1, sy = (zb - za) / d, sz = -(yb - ya) / d, f = i / (L.length - 1), w = w0 + (w1 - w0) * f, al = lit * (1 - 0.55 * f * (w1 < w0 * 0.5 ? 1 : 0));
+          [[-7, 0], [-2, 0.16], [-1, 1], [1, 1], [2, 0.16], [7, 0]].forEach(([m, a]) => { P.push(px, z + sz * w * m, -(y + sy * w * m)); C.push(0.86, 0.9, 1, a * al); }); if (i) for (let j = 0; j < 5; j++) { const q = b + (i - 1) * 6 + j; I.push(q, q + 1, q + 6, q + 1, q + 7, q + 6); } }); };
+      const W0 = 0.035 + 0.05 * near, main = jag([y0 - lean, top], [y0 + lean, foot], 5.5); strip(main, W0, W0 * 0.8, 1); const forks = 2 + Math.floor(Math.random() * 3); let sd = Math.random() < 0.5 ? -1 : 1;
+      for (let n = 0; n < forks; n++) { const at = main[Math.floor(main.length * (0.15 + 0.5 * (n + Math.random()) / forks))], len = 3 + Math.random() * 6, br = jag(at, [at[0] + sd * len * (0.55 + Math.random() * 0.5), at[1] - len], 2.2); strip(br, W0 * 0.55, W0 * 0.12, 0.85); if (Math.random() < 0.6) { const a2 = br[Math.floor(br.length * 0.45)]; strip(jag(a2, [a2[0] - sd * len * 0.3, a2[1] - len * 0.5], 1), W0 * 0.35, W0 * 0.08, 0.7); } sd = -sd; }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 4)); g.setIndex(I); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })); m.frustumCulled = false; m.userData.air = true; scene.add(m); bolt = m; st.bolts = (st.bolts || 0) + 1; st.boltAt = [+y0.toFixed(1), main.length, forks];
+    }
+    const boltGone = () => { if (!bolt) return; scene.remove(bolt); bolt.geometry.dispose(); bolt.material.dispose(); bolt = null; };
     function strike(near = Math.random()) {
-      if (R !== r || calm || still) return; document.querySelectorAll('#pb-sky .pk-flash').forEach(el => { el.classList.remove('pb-strike'); void el.offsetWidth; el.classList.add('pb-strike'); });
-      [[0, 1], [70, 0.2], [150, 0.75], [330, 0.3], [560, 0]].forEach(([ms, k]) => setTimeout(() => { if (R !== r) return; daylight(); if (k) { day.level = Math.max(day.level, (0.3 + 0.7 * near) * k); day.tint = [0.8, 0.86, 1]; } r.weights(); draw(); }, ms));
+      if (R !== r || calm || still) return; document.querySelectorAll('#pb-sky .pk-flash').forEach(el => { el.classList.remove('pb-strike'); void el.offsetWidth; el.classList.add('pb-strike'); }); if (near > 0.45) boltMake(near);
+      [[0, 1], [70, 0.2], [150, 0.75], [330, 0.3], [560, 0]].forEach(([ms, k]) => setTimeout(() => { if (R !== r) { boltGone(); return; } if (bolt) { if (k) bolt.material.opacity = Math.min(1, k * 1.15); else boltGone(); } daylight(); if (k) { day.level = Math.max(day.level, (0.3 + 0.7 * near) * k); day.tint = [0.8, 0.86, 1]; } r.weights(); draw(); }, ms));
       const wait = 0.25 + (1 - near) * 4.5; thunder(near, wait); st.struck = (st.struck || 0) + 1;
       if (near > 0.7) setTimeout(() => { if (R === r && live_()) chirp(); }, wait * 1000 + 900);
     }
@@ -724,10 +750,21 @@ async function main(firstRoom) {
     function firstTap() { if (R !== r) { deaf(); return; } if (calm || still || !(wetNow() > 0 || stormy() || st.open > 0 || air().mph >= 8)) return; const a = AC(); if (!a) return; const on = () => { if (R !== r || a.state !== 'running') return; deaf(); voices(); }; if (a.state === 'running') on(); else a.resume().then(on, () => {}); }
     TAPS_.forEach(t => addEventListener(t, firstTap, true)); if (ac || (navigator.userActivation && navigator.userActivation.hasBeenActive)) setTimeout(firstTap, 400);
     { const t0 = r.tick; r.tick = () => { if (t0) t0(); if (!stormT) stormArm(); voices(); st.wake(); }; }
+    function riffle(f, e, k, t) {
+      const L = f.leaf, i = L.k, g = 0.5 + 0.5 * Math.sin(t * 1.3 - i * 0.5) * Math.sin(t * 0.47 + 1), up = Math.max(0, Math.min(1, 2.6 * k * g - 0.14 - 0.16 * i)), th = Math.max(0, 2.75 * up * up * (3 - 2 * up) + 0.35 * Math.min(1, k * 2.5) * (0.5 + 0.5 * Math.sin(t * (8 + i) + i * 1.7)) * (1 - up)); L.th = th; f.m.visible = e > 3 && th > 0.02; if (!f.m.visible) return;
+      const P = f.m.geometry.attributes.position, A = P.array, N = 12, X = [0], Z = [0]; for (let n = 1; n <= N; n++) { const s = (n - 0.5) / N, an = Math.min(2.95, th * (0.42 + 0.58 * s) + 0.22 * k * s * Math.sin(t * 13 - 5 * s + i)); X.push(X[n - 1] + Math.cos(an) / N); Z.push(Z[n - 1] + Math.max(-0.1, Math.sin(an)) / N); }
+      const flat = Math.max(0, 1 - th / 1.2); for (let j = 0; j < A.length; j += 3) { const s = L.at[j] * N, n = Math.min(N - 1, Math.max(0, Math.floor(s))), q = s - n, x = L.lo + L.w * (X[n] + (X[n + 1] - X[n]) * q), z = L.w * (Z[n] + (Z[n + 1] - Z[n]) * q), h = L.low + (L.at[j + 2] - L.low) * flat + 0.02 * (1 - flat) + 0.0012 * (i + 1) + z; A[j] = L.out.x * x + L.side.x * L.at[j + 1]; A[j + 1] = h; A[j + 2] = L.out.z * x + L.side.z * L.at[j + 1]; } P.needsUpdate = true;
+    }
     function thingsStep(dt, t, a) {
       things.forEach(T => { const e = reach(a, T.at.x, T.at.y) * st.open, k = Math.min(1, e / 45), nx = W.normal[0] || 0, nz = -(W.normal[1] || 0);
         if (T.kind === 'rock') { const th = (T.max || 0.08) * (0.35 * k + Math.pow(k, 1.3) * Math.sin(t * (2.2 + 3 * k) + 1)); T.g.rotation.set(nz * th, 0, -nx * th); if (e >= 16 && t - (T.sq || 0) > 2.2 + Math.random() * 2) { T.sq = t; ping(1700 + Math.random() * 500, 1300, 0.11, 0.006 + 0.01 * k); } }
-        else if (T.kind === 'swing') { const th = (T.max || 0.08) * k * (0.45 + Math.sin(t * 3.2) * (0.6 + 0.4 * Math.sin(t * 0.7))); T.g.rotation.set(-nz * th, 0, nx * th); }
+        else if (T.kind === 'tap') {                                       // hangs against something (a picture on its nail, the chain on the case): a gust lifts it off and it falls back, and in enough wind is heard to
+          const p = t * (T.hz || 4) + T.at.y * 7, am = Math.max(0, Math.min(1, (e - 7) / 26)) * (0.35 + 0.65 * Math.pow(0.5 + 0.5 * Math.sin(t * 0.9 + T.at.y * 3) * Math.sin(t * 0.37), 0.8)), th = (T.max || 0.05) * am * Math.max(0, Math.sin(p)); T.g.rotation.set(-nz * th, 0, nx * th);
+          const beat = Math.floor((p + Math.PI) / (2 * Math.PI)); if (beat !== T.beat) { if (T.beat != null && e >= (T.heard || 12) && am > 0.12) { T.knocks = (T.knocks || 0) + 1; if (T.metal) { ping(2500 + Math.random() * 500, 2200, 0.09, 0.004 + 0.008 * am); setTimeout(() => ping(3100 + Math.random() * 400, 2900, 0.06, 0.003 + 0.005 * am), 45 + Math.random() * 40); } else burst(0.05, 'lowpass', 520, 190, 0.05 + 0.1 * am, q => Math.pow(1 - q, 3)); } T.beat = beat; } }
+        else if (T.kind === 'flutter') {                                   // a sheet of paper held at its foot (the page in the typewriter)
+          T.soft.forEach(f => { const P = f.m.geometry.attributes.position, A = P.array, B = f.base, z0 = T.from - T.pivot[2], sp = T.tall || 0.18; for (let i = 0; i < B.length; i += 3) { const h = Math.max(0, (B[i + 1] - z0) / sp), u = nx ? B[i] : B[i + 2], d = (T.max || 0.03) * k * Math.pow(h, 1.5) * (Math.sin(t * (7 + 5 * k) - h * 2.6 + u * 14) + 0.45 * Math.sin(t * 15.3 + u * 30)); A[i] = B[i] + (nx ? 0 : d); A[i + 2] = B[i + 2] + (nx ? d : 0); } P.needsUpdate = true; }); }
+        else if (T.kind === 'riffle') T.soft.forEach(f => riffle(f, e, k, t));
+        else if (T.kind === 'swing') { const th = (T.max || 0.08) * k * (0.45 + Math.sin(t * (T.hz || 3.2)) * (0.6 + 0.4 * Math.sin(t * 0.7))); T.g.rotation.set(-nz * th, 0, nx * th); }
         else if (T.kind === 'bird') {
           T.s += ((e > 2.5 ? Math.min(1, e / 12) : 0) - T.s) * Math.min(1, dt * 3); const was = T.down, rw = wetNow() * st.open;
           T.wet = Math.max(0, Math.min(1, (T.wet || 0) + dt * (rw > 0.4 && e >= 5 ? 0.07 * rw : -0.015))); let shake = 0;
@@ -744,7 +781,7 @@ async function main(firstRoom) {
         if (lit && e >= 24) { fireStiff += dt; if (fireStiff > 9) { fireStiff = 0; bank(r, true); burst(0.5, 'lowpass', 520, 140, 0.4, q => Math.sin(Math.PI * q)); if (!told) { told = true; say('There goes the fire. Shut the window and I may forgive you.', 'The fire'); } } } else fireStiff = Math.max(0, fireStiff - dt); }
       const gl = r.info.lights.L_gas0; if (gl && r.on.gas > 0) { const k = Math.min(1, reach(a, gl.at[0], gl.at[1]) * st.open / 40); r.gasd = 1 - 0.4 * k * (0.5 + 0.5 * Math.sin(t * 17) * Math.sin(t * 6.3)); if (k > 0.02 && !r.timer) r.weights(); }
     }
-    const still_ = () => { things.forEach(T => { if (T.kind === 'bird') { T.g.position.copy(T.home); T.g.scale.setScalar(1); T.s = 0; T.down = 0; T.fall = 0; T.wet = 0; } T.g.rotation.set(0, 0, 0); }); r.flames.forEach(m => { m.rotation.z = 0; m.scale.set(1, 1, 1); }); r.draught = 1; if (r.gasd != null && r.gasd !== 1) { r.gasd = 1; r.weights(); } };
+    const still_ = () => { things.forEach(T => { if (T.kind === 'bird') { T.g.position.copy(T.home); T.g.scale.setScalar(1); T.s = 0; T.down = 0; T.fall = 0; T.wet = 0; } T.g.rotation.set(0, 0, 0); T.beat = null; T.soft.forEach(f => { if (f.leaf) f.m.visible = false; else { f.m.geometry.attributes.position.array.set(f.base); f.m.geometry.attributes.position.needsUpdate = true; } }); }); r.flames.forEach(m => { m.rotation.z = 0; m.scale.set(1, 1, 1); }); r.draught = 1; if (r.gasd != null && r.gasd !== 1) { r.gasd = 1; r.weights(); } };
     things.forEach(T => { T.home = T.g.position.clone(); T.box3 = new THREE.Box3().setFromObject(T.g).expandByScalar(0.3); });
     const st = r.wind = { open: 0, to: 0, raf: 0, t: 0, clock: 0, last: 0, posed: false, wet: 0, snowIn: 0, snowOut: 0, strike, things: things.map(T => [T.k, T.n]), parts: { sash: sash ? sash.length : 0, curtains: curtains.length, tris: curtains.reduce((a, c) => a + c.base.length / 9, 0) } };
     const fr = new THREE.Frustum(), m4 = new THREE.Matrix4(), looked = () => { camera.updateMatrixWorld(); fr.setFromProjectionMatrix(m4.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); }, winSeen = () => { looked(); return fr.intersectsBox(winBox); }, seen = () => { looked(); return curtains.some(c => fr.intersectsBox(c.box)); }, seenAny = () => { looked(); return curtains.some(c => fr.intersectsBox(c.box)) || things.some(T => fr.intersectsBox(T.box3)) || (W.fire && fireAt && fr.containsPoint(Y(fireAt.at))); };
@@ -756,12 +793,14 @@ async function main(firstRoom) {
       curtains.forEach(c => { const P = c.m.geometry.attributes.position, arr = P.array, B = c.base, span = Math.max(0.1, c.top - c.bot), ph = om * t + c.ph;
         for (let i = 0; i < B.length; i += 3) { const x = B[i], y = B[i + 1], z = B[i + 2], h = Math.min(1, Math.max(0, (c.top - y) / span)), w = h * Math.sqrt(h) * 1.0, u = nx ? z : x;
           let dn = Ag * w * (a.into * (0.6 + 0.4 * Math.sin(ph - 2.5 * h)) + (1 - a.into) * 0.5 * Math.sin(ph * 1.3 - 3 * h + u * 4)) + Ag * 0.12 * w * Math.sin(ph * 2.7 + u * 14 - h * 6); if (dn < -0.05 * w) dn = -0.05 * w;
+          if (W.held) { const q = (y - W.held[0]) / (W.held[1] - W.held[0]), f = q > 0 && q < 1 ? Math.pow(Math.sin(Math.PI * Math.pow(q, 0.8)), 1.4) : 0, v = 0.34 * Ag * f * (a.into * (0.62 + 0.38 * Math.sin(ph - 3 * q)) + (1 - a.into) * 0.5 * (1 + Math.sin(ph * 1.3 + u * 4)) * 0.6) + 0.02 * Ag * f * Math.sin(ph * 2.7 + u * 14 - q * 6);   // tied back (`held`: the tie's height, the swag's foot): only the cloth between them bellies out
+            arr[i] = x + nx * Math.max(0, v); arr[i + 1] = y; arr[i + 2] = z + nz * Math.max(0, v); continue; }
           const du = Ag * 0.28 * w * Math.sin(ph * 0.8 + h * 2 + c.ph), up = Math.min(0.5 * Math.abs(dn), 0.35 * span * h) * h;
           arr[i] = x + nx * dn + (nx ? 0 : du); arr[i + 1] = y + up; arr[i + 2] = z + nz * dn + (nx ? du : 0); }
         P.needsUpdate = true; }); st.posed = A > 0;
     }
     const rest = () => { curtains.forEach(c => { c.m.geometry.attributes.position.array.set(c.base); c.m.geometry.attributes.position.needsUpdate = true; }); st.posed = false; };
-    const slide = () => { const e = st.open * st.open * (3 - 2 * st.open); (sash || []).forEach(m => { m.position.y = (W.travel || 0.6) * e; }); if (glass) glass.lo.position.y = (W.travel || 0.6) * e; };
+    const slide = () => { const e = st.open * st.open * (3 - 2 * st.open); (sash || []).forEach(m => { m.position.y = (W.travel || 0.6) * e; }); if (glass) glass.lo.position.y = (W.travel || 0.6) * e; if (r.sun && r.sun.slid && r.sun.k > 0.003 && !r.spec.sun.all) sunSet(r); };
     function tick(now) {
       st.raf = 0; if (R !== r || document.hidden) return; const dt = st.t ? Math.min(0.06, (now - st.t) / 1000) : 0.016; st.t = now; let go = false;
       if (st.open !== st.to) { st.open = calm || still ? st.to : Math.max(0, Math.min(1, st.open + Math.sign(st.to - st.open) * dt / 0.9)); slide(); go = st.open !== st.to; draw(); }
@@ -780,12 +819,12 @@ async function main(firstRoom) {
       if (go) st.raf = requestAnimationFrame(tick); else st.t = 0;
     }
     st.wake = () => { if (!st.raf && (st.open !== st.to || ((st.open > 0 || wetNow() > 0 || busyGlass > 0 || seasonNow() === 'snow' || (!drift && lying() > 0.005) || st.snowIn > 0) && !calm && !still))) st.raf = requestAnimationFrame(tick); };
-    st.hush = () => { clearTimeout(stormT); stormT = 0; clearInterval(au.chk); au.chk = 0; hushAll(); $('pb-sky').classList.remove('pb-storm'); deaf(); };
+    st.hush = () => { clearTimeout(stormT); stormT = 0; clearInterval(au.chk); au.chk = 0; hushAll(); boltGone(); $('pb-sky').classList.remove('pb-storm'); deaf(); };
     const BEAU = a => a.mph < 1 ? 'Not a breath out there.' : a.mph < 8 ? 'A light breeze. The curtains will hardly trouble themselves.' : a.mph < 19 ? 'A fair breeze. It will air the place.' : a.mph < 32 ? 'That is a stiff wind. Hold on to anything you are fond of.' : 'A gale. I shall give it one minute, for the drama.';
     st.set = open => { st.to = open ? 1 : 0; st.wake(); if (calm || still) { st.open = st.to; slide(); if (!st.to) rest(); else pose(0.8, air().amp, air()); draw(); } };
     st.toggle = () => { const open = !st.to; AC(); st.set(open); setTimeout(voices, 150); say(open ? 'Up goes the sash. ' + BEAU(air()) + (wetNow() > 0 ? ' And it is raining, you know.' : '') : 'Down again. The street can stay outside.', r.SAY.window && r.SAY.window[0]); };
     if (r.SAY.window && sash) { const was = r.SAY.window; r.SAY.window = [was[0], st.toggle, was[2], was[3]]; }
-    st.state = () => ({ open: +st.open.toFixed(2), moving: st.posed && seen(), seen: seen(), clock: +st.clock.toFixed(2), ...st.parts, things: st.things, leaves: leaves.length, flying: leaves.filter(l => l.fly).length, season: seasonNow(), rain: wetNow(), rainIn: +st.wet.toFixed(2), glass: glass ? glass.drops.length : -1, sheet: sheet ? sheet.kind : '', patch: patch ? +patch.material.opacity.toFixed(2) : -1, struck: st.struck || 0, storm: stormy(), tops: tops ? (topsJob ? 'reading' : 'read') : '', sound: Object.keys(au.v).filter(k => au.v[k]), meter: st_meter ? st_meter() : null, loud: st.loud || {}, snow: snowNow(), snowIn: +st.snowIn.toFixed(2), dust: kit ? kit.dust.m.count : 0, splats: kit ? kit.splat.m.count : 0, drift: drift ? [+drift.out.scale.y.toFixed(2), +drift.in.scale.y.toFixed(2)] : null, birdWet: +((things.find(T => T.kind === 'bird') || {}).wet || 0).toFixed(2), gas: r.gasd == null ? 1 : +r.gasd.toFixed(2), bird: (things.find(T => T.kind === 'bird') || {}).down, banked: r.banked, draught: r.draught == null ? 1 : +r.draught.toFixed(2), air: air() });
+    st.state = () => ({ open: +st.open.toFixed(2), moving: st.posed && seen(), seen: seen(), clock: +st.clock.toFixed(2), ...st.parts, things: st.things, leaves: leaves.length, flying: leaves.filter(l => l.fly).length, season: seasonNow(), rain: wetNow(), rainIn: +st.wet.toFixed(2), glass: glass ? glass.drops.length : -1, sheet: sheet ? sheet.kind : '', patch: patch ? +patch.material.opacity.toFixed(2) : -1, struck: st.struck || 0, bolts: st.bolts || 0, sunSash: r.sun && r.sun.slid && r.sun.slid.length ? +r.sun.slid[0][0].matrixWorld.elements[13].toFixed(2) : null, bolt: bolt ? st.boltAt : null, knocks: things.reduce((n, T) => n + (T.knocks || 0), 0), leafs: things.flatMap(T => T.soft.filter(f => f.leaf).map(f => +f.leaf.th.toFixed(2))), storm: stormy(), tops: tops ? (topsJob ? 'reading' : 'read') : '', sound: Object.keys(au.v).filter(k => au.v[k]), meter: st_meter ? st_meter() : null, loud: st.loud || {}, snow: snowNow(), snowIn: +st.snowIn.toFixed(2), dust: kit ? kit.dust.m.count : 0, splats: kit ? kit.splat.m.count : 0, drift: drift ? [+drift.out.scale.y.toFixed(2), +drift.in.scale.y.toFixed(2)] : null, birdWet: +((things.find(T => T.kind === 'bird') || {}).wet || 0).toFixed(2), gas: r.gasd == null ? 1 : +r.gasd.toFixed(2), bird: (things.find(T => T.kind === 'bird') || {}).down, banked: r.banked, draught: r.draught == null ? 1 : +r.draught.toFixed(2), air: air() });
     if (q.get('window') === 'open') st.set(true);
   }
   /* a window that opens keeps what Petunia always said about it: the lower half opens and shuts, the upper half is the view (2 Jan) */
