@@ -1544,7 +1544,7 @@
   },
   "dining": {
    "dir": "assets/dining-baked/",
-   "v": "?v=2",
+   "v": "?v=3",
    "name": "The dining room",
    "first": "door",
    "page": "hall",
