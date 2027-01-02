@@ -445,6 +445,17 @@ test('the laboratory says the same in both houses; the Subject fills up with wha
   } finally { await v.close(); }
   const w = await T.visitor(house, 'phone', { 'pec-housekey': '1' }); try { await w.page.goto('/lab/house.html?room=lab'); await w.page.waitForFunction(() => window.__pb && window.__pb.current && window.__pb.current() === 'hall', null, { timeout: 60000 }); } finally { await w.close(); }
 });
+test('the slab winds flat and back with everything on it; the lever makes every lamp dip, and the next room too, but never for someone who wants less motion', async () => {
+  const v = await T.visitor(house, 'phone', { 'pec-housekey': '1', 'pec-rm-bonesnote': '1', 'pec-specimens': { teeth: 1, broom: 2, lantern: 3, splinter: 4, dime: 5 }, 'pec-games': { signed: true, house: false, works: true } }), q = v.page, use = (k) => q.evaluate((k) => { document.getElementById('pb-say').textContent = ''; window.__pb.use(k); }, k), box = (k) => q.evaluate((k) => { const b = window.__pb.boxes().find((b) => b.k === k).box; return [b.min.y, b.max.y, b.min.z, b.max.z]; }, k);
+  try {
+    await q.emulateMedia({ reducedMotion: 'no-preference' }); await q.goto('/lab/house.html?room=lab&today=2027-01-09'); await ready(q, 'lab'); const up = await box('subject'); assert.ok(up[1] > 2, 'it starts upright');
+    await use('slabwheel'); assert.match(await q.locator('#pb-say').textContent(), /flat/i); await q.waitForFunction(() => window.__pb.boxes().find((b) => b.k === 'subject').box.max.y < 1.4, null, { timeout: 40000 }); const flat = await box('subject'); assert.ok(flat[0] > 0.6 && flat[3] - flat[2] > 1.8 && flat[2] > -3.0, 'flat, at a height to work at, clear of the wall: ' + flat);
+    await use('slabwheel'); await q.waitForFunction(() => window.__pb.boxes().find((b) => b.k === 'subject').box.max.y > 2, null, { timeout: 40000 }); assert.deepEqual(await box('subject'), up);
+    await q.evaluate(() => { window.low = 1; const t = setInterval(() => { window.low = Math.min(window.low, window.__pb.dip()); }, 20); setTimeout(() => clearInterval(t), 20000); }); await use('lever'); await q.waitForFunction(() => window.low < 0.95, null, { timeout: 30000 }); await q.waitForFunction(() => window.__pb.dip() === 1, null, { timeout: 20000 }); assert.ok(await q.evaluate(() => +localStorage.getItem('pec-surge') > 0));
+    assert.deepEqual(v.seen.errors, []); assert.deepEqual(v.seen.missing, []);
+  } finally { await v.close(); }
+  const c = await T.visitor(house, 'phone', { 'pec-housekey': '1', 'pec-games': { signed: true, house: false, works: true } }); try { await c.page.emulateMedia({ reducedMotion: 'reduce' }); await c.page.goto('/lab/house.html?room=lab&today=2027-01-09'); await ready(c.page, 'lab'); assert.equal(await c.page.evaluate(() => { window.__pb.surge(); return window.__pb.dip(); }), 1); } finally { await c.close(); }
+});
 test('Atticus’s tunnels say the same in both houses: his notes in turn, the drip, and the walk into the dark', async () => {
   const src = fs.readFileSync(path.join(ROOT, 'assets/rooms.js'), 'utf8'); for (const n of ['ANOTES', 'DARK', 'LIT']) for (const l of inHouse(n)) assert.ok(src.includes(l), n + ': ' + l);
   await open('tunnels', '&today=2027-01-10'); const use = (k) => p.evaluate((k) => window.__pb.use(k), k), say = () => p.locator('#pb-say').textContent(); await use('notes'); assert.ok((await say()).includes(inHouse('ANOTES')[0])); await use('notes'); assert.ok((await say()).includes(inHouse('ANOTES')[1]));

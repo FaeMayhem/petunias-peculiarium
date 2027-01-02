@@ -260,6 +260,9 @@ async function main(firstRoom) {
       r.props.forEach(p => { const l = lightAt(r, p.at, null, p.air), t = p.tint; if (p.lit) { p.lit(l); return; } p.mesh.material.color.setRGB(...(t ? l.map((v, i) => v * t[i]) : l)); });
     }
     r.weights = weights;
+    // another map for the walls by one lamp (the lab's slab, upright or flat: its shadow goes with it)
+    r.relight = (src, map, top) => { const i = SRC.indexOf(src); if (i < 0) return; T.shell.lm[i] = map; info.tops.shell[src] = top; Object.entries(r.made).forEach(([k, m]) => { if (k.startsWith('shell|')) { if (i === 0) m.lightMap = map; else m.needsUpdate = true; } }); weights(); };
+    r.tex = tex;
     // the lamps the shader works out a live highlight for: only sources with a place in SRC (the sky has none)
     const LN = Object.keys(info.lights).filter(n => !info.lights[n].quiet && SRC.includes(n.slice(2).replace(/\d+$/, ''))).sort(), NL = LN.length;
     const lampP = LN.map(n => { const l = info.lights[n], v = Y(l.at); return new THREE.Vector4(v.x, v.y, v.z, l.watts); });
@@ -1114,8 +1117,10 @@ async function main(firstRoom) {
       const g = new THREE.Group(), tip = new THREE.Group(), L = r.loose, ease = k => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); }; tip.position.copy(Y(S.pivot)); r.root.add(g); g.add(tip); r.root.updateMatrixWorld(true);
       ['slabstand', 'slabwheel', 'pail'].forEach(k => L[k] && g.attach(L[k])); ['slab'].concat(FRAME.map(b => 'bone-' + b[0])).forEach(k => L[k] && tip.attach(L[k]));
       const OUT = 0.92, TIP = -78 * Math.PI / 180, wheel0 = L.slabwheel.rotation.x, base = {}; let flat = false, busy_ = false, open_ = null;
-      const pose = k => { g.position.z = OUT * ease(k / 0.55); tip.rotation.x = TIP * ease((k - 0.2) / 0.8); L.slabwheel.rotation.x = wheel0 - 11 * ease(k); if (L.slabwire) L.slabwire.visible = k < 0.02; };
-      const settle = () => { g.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(L.slab), G = r.grid, GI = Math.round(r.info.size[0] / 0.1); [['subject', b], ['pail', new THREE.Box3().setFromObject(L.pail)], ['slabwheel', new THREE.Box3().setFromObject(L.slabwheel)]].forEach(([id, x]) => { const o = r.boxes.find(q => q.id === id); if (!o) return; base[id] = base[id] || o.box.clone(); if (flat || id !== 'subject') o.box.copy(x); else o.box.copy(base[id]); });
+      let maps = null; if (r.info.flatlamp) r.tex('lm-shell-lampflat.webp', false).then(t => { if (r.disposed || R !== r) { t.dispose(); return; } r.disposables.push(t); maps = [r.T.shell.lm[0], r.info.tops.shell.lamp, t, r.info.flatlamp]; if (flat) swap(true); }).catch(() => {}); let isFlat = false;
+      const swap = f => { if (!maps || f === isFlat) return; isFlat = f; r.relight('lamp', maps[f ? 2 : 0], maps[f ? 3 : 1]); };
+      const pose = k => { swap(k > 0.45);  g.position.z = OUT * ease(k / 0.55); tip.rotation.x = TIP * ease((k - 0.2) / 0.8); L.slabwheel.rotation.x = wheel0 - 11 * ease(k); if (L.slabwire) L.slabwire.visible = k < 0.02; };
+      const settle = () => { g.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(L.slab, true), G = r.grid, GI = Math.round(r.info.size[0] / 0.1); [['subject', b], ['pail', new THREE.Box3().setFromObject(L.pail, true)], ['slabwheel', new THREE.Box3().setFromObject(L.slabwheel, true)]].forEach(([id, x]) => { const o = r.boxes.find(q => q.id === id); if (!o) return; base[id] = base[id] || o.box.clone(); if (flat || id !== 'subject') o.box.copy(x); else o.box.copy(base[id]); });
         open_ = open_ || G.slice(); G.set(open_); if (flat) for (let n = 0; n < G.length; n++) { const x = (n % GI + 0.5) * 0.1 - r.info.size[0] / 2, z = (Math.floor(n / GI) + 0.5) * 0.1 - r.info.size[1] / 2; if (x > -0.75 && x < 0.95 && z > -2.95 && z < -0.5) G[n] = 0; } };
       SAY.slabwheel = ['The hand-wheel that tips the slab', () => { if (busy_) return; busy_ = true; flat = !flat; say(flat ? pick('slabdown', ['Out from the wall, and down flat. Mind your fingers. I’ve a jar of other people’s.', 'Flat, for the work. Upright’s for the drips.']) : pick('slabup', ['And up again. They look so much better standing.', 'Up he goes. Everyone likes a view.']));
         if (flat && Math.abs(pos.x) < 1 && pos.z < -0.5 && pos.z > -2.95) { pos.z = -0.3; draw(); } const from = flat ? 0 : 1; if (quiet) { pose(1 - from); settle(); busy_ = false; draw(); return; }
@@ -1147,7 +1152,7 @@ async function main(firstRoom) {
     W.ether = () => { veil(); say(pick('ether', ['Don’t sniff it! … Well. Sit down a moment.', 'Ether. They first used it for surgery across the river, at the Mass General, in 1846. Before that, they just held you down.'])); };
     W.mask = () => { veil(); say(pick('mask', ['The mask goes over the nose and mouth, the gauze takes the drops, and you count backwards from ten. Nobody gets past six.', 'Morton used a glass globe with a sponge in it. This is kinder. Lie down first.'])); };
     W.alembic = () => { tone(140, 1, 'sine', 0.02, 120); [0, 1, 2].forEach(i => later(() => tone(900 - i * 60, 0.08, 'sine', 0.03, 500), 300 + i * 420)); say(pick('alem', ['The alembic. Heat in the pot, vapour in the head, drops down the beak. The Pickmans have distilled everything in this house at least once.', 'Rosewater, spirits, and once, something from a chemist’s widow that she said was her husband. It wasn’t. Probably.'])); };
-    W.tunneldoor = () => { const info = HOUSEHOLD.kept('pec-member-info'); if (curator || info.tester || dayNow() >= TUNNELS) { through('tunneldoor', { to: 'tunnels', at: 'steps', label: 'Atticus’s door' }); return; } noise(0.3, 900, 0.08); say(pick('chain', ['Chained. Atticus keeps his own hours. After the tenth of January, he says.', 'His door, his chain, his padlock. January, he says. He’s very firm about January.'])); };
+    W.tunneldoor = () => { const info = HOUSEHOLD.kept('pec-member-info'); if (curator || info.tester || dayNow() >= TUNNELS) { if (!house.rooms.tunnels) { creak(); HOUSEHOLD.leave('tunnels', 'Down the steps…'); return; } through('tunneldoor', { to: 'tunnels', at: 'steps', label: 'Atticus’s door' }); return; } noise(0.3, 900, 0.08); say(pick('chain', ['Chained. Atticus keeps his own hours. After the tenth of January, he says.', 'His door, his chain, his padlock. January, he says. He’s very firm about January.'])); };
     if (have.length && !HOUSEHOLD.raw('pec-rm-bonesnote')) { HOUSEHOLD.keep('pec-rm-bonesnote', '1'); later(() => say('Look at that. Every specimen you found upstairs is a bone down here. ' + have.length + ' of 10, on the slab.'), 4200); }
   }
   /* ---------- Atticus's tunnels: the drip, his notes one after another, and the walk into the dark ---------- */
@@ -1685,7 +1690,7 @@ const HUNG = {
 };
 const hung = (...kinds) => Object.fromEntries(kinds.map(k => ['hung-' + k, HUNG[k]]));
 const CABINET = ['wonders', 'books', 'censer', 'chalice', 'coral', 'crystal', 'egg', 'kapala', 'lungs', 'mandrakes', 'meteorites', 'nest', 'ostrich', 'owl', 'phials', 'phrenology', 'shells', 'skulls', 'waxhand', 'waxhead', 'wetjars'];      // the cabinet of wonders stands in two rooms and says the same in both
-function linesFor(h) { const L = allLines(h); CABINET.forEach(k => { if (!L.surgery[k] && L.private[k]) L.surgery[k] = L.private[k]; }); return L; }
+function linesFor(h) { const L = allLines(h); if (L.surgery && L.private) CABINET.forEach(k => { if (!L.surgery[k] && L.private[k]) L.surgery[k] = L.private[k]; }); return L; }
 function allLines(h) {
   const dose = i => { const id = ['wake', 'sleep', 'forget', 'nightshade'][i], w = 'Her restoratives. One to wake, one to sleep, one to forget she needs the other two. This is the ' + ['first', 'second', 'third', 'one she won’t talk about'][i] + '.'; if (window.PeculiariumPotion) window.PeculiariumPotion(id, w); else h.say(w); };
   const { R, set, say, pick, chord, chirp, lampLine, woke } = h, note = (type, m, dur, vol, o) => { const P = window.PeculiariumMusic; P.voice(type, P.mtof(m), dur, vol, o); };
