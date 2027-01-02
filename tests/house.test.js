@@ -8,7 +8,7 @@ const room = (page) => page.evaluate(() => window.PeculiariumRooms.current());
 const inRoom = (page, r) => page.waitForFunction((x) => window.PeculiariumRooms.current() === x && document.querySelectorAll('.h-glayer .h-gwall').length === 4 && !document.querySelector('.rm-fade'), r, { timeout: 20000 });
 // not doors on the ring but pages of their own (tests/pages.test.js opens those), or Marie's own guest room, which needs her cup
 const OUTTO = new Function('return ' + require('fs').readFileSync(require('path').join(__dirname, '../assets/rooms.js'), 'utf8').match(/var OUTTO = (\{[\s\S]*?\});\n/)[1])();      // where Out leads from each room
-const ELSEWHERE = ['copps', 'mine', 'frontparlor', 'pantry', 'room3d', 'sandbox', 'archive', 'petunia3d', 'theatre', 'board', 'plan', 'max', 'cassidy'];
+const ELSEWHERE = ['copps', 'mine', 'frontparlor', 'pantry', 'dining', 'room3d', 'sandbox', 'archive', 'petunia3d', 'theatre', 'board', 'plan', 'max', 'cassidy'];
 
 for (const size of Object.keys(T.SIZES)) {
   test(`a new visitor takes the key, goes through the study door to the landing, and steps out again (${size})`, async () => {

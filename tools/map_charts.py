@@ -149,7 +149,7 @@ def newengland():
     c.cartouche((2010, 590, 2624, 930), (('A Chart of', 'i', 40, INK), ('NEW ENGLAND', 'r', 64, INK), ('from the Sound to Passamaquoddy', 'i', 33, INK), ('The Route of Season One', 'i', 44, RED), ('P. P. del.', 'i', 28, INK)))
     town = inset(c, B1, (-71.0815, -71.0405, 42.3765), 'town'); harb = inset(c, B2, (-71.09, -70.862, 42.3935), 'harbour')
     c.finish('chart-newengland', .5)
-    pins = {'Boston': c.xy(-71.06, 42.36), 'the Pickwick Club': town(-71.0608, 42.3513), 'Fort Warren, Georges Island': harb(-70.9283, 42.3197), 'the Ether Dome': town(-71.0682, 42.3634), 'the Medical College': town(-71.0702, 42.3622), 'the Dime Museum': town(-71.0597, 42.3599), 'Boon Island': c.xy(-70.476, 43.12), 'Chicopee Falls': c.xy(-72.58, 42.16)}
+    pins = {'Boston': c.xy(-71.06, 42.36), 'the Pickwick Club': town(-71.0608, 42.3513), 'Fort Warren, Georges Island': harb(-70.9283, 42.3197), 'the Ether Dome': town(-71.0682, 42.3634), 'the Medical College': town(-71.0702, 42.3622), 'the Dime Museum': town(-71.0597, 42.3599), 'Boon Island': c.xy(-70.476, 43.12), 'Chicopee Falls': c.xy(-72.58, 42.16), 'Mount Auburn': (B1[0] + 4, B1[1] + 150), 'the Charles': town(-71.0785, 42.3585)}      # Mount Auburn is off the inset's west edge, so its pin goes in the frame
     json.dump({k: [round(x / 2720, 4), round(y / 1760, 4)] for k, (x, y) in pins.items()}, open(os.path.join(ART, 'chart-pins.json'), 'w'), indent=1)      # fractions across and down the picture
 
 def harbour():

@@ -100,6 +100,7 @@ EPS = [
     ('ep05', 'Episode 5: Worth His Weight in Dimes', 'ep05-worth-his-weight-in-dimes', ['Sprague', 'dime museum', 'Scollay', 'Living Skeleton'], 'Scollay Square’s dime museums and Isaac W. Sprague, the Living Skeleton.'),
     ('ep06', 'Episode 6: Boon Appétit', 'ep06-boon-appetit', ['Boon Island', 'Nottingham'], 'The wreck of the Nottingham Galley on Boon Island, and the two accounts of what the survivors did.'),
     ('ep07', 'Episode 7: A Long Winter’s Nap', 'ep07-a-long-winters-nap', ['whiskey', 'Whiskey', '1919'], 'The poisoned Christmas whiskey of 1919 and the Brooklyn undertaker who sold it.'),
+    ('ep08', 'Episode 8: The Telephone in the Tomb', 'ep08-the-telephone-in-the-tomb', ['Mount Auburn', 'receiving tomb', 'Eddy'], 'The guarded receiving tomb at Mount Auburn Cemetery in December 1910, with a telephone on the wall.'),
     ('spider', 'Bonus: The Spider Diary', 'bonus-spider-diary', ['spider diary', 'Quincy Adams'], 'John Quincy Adams’s diary entry of 22 August 1818.'),
 ]
 for eid, title, page, keys, text in EPS:

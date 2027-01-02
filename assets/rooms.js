@@ -372,10 +372,10 @@
      lab/house.html, for everybody. IN3D is the `open` rooms of assets/house3d/house.json (a test compares them). The picture rooms' code below stays until the whole
      house is rebuilt: the tests of what hasn't been moved use it (pec-old-rooms), and nothing on the site leads there. FROM3D: which door you come in by. */
   // the Society room and Penelope's are in it for those let in: mayEnter() has already asked, and the 3D page asks again (letIn in house.js)
-  var IN3D = { hall: 1, music: 1, library: 1, map: 1, land: 1, bath: 1, wing: 1, attic: 1, society: 1, penelope: 1, parlor: 1, astro: 1, occult: 1, refuge: 1, refuge1871: 1, celkitchen: 1, kitchen: 1, pantry: 1 };
-  var FROM3D = { hall: { kitchen: 'baize', lab: 'cellar', out: 'frontdoor' }, library: { parlor: 'swing', occult: 'case' }, parlor: { astro: 'astro' }, land: { attic: 'ladder', penelope: 'penny', study: 'study' }, attic: { roof: 'roofhatch' }, society: { private: 'ppdoor' }, refuge1871: { beyond: 'wayback', street1871: 'steps' }, celkitchen: { street1871: 'door' }, kitchen: { hall: 'baize', glass: 'glassdoor', out: 'backdoor' } };
+  var IN3D = { hall: 1, music: 1, library: 1, map: 1, land: 1, bath: 1, wing: 1, attic: 1, society: 1, penelope: 1, parlor: 1, astro: 1, occult: 1, refuge: 1, refuge1871: 1, celkitchen: 1, kitchen: 1, pantry: 1, glass: 1 };
+  var FROM3D = { hall: { kitchen: 'baize', lab: 'cellar', out: 'frontdoor' }, library: { parlor: 'swing', occult: 'case' }, parlor: { astro: 'astro' }, land: { attic: 'ladder', penelope: 'penny', study: 'study' }, attic: { roof: 'roofhatch' }, society: { private: 'ppdoor' }, refuge1871: { beyond: 'wayback', street1871: 'steps' }, celkitchen: { street1871: 'door' }, kitchen: { hall: 'baize', glass: 'glassdoor', out: 'backdoor' }, glass: { kitchen: 'kitchendoor' } };
   // (the picture rooms call the séance parlor `parlor`; on the 3D page that is the front one, and this is `seance`)
-  function in3d(name) { return IN3D[name] === 1 && (name === 'pantry' || ls('pec-old-rooms') !== '1'); }      // (the pantry never was a picture room)
+  function in3d(name) { return IN3D[name] === 1 && (name === 'pantry' || name === 'dining' || ls('pec-old-rooms') !== '1'); }      // (the pantry and the dining room never were picture rooms)
   function url3d(name) { var f = FROM3D[name] && FROM3D[name][cur || 'study']; return 'lab/house.html?room=' + (name === 'parlor' ? 'seance' : name) + (f ? '&from=' + f : ''); }
   /* Out leads through the room's own door to the room next to it, not to the study from everywhere (Marie, 29 Dec: "That makes no sense"). The landing's leads to the study, the study's out of the house. */
   var OUTTO = { hall: 'land', music: 'hall', map: 'hall', library: 'hall', kitchen: 'hall', pantry: 'kitchen', lab: 'hall', society: 'hall', out: 'hall', bath: 'land', wing: 'land', attic: 'land', penelope: 'land', beyond: 'land', parlor: 'library', occult: 'library',
@@ -1829,7 +1829,9 @@
     ['2026-11-26', 206, 268, 'the Medical College', 'The Medical College, North Grove Street. Dr. Parkman went in. Most of him didn’t come out.'],
     ['2026-12-06', 222, 290, 'the Dime Museum', 'Scollay Square, and the dime museums. Ten cents to see a wonder, and the wonder got nothing.'],
     ['2026-12-13', 500, 136, 'Boon Island', 'Boon Island, off York, Maine. December 1710. Fourteen men on a rock. You know the rest, or you will.'],
-    ['2026-12-20', 396, 482, 'Chicopee Falls', 'Chicopee Falls, Christmas Eve, 1919. Good French whiskey had come upriver. It wasn’t French, and it wasn’t whiskey.']];
+    ['2026-12-20', 396, 482, 'Chicopee Falls', 'Chicopee Falls, Christmas Eve, 1919. Good French whiskey had come upriver. It wasn’t French, and it wasn’t whiskey.'],
+    ['2026-12-27', 158, 236, 'Mount Auburn', 'Mount Auburn Cemetery, Cambridge. December 1910. It’s off the edge of my chart, so the pin’s in the frame. Nobody buried there has complained.'],
+    ['2027-01-03', 166, 272, 'the Charles', 'The Charles, 6 November 1872. Two barrels came ashore by the gas-works, and somebody had to open them.']];
   function svgs(body) { return '<svg viewBox="0 0 60 50">' + body + '</svg>'; }
   var SOUV = [['2026-11-01', 'A dance card, Pickwick Club, 1925', svgs('<rect x="14" y="4" width="32" height="42" rx="2" fill="#efe4c8" stroke="#8a6a3a"/><line x1="20" y1="14" x2="40" y2="14" stroke="#8a6a3a"/><line x1="20" y1="22" x2="40" y2="22" stroke="#8a6a3a"/><line x1="20" y1="30" x2="34" y2="30" stroke="#8a6a3a"/><path d="M30 4 Q30 -2 36 0" stroke="#b02040" fill="none" stroke-width="2"/>'), 'A dance card from the Pickwick Club, the night of the collapse. Three dances pencilled in. The fourth never happened.'],
     ['2026-11-01', 'A spider in a matchbox', svgs('<rect x="10" y="18" width="40" height="22" fill="#c84a30" stroke="#6a2a10"/><rect x="10" y="12" width="26" height="10" fill="#e8d8b0" stroke="#6a2a10"/><circle cx="40" cy="14" r="4" fill="#111"/><path d="M36 12 L30 8 M36 16 L30 20 M44 12 L50 8 M44 16 L50 20" stroke="#111" stroke-width="1.5"/>'), 'From John Quincy Adams’s spider diary. He watched them for hours. This one watches back.'],
@@ -1839,7 +1841,9 @@
     ['2026-11-26', 'A turkey wishbone', svgs('<path d="M30 46 L30 34 M30 34 Q18 20 14 6 M30 34 Q42 20 46 6" stroke="#e8dcc0" stroke-width="5" fill="none" stroke-linecap="round"/>'), 'Professor Webster gave the janitor a Thanksgiving turkey. The janitor still went through the wall. Make a wish.'],
     ['2026-12-06', 'A ticket: admit one, ten cents', svgs('<rect x="4" y="14" width="52" height="24" fill="#d8b860" stroke="#7a5a20"/><circle cx="4" cy="26" r="5" fill="#2a1c12"/><circle cx="56" cy="26" r="5" fill="#2a1c12"/><text x="30" y="30" font-size="9" text-anchor="middle" fill="#3a2a10" font-family="Georgia">ADMIT 10¢</text>'), 'Austin & Stone’s, Scollay Square. Ten cents. The exhibits paid a good deal more.'],
     ['2026-12-13', 'A wedge of cheese, under a cloth', '<svg viewBox="0 0 60 40"><path d="M4 34 L56 34 L56 20 Z" fill="#e8c860" stroke="#8a6a20" stroke-width="2"/><circle cx="40" cy="28" r="3" fill="#c8a040"/><circle cx="48" cy="24" r="2" fill="#c8a040"/></svg>', 'From Boon Island. Don’t eat it. Really, don’t.'],
-    ['2026-12-20', 'A little brown whiskey bottle, corked', '', 'From the American House in Chicopee Falls, Christmas Eve, 1919. There’s still a finger of it in the bottom. The cork went in hard, and it stays in.']];
+    ['2026-12-20', 'A little brown whiskey bottle, corked', '', 'From the American House in Chicopee Falls, Christmas Eve, 1919. There’s still a finger of it in the bottom. The cork went in hard, and it stays in.'],
+    ['2026-12-27', 'A telephone receiver, its cord cut', '', 'The receiver off a telephone, its cord cut. December 1910, when they put one in a tomb. Hold it to your ear if you like. Nobody’s on the line. That’s the good news.'],
+    ['2027-01-03', 'A scrap of brown paper in wood shavings', '', 'Out of the barrels in the Charles, November 1872. The shavings told them nothing. The scrap of paper led them to the stable. Always check your packing.']];
   function maps(L) {
     var day = bostonDay();
     PINS.forEach(function (p) {
@@ -1865,12 +1869,15 @@
       ['ep03', 'The Ether Dome', 'Episode 3', 'episodes/ep03-ether-dome.html'], ['ep04', 'The Medical College', 'Episode 4: A Turkey for Mr. Littlefield', 'episodes/ep04-turkey-for-mr-littlefield.html'],
       ['ep05', 'Scollay Square', 'Episode 5: Worth His Weight in Dimes', 'episodes/ep05-worth-his-weight-in-dimes.html'], ['ep06', 'Boon Island', 'Episode 6: Boon Appétit', 'episodes/ep06-boon-appetit.html'],
       ['ep07', 'The Whiskey’s Road', 'Episode 7: A Long Winter’s Nap', 'episodes/ep07-a-long-winters-nap.html'],
+      ['ep08', 'Mount Auburn', 'Episode 8: The Telephone in the Tomb', 'episodes/ep08-the-telephone-in-the-tomb.html'],
+      ['ep09', 'The Barrels’ River', 'Episode 9: The Barrels in the Charles', 'episodes/ep09-the-barrels-in-the-charles.html', '2027-01-03'],
       ['padihershef', 'Padihershef’s Journey', 'Bonus episode', 'episodes/bonus-padihershef.html']];
     function chest() {
+      var out = MAPS.filter(function (m) { return !m[4] || day >= m[4]; });   // a fifth entry is the day that story comes out
       card('<h2>Maps of the Stories</h2><p class="rm-hand">One drawer for every story. I drew them myself, from memory, so don’t navigate by them.</p><div class="rm-drawers">' +
-        MAPS.map(function (m, i) { return '<button type="button" class="rm-drawer" data-m="' + i + '"><b>' + m[1] + '</b><small>' + m[2] + '</small></button>'; }).join('') + '<button type="button" class="rm-drawer" disabled><b>Empty</b><small>The next story’s. I haven’t drawn it yet.</small></button></div>');
+        out.map(function (m, i) { return '<button type="button" class="rm-drawer" data-m="' + i + '"><b>' + m[1] + '</b><small>' + m[2] + '</small></button>'; }).join('') + '<button type="button" class="rm-drawer" disabled><b>Empty</b><small>The next story’s. I haven’t drawn it yet.</small></button></div>');
       Array.prototype.forEach.call(document.querySelectorAll('.rm-drawer[data-m]'), function (b) { b.addEventListener('click', function () {
-        var m = MAPS[+b.getAttribute('data-m')]; tone(180, .4, 'sawtooth', .015, 120);
+        var m = out[+b.getAttribute('data-m')]; tone(180, .4, 'sawtooth', .015, 120);
         card('<h2>' + m[1] + '</h2><p class="rm-hand">' + m[2] + '</p><img class="rm-map" alt="Petunia’s hand-drawn map: ' + m[1] + '" src="images/maps/' + m[0] + '.webp"><p><a class="soc-btn" href="' + m[3] + '">The story</a> <button type="button" class="soc-btn rm-back">Back to the drawers</button></p>');
         var bk = document.querySelector('.rm-back'); if (bk) bk.addEventListener('click', chest);
       }); });

@@ -172,8 +172,87 @@ def m_chicopee():
     label(d, 40, 640, 'Two barrels, out', 17); label(d, 40, 662, 'of a warehouse.', 17); label(d, 640, 318, 'thirteen dead here', 17)
     cartouche(d, 'The Whiskey’s Road', 'Episode 7: A Long Winter’s Nap', 40, 40); compass(d, 980, 590, 46); sign(d); return im
 
+def dashes(d, road, w=4, gap=18):
+    for p, q in zip(road, road[1:]):
+        n = max(2, int(math.dist(p, q) / gap))
+        for k in range(n): t = k / n; u = (k + .6) / n; d.line((p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u), fill=RED + (255,), width=w)
+def water(im, pts, a=190):
+    """a pond or a stretch of river with an inked shore; the water lets the paper through"""
+    ov = Image.new('RGBA', im.size, (0, 0, 0, 0)); ImageDraw.Draw(ov).polygon(pts, fill=SEA + (a,)); im.alpha_composite(ov); d = ImageDraw.Draw(im); d.line(list(pts) + [pts[0]], fill=INK + (255,), width=3); return d
+def blob(cx, cy, rx, ry, rnd, n=26, tilt=0.0):
+    out = []
+    for k in range(n):
+        a = 2 * math.pi * k / n; r = 1 + rnd.uniform(-.07, .07); x, y = rx * r * math.cos(a), ry * r * math.sin(a); out.append((cx + x * math.cos(tilt) - y * math.sin(tilt), cy + x * math.sin(tilt) + y * math.cos(tilt)))
+    return out
+def curve(pts, n=14):
+    """a smooth line through the points, the way a garden cemetery lays out its paths"""
+    P_ = [pts[0]] + list(pts) + [pts[-1]]; out = []
+    for i in range(1, len(P_) - 2):
+        a, b, c, e = P_[i - 1:i + 3]
+        for k in range(n):
+            t = k / n; out.append(tuple(.5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - e[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + e[j]) * t ** 3) for j in (0, 1)))
+    return out + [pts[-1]]
+def lane(d, pts, w=12):
+    c = curve(pts); d.line(c, fill=INK + (255,), width=w + 4, joint='curve'); d.line(c, fill=(236, 226, 200, 255), width=w, joint='curve'); return c
+def tree(d, x, y, s, rnd):
+    for k in range(3): dx = (k - 1) * s * .55; d.arc((x + dx - s * .5, y - s - (k == 1) * s * .35, x + dx + s * .5, y - (k == 1) * s * .35), 150, 30, fill=INK_L + (230,), width=2)
+    d.line((x, y - s * .3, x, y + s * .35), fill=INK_L + (230,), width=2)
+def stone(d, x, y, s=9): d.line([(x - s * .6, y), (x - s * .6, y - s), (x, y - s * 1.5), (x + s * .6, y - s), (x + s * .6, y)], fill=INK_L + (255,), width=2)
+
+def m_mount_auburn():
+    """Episode 8 (1 Jan 2027): Mount Auburn in December 1910: in at the gate, down the avenues to the receiving tomb by Auburn Lake. The lake where the memorial went up in 1917 is marked too"""
+    im = paper(9); rnd = random.Random(9); d = ImageDraw.Draw(im)
+    st = [(0, 196), (380, 186), (760, 176), (1100, 190)]; d.line(st, fill=INK + (255,), width=30, joint='curve'); d.line(st, fill=(236, 226, 200, 255), width=25, joint='curve'); label(d, 40, 180, 'MOUNT AUBURN STREET', 18, False)
+    river = curve([(700, 760), (800, 700), (930, 690), (1020, 640), (1100, 560)]) + [(1100, 760)]; d = water(im, river); waves(d, (1000, 640, 1070, 668), rnd, 3); label(d, 984, 672, 'the Charles', 18)
+    fence = curve([(150, 222), (110, 400), (170, 600), (330, 694), (560, 690), (760, 620), (860, 480), (880, 222)]); dd = fence + [(150, 222)]
+    for k in range(0, len(fence) - 1, 2): d.line((fence[k], fence[k + 1]), fill=INK + (255,), width=2); x, y = fence[k]; d.line((x, y - 7, x, y + 5), fill=INK + (255,), width=2)
+    lanes = [[(520, 205), (520, 270), (470, 340), (360, 380), (250, 470), (262, 606)], [(520, 270), (600, 346), (720, 372), (800, 440)], [(360, 380), (440, 470), (560, 560), (680, 560), (800, 440)], [(470, 340), (560, 420), (560, 560)], [(262, 606), (420, 648), (560, 560)], [(250, 470), (190, 360), (250, 270), (520, 270)]]
+    for l in lanes: lane(d, l)
+    d = water(im, blob(700, 282, 62, 30, rnd, tilt=.1)); d = water(im, blob(360, 500, 78, 26, rnd, tilt=.5))
+    keep = [(700, 282, 120, 60), (360, 500, 120, 90), (620, 480, 50, 50), (400, 440, 110, 70), (690, 480, 110, 60)]; pathpts = [q for l in lanes for q in curve(l)]
+    def free(x, y): return 180 < x < 850 and 250 < y < 660 and all(abs(x - a) > w or abs(y - b) > h for a, b, w, h in keep) and min(math.dist((x, y), q) for q in pathpts) > 26 and min(math.dist((x, y), q) for q in fence) > 34
+    put = []
+    for _ in range(2600):
+        x, y = rnd.uniform(160, 860), rnd.uniform(240, 670)
+        if free(x, y) and all(math.dist((x, y), q) > 27 for q in put): put.append((x, y)); tree(d, x, y, 15, rnd) if rnd.random() < .55 else stone(d, x, y)
+    # the gate: two pylons and a winged lintel, granite, 1842
+    d.rectangle((478, 196, 500, 236), fill=(204, 184, 146, 255), outline=INK + (255,), width=3); d.rectangle((540, 196, 562, 236), fill=(204, 184, 146, 255), outline=INK + (255,), width=3); d.rectangle((470, 184, 570, 198), fill=(204, 184, 146, 255), outline=INK + (255,), width=3); label(d, 582, 204, 'the gate', 19)
+    # the tower on the hill
+    d.rectangle((608, 462, 632, 506), fill=(204, 184, 146, 255), outline=INK + (255,), width=3); d.line([(x + 60, y) for x, y in ((544, 462), (544, 454), (552, 454), (552, 460), (556, 460), (556, 454), (564, 454), (564, 460), (568, 460), (568, 454), (576, 454), (576, 462))], fill=INK + (255,), width=2); label(d, 644, 474, 'the tower', 18)
+    label(d, 640, 318, 'Halcyon Lake', 18); label(d, 284, 556, 'Auburn Lake', 18)
+    d.rectangle((412, 452, 450, 482), fill=(150, 120, 96, 255), outline=INK + (255,), width=3); d.rectangle((425, 462, 437, 482), fill=(226, 180, 84, 255), outline=INK + (255,), width=2); X(d, 431, 437, 12)
+    c = curve(lanes[0]); near = min(range(len(c)), key=lambda k: math.dist(c[k], (362, 380))); dashes(d, [c[k] for k in range(4, near + 1, 4)] + [(390, 412), (420, 448)], 4)
+    for (x, y), t, sz in (((896, 250), 'The receiving tomb,', 18), ((896, 276), 'December 1910.', 18), ((896, 316), 'Two men inside,', 18), ((896, 340), 'an electric light,', 18), ((896, 364), 'a telephone, and', 18), ((896, 388), 'the doors bolted', 18), ((896, 412), 'from the inside.', 18)): label(d, x, y, t, sz)
+    cartouche(d, 'Mount Auburn', 'Episode 8: The Telephone in the Tomb', 40, 40); compass(d, 1000, 560, 46); sign(d); return im
+
+def m_charles():
+    """Episode 9 (1 Jan 2027): the Charles in November 1872, before it was dammed: the stable in Roxbury, the Mill-dam, and the gas-works in Cambridge where the barrels came ashore"""
+    im = paper(10); rnd = random.Random(10); d = ImageDraw.Draw(im)
+    north = coast(curve([(0, 300), (130, 250), (250, 262), (330, 330), (450, 350), (560, 300), (700, 230), (820, 190), (900, 120), (960, 0)], 4), rnd, 3, 2)
+    south = coast(curve([(1040, 0), (1010, 130), (930, 262), (880, 330), (700, 400), (520, 470), (400, 480), (280, 430), (180, 370), (0, 420)], 4), rnd, 3, 2)
+    d = water(im, north + south); waves(d, (420, 360, 560, 450), rnd, 10); waves(d, (690, 270, 830, 350), rnd, 10)
+    bay = coast(curve([(880, 372), (720, 436), (560, 500), (600, 560), (720, 560), (830, 500), (900, 420)], 4), rnd, 3, 2); d = water(im, bay, 110)
+    label(d, 650, 486, 'the Back Bay,', 17); label(d, 650, 508, 'being filled in', 17)
+    dam = [(900, 342), (700, 418), (530, 486)]; d.line(dam, fill=INK + (255,), width=15); d.line(dam, fill=(236, 226, 200, 255), width=10); label(d, 630, 352, 'the Mill-dam', 19)
+    label(d, 560, 120, 'CAMBRIDGE', 26, False); label(d, 950, 330, 'BOSTON', 26, False); label(d, 560, 600, 'ROXBURY', 26, False); label(d, 300, 392, 'the Charles', 20)
+    # the gas-works: two gasholders and a stack
+    for x in (392, 440): d.rectangle((x, 268, x + 40, 306), fill=(204, 184, 146, 255), outline=INK + (255,), width=3); d.ellipse((x, 260, x + 40, 276), fill=(226, 210, 176, 255), outline=INK + (255,), width=3); [d.line((x + k, 270, x + k, 306), fill=INK_L + (255,), width=1) for k in (10, 20, 30)]
+    d.rectangle((490, 236, 502, 304), fill=(170, 120, 100, 255), outline=INK + (255,), width=2); [d.arc((494 + k * 12, 210 - k * 12, 520 + k * 14, 236 - k * 12), 120, 330, fill=INK_L + (220,), width=2) for k in range(3)]
+    label(d, 300, 206, 'the gas-works', 20); X(d, 428, 352, 14)
+    def barrel(x, y, s, a):
+        t = Image.new('RGBA', (s * 4, s * 4), (0, 0, 0, 0)); q = ImageDraw.Draw(t); c = s * 2; q.polygon([(c - s * .62, c - s), (c + s * .62, c - s), (c + s * .84, c), (c + s * .62, c + s), (c - s * .62, c + s), (c - s * .84, c)], fill=(160, 116, 74, 255), outline=INK + (255,)); q.line([(c - s * .62, c - s), (c + s * .62, c - s), (c + s * .84, c), (c + s * .62, c + s), (c - s * .62, c + s), (c - s * .84, c), (c - s * .62, c - s)], fill=INK + (255,), width=3)
+        for k in (-.55, .55): q.line((c - s * .74, c + s * k, c + s * .74, c + s * k), fill=INK + (255,), width=4)
+        for k in (-.3, 0, .3): q.line((c + s * k, c - s, c + s * k * 1.25, c + s), fill=INK_L + (255,), width=1)
+        t = t.rotate(a, Image.BICUBIC); im.alpha_composite(t, (int(x - c), int(y - c)))
+    barrel(478, 398, 19, 68); barrel(526, 414, 19, 104); d = ImageDraw.Draw(im)
+    block(d, (742, 640, 800, 680)); d.polygon([(736, 640), (771, 614), (806, 640)], fill=(170, 120, 100, 255), outline=INK + (255,)); X(d, 771, 660, 11); label(d, 820, 622, 'the stable,', 20); label(d, 820, 648, 'Hunneman Street', 20)
+    dashes(d, [(771, 612), (800, 560), (880, 440), (872, 356), (780, 388), (690, 420)], 4); label(d, 912, 440, 'a wagon seen here,', 17); label(d, 912, 462, 'or so they swore.', 17)
+    label(d, 40, 520, 'Two barrels came ashore', 20); label(d, 40, 546, '6 November 1872.', 20); label(d, 40, 582, 'One man was in them.', 18)
+    cartouche(d, 'The Barrels’ River', 'Episode 9: The Barrels in the Charles', 40, 40); compass(d, 110, 690, 40); sign(d); return im
+
 DRAWERS = [('ep01', 'Beach Street', m_pickwick), ('ep02', 'Boston Harbor', m_harbor), ('ep03', 'The Ether Dome', m_ether), ('ep04', 'The Medical College', m_college),
-           ('ep05', 'Scollay Square', m_scollay), ('ep06', 'Boon Island', m_boon), ('ep07', 'The Whiskey’s Road', m_chicopee), ('padihershef', 'Padihershef', m_padihershef)]
+           ('ep05', 'Scollay Square', m_scollay), ('ep06', 'Boon Island', m_boon), ('ep07', 'The Whiskey’s Road', m_chicopee),
+           ('ep08', 'Mount Auburn', m_mount_auburn), ('ep09', 'The Barrels’ River', m_charles), ('padihershef', 'Padihershef', m_padihershef)]
 
 def plan_chest(im, x0, y0, x1, y1):
     """a mahogany plan chest: eight shallow drawers with brass label-holders and pulls"""
