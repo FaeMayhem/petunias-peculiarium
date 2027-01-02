@@ -1666,7 +1666,7 @@
   },
   "waiting": {
    "dir": "assets/waiting-baked/",
-   "v": "?v=3",
+   "v": "?v=4",
    "name": "The doctor’s waiting room",
    "first": "door",
    "page": "hall",
