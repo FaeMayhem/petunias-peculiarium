@@ -415,7 +415,7 @@ async function main(firstRoom) {
     if (info.lights.L_fire) fire(r);
     shineSetup(r);
     walking(r); if (info.climb) climbing(r);
-    taps(r); if (r.climb) r.climb.list(); if (spec.wind) breezes(r);
+    taps(r); if (r.climb) r.climb.list(); if (spec.wind) { const was = r.SAY.window; breezes(r); windowView(r, was); }
     lampsPanel(r);
     R = r; standAt(arrival(r, arriveKey)); if (r.climb) { r.climb.arrive(arriveKey); r.climb.tell(); }
     r.frontier = {}; Object.entries(spec.doors || {}).forEach(([k, d]) => { r.frontier[k] = d; });
@@ -518,7 +518,10 @@ async function main(firstRoom) {
     const fireAt = r.info.lights.L_fire, leaves = [], LEAFMAX = { autumn: 40, spring: 14, snow: 30, drop: 26 }; let leafDue = 0, dropDue = 0, fireStiff = 0, told = false, toldWet = false;
     const NX = W.normal[0] || 0, NZ = -(W.normal[1] || 0);                   // the way into the room from the window, in the page's axes
     const seasonNow = () => { let k = ''; try { k = window.PecSky.season(); } catch (e) {} const w = wxNow || {}, c = +w.weather_code; if ((c >= 71 && c <= 77) || c === 85 || c === 86) return 'snow'; return /autumn|fall/.test(k) ? 'autumn' : /spring/.test(k) ? 'spring' : ''; };
-    const wetNow = () => { const c = +(wxNow || {}).weather_code; return c >= 95 ? 0.9 : c === 65 || c === 67 || c === 82 ? 1 : c === 63 || c === 81 ? 0.7 : c === 61 || c === 66 || c === 80 ? 0.45 : c >= 51 && c <= 57 ? 0.22 : 0; };   // how hard it is raining in Boston, 0 to 1
+    const precip = () => { const v = +(wxNow || {}).precipitation; return v > 0 ? v : 0; }, sharpen = (b, full) => { const v = precip(); return b && v ? Math.min(1, (b + Math.min(1, v / full)) / 2 + 0.1) : b; };   // the feed's precipitation (mm of water) moves the code's figure up or down
+    const wetNow = () => { const c = +(wxNow || {}).weather_code; return sharpen(c >= 95 ? 0.9 : c === 65 || c === 67 || c === 82 ? 1 : c === 63 || c === 81 ? 0.7 : c === 61 || c === 66 || c === 80 ? 0.45 : c >= 51 && c <= 57 ? 0.22 : 0, 3); };
+    const snowNow = () => { const c = +(wxNow || {}).weather_code; return sharpen(c === 75 || c === 86 ? 1 : c === 73 || c === 85 ? 0.6 : c === 71 ? 0.3 : c === 77 ? 0.2 : 0, 1.2); };            // how hard it is snowing, 0 to 1
+    const lying = () => Math.max(0, +(wxNow || {}).snow_depth || 0);                                          // metres of snow on the ground in Boston   // how hard it is raining in Boston, 0 to 1
     const stormy = () => +(wxNow || {}).weather_code >= 95;
     /* what lies under a falling leaf: the room's own tops, read once from its mesh, a few thousand triangles a frame, so a leaf comes to rest on the table, a chair seat or the floor,
        and stops against a chair's back instead of going through it */
@@ -554,10 +557,18 @@ async function main(firstRoom) {
       const drop = plain(new THREE.PlaneGeometry(0.005, 0.07)); if (NX) drop.rotateY(Math.PI / 2); const flake = plain(new THREE.CircleGeometry(0.011, 6)); flake.rotateX(-Math.PI / 2);
       const tints = { autumn: [[0.62, 0.16, 0.03], [0.72, 0.36, 0.04], [0.38, 0.05, 0.02], [0.5, 0.27, 0.05], [0.27, 0.11, 0.03]], spring: [[0.16, 0.42, 0.05], [0.26, 0.52, 0.08], [0.1, 0.3, 0.04]], twig: [[1, 1, 1]], snow: [[0.85, 0.88, 0.92]], drop: [[0.6, 0.66, 0.72]] }, mats = {}, every = [];
       Object.keys(tints).forEach(k => { mats[k] = tints[k].map(t => { const m = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: k === 'drop', opacity: k === 'drop' ? 0.5 : 1, depthWrite: k !== 'drop' }); m.userData.t = t; r.disposables.push(m); every.push(m); return m; }); });
-      kit = { forms, twig: geo(tw), drop, flake, mats };
+      const speck = new THREE.CircleGeometry(0.02, 7); speck.rotateX(-Math.PI / 2); r.disposables.push(speck);
+      const inst = (n, mat) => { const m = new THREE.InstancedMesh(speck, mat, n); m.count = 0; m.frustumCulled = false; m.userData.air = true; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); r.root.add(m); r.disposables.push(mat); return { m, at: 0, n, t0: 0 }; };
+      const white = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }); white.userData.t = [0.86, 0.89, 0.93]; every.push(white);
+      const dark = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.4, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
+      kit = { forms, twig: geo(tw), drop, flake, mats, dust: inst(700, white), splat: inst(140, dark), white };
       const lit = l => every.forEach(m => m.color.setRGB(...m.userData.t.map((t, i) => t * Math.min(1.2, l[i] * 0.7))));
       const inAt = [winAt.x + (W.normal[0] || 0) * 1.1, winAt.y + (W.normal[1] || 0) * 1.1, 0.2]; r.props.push({ k: 'leaves', mesh: new THREE.Object3D(), at: inAt, air: 0.3, lit }); lit(lightAt(r, inAt, null, 0.3));
     }
+    const M4 = new THREE.Matrix4(), Q0 = new THREE.Quaternion(), V1 = new THREE.Vector3(), V2 = new THREE.Vector3();
+    function speckAt(S_, x, y, z, sc) { const i = S_.at % S_.n; M4.compose(V1.set(x, y, z), Q0, V2.set(sc * (0.7 + Math.random() * 0.6), 1, sc * (0.7 + Math.random() * 0.6))); S_.m.setMatrixAt(i, M4); S_.at++; S_.m.count = Math.min(S_.n, S_.at); S_.m.instanceMatrix.needsUpdate = true; }
+    function dropAt(pos, vx, vy, vz) { if (!kit) leafKit(); const m = new THREE.Mesh(kit.drop, kit.mats.drop[0]); m.userData.air = true; m.scale.setScalar(0.6); m.position.copy(pos); r.root.add(m); leaves.push({ m, kind: 'drop', v: new THREE.Vector3(vx, vy, vz), ph: 0, fly: true, age: 0, loose: true }); }
+    const nearWin = (x, z) => Math.hypot(x - winAt.x, -z - winAt.y);                                               // how far a spot on the floor is from the window, in metres
     function leafIn(kind, eff) {
       if (!kit) leafKit(); if (!tops) topsStart();
       const twig = kind === 'spring' && eff >= 26 && Math.random() < 0.22, ms = kit.mats[twig ? 'twig' : kind], geo = twig ? kit.twig : kind === 'snow' ? kit.flake : kind === 'drop' ? kit.drop : kit.forms[Math.floor(Math.random() * 3)];
@@ -568,18 +579,22 @@ async function main(firstRoom) {
     }
     function leavesStep(dt, a, inView) {
       if (topsJob) topsJob.next();
-      const kind = seasonNow(), eff = reach(a, winAt.x, winAt.y) * st.open, need = kind === 'autumn' ? 12 : kind === 'spring' ? 20 : kind === 'snow' ? 5 : 1e9, count = k => leaves.reduce((n, l) => n + (l.kind === k ? 1 : 0), 0);
-      if (kind && inView && eff >= need && count(kind) < LEAFMAX[kind]) { leafDue -= dt; if (leafDue <= 0) { leafIn(kind, eff); leafDue = (kind === 'spring' ? 1.6 : 0.28) / Math.min(2.4, (eff - need + 4) / 8) * (0.5 + Math.random()); } }
+      const kind = seasonNow(), eff = reach(a, winAt.x, winAt.y) * st.open, sn = snowNow(), need = kind === 'autumn' ? 12 : kind === 'spring' ? 20 : kind === 'snow' ? 1.5 : 1e9, count = k => leaves.reduce((n, l) => n + (l.kind === k ? 1 : 0), 0);
+      if (kind && inView && eff >= need && count(kind) < (kind === 'snow' ? 6 + 34 * sn : LEAFMAX[kind])) { leafDue -= dt; if (leafDue <= 0) { leafIn(kind, eff); leafDue = (kind === 'spring' ? 1.6 : kind === 'snow' ? 0.11 / (0.15 + sn) : 0.28) / Math.min(2.4, (eff - need + 4) / 8) * (0.5 + Math.random()); } }
+      if (kind === 'snow' && st.open > 0.3) { st.snowIn = Math.min(1, st.snowIn + dt * (0.004 + 0.02 * sn) * (0.4 + Math.min(1, eff / 14))); if (kit) kit.dust.t0 = performance.now();
+        if (kit && tops && !topsJob && inView) { st.lay = (st.lay || 0) + dt * (4 + 26 * sn) * (0.4 + Math.min(1, eff / 14)); while (st.lay >= 1) { st.lay--; const d = 0.1 + Math.pow(Math.random(), 1.8) * 1.3, al = (Math.random() - 0.5) * (W.w + d), px = NX ? winAt.x + NX * d : W.t + al, pz = NX ? -(W.t + al) : -(winAt.y - NZ * d), h = hAt(px, pz); if (h < 1.7) speckAt(kit.dust, px, h + 0.003 + Math.random() * 0.004, pz, 0.3 + Math.random() * 0.5); } } }
       const wet = wetNow(); if (wet > 0 && inView && st.open > 0.3 && count('drop') < LEAFMAX.drop) { dropDue -= dt; if (dropDue <= 0) { leafIn('drop', eff); dropDue = 1 / (wet * (5 + 28 * a.into * Math.min(1, a.mph / 14))); } }
       let moving = false;
       for (let i = leaves.length - 1; i >= 0; i--) { const l = leaves[i], p = l.m.position; if (!l.fly) { if (l.kind === 'snow') { l.age += dt; if (l.age > 2.5) { r.root.remove(l.m); leaves.splice(i, 1); } else moving = true; } continue; }
         const step = inView ? dt : 3; l.age += step; moving = true;
-        if (l.kind === 'drop') { p.x += l.v.x * step; p.z += l.v.z * step; p.y += l.v.y * step; if (p.y <= hAt(p.x, p.z) + 0.02 || l.age > 2) { st.wet = Math.min(1, st.wet + 0.01); r.root.remove(l.m); leaves.splice(i, 1); } continue; }
+        if (l.kind === 'drop') { p.x += l.v.x * step; p.z += l.v.z * step; p.y += l.v.y * step; if (l.loose) l.v.y -= 6 * step; const h = hAt(p.x, p.z); if (p.y <= h + 0.02 || l.age > 2) { if (!l.loose) st.wet = Math.min(1, st.wet + 0.01 * (0.5 + wet)); if (l.age <= 2 && tops && !topsJob) speckAt(kit.splat, p.x, h + 0.004, p.z, 0.5 + Math.random() * 1.3); if (inView && Math.random() < 0.25) ping(500 + Math.random() * 900, 260, 0.03, 0.012); r.root.remove(l.m); leaves.splice(i, 1); } continue; }
         l.v.x *= Math.pow(0.3, step); l.v.z *= Math.pow(0.3, step); l.v.y = Math.max(-0.75, l.v.y - 1.6 * step); const ox = p.x, oz = p.z;
         p.x += (l.v.x + Math.sin(l.age * 5 + l.ph) * 0.25) * step; p.z += (l.v.z + Math.cos(l.age * 4.3 + l.ph) * 0.25) * step; p.y += l.v.y * step; l.m.rotation.set(l.age * 5 + l.ph, l.age * 3.1, l.age * 4.2);
         p.x = Math.max(-r.RX + 0.15, Math.min(r.RX - 0.1, p.x)); p.z = Math.max(-r.RZ + 0.15, Math.min(r.RZ - 0.15, p.z));
-        if (hAt(p.x, p.z) > p.y + 0.1) { p.x = ox; p.z = oz; l.v.x = l.v.z = 0; }                                        // up against the side of something: down it goes, where it is
-        const g = hAt(p.x, p.z); if (p.y <= g + 0.012) { p.y = g + 0.006 + Math.random() * 0.005; l.m.rotation.set(0, Math.random() * 6.3, l.twig ? 0 : (Math.random() - 0.5) * 0.3); l.fly = false; l.age = 0; } }
+        if (hAt(p.x, p.z) > p.y + 0.04) { p.x = ox; p.z = oz; l.v.x = l.v.z = 0; }                                        // up against the side of something: down it goes, where it is
+        const g = hAt(p.x, p.z); if (p.y <= g + 0.012) { p.y = g + 0.006 + Math.random() * 0.005; l.m.rotation.set(0, Math.random() * 6.3, l.twig ? 0 : (Math.random() - 0.5) * 0.3); l.fly = false; l.age = 0;
+          if (l.kind === 'snow' && nearWin(p.x, p.z) < 1.7 && tops && !topsJob) { speckAt(kit.dust, p.x, g + 0.003 + Math.min(0.02, kit.dust.at * 0.00008), p.z, 0.3 + Math.random() * 0.5); r.root.remove(l.m); leaves.splice(i, 1); }
+          else if (l.kind !== 'snow' && inView && st.clock > (au.rustle || 0)) { au.rustle = st.clock + 0.22; burst(0.1 + Math.random() * 0.08, 'highpass', 2600, 0, 0.03, q => Math.pow(1 - q, 2)); } } }
       return moving;
     }
     /* the weather at the window (Marie, 1 Jan: "if you open a window and it's raining, there should be water coming in... rain should spatter against the window. Both being noise and a visual").
@@ -600,15 +615,15 @@ async function main(firstRoom) {
       const G = glass, g = G.g, Wc = 160, Hc = 232; g.globalCompositeOperation = 'destination-out'; g.fillStyle = 'rgba(0,0,0,' + Math.min(0.6, dt * 0.45).toFixed(3) + ')'; g.fillRect(0, 0, Wc, Hc); g.globalCompositeOperation = 'source-over';
       if (wet <= 0 && busyGlass <= 0) { g.clearRect(0, 0, Wc, Hc); G.drops.length = 0; }
       let n = wet * (5 + 70 * a.into * Math.min(1, a.mph / 16)) * dt; n = Math.floor(n) + (Math.random() < n % 1 ? 1 : 0);
-      const dot = (x, y, d) => { g.fillStyle = 'rgba(12,18,26,.42)'; g.beginPath(); g.arc(x, y + d * 0.45, d, 0, 6.3); g.fill(); g.fillStyle = 'rgba(214,226,238,.66)'; g.beginPath(); g.arc(x, y - d * 0.1, d * 0.75, 0, 6.3); g.fill(); };
+      const dot = (x, y, d) => { g.fillStyle = 'rgba(10,16,24,.5)'; g.beginPath(); g.ellipse(x, y, d * 0.85, d * 1.1, 0, 0, 6.3); g.fill(); g.fillStyle = 'rgba(216,228,240,.72)'; g.beginPath(); g.ellipse(x, y + d * 0.3, d * 0.62, d * 0.7, 0, 0, 6.3); g.fill(); if (d > 1.3) { g.fillStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.arc(x - d * 0.28, y - d * 0.35, d * 0.2, 0, 6.3); g.fill(); } };
       while (n-- > 0) { const x = Math.random() * Wc, y = Math.random() * Hc, d = 0.7 + Math.random() * Math.random() * 2.4; dot(x, y, d); if (d > 1.9 && G.drops.length < 30) G.drops.push({ x, y, d, v: 0 }); }
-      for (let i = G.drops.length - 1; i >= 0; i--) { const d = G.drops[i]; d.v = Math.min(130, d.v + (20 + Math.random() * 110) * dt); d.y += d.v * dt; d.x += (Math.random() - 0.5) * 0.9 - a.side * Math.min(1, a.mph / 30) * 6 * dt; dot(d.x, d.y, d.d * 0.8); if (d.y > Hc + 4) G.drops.splice(i, 1); }
+      for (let i = G.drops.length - 1; i >= 0; i--) { const d = G.drops[i]; d.v = Math.min(130, d.v + (20 + Math.random() * 110) * dt); d.y += d.v * dt; const px = d.x, py = d.y - d.v * dt; d.x += (Math.random() - 0.5) * 0.9 - a.side * Math.min(1, a.mph / 30) * 6 * dt; g.strokeStyle = 'rgba(205,218,232,.4)'; g.lineWidth = d.d * 0.45; g.beginPath(); g.moveTo(px, py); g.lineTo(d.x, d.y); g.stroke(); dot(d.x, d.y, d.d * 0.8); if (d.y > Hc + 4) G.drops.splice(i, 1); }
       G.mat.color.setScalar(0.28 + 0.72 * Math.min(1, day.level * 1.4)); G.tx.needsUpdate = true; busyGlass = wet > 0 ? 7 : busyGlass - dt;
     }
     function sheetMake(kind) {
       if (sheet) { r.root.remove(sheet.g); }
       const c = document.createElement('canvas'); c.width = 128; c.height = 256; const g = c.getContext('2d');
-      if (kind === 'snow') for (let i = 0; i < 44; i++) { g.fillStyle = 'rgba(240,244,248,' + (0.45 + Math.random() * 0.5).toFixed(2) + ')'; g.beginPath(); g.arc(Math.random() * 128, Math.random() * 256, 1.1 + Math.random() * 2.2, 0, 6.3); g.fill(); }
+      if (kind === 'snow') for (let i = 0; i < 44; i++) { const x = Math.random() * 128, y = Math.random() * 256, d = 1.2 + Math.random() * 2.3; g.fillStyle = 'rgba(96,108,126,.55)'; g.beginPath(); g.arc(x, y, d + 0.9, 0, 6.3); g.fill(); g.fillStyle = 'rgba(246,248,252,' + (0.7 + Math.random() * 0.3).toFixed(2) + ')'; g.beginPath(); g.arc(x, y, d, 0, 6.3); g.fill(); }
       else for (let i = 0; i < 50; i++) { const x = Math.random() * 128, y = Math.random() * 256, l = 16 + Math.random() * 34; g.strokeStyle = 'rgba(222,230,240,' + (0.3 + Math.random() * 0.4).toFixed(2) + ')'; g.lineWidth = 0.7 + Math.random() * 0.5; [0, -256].forEach(o => { g.beginPath(); g.moveTo(x, y + o); g.lineTo(x, y + l + o); g.stroke(); }); }
       const grp = new THREE.Group(), out = d => NX ? Y([NX < 0 ? S[1] + d : S[0] - d, W.t, mid]) : Y([W.t, W.normal[1] < 0 ? S[3] + d : S[2] - d, mid]); grp.position.copy(out(0));
       const layers = [[0.35, 3.4, 3.4, 2.4, 1.7], [2.6, 10, 7, 7, 3.6]].map(([d, w, h, ru, rv]) => { const tx = new THREE.CanvasTexture(c); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(ru, rv); tx.colorSpace = THREE.SRGBColorSpace;
@@ -616,36 +631,86 @@ async function main(firstRoom) {
       r.root.add(grp); sheet = { g: grp, kind, layers, t: 0 };
     }
     function patchMake() {
+      if (!kit) leafKit();
       const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 3, 32, 32, 31); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(0.6, 'rgba(0,0,0,.75)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
-      const tx = new THREE.CanvasTexture(c), geo = new THREE.PlaneGeometry(1.25, 0.8); geo.rotateX(-Math.PI / 2); if (NX) geo.rotateY(Math.PI / 2);
-      const mat = new THREE.MeshBasicMaterial({ map: tx, color: 0x000000, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), m = new THREE.Mesh(geo, mat); m.userData.air = true;
-      const at = Y([winAt.x + (W.normal[0] || 0) * 0.55, winAt.y + (W.normal[1] || 0) * 0.55, 0]); let low = 9; for (let i = -2; i <= 2; i++) for (let j = -1; j <= 1; j++) low = Math.min(low, hAt(at.x + (NX ? j * 0.2 : i * 0.25), at.z + (NX ? i * 0.25 : j * 0.2)));
-      m.position.set(at.x, (low > 1 ? 0 : low) + 0.007, at.z); r.root.add(m); r.disposables.push(tx, geo, mat); patch = m;
+      const c2 = document.createElement('canvas'); c2.width = c2.height = 128; const g2 = c2.getContext('2d'); let sd = 11; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;      // standing water: a few pools run together, a bright edge toward the window
+      g2.fillStyle = 'rgba(255,255,255,.55)'; for (let i = 0; i < 16; i++) { g2.beginPath(); g2.ellipse(64 + (rnd() - 0.5) * 70, 64 + (rnd() - 0.5) * 52, 9 + rnd() * 20, 6 + rnd() * 13, rnd() * 3, 0, 6.3); g2.fill(); }
+      g2.globalCompositeOperation = 'source-atop'; const sh = g2.createLinearGradient(0, 20, 0, 108); sh.addColorStop(0, 'rgba(255,255,255,.95)'); sh.addColorStop(0.35, 'rgba(255,255,255,.25)'); sh.addColorStop(1, 'rgba(255,255,255,.5)'); g2.fillStyle = sh; g2.fillRect(0, 0, 128, 128);
+      const flat = (w, d) => { const geo = new THREE.PlaneGeometry(w, d); geo.rotateX(-Math.PI / 2); if (NX) geo.rotateY(NX < 0 ? -Math.PI / 2 : Math.PI / 2); r.disposables.push(geo); return geo; };
+      const tx = new THREE.CanvasTexture(c), tx2 = new THREE.CanvasTexture(c2), mat = new THREE.MeshBasicMaterial({ map: tx, color: 0x000000, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), m = new THREE.Mesh(flat(1.5, 1.0), mat); m.userData.air = true;
+      const mat2 = new THREE.MeshBasicMaterial({ map: tx2, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 }), pool = new THREE.Mesh(flat(1.2, 0.8), mat2); pool.userData.air = true; mat2.userData.t = [0.5, 0.56, 0.64];
+      const at = Y([winAt.x + (W.normal[0] || 0) * 0.6, winAt.y + (W.normal[1] || 0) * 0.6, 0]); let low = 9; for (let i = -2; i <= 2; i++) for (let j = -1; j <= 1; j++) low = Math.min(low, hAt(at.x + (NX ? j * 0.2 : i * 0.25), at.z + (NX ? i * 0.25 : j * 0.2)));
+      m.position.set(at.x, (low > 1 ? 0 : low) + 0.006, at.z); pool.position.copy(m.position); pool.position.y += 0.002; r.root.add(m, pool); r.disposables.push(tx, tx2, mat, mat2); patch = m; patch.pool = pool;
+      const lit = l => mat2.color.setRGB(...mat2.userData.t.map((t, i) => Math.min(1, t * (l[i] + day.tint[i] * day.level * 0.8)))); r.props.push({ k: 'pool', mesh: new THREE.Object3D(), at: [winAt.x + (W.normal[0] || 0) * 0.6, winAt.y + (W.normal[1] || 0) * 0.6, 0.1], air: 0.4, lit }); lit(lightAt(r, [winAt.x, winAt.y, 0.1], null, 0.4));
+    }
+    function patchStep(dt, rainingIn) {
+      if (!rainingIn) st.wet = Math.max(0, st.wet - dt * 0.003); if (st.wet > 0.02 && !patch && tops && !topsJob) patchMake();
+      if (patch) { patch.material.opacity = 0.62 * Math.min(1, st.wet * 1.6); const k = Math.max(0, (st.wet - 0.22) / 0.78); patch.pool.material.opacity = 0.75 * Math.min(1, k * 1.5); patch.pool.scale.setScalar(0.45 + 0.75 * k); patch.pool.visible = k > 0; }
+      if (kit) kit.splat.m.material.opacity = 0.42 * Math.min(1, st.wet * 3);
+      if (st.wet > 0.3 && !toldWet) { toldWet = true; say('It is raining in. That carpet is older than your grandmother, and drier, until now.', 'The window'); }
+    }
+    /* snow lying on the sill: outside by how much lies in Boston (the feed's snow depth) and more while it falls; inside, on the sill and on whatever is near, only while the sash is up,
+       and it melts when the window is shut (the room is warm). */
+    let drift = null;
+    function driftMake() {
+      if (!kit) leafKit(); let gx = NX ? (NX < 0 ? S[1] - 0.12 : S[0] + 0.12) : (NZ > 0 ? -S[3] + 0.12 : -S[2] - 0.12); if (sash) sash.forEach(m => { m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox; gx = NX ? (b.min.x + b.max.x) / 2 : (b.min.z + b.max.z) / 2; });
+      const heap = off => { const geo = new THREE.CylinderGeometry(0.06, 0.06, W.w - 0.04, 12, 6, false, 0, Math.PI), P = geo.attributes.position; for (let i = 0; i < P.count; i++) P.setX(i, P.getX(i) * (0.8 + 0.3 * Math.sin(P.getY(i) * 9 + off) + 0.12 * Math.sin(P.getY(i) * 31)));
+        geo.rotateZ(Math.PI / 2); geo.rotateX(-Math.PI / 2); if (NX) geo.rotateY(Math.PI / 2); const m = new THREE.Mesh(geo, off ? kit.white : new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })); m.userData.air = true; m.visible = false; r.root.add(m); r.disposables.push(geo); if (!off) r.disposables.push(m.material); return m; };
+      const put = (m, d) => { if (NX) m.position.set(gx - NX * d, S[4], -W.t); else m.position.set(W.t, S[4], gx - NZ * d); };
+      drift = { out: heap(0), in: heap(2) }; put(drift.out, 0.075); put(drift.in, -0.085); draw();
+    }
+    function driftStep(dt, snow) {
+      const sn = snowNow(), deep = lying(); if (!drift) { if (!(snow || deep > 0.005 || st.snowIn > 0)) return; driftMake(); }
+      if (snow) st.snowOut = Math.min(1, (st.snowOut || 0) + dt * 0.01 * (0.3 + sn)); const ho = Math.min(1.6, deep * 4 + (st.snowOut || 0) * 0.7 + (snow ? 0.25 : 0)), hi = st.snowIn * 0.8;
+      drift.out.material.color.setRGB(...day.tint.map(c => Math.min(1, 0.1 + (0.45 + 0.55 * c) * Math.min(1, day.level * 1.5)))); drift.out.visible = ho > 0.03; drift.out.scale.set(1, Math.max(0.05, ho), 1); drift.in.visible = hi > 0.03; drift.in.scale.set(1, Math.max(0.05, hi), 1);
+      if (kit && !(snow && st.open > 0.3)) { const D = kit.dust, gone = Math.floor((performance.now() - (D.t0 || performance.now())) / 90); if (gone > 0) { D.t0 = (D.t0 || performance.now()) + gone * 90; D.m.count = Math.max(0, D.m.count - gone); if (!D.m.count) D.at = 0; st.snowIn = Math.max(0, st.snowIn - gone * 0.004); } }
     }
     function weatherStep(dt, a, wet, snow) {
       const kind = snow ? 'snow' : 'rain'; if ((wet > 0 || snow) && (!sheet || sheet.kind !== kind)) sheetMake(kind);
-      if (sheet) { const on = sheet.kind === 'snow' ? (snow ? 1 : 0) : wet, lightness = 0.1 + 0.9 * Math.min(1, day.level * 1.3); sheet.t += dt;
-        sheet.layers.forEach((L, i) => { L.tx.offset.y = (L.tx.offset.y + (sheet.kind === 'snow' ? 0.2 : 2.5) * (i ? 0.62 : 1) * dt) % 1; if (sheet.kind === 'snow') L.tx.offset.x = Math.sin(sheet.t * (0.5 + i * 0.2)) * 0.03; L.m.material.opacity = on * (i ? 0.42 : 0.55); L.m.material.color.setScalar(lightness); L.m.visible = on > 0; });
+      if (sheet) { const on = sheet.kind === 'snow' ? (snow ? 0.35 + 0.65 * snowNow() : 0) : wet, lightness = 0.1 + 0.9 * Math.min(1, day.level * 1.3); sheet.t += dt;
+        sheet.layers.forEach((L, i) => { L.tx.offset.y = (L.tx.offset.y + (sheet.kind === 'snow' ? 0.14 + 0.16 * snowNow() : 2.5) * (i ? 0.62 : 1) * dt) % 1; if (sheet.kind === 'snow') L.tx.offset.x = Math.sin(sheet.t * (0.5 + i * 0.2)) * 0.03; L.m.material.opacity = on * (sheet.kind === 'snow' ? (i ? 0.8 : 1) : (i ? 0.42 : 0.55)); L.m.material.color.setScalar(lightness); L.m.visible = on > 0; });
         sheet.g.rotation[NX ? 'x' : 'z'] = (NX ? -W.normal[0] : W.normal[1]) * a.side * Math.min(0.55, a.mph / 45) * (sheet.kind === 'snow' ? 1.3 : 1); }
       if (wet > 0 && !glass && sash) glassMake();
       if (glass) { gdt += dt; if (gdt > 0.08) { glassStep(gdt, a, wet); gdt = 0; } }
     }
-    function patchStep(dt, rainingIn) {
-      if (!rainingIn) st.wet = Math.max(0, st.wet - dt * 0.003); if (st.wet > 0.02 && !patch && tops && !topsJob) patchMake(); if (patch) patch.material.opacity = 0.5 * st.wet;
-      if (st.wet > 0.3 && !toldWet) { toldWet = true; say('It is raining in. That carpet is older than your grandmother, and drier, until now.', 'The window'); }
-    }
-    /* the sounds, made on the spot by weatherSounds() at the foot of this file. Rain is single drops, never a hiss; the wind is gusts with quiet between them, and nothing at all under 8 miles an hour;
-       thunder is the loudest. (2 Jan, Marie, of the first ones: "The wind drowns everything out in all of them... It sounds like a vacuum." That was the rain: one steady band of hiss.) */
-    const au = { chk: 0, flap: 0, w: null };
+    /* The sounds, remade 2 Jan after Marie listened: "All you hear is wind, wind, wind. It sounds like a vacuum", "I don't hear the pitter pat of fat raindrops hitting anything".
+       RAIN IS DROPS, not hiss: three short recordings made here once, each a few seconds of separate ticks at moments of their own (a light patter, a heavy patter, and fat slow
+       drops on the sill), played round and round and mixed by how hard it rains; duller through the shut sash. THE WIND is one narrow band that comes in gusts: silent in still air,
+       silent between gusts until the wind is stiff, and rising to a howl in a gale. Loudest to quietest: thunder, the rain's drops, the wind (a gale's gusts may top the rain for a
+       moment). Every level is set as a loudness (root mean square, 1 is full) and worked back to a gain from what each voice measures; one limiter stands before the speaker. */
+    const au = { chk: 0, flap: 0, v: {} }; let bus = null; let st_meter = null;
     const AC = () => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; } catch (e) { return null; } }, live_ = () => !calm && !still && ac && ac.state === 'running';
-    const sounds_ = () => au.w || (au.w = weatherSounds(ac, ac.destination));
-    const burst = (...a) => { if (live_()) try { sounds_().burst(...a); } catch (e) {} }, ping = (...a) => { if (live_()) try { sounds_().ping(...a); } catch (e) {} };
-    const thunder = (near, at) => { if (live_()) try { sounds_().thunder(near, st.open, at); } catch (e) {} };
-    function voices() {
-      const gone = R !== r || document.hidden || performance.now() > idleAt || !live_(), a = air(); let on = false;
-      try { if (!gone || au.w) on = sounds_().weather({ wet: gone ? 0 : wetNow(), open: st.open, mph: gone ? 0 : a.mph, into: a.into, cross: a.cross }); } catch (e) {}
-      if (on && !au.chk) au.chk = setInterval(voices, 1200); else if (!on && au.chk) { clearInterval(au.chk); au.chk = 0; }
+    const out = () => { if (!bus) { bus = ac.createDynamicsCompressor(); bus.threshold.value = -9; bus.knee.value = 6; bus.ratio.value = 10; bus.attack.value = 0.004; bus.release.value = 0.2; bus.connect(ac.destination); } return bus; };
+    const rmsOf = d => { let s = 0; for (let i = 0; i < d.length; i++) s += d[i] * d[i]; return Math.sqrt(s / d.length) || 1; };
+    const hiss = (dur, shape) => { const n = Math.ceil(ac.sampleRate * dur), b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (shape ? shape(i / n) : 1); return b; };
+    function patter(secs, perSec, f0, f1, tau0, tau1, thud) {                // separate drops: each a ring of its own pitch that dies in a few thousandths of a second, with a little splash in it
+      const sr = ac.sampleRate, n = Math.ceil(sr * secs), b = ac.createBuffer(1, n, sr), d = b.getChannelData(0), drops = Math.round(secs * perSec);
+      for (let k = 0; k < drops; k++) { const at = Math.floor(Math.random() * n), f = f0 * Math.pow(f1 / f0, Math.random()), tau = (tau0 + Math.random() * (tau1 - tau0)) * sr, amp = 0.2 + 0.8 * Math.random() * Math.random(), len = Math.floor(tau * 5), ph = Math.random() * 6.28;
+        for (let i = 0; i < len; i++) d[(at + i) % n] += amp * Math.exp(-i / tau) * Math.min(1, i / 5) * (Math.sin(ph + 6.2832 * f * i / sr * (1 - 0.2 * i / len)) * 0.7 + (Math.random() * 2 - 1) * (thud ? 0.22 : 0.5)); }
+      b.rms = rmsOf(d); return b; }
+    const MADE = { light: () => patter(5.3, 13, 2400, 7000, 0.0014, 0.004), heavy: () => patter(6.1, 55, 1700, 8000, 0.0012, 0.0035), fat: () => patter(7.3, 3.4, 330, 1100, 0.011, 0.028, true), far: () => { const b = hiss(2.3); b.rms = 0.5; return b; }, wind: () => { const b = hiss(3.1); b.rms = 0.056; return b; }, rush: () => { const b = hiss(2.7); b.rms = 0.14; return b; } };
+    const FILT = { light: ['lowpass', 9000, 0.5], heavy: ['lowpass', 9000, 0.5], fat: ['lowpass', 6000, 0.5], far: ['highpass', 5200, 0.5], wind: ['bandpass', 380, 9], rush: ['lowpass', 300, 0.6] };
+    function voice(k, loud, freq, slow) {                                    // one going sound at a loudness; made when first wanted, let go when it falls silent
+      let v = au.v[k]; if (loud < 0.0004) { if (v) { au.v[k] = null; try { v.g.gain.setTargetAtTime(0, ac.currentTime, 0.2); v.s.stop(ac.currentTime + 1.2); } catch (e) {} } return; }
+      if (!v) { const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), F = FILT[k]; s.buffer = MADE[k](); s.loop = true; f.type = F[0]; f.frequency.value = F[1]; f.Q.value = F[2]; g.gain.value = 0; s.connect(f); f.connect(g); g.connect(out()); s.start(); v = au.v[k] = { s, f, g, rms: s.buffer.rms }; }
+      v.g.gain.setTargetAtTime(loud / v.rms, ac.currentTime, slow || 0.4); if (freq) v.f.frequency.setTargetAtTime(freq, ac.currentTime, slow || 0.4);
     }
+    function burst(dur, type, f0, f1, vol, shape, at = 0) { if (!live_()) return; try { const t = ac.currentTime + at, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = hiss(dur, shape); f.type = type; f.frequency.setValueAtTime(f0, t); if (f1) f.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.value = vol; s.connect(f); f.connect(g); g.connect(out()); s.start(t); } catch (e) {} }
+    const ping = (f0, f1, dur, vol) => { if (!live_()) return; try { const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.linearRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(g); g.connect(out()); o.start(t); o.stop(t + dur + 0.02); } catch (e) {} };
+    const thunder = (near, at) => { const o = 0.55 + 0.45 * st.open, len = 2.8 + 2.4 * near; if (near > 0.55) burst(0.25, 'highpass', 800, 0, 0.3 * near * o, t => Math.pow(1 - t, 3), at);          // the loudest thing there is: about .1 far off to .3 overhead
+      burst(len, 'lowpass', 320 + 700 * near, 110, (0.8 + 1.9 * near) * o, t => Math.min(1, t * (5 + 30 * near)) * Math.pow(1 - t, 1.5) * (0.55 + 0.45 * Math.sin(t * 34 + 3 * Math.sin(t * 11))), at); };
+    const gustNow = mph => { const t = performance.now() / 1000, g = 0.5 + 0.5 * Math.sin(t / 2.3) * Math.sin(t / 5.3 + 1) + 0.3 * Math.sin(t / 0.9 + 2), lull = Math.max(0, Math.min(0.6, (mph - 22) / 20)); return Math.max(lull, Math.max(0, Math.min(1, (g - 0.45) / 0.6))); };   // 0 between gusts (until the wind is stiff), 1 at a gust's height
+    const LOUD = (wet, mph, open, dir, env) => { const k = Math.max(0, (mph - 4) / 41), w = 0.075 * Math.pow(Math.min(1.2, k), 1.6) * env * (0.3 + 0.7 * open) * dir;
+      return { light: 0.012 * Math.min(1, wet / 0.4) * (1 - 0.5 * Math.max(0, (wet - 0.5) / 0.5)) * (0.45 + 0.55 * open), heavy: 0.036 * Math.max(0, (wet - 0.3) / 0.7) * (0.4 + 0.6 * open), fat: 0.03 * Math.pow(wet, 0.7) * (0.5 + 0.5 * open), far: 0.003 * wet * (0.3 + 0.7 * open), wind: w, rush: 0.02 * Math.max(0, Math.min(1, (mph - 25) / 20)) * (0.4 + 0.6 * env) * (0.3 + 0.7 * open) }; };
+    function voices() {
+      const gone = R !== r || document.hidden || performance.now() > idleAt || !live_(); if (!ac) return; const a = air(), env = gustNow(a.mph), L = gone ? {} : LOUD(wetNow(), a.mph, st.open, Math.max(0.5, a.into, 0.7 * a.cross), env), shut = 1 - st.open;
+      try { voice('light', L.light || 0, 9000 - 7200 * shut); voice('heavy', L.heavy || 0, 9000 - 7300 * shut); voice('fat', L.fat || 0, 6000 - 4200 * shut); voice('far', L.far || 0);
+        voice('wind', L.wind || 0, (250 + 270 * Math.min(1, a.mph / 45)) * (0.8 + 0.5 * env), 0.7); voice('rush', L.rush || 0, 0, 0.7); } catch (e) {}
+      const any = Object.values(au.v).some(Boolean) || (!gone && a.mph > 4 && (st.open > 0 || a.mph > 12)); if (any && !au.chk) au.chk = setInterval(voices, 500); else if (!any && au.chk) { clearInterval(au.chk); au.chk = 0; }
+      st.loud = gone ? {} : L;
+    }
+    st_meter = () => { if (!bus) return null; if (!au.an) { au.an = ac.createAnalyser(); au.an.fftSize = 32768; bus.connect(au.an); } const d = new Float32Array(au.an.fftSize); au.an.getFloatTimeDomainData(d); let pk = 0; for (let i = 0; i < d.length; i++) pk = Math.max(pk, Math.abs(d[i])); return { rms: +rmsOf(d).toFixed(4), peak: +pk.toFixed(3) }; };
+    const hushAll = () => { Object.keys(au.v).forEach(k => { const v = au.v[k]; if (v) { au.v[k] = null; try { v.g.gain.setTargetAtTime(0, ac.currentTime, 0.1); v.s.stop(ac.currentTime + 0.6); } catch (e) {} } }); };
     // lightning: one strike lights the sky, the street and the room together, twice in half a second and no more, and the thunder comes after by how far off it was
     if (!document.getElementById('pb-storm-css')) { const s = document.createElement('style'); s.id = 'pb-storm-css'; s.textContent = '#pb-sky.pb-storm .pk-flash.on{animation:none}#pb-sky.pb-storm .pk-flash.pb-strike{animation:pkfl .7s}'; document.head.appendChild(s); }
     $('pb-sky').classList.add('pb-storm'); let stormT = 0;
@@ -656,27 +721,31 @@ async function main(firstRoom) {
       if (near > 0.7) setTimeout(() => { if (R === r && live_()) chirp(); }, wait * 1000 + 900);
     }
     function stormArm() { clearTimeout(stormT); stormT = 0; if (!stormy() || calm || still) return; stormT = setTimeout(() => { stormT = 0; if (R !== r) return; if (!document.hidden && performance.now() < idleAt) strike(); stormArm(); }, 7000 + Math.random() * 16000); }
-    const firstTap = () => { if (R === r && (wetNow() > 0 || stormy() || st.open > 0)) { AC(); setTimeout(voices, 120); } }; addEventListener('pointerdown', firstTap, { once: true });
+    const firstTap = () => { if (R === r && (wetNow() > 0 || stormy() || st.open > 0 || air().mph >= 8)) { AC(); setTimeout(voices, 120); } }; addEventListener('pointerdown', firstTap, { once: true });
     { const t0 = r.tick; r.tick = () => { if (t0) t0(); if (!stormT) stormArm(); voices(); st.wake(); }; }
     function thingsStep(dt, t, a) {
       things.forEach(T => { const e = reach(a, T.at.x, T.at.y) * st.open, k = Math.min(1, e / 45), nx = W.normal[0] || 0, nz = -(W.normal[1] || 0);
         if (T.kind === 'rock') { const th = (T.max || 0.08) * (0.35 * k + Math.pow(k, 1.3) * Math.sin(t * (2.2 + 3 * k) + 1)); T.g.rotation.set(nz * th, 0, -nx * th); if (e >= 16 && t - (T.sq || 0) > 2.2 + Math.random() * 2) { T.sq = t; ping(1700 + Math.random() * 500, 1300, 0.11, 0.006 + 0.01 * k); } }
         else if (T.kind === 'swing') { const th = (T.max || 0.08) * k * (0.45 + Math.sin(t * 3.2) * (0.6 + 0.4 * Math.sin(t * 0.7))); T.g.rotation.set(-nz * th, 0, nx * th); }
         else if (T.kind === 'bird') {
-          T.s += ((e > 2.5 ? Math.min(1, e / 12) : 0) - T.s) * Math.min(1, dt * 3); const was = T.down;
+          T.s += ((e > 2.5 ? Math.min(1, e / 12) : 0) - T.s) * Math.min(1, dt * 3); const was = T.down, rw = wetNow() * st.open;
+          T.wet = Math.max(0, Math.min(1, (T.wet || 0) + dt * (rw > 0.4 && e >= 5 ? 0.07 * rw : -0.015))); let shake = 0;
+          if (T.wet > 0.35 && !T.down) { if (t > (T.shakeAt || 0)) { T.shakeAt = t + 5 + Math.random() * 7; T.shook = t; if (Math.random() < 0.5) chirp(); const wp = T.g.getWorldPosition(new THREE.Vector3()); for (let n = 0; n < 6; n++) dropAt(wp, (Math.random() - 0.5) * 1.6, 0.6 + Math.random() * 0.8, (Math.random() - 0.5) * 1.6);
+              if (!T.toldWet && T.wet > 0.6) { T.toldWet = true; say('Caruso is soaked, and he will sulk about it until Thursday.', 'Caruso'); } }
+            const sh = t - (T.shook || -9); if (sh < 0.55) shake = Math.sin(sh * 46) * 0.55 * (1 - sh / 0.55); }
           if (!T.down && e >= 24) { T.down = 1; T.since = 0; chirp(); setTimeout(chirp, 260); } else if (T.down) { T.since = e < 17 ? T.since + dt : 0; if (T.since > 1.6) { T.down = 0; chirp(); } }
-          T.fall = (T.fall || 0) + ((T.down ? 1 : 0) - (T.fall || 0)) * Math.min(1, dt * (T.down ? 9 : 4)); const f = T.fall, fl = 1 + 0.16 * T.s + 0.03 * T.s * Math.sin(t * 7) + 0.1 * f, hop = !T.down && e > 9 ? Math.max(0, Math.sin(t * 6.5)) * 0.006 * Math.min(1, e / 20) : 0;
-          T.g.scale.setScalar(fl); T.g.position.set(T.home.x + nx * (T.lee || 0.05) * f + (e > 9 && !T.down ? Math.sin(t * 2.3) * 0.006 : 0) * (nx ? 0 : 1), T.home.y - (T.drop || 0.08) * f + hop, T.home.z + nz * (T.lee || 0.05) * f + (e > 9 && !T.down ? Math.sin(t * 2.3) * 0.006 : 0) * (nx ? 1 : 0)); T.g.rotation.set(0, f * 0.6, f * 1.1 * (nx || 1));
+          T.fall = (T.fall || 0) + ((T.down ? 1 : 0) - (T.fall || 0)) * Math.min(1, dt * (T.down ? 9 : 4)); const f = T.fall, fl = (1 + 0.16 * T.s + 0.03 * T.s * Math.sin(t * 7) + 0.1 * f) * (1 - 0.09 * (T.wet || 0)) * (1 + 0.12 * Math.abs(shake)), hop = !T.down && e > 9 ? Math.max(0, Math.sin(t * 6.5)) * 0.006 * Math.min(1, e / 20) : 0;
+          T.g.scale.setScalar(fl); T.g.position.set(T.home.x + nx * (T.lee || 0.05) * f + (e > 9 && !T.down ? Math.sin(t * 2.3) * 0.006 : 0) * (nx ? 0 : 1), T.home.y - (T.drop || 0.08) * f + hop, T.home.z + nz * (T.lee || 0.05) * f + (e > 9 && !T.down ? Math.sin(t * 2.3) * 0.006 : 0) * (nx ? 1 : 0)); T.g.rotation.set(0, f * 0.6 + shake, f * 1.1 * (nx || 1));
         } });
       if (W.fire && fireAt && r.flames.length) { const e = reach(a, fireAt.at[0], fireAt.at[1]) * st.open, k = Math.min(1, e / 34), lit = r.on.fire > 0 && !r.banked;
         r.flames.forEach((m, i) => { m.rotation.z = -(W.normal[0] || 0) * k * (0.5 + 0.18 * Math.sin(t * 9 + i)); m.scale.set(1 + 0.25 * k, 1 - 0.4 * k + 0.22 * k * Math.sin(t * 11 + i * 2), 1); });
         r.draught = 1 - 0.6 * k * (0.5 + 0.5 * Math.sin(t * 13) * Math.sin(t * 5.1));
-        if (lit && e >= 24) { fireStiff += dt; if (fireStiff > 9) { fireStiff = 0; bank(r, true); burst(0.5, 'lowpass', 520, 140, 0.22, q => Math.sin(Math.PI * q)); if (!told) { told = true; say('There goes the fire. Shut the window and I may forgive you.', 'The fire'); } } } else fireStiff = Math.max(0, fireStiff - dt); }
+        if (lit && e >= 24) { fireStiff += dt; if (fireStiff > 9) { fireStiff = 0; bank(r, true); burst(0.5, 'lowpass', 520, 140, 0.4, q => Math.sin(Math.PI * q)); if (!told) { told = true; say('There goes the fire. Shut the window and I may forgive you.', 'The fire'); } } } else fireStiff = Math.max(0, fireStiff - dt); }
       const gl = r.info.lights.L_gas0; if (gl && r.on.gas > 0) { const k = Math.min(1, reach(a, gl.at[0], gl.at[1]) * st.open / 40); r.gasd = 1 - 0.4 * k * (0.5 + 0.5 * Math.sin(t * 17) * Math.sin(t * 6.3)); if (k > 0.02 && !r.timer) r.weights(); }
     }
-    const still_ = () => { things.forEach(T => { if (T.kind === 'bird') { T.g.position.copy(T.home); T.g.scale.setScalar(1); T.s = 0; T.down = 0; T.fall = 0; } T.g.rotation.set(0, 0, 0); }); r.flames.forEach(m => { m.rotation.z = 0; m.scale.set(1, 1, 1); }); r.draught = 1; if (r.gasd != null && r.gasd !== 1) { r.gasd = 1; r.weights(); } };
+    const still_ = () => { things.forEach(T => { if (T.kind === 'bird') { T.g.position.copy(T.home); T.g.scale.setScalar(1); T.s = 0; T.down = 0; T.fall = 0; T.wet = 0; } T.g.rotation.set(0, 0, 0); }); r.flames.forEach(m => { m.rotation.z = 0; m.scale.set(1, 1, 1); }); r.draught = 1; if (r.gasd != null && r.gasd !== 1) { r.gasd = 1; r.weights(); } };
     things.forEach(T => { T.home = T.g.position.clone(); T.box3 = new THREE.Box3().setFromObject(T.g).expandByScalar(0.3); });
-    const st = r.wind = { open: 0, to: 0, raf: 0, t: 0, clock: 0, last: 0, posed: false, wet: 0, strike, things: things.map(T => [T.k, T.n]), parts: { sash: sash ? sash.length : 0, curtains: curtains.length, tris: curtains.reduce((a, c) => a + c.base.length / 9, 0) } };
+    const st = r.wind = { open: 0, to: 0, raf: 0, t: 0, clock: 0, last: 0, posed: false, wet: 0, snowIn: 0, snowOut: 0, strike, things: things.map(T => [T.k, T.n]), parts: { sash: sash ? sash.length : 0, curtains: curtains.length, tris: curtains.reduce((a, c) => a + c.base.length / 9, 0) } };
     const fr = new THREE.Frustum(), m4 = new THREE.Matrix4(), looked = () => { camera.updateMatrixWorld(); fr.setFromProjectionMatrix(m4.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); }, winSeen = () => { looked(); return fr.intersectsBox(winBox); }, seen = () => { looked(); return curtains.some(c => fr.intersectsBox(c.box)); }, seenAny = () => { looked(); return curtains.some(c => fr.intersectsBox(c.box)) || things.some(T => fr.intersectsBox(T.box3)) || (W.fire && fireAt && fr.containsPoint(Y(fireAt.at))); };
     const air = () => { const w = wxNow || {}, mph = Math.max(0, +w.wind_speed_10m || 0), from = w.wind_direction_10m == null ? 270 : +w.wind_direction_10m, a = (from - (W.heading || 0)) * Math.PI / 180, into = Math.max(0, Math.cos(a)), cross = Math.abs(Math.sin(a));
       return { mph, from, into, cross, side: Math.sin(a), amp: (W.cloth || 1) * 1.5 * (1 - Math.exp(-Math.pow(mph / 24, 1.4))) * Math.max(0.14, into, 0.4 * cross) }; };
@@ -698,27 +767,31 @@ async function main(firstRoom) {
       const a = air(), A = a.amp * st.open, live = !calm && !still;
       const cur = A > 0.003 && live && seen(), any = st.open > 0 && live && (cur || seenAny());
       if (any) { st.clock += dt; if (now - st.last > 30) { st.last = now; if (cur) pose(st.clock, A, a); thingsStep(Math.min(0.1, dt * 2), st.clock, a); draw(); } go = true; st.live = true;
-        if (cur && a.mph >= 22 && st.clock > au.flap) { au.flap = st.clock + 0.7 + Math.random() * 1.6; burst(0.2, 'lowpass', 300, 110, 0.1 + 0.2 * Math.min(1, a.mph / 50), q => Math.pow(1 - q, 2)); } }
+        if (cur && a.mph >= 22 && st.clock > au.flap) { au.flap = st.clock + 0.7 + Math.random() * 1.6; burst(0.2, 'lowpass', 300, 110, 0.22 + 0.4 * Math.min(1, a.mph / 50), q => Math.pow(1 - q, 2)); } }
       else if (st.posed && A <= 0.003) { rest(); draw(); }
       const wv = live && winSeen(), wet = wetNow(), snow = seasonNow() === 'snow';
       if (st.open > 0 && live && leavesStep(dt, a, wv)) { draw(); go = go || wv; }
       if (wv && (wet > 0 || snow || busyGlass > 0 || (sheet && sheet.layers[0].m.visible))) { weatherStep(dt, a, wet, snow); draw(); go = go || wet > 0 || snow || busyGlass > 0; }
       if (st.wet > 0 || patch) patchStep(dt, wet > 0 && st.open > 0.3);
+      if (wv && (snow || drift || lying() > 0.005 || st.snowIn > 0)) { driftStep(dt, snow); if (st.snowIn > 0 && !(snow && st.open > 0.3)) { draw(); go = true; } }
       if (now - (au.at || 0) > 900) { au.at = now; voices(); }
       if (st.open === 0 && st.to === 0 && st.live) { st.live = false; still_(); draw(); }
       if (go) st.raf = requestAnimationFrame(tick); else st.t = 0;
     }
-    st.wake = () => { if (!st.raf && (st.open !== st.to || ((st.open > 0 || wetNow() > 0 || busyGlass > 0 || seasonNow() === 'snow') && !calm && !still))) st.raf = requestAnimationFrame(tick); };
-    st.hush = () => { clearTimeout(stormT); stormT = 0; clearInterval(au.chk); au.chk = 0; if (au.w) try { au.w.stop(); } catch (e) {} $('pb-sky').classList.remove('pb-storm'); removeEventListener('pointerdown', firstTap); };
+    st.wake = () => { if (!st.raf && (st.open !== st.to || ((st.open > 0 || wetNow() > 0 || busyGlass > 0 || seasonNow() === 'snow' || (!drift && lying() > 0.005) || st.snowIn > 0) && !calm && !still))) st.raf = requestAnimationFrame(tick); };
+    st.hush = () => { clearTimeout(stormT); stormT = 0; clearInterval(au.chk); au.chk = 0; hushAll(); $('pb-sky').classList.remove('pb-storm'); removeEventListener('pointerdown', firstTap); };
     const BEAU = a => a.mph < 1 ? 'Not a breath out there.' : a.mph < 8 ? 'A light breeze. The curtains will hardly trouble themselves.' : a.mph < 19 ? 'A fair breeze. It will air the place.' : a.mph < 32 ? 'That is a stiff wind. Hold on to anything you are fond of.' : 'A gale. I shall give it one minute, for the drama.';
     st.set = open => { st.to = open ? 1 : 0; st.wake(); if (calm || still) { st.open = st.to; slide(); if (!st.to) rest(); else pose(0.8, air().amp, air()); draw(); } };
     st.toggle = () => { const open = !st.to; AC(); st.set(open); setTimeout(voices, 150); say(open ? 'Up goes the sash. ' + BEAU(air()) + (wetNow() > 0 ? ' And it is raining, you know.' : '') : 'Down again. The street can stay outside.', r.SAY.window && r.SAY.window[0]); };
-    if (r.SAY.window && sash) {                                            // the lower half opens and shuts; the upper half is the view, and keeps what she always said about it
-      const was = r.SAY.window, o = r.boxes.find(b => b.id === 'window'); r.SAY.window = [was[0] + '. Tap to open or shut it', st.toggle, was[2], was[3]];
-      if (o && o.box.max.y > mid + 0.2) { const up = o.box.clone(); up.min.y = mid + 0.02; o.box.max.y = mid; r.SAY.windowview = ['The view from the window', was[1], was[2], was[3]]; r.boxes.push({ k: 'windowview', id: 'windowview', box: up }); listed(r, r.boxes[r.boxes.length - 1]); const b = [...$('pb-list').children].find(x => x.dataset.k === 'window'); if (b) b.textContent = r.SAY.window[0]; }
-    }
-    st.state = () => ({ open: +st.open.toFixed(2), moving: st.posed && seen(), seen: seen(), clock: +st.clock.toFixed(2), ...st.parts, things: st.things, leaves: leaves.length, flying: leaves.filter(l => l.fly).length, season: seasonNow(), rain: wetNow(), rainIn: +st.wet.toFixed(2), glass: glass ? glass.drops.length : -1, sheet: sheet ? sheet.kind : '', patch: patch ? +patch.material.opacity.toFixed(2) : -1, struck: st.struck || 0, storm: stormy(), tops: tops ? (topsJob ? 'reading' : 'read') : '', sound: au.w ? au.w.on() : [false, false], gas: r.gasd == null ? 1 : +r.gasd.toFixed(2), bird: (things.find(T => T.kind === 'bird') || {}).down, banked: r.banked, draught: r.draught == null ? 1 : +r.draught.toFixed(2), air: air() });
+    if (r.SAY.window && sash) { const was = r.SAY.window; r.SAY.window = [was[0], st.toggle, was[2], was[3]]; }
+    st.state = () => ({ open: +st.open.toFixed(2), moving: st.posed && seen(), seen: seen(), clock: +st.clock.toFixed(2), ...st.parts, things: st.things, leaves: leaves.length, flying: leaves.filter(l => l.fly).length, season: seasonNow(), rain: wetNow(), rainIn: +st.wet.toFixed(2), glass: glass ? glass.drops.length : -1, sheet: sheet ? sheet.kind : '', patch: patch ? +patch.material.opacity.toFixed(2) : -1, struck: st.struck || 0, storm: stormy(), tops: tops ? (topsJob ? 'reading' : 'read') : '', sound: Object.keys(au.v).filter(k => au.v[k]), meter: st_meter ? st_meter() : null, loud: st.loud || {}, snow: snowNow(), snowIn: +st.snowIn.toFixed(2), dust: kit ? kit.dust.m.count : 0, splats: kit ? kit.splat.m.count : 0, drift: drift ? [+drift.out.scale.y.toFixed(2), +drift.in.scale.y.toFixed(2)] : null, birdWet: +((things.find(T => T.kind === 'bird') || {}).wet || 0).toFixed(2), gas: r.gasd == null ? 1 : +r.gasd.toFixed(2), bird: (things.find(T => T.kind === 'bird') || {}).down, banked: r.banked, draught: r.draught == null ? 1 : +r.draught.toFixed(2), air: air() });
     if (q.get('window') === 'open') st.set(true);
+  }
+  /* a window that opens keeps what Petunia always said about it: the lower half opens and shuts, the upper half is the view (2 Jan) */
+  function windowView(r, was) {
+    const o = r.boxes.find(b => b.id === 'window'), mid = r.spec.wind.mid; if (!was || !o || r.SAY.window === was) return; r.SAY.window = [was[0] + '. Tap to open or shut it', ...r.SAY.window.slice(1)];
+    const b = [...$('pb-list').children].find(x => x.dataset.k === 'window'); if (b) b.textContent = r.SAY.window[0]; if (o.box.max.y < mid + 0.2) return;
+    const up = o.box.clone(); up.min.y = mid + 0.02; o.box.max.y = mid; r.SAY.windowview = ['The view from the window', ...was.slice(1)]; const v = { k: 'windowview', id: 'windowview', box: up }; r.boxes.push(v); listed(r, v);
   }
   /* into the next room by a dissolve: the last picture of this room stays up while the next is fetched, then fades off the new one */
   let ghostEl = null;
@@ -1590,7 +1663,7 @@ async function main(firstRoom) {
   // the bar's Out: through this room's own way out (`out` in house.json), walking there as if you'd tapped it
   const leave = () => { const k = R && R.spec.out; if (k && R.spec.doors[k]) through(k, R.spec.doors[k]); };
   const keys = () => keyRing(R && R.id, id => { if (busy) return; busy = true; $('pb-dark').classList.add('on'); enter(id).then(() => { busy = false; }, () => { busy = false; location.href = 'lab/house.html?room=' + id; }); });
-  window.__pb = { weatherSounds, leave, garden: () => (R && R.grown || []).length, shown: a => R.shown(a), keys: mine ? keys : null, sunAt, enter, through, rooms: () => Object.keys(house.rooms), current: () => R && R.id, seen: () => R.seen, flameSaw: () => R.flameSaw, way: () => R && R.way, look: () => lookAt(R), on: () => R.on, set, go: d => R.go(d), bank: b => bank(R, b), shine: () => shine(R), draw, tap, under, boxes: () => R.boxes, SAY: () => R.SAY, prop: k => R.props.find(p => p.k === k), size: () => R.info.size, use: id => R.use(id), straighten, grid: () => R.grid, goTo: (x, z) => R.goTo(x, z), walking: () => !!(R && R.walk), busy: () => busy, climb: () => R && R.climb && R.climb.state(), softTo, wind: () => R && R.wind && R.wind.state(), windSet: o => R && R.wind && R.wind.set(o), strike: n => R && R.wind && R.wind.strike(n),
+  window.__pb = { leave, garden: () => (R && R.grown || []).length, shown: a => R.shown(a), keys: mine ? keys : null, sunAt, enter, through, rooms: () => Object.keys(house.rooms), current: () => R && R.id, seen: () => R.seen, flameSaw: () => R.flameSaw, way: () => R && R.way, look: () => lookAt(R), on: () => R.on, set, go: d => R.go(d), bank: b => bank(R, b), shine: () => shine(R), draw, tap, under, boxes: () => R.boxes, SAY: () => R.SAY, prop: k => R.props.find(p => p.k === k), size: () => R.info.size, use: id => R.use(id), straighten, grid: () => R.grid, goTo: (x, z) => R.goTo(x, z), walking: () => !!(R && R.walk), busy: () => busy, climb: () => R && R.climb && R.climb.state(), softTo, wind: () => R && R.wind && R.wind.state(), windSet: o => R && R.wind && R.wind.set(o), strike: n => R && R.wind && R.wind.strike(n),
     state: () => ({ room: R && R.id, on: { ...R.on }, banked: R.banked, at: [+pos.x.toFixed(2), +pos.z.toFixed(2)], yaw, frames, running: !!R.timer, tris: R.tris, day: { level: +day.level.toFixed(3), alt: +day.alt.toFixed(1), cloud: day.cloud }, sun: R.sun ? { k: +R.sun.k.toFixed(3), alt: +(R.sun.alt || 0).toFixed(1), facing: +(R.sun.c || 0).toFixed(2), open: R.sun.open, bounce: +R.sun.bounce.toFixed(2) } : null, panels: R.panels.map(p => p.el.style.visibility), held: { geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures } }),
     stand: (x, y, z, yw, p) => { pos.set(x, z, -y); yaw = yw; pitch = p; draw(); }, view: (y, p) => { yaw = y; pitch = p; draw(); }, hours: hoursNow, renderer, scene, camera };
   void r0;
@@ -2467,57 +2540,6 @@ function keyRing(here, walk) {
   });
 })();
 
-/* ---------- the weather's sounds (2 Jan 2027), no files: each loop is worked out once, when it is first wanted, and then only played. `ac` may be an offline context, so tools/weather_sounds.js can measure them.
-   Rain: three loops of separate drops, each with its own moment, pitch, strength and side. `far`: the patter of it on the street, tiny ticks; `panes`: drops on the glass; `sill`: fat drops on the sill, wood and a little water.
-   Shut, the glass is what you hear, dulled; open, the patter and the fat drops come in. Wind: a low narrow breath that swells and dies, one gust at a time, by the wind's real speed. Thunder: a run of claps, rolling away. ---------- */
-function weatherSounds(ac, dest) {
-  const SR = ac.sampleRate, rnd = Math.random, TAU = 2 * Math.PI, bus = ac.createGain(), lim = ac.createDynamicsCompressor(); bus.gain.value = 0.62; lim.threshold.value = -8; lim.knee.value = 4; lim.ratio.value = 12; lim.attack.value = 0.003; lim.release.value = 0.25; bus.connect(lim); lim.connect(dest);
-  const later = (p, v, t) => p.setTargetAtTime(v, ac.currentTime, t);
-  function drops(sec, n, make) {                                         // a loop of n drops; one that runs over the end carries on at the beginning
-    const N = Math.round(sec * SR), b = ac.createBuffer(2, N, SR), L = b.getChannelData(0), Rr = b.getChannelData(1);
-    for (let k = 0; k < n; k++) { const at = Math.floor(rnd() * N), pan = 0.2 + 0.6 * rnd(), l = Math.cos(pan * Math.PI / 2), q = Math.sin(pan * Math.PI / 2), [f, len] = make(), m = Math.min(N, Math.ceil(len * SR)); for (let i = 0; i < m; i++) { const v = f(i / SR), j = (at + i) % N; L[j] += v * l; Rr[j] += v * q; } }
-    return b; }
-  const tick = () => { const a = 0.12 + 0.88 * Math.pow(rnd(), 3), f = 1700 + 3600 * rnd(), d = 0.0016 + 0.003 * rnd(); return [t => a * Math.exp(-t / d) * (Math.sin(TAU * f * t) + 0.5 * Math.sin(TAU * f * 1.53 * t) + (t < 0.0012 ? (rnd() * 2 - 1) * 0.7 : 0)), d * 7]; };
-  const speck = () => { const a = 0.06 + 0.94 * Math.pow(rnd(), 4), f = 2600 + 4200 * rnd(), d = 0.0006 + 0.0011 * rnd(); return [t => a * Math.exp(-t / d) * (0.6 * Math.sin(TAU * f * t) + 0.5 * (rnd() * 2 - 1)), d * 6]; };
-  const fat = () => { const a = 0.35 + 0.65 * rnd(); if (rnd() < 0.3) { const f = 750 + 900 * rnd(), d = 0.03 + 0.03 * rnd(); return [t => a * 0.55 * Math.min(1, t / 0.004) * Math.exp(-t / (d * 0.45)) * Math.sin(TAU * f * (t + 0.55 * t * t / d)), d * 2.6]; }      // a drop into the wet: a plip that rises
-    const f = 380 + 520 * rnd(), d = 0.011 + 0.013 * rnd(); return [t => a * Math.exp(-t / d) * (Math.sin(TAU * f * t) + 0.45 * Math.sin(TAU * f * 2.31 * t)) + (t < 0.0025 ? a * 0.5 * (rnd() * 2 - 1) : 0), d * 7]; };
-  const play = (b, f0, loop) => { const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; s.loop = !!loop; f.type = 'lowpass'; f.frequency.value = f0; f.Q.value = 0.5; g.gain.value = 0; s.connect(f); f.connect(g); g.connect(bus); s.start(); return { s, f, g }; };
-  const end = v => { try { later(v.g.gain, 0, 0.2); v.s.stop(ac.currentTime + 1.2); } catch (e) {} };
-  let rain = null, wind = null;
-  function pinkish(sec) { const N = Math.round(sec * SR), b = ac.createBuffer(1, N, SR), d = b.getChannelData(0), x = Math.round(0.4 * SR); let p = 0, q = 0; const o = new Float32Array(N + x); for (let i = 0; i < N + x; i++) { const w = rnd() * 2 - 1; p += (w - p) * 0.12; q += (w - q) * 0.03; o[i] = p * 0.7 + q * 1.3; } for (let i = 0; i < N; i++) d[i] = i < x ? o[i] * Math.sqrt(i / x) + o[N + i] * Math.sqrt(1 - i / x) : o[i]; return b; }
-  function gust(w) {                                                     // the next swell, and the quiet after it
-    const t = ac.currentTime, k = Math.min(1, w.mph / 45), up = 0.9 + 1.6 * rnd(), hold = 0.3 + 1.2 * rnd() * k, down = 1.4 + 2.2 * rnd(), lull = (1 - 0.75 * k) * (1.5 + 4 * rnd()), peak = w.amp * (0.45 + 0.55 * rnd()), f = (300 + 7 * w.mph) * (0.85 + 0.3 * rnd());
-    w.a.gain.cancelScheduledValues(t); w.a.gain.setTargetAtTime(peak, t, up / 2.5); w.a.gain.setTargetAtTime(peak * 0.22 * k, t + up + hold, down / 2.5);
-    w.f1.frequency.setTargetAtTime(f, t, up / 2); w.f2.frequency.setTargetAtTime(f * 1.25, t, up / 2); w.f1.frequency.setTargetAtTime(f * 0.72, t + up + hold, down / 2); w.f2.frequency.setTargetAtTime(f * 0.85, t + up + hold, down / 2);
-    w.h.gain.setTargetAtTime(k > 0.5 ? 0.5 * (k - 0.5) : 0, t + up * 0.5, 0.5); w.h.gain.setTargetAtTime(0, t + up + hold, 0.5); w.next = t + up + hold + down + lull;
-  }
-  const W = {
-    weather(o) {
-      const wet = o.wet || 0, op = o.open || 0;
-      if (wet > 0) {
-        if (!rain || rain.wet !== wet) { if (rain) rain.all.forEach(end); const n = 0.25 + 0.75 * wet; rain = { wet, far: play(drops(6.1, 6.1 * 330 * n * n, speck), 9000, true), panes: play(drops(7.3, 7.3 * 46 * n * n, tick), 3000, true), sill: play(drops(8.9, 8.9 * (2.2 + 7 * wet * wet), fat), 900, true) }; rain.all = [rain.far, rain.panes, rain.sill]; }
-        const at = 0.55 + 0.45 * (o.into || 0) * Math.min(1, (o.mph || 0) / 16);      // driven at the glass, more of it lands there
-        later(rain.far.g.gain, 0.012 + 0.1 * op, 0.3); later(rain.far.f.frequency, 1800 + 8000 * op, 0.3); later(rain.panes.g.gain, at * (0.27 - 0.08 * op), 0.3); later(rain.panes.f.frequency, 2600 + 5200 * op, 0.3); later(rain.sill.g.gain, 0.07 + 0.16 * op, 0.3); later(rain.sill.f.frequency, 700 + 3600 * op, 0.3);
-      } else if (rain) { rain.all.forEach(end); rain = null; }
-      const mph = o.mph || 0, k = Math.max(0, Math.min(1, (mph - 8) / 37)), amp = Math.pow(k, 1.25) * (0.1 + 0.9 * op) * Math.max(0.3, o.into || 0, 0.55 * (o.cross || 0)) * 1.05;
-      if (amp > 0.004) {
-        if (!wind) { const s = ac.createBufferSource(), f1 = ac.createBiquadFilter(), f2 = ac.createBiquadFilter(), a = ac.createGain(), h = ac.createGain(), hf = ac.createBiquadFilter(); s.buffer = pinkish(7.7); s.loop = true; f1.type = f2.type = hf.type = 'bandpass'; f1.Q.value = 2.2; f2.Q.value = 1.6; hf.Q.value = 22; hf.frequency.value = 820; f1.frequency.value = 380; f2.frequency.value = 460; a.gain.value = 0; h.gain.value = 0; s.connect(f1); f1.connect(f2); f2.connect(a); s.connect(hf); hf.connect(h); h.connect(a); a.connect(bus); s.start(); wind = { s, f1, f2, a, h, next: 0 }; }
-        const changed = wind.amp == null || Math.abs(amp - wind.amp) > 0.25 * wind.amp; wind.mph = mph; wind.amp = amp; if (changed || ac.currentTime >= wind.next) gust(wind);
-      } else if (wind) { try { wind.a.gain.cancelScheduledValues(ac.currentTime); later(wind.a.gain, 0, 0.3); wind.s.stop(ac.currentTime + 1.6); } catch (e) {} wind = null; }
-      return !!(rain || wind);
-    },
-    thunder(near, open, at = 0) {                                         // near: 0 (miles off) to 1 (overhead). Most of it between 120 and 900 Hz, or a phone's speaker plays nothing
-      const len = 4.2 + 2 * (1 - near) + rnd(), N = Math.round(len * SR), b = ac.createBuffer(1, N, SR), d = b.getChannelData(0), m = 7 + Math.floor(rnd() * 6), C = []; for (let c = 0; c < m; c++) { const t = c ? Math.pow(rnd(), 1.4) * len * 0.62 : 0; C.push([t, (c ? 0.25 + 0.75 * rnd() : 1) * Math.exp(-t / (len * 0.33)), near > 0.6 ? 0.004 + 0.03 * t : 0.05 + 0.14 * (1 - near), 0.16 + 0.5 * rnd()]); }
-      let x = 0, y = 0, hp = 0, pk = 1e-6; for (let i = 0; i < N; i++) { const t = i / SR, u = t / len; let e = 0; for (const [c, a, r, q] of C) if (t > c) { const z = t - c; e += a * Math.min(1, z / r) * Math.exp(-z / q); } const fc = 170 + (420 + 1900 * near * near) * Math.exp(-u * 6), k = 1 - Math.exp(-TAU * fc / SR); x += (rnd() * 2 - 1 - x) * k; y += (x - y) * k; hp += (y - hp) * (TAU * 95 / SR); d[i] = (y - hp) * e * Math.min(1, (1 - u) * 6) / Math.sqrt(k); pk = Math.max(pk, Math.abs(d[i])); }
-      for (let i = 0; i < N; i++) d[i] = Math.tanh(d[i] / pk * 2.2);
-      const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; g.gain.value = (0.42 + 0.58 * near) * (0.6 + 0.4 * open) * 1.3; s.connect(g); g.connect(bus); s.start(ac.currentTime + at);
-    },
-    burst(dur, type, f0, f1, vol, shape, at = 0) { const t = ac.currentTime + at, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), n = Math.ceil(SR * dur), b = ac.createBuffer(1, n, SR), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (rnd() * 2 - 1) * (shape ? shape(i / n) : 1); s.buffer = b; f.type = type; f.frequency.setValueAtTime(f0, t); if (f1) f.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.value = vol; s.connect(f); f.connect(g); g.connect(bus); s.start(t); },
-    ping(f0, f1, dur, vol) { const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.linearRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(g); g.connect(bus); o.start(t); o.stop(t + dur + 0.02); },
-    stop() { W.weather({ wet: 0, mph: 0 }); }, on: () => [!!rain, !!wind]
-  };
-  return W;
-}
 /* ---------- what the hall's things need from the rest of the house: who may go where, the members' names, a paper card, small sounds. The same places
    rooms.js looks (keep.js for keys, finds and settings), so nothing a visitor has earned is lost by coming in this way. ---------- */
 const HOUSEHOLD = (() => {

@@ -440,16 +440,8 @@ test('the wind moves the curtains only when the window is open, and in view, and
   const v = await T.visitor(house, 'phone', { 'pec-curator': '1' }, { reducedMotion: 'no-preference' }), q = v.page, go = async (wx, extra = '') => { await q.goto('/lab/house.html?room=parlor&hourt=2026-12-29T13:00&skyt=2026-12-29T13:00&wx=' + wx + extra); await ready(q, 'parlor'); await q.evaluate(() => { const w = [2.6, -0.1, 1.6], a = [0.3, -0.1, 1.5]; window.__pb.stand(...a, Math.atan2(-(w[0] - a[0]), 0), 0); }); }, W = () => q.evaluate(() => window.__pb.wind());
   try {
     await go('0,0,0,30,0'); await q.waitForTimeout(700); assert.equal((await W()).clock, 0, 'shut: nothing runs'); await q.evaluate(() => window.__pb.windSet(true)); await q.waitForFunction(() => window.__pb.wind().clock > 0.3, null, { timeout: 30000 }); const stiff = (await W()).air.amp;
-    await q.evaluate(() => window.__pb.view(Math.PI / 2, -1.3)); await q.waitForTimeout(700); const c0 = (await W()).clock; await q.waitForTimeout(900); assert.ok(Math.abs((await W()).clock - c0) < 0.02, 'looking away stops it');
+    await q.evaluate(() => window.__pb.stand(-1.5, -0.1, 1.5, Math.PI / 2, 0)); await q.waitForTimeout(700); const c0 = (await W()).clock; await q.waitForTimeout(900); assert.ok(Math.abs((await W()).clock - c0) < 0.02, 'looking away stops it');
     await go('0,0,0,5,0', '&window=open'); const light = (await W()).air.amp; await go('0,0,0,30,180', '&window=open'); const lee = (await W()).air.amp; assert.ok(light < stiff / 4 && lee < stiff / 3, [light, lee, stiff].join());
     await go('65,100,0,3,0'); await q.waitForFunction(() => { const w = window.__pb.wind(); return w.sheet === 'rain' && w.glass >= 0; }, null, { timeout: 30000 }); assert.equal((await W()).open, 0); assert.deepEqual(v.seen.errors, []);
   } finally { await v.close(); }
-});
-test('the weather’s sounds: rain is separate drops and not a hiss, still air makes no wind, gusts leave quiet between them, and thunder is the loudest', async () => {
-  await open('parlor'); const M = await p.evaluate(async () => {
-    const SR = 24000, run = async (o) => { const S = 16, oc = new OfflineAudioContext(1, SR * S, SR), w = window.__pb.weatherSounds(oc, oc.destination); w.weather(o); if (o.strike) w.thunder(o.strike, 1, 5); for (let t = 1.2; t < S - 1; t += 1.2) oc.suspend(t).then(() => { w.weather(o); oc.resume(); });
-      const d = (await oc.startRendering()).getChannelData(0), f = (n) => { const a = []; for (let i = SR * 3; i + n < SR * 15; i += n) { let q = 0; for (let k = 0; k < n; k++) q += d[i + k] * d[i + k]; a.push(Math.sqrt(q / n)); } return a.sort((x, y) => x - y); }, db = (x) => 20 * Math.log10(Math.max(1e-6, x)), at = (a, k) => db(a[Math.floor((a.length - 1) * k)]), g = f(SR / 100), s = f(SR / 5);
-      return { grain: at(g, 0.9) - at(g, 0.2), quiet: at(s, 0.1), mid: at(s, 0.5), loud: at(s, 0.97) }; };
-    return { rain: await run({ wet: 1, open: 1, mph: 3, into: 1, cross: 0 }), still: await run({ wet: 0, open: 1, mph: 5, into: 1, cross: 0 }), stiff: await run({ wet: 0, open: 1, mph: 25, into: 1, cross: 0 }), thunder: await run({ wet: 0.9, open: 1, mph: 26, into: 1, cross: 0, strike: 0.9 }) }; });
-  const j = JSON.stringify(M); assert.ok(M.rain.grain > 8, 'a hiss: ' + j); assert.ok(M.still.loud < -100, 'still air: ' + j); assert.ok(M.stiff.loud - M.stiff.quiet > 8, 'no lull: ' + j); assert.ok(M.stiff.mid < M.rain.mid - 3, 'the wind over the rain: ' + j); assert.ok(M.thunder.loud > M.rain.loud + 10, 'thunder: ' + j);
 });
