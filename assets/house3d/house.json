@@ -365,7 +365,7 @@
   },
   "map": {
    "dir": "assets/map-baked/",
-   "v": "?v=4",
+   "v": "?v=5",
    "name": "The map room",
    "first": "door",
    "page": "map",

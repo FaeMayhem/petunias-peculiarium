@@ -105,7 +105,7 @@ test('the calendar’s things say the same in both houses: pins, souvenirs, the 
 });
 test('pins and souvenirs come out on their story’s day, stand on the shelves, and answer', async () => {
   const count = async (day) => { await open('map', NIGHT + '&today=' + day); return p.evaluate(() => [window.__pb.boxes().filter((b) => /^pin-/.test(b.k)).length, window.__pb.boxes().filter((b) => /^souv-/.test(b.k)).length]); };
-  assert.deepEqual(await count('2026-10-31'), [0, 0]); assert.deepEqual(await count('2026-11-01'), [4, 4]); assert.deepEqual(await count('2026-12-28'), [8, 9]);
+  assert.deepEqual(await count('2026-10-31'), [0, 0]); assert.deepEqual(await count('2026-11-01'), [4, 4]); assert.deepEqual(await count('2026-12-28'), [9, 10]); assert.deepEqual(await count('2027-01-03'), [10, 11]);
   const r = await p.evaluate(() => { const S = window.__pb.boxes().filter((b) => /^souv-/.test(b.k)).map((b) => b.box), hit = S.some((a, i) => S.some((b, j) => j > i && a.min.y < b.max.y && b.min.y < a.max.y && a.min.z < b.max.z - 0.005 && b.min.z < a.max.z - 0.005)); window.__pb.use('souv-8'); return [hit, document.getElementById('pb-say').textContent]; });
   assert.equal(r[0], false, 'two souvenirs in one place'); assert.match(r[1], /American House/); assert.deepEqual(her.seen.errors, []); assert.deepEqual(her.seen.missing, []);
 });
@@ -130,7 +130,7 @@ test('the library: the shelves open, the cart pours, the chained case and the s�
   await open('seance'); await p.evaluate(() => window.__pb.use('astro')); await ready(p, 'astro'); await p.evaluate(() => window.__pb.use('door')); await ready(p, 'seance'); assert.deepEqual(her.seen.errors, []);
 });
 test('the map room: the plan chest’s drawers open their maps, and the doors lead to the hall and back', async () => {
-  await open('map'); await p.evaluate(() => window.__pb.use('plan')); assert.equal(await p.locator('.pb-card .pick button').count(), inRooms('MAPS').length); await p.locator('.pb-card .pick button').nth(6).click(); await p.waitForFunction(() => { const i = document.querySelector('.pb-card img.pic'); return i && i.complete && i.naturalWidth > 200; }); assert.match(await p.locator('.pb-card a.go').getAttribute('href'), /ep07/); await p.keyboard.press('Escape');
+  await open('map'); await p.evaluate(() => window.__pb.use('plan')); assert.equal(await p.locator('.pb-card .pick button').count(), inRooms('MAPS').filter((m) => !m[4] || m[4] <= '2026-12-28').length); await p.locator('.pb-card .pick button').nth(6).click(); await p.waitForFunction(() => { const i = document.querySelector('.pb-card img.pic'); return i && i.complete && i.naturalWidth > 200; }); assert.match(await p.locator('.pb-card a.go').getAttribute('href'), /ep07/); await p.keyboard.press('Escape');
   for (const [room, door, back] of [['map', 'door', 'mapdoor'], ['library', 'doors', 'libdoors']]) { await open(room); await p.evaluate((d) => window.__pb.use(d), door); await ready(p, 'hall'); await p.evaluate((d) => window.__pb.use(d), back); await ready(p, room); }
   assert.deepEqual(her.seen.errors, []);
 });

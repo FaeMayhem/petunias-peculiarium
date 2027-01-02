@@ -1063,6 +1063,19 @@
 "transcript": "transcripts/ep07-a-long-winters-nap.html"
 },
 {
+"id": "ep-ep08",
+"kind": "episode",
+"title": "Episode 8: The Telephone in the Tomb",
+"text": "The guarded receiving tomb at Mount Auburn Cemetery in December 1910, with a telephone on the wall.",
+"where": [
+"map",
+"library",
+"attic"
+],
+"page": "episodes/ep08-the-telephone-in-the-tomb.html",
+"transcript": "transcripts/ep08-the-telephone-in-the-tomb.html"
+},
+{
 "id": "ep-ep01f",
 "kind": "episode",
 "title": "Footnotes: The Pickwick Club",

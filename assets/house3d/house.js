@@ -730,7 +730,7 @@ async function main(firstRoom) {
   }
   function takeAway(r, k) { const p = r.props.find(p => p.k === k); if (p) { scene.remove(p.mesh); r.props = r.props.filter(q => q !== p); } r.boxes = r.boxes.filter(b => b.id !== k); [...$('pb-list').children].forEach(b => { if (b.dataset.k === k) b.remove(); }); draw(); }
   function comings(r, SAY) {
-    const today = q.get('today') || (() => { const h = hoursNow(); return h ? h.day : new Date().toISOString().slice(0, 10); })(), out = [], spots = r.spec.spots || {}, S = window.PeculiariumSubject, K = window.PeculiariumKeeping;
+    const today = dayNow(), out = [], spots = r.spec.spots || {}, S = window.PeculiariumSubject, K = window.PeculiariumKeeping;
     if (r.info.pins) PINS.forEach(([from, name, line], i) => { const at = r.info.pins[name]; if (at && today >= from) out.push(pin3(r, SAY, { k: 'pin-' + i, at, label: 'A pin on the map: ' + name, use: () => say(line) })); });
     if (r.info.souvenirs) {                                                 // one shelf, then two, then three as the season goes; the one at eye level first
       const s = r.info.souvenirs, have = SOUVENIRS.map((v, i) => [v, i]).filter(([v]) => today >= v[0]), rows = have.length <= 5 ? 1 : have.length <= 10 ? 2 : 3, per = Math.ceil(have.length / rows), order = [1, 0, 2].map(i => s.tops[i]);
@@ -1134,7 +1134,9 @@ const PINS = [
   ['2026-11-26', 'the Medical College', 'The Medical College, North Grove Street. Dr. Parkman went in. Most of him didn’t come out.'],
   ['2026-12-06', 'the Dime Museum', 'Scollay Square, and the dime museums. Ten cents to see a wonder, and the wonder got nothing.'],
   ['2026-12-13', 'Boon Island', 'Boon Island, off York, Maine. December 1710. Fourteen men on a rock. You know the rest, or you will.'],
-  ['2026-12-20', 'Chicopee Falls', 'Chicopee Falls, Christmas Eve, 1919. Good French whiskey had come upriver. It wasn’t French, and it wasn’t whiskey.']];
+  ['2026-12-20', 'Chicopee Falls', 'Chicopee Falls, Christmas Eve, 1919. Good French whiskey had come upriver. It wasn’t French, and it wasn’t whiskey.'],
+  ['2026-12-27', 'Mount Auburn', 'Mount Auburn Cemetery, Cambridge. December 1910. It’s off the edge of my chart, so the pin’s in the frame. Nobody buried there has complained.'],
+  ['2027-01-03', 'the Charles', 'The Charles, 6 November 1872. Two barrels came ashore by the gas-works, and somebody had to open them.']];
 const SOUVENIRS = [
   ['2026-11-01', 'A dance card, Pickwick Club, 1925', 'A dance card from the Pickwick Club, the night of the collapse. Three dances pencilled in. The fourth never happened.'],
   ['2026-11-01', 'A spider in a matchbox', 'From John Quincy Adams’s spider diary. He watched them for hours. This one watches back.'],
@@ -1144,7 +1146,9 @@ const SOUVENIRS = [
   ['2026-11-26', 'A turkey wishbone', 'Professor Webster gave the janitor a Thanksgiving turkey. The janitor still went through the wall. Make a wish.'],
   ['2026-12-06', 'A ticket: admit one, ten cents', 'Austin & Stone’s, Scollay Square. Ten cents. The exhibits paid a good deal more.'],
   ['2026-12-13', 'A wedge of cheese, under a cloth', 'From Boon Island. Don’t eat it. Really, don’t.'],
-  ['2026-12-20', 'A little brown whiskey bottle, corked', 'From the American House in Chicopee Falls, Christmas Eve, 1919. There’s still a finger of it in the bottom. The cork went in hard, and it stays in.']];
+  ['2026-12-20', 'A little brown whiskey bottle, corked', 'From the American House in Chicopee Falls, Christmas Eve, 1919. There’s still a finger of it in the bottom. The cork went in hard, and it stays in.'],
+  ['2026-12-27', 'A telephone receiver, its cord cut', 'The receiver off a telephone, its cord cut. December 1910, when they put one in a tomb. Hold it to your ear if you like. Nobody’s on the line. That’s the good news.'],
+  ['2027-01-03', 'A scrap of brown paper in wood shavings', 'Out of the barrels in the Charles, November 1872. The shavings told them nothing. The scrap of paper led them to the stable. Always check your packing.']];
 /* ---------- Petunia's kitchen and pantry: what changes there, and what is said about it. `spread`, `bells`, `dw` and `dwdown` are rooms.js's own words (SPREAD, TAKE, BELLS, DW, DW_DOWN; a test compares them). Everything
    from `sets` down is new for the 3D kitchen, drafts for Marie (31 Dec 2026): the taps, the heater, the floor drain, the worktops, the electric icebox ---------- */
 const KITCHEN = {
@@ -1287,6 +1291,7 @@ const BAR = [
   ['resurrect', 'The Resurrectionist (hers)'],
   ['dust', 'Graveyard Dust (hers)'],
   ['ethanol', 'Spirits of wine, 190 proof']];
+const dayNow = () => { const q = new URLSearchParams(location.search); try { return q.get('today') || window.PecHours.at(new Date(q.get('hourt') ? q.get('hourt') + ':00-05:00' : Date.now())).day; } catch (e) { return new Date().toISOString().slice(0, 10); } };   // Boston's day, or the one asked for
 const MAPS = [
   ['ep01', 'Beach Street', 'Episode 1: Forty Feet Down', 'episodes/ep01-forty-feet-down.html'],
   ['ep02', 'Boston Harbor', 'Episode 2: The Lady in Black', 'episodes/ep02-lady-in-black.html'],
@@ -1295,6 +1300,8 @@ const MAPS = [
   ['ep05', 'Scollay Square', 'Episode 5: Worth His Weight in Dimes', 'episodes/ep05-worth-his-weight-in-dimes.html'],
   ['ep06', 'Boon Island', 'Episode 6: Boon Appétit', 'episodes/ep06-boon-appetit.html'],
   ['ep07', 'The Whiskey’s Road', 'Episode 7: A Long Winter’s Nap', 'episodes/ep07-a-long-winters-nap.html'],
+  ['ep08', 'Mount Auburn', 'Episode 8: The Telephone in the Tomb', 'episodes/ep08-the-telephone-in-the-tomb.html'],
+  ['ep09', 'The Barrels’ River', 'Episode 9: The Barrels in the Charles', 'episodes/ep09-the-barrels-in-the-charles.html', '2027-01-03'],
   ['padihershef', 'Padihershef’s Journey', 'Bonus episode', 'episodes/bonus-padihershef.html']];
 
 /* ---------- what Petunia says about each thing: [what it is, her lines or what it does, a sound with it, a title over it]. Used by the 3D room and by its
@@ -1343,7 +1350,7 @@ function linesFor(h) {
       foot: may ? 'The cold keeps coming through. This time the wood doesn’t come back.' : 'Not yet. The family says the way opens when the planets stand in a row. Great-Aunt Celandine kept the dates in her ephemeris. Someone has circled one.' }); }]],
     { list: 'ul', img: ['assets/rooms/linen-open.webp?v=2', 'Inside the linen cupboard: folded sheets and towels, some odd things tucked among them, and a faint glow at the back'], head: 'Sheets, towels, lavender. And a set of false teeth, a porcelain doll’s arm, a horseshoe, and a box that says do not move these.' }); };
   const LEASE = ['A lease for one coal vault, for a term of years I will describe as generous. Signed by the owner’s agent. Countersigned C.', 'C. A common initial. Many people have it. I won’t be taking questions.', 'I drove a very hard bargain with that agent. That is the version I tell, and I tell it well.'];
-  const planChest = () => h.card('Maps of the Stories', MAPS.map(m => [m[1] + ' (' + m[2] + ')', () => h.card(m[1], [['Back to the drawers', planChest]], { list: 'ul', head: m[2], img: ['images/maps/' + m[0] + '.webp', 'Petunia’s hand-drawn map: ' + m[1]], link: ['The story', m[3]] })]), { list: 'ul', head: 'One drawer for every story. I drew them myself, from memory, so don’t navigate by them.', foot: 'The last drawer is empty. The next story’s. I haven’t drawn it yet.' });
+  const planChest = () => h.card('Maps of the Stories', MAPS.filter(m => !m[4] || dayNow() >= m[4]).map(m => [m[1] + ' (' + m[2] + ')', () => h.card(m[1], [['Back to the drawers', planChest]], { list: 'ul', head: m[2], img: ['images/maps/' + m[0] + '.webp', 'Petunia’s hand-drawn map: ' + m[1]], link: ['The story', m[3]] })]), { list: 'ul', head: 'One drawer for every story. I drew them myself, from memory, so don’t navigate by them.', foot: 'The last drawer is empty. The next story’s. I haven’t drawn it yet.' });
   return {
     parlor: {
       fire: ['The fire', () => { const r = R(); if (woke()) { say('There. It only wanted company.'); return; } set('fire', r.on.fire > 0 ? 0 : 1);
