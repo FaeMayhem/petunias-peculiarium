@@ -2,6 +2,15 @@
  "about": "Claude's sandbox (Marie, 21 Dec 2026): every three days, one new experiment that spins off from the house: a new style, a new tool, a new way of making 3D. Newest first. Each entry's module is a JS file in assets/sandbox/ that exports build(ctx).",
  "experiments": [
   {
+   "id": "006",
+   "date": "2027-01-01",
+   "title": "Two pears",
+   "note": "A pear on a pewter plate, and the same pear put up in a jar of spirit the same evening. The one in the jar never changes. The one on the plate rots by the real clock over three days, with no way to hurry it: it ripens, browns outward from its bruises, sinks, weeps onto the plate, grows blue-green mould and draws flies that lift when you lean in. Then it dries to a husk, and that husk is how it stays in the archive. New: time itself as the material, and flies that flock and notice you.",
+   "tools": "the clock (hours since it was put out), per-vertex deformation and colour from hand-written 3D value noise, InstancedMesh mould colonies, boids flocking (hand-written), canvas labels and stain",
+   "module": "exp-006-two-pears.js",
+   "v": 1
+  },
+  {
    "id": "005",
    "date": "2026-12-31",
    "title": "New Year's tin",
