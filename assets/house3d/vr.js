@@ -114,12 +114,13 @@ export default function vr(H) {
 
   /* ---------- the card: what the page says, floating where you were looking ---------- */
   const card = (() => {
-    const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const g = c.getContext('2d'), tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.generateMipmaps = false; tx.minFilter = THREE.LinearFilter;
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 0.5), new THREE.MeshBasicMaterial({ map: tx, transparent: true, depthTest: false, toneMapped: false })); m.renderOrder = 985; m.visible = false; m.rotation.order = 'YXZ';
+    const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const g = c.getContext('2d'); let tx = null;
+    const fresh = () => { if (tx) tx.dispose(); tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.generateMipmaps = false; tx.minFilter = THREE.LinearFilter; m.material.map = tx; m.material.needsUpdate = true; };   // a picture of a new size is a new picture: the old one's place on the chip can't grow
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 0.5), new THREE.MeshBasicMaterial({ transparent: true, depthTest: false, toneMapped: false })); m.renderOrder = 985; fresh(); m.visible = false; m.rotation.order = 'YXZ';
     const o = { m, title: '', text: '', until: 0, show(title, text, stay) {
       o.title = title || ''; o.text = text; state.said = text; const F = '46px "IM Fell English", Georgia, serif', words = text.split(/\s+/), lines = []; g.font = 'italic ' + F; let line = '';
       words.forEach(w => { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > 920 && line) { lines.push(line); line = w; } else line = t; }); if (line) lines.push(line);
-      const hgt = Math.min(1024, 64 + (title ? 50 : 0) + lines.length * 60); if (c.height !== hgt) { c.height = hgt; tx.dispose(); }
+      const hgt = Math.min(1024, 64 + (title ? 50 : 0) + lines.length * 60); if (c.height !== hgt) { c.height = hgt; fresh(); }
       g.fillStyle = '#efe4cc'; g.beginPath(); g.roundRect(0, 0, 1024, hgt, 18); g.fill(); g.fillStyle = '#2a1810'; g.textBaseline = 'top'; g.textAlign = 'left'; let y = 30;
       if (title) { g.font = '34px Georgia, serif'; g.fillText(title, 52, y); y += 50; } g.font = 'italic ' + F; lines.forEach(l => { g.fillText(l, 52, y); y += 60; }); tx.needsUpdate = true;
       const w = 0.6 * SIZES[keep.card], wy = vyaw + head.yaw; m.scale.set(w, w * hgt / 1024 * 2, 1); headWorld(v1); m.position.set(v1.x - Math.sin(wy) * 1.25, v1.y - 0.2 - w * hgt / 2048, v1.z - Math.cos(wy) * 1.25); m.rotation.set(-0.12, wy, 0);
