@@ -919,8 +919,9 @@ async function main(firstRoom) {
     const run = i => { if (busyTap) return; if (st.sink) { say(pick('sinkfull', ['It’s full. Pull the plug first.', 'Any more and it’s the floor’s turn.'])); return; } busyTap = true; const hot = i === 0 && !!st.gey; tone(520, 0.12, 'square', 0.012, 380); water(3.4, hot ? 1500 : 1900, 0.12); jets[i].visible = pool.visible = true; level(0); r.weights();
       over(3400, k => { level(k); fall(i, pool.position.y); }, () => { jets[i].visible = false; st.sink = 1; save(); busyTap = false; if (hot) sinkSteam(7000); draw(); }); say(i === 1 ? pick('tapc', KITCHEN.tapcold) : hot ? pick('taph', KITCHEN.taphot) : pick('taphc', KITCHEN.taphotout)); };
     W.taphot = () => run(0); W.tapcold = () => run(1);
-    const arm = (k, at, h, o) => { const p = stand3(r, SAY, { k, at: [at[0], at[1], at[2] - (quiet ? 0 : h)], h, shape: 300 / 640, pics: [['assets/rooms/kitchen-tentacle.png?v=1', 0, 0, 1, 1]], label: o.label || '', use: o.use || (() => {}) }), m = r.props.find(q2 => q2.k === k).mesh, y0 = at[2]; let sway = !quiet;       // one great arm: up out of the hole, swaying, and down again. What is below the floor of the sink, or the flags, is hidden by them
-      if (!quiet) { over(900, e => { m.position.y = y0 - h * (1 - (1 - (1 - e) ** 3)); }); const t0 = performance.now(); (function wave(t) { if (R !== r || !sway || !r.props.some(q2 => q2.k === k)) return; m.rotation.z = 0.07 * Math.sin((t - t0) / 420); draw(); requestAnimationFrame(wave); })(t0); }
+    const arm = (k, at, h, o) => { const p = stand3(r, SAY, { k, at: [at[0], at[1], at[2] - (quiet ? 0 : h)], h, shape: 300 / 640, pics: [['assets/rooms/kitchen-tentacle.png?v=1', 0, 0, 1, 1]], label: o.label || '', use: o.use || (() => {}) }), m = r.props.find(q2 => q2.k === k).mesh, y0 = at[2]; let sway = !quiet, jig = 0;       // one great arm: up out of the hole, swaying, and down again. What is below the floor of the sink, or the flags, is hidden by them
+      if (!quiet) { over(900, e => { m.position.y = y0 - h * (1 - (1 - (1 - e) ** 3)); }); const t0 = performance.now(); (function wave(t) { if (R !== r || !sway || !r.props.some(q2 => q2.k === k)) return; m.rotation.z = 0.07 * Math.sin((t - t0) / 420) + jig * Math.sin(t / 48); draw(); requestAnimationFrame(wave); })(t0); }
+      p.mesh = m; p.shake = v => { jig = v; }; p.dip = (below, done) => over(650, e => { m.position.y = y0 - h * 0.97 * e * e; }, () => { below(); later(() => over(800, e => { m.position.y = y0 - h * 0.97 * (1 - e) ** 3; }, done), 450); });
       p.down = done => { sway = false; const y1 = m.position.y; over(700, e => { m.position.y = y1 - h * e * e; }, () => { takeAway(r, k); if (done) done(); }); }; p.box = new THREE.Box3(Y([at[0] - 0.16, at[1] + 0.12, at[2]]), Y([at[0] + 0.16, at[1] - 0.12, at[2] + h])); return p; };
     const taken = (thing, where) => { let t = HOUSEHOLD.kept('pec-lodger-took'), l = HOUSEHOLD.kept('pec-lodger'); t = Array.isArray(t) ? t : []; l = Array.isArray(l) ? l : []; t.push([thing, Date.now()]); l.push([where, Date.now()]); HOUSEHOLD.keep('pec-lodger-took', t.slice(-12)); HOUSEHOLD.keep('pec-lodger', l.slice(-30)); };
     W.sink = () => { if (busyTap) return; if (!st.sink) { run(1); return; } busyTap = true; water(2.4, 800, 0.14, true); st.sink = 0;
@@ -929,9 +930,28 @@ async function main(firstRoom) {
       save(); over(2400, k => level(1 - k), done); say(pick('sinkd', ['Plug out. It goes to the drain, then the sewer, then the harbour. Everything in Boston ends up in the harbour.', 'Empty. Rinse the jar before you put it back.'])); };
     W.heater = () => { st.gey = !st.gey; save(); if (st.gey) { tone(70, 0.3, 'sawtooth', 0.05, 40); later(() => { noise(0.9, 500, 0.12); heater(); }, 220); say(pick('kgey', KITCHEN.heateron)); } else { noise(0.4, 900, 0.05); heater(); say(pick('kgeyo', KITCHEN.heateroff)); } };
     // the drain in the floor (Marie, 31 Dec: "Tentacles should come out of there sometimes"): about one visit in five, a little after you come in, or if you stand there tapping it
-    let up = null; const D = S.floordrain, rise = () => { if (up || busyTap) return; up = arm('drainarm', [D[0], D[1], 0], 0.62, { label: 'A tentacle, up through the drain in the floor. Tap to send it back down', use: () => { if (!up) return; const u = up; up = null; tone(60, 0.6, 'sine', 0.05, 40); water(1.1, 260, 0.1, true); u.down(); say(pick('drdn', KITCHEN.draindown)); } }); bring(r, up); tone(80, 1, 'sawtooth', 0.03, 50); noise(0.25, 2400, 0.05); say(pick('drup', KITCHEN.drainup)); later(() => { if (up) { const u = up; up = null; u.down(); say(KITCHEN.drainleft); } }, 26000); };
+    // and it may be fed (Marie, 1 Jan: "can we offer tidbits of the food to the tentacle when it comes up?"): tap it, and choose something off the table. It holds it in its curl; then it goes down with it, or hands it back. Three things, and it pays
+    const TB = KITCHEN.tidbits, D = S.floordrain; let up = null, leave = 0, ate = 0, given = [], busyArm = false, sheet = null;
+    const bit = id => { const c = document.createElement('canvas'); c.width = c.height = TB.tile; const t = new THREE.CanvasTexture(c), g = new THREE.PlaneGeometry(0.165, 0.165), m = new THREE.MeshBasicMaterial({ map: t, transparent: true, alphaTest: 0.04, depthWrite: false }), b = new THREE.Mesh(g, m), n = TB.sheet.indexOf(id); t.colorSpace = THREE.SRGBColorSpace; b.renderOrder = 3; r.disposables.push(t, g, m);
+      (sheet = sheet || loadImg('assets/rooms/tidbits.webp?v=1')).then(i => { if (r.disposed) return; c.getContext('2d').drawImage(i, n % TB.cols * TB.tile, Math.floor(n / TB.cols) * TB.tile, TB.tile, TB.tile, 0, 0, TB.tile, TB.tile); t.needsUpdate = true; draw(); }).catch(() => {}); return b; };
+    const lit = u => u.mesh.material.color.clone().multiplyScalar(1.7);      // held up where it can be seen
+    const CURL = new THREE.Vector3(0.016, 0.552, 0.006), fly = (b, from, to, arc, done) => over(900, k => { const e = k * k * (3 - 2 * k); b.position.lerpVectors(from, to, e); b.position.y += arc * Math.sin(Math.PI * k); }, done);
+    const goodbye = words => { if (!up) return; const u = up; up = null; clearTimeout(leave); u.down(); if (words) say(words); };
+    const wait = ms => { clearTimeout(leave); tm.push(leave = setTimeout(() => { if (R !== r || !up) return; if (busyArm || document.querySelector('.pb-card')) { wait(12000); return; } goodbye(ate ? TB.left : KITCHEN.drainleft); }, ms)); };
+    const rent = () => { const had = HOUSEHOLD.kept('pec-rent'), L = Array.isArray(had) ? had : [], ids = Object.keys(TB.rent), n = ids[L.length % ids.length], [what, words] = TB.rent[n]; L.push(n); HOUSEHOLD.keep('pec-rent', L.slice(-60)); const b = bit(n), u = up; say(TB.full);
+      u.dip(() => { b.position.copy(CURL); b.material.color = lit(u); u.mesh.add(b); tone(70, 0.8, 'sawtooth', 0.025, 50); }, () => { const spot = Y([D[0] - 0.24, D[1] - 0.02, 0]); u.mesh.updateMatrixWorld(); fly(b, CURL.clone(), u.mesh.worldToLocal(spot.clone().setY(spot.y + 0.05)), 0.05, () => {
+        u.mesh.remove(b); takeAway(r, 'rent'); b.position.set(0, 0, 0); b.rotation.x = -0.95; const lie = new THREE.Group(); lie.position.copy(spot).setY(spot.y + 0.045); lie.material = b.material; lie.add(b); scene.add(lie); r.props.push({ k: 'rent', mesh: lie, at: [D[0] - 0.24, D[1] - 0.02, 0.05], turn: true }); SAY.rent = ['What the tentacle left by the drain: ' + what, () => { tone(1300, 0.12, 'triangle', 0.02); say(words); }]; bring(r, { k: 'rent', id: 'rent', box: new THREE.Box3(Y([D[0] - 0.31, D[1] + 0.05, 0]), Y([D[0] - 0.17, D[1] - 0.09, 0.12])) });
+        tone(1500, 0.18, 'triangle', 0.03, 1100); say(TB.pays.replace('%', what) + ' ' + words); busyArm = false; later(() => goodbye(''), 2200); }); }); };
+    const give = id => { if (!up || busyArm) return; busyArm = true; clearTimeout(leave); given.push(id); const u = up, [, how, words] = TB.say[id], b = bit(id), x = r.info.loose['spread-' + spread].box; b.material.color = lit(u); u.mesh.updateMatrixWorld(); const from = u.mesh.worldToLocal(Y([(x[0] + x[1]) / 2, (x[2] + x[3]) / 2, x[4] + 0.08])); b.position.copy(from); u.mesh.add(b); draw(); tone(240, 0.5, 'sine', 0.02, 420);
+      fly(b, from, CURL, 0.22, () => { say(words);
+        if (!how) { u.shake(0.05); tone(150, 0.35, 'sawtooth', 0.02, 110); later(() => { u.shake(0); u.mesh.updateMatrixWorld(); fly(b, CURL.clone(), from, 0.16, () => { u.mesh.remove(b); busyArm = false; draw(); wait(26000); }); }, 1100); return; }
+        ate++; st.fed = (st.fed || 0) + 1; save(); later(() => { if (how === 1) [0, 130, 300].forEach(t => later(() => noise(0.07, 1700, 0.07), t)); u.dip(() => { u.mesh.remove(b); tone(110, 0.5, 'sine', 0.05, 55); water(0.6, 240, 0.06, true); }, () => { if (ate >= 3) later(rent, quiet ? 60 : 2600); else { busyArm = false; wait(26000); } }); }, quiet ? 60 : 900); }); };
+    const offer = () => { if (!up || busyArm) return; st.offered = 1; save(); const L = TB.of[spread].filter(id => !given.includes(id)); if (!L.length) { say(TB.nomore); return; }
+      HOUSEHOLD.card('Something for the Lodger', L.map(id => [TB.say[id][0], () => give(id)]).concat([['Nothing. Send it back down', () => { if (busyArm) return; tone(60, 0.6, 'sine', 0.05, 40); water(1.1, 260, 0.1, true); goodbye(pick('drdn', KITCHEN.draindown)); }]]), { list: 'ul', head: ate ? TB.more : TB.head });
+      document.querySelectorAll('.pb-card .pick button').forEach((b, i) => { if (!L[i]) return; const e = document.createElement('span'), n = TB.sheet.indexOf(L[i]), z = 46; e.setAttribute('aria-hidden', 'true'); e.style.cssText = `flex:none;width:${z}px;height:${z}px;margin-right:.7rem;background:url(assets/rooms/tidbits.webp?v=1) -${n % TB.cols * z}px -${Math.floor(n / TB.cols) * z}px / ${TB.cols * z}px auto`; b.style.display = 'flex'; b.style.alignItems = 'center'; b.prepend(e); }); };
+    const rise = () => { if (up || busyTap) return; ate = 0; given = []; busyArm = false; const u = up = arm('drainarm', [D[0], D[1], 0], 0.62, { label: 'A tentacle, up through the drain in the floor. Tap to offer it something to eat', use: offer }); bring(r, up); tone(80, 1, 'sawtooth', 0.03, 50); noise(0.25, 2400, 0.05); say(st.fed ? pick('drag', TB.again) : pick('drup', KITCHEN.drainup)); if (!st.offered) later(() => { if (up === u && !st.offered) say(TB.hint); }, 6500); wait(26000); };
     let prod = 0; W.floordrain = () => { if (up) return; tone(900, 0.08, 'square', 0.02); if (++prod >= 3 && !quiet) { prod = 0; rise(); return; } say(pick('drain', KITCHEN.drain)); };
-    if (chance === 'drain') later(rise, 400); else if (!quiet && Math.random() < 0.2) later(rise, 9000 + Math.random() * 14000);
+    if (chance === 'drain') later(rise, 400); else if (!quiet && Math.random() < (st.fed ? 0.35 : 0.2)) later(rise, 9000 + Math.random() * 14000);
     // the bells: each swings on its own spring; now and then one rings by itself
     const swing = (k, big) => { const n = r.loose['bell-' + k]; if (!n || quiet) return; const t0 = performance.now(), z0 = n.userData.z0 == null ? (n.userData.z0 = n.rotation.z) : n.userData.z0, me = n.userData.run = (n.userData.run || 0) + 1; (function go(t) { if (R !== r || n.userData.run !== me) return; const s = (t - t0) / 1000; n.rotation.z = z0 + (s < 2.6 ? big * Math.exp(-s * 1.5) * Math.sin(s * 15) : 0); draw(); if (s < 2.6) requestAnimationFrame(go); })(t0); };
     const ring = (k, still_) => { swing(k, 0.5); const f = k === 8 ? 1180 : 1500 + k * 70; for (let i = 0; i < (k === 8 ? 5 : 3); i++) later(() => { tone(f, 0.9, 'triangle', 0.022); tone(f * 2.7, 0.35, 'sine', 0.006); }, i * 170); if (!still_) say(pick('bell' + k, KITCHEN.bells[k][1])); };
@@ -1202,6 +1222,53 @@ const KITCHEN = {
   drainup: ['The grate lifts by itself, very politely, and something comes up through the floor to see what’s for supper.', 'Mind your feet. It’s come up the short way.'],
   draindown: ['Down it goes, and the grate drops after it. It has lovely manners, for something with no face.', 'Back you go. It pats the floor twice first. I’ve never found out why twice.'],
   drainleft: 'It’s gone back down. It had a look, and nobody offered it anything.',
+  /* what it can be offered off each table: [what it's called on the card, what it does with it (1 eats it, 2 keeps it, 0 hands it back), what Petunia says]. Drafts for Marie, 1 Jan 2027. The sheet's order is NAMES in tools/props_tidbits.py */
+  tidbits: {
+    sheet: ['egg', 'butter', 'bread', 'beet', 'trotter', 'toast', 'parsley', 'feather', 'onion', 'liver', 'tripe', 'brain', 'tongue', 'scone', 'pie', 'jelly', 'hedgehog', 'celery', 'roast', 'kidney', 'potato', 'heart', 'pigeonfoot', 'eelround', 'meatball', 'lemon', 'leech', 'brined', 'smallbone', 'marrow', 'donot', 'eel', 'pigear', 'beans', 'brownbread', 'spoon', 'button', 'key', 'thimble', 'eye', 'tooth', 'dough'], tile: 144, cols: 7,
+    of: { morning0: ['egg', 'bread', 'butter', 'dough'], morning1: ['beet', 'bread', 'butter'], morning2: ['trotter', 'toast', 'butter', 'bread', 'parsley'], midday0: ['liver', 'onion', 'feather'], midday1: ['tripe', 'onion', 'butter'], midday2: ['brain', 'tongue', 'parsley', 'egg'], afternoon0: ['scone', 'pie', 'butter'], afternoon1: ['jelly', 'beet', 'bread'], afternoon2: ['hedgehog', 'jelly', 'scone', 'celery'],
+      evening0: ['roast', 'kidney', 'bread', 'potato'], evening1: ['liver', 'heart', 'onion'], evening2: ['pigeonfoot', 'meatball', 'pie', 'eelround', 'lemon'], night0: ['brined', 'bread', 'liver', 'leech'], night1: ['marrow', 'smallbone', 'bread', 'donot'], night2: ['pigear', 'eel', 'bread', 'lemon'], saturday: ['beans', 'brownbread', 'butter'] },
+    say: {
+      egg: ['An egg', 1, 'It took the egg down whole. In a minute it’ll send the shell back up, and there won’t be a crack in it.'],
+      dough: ['A pinch of raw dough', 0, 'It’s had raw dough before. It rose. It won’t make that mistake twice.'],
+      butter: ['A pat of butter', 1, 'Now it can’t get a grip on anything. Give it a minute.'],
+      bread: ['The heel of the loaf', 1, 'It likes the heel. So do I. We’ve had words about it.'],
+      beet: ['A slice of beet', 1, 'It’s fond of beets. I knew there was something I liked about it.'],
+      trotter: ['A sheep’s trotter', 1, 'Bone and all. You’ll hear it cracking down there for a while.'],
+      toast: ['A corner of the toast sandwich', 0, 'It felt all round the edges and gave it back. I don’t blame it.'],
+      parsley: ['A sprig of parsley', 0, 'It wore the parsley for a moment. Then it gave it back.'],
+      feather: ['A goose feather', 2, 'It doesn’t eat the feathers. It saves them. I don’t know what it’s making.'],
+      onion: ['A ring of raw onion', 1, 'It tried the ring on first. Then it ate it.'],
+      liver: ['A bit of liver', 1, 'It has never once said no to liver.'],
+      tripe: ['A strip of tripe', 1, 'It held on to that one for a while. I think it thought it was a relation.'],
+      brain: ['A bit of brain', 1, 'It took its time over that. You could almost see it thinking.'],
+      tongue: ['A slice of tongue', 1, 'A tongue, and no mouth that I’ve ever found. It managed.'],
+      scone: ['A scone', 1, 'It took the whole scone apart to get at the currants. I do that.'],
+      pie: ['A forkful of the pie', 1, 'It didn’t ask what was in it. That’s what I call manners.'],
+      jelly: ['A spoonful of jelly', 1, 'The jelly wobbled. It wobbled back. They got on very well.'],
+      hedgehog: ['A slice of the hedgehog', 1, 'That slice was mostly brandy. Expect singing in the pipes.'],
+      celery: ['A stick of celery', 0, 'It snapped the celery in two and gave me back both halves.'],
+      roast: ['A slice off the roast', 1, 'It’ll want gravy next time. It remembers who forgot the gravy.'],
+      kidney: ['A kidney', 1, 'It’ll be back for the other one. It knows they come in pairs.'],
+      potato: ['A potato', 0, 'It threw the potato back. I don’t know what the potato did.'],
+      heart: ['A piece of the heart', 1, 'It held that up close for a while before it ate it. I think it was listening.'],
+      pigeonfoot: ['A pigeon’s foot', 1, 'It shook hands with the foot first. Then it ate it.'],
+      eelround: ['A round of jellied eel', 0, 'It won’t eat eel. It put the piece back in the dish, very gently.'],
+      meatball: ['A forcemeat ball', 1, 'It rolled that three times round the drain before it ate it.'],
+      lemon: ['A slice of lemon', 0, 'Have you ever seen one of those pucker, from top to bottom? Now you have.'],
+      leech: ['A leech', 0, 'They took hold of each other. The leech let go first.'],
+      brined: ['Something out of the brining crock', 1, 'I didn’t see what you fished out of there. It did, and it’s delighted.'],
+      smallbone: ['A very small bone', 2, 'It didn’t eat that one. It’s gone to put it somewhere safe.'],
+      marrow: ['A marrow bone', 1, 'It had the marrow out in one go, and no spoon. I’m a little envious.'],
+      donot: ['A bit of the pie marked DO NOT', 0, 'It read the tag and gave it back. So it can read.'],
+      eel: ['One small eel', 2, 'It didn’t eat the eel. It’s seeing it home.'],
+      pigear: ['The pig’s ear', 1, 'Nice and crisp. You could hear that from the hall.'],
+      beans: ['A spoonful of beans', 1, 'Beans on a Saturday. It’s been in Boston longer than I have.'],
+      brownbread: ['A slice of brown bread', 1, 'It gave the brown bread a squeeze first, to see if it was fresh. It was.'] },
+    head: 'It’s come up hungry. Here’s what we’ve got. What will you give it?', more: 'It’s still here, so I suppose it’s still hungry. What else?', nomore: 'You’ve offered it everything we’ve got. It can have its supper when I have mine.',
+    hint: 'It keeps leaning toward the table. Tap it, and give it a bite of something.', again: ['Back again. You fed it, so now it knows you.', 'Up it comes. It went straight past me. It’s looking for you.'], left: 'It waited a while, and then it went home. It’s not greedy.',
+    full: 'That’s three. It’s had enough. Wait there, it’s gone down to get something.', pays: 'It’s left you %, by the drain. That’s the rent.',
+    rent: { spoon: ['a teaspoon', 'One of mine. I’ve been eating my egg with a fork since October.'], button: ['a brass button', 'Off a sailor’s coat. Somebody’s been polishing it.'], key: ['a key', 'It doesn’t fit anything in this house. I’ve been round twice.'], thimble: ['a thimble', 'That’s my thimble. I lost it upstairs.'], eye: ['a glass eye', 'A brown one. Have a look at the lodgers, would you, and see who’s squinting.'], tooth: ['a gold tooth', 'Nobody’s come asking for it. I don’t think he will.'] }
+  },
   icehead: 'White enamel outside, and electric since 1930. I still call it the icebox. The old one dripped; this one hums. Tap anything.',
   things: {
     milk: ['A bottle of milk', 'From the dairy on Charles Street. Atticus can’t drink it. He likes to watch me drink it, which is worse.'],

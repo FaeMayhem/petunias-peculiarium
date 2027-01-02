@@ -354,10 +354,21 @@ test('the kitchen works: the range and the cat, the kettle, two taps and the plu
   await use('geyser'); assert.equal(await p.evaluate(() => !!JSON.parse(localStorage.getItem('pec-kitchen')).gey), true); await use('bell8'); assert.ok((await said()).length > 20);
   await use('dumbwaiter'); assert.equal(await p.locator('.pb-card ul button').count(), 7); await p.keyboard.press('Escape'); assert.deepEqual(her.seen.errors, []);
 });
+test('the tentacle can be fed: every table has three things it will eat, all of them have a picture and words, and three meals earn the rent', async () => {
+  const src = fs.readFileSync(path.join(ROOT, 'assets/house3d/house.js'), 'utf8'), at = src.indexOf('const KITCHEN = {'), K = new Function(src.slice(at, src.indexOf('\n};', at) + 3) + '; return KITCHEN;')(), T_ = K.tidbits, py = fs.readFileSync(path.join(ROOT, 'tools/props_tidbits.py'), 'utf8'), names = [...py.slice(py.indexOf('ALL = dict('), py.indexOf('NAMES = list')).matchAll(/(\w+)=/g)].map((m) => m[1]);
+  assert.deepEqual(names, T_.sheet, 'the sheet of pictures is in the same order as the tool that draws it'); assert.deepEqual(Object.keys(T_.of).sort(), Object.keys(K.spread).sort(), 'every table');
+  for (const [k, L] of Object.entries(T_.of)) { assert.ok(L.filter((id) => T_.say[id][1]).length >= 3, k + ' has three things it will take'); for (const id of L) { assert.ok(T_.sheet.includes(id)); assert.ok(T_.say[id][2].length > 10); } } for (const id of Object.keys(T_.rent)) assert.ok(T_.sheet.includes(id));
+  const v = await T.visitor(house, 'phone', { ...HOLDER }), q = v.page;
+  try {
+    await q.goto(PAGE + '&room=kitchen' + KQ('2026-12-31T20:30', '&lodger=drain')); await ready(q, 'kitchen'); await q.waitForFunction(() => window.__pb.boxes().some((b) => b.k === 'drainarm'), null, { timeout: 20000 });
+    let n = 0; for (const what of ['jellied eel', 'pigeon', 'forcemeat', 'pie']) { await q.waitForFunction((n) => { if (document.querySelector('.pb-card')) return true; window.__pb.use('drainarm'); return !!document.querySelector('.pb-card'); }, n, { timeout: 20000, polling: 300 }); await q.locator('.pb-card .pick button', { hasText: what }).click(); if (what !== 'jellied eel') n++; await q.waitForFunction((n) => (JSON.parse(localStorage.getItem('pec-kitchen') || '{}').fed || 0) === n, n, { timeout: 20000 }); }
+    await q.waitForFunction(() => window.__pb.boxes().some((b) => b.k === 'rent'), null, { timeout: 20000 }); assert.deepEqual(await q.evaluate(() => JSON.parse(localStorage.getItem('pec-rent'))), ['spoon']); await q.waitForFunction(() => !window.__pb.boxes().some((b) => b.k === 'drainarm'), null, { timeout: 20000 }); await q.evaluate(() => window.__pb.use('rent')); assert.match(await q.locator('#pb-say').textContent(), /One of mine/); assert.deepEqual(v.seen.errors, []); assert.deepEqual(v.seen.missing, []);
+  } finally { await v.close(); }
+});
 test('something comes up the kitchen’s floor drain now and then, and goes back down when you tap it; a hand off the table goes to the Lodger', async () => {
   const v = await T.visitor(house, 'phone', { ...HOLDER, 'pec-kitchen': { sink: 1 } }, { reducedMotion: 'no-preference' }), q = v.page, has = (k) => q.evaluate((k) => window.__pb.boxes().some((b) => b.k === k), k);
   try {
-    await q.goto(PAGE + '&room=kitchen' + KQ('2026-12-31T19:00', '&lodger=drain')); await ready(q, 'kitchen'); await q.waitForFunction(() => window.__pb.boxes().some((b) => b.k === 'drainarm'), null, { timeout: 20000 }); await use('drainarm', q); await q.waitForFunction(() => !window.__pb.boxes().some((b) => b.k === 'drainarm'), null, { timeout: 20000 });
+    await q.goto(PAGE + '&room=kitchen' + KQ('2026-12-31T19:00', '&lodger=drain')); await ready(q, 'kitchen'); await q.waitForFunction(() => window.__pb.boxes().some((b) => b.k === 'drainarm'), null, { timeout: 20000 }); await use('drainarm', q); await q.locator('.pb-card .pick button', { hasText: 'Nothing' }).click(); await q.waitForFunction(() => !window.__pb.boxes().some((b) => b.k === 'drainarm'), null, { timeout: 20000 });
     await q.goto(PAGE + '&room=kitchen' + KQ('2026-12-31T19:00', '&lodger=sink')); await ready(q, 'kitchen'); await use('sink', q); await q.waitForFunction(() => (JSON.parse(localStorage.getItem('pec-lodger-took') || '[]')).length === 1); assert.equal(await has('drainarm'), false); assert.deepEqual(v.seen.errors, []);
   } finally { await v.close(); }
 });
