@@ -66,7 +66,12 @@ def reset():
 # ------------------------------------------------------------------------------------------------ texture images
 def teximg(name, arr):
     p = os.path.join(TEX, name + '.png'); cv2.imwrite(p, arr); return p
+_TX = {}
 def gen_textures():
+    """the scanned surfaces, painted once in a run (it took minutes each time it was asked)"""
+    if not _TX: _TX.update(_gen_textures())
+    return _TX
+def _gen_textures():
     """material images from tools/materials.py, as greyscale detail maps (colour comes from the material)"""
     out = {}
     def g(t): return np.clip((t * .5 + .5) * 255, 0, 255).astype(np.uint8)

@@ -12,7 +12,7 @@ import props_china as CH
 import props_cosy as PC
 from PIL import Image, ImageDraw, ImageFilter
 from mathutils.bvhtree import BVHTree
-PI = math.pi
+PI = math.pi; DET = [1]                                                     # 1: for a picture; 0: for the page (about a quarter of the faces)
 FACE = {'universal-female-young-averagemuscle-averageweight': 1, 'caucasian-female-young': 1, 'face/head/head-oval': .55, 'face/head/head-fat-incr': .12,
         **{'face/eyes/%s-eye-%s' % (s, k): w for s in 'lr' for k, w in (('scale-incr', .42), ('height2-incr', .5), ('height1-incr', .2), ('eyefold-up', .5), ('bag-decr', .6), ('corner2-up', .15))},
         **{'face/cheek/%s-cheek-%s' % (s, k): w for s in 'lr' for k, w in (('volume-incr', .35), ('bones-decr', .25))},
@@ -83,6 +83,7 @@ def figure(pose=None):
 def settle(b, keep, levels):
     """the posed body as a plain mesh, only the faces whose place passes `keep`"""
     ob = b.obj; bpy.context.view_layer.objects.active = ob; [o.select_set(False) for o in bpy.context.selected_objects]; ob.select_set(True); [bpy.ops.object.modifier_apply(modifier=m.name) for m in list(ob.modifiers)]; ob.parent = None; bm = bmesh.new(); bm.from_mesh(ob.data); bmesh.ops.delete(bm, geom=[f for f in bm.faces if not keep(f.calc_center_median())], context='FACES'); bm.to_mesh(ob.data); bm.free()
+    levels = levels if DET[0] else max(0, levels - 1)
     if levels: ob.modifiers.new('s', 'SUBSURF').levels = levels; bpy.ops.object.modifier_apply(modifier='s')
     return ob
 
@@ -91,7 +92,7 @@ def head(b, C, R, J, wax_, look=(.12, .03)):
     import face_hair as FH
     ez = C[0].z; tree = BVHTree.FromPolygons([tuple(v.co) for v in b.obj.data.vertices], [tuple(p.vertices) for p in b.obj.data.polygons]); em = imgmat('glasseyes', eye_picture(os.path.join(PM.TEX, 'auto-eye.png')), .04, 0.); em.node_tree.nodes['Principled BSDF'].inputs['Coat Weight'].default_value = 1.; lash = mat('autolash', (.03, .012, .008), rough=.5); liner = mat('autoliner', (.05, .02, .014), rough=.6); o = []
     for c in C:
-        r = R * .97; e = PM.ico(r, (0, 0, 0), em, 4); l = e.data.uv_layers.active or e.data.uv_layers.new(name='UVMap')
+        r = R * .97; e = PM.ico(r, (0, 0, 0), em, 4 if DET[0] else 3); l = e.data.uv_layers.active or e.data.uv_layers.new(name='UVMap')
         for v in e.data.vertices:                                            # the cornea stands out a little
             k = max(0, -v.co.y / r - .9) / .1; v.co *= 1 + .05 * k
         for lp in e.data.loops: p = e.data.vertices[lp.vertex_index].co; l.data[lp.index].uv = (.5 + p.x / r * .5, .5 + p.z / r * .5) if p.y < 0 else (.02, .02)
@@ -106,7 +107,7 @@ def head(b, C, R, J, wax_, look=(.12, .03)):
 # ------------------------------------------------------------------------------------------------ the wig
 def lock(pts, w, hair, twist=0., t=.32, n=None, name='lock'):
     """a lock of mohair: a ribbon, domed on its outer side, that narrows to its end. pts: its run; the dome faces away from the head (away from `n`, a point inside)"""
-    P = [Vector(p) for p in pts]; N_ = len(P); V, UV, F = [], [], []; S_ = 7; L_ = 0.
+    P = [Vector(p) for p in pts]; P = P if DET[0] else P[::2] + ([P[-1]] if len(P) % 2 == 0 else []); N_ = len(P); V, UV, F = [], [], []; S_ = 7 if DET[0] else 5; L_ = 0.
     for k, p in enumerate(P):
         T_ = (P[min(k + 1, N_ - 1)] - P[max(k - 1, 0)]).normalized(); O = (p - n).normalized() if n is not None else Vector((0, 0, 1)); O = (O - T_ * O.dot(T_)).normalized(); A = T_.cross(O).normalized(); f = k / (N_ - 1); ww = w * (.55 + .45 * min(1, f * 6)) * (1 - max(0, f - .72) / .28 * .8); L_ += (p - P[k - 1]).length if k else 0
         for i in range(S_): a = PI * i / (S_ - 1); V.append(tuple(p + A * math.cos(a) * ww / 2 + O * math.sin(a) * ww * t)); UV.append((.5 + math.cos(a) * .5, L_ / .09))
@@ -118,7 +119,7 @@ def lock(pts, w, hair, twist=0., t=.32, n=None, name='lock'):
 
 def curl(at, axis, r, L_, w, hair, turns, rn, hc, drop=0.):
     """a barrel curl: a ribbon wound round, its turns just overlapping"""
-    ax = Vector(axis).normalized(); a = ax.orthogonal().normalized(); b = ax.cross(a); at = Vector(at); n = int(turns * 11); ph = rn.uniform(0, 6.28); V, UV, F = [], [], []
+    ax = Vector(axis).normalized(); a = ax.orthogonal().normalized(); b = ax.cross(a); at = Vector(at); n = int(turns * (11 if DET[0] else 8)); ph = rn.uniform(0, 6.28); V, UV, F = [], [], []
     for k in range(n + 1):
         f = k / n; t = ph + f * turns * 2 * PI; rr = r * (.86 + .14 * math.sin(f * PI)) * (1 - .25 * max(0, f - .7) / .3); q = at + ax * (f * L_ - L_ / 2) + Vector((0, 0, -drop * f * f)); u = a * math.cos(t) + b * math.sin(t); ww = w * (1 - .5 * max(0, f - .75) / .25)
         for i in range(5): h = (i - 2) / 2; V.append(tuple(q + ax * h * ww / 2 + u * (rr + .1 * ww * (1 - h * h)))); UV.append((i * .09 + ph, f * turns * r * 6.28 / .09 + ph))
@@ -151,9 +152,9 @@ def wig(tree, ez, hair, under, rn, neck):
         for a, e, r, L_ in ((1.2, -.3, .0062, .062), (1.32, -.34, .0072, .078)): d = D_(s * a, e); o.append(curl(skin(d) + d * .007, (s * .08, rn.uniform(-.1, .1), -1), r, L_, r * 1.5, hair, L_ / (r * 2.1), rn, hc))
     for s in (-1, 1):                                                       # ringlets: three to a side, and one short curl at the temple
         for j, (x, y, z0, L_, r) in enumerate(((.083, -.004, -.018, .1, .0105), (.078, .022, -.03, .135, .012), (.064, .044, -.04, .115, .0115))): o.append(curl((s * (x + rn.uniform(0, .004)), y, ez + z0 - L_ / 2), (s * rn.uniform(-.1, .05), rn.uniform(-.12, .06), -1), r, L_ * rn.uniform(.88, 1.1), r * 1.3, hair, L_ / (r * 1.7), rn, hc))
-    for k in range(150):                                                    # fine short hairs that soften the edge
+    for k in range(150 if DET[0] else 50):                                                    # fine short hairs that soften the edge
         a = rn.uniform(-1.7, 1.7); e = hl(a) - rn.uniform(0, .05); d0 = D_(a, e); d1 = D_(a + rn.uniform(-.06, .06), e + .09); d2 = D_(a + rn.uniform(-.1, .1), e + .2); o.append(CH.tube([tuple(skin(d0) + d0 * .0003), tuple(skin(d1) + d1 * .004), tuple(skin(d2) + d2 * .014)], [.00012, .00016, .0001], under, 3, 'babyhair'))
-    for k in range(60):                                                     # a few hairs that won't be told
+    for k in range(60 if DET[0] else 20):                                                     # a few hairs that won't be told
         a = rn.uniform(-1.6, 1.6); e = hl(a) + rn.uniform(0, .1); P = []; L_ = rn.uniform(.5, .9); w_ = rn.uniform(-.5, .5)
         for i in range(7): f = i / 6; d = D_(a + w_ * f * f, min(1.5, e + L_ * f)); P.append(tuple(skin(d) + d * (.002 + rn.uniform(.034, .05) * math.sin(PI * min(1, f * .9)) ** .8)))
         o.append(CH.tube(CH.smooth(P, 2), [.00035, .0003, .0001], under, 3, 'stray'))
@@ -179,54 +180,101 @@ def posing(b):
         if s == 'R': tip = A['finger2-3.R'].tail; t = A['finger1-1.R']; aim('finger1-1.R', t.tail - t.head + (tip - t.head) * .25 + nm * .012); aim('finger1-2.R', tip + nm * .004 - A['finger1-2.R'].head); aim('finger1-3.R', tip + nm * .003 - A['finger1-3.R'].head)
     return A, aim, up_
 
+def articulate(hands, FJ, WR, brass, steel):
+    """the fingers and wrists cut through at every joint, and a brass ball with a pin through it set in each gap"""
+    ob = hands; o = []; bm = bmesh.new(); bm.from_mesh(ob.data); segs = {k: [(P[j], P[j + 1]) for j in range(3)] for k, P in FJ.items()}
+    def dseg(p, a, b_): t = max(0, min(1, (p - a).dot(b_ - a) / max(1e-9, (b_ - a).length_squared))); return (p - a - (b_ - a) * t).length
+    own = lambda p: min(segs, key=lambda k: min(dseg(p, *g) for g in segs[k]))
+    def cut(p, ax, g, pick, r0):
+        for sg in (1, -1):
+            fs = [f for f in bm.faces if pick(f.calc_center_median())]; geom = list({e for f in fs for e in f.edges}) + list({v for f in fs for v in f.verts}) + fs; bmesh.ops.bisect_plane(bm, geom=geom, plane_co=p + ax * g * sg, plane_no=ax, dist=1e-6)
+        bm.verts.ensure_lookup_table(); gone = [f for f in bm.faces if abs((f.calc_center_median() - p).dot(ax)) < g - 1e-6 and pick(f.calc_center_median())]; R_ = [(v.co - p - ax * (v.co - p).dot(ax)).length for f in gone for v in f.verts]; bmesh.ops.delete(bm, geom=gone, context='FACES'); return sorted(R_)[len(R_) // 2] if R_ else r0
+    for k, P in FJ.items():
+        for j in (1, 2):
+            p = P[j]; ax = ((P[j + 1] - P[j]).normalized() + (P[j] - P[j - 1]).normalized()).normalized(); r = cut(p, ax, .0031, lambda c, k=k, p=p: (c - p).length < .017 and own(c) == k, .0085); r = min(r, .0105); side = ax.cross(Vector((0, 0, 1))); side = side.normalized() if side.length > .2 else Vector((1, 0, 0))
+            o += [PM.ico(r * .8, tuple(p), brass, 3 if DET[0] else 2), PM.rod(tuple(p - side * r * .96), tuple(p + side * r * .96), .0019, steel, 8)]
+    for q, (w, ax) in WR.items():
+        w = w - ax * .004; r = min(.034, cut(w, ax, .0125, lambda c: (c - w).length < .06, .027)); side = ax.cross(Vector((0, 0, 1))).normalized()
+        o += [PM.ico(r * .8, tuple(w), brass, 4 if DET[0] else 3)] + [(lambda t: (PM.aim_z(t, tuple(w + ax * sg * .0135), tuple(w + ax * sg * .03)), t)[1])(GL.turn([(r * .6, -.002, 1), (r * 1.03, -.002), (r * 1.06, 0), (r * 1.03, .002), (r * .6, .002, 1)], (0, 0, 0), brass, 34 if DET[0] else 20, 2, 'wristring')) for sg in (-1, 1)] + [PM.rod(tuple(w - side * r * .95), tuple(w + side * r * .95), .0052, steel, 12)] + [PM.rod(tuple(w + side * sg * r * .88 - ax * .0135), tuple(w + side * sg * r * .88 + ax * .0135), .0036, steel, 8) for sg in (-1, 1)]
+    bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary], sides=120); bm.to_mesh(ob.data); bm.free(); return o
+
+def jaw(hd, ez, wax_, brass, o):
+    """her mouth works like a ventriloquist's figure: a block of the lower face, free from the corners of the lips to under the chin, set a hair's breadth back in its slot"""
+    X = lambda z: .0205 - .0035 * min(1, max(0, (-.060 - z) / .04)); zt = -.0603
+    for v in hd.data.vertices:
+        z = v.co.z - ez
+        if v.co.y < -.052 and z < zt + .0015 and z > -.125: e = X(z) - abs(v.co.x); k = max(0, min(1, e / .0012)); v.co.y += .0021 * k * max(0, min(1, (zt + .0015 - z) / .002))
+    t = BVHTree.FromPolygons([tuple(v.co) for v in hd.data.vertices], [tuple(p.vertices) for p in hd.data.polygons]); dark = mat('jawslot', (.012, .006, .006), rough=.8)
+    for s in (-1, 1):
+        P = []
+        for z in np.linspace(zt, -.1035, 26): h = t.ray_cast(Vector((s * X(z), -.5, ez + z)), Vector((0, 1, 0))); h[0] and P.append(h[0] + Vector((0, .0001, 0)))
+        o.append(CH.tube([tuple(p) for p in P], [.00085, .00085, .0008], dark, 6, 'jawslot')); h = t.ray_cast(Vector((s * .0247, -.5, ez - .0615)), Vector((0, 1, 0)))[0]; h and o.append(PM.ico(.0021, tuple(h), brass, 2, (1, .55, 1)))
+        h and o.append(PM.rod(tuple(h + Vector((-.0014, -.0013, -.0006))), tuple(h + Vector((.0014, -.0013, .0006))), .00035, dark, 5))
+
+def throat(hd, zn, brass, steel, o):
+    """a gap in the neck under the jaw: the brass rings her head turns on"""
+    z0, z1 = zn + .03, zn + .056; bm = bmesh.new(); bm.from_mesh(hd.data); rr = {}
+    low = lambda p: p.y > -.075
+    for z in (z0, z1): bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, z), plane_no=(0, 0, 1), dist=1e-6)
+    gone = [f for f in bm.faces if z0 < f.calc_center_median().z < z1 and low(f.calc_center_median())]; V = [v.co.copy() for f in gone for v in f.verts]; cx, cy = 0., (min(p.y for p in V) + max(p.y for p in V)) / 2; rx, ry = max(abs(p.x) for p in V), (max(p.y for p in V) - min(p.y for p in V)) / 2; bmesh.ops.delete(bm, geom=gone, context='FACES'); bm.to_mesh(hd.data); bm.free(); n = 5; h = (z1 - z0) / n
+    for k in range(n):
+        g = GL.turn([(.7, 0, 1), (.93, 0), (.985, h * .2), (1., h * .5), (.985, h * .8), (.93, h * .96), (.7, h * .96, 1)], (0, 0, 0), brass if k % 2 == 0 else steel, 48 if DET[0] else 28, 2, 'neckring'); f = .95 if k % 2 == 0 else .88; g.matrix_world = Matrix.Translation((cx, cy, z0 + h * k)) @ Matrix.Diagonal((rx * f, ry * f, 1, 1)); o.append(g)
+    for a in (-2.2, -PI / 2 + .0, -.94): o.append(PM.rod((cx + rx * .9 * math.cos(a), cy + ry * .9 * math.sin(a), z0 + h * 2.5), (cx + rx * 1.02 * math.cos(a), cy + ry * 1.02 * math.sin(a), z0 + h * 2.5), .0032, brass, 10))
+
 def receptionist(loc=(0, 0, 0), ang=0., texdir=None, seed=11):
     """the whole figure: seated at `loc` (her seat), facing -y turned by `ang`. Her desk top belongs .255 above the seat, its near edge about .2 in front"""
-    texdir = texdir or PM.TEX; T = gen_textures(); rn = random.Random(seed); random.seed(seed); b, C, R, J0 = figure(posing); A = b.arm.pose.bones; J = {n: A[n].head.copy() for n in ('neck01', 'head', 'upperarm01.L', 'upperarm01.R', 'lowerarm01.L', 'lowerarm01.R', 'wrist.L', 'wrist.R')}; tipR = (A['finger1-3.R'].tail + A['finger2-3.R'].tail) / 2; kn = A['finger2-1.R'].head.copy(); ez = C[0].z; SEAT = .767
+    texdir = texdir or PM.TEX; T = gen_textures(); rn = random.Random(seed); random.seed(seed); b, C, R, J0 = figure(posing); A = b.arm.pose.bones; J = {n: A[n].head.copy() for n in ('neck01', 'head', 'upperarm01.L', 'upperarm01.R', 'lowerarm01.L', 'lowerarm01.R', 'wrist.L', 'wrist.R')}; tipR = (A['finger1-3.R'].tail + A['finger2-3.R'].tail) / 2; kn = A['finger2-1.R'].head.copy(); ez = C[0].z; SEAT = .767; HS = 1.17
+    big = {q: (lambda p, w=J['wrist.' + q]: w + (p - w) * HS + Vector((0, 0, .009))) for q in 'LR'}; FJ = {(q, k): [big[q](A['finger%d-%d.%s' % (k, j, q)].head.copy()) for j in (1, 2, 3)] + [big[q](A['finger%d-3.%s' % (k, q)].tail.copy())] for q in 'LR' for k in range(1, 6)}; tipR = big['R'](tipR)          # her hands a size larger than life, as showroom figures had them: they have to be seen from the back of a crowd
     base = settle(b, lambda p: p.z > .9, 0); armg = {g.index for g in base.vertex_groups if g.name.startswith(('upperarm', 'lowerarm', 'wrist', 'finger', 'metacarpal'))}; lowg = {g.index for g in base.vertex_groups if g.name.startswith(('lowerarm', 'wrist', 'finger', 'metacarpal'))}; aw = [sum(g.weight for g in v.groups if g.group in armg) for v in base.data.vertices]; lw = [sum(g.weight for g in v.groups if g.group in lowg) for v in base.data.vertices]
     def part(name, keep, lev):
         o = base.copy(); o.data = base.data.copy(); o.name = name; bpy.context.collection.objects.link(o); bm = bmesh.new(); bm.from_mesh(o.data); bm.verts.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[f for f in bm.faces if not keep(f.calc_center_median(), sum(aw[v.index] for v in f.verts) / len(f.verts), sum(lw[v.index] for v in f.verts) / len(f.verts))], context='FACES'); bm.to_mesh(o.data); bm.free(); bpy.context.view_layer.objects.active = o; [q.select_set(False) for q in bpy.context.selected_objects]; o.select_set(True)
+        lev = lev if DET[0] else max(0, lev - 1)
         if lev: o.modifiers.new('s', 'SUBSURF').levels = lev; bpy.ops.object.modifier_apply(modifier='s')
         o.vertex_groups.clear(); return o
     wax_ = imgmat('waxface', paint(os.path.join(texdir, 'auto-face.png')), .42, 0.); q = wax_.node_tree.nodes['Principled BSDF']; q.inputs['Coat Weight'].default_value = .22; q.inputs['Coat Roughness'].default_value = .38; waxh = mat('waxhands', (.835, .597, .434), rough=.42, coat=.15)
     plum = mat('autoplum', (.1, .018, .058), rough=.42, sheen=.5, tex=brocade(os.path.join(texdir, 'auto-brocade.png')), scale=6.5, amt=1.1); gold = mat('autogold', (.5, .29, .055), rough=.55, sheen=.5, tex=T['nap'], scale=7, amt=.25); lace = mat('autolace', (.66, .6, .47), rough=.9, tex=T['nap'], scale=12, amt=.5); blk = mat('autoblacklace', (.016, .012, .016), rough=.75, sheen=.4); jet = mat('jetbead', (.012, .01, .014), rough=.06, coat=1.); pearl = mat('pearl', (.74, .7, .62), rough=.18, coat=.7); brass = mat('autobrass', (.58, .4, .16), metal=.85, rough=.28); steel = mat('autosteel', (.55, .55, .56), metal=.85, rough=.25)
-    hd = part('autohead', lambda p, a, l: p.z > J['neck01'].z - .03 and abs(p.x) < .11 and a < .3, 2); project_uv(hd, 0, ez); hd.data.materials.clear(); hd.data.materials.append(wax_); hands = part('autohands', lambda p, a, l: l > .6 and p.y < -.2, 2); hands.data.materials.clear(); hands.data.materials.append(waxh)
-    b.obj = hd; E, tree = head(b, C, R, J, wax_); hair = imgmat('mohair', strands(os.path.join(texdir, 'auto-hair.png'), (96, 66, 46)), .5, 0.); hair.node_tree.nodes['Principled BSDF'].inputs['Sheen Weight'].default_value = .3; o = [hd, hands] + E + wig(tree, ez, hair, mat('mohairunder', (.05, .027, .015), rough=.7), rn, J['neck01'])
+    hd = part('autohead', lambda p, a, l: p.z > J['neck01'].z - .03 and abs(p.x) < .11 and a < .3, 2); project_uv(hd, 0, ez); hd.data.materials.clear(); hd.data.materials.append(wax_); hands = part('autohands', lambda p, a, l: l > .6 and p.y < -.17, 2 if DET[0] else 1); DET[0] or PM.few(hands, 6000); hands.data.materials.clear(); hands.data.materials.append(waxh)
+    for v in hands.data.vertices: q = 'R' if v.co.x < 0 else 'L'; v.co = big[q](v.co)
+    o_joint = articulate(hands, FJ, {q: (big[q](J['wrist.' + q]), (J['wrist.' + q] - J['lowerarm01.' + q]).normalized()) for q in 'LR'}, brass, steel); jaw(hd, ez, wax_, brass, o_joint); throat(hd, zn0 := J['neck01'].z, brass, steel, o_joint)
+    b.obj = hd; E, tree = head(b, C, R, J, wax_); hair = imgmat('mohair', strands(os.path.join(texdir, 'auto-hair.png'), (96, 66, 46)), .5, 0.); hair.node_tree.nodes['Principled BSDF'].inputs['Sheen Weight'].default_value = .3; o = [hd, hands] + o_joint + E + wig(tree, ez, hair, mat('mohairunder', (.05, .027, .015), rough=.7), rn, J['neck01'])
     # the gown: cut to the body underneath, over stays
     bo = part('bodice', lambda p, a, l: .955 < p.z < J['neck01'].z - .012 and a < .62, 0); bm = bmesh.new(); bm.from_mesh(bo.data)
     for _ in range(14): bmesh.ops.smooth_vert(bm, verts=[v for v in bm.verts if not v.is_boundary], factor=.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
     bm.normal_update()
     for v in bm.verts: k = math.exp(-((v.co.z - 1.035) / .075) ** 2); v.co += v.normal * (.011 + .006 * math.exp(-((v.co.z - 1.2) / .05) ** 2) * (v.co.y < 0)); v.co.x *= 1 - .15 * k; v.co.y = -.012 + (v.co.y + .012) * (1 - .08 * k)
-    bm.to_mesh(bo.data); bm.free(); bpy.context.view_layer.objects.active = bo; bo.select_set(True); bo.modifiers.new('s', 'SUBSURF').levels = 2; bpy.ops.object.modifier_apply(modifier='s'); bo.data.materials.clear(); bo.data.materials.append(plum); [setattr(p, 'use_smooth', True) for p in bo.data.polygons]; bt = BVHTree.FromPolygons([tuple(v.co) for v in bo.data.vertices], [tuple(p.vertices) for p in bo.data.polygons]); o.append(bo)
+    bm.to_mesh(bo.data); bm.free(); bpy.context.view_layer.objects.active = bo; bo.select_set(True); bo.modifiers.new('s', 'SUBSURF').levels = 2 if DET[0] else 1; bpy.ops.object.modifier_apply(modifier='s'); bo.data.materials.clear(); bo.data.materials.append(plum); [setattr(p, 'use_smooth', True) for p in bo.data.polygons]; bt = BVHTree.FromPolygons([tuple(v.co) for v in bo.data.vertices], [tuple(p.vertices) for p in bo.data.polygons]); o.append(bo)
     def on(x, z, d=.003): h = bt.ray_cast(Vector((x, -.6, z)), Vector((0, 1, 0))); return (h[0] + h[1] * d * (1 if h[1].y < 0 else -1)) if h[0] else Vector((x, -.06, z))
     zn = J['neck01'].z; half = lambda z: .012 + .062 * max(0, (z - .99) / (zn - .03 - .99)) ** .8                        # the front opens in a V, filled with pleated lace
-    o.append(PC._grid('plastron', 84, 30, lambda u, v: (lambda z: on((u - .5) * 2 * half(z), z, .0035 + .0016 * math.sin(u * 2 * PI * 10)))(.99 + (zn - .004 - .99) * v), lace, out=(0, -1, 0))); o += [PM.ico(.0058, tuple(on(0, z, .0075)), jet, 2, (1, .7, 1)) for z in np.linspace(1.0, zn - .05, 9)]
+    o.append(PC._grid('plastron', *((84, 30) if DET[0] else (62, 12)), lambda u, v: (lambda z: on((u - .5) * 2 * half(z), z, .0035 + .0016 * math.sin(u * 2 * PI * 10)))(.99 + (zn - .004 - .99) * v), lace, out=(0, -1, 0))); o += [PM.ico(.0058, tuple(on(0, z, .0075)), jet, 2, (1, .7, 1)) for z in np.linspace(1.0, zn - .05, 9)]
     for s in (-1, 1):                                                       # the revers: two frills of gold silk and one of black lace, from the shoulder seam to the waist
         for k, (w_, lift, m_) in enumerate(((.062, .006, blk), (.05, .011, gold), (.034, .016, gold))):
             def frill(u, v, s=s, w_=w_, lift=lift, k=k):
                 z = .985 + (zn + .0 - .985) * u; x0 = half(z) + .001; sh = min(1, .3 + 1.3 * u); rip = math.sin(u * 2 * PI * 17 + k * 2) * .0065 * v ** .8; p = on(s * (x0 + w_ * sh * v), z - .018 * v * sh + .5 * rip, lift * (.25 + .9 * v ** .6)); p = p + Vector((0, -abs(rip) * .9 - rip * .6, 0)); return p
-            o.append(PC._grid('revers', 170, 7, frill, m_, thick=.0012, out=(0, -1, 0)))
+            o.append(PC._grid('revers', *((170, 7) if DET[0] else (104, 4)), frill, m_, thick=.0012, out=(0, -1, 0)))
     o.append(PC._grid('waistband', 90, 5, lambda u, v: (lambda a, z: (lambda h: (h[0] if h[0] else Vector((.1 * math.cos(a), .08 * math.sin(a) - .012, z))) + Vector((math.cos(a), math.sin(a), 0)) * (.004 + .0016 * math.sin(v * PI * 3)))(bt.ray_cast(Vector((.4 * math.cos(a), -.012 + .4 * math.sin(a), z)), Vector((-math.cos(a), -math.sin(a), 0)))))(u * 2 * PI, .972 + .042 * v), gold, thick=.0015, out=None)); wb = o[-1]; wb.data.polygons[0].normal.x < 0 and wb.data.flip_normals()
     # a collar up to the jaw, boned, with a frill of lace at the top and a cameo
-    ht = tree; cz0, cz1 = zn - .008, zn + .058; ca = Vector((0, .0, 0))
+    ht = tree; cz0, cz1 = zn + .002, zn + .026; ca = Vector((0, .0, 0))
     def neck(a, z, d): dirn = Vector((math.cos(a), math.sin(a), 0)); c_ = Vector((0, -.008 - .25 * (z - zn), z)); h = ht.ray_cast(c_, dirn); return c_ + dirn * ((h[0] - c_).length if h[0] and (h[0] - c_).length < .085 else .058) + dirn * d
-    o.append(PC._grid('collar', 72, 10, lambda u, v: neck(u * 2 * PI, cz0 + (cz1 - cz0) * v - .012 * (math.sin(u * 2 * PI) < -.2) * v * -math.sin(u * 2 * PI), .0045 + .012 * (1 - v) ** 3 + .0006 * math.sin(v * PI * 9)), lace, thick=.0012, out=None)); cl = o[-1]; f_ = cl.data.polygons[5]; f_.normal.dot(Vector((f_.center.x, f_.center.y, 0))) < 0 and cl.data.flip_normals()
+    o.append(PC._grid('collar', 72, 10, lambda u, v: neck(u * 2 * PI, cz0 + (cz1 - cz0) * v, .0045 + .005 * (1 - v) ** 3 + .0006 * math.sin(v * PI * 9)), lace, thick=.0012, out=None)); cl = o[-1]; f_ = cl.data.polygons[5]; f_.normal.dot(Vector((f_.center.x, f_.center.y, 0))) < 0 and cl.data.flip_normals()
     def yoke(u, v, k=0): a = u * 2 * PI; r_ = .05 + .052 * v; x_ = r_ * 1.16 * math.cos(a); y_ = -.008 + r_ * math.sin(a); h = bt.ray_cast(Vector((x_, y_, zn + .2)), Vector((0, 0, -1))); z_ = h[0].z if h[0] and h[0].z > zn - .09 else zn - .018 - .03 * v; return Vector((x_, y_, min(z_, zn - .004) + .0135 + .004 * v * math.sin(a * 34)))
-    o.append(PC._grid('yokelace', 204, 6, yoke, blk, thick=.0012, out=(0, 0, 1)))
-    o.append(PC._grid('collarfrill', 200, 4, lambda u, v: neck(u * 2 * PI, cz1 - .003 + .011 * v - .012 * max(0, -math.sin(u * 2 * PI) - .2), .005 + .006 * v + .0035 * v * math.sin(u * 2 * PI * 30)), lace, thick=.0008, out=None)); bp = neck(-PI / 2, cz0 + .024, .009); o += [PM.ico(.0135, tuple(bp), mat('cameo', (.45, .1, .08), rough=.3, coat=.5), 3, (1, .35, 1.25)), PM.ico(.0075, tuple(bp + Vector((0, -.0042, .0015))), pearl, 2, (.8, .4, 1.2)), PM.torus(.0142, .0019, tuple(bp), brass, rot=(PI / 2, 0, 0), seg=30, minor=6, scale=(1, 1.25, 1))]
+    o.append(PC._grid('yokelace', *((204, 6) if DET[0] else (120, 3)), yoke, blk, thick=.0012, out=(0, 0, 1)))
+    o.append(PC._grid('collarfrill', *((200, 4) if DET[0] else (120, 2)), lambda u, v: neck(u * 2 * PI, cz1 - .003 + .009 * v, .005 + .006 * v + .0035 * v * math.sin(u * 2 * PI * 30)), lace, thick=.0008, out=None)); bp = neck(-PI / 2, zn + .006, .012); o += [PM.ico(.0135, tuple(bp), mat('cameo', (.45, .1, .08), rough=.3, coat=.5), 3, (1, .35, 1.25)), PM.ico(.0075, tuple(bp + Vector((0, -.0042, .0015))), pearl, 2, (.8, .4, 1.2)), PM.torus(.0142, .0019, tuple(bp), brass, rot=(PI / 2, 0, 0), seg=30, minor=6, scale=(1, 1.25, 1))]
+    NS = 128 if DET[0] else 60
     for s, S_ in (('R', -1), ('L', 1)):                                     # leg-of-mutton sleeves
-        sh, el, wr = J['upperarm01.' + s], J['lowerarm01.' + s], J['wrist.' + s]; ou = Vector((S_, 0, 0)); d = (wr - el).normalized(); P = [sh + Vector((-S_ * .03, 0, .0)), sh + ou * .012 + Vector((0, 0, .004)), sh.lerp(el, .38) + ou * .018, sh.lerp(el, .74) + ou * .008, el + Vector((0, .006, 0)), el.lerp(wr, .4), wr - d * .012]; Rr = [.055, .092, .104, .076, .05, .041, .034]; L_ = CH.smooth([tuple(p) for p in P], 8); nL = len(L_) - 1
+        sh, el, wr = J['upperarm01.' + s], J['lowerarm01.' + s], J['wrist.' + s]; ou = Vector((S_, 0, 0)); d = (wr - el).normalized(); P = [sh + Vector((-S_ * .03, 0, .0)), sh + ou * .012 + Vector((0, 0, .004)), sh.lerp(el, .38) + ou * .018, sh.lerp(el, .74) + ou * .008, el + Vector((0, .006, 0)), el.lerp(wr, .4), wr - d * .05]; Rr = [.055, .092, .104, .076, .05, .041, .034]; L_ = CH.smooth([tuple(p) for p in P], 8); nL = len(L_) - 1
         def f(u, v, L_=L_):
             t = v * nL; i = min(nL - 1, int(t)); q_ = t - i; c = L_[i].lerp(L_[i + 1], q_); D_ = (L_[min(nL, i + 2)] - L_[max(0, i - 1)]).normalized(); w = Vector((0, -1, 0)).cross(D_); w = (w if w.length > .1 else Vector((1, 0, 0))).normalized(); n_ = D_.cross(w); g = t / nL * 6; r_ = float(np.interp(g, range(7), Rr)); a = u * 2 * PI
             sn = lambda x: 1 - 2 * abs(math.sin(x)) ** .55; fold = .085 * sn(a * 6.5 + .5 * math.sin(a * 2)) * math.exp(-((g - .6) / 1.25) ** 2) + .07 * sn(a * 3.5 + g * 1.9 + .7 * math.sin(g * 3)) * math.exp(-((g - 2.5) / 1.) ** 2) + .05 * math.sin(a * 2 + g * 4.5) * math.exp(-((g - 1.9) / 1.1) ** 2) + .03 * sn(g * 5.5 + 1.1 * math.sin(a)) * math.exp(-((g - 4.1) / .75) ** 2); return c + (w * math.cos(a) + n_ * math.sin(a)) * r_ * (1 + fold)
-        o.append(PC._grid('sleeve', 128, 64, f, plum, thick=0, out=None)); sl = o[-1]; f_ = sl.data.polygons[128 * 24]; mid = sum((sl.data.vertices[24 * 129 + k].co for k in range(128)), Vector()) / 128; f_.normal.dot(Vector(f_.center) - mid) < 0 and sl.data.flip_normals()
+        o.append(PC._grid('sleeve', NS, 64 if DET[0] else 36, f, plum, thick=0, out=None)); sl = o[-1]; f_ = sl.data.polygons[NS * 14]; mid = sum((sl.data.vertices[14 * (NS + 1) + k].co for k in range(NS)), Vector()) / NS; f_.normal.dot(Vector(f_.center) - mid) < 0 and sl.data.flip_normals()
         w = Vector((0, 0, 1)).cross(d).normalized(); n_ = d.cross(w)
-        for k, (l_, r0, r1, m_) in enumerate(((.05, .034, .052, blk), (.036, .034, .046, lace))): o.append(PC._grid('cuff', 130, 5, lambda u, v: wr - d * .016 + d * l_ * v + (w * math.cos(u * 2 * PI) + n_ * math.sin(u * 2 * PI)) * (r0 + (r1 - r0) * v ** .8 + .004 * v * math.sin(u * 2 * PI * 15 + k)), m_, thick=.0009, out=None))
+        for k, (l_, r0, r1, m_) in enumerate(((.034, .036, .054, blk), (.022, .036, .047, lace))): o.append(PC._grid('cuff', *((130, 5) if DET[0] else (76, 3)), lambda u, v: wr - d * .056 + d * l_ * v + (w * math.cos(u * 2 * PI) + n_ * math.sin(u * 2 * PI)) * (r0 + (r1 - r0) * v ** .8 + .004 * v * math.sin(u * 2 * PI * 15 + k)), m_, thick=.0009, out=None))
         o += [PM.ico(.0042, tuple(el.lerp(wr, t) + ou * 0 + Vector((S_ * .0375 * (1 - .12 * t), 0, .012))), jet, 1) for t in (.34, .48, .62, .76)]
         ev = max((v.co for v in hd.data.vertices if v.co.x * S_ > .065 and abs(v.co.z - ez + .042) < .004), key=lambda p: p.x * S_, default=Vector((S_ * .078, -.03, ez - .042))); at = ev + Vector((-S_ * .002, -.006, -.004))           # drops in her ears: a pearl, a rod of jet, a pearl
         o += [PM.ico(.0036, tuple(at), pearl, 2), PM.rod(tuple(at), tuple(at + Vector((0, 0, -.026))), .0009, brass, 6), PM.ico(.0036, tuple(at + Vector((0, 0, -.013))), jet, 2, (1, 1, 2.2)), PM.ico(.0062, tuple(at + Vector((0, 0, -.032))), pearl, 3, (1, 1, 1.35))]
     up = Vector((-.34, .62, .9)).normalized(); tip = tipR - up * .05; o += [PM.rod(tuple(tip + up * .012), tuple(tip + up * .2), .0031, mat('penwood', (.03, .012, .01), rough=.25, coat=.7), 9, .0019), PM.rod(tuple(tip + up * .01), tuple(tip + up * .03), .0039, brass, 9), PM.rod(tuple(tip), tuple(tip + up * .012), .0005, steel, 6, .0028)]
     o.append(PC._grid('skirt', 120, 22, lambda u, v: (lambda a, r: Vector((r * 1.1 * math.cos(a), -.02 + r * .9 * math.sin(a) - .13 * min(1, v * 2), .985 - .07 * min(1, v * 3) - .56 * max(0, v - .3) / .7)))(u * 2 * PI, .112 + .22 * min(1, v * 2.2) + .018 * math.sin(u * 2 * PI * 17 + 2 * math.sin(u * 2 * PI * 3)) * v), plum, out=None)); sk = o[-1]; f_ = sk.data.polygons[120 * 12]; f_.normal.dot(Vector((f_.center.x, f_.center.y + .1, 0))) < 0 and sk.data.flip_normals()
     import props_hearth as H; o += [PM.rod((0, .07, 1.17), (0, .2, 1.17), .0055, steel, 9), PM.ico(.02, (0, .098, 1.17), brass, 2, (1, .25, 1)), H.extrude([(-.045, -.012), (-.045, .012), (-.012, .012), (0, .006), (.012, .012), (.045, .012), (.045, -.012), (.012, -.012), (0, -.006), (-.012, -.012)], .007, steel, (0, .2, 1.17), 'xz', 'key', .001)]
+    DET[0] or PM.few(hd, 9000)
     bpy.data.objects.remove(base); M = Matrix.Translation(loc) @ Matrix.Rotation(ang, 4, 'Z') @ Matrix.Translation((0, 0, -SEAT)); bpy.context.view_layer.update()
     for q in o: q.matrix_world = M @ q.matrix_world
     return o

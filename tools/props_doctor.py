@@ -25,13 +25,21 @@ def _save(s, name, age=.07):
     a = s.array(); g = np.random.default_rng(len(name)); a = a * (1 + g.normal(0, age, a.shape[:2])[..., None] * .6); p = os.path.join(TEX, 'doc-%s.png' % name); Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).save(p); return p
 
 def paper():
-    """a sanitary paper of about 1905, printed in sage on cream to look like tiles, each with a small medicinal flower; faded"""
-    s = PA.Sheet('#b5ab8b', 1, 1)
+    """a sanitary paper of about 1890, printed to look like tiles, and every tile a plant out of the physic garden: poppy, foxglove, henbane and the rest, in cream, madder and ochre on bottle green"""
+    s = PA.Sheet('#4c5a44', 1, 1); inks = ('#c9bd94', '#a8503c', '#c08a3a', '#8fa07a'); dk = '#2f3a2c'
+    def plant(c, k):
+        c.move_to(0, -.1); c.line_to(0, .03); PA.line(c, inks[3], .005); [PA.leaf(c, 0, -.088 + .036 * n, .066 - .012 * n, .019, PI / 2 - sg * (1.05 - .12 * n), inks[3], None, .15 * sg) for n in range(3) for sg in (-1, 1)]
+        if k == 0: PA.flower(c, 0, .045, .046, 5, inks[1], dk)
+        elif k == 1: [PA.flower(c, sg * (.012 + .006 * n), (.078 - .026 * n), .0155 + .002 * n, 4, inks[0], inks[1]) for n in range(4) for sg in ((-1, 1) if n else (0,))]
+        elif k == 2: PA.flower(c, 0, .045, .044, 8, inks[2], dk)
+        else: [PA.flower(c, x_, y_, .02, 6, inks[0], inks[2]) for x_, y_ in ((0, .07), (-.034, .038), (.034, .038), (0, .02))]
     for i in range(4):
         for j in range(4):
             x, y = (i + .5) / 4, (j + .5) / 4
-            s.put(lambda c: (c.rectangle(-.121, -.121, .242, .242), PA.line(c, '#93906f', .004)), x, y)
-            s.put(lambda c, k=(i + j) % 2: ((PA.flower(c, 0, .02, .05, 6, '#8a8f6e', '#a5743f'), [PA.leaf(c, 0, -.03, .07, .024, sg * 1.0, '#7d8665', None, .2) for sg in (-1, 1)]) if k else (PA.star(c, 0, 0, .03, 4, '#9a9776', .35))), x, y)
+            s.put(lambda c, d=(i + j) % 2: (c.rectangle(-.122, -.122, .244, .244), PA._fill(c, '#55644b' if d else '#485640') if hasattr(PA, '_fill') else (c.set_source_rgb(*((.333, .392, .294) if d else (.282, .337, .251))), c.fill())), x, y)
+            s.put(lambda c: (c.rectangle(-.116, -.116, .232, .232), PA.line(c, '#8f9468', .0022), c.stroke()), x, y); s.put(lambda c, k=(i * 2 + j * 3 + (i * j) % 2) % 4: plant(c, k), x, y)
+    for i in range(4):
+        for j in range(4): s.put(lambda c: PA.star(c, 0, 0, .014, 4, '#c08a3a', .4), i / 4, j / 4)
     return _save(s, 'paper')
 
 def lino(w=1.0):
@@ -114,17 +122,17 @@ def receptionist(skin_, hair, dress, lace, brass, steel, ink, boot):
     return o
 
 # ------------------------------------------------------------------------------------------------ the wax
-def opened(wax_=None, ivory=False, hair_=True):
+def opened(wax_=None, ivory=False, hair_=True, targets=None, expression=None, before=None, turns=None, legs=False, after=None):
     """a standing figure with the front of the trunk lifted away and everything in its place: (pieces, height, where the hips are cut, her middle plane)"""
     import mh_body as MB, props_anatomy as AN, props_lab as PL
     from mathutils.bvhtree import BVHTree
     AN.TX.update(gen_textures()); wax_ = wax_ or mat('waxflesh', (.62, .4, .27), rough=.34, coat=.35); inside = mat('ivoryinside', (.5, .36, .2), rough=.4) if ivory else mat('waxinside', (.38, .06, .045), rough=.3, coat=.6); hairm = mat('waxhair', (.16, .07, .03), rough=.5, sheen=.3); lipm = mat('waxlip', (.5, .12, .09), rough=.25, coat=.5); rib_ = mat('waxbone', (.66, .55, .36), rough=.4)
-    b = MB.build_body({'universal-female-young-averagemuscle-averageweight': 1, 'caucasian-female-young': 1}, 'wax'); turn = lambda bn, ax, deg: bn in b.arm.pose.bones and (lambda pb: (setattr(pb, 'matrix', Matrix.Translation(pb.head) @ Matrix.Rotation(math.radians(deg), 4, ax) @ Matrix.Translation(-pb.head) @ pb.matrix), bpy.context.view_layer.update()))(b.arm.pose.bones[bn])
-    bpy.context.view_layer.update(); [turn(n, 'Y', d) for n, d in (('upperarm01.L', 39), ('upperarm01.R', -39), ('lowerarm01.L', 6), ('lowerarm01.R', -6))]; turn('lowerarm01.L', 'X', 14); turn('lowerarm01.R', 'X', 14); turn('head', 'Z', 17); turn('head', 'X', -6); ob = b.obj; bpy.context.view_layer.objects.active = ob; [o.select_set(False) for o in bpy.data.objects]; ob.select_set(True)
+    b = MB.build_body(targets or {'universal-female-young-averagemuscle-averageweight': 1, 'caucasian-female-young': 1}, 'wax', expression); before and before(b); turn = lambda bn, ax, deg: bn in b.arm.pose.bones and (lambda pb: (setattr(pb, 'matrix', Matrix.Translation(pb.head) @ Matrix.Rotation(math.radians(deg), 4, ax) @ Matrix.Translation(-pb.head) @ pb.matrix), bpy.context.view_layer.update()))(b.arm.pose.bones[bn])
+    bpy.context.view_layer.update(); [turn(*t_) for t_ in (turns or (('upperarm01.L', 'Y', 39), ('upperarm01.R', 'Y', -39), ('lowerarm01.L', 'Y', 6), ('lowerarm01.R', 'Y', -6), ('lowerarm01.L', 'X', 14), ('lowerarm01.R', 'X', 14), ('head', 'Z', 17), ('head', 'X', -6)))]; after and after(b); ob = b.obj; bpy.context.view_layer.objects.active = ob; [o.select_set(False) for o in bpy.data.objects]; ob.select_set(True)
     for m in list(ob.modifiers): bpy.ops.object.modifier_apply(modifier=m.name)
-    ob.parent = None; J = lambda n: b.joint(n); jn = J('neck01'); jp = J('pelvis.L') if 'pelvis.L' in b.arm.pose.bones else J('root'); top, bot = jn.z - .035, jp.z + .03; cz = (top + bot) / 2; hz = (top - bot) / 2; ob.data.materials.clear(); ob.data.materials.append(wax_); mid = jn.y
-    bm = bmesh.new(); bm.from_mesh(ob.data); src = BVHTree.FromBMesh(bm); wx = .098; inw = lambda q: (q.x / wx) ** 2 + ((q.z - cz) / hz) ** 2 < 1 and q.y < mid + .02
-    gone = [f for f in bm.faces if inw(f.calc_center_median())]; lows = [f for f in bm.faces if f.calc_center_median().z < bot - .16 and f not in gone]; rim = [e for e in {e for f in gone for e in f.edges} if sum(1 for f in e.link_faces if f in set(gone)) == 1]; RV = {v for e in rim for v in e.verts}
+    ob.parent = None; J = lambda n: b.joint(n); jn = J('neck01'); jp = J('pelvis.L') if 'pelvis.L' in b.arm.pose.bones else J('root'); top, bot = jn.z - .035, jp.z + .03; cz = (top + bot) / 2; hz = (top - bot) / 2; (None if before else (ob.data.materials.clear(), ob.data.materials.append(wax_))); mid = jn.y
+    bm = bmesh.new(); bm.from_mesh(ob.data); bm.normal_update(); src = BVHTree.FromBMesh(bm); wx = .098; inw = lambda q: (q.x / wx) ** 2 + ((q.z - cz) / hz) ** 2 < 1 and q.y < mid + .02
+    gone = [f for f in bm.faces if inw(f.calc_center_median()) and f.normal.y < .25]; lows = [] if legs else [f for f in bm.faces if f.calc_center_median().z < bot - .16 and f not in gone]; rim = [e for e in {e for f in gone for e in f.edges} if sum(1 for f in e.link_faces if f in set(gone)) == 1]; RV = {v for e in rim for v in e.verts}
     for v in RV:                                                            # the cut runs clean along an oval, lying on the skin as it was
         k = math.sqrt((v.co.x / wx) ** 2 + ((v.co.z - cz) / hz) ** 2); x_, z_ = v.co.x / k, cz + (v.co.z - cz) / k; h_ = src.ray_cast(Vector((x_, mid - .5, z_)), Vector((0, 1, 0)))[0]; v.co = h_ if h_ else Vector((x_, v.co.y, z_))
     R = [v.co.copy() for v in RV]; bmesh.ops.delete(bm, geom=gone + lows, context='FACES'); bm.to_mesh(ob.data); bm.free(); bpy.data.objects.remove(b.arm)
@@ -136,7 +144,7 @@ def opened(wax_=None, ivory=False, hair_=True):
         q = PL.alone(fn); q = [p for p in (q if isinstance(q, (list, tuple)) else [q]) if p]; bpy.context.view_layer.update(); P = [p.matrix_world @ Vector(c) for p in q for c in p.bound_box]; lo = Vector([min(p[i] for p in P) for i in range(3)]); hi = Vector([max(p[i] for p in P) for i in range(3)]); k = size / (hi.z - lo.z); M = Matrix.Translation(at) @ Euler(rot).to_matrix().to_4x4() @ Matrix.Scale(k, 4) @ Matrix.Translation(-(lo + hi) / 2)
         for p in q: p.matrix_world = M @ p.matrix_world; p.type == 'MESH' and len(p.data.polygons) > 1500 and PM.few(p, 1500)
         o.extend(q)
-    y0 = mid + .006; organ('lungs', AN.lungs, (0, y0 + .012, top - scale_ * .26), scale_ * .4); organ('heart', AN.heart, (.012, y0 - .03, top - scale_ * .31), scale_ * .21); organ('liver', AN.liver, (-.022, y0 - .008, top - scale_ * .53), scale_ * .2); organ('stomach', AN.stomach, (.045, y0 - .012, top - scale_ * .58), scale_ * .2); organ('guts', AN.guts, (0, y0 - .004, top - scale_ * .8), scale_ * .33)
+    y0 = mid + .006; organ('lungs', AN.lungs, (0, y0 + .012, top - scale_ * .27), scale_ * .46); organ('heart', AN.heart, (.012, y0 - .03, top - scale_ * .31), scale_ * .25); organ('liver', AN.liver, (-.022, y0 - .008, top - scale_ * .53), scale_ * .2); organ('stomach', AN.stomach, (.045, y0 - .012, top - scale_ * .57), scale_ * .24); organ('guts', AN.guts, (0, y0 - .004, top - scale_ * .79), scale_ * .42)
     hz_ = max(v.co.z for v in ob.data.vertices)
     if not hair_: return o, hz_, bot, mid
     hz_ = max(v.co.z for v in ob.data.vertices); q = ico(.1, (0, mid + .01, hz_ - .085), hairm, 3, (.86, 1.02, 1.04)); bm = bmesh.new(); bm.from_mesh(q.data); bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.calc_center_median().y < -.02 and f.calc_center_median().z < .068], context='FACES'); bm.to_mesh(q.data); bm.free(); o.append(q)
