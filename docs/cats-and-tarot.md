@@ -176,6 +176,7 @@ The room is 14 ft 5 in square with its door in the south wall. The numbers are m
 
 A clockwork fortune teller of about 1890, in a glazed cabinet. `docs/cats-and-tarot/madame-verdigris.jpg` shows the cartoon one. Take her colours, her cabinet and her character from it, not her drawing style.
 
+- **She isn't Nancy.** Nancy is the other automaton, the receptionist with a pen in Petunia's doctor's waiting room, being built on `house/jan` (`tools/props_automaton.py`). Two different women, with their own faces, hair and dress. Borrow Nancy's method (the painted wax-look face, hinged eyelids, glass eyes and curls), not her looks. The story and the heart below are Madame Verdigris's.
 - **How she came to the house (decided by Marie, 2 January):** somebody delivered her to the front door and rang the bell. When Petunia answered it, there she was, sitting on the front steps. Nobody saw who brought her. Never explain it.
 - **So she's a whole figure,** with legs, skirts and buttoned boots, able to sit on a step. In the cabinet she's seated, and only the top half shows through the glass. Keep what's hidden simple.
 - **She has a heart (Marie, 2 January):** a mechanical one in brass, shaped like a real human heart, not a valentine. Visitors don't see it. Marie may use it in an adventure later, so leave it possible: give her back a small hinged panel with a keyhole, kept shut, and a note in the code saying what's behind it. Don't build the heart yet. When it's wanted, it should be anatomically right, with its chambers, valves and great vessels worked in brass.
