@@ -121,7 +121,7 @@ def mantelpiece(loc, ang, stone, w=1.8, h=1.25, d=.34, opening=(.8, .78), tile_m
     sw = (w - .56 - ow) / 2                                                                             # tiled slips
     for sx in (-1, 1): parts.append(box((sw, .02, oh + .1), P(sx * (ow / 2 + sw / 2), -.005, (oh + .1) / 2), tile_m, .002, rot=rz))
     parts.append(box((ow + 2 * sw, .02, h - .2 - oh - .1), P(0, -.005, oh + .1 + (h - .2 - oh - .1) / 2), tile_m, .002, rot=rz))
-    parts.append(box((ow, d * .5, oh), P(0, d * .26, oh / 2), mat('firebackdark', (.008, .007, .006), rough=1), 0, rot=rz))   # the dark of the opening
+    parts.append(box((ow, d * .5, oh), P(0, d * .26 - .012, oh / 2), mat('firebackdark', (.008, .007, .006), rough=1), 0, rot=rz))   # the dark of the opening
     parts.append(box((ow + .04, .03, .05), P(0, -.01, oh + .02), iron, .006, rot=rz))                   # the register's hood
     for k in range(7): parts.append(cyl(.009, ow * .8, P(0, -.04 - .012 * (k % 2), .14 + k * .035), iron, rot=(0, math.pi / 2, ang), verts=8))   # grate bars
     for sx in (-1, 1): parts.append(lathe([(.02, 0), (.012, .05), (.016, .36), (.028, .4), (.012, .44)], P(sx * ow * .42, -.05, 0), iron, segs=10))

@@ -47,7 +47,7 @@ def deer_skull(wx, wy, ztop, zbot):
             d = D.S(d, D.ell(P, (sx * .03, -.03, -.06), (.006, .02, .03)), .006)          # the openings in front of the eyes
         return d
     v, fc = D.mesh(f, (-.1, -.09, -.2), (.1, .1, .14), .0025)
-    bone = mat('deerbone', (.84, .79, .66), rough=.55, tex=T['stone'], scale=6, amt=.15, bump=.04)
+    bone = mat('deerbone', (.58, .52, .4), rough=.55, tex=T['stone'], scale=6, amt=.15, bump=.04)
     ant = mat('antler', (.42, .32, .2), rough=.6, tex=T['woodv'], scale=8, amt=.3, bump=.08)
     tip = mat('antlertip', (.86, .82, .72), rough=.5)
     parts = [D.to_blender(v, fc, 'deerskull')]; parts[0].data.materials.append(bone)
