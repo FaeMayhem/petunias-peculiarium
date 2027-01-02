@@ -10,7 +10,7 @@ They were first made as flat cartoons for her Roku Link app, which is a separate
 
 | Part | Where | Needs |
 |---|---|---|
-| 1. Tommy, Yin and Vesalius | Front parlor first, then other rooms | New sculpts, a fur method, baked as `loose` things |
+| 1. Tommy, Yin and Vesalius | The whole house, front parlor first | New sculpts, a fur method, and a way to light them anywhere |
 | 2. Cat tree, three beds, hearth rug | Front parlor | New furniture, added to the saved scene |
 | 3. Madame Verdigris, and a working tarot deck | Celandine's astrology room | The automaton in her cabinet, the deck, a page for readings, added to the saved scene |
 
@@ -53,17 +53,57 @@ These are ordinary figures for such cats, not measurements of hers. Ask Marie if
 2. **Paint the coat by position.** Write one function per cat that takes a point on the body and gives the colour, built from the photos: stripes as bands that follow the spine and bend with the limbs. That way every pose carries the same markings. Bake it into the albedo map.
 3. **Fur.** For Tommy and Vesalius, a fine normal map and sheen, plus a fringe of short hair cards at the ears, chest, belly and tail. Yin needs more: three to five thin shells, or cards, over the ruff, belly and tail. Try the cards on her tail first and look at it on a phone before doing the rest.
 4. **Eyes.** A clear cornea over a coloured iris, a slit pupil by lamplight and a wide one in the dark.
-5. **Poses, not animation.** Make each pose its own `loose('tommy-asleep', ..., alt='tommy')`, so one place swaps for another and each gets its own light. Start with: asleep curled, lying with the head up, sitting, loaf, flat on the back. Yin also needs crouched and flat-eared.
+5. **Poses first.** Asleep curled, lying with the head up, sitting, loaf, flat on the back, crouched to spring, stretched up a wall or a cage, and hanging over an edge with one paw down. Yin also needs flat-eared. Two partial ones: a pair of paws coming out from under something, and a face with two eyes in a dark gap.
+6. **One set of cats for the whole house.** They can be on top of almost anything, so baking each cat into each room would mean dozens of bakes and a heavy download. Suggested instead: one shared file of poses, fetched once. Bake only each pose's own soft shading. For each perch, save how much light reaches it from each of that room's lamps and the sky, a few numbers measured once in the saved scene, and light the cat with those. Draw a soft shadow under it, as `standing()` in house.js does for loose things. This is a new method, so it's Fable's to work out, in the parlor, before any other room.
 
 ### How they behave
 
-Marie asked that nothing run in the background when nobody's there. So no walk cycles on a timer.
+Marie asked that nothing run in the background when nobody's there. So no walk cycles on a timer. Mostly they're already somewhere when you arrive. The set pieces below are short, run once, and only while someone is watching.
 
 - Choose each cat's place when the visitor comes in, by the hour and a throw of the dice. Change it only while the visitor is looking the other way or out of the room. One moment he's on the rug; you turn round and he's on the top shelf.
 - A slow breath and an ear flick, only while a cat is in view. Honour calm motion.
 - No two cats in one place. Yin takes the middle shelf or her own bed. Tommy and Vesalius both want the top one.
 - Tapping: Tommy sits up, or is gone when you next look. Yin flattens, and if tapped twice she's gone for the visit. Vesalius looks at you and stays.
-- Yin and Tommy can turn up in other rooms later, one at a time. Vesalius keeps the kitchen range.
+- Each cat is in one place in the house at a time. Vesalius keeps the kitchen range as his own, but he goes visiting too.
+
+### Everywhere they aren't supposed to be
+
+Marie, 2 January: the cats "should be able to climb anywhere they're not supposed to be. Mantel places, tops of dressers, tops of bookshelves, tops of anything. In the closet, under the bed, Paws could come out."
+
+Give each room a list of perches in its `spots`: where, which way the cat faces, which poses fit, and which cat likes it. Two or three for every room, and always one that takes some looking. Sizes below are from each room's `room.json`.
+
+| Room | On top | In, under or behind |
+|---|---|---|
+| Front parlor | The mantel, squeezed between the clock and a vase; the china cabinet; the organ's keys | Under the divan, paws out; behind a curtain, tail showing |
+| Kitchen | The icebox (5 ft 3); the Hoosier (6 ft 2); the green dresser (6 ft 11); the table, beside whatever is for supper | In the dumbwaiter, when you open the hatch; behind the gingham under the sink |
+| Pantry | The top shelf, among the tins | In the potato basket |
+| Dining room | The sideboard; the mantel; the middle of the table laid for ten | On a chair under the cloth, two eyes |
+| Library | The card catalogue (4 ft); the chained case (9 ft). The tall bookcases have only about 4 in above them, so nobody fits there | In a gap on a low shelf, between the books |
+| Music room | The piano's lid | Behind the harp, batting a string |
+| Landing | The linen cupboard (8 ft) | In the linen cupboard, asleep on clean sheets |
+| Penelope's room | Her bookcase (5 ft); her trunk | Under the daybed, paws out |
+| Bathroom | The edge of the tub | In the basin, filling it exactly |
+| Attic | The Season One case; the trunks | In an open trunk; under the dress form's skirt |
+| Map room | The plan chest, asleep across a chart | In the chart barrel |
+| Lodgers' rooms, when they're rebuilt | The wardrobe | Under the bed and in the wardrobe. Only if the lodger says yes to cats |
+
+- Tommy goes for the highest place in the room. Yin goes for the darkest. Vesalius takes whichever you were about to use.
+- **Paws from under a bed or the divan:** tap the gap and two paws come out, feel about, catch at whatever's nearest and go back in. Three taps and you get the whole cat.
+- Things get knocked. If a cat was on the mantel, one vase is standing nearer the edge on your next visit. Nothing of Marie's or a visitor's ever breaks.
+- Keep perches off anything a visitor must tap, or let the tap go through the cat.
+- Keep them out of reach of real harm: not on the lit range plates, not in the fire, and nothing in the glasshouse chewed.
+
+### Two set pieces for Tommy
+
+**Tommy and the canary** (front parlor, Marie's idea). He's on the cat tree, staring at Caruso. He crouches, his back end wiggles, he launches himself at the cage, and he misses. He slides down the curtain or lands in the wing chair, then sits and washes one paw as if he'd meant it. The cage swings, and Caruso says something rude. Caruso is never touched and never frightened for long. Once a visit at most: either when a visitor taps Caruso while Tommy is on the tree, or now and then when they first look that way. After that he goes back to staring.
+
+**Tommy plays catch with the tentacle** (kitchen, Marie's idea). When the tentacle is up through the floor drain and Tommy is about, it tosses him a scrap or the red yarn. He bats it back. Three or four throws, each one wilder, and he gets far too excited: he skids on the flags, overshoots, and ends up in the basket of logs with his tail like a brush. The tentacle waits, then rolls the yarn to him gently and goes down the drain. Yin watches all of it from the top of the Hoosier.
+
+- It must not get in the way of feeding the tentacle or the spoon, the books and the other things it brings (`arm` and the drain's part of `kitchen()` in house.js). Feeding comes first. The game starts only if nobody has offered it anything.
+- The kitchen's tentacle is a flat picture at present. To throw and catch it needs a real one, like the glasshouse's `loose_tentacle`.
+- It never grabs him.
+
+Under calm motion, both become a before and an after: Tommy on the tree, then Tommy in the wing chair looking dignified.
 
 Real cat sounds only, recorded ones with a licence, and quiet. Marie wants realistic sound in the 3D house. She's happy to download sounds if you give her direct links.
 
@@ -71,12 +111,9 @@ Real cat sounds only, recorded ones with a licence, and quiet. Marie wants reali
 
 See `docs/cats-and-tarot/beds-and-tree.jpg` for the arrangement. Build them as a good Boston cabinetmaker would have in about 1880, if Petunia had insisted.
 
-**Where:** the front parlor, in one of the two alcoves beside the chimney breast. The room is turned over left for right (`FLIP`), so use the numbers in `assets/parlor-baked/room.json`, not the ones at the top of `tools/parlor_bake.py`. Facing the fire:
+**Where:** the front parlor, in the alcove to the **right** of the fire as you face it, by the window and about three feet from Caruso's cage. Marie likes this, because Tommy can stare at the canary. About x 1.4 to 2.5, y 1.7 to 2.4. The room is turned over left for right (`FLIP`), so use the numbers in `assets/parlor-baked/room.json`, not the ones at the top of `tools/parlor_bake.py`.
 
-- **Right alcove, suggested:** about x 1.4 to 2.5, y 1.7 to 2.4. It looks free, and it's beside the window and about three feet from Caruso's cage. Tommy watching the canary is a gift. The tree would stand in front of The Nightmare, so the top shelf will cover part of it.
-- **Left alcove, as on the Roku:** the oil lamp and its table stand there (-2.2, 1.88). That lamp is one of the parlor's baked lights, so moving it means baking the lamp's light again for the whole room.
-
-Ask Marie which before building. Keep the way to the fire clear, and add the tree to `solid` in room.json.
+The tree will stand in front of The Nightmare, and the top shelf will cover part of it. Leave a clear line from the top shelf to the cage for Tommy's leap. Keep the way to the fire clear, and add the tree to `solid` in room.json.
 
 **The cat tree**, 5 ft 6 in (1.68 m) tall:
 
@@ -190,13 +227,16 @@ A flat version of all this is already working in the `roku-link` repo: `channel/
 - The same, second tap: "My aunt would have had your fortune done before your coat was off. I'm only tidying."
 - The Star: "That one's always on top. I've stopped putting it back."
 - Where the deck came from: "It was on the table one morning. I've asked everyone in the house. I've asked some of them twice."
+- Tommy, after the canary: "He's been planning that since Tuesday."
+- Paws from under something: "Don't put your hand down there. I don't say that about most things in this house."
+- A cat on the mantel: "He knows he's not allowed up there. That's why he's up there."
+- Tommy and the tentacle: "They've never been introduced. I think it's going rather well."
 - Madame Verdigris: "Springs, a bellows, and a very good wig. I've had the back off her. There's nothing in there that could know about Tuesday."
 
 ## For Marie to decide
 
-1. Which side of the parlor fire the cat tree goes on (part 2).
-2. The five new drafts above.
-3. Where Madame Verdigris came from. Suggested, not agreed: she turned up with the deck, and the cabinet is wider than the stairs.
+1. The nine new drafts above.
+2. Where Madame Verdigris came from. Suggested, not agreed: she turned up with the deck, and the cabinet is wider than the stairs.
 
 ## When a part is done
 
