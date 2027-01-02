@@ -27,6 +27,7 @@ def skin(name, m, to3d, uv, w, h, holes, want):
 def dark(name, x0, y0, x1, y1): pass
 
 # ------------------------------------------------------------------------------------------------ the slab
+PIVOT = .72                                                                  # how far up the table from its foot it is hung: low, so that wound flat it lies at a height to work at
 TILT = math.radians(78)                                                    # how far the table is wound up from flat
 def on_slab(objs, at): return place(objs, at, 0, (TILT, 0, 0))             # flat on the table's own plane (x across, y toward the head, z out of it) to where it stands in the room
 def slab_top(zinc, iron, leather, brass, L=2.06, w=.84):
@@ -46,15 +47,15 @@ def slab_top(zinc, iron, leather, brass, L=2.06, w=.84):
 
 def slab_stand(at, iron, steel, wood, L=2.06, w=.84):
     """the iron frame under it: two A-shaped ends, a shaft across, a toothed quarter-wheel and the hand-wheel that winds the table up and down"""
-    x, y, z = at; c = 1.02; cy = y + c * math.cos(TILT) + .045; cz = z + c * math.sin(TILT); o = []
+    x, y, z = at; c = PIVOT; cy = y + c * math.cos(TILT) + .045; cz = z + c * math.sin(TILT); o = []
     for s in (-1, 1):
         X = s * (w / 2 + .075); o += [rod((X, cy + .01, cz), (X, cy - .3, .03), .019, iron, 8), rod((X, cy + .01, cz), (X, cy + .22, .03), .019, iron, 8), rod((X, cy - .2, .4), (X, cy + .15, .4), .011, iron, 7), box((.07, .62, .03), (X, cy - .04, .015), iron, .006), cyl(.045, .06, (X, cy + .01, cz), iron, rot=(0, math.pi / 2, 0), verts=18)]
-    o += [rod((-w / 2 - .09, cy + .01, cz), (w / 2 + .09, cy + .01, cz), .017, steel, 12), rod((-w / 2 - .075, cy + .2, .05), (w / 2 + .075, cy + .2, .05), .012, iron, 7)]
+    o += [rod((-w / 2 - .09, cy + .01, cz), (w / 2 + .09, cy + .01, cz), .017, steel, 12), rod((-w / 2 - .075, cy + .13, .4), (w / 2 + .075, cy + .13, .4), .012, iron, 7)]
     n = 15; Q = [(.24 * math.cos(a), .24 * math.sin(a)) for a in [-2.2 + 1.9 * k / n for k in range(n + 1)]]; qx = w / 2 + .135                 # the quarter-wheel, toothed
     o += [rod((qx, cy + .01 + a[0], cz + a[1]), (qx, cy + .01 + b[0], cz + b[1]), .011, iron, 6) for a, b in zip(Q, Q[1:])] + [box((.018, .016, .016), (qx, cy + .01 + p[0] * 1.06, cz + p[1] * 1.06), iron, .002, rot=(math.atan2(p[1], p[0]), 0, 0)) for p in Q] + [rod((qx, cy + .01, cz), (qx, cy + .01 + q[0], cz + q[1]), .009, iron, 6) for q in (Q[0], Q[n // 2], Q[-1])]
-    hx, hy, hz = qx + .07, cy - .17, cz - .24; o += [PM.torus(.115, .0105, (hx, hy, hz), iron, rot=(0, math.pi / 2, 0), seg=30, minor=7), cyl(.02, .1, (hx - .03, hy, hz), steel, rot=(0, math.pi / 2, 0), verts=12), rod((hx, hy - .09, hz + .07), (hx + .075, hy - .09, hz + .07), .011, wood, 9)] + [rod((hx, hy, hz), (hx, hy + .115 * math.cos(a), hz + .115 * math.sin(a)), .007, iron, 6) for a in (.5, 2.07, 3.64, 5.21)]
-    o += [rod((hx - .09, hy, hz), (w / 2 + .075, cy - .12, .62), .011, iron, 6)]
-    return o
+    hx, hy, hz = qx + .07, cy - .17, cz - .24; wh = [PM.torus(.115, .0105, (hx, hy, hz), iron, rot=(0, math.pi / 2, 0), seg=30, minor=7), cyl(.02, .1, (hx - .03, hy, hz), steel, rot=(0, math.pi / 2, 0), verts=12), rod((hx, hy - .09, hz + .07), (hx + .075, hy - .09, hz + .07), .011, wood, 9)] + [rod((hx, hy, hz), (hx, hy + .115 * math.cos(a), hz + .115 * math.sin(a)), .007, iron, 6) for a in (.5, 2.07, 3.64, 5.21)]
+    o += [rod((hx - .09, hy, hz), (w / 2 + .075, cy - .14, .42), .011, iron, 6)]
+    return o, wh, (x, cy, cz), (hx, hy, hz)
 
 def alone(fn):
     """run one of props_anatomy's sculptors with the rest of the room out of the scene: some of them turn or shift every mesh they find. Returns what it made"""
@@ -92,9 +93,9 @@ def frame_bones(at, lean_):
         for o in new: bpy.data.objects.remove(o)
         return got
     b = .1
-    out['teeth'] = put(A.skull_b, [(0, 1.63 + b, .128, 0, False, False)], 1500); out['broom'] = put(A.spine, [(0, 1.235 + b, .034, 0, False, False)], 1500, (1.45, 1.1, 2.55)); out['cabinet-key'] = put(A.pelvis, [(0, 1.0 + b, .062, 0, False, False)], 1500, (1.05, 1, 1.05)); out['lantern'] = put(A.ribcage, [(0, 1.315 + b, .09, 0, False, False)], 3400, (1.36, 1.15, 1.42))
-    out['spiders'] = put(A.humerus, [(-.215, 1.29 + b, .03, -.07, False, False), (.215, 1.29 + b, .03, .07, True, False)], 420); out['notebook'] = put(A.forearm, [(-.245, .99 + b, .028, -.04, False, False), (.245, .99 + b, .028, .04, True, False)], 400); out['splinter'] = put(A.handbones, [(-.255, .775 + b, .016, 0, False, True), (.255, .775 + b, .016, 0, True, True)], 900)
-    out['orange-oil'] = put(A.femur, [(-.092, .735 + b, .034, .05, False, False), (.092, .735 + b, .034, -.05, True, False)], 420); out['spectacles'] = put(A.shin, [(-.085, .315 + b, .034, 0, False, False), (.085, .315 + b, .034, 0, True, False)], 420); out['dime'] = put(A.foot, [(-.09, .055 + b, .05, .1, True, True), (.09, .055 + b, .05, -.1, False, True)], 800, (1, 1, .8))
+    out['teeth'] = put(A.skull_b, [(0, 1.568 + b, .128, 0, False, False)], 1500); out['broom'] = put(A.spine, [(0, 1.235 + b, .034, 0, False, False)], 1500, (1.45, 1.1, 2.55)); out['cabinet-key'] = put(A.pelvis, [(0, 1.0 + b, .062, 0, False, False)], 1500, (1.05, 1, 1.05)); out['lantern'] = put(A.ribcage, [(0, 1.315 + b, .09, 0, False, False)], 3400, (1.36, 1.15, 1.42))
+    out['spiders'] = put(A.humerus, [(-.165, 1.278 + b, .03, -.07, False, False), (.165, 1.278 + b, .03, .07, True, False)], 420); out['notebook'] = put(A.forearm, [(-.195, .99 + b, .028, -.04, False, False), (.195, .99 + b, .028, .04, True, False)], 400); out['splinter'] = put(A.handbones, [(-.205, .803 + b, .016, 0, False, True), (.205, .803 + b, .016, 0, True, True)], 900)
+    out['orange-oil'] = put(A.femur, [(-.092, .747 + b, .034, .05, False, False), (.092, .747 + b, .034, -.05, True, False)], 420); out['spectacles'] = put(A.shin, [(-.085, .335 + b, .034, 0, False, False), (.085, .335 + b, .034, 0, True, False)], 420); out['dime'] = put(A.foot, [(-.09, .091 + b, .05, .1, True, True), (.09, .091 + b, .05, -.1, False, True)], 800, (1, 1, .8))
     return out
 
 def organs(places, r, h, lean_):
@@ -227,20 +228,18 @@ def kit(LX, y0, rail, brass, holland, leather, rubber, glass_, steel, wood):
     """on pegs along the left-hand wall: a holland coat with its sleeves, a leather apron, two face shields, goggles, gauntlets; the waders stand underneath"""
     o = [box((.03, 1.5, .1), (LX + .015, y0 + .75, 1.86), rail, .006)] + [GL.turn([(.012, 0, 1), (.008, .012), (.007, .05), (.014, .066), (.011, .076), (0, .079, 1)], (0, 0, 0), brass, 12, 2, 'peg') for _ in range(6)]
     P = [y0 + .14 + .245 * k for k in range(6)]; [PM.aim_z(q, (LX + .03, y, 1.87), (LX + 1, y, 1.98)) for q, y in zip(o[1:], P)]; X = LX + .045
-    c = P[0] + .09; o += [hanging('coatbody', X, c, .46, .62, 1.84, holland, 1.25, .1, 2.5, 3, .006, .5), hanging('coatfront', X + .03, c + .07, .24, .64, 1.8, holland, 1.3, .1, 1.5, 7, .006, .5)]
-    for s in (-1, 1): S = CH.smooth([(X + .06, c + s * .15, 1.74), (X + .09, c + s * .215, 1.55), (X + .1, c + s * .235, 1.3), (X + .085, c + s * .225, 1.08)], 6); o.append(CH.tube(S, [.055, .062, .055, .06], holland, 14, 'sleeve'))
-    o += [PC._grid('collar', 18, 3, lambda u, v: Vector((X + .05 + .045 * math.sin(u * math.pi), c + (u - .5) * .2, 1.8 + .045 * v - .05 * math.sin(u * math.pi))), holland, thick=.005, out=(1, 0, .4))] + [PM.ico(.0095, (X + .135 - .01 * k, c + .0, 1.56 - .17 * k), mat('hornbutton', (.1, .06, .035), rough=.3), 1, (.45, 1, 1)) for k in range(4)]
-    a = P[2] + .03; o += [hanging('apron', X, a, .4, .78, 1.72, leather, 1.18, .035, 1.5, 9, .007, .55), CH.tube(CH.smooth([(X + .02, a - .1, 1.7), (X + .02, a - .02, 1.87), (X + .02, a + .02, 1.87), (X + .02, a + .1, 1.7)], 5), [.005] * 3, leather, 6, 'bib'), box((.012, .2, .16), (X + .062, a, 1.16), leather, .004)]
+    import props_clothes as PK; horn = mat('hornbutton', (.1, .06, .035), rough=.3); buck = mat('buckskin', (.33, .2, .085), rough=.8, tex=gen_textures()['nap'], scale=6, amt=.45, sheen=.2); o += place(PK.coat(holland, horn), (LX + .012, P[0] + .1, 1.865), 0) + place(PK.apron(leather), (LX + .012, P[2] + .03, 1.865), 0)
     for k, y in enumerate((P[3] + .02, P[3] + .1)): o += [PC._grid('visor', 14, 6, lambda u, v, y=y, k=k: Vector((X + .05 + .045 * k + .05 * math.sin(u * math.pi), y + (u - .5) * .23, 1.8 - .24 * v)), glass_, thick=.002, out=(1, 0, 0)), PC._grid('brow', 14, 3, lambda u, v, y=y, k=k: Vector((X + .053 + .045 * k + .05 * math.sin(u * math.pi), y + (u - .5) * .235, 1.845 - .05 * v)), leather, thick=.005, out=(1, 0, 0))]
     g = P[4] + .04
     for s in (-1, 1): o += [GL.turn([(.032, 0, 1), (.036, .004), (.035, .022), (.029, .028, 1)], (0, 0, 0), brass, 20, 1, 'goggle')]; PM.aim_z(o[-1], (X + .04, g + s * .04, 1.77), (X + 1, g + s * .04, 1.8)); d = cyl(.028, .003, (X + .064, g + s * .04, 1.7705), glass_, rot=(0, math.pi / 2, 0), verts=18, bevel=0); o.append(d)
     o += [CH.tube(CH.smooth([(X + .045, g - .07, 1.775), (X + .01, g - .05, 1.86), (X + .01, g + .05, 1.86), (X + .045, g + .07, 1.775)], 5), [.006] * 3, leather, 6, 'strap'), rod((X + .05, g - .012, 1.775), (X + .05, g + .012, 1.775), .004, brass, 6)]
-    h = P[5] + .02
-    for s in (-1, 1):                                                       # gauntlets, clipped up by their cuffs
-        y = h + s * .065; o.append(GL.turn([(.018, 0, 1), (.034, .02), (.041, .07), (.036, .13), (.034, .17), (.05, .32), (.056, .38, 1)], (0, 0, 0), leather, 16, 3, 'gauntlet')); o[-1].scale = (.62, 1, 1); o[-1].location = (X + .05, y, 1.42); o[-1].rotation_euler = (s * .05, 0, 0); o.append(rod((X + .045, y - .028, 1.53), (X + .052, y - .052, 1.45), .0125, leather, 9, .01))
+    o += place(PK.gauntlets(buck, steel), (LX + .006, P[5] + .03, 1.84), 0)
     w = P[4]
     for s in (-1, 1):                                                       # the waders
-        y = w + s * .1; q = CH.smooth([(LX + .22, y, .05), (LX + .2, y, .1), (LX + .17, y, .2), (LX + .15, y, .5), (LX + .13, y + s * .01, .98)], 6); o += [CH.tube(q, [.05, .062, .06, .072, .088], rubber, 16, 'wader'), PM.torus(.088, .006, (LX + .13, y + s * .01, .98), rubber, seg=22, minor=6), PC._grid('boot', 12, 10, lambda u, v, y=y: Vector((LX + .15 + .24 * u, y + .056 * (1 - .25 * u) * math.cos(v * math.pi), .012 + .1 * (1 - .45 * u) * math.sin(v * math.pi) * (1 - .6 * max(0, u - .8) * 5 * .6))), rubber, out=(0, 0, 1)), box((.27, .1, .018), (LX + .265, y, .009), rubber, .006)]
+        y = w + s * .1; q = CH.smooth([(LX + .22, y, .05), (LX + .2, y, .1), (LX + .17, y, .2), (LX + .15, y, .5), (LX + .13, y + s * .01, .98)], 16); o += [CH.tube(q, [.05, .062, .06, .072, .088], rubber, 20, 'wader'), PM.torus(.088, .006, (LX + .13, y + s * .01, .98), rubber, seg=22, minor=6), PC._grid('boot', 12, 10, lambda u, v, y=y: Vector((LX + .15 + .24 * u, y + .056 * (1 - .25 * u) * math.cos(v * math.pi), .012 + .1 * (1 - .45 * u) * math.sin(v * math.pi) * (1 - .6 * max(0, u - .8) * 5 * .6))), rubber, out=(0, 0, 1)), box((.27, .1, .018), (LX + .265, y, .009), rubber, .006)]
+    for q in o:                                                             # rubber creases where it has been bent, and never comes out
+        if q.name.startswith('wader'):
+            for v in q.data.vertices: p = v.co; n_ = v.normal; k = math.exp(-((p.z - .2) / .07) ** 2) + .8 * math.exp(-((p.z - .55) / .1) ** 2) + .3 * (p.z > .7); v.co = p + n_ * .0075 * k * (1 - 2 * abs(math.sin(p.z * 62 + 1.4 * math.sin(p.y * 40 + p.x * 25))) ** .6)
     return o
 
 def arch_door(at, w, h, oak, iron, stone, brass, rust):
