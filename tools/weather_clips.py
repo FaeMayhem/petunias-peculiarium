@@ -1,6 +1,6 @@
 """The weather at the windows, from real recordings (2 Jan 2027, Marie: "this needs to sound like rain and wind... somewhat realistic"; she downloaded them).
 
-    python3 tools/weather_clips.py <folder with the ten originals>      writes assets/house3d/weather/*.m4a and clips.json
+    python3 tools/weather_clips.py <folder with the ten originals>      writes assets/house3d/weather/*.mp3 and clips.json
 
 All ten are Creative Commons 0 on Freesound (the number is the start of each file's name); the originals are in Drive, Petunia's Peculiarium, Sound effects.
 Loops are crossfaded into themselves and carry half a second of their own other end at each side, so the page can loop between two inner points and no encoder's padding is ever heard.
@@ -26,7 +26,7 @@ def phone(a): return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-f'
 rms = lambda a: float(np.sqrt((a ** 2).mean())); win = lambda a, s: np.sqrt(np.convolve(a ** 2, np.ones(int(s * SR)) / int(s * SR), 'same'))
 def soft(a, top=.9): k = np.abs(a) > top * .7; b = a.copy(); b[k] = np.sign(a[k]) * (top * .7 + top * .3 * np.tanh((np.abs(a[k]) - top * .7) / (top * .3))); return b
 def save(name, a, kb):
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-c:a', 'aac', '-b:a', '%dk' % kb, '-movflags', '+faststart', os.path.join(OUT, name + '.m4a')], input=a.astype(np.float32).tobytes(), check=True)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-c:a', 'libmp3lame', '-b:a', '%dk' % (80 if kb > 72 else 64), os.path.join(OUT, name + '.mp3')], input=a.astype(np.float32).tobytes(), check=True)
 
 
 for name, (num, t0, L, X, hp) in LOOPS.items():
