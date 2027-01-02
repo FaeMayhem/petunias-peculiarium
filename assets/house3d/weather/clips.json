@@ -54,5 +54,14 @@
   "pieces": 6,
   "each": 1.0,
   "from": 448975
+ },
+ "strike1": {
+  "from": 437243
+ },
+ "strike2": {
+  "from": 840628
+ },
+ "strike3": {
+  "from": 347853
  }
 }
