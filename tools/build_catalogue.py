@@ -70,6 +70,8 @@ for pid, title, link, text, cur in [
     ('copps', 'Copp’s Hill burying ground', 'lab/copps-hill.html', 'Up the hill from the front gate. The chain is on after hours, and somebody keeps forgetting the padlock.', False),
     ('frontparlor', 'The front parlor', 'lab/house.html?room=parlor', 'Off the front hall, between the library doors and the clock. The fire is lit when Petunia is up, the tea is poured, and Caruso is by the window, not singing.', False),
     ('dining', 'The dining room', 'lab/house.html?room=dining', 'Off the hall, past the library doors. Peacock feathers and palms, a long table laid for ten, a dinner gong, and Lord Byron on his pedestal.', False),
+    ('waiting', 'The doctor’s waiting room', 'lab/house.html?room=waiting', 'Round at the side door. Nancy, a wax and clockwork receptionist with a real heart in her; a row of chairs, a patient under a sheet, and a door marked NOT THIS ONE.', False),
+    ('surgery', 'Petunia’s surgery', 'lab/house.html?room=surgery', 'Through the waiting room. A wax lady asleep in a glass case, a bust that is half skull, wax hands and hearts on strings, and the cabinet of wonders.', False),
     ('pantry', 'The pantry', 'lab/house.html?room=pantry', 'Off the kitchen, by the glasshouse end. Flour, preserves, potatoes, a ham on a hook, and one bulb on a string.', False),
     ('board', 'The board', 'lab/board.html', 'In the house but not part of it: behind Petunia’s wardrobe, a whiteboard of every thread, with red string.', True),
     ('sandbox', 'The sandbox', 'lab/sandbox.html', 'Claude’s workroom of experiments, through the door on the left of Marie’s room in 3D. Every piece is instructions, carried out as you arrive.', True)]:

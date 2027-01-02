@@ -816,7 +816,7 @@ async function main(firstRoom) {
         use: () => { if (!S.collectOrgan(w.organ)) return; say(o[1]); takeAway(r, k); setTimeout(() => { if (R === r) say('Down to the laboratory with it. No. ' + w.n + ' of twenty-three. Your ledger has the chart.'); }, 6500); } })); });
     if (K && K.here && spots.bottle && HOUSEHOLD.keeping() && K.here(houseName(r.id))) out.push(stand3(r, SAY, { k: 'herbottle', at: spots.bottle, h: 0.13, shape: 0.5, pics: [['assets/house/vial-prussian.png?v=3d1', 0, 0, 1, 1]], label: 'Her potion bottle, full, the cork in',
       use: () => { const t = K.coax('potion'); if (t) say(t); if (!K.here(houseName(r.id))) takeAway(r, 'herbottle'); } }));
-    if (r.id === 'bath') plumbing(r, SAY, out); if (r.id === 'wing') lodgers(r, SAY, out); if (r.id === 'kitchen') kitchen(r, SAY, out); if (r.id === 'glass') glasshouse(r, SAY, out); if (r.id === 'lab') laboratory(r, SAY, out); if (r.id === 'celkitchen') r.works = Object.assign(r.works || {}, { icecup }); if (r.id === 'tunnels') tunnels(r, SAY, out); if (r.id === 'private') sheeted(r, SAY, out); if (r.id === 'pantry') { daily(r, SAY, out, 'slate', 3); standing(r, 'bin'); } if (spots.ball) ballFog(r, spots.ball); if (spots.story) story(r, spots.story); if (spots.press) out.push(press(r, SAY, spots.press));
+    if (r.id === 'bath') plumbing(r, SAY, out); if (r.id === 'wing') lodgers(r, SAY, out); if (r.id === 'kitchen') kitchen(r, SAY, out); if (r.id === 'glass') glasshouse(r, SAY, out); if (r.id === 'waiting') nancy(r, SAY); if (r.id === 'lab') laboratory(r, SAY, out); if (r.id === 'celkitchen') r.works = Object.assign(r.works || {}, { icecup }); if (r.id === 'tunnels') tunnels(r, SAY, out); if (r.id === 'private') sheeted(r, SAY, out); if (r.id === 'pantry') { daily(r, SAY, out, 'slate', 3); standing(r, 'bin'); } if (spots.ball) ballFog(r, spots.ball); if (spots.story) story(r, spots.story); if (spots.press) out.push(press(r, SAY, spots.press));
     return out;
   }
 
@@ -1059,6 +1059,16 @@ async function main(firstRoom) {
   /* the icebox, standing open: a picture with a button over each thing in it, and the thing itself to turn in your hand. What is in it changes on Mondays and Thursdays (Marie, 31 Dec: "a couple of times a week") */
   /* ---------- the glasshouse's working things (1 Jan 2027): watering, feeding and misting, the seeds in the tray, the lantern for the tunnels, and the great arm. Kept in `pec-glass`, as the
      picture glasshouse kept them: { w: day watered, f: day fed, sown: [[seed, day sown], ...] }. Nothing dies; plants only sulk. ---------- */
+  /* Nancy (2 Jan): her lids click shut and open every few seconds, her bell is answered, and if you stand close you can just hear the heart in her, in time with nothing else in the room */
+  function nancy(r, SAY) {
+    const { tone, noise } = HOUSEHOLD, W = r.works = {}, quiet = calm || still, tm = r.timers = [], later = (f, ms) => tm.push(setTimeout(() => { if (R === r) f(); }, ms)); let rung = 0;
+    const blink = (ms = 150) => { if (!r.loose['lids-shut']) return; r.show('lids-shut'); noise(0.02, 3400, 0.012); later(() => { r.show('lids-open'); noise(0.02, 2600, 0.012); }, ms); };
+    if (!quiet) (function again() { later(() => { blink(); if (Math.random() < 0.25) later(() => blink(), 420); again(); }, 3200 + Math.random() * 5200); })();
+    const says = w => { blink(320); [0, 70, 140, 210].forEach((t, i) => later(() => noise(0.025, 1500 + i * 260, 0.03), t)); later(() => say(w), quiet ? 0 : 260); };
+    W.bell = () => { tone(2093, 1.6, 'sine', 0.05); tone(4186, 0.9, 'sine', 0.02); rung++; says(rung % 7 === 3 ? '“The doctor will see you shortly.” She says it a little slower this time.' : rung % 7 === 5 ? '“The doctor has seen you. The doctor is thinking about it.”' : rung % 7 === 0 ? 'She can do this all day. I’ve watched. It was a good day.' : '“The doctor will see you shortly.”'); };
+    W.nancy = () => says(pick('nancy', ['Nancy. She’s never late, she’s never ill, and she’s never once asked where I trained.', 'Wax and clockwork. Wind her twice a day. If you only wind her once, she says “The doctor will see you,” and stops, and people find it upsetting.', 'Stand close to her. Closer. That isn’t the clockwork.', 'It’s a real one. It’s in a jar, it’s quite happy, and it keeps better time than I do. Don’t ask whose. She doesn’t like it.']));
+    const at = Y([-2.5, 0, 1.2]), thump = () => { const d = Math.hypot(pos.x - at.x, pos.z - at.z), g = Math.max(0, 1 - Math.max(0, d - 0.95) / 0.75); if (g > 0 && !document.hidden) { tone(52, 0.16, 'sine', 0.11 * g, 38); later(() => tone(46, 0.14, 'sine', 0.075 * g, 34), 190); } later(thump, 1000); }; later(thump, 900);
+  }
   function glasshouse(r, SAY, out) {
     const gs = HOUSEHOLD.kept('pec-glass'), save = () => HOUSEHOLD.keep('pec-glass', gs), S = r.info.spots, { tone, noise, water } = HOUSEHOLD, W = r.works = {}, quiet = calm || still, tm = r.timers = [], later = (f, ms) => tm.push(setTimeout(() => { if (R === r) f(); }, ms)), today = Math.floor(Date.now() / 864e5), thirsty = () => !gs.w || today - gs.w >= 2;
     // the arm: it sways a little when you come in and now and then after; touched, it makes a grab
@@ -1237,7 +1247,7 @@ async function main(firstRoom) {
   }
   const rattle = () => { creak(); };
   const lampLine = (s, lit, out) => () => { const K = window.PeculiariumKeeping, t = K && K.here && HOUSEHOLD.keeping() && K.here(houseName(R.id)) ? K.coax('lamp') : null; if (t) { say(t); return; } set(s, R.on[s] > 0 ? 0 : 1); say(R.on[s] > 0 ? lit : out); };
-  const LINES = linesFor({ R: () => R, works: k => { const f = R && R.works && R.works[k]; if (f) f(); return !!f; }, set, say, pick, chord, chirp, lampLine, woke: () => woke, ...HOUSEHOLD, step: k => through(k, R.spec.doors[k]) });
+  const LINES = linesFor({ R: () => R, works: k => { const f = R && R.works && R.works[k]; if (f) f(); return !!f; }, set, say, pick, chord, chirp, lampLine, woke: () => woke, ...HOUSEHOLD, step: k => through(k, R.spec.doors[k]), stepTo: (k, d) => through(k, d), has: k => !!house.rooms[k] });
   if (!window.PeculiariumSay) window.PeculiariumSay = t => say(t);          // the bar cart's bottles speak through it
   const DOORWORDS = { refuge: 'Under Archway Street…', refuge1871: 'The winter of 1871…', beyond: 'Back into the snow…', street1871: 'Up into the snow…', seance: 'The bookcase swings back on its hinge…', astro: 'Up the tower stair…', occult: 'The chain falls loose for you. The case swings back…', society: 'The cupboard swings out from the wall…', attic: 'Up the ladder…', penelope: 'Penelope’s room…', bath: 'Into the bathroom…', wing: 'Into the Lodger Wing…', library: 'Into the library…', map: 'Into the map room…', music: 'Into the music room…',  hall: 'Through the door…', parlor: 'Into the parlor…', land: 'Up the stairs…', out: 'Out to the street…', lab: 'Down to the cellar…' };
   function taps(r) {
@@ -1674,7 +1684,9 @@ const HUNG = {
   sil: ['A silhouette in an oval frame', ['I don’t know who this is. They came with the frame. I hadn’t the heart to turn them out.', 'Two minutes with the scissors, and it’s the nose that lasts.', 'I bought this one for the frame. Lately it’s begun to look like family.']]
 };
 const hung = (...kinds) => Object.fromEntries(kinds.map(k => ['hung-' + k, HUNG[k]]));
-function linesFor(h) {
+const CABINET = ['wonders', 'books', 'censer', 'chalice', 'coral', 'crystal', 'egg', 'kapala', 'lungs', 'mandrakes', 'meteorites', 'nest', 'ostrich', 'owl', 'phials', 'phrenology', 'shells', 'skulls', 'waxhand', 'waxhead', 'wetjars'];      // the cabinet of wonders stands in two rooms and says the same in both
+function linesFor(h) { const L = allLines(h); CABINET.forEach(k => { if (!L.surgery[k] && L.private[k]) L.surgery[k] = L.private[k]; }); return L; }
+function allLines(h) {
   const dose = i => { const id = ['wake', 'sleep', 'forget', 'nightshade'][i], w = 'Her restoratives. One to wake, one to sleep, one to forget she needs the other two. This is the ' + ['first', 'second', 'third', 'one she won’t talk about'][i] + '.'; if (window.PeculiariumPotion) window.PeculiariumPotion(id, w); else h.say(w); };
   const { R, set, say, pick, chord, chirp, lampLine, woke } = h, note = (type, m, dur, vol, o) => { const P = window.PeculiariumMusic; P.voice(type, P.mtof(m), dur, vol, o); };
   const frame = (t, u) => window.__pbOpen ? say('(Test copy) In the real house this opens: ' + t.toLowerCase() + '.') : h.frame(t, u);
@@ -2288,10 +2300,72 @@ function linesFor(h) {
       window: ['The window', ['Down there, the cab rank, and a boy selling the late edition. She’s usually in it.']],
       curtain: ['Pink curtains', ['Pink. Penelope says it’s salmon. It’s pink.']]
     }; })(),
+    // Petunia's practice (2 Jan 2027; tools/waiting_bake.py, surgery_bake.py): the words are drafts for Marie. Nancy's name and her heart are Marie's: "a real human heart inside her, in a jar, attached to her clockwork. Stand close and you can just hear it"
+    waiting: {
+      nancy: ['Nancy, the receptionist: wax, clockwork and brass, in a plum silk gown', () => act('nancy', 'Nancy. She’s never late, she’s never ill, and she’s never once asked where I trained.')],
+      bell: ['A brass bell on the desk', () => act('bell', '“The doctor will see you shortly.”')],
+      card: ['A card on the desk: The doctor will see you shortly', ['It’s said that since 1911. I stand by it.', 'Shortly is a matter of opinion. I take the long view.']],
+      ledger: ['The appointment book, open', ['The last name in it is from March of 1911. He’s over there, under the sheet.', 'Nancy writes everything down. Most of it is the same line.']],
+      inkwell: ['An inkwell', ['She never runs dry. I’ve never filled it. I’d rather not know.']],
+      desk: ['The reception desk', ['Mahogany. There’s a drawer on her side that she won’t let me open.']],
+      desklamp: ['A green glass desk lamp', lampLine('lamp', 'On. She doesn’t need it. It’s for the look of the thing.', 'Out. She’ll carry on writing. She always does.')],
+      pendant: ['Two white glass lamps', lampLine('electric', 'Electric, for the patients. It makes everyone look a little unwell, which helps.', 'Out. Mind the gentleman’s feet.')],
+      chairs: ['A row of bentwood chairs', ['Sit down. Everyone does, sooner or later.', 'Bentwood. Light, strong, and nobody’s ever been comfortable in one. I find it thins them out.']],
+      patient: ['Somebody under a dust sheet, in a bowler hat', ['He had an appointment at three. I don’t like to wake him.', 'I wouldn’t lift that. He’s been very patient.', 'You can’t rush these things. He hasn’t.']],
+      serving: ['An enamelled sign: NOW SERVING 4', ['Number four. It was number four yesterday, too. It was a complicated number four.']],
+      tickets: ['A ticket machine, one ticket showing: 90', ['You’re number ninety. Take it, people like something to hold.', 'Eighty-six to go. Have you brought a book?']],
+      adverts: ['Framed advertisements: a nerve tonic, an embrocation, a soothing syrup', ['The tonic’s mine. It works on the nerves. It doesn’t work for them.', 'The soothing syrup was mostly morphine. It did what it said. That was the trouble with it.', 'Dr. Willard’s. I bought the stock when he died. He’d been rubbing it on.']],
+      clock: ['A wall clock, stopped', ['Stopped a little after four. Nobody had anywhere to be, so I left it.', 'People kept looking at it. Now they look at me.']],
+      wrongplate: ['A label on the door at the end: NOT THIS ONE', ['It says what it means. Nobody listens to a label.']],
+      wrongdoor: ['The door marked NOT THIS ONE', () => { h.tone(120, 1.4, 'sine', 0.05, 60); say('Well, I did say.'); setTimeout(() => { location.href = 'lab/sandbox.html'; }, 1100); }],
+      hatstand: ['A hat stand', ['One hat and one umbrella. Two people came in. I’ve decided not to count.']],
+      hats: ['A bowler hat and an umbrella', ['Left behind. They so often leave something behind. I have shelves for it.']],
+      plant: ['A dead aspidistra', ['They told me you couldn’t kill one. I do like a challenge.', 'Nancy waters it. It’s the thought.']],
+      spittoon: ['A brass spittoon', ['It’s clean. It’s a point of pride, and a low one.']],
+      radiator: ['A radiator', ['It knocks. I say “next, please,” and nobody ever comes in.'], () => h.tone(400, 0.1, 'square', 0.02)],
+      etagere: ['A stand of shelves, for the waiting public', ['Something to look at while you wait. It does cut down the waiting. People tend to go.']],
+      jars: ['Organs in jars', ['Former patients. Some of their best features.', 'None of these were the thing that was wrong with them. I checked. Afterwards.']],
+      magazines: ['A pile of old magazines', ['The newest is from 1934. Somebody’s torn the ending out of every story. I think it’s Nancy.']],
+      phrenology: ['A china head, mapped in blue', ['Find the bump for patience and press it.']],
+      waxheads: ['A wax head, half of it laid open', ['People ask if it hurts. She’s wax. Then they ask if it’ll hurt them, and I say look at the nice clock.']],
+      moulages: ['Wax casts of complaints, each on its board', ['Real complaints, cast in wax. None of them are about me. Those are in a drawer.', 'A baker’s rash, a dancer’s foot, a sailor’s regrets.']],
+      window: ['The window on the street', ['The other practices have a queue. I have a window.']]
+    },
+    surgery: {
+      waxlady: ['A glass case with a wax lady in it, asleep in her pearls and opened from throat to hip', ['They made them in Florence, so that gentlemen could learn what’s inside a woman without having to ask one.', 'She comes apart in seven layers. She never complains, and she never wakes up. I find the second part restful.', 'Her hair’s real. So are the pearls. Everything else is beeswax and somebody’s long afternoons.']],
+      vanitas: ['A bust under a glass dome: half a beauty, half her own skull', ['You’re meant to look at her and think about your sins. I look at her and think the left side could do with more rouge.', 'That’s everyone you’ve ever met, if you could see round the corner.']],
+      votives: ['Wax hands, feet, hearts and a head, hung on strings', ['You hung up a wax foot and prayed for your foot. They’ve done it since before there were doctors. It worked about as well.', 'From a chapel that was being pulled down. Somebody had to take them. They still turn a little when nobody’s in.']],
+      skeleton: ['A skeleton on a stand', ['My first assistant. He’s lost weight.', 'Every bone’s labelled on the inside, where it’s no use to anyone.']],
+      flayed: ['A wax man with no skin, one arm raised', ['All muscle. He’s waving. He’s been waving since 1840 and nobody’s had the heart to wave back.']],
+      veinman: ['A white figure with every vein and artery laid on it', ['Red going out, blue coming home. It’s the only map of a person I’ve ever really trusted.']],
+      torso: ['A painted torso, all its works showing', ['Papier-mâché, from Paris. You can take out every piece and put it back. I had one piece left over, and I’ve never liked to say.']],
+      manikin: ['A tiny ivory figure in a velvet box', ['Three hundred and fifty years old, and she opens. You pointed to where it hurt, so that you needn’t say the word aloud.']],
+      moulages: ['Wax casts of complaints, each on its board', ['The teaching collection. I could tell you what each of them is. I couldn’t tell you what to do about it.', 'Wax keeps better than patients.']],
+      couch: ['An examining couch, half under a sheet', ['Lie back. Everyone relaxes in the end.', 'Horsehair and oxhide. The straps came off in 1920. People found them discouraging.']],
+      instruments: ['A glass cabinet of instruments', ['Two hundred instruments, all clean, all sharp, and I could use perhaps nine of them on purpose.', 'That one’s for stones. That one’s for getting the other one out.']],
+      greateye: ['A model eye as big as a cabbage, a quarter of it lifted out', ['It doesn’t follow you round the room. I had it seen to.']],
+      casejars: ['A brain and three more, in jars', ['Second opinions.']],
+      washstand: ['A basin and a slab of marble', ['I wash before and after. In 1861 that made me peculiar. Now they all do it, and not one of them has written to apologise.']],
+      bottles: ['Bottles along the sill', ['“Tonic.” “Not This.” One has no label at all. That’s the one that works.']],
+      desk: ['The doctor’s desk', ['It’s very tidy. That’s how you can tell it isn’t used.']],
+      casebook: ['A casebook, open', ['“Patient feels well.” I’ve underlined it. It only happened the once.']],
+      desklamp: ['A desk lamp, and the plate lit up beside it', lampLine('lamp', 'On. And there’s the hand.', 'Out. It was a nice hand.')],
+      viewbox: ['An X-ray of a hand, lit from behind', ['Mine. Count the fingers, then don’t mention it.', 'Atticus won’t have his done. He says he’d rather be surprised.']],
+      deskchair: ['The doctor’s chair', ['I sit here and look as though I know. That’s most of medicine.']],
+      waxhead2: ['A wax head on a stand, half asleep and half laid open', ['She has a sister in the waiting room. They don’t speak.']],
+      phrenology2: ['A china head, mapped in blue', ['This one’s numbered, so you can look up what’s wrong with you and be wrong in more detail.']],
+      eyechart: ['An eye chart', ['Read me the bottom line. Go on, slowly. … Yes. I’d move my foot.']],
+      diploma: ['A diploma, framed', ['“May call herself a Doctor, provided nobody checks.” Nobody has.', 'I wrote it myself. The Latin’s better than theirs.']],
+      prints: ['Pictures: signs, wounds, hearts and hands', ['The old charts. Wrong about nearly everything, and so much better drawn.']],
+      pendant: ['A green-shaded lamp over the glass case', lampLine('electric', 'There she is.', 'Out. She’s used to it.')],
+      radiator: ['A radiator', ['Cold. It keeps the specimens honest.'], () => h.tone(400, 0.1, 'square', 0.02)],
+      window: ['The window on the street', ['Frosted, lower down. People don’t like to see what they’re in for.', 'They look up as they go by. Then they walk a little faster.']]
+    },
     hall: {                                                                 // the hall's own lines, as they are in rooms.js; dining's are new (drafts for Marie, in house.json)
       coats: ['The hall stand: a black coat, an opera cape and a tall hat', ['My second-best coat. The best one is at the cleaner’s, for reasons.', 'The cape is for the opera, and for nights when I want to be looked at. Most nights.', 'Don’t touch the hat. There’s a hatpin in it, and the hatpin has opinions.']],
       rules: ['The house rules, framed', () => h.card('House rules', RULES.map(r => [r]), { list: 'ol', foot: 'P. Pickman, landlady' })],
       book: ['The visitors’ book, open on its stand', () => h.members().then(c => h.card('The visitors’ book', c.map(x => [x.label]), { list: 'ul', head: c.length ? 'Signed in this season:' : 'No names yet. The ink’s fresh.', foot: 'Members whose cups are on the shelf are listed here, the way they chose to be shown. Private cups stay private.' }))],
+      ...(h.has && h.has('waiting') ? { frontdoor: ['The front door', () => h.card('The front door', [['Out to the front steps', () => h.step('frontdoor')], ['Round to the side door: P. Pickman, Physician', () => h.stepTo('frontdoor', { to: 'waiting', at: 'door', label: 'The side door' })]], { list: 'ul', head: 'Mind the step. It’s been there since 1852 and it’s never once moved out of the way.' })] } : {}),
       umbrella: ['An umbrella stand, with a sword-stick in it', ['Two umbrellas and a cane. The cane has a blade in it. This is Boston; it rains, and people follow you.']],
       cupboard: ['The china cupboard', () => h.members().then(c => { const all = ['Every member’s cup comes down here when they’re not using it. The good china, and the Society.', 'Glass doors, so everyone can see who’s in the house.'].concat(c.slice(0, 12).map(x => 'A cup marked ' + x.label + '. ' + pick('hcup', ['One of ours.', 'They come down for tea when the house is quiet.', 'Not yours, I suspect. Put it back.']))); say(pick('china', all)); })],
       plate: ['A brass plate: Lantern & Lancet', () => { if (h.may('society')) { h.scrape(); h.step('plate'); } else say('The plate is loose, and warm. Behind it, something clicks, and stops. Members only.'); }],
@@ -2315,7 +2389,7 @@ function flatRoom(id, why) {
   const pick = (k, l) => { said[k] = (said[k] == null ? Math.floor(Math.random() * l.length) : said[k] + 1) % l.length; return l[said[k]]; };
   Object.keys(spec.lamps || {}).forEach(k => { on[k] = 1; });
   const set = (k, v) => { on[k] = v; const n = Object.keys(on).filter(x => on[x] > 0).length / Math.max(1, Object.keys(on).length); pic.style.filter = 'brightness(' + (0.3 + 0.7 * n).toFixed(2) + ')'; };
-  const lines = linesFor({ R: () => ({ on }), set, say, pick, chord() {}, chirp() {}, woke: () => false, lampLine: (k, lit, out) => () => { set(k, on[k] > 0 ? 0 : 1); say(on[k] > 0 ? lit : out); }, ...HOUSEHOLD, step: k => { const d = spec.doors[k]; location.href = d.to ? 'lab/house.html?room=' + d.to + '&from=' + d.at : 'index.html?room=' + d.page; } })[id] || {};
+  const lines = linesFor({ R: () => ({ on }), set, say, pick, chord() {}, chirp() {}, woke: () => false, lampLine: (k, lit, out) => () => { set(k, on[k] > 0 ? 0 : 1); say(on[k] > 0 ? lit : out); }, ...HOUSEHOLD, has: k => !!house.rooms[k], stepTo: (k, d) => { location.href = 'lab/house.html?room=' + d.to + '&from=' + d.at; }, step: k => { const d = spec.doors[k]; location.href = d.to ? 'lab/house.html?room=' + d.to + '&from=' + d.at : 'index.html?room=' + d.page; } })[id] || {};
   const box = document.createElement('div'); box.id = 'pb-flat'; const pic = document.createElement('img'), views = document.createElement('div'), things = document.createElement('div');
   views.className = 'pb-views'; things.className = 'pb-things'; things.setAttribute('role', 'group'); things.setAttribute('aria-label', 'Things in the room');
   const btn = (label, fn, into) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.addEventListener('click', fn); into.append(b); return b; };

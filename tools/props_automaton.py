@@ -87,6 +87,7 @@ def settle(b, keep, levels):
     if levels: ob.modifiers.new('s', 'SUBSURF').levels = levels; bpy.ops.object.modifier_apply(modifier='s')
     return ob
 
+LIDS = {'open': [], 'shut': []}                                              # her two sets of lids, for a page that makes her blink: show one or the other
 def head(b, C, R, J, wax_, look=(.12, .03), lids=None):
     """the painted head with its eyes and lashes. Returns the objects and a ray from in front"""
     import face_hair as FH
@@ -99,6 +100,7 @@ def head(b, C, R, J, wax_, look=(.12, .03), lids=None):
         e.rotation_euler = (look[1], 0, look[0]); e.location = c; bpy.context.view_layer.update(); o.append(e); et = BVHTree.FromPolygons([e.matrix_world @ v.co for v in e.data.vertices], [tuple(p.vertices) for p in e.data.polygons]); lat = 1. if c.x > 0 else -1.
         U, Lw = FH.lid_edges(tree, et, np.array(c), r, lat); seg = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(U, axis=0), axis=1))]); at = lambda P, u: np.array([np.interp(u * seg[-1], seg, P[:, k]) if P is U else np.interp(u, np.linspace(0, 1, len(P)), P[:, k]) for k in range(3)])
         o += [CH.tube([tuple(p) for p in U[3::3]], [.0002, .0005, .00055, .0004], liner, 5, 'lidline')]
+        n0 = len(o)
         if lids:                                                             # her lids are plates: each swings on two pins, in a slot cut under the brow
             plate, br_, dk_ = lids; cast = lambda x, z, d: (lambda h: Vector(h[0]) + Vector((0, -d, 0)) if h[0] else Vector((x, float(U[0][1]), z)))(tree.ray_cast(Vector((x, -.5, z)), Vector((0, 1, 0)))); pu = lambda u: at(U, min(1, max(0, u))); hi_ = lambda u: .0012 + .0108 * math.sin(PI * (.04 + .92 * u)) ** .75
             o.append(PC._grid('lidplate', 26, 8, lambda u, v: (lambda e: cast(e[0], e[2] + .0004 + (hi_(u) - .0004) * v, .0006 + .0011 * math.sin(PI * min(1, .12 + v * .88)) ** .5))(pu(.03 + .94 * u)), plate, thick=.0008, out=(0, -1, 0)))
@@ -106,6 +108,17 @@ def head(b, C, R, J, wax_, look=(.12, .03), lids=None):
             for u_, dx_ in ((.0, -.0016), (1., .0016)): e = pu(u_); h = cast(e[0] + lat * dx_, e[2] + .0012, .0008); o += [PM.ico(.00165, tuple(h), br_, 2, (1, .7, 1)), PM.rod(tuple(h + Vector((-.0011, -.0012, -.0005))), tuple(h + Vector((.0011, -.0012, .0005))), .00022, dk_, 4)]
         for i in range(30):                                                  # real hair, set one at a time into the wax
             u = .1 + .9 * i / 29; p = at(U, u); L_ = .0078 * (.5 + .5 * min(1, u / .55)) * (1 + .16 * math.sin(i * 2.4)); sd = math.radians(-26 + 88 * u); fw = np.array((lat * math.sin(sd) * .8, -1., 0)); P = [p, p + fw * L_ * .5 + np.array((0, 0, -.06 * L_)), p + fw * L_ * .88 + np.array((0, 0, .22 * L_)), p + fw * L_ * 1.05 + np.array((0, 0, .6 * L_))]; o.append(CH.tube(CH.smooth([tuple(q) for q in P], 3), [.00021, .00018, .00013, .00005], lash, 4, 'lash'))
+        if lids:
+            LIDS['open'] += o[n0:]; n1 = len(o); eye_y = lambda x, z: (lambda h: h[0].y if h[0] else 9.)(et.ray_cast(Vector((x, -.5, z)), Vector((0, 1, 0)))); skin_y = lambda x, z: (lambda h: h[0].y if h[0] else 9.)(tree.ray_cast(Vector((x, -.5, z)), Vector((0, 1, 0))))
+            lo_ = lambda u: at(Lw, min(1, max(0, (u - .02) / .96))); face_ = lambda x, z, d: Vector((x, min(eye_y(x, z), skin_y(x, z)) - d, z))
+            memo = {}
+            def shut(u, v):                                                 # one clean curve from the slot to the lower lid: the front of whatever is behind it, with the hollows bridged
+                e = pu(.03 + .94 * u); f = lo_(.03 + .94 * u); zt, zb = e[2] + hi_(u), f[2] - .0002; k = round(u, 4)
+                if k not in memo: Y_ = [min(eye_y(e[0], zt + (zb - zt) * a), skin_y(e[0], zt + (zb - zt) * a)) for a in np.linspace(0, 1, 15)]; memo[k] = [min([Y_[c]] + [Y_[a] + (Y_[b_] - Y_[a]) * (c - a) / (b_ - a) for a in range(c) for b_ in range(c + 1, 15)]) for c in range(15)]
+                return Vector((e[0], float(np.interp(v * 14, range(15), memo[k])) - .0008 - .0009 * math.sin(PI * min(1, .1 + v * .8)) ** .5, zt + (zb - zt) * v))
+            o.append(PC._grid('lidshut', 26, 14, shut, plate, thick=.0008, out=(0, -1, 0))); o.append(CH.tube([tuple(shut(u, .985) + Vector((0, -.0005, 0))) for u in np.linspace(.02, .98, 22)], [.00036] * 3, br_, 5, 'lidrim')); o.append(CH.tube([tuple(cast(pu(.03 + .94 * u)[0], pu(.03 + .94 * u)[2] + hi_(u) + .0003, .0003)) for u in np.linspace(0, 1, 26)], [.00055] * 3, dk_, 5, 'lidslot'))
+            for i in range(30): u = .05 + .9 * i / 29; p = np.array(shut(u, .99)); L_ = .0078 * (.5 + .5 * min(1, u / .55)) * (1 + .16 * math.sin(i * 2.4)); sd = math.radians(-26 + 88 * u); fw = np.array((lat * math.sin(sd) * .8, -1., -.42)); o.append(CH.tube(CH.smooth([tuple(p), tuple(p + fw * L_ * .5), tuple(p + fw * L_ * .9 + np.array((0, 0, .1 * L_))), tuple(p + fw * L_ * 1.1 + np.array((0, 0, .34 * L_)))], 3), [.00021, .00018, .00013, .00005], lash, 4, 'lash'))
+            LIDS['shut'] += o[n1:]
         for i in range(13): u = .25 + .72 * i / 12; p = at(Lw, u); L_ = .0031 * (1 + .2 * math.sin(i * 3.1)); sd = math.radians(-15 + 60 * u); fw = np.array((lat * math.sin(sd) * .8, -1., -.5)); o.append(CH.tube([tuple(p), tuple(p + fw * L_ * .6), tuple(p + fw * L_ + np.array((0, 0, -.0006)))], [.00014, .0001, .00005], lash, 4, 'lash'))
     return o, tree
 
@@ -226,7 +239,7 @@ def throat(hd, zn, brass, steel, o):
         g = GL.turn([(.7, 0, 1), (.93, 0), (.985, h * .2), (1., h * .5), (.985, h * .8), (.93, h * .96), (.7, h * .96, 1)], (0, 0, 0), brass if k % 2 == 0 else steel, 48 if DET[0] else 28, 2, 'neckring'); f = .95 if k % 2 == 0 else .88; g.matrix_world = Matrix.Translation((cx, cy, z0 + h * k)) @ Matrix.Diagonal((rx * f, ry * f, 1, 1)); o.append(g)
     for a in (-2.2, -PI / 2 + .0, -.94): o.append(PM.rod((cx + rx * .9 * math.cos(a), cy + ry * .9 * math.sin(a), z0 + h * 2.5), (cx + rx * 1.02 * math.cos(a), cy + ry * 1.02 * math.sin(a), z0 + h * 2.5), .0032, brass, 10))
 
-def receptionist(loc=(0, 0, 0), ang=0., texdir=None, seed=11):
+def receptionist(loc=(0, 0, 0), ang=0., texdir=None, seed=11, blink=False):
     """the whole figure: seated at `loc` (her seat), facing -y turned by `ang`. Her desk top belongs .255 above the seat, its near edge about .2 in front"""
     texdir = texdir or PM.TEX; T = gen_textures(); rn = random.Random(seed); random.seed(seed); b, C, R, J0 = figure(posing); A = b.arm.pose.bones; J = {n: A[n].head.copy() for n in ('neck01', 'head', 'upperarm01.L', 'upperarm01.R', 'lowerarm01.L', 'lowerarm01.R', 'wrist.L', 'wrist.R')}; tipR = (A['finger1-3.R'].tail + A['finger2-3.R'].tail) / 2; kn = A['finger2-1.R'].head.copy(); ez = C[0].z; SEAT = .767; HS = 1.17
     big = {q: (lambda p, w=J['wrist.' + q]: w + (p - w) * HS + Vector((0, 0, .009))) for q in 'LR'}; FJ = {(q, k): [big[q](A['finger%d-%d.%s' % (k, j, q)].head.copy()) for j in (1, 2, 3)] + [big[q](A['finger%d-3.%s' % (k, q)].tail.copy())] for q in 'LR' for k in range(1, 6)}; tipR = big['R'](tipR)          # her hands a size larger than life, as showroom figures had them: they have to be seen from the back of a crowd
@@ -241,7 +254,7 @@ def receptionist(loc=(0, 0, 0), ang=0., texdir=None, seed=11):
     hd = part('autohead', lambda p, a, l: p.z > J['neck01'].z - .03 and abs(p.x) < .11 and a < .3, 2); project_uv(hd, 0, ez); hd.data.materials.clear(); hd.data.materials.append(wax_); hands = part('autohands', lambda p, a, l: l > .6 and p.y < -.17, 2 if DET[0] else 1); DET[0] or PM.few(hands, 6000); hands.data.materials.clear(); hands.data.materials.append(waxh)
     for v in hands.data.vertices: q = 'R' if v.co.x < 0 else 'L'; v.co = big[q](v.co)
     o_joint = articulate(hands, FJ, {q: (big[q](J['wrist.' + q]), (J['wrist.' + q] - J['lowerarm01.' + q]).normalized()) for q in 'LR'}, brass, steel); jaw(hd, ez, wax_, brass, o_joint); throat(hd, zn0 := J['neck01'].z, brass, steel, o_joint)
-    b.obj = hd; E, tree = head(b, C, R, J, wax_, lids=(mat('waxlids', (.62, .36, .3), rough=.38, coat=.2), brass, mat('lidslot', (.02, .01, .01), rough=.8))); hair = imgmat('mohair', strands(os.path.join(texdir, 'auto-hair.png'), (96, 66, 46)), .5, 0.); hair.node_tree.nodes['Principled BSDF'].inputs['Sheen Weight'].default_value = .3; o = [hd, hands] + o_joint + E + wig(tree, ez, hair, mat('mohairunder', (.05, .027, .015), rough=.7), rn, J['neck01'])
+    LIDS['open'].clear(); LIDS['shut'].clear(); b.obj = hd; E, tree = head(b, C, R, J, wax_, lids=(mat('waxlids', (.62, .36, .3), rough=.38, coat=.2), brass, mat('lidslot', (.02, .01, .01), rough=.8))); hair = imgmat('mohair', strands(os.path.join(texdir, 'auto-hair.png'), (96, 66, 46)), .5, 0.); hair.node_tree.nodes['Principled BSDF'].inputs['Sheen Weight'].default_value = .3; o = [hd, hands] + o_joint + E + wig(tree, ez, hair, mat('mohairunder', (.05, .027, .015), rough=.7), rn, J['neck01'])
     # the gown: cut to the body underneath, over stays
     bo = part('bodice', lambda p, a, l: .955 < p.z < J['neck01'].z - .012 and a < .62, 0); bm = bmesh.new(); bm.from_mesh(bo.data)
     for _ in range(14): bmesh.ops.smooth_vert(bm, verts=[v for v in bm.verts if not v.is_boundary], factor=.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
@@ -282,4 +295,5 @@ def receptionist(loc=(0, 0, 0), ang=0., texdir=None, seed=11):
     DET[0] or PM.few(hd, 9000)
     bpy.data.objects.remove(base); M = Matrix.Translation(loc) @ Matrix.Rotation(ang, 4, 'Z') @ Matrix.Translation((0, 0, -SEAT)); bpy.context.view_layer.update()
     for q in o: q.matrix_world = M @ q.matrix_world
+    if not blink: [o.remove(q) or bpy.data.objects.remove(q) for q in LIDS['shut']]; LIDS['shut'].clear()
     return o

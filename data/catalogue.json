@@ -242,6 +242,16 @@
 "curator": true
 },
 {
+"id": "room-surgery",
+"kind": "place",
+"title": "Petunia’s surgery",
+"link": "lab/house.html?room=surgery",
+"things": [],
+"ways": [],
+"text": "Through the waiting room. A wax lady asleep in a glass case, a bust that is half skull, wax hands and hearts on strings, and the cabinet of wonders.",
+"curator": false
+},
+{
 "id": "room-attic",
 "kind": "place",
 "title": "The attic",
@@ -320,6 +330,16 @@
 "things": [],
 "ways": [],
 "text": "Off the hall, past the library doors. Peacock feathers and palms, a long table laid for ten, a dinner gong, and Lord Byron on his pedestal.",
+"curator": false
+},
+{
+"id": "room-waiting",
+"kind": "place",
+"title": "The doctor’s waiting room",
+"link": "lab/house.html?room=waiting",
+"things": [],
+"ways": [],
+"text": "Round at the side door. Nancy, a wax and clockwork receptionist with a real heart in her; a row of chairs, a patient under a sheet, and a door marked NOT THIS ONE.",
 "curator": false
 },
 {

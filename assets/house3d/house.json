@@ -1555,7 +1555,10 @@
   },
   "lab": {
    "dir": "assets/lab-baked/",
-   "glass": [0.16, 0.8],
+   "glass": [
+    0.16,
+    0.8
+   ],
    "v": "?v=2",
    "name": "The laboratory",
    "open": "lab",
@@ -1660,6 +1663,117 @@
    },
    "out": "steps",
    "bright": 1.15
+  },
+  "waiting": {
+   "dir": "assets/waiting-baked/",
+   "v": "?v=1",
+   "name": "The doctor’s waiting room",
+   "first": "door",
+   "page": "hall",
+   "wait": "Round to the side door…",
+   "lamps": {
+    "electric": "White glass lamps",
+    "lamp": "Desk lamp"
+   },
+   "lit": [
+    "electric",
+    "lamp"
+   ],
+   "doors": {
+    "door": {
+     "page": "out",
+     "label": "The side door, out to the garden path"
+    },
+    "surgerydoor": {
+     "to": "surgery",
+     "at": "door",
+     "label": "A door lettered SURGERY"
+    }
+   },
+   "arrive": {
+    "door": "door",
+    "surgerydoor": "surgerydoor"
+   },
+   "out": "door",
+   "bright": 1.3,
+   "open": true,
+   "flat": [
+    [
+     "door",
+     "From the side door"
+    ],
+    [
+     "nancy",
+     "Nancy"
+    ],
+    [
+     "chairs",
+     "The chairs"
+    ],
+    [
+     "jars",
+     "The shelves"
+    ],
+    [
+     "end",
+     "The door at the end"
+    ]
+   ]
+  },
+  "surgery": {
+   "dir": "assets/surgery-baked/",
+   "v": "?v=1",
+   "name": "Petunia’s surgery",
+   "first": "door",
+   "page": "hall",
+   "wait": "The doctor will see you now…",
+   "lamps": {
+    "electric": "Hanging lamp",
+    "lamp": "Desk lamp and X-ray box"
+   },
+   "lit": [
+    "electric",
+    "lamp"
+   ],
+   "doors": {
+    "door": {
+     "to": "waiting",
+     "at": "surgerydoor",
+     "label": "The door back to the waiting room"
+    }
+   },
+   "arrive": {
+    "door": "door"
+   },
+   "out": "door",
+   "bright": 1.3,
+   "open": true,
+   "flat": [
+    [
+     "door",
+     "From the door"
+    ],
+    [
+     "wax",
+     "The wax lady"
+    ],
+    [
+     "cabinet",
+     "The cabinet of wonders"
+    ],
+    [
+     "desk",
+     "The desk"
+    ],
+    [
+     "couch",
+     "The couch"
+    ],
+    [
+     "figures",
+     "The wax figures"
+    ]
+   ]
   }
  }
 }
