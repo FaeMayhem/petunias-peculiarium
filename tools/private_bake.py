@@ -20,6 +20,7 @@ import props_furniture as PF
 import props_vault as V
 import props_hearth as H
 import papers as PA
+import props_wunder as PW
 from PIL import Image, ImageDraw
 PI = math.pi
 
@@ -29,7 +30,7 @@ WIN = (-.1, 1.25, .8, 1.95); WT, WW, WS, WH = WIN
 DW, DH = .98, 2.2; BX = -.4                                                 # the door; the middle of the bed
 STANDS = {'door': ((.0, -3.05, 1.55), (-.25, 3.6, 1.2), 68), 'bed': ((.1, .3, 1.5), (-.4, 3.0, .95), 68), 'toilette': ((.75, -.55, 1.5), (2.6, -.45, 1.15), 66), 'wardrobe': ((.9, 1.0, 1.5), (2.5, 2.1, 1.25), 70), 'window': ((-.7, .2, 1.5), (-2.6, -.2, 1.4), 70), 'desk': ((.9, -1.75, 1.5), (1.65, -3.6, 1.05), 66), 'pip': ((-.85, -1.0, 1.5), (-2.15, -1.55, 1.35), 62)}
 TAPS = {'door': [-DW / 2 - .1, DW / 2 + .1, BY - .1, BY + .15, 0, 2.3], 'window': [LX - .1, LX + .1, WT - WW / 2, WT + WW / 2, WS, WS + WH]}
-SOLID = {'round': [[-2.1, -1.5, .26], [-1.5, -2.45, .34], [1.62, -2.72, .26], [1.62, -.45, .24]], 'box': [[BX - .95, BX + .95, 1.42, 3.6], [.82, 1.3, 3.05, 3.6], [1.95, 2.6, 1.3, 2.86], [1.4, 2.0, 2.78, 3.02], [2.04, 2.6, -1.18, .28], [2.1, 2.6, .5, 1.1], [1.0, 2.3, -3.6, -3.02], [-2.3, -1.55, -3.6, -3.1], [-2.6, -1.78, .86, 2.66], [-2.6, -2.32, -.5, .3]]}
+SOLID = {'round': [[-2.1, -1.5, .26], [-1.5, -2.45, .34], [1.62, -2.72, .26], [1.62, -.45, .24]], 'box': [[BX - .95, BX + .95, 1.42, 3.6], [.82, 1.3, 3.05, 3.6], [1.95, 2.6, 1.3, 2.86], [1.4, 2.0, 2.78, 3.02], [2.04, 2.6, -1.18, .28], [2.1, 2.6, .5, 1.1], [1.0, 2.3, -3.6, -3.02], [2.1, 2.6, -3.0, -1.34], [-2.3, -1.55, -3.6, -3.1], [-2.6, -1.78, .86, 2.66], [-2.6, -2.32, -.5, .3]]}
 FINER = (('picture', 2.2), ('label', 2.6), ('moth', 2.), ('prvquilt', 1.2), ('carpet', 1.1), ('peabone', 2.), ('toiletglass', 1.), ('lprecord', 2.), ('hidden', .2))
 EYES = [(0, -2.6, 1.5), (0, -1.0, 1.5), (.3, .6, 1.5), (-1.45, .6, 1.5), (1.1, .2, 1.5), (.9, 1.0, 1.5), (.8, 2.2, 1.5), (-1.45, 2.9, 1.5), (-.9, -2.2, 1.4), (1.1, -2.0, 1.4)]
 setup('private', (W, D, Hh), SOURCES, STANDS, TAPS, SOLID, finer=FINER, first='door', win=WIN, extra={'name': 'Petunia’s room', 'thrift': True, 'heading': 0, 'eyes': EYES})
@@ -91,14 +92,34 @@ def build():
     for k, (y, z) in enumerate(((1.42, 1.95), (2.02, 1.72), (1.42, 1.48))): hot('moths', box((.05, .5, .4), (LX + .026, y, z), fr, .01), plane_img(mothbox(k), .44, .34, (LX + .0525, y, z), (PI / 2, 0, PI / 2), name='mothcase%d' % k, rough=.5))
     cg = PC.canary_cage((-2.1, -1.5, 0), brass, mahv, 1.2); cut = [o for o in cg if any(w in (o.name + (o.data.materials[0].name if getattr(o.data, 'materials', None) and o.data.materials[0] else '')).lower() for w in ('caruso', 'canary', 'beak', 'claw', 'birdeye'))]; [bpy.data.objects.remove(o) for o in cut]; cg = [o for o in cg if o not in cut]; bpy.context.view_layer.update(); hot('cage', *cg, *PM.place(PV.pip((0, 0, 0), bone), (-2.1, -1.5, 1.22 + .118 + .005), 1.9))
     # ---- the gas: two brackets by the bed, one by the toilette; carpet; potions
-    gs = glow('glow_sconce_shade', (.86, .62, .6), (1, .68, .5), 1.7); [hot('sconce', *sconce(p, a, brass, gs, 'L_sconce%d' % k, 34)) for k, (p, a) in enumerate((((-1.95, FY, 1.9), (0, -1)), ((1.55, FY, 1.9), (0, -1)), ((RX, -1.5, 1.9), (-1, 0)), ((-1.35, BY, 1.9), (0, 1))))]
-    hot('carpet', plane_img(PV.rug(3.3, 4.3), 3.3, 4.3, (-.15, -.35, .006), (0, 0, 0), name='carpet', rough=.95)); ck = mat('corkm', (.42, .28, .15), rough=.9); LQ = lambda n, a, b: GL.liquid_m('liq-' + n, a, b); C = {'violet': ((.2, .04, .35), (.55, .3, .8)), 'green': ((.05, .3, .08), (.3, .75, .35)), 'rose': ((.45, .06, .14), (.9, .4, .5)), 'blue': ((.02, .1, .35), (.3, .5, .9)), 'amber': ((.5, .25, .03), (.9, .62, .2))}
+    gs = glow('glow_sconce_shade', (.86, .62, .6), (1, .68, .5), 1.7); [hot('sconce', *sconce(p, a, brass, gs, 'L_sconce%d' % k, 34)) for k, (p, a) in enumerate((((-1.95, FY, 1.9), (0, -1)), ((1.55, FY, 1.9), (0, -1)), ((RX, .6, 1.95), (-1, 0)), ((-1.35, BY, 1.9), (0, 1))))]
+    hot('carpet', plane_img(PV.rug(3.3, 3.55), 3.3, 3.55, (-.15, -.02, .006), (0, 0, 0), name='carpet', rough=.95)); ck = mat('corkm', (.42, .28, .15), rough=.9); LQ = lambda n, a, b: GL.liquid_m('liq-' + n, a, b); C = {'violet': ((.2, .04, .35), (.55, .3, .8)), 'green': ((.05, .3, .08), (.3, .75, .35)), 'rose': ((.45, .06, .14), (.9, .4, .5)), 'blue': ((.02, .1, .35), (.3, .5, .9)), 'amber': ((.5, .25, .03), (.9, .62, .2))}
     for k, (key, pts) in enumerate((('potion1', [(nt[0] + .13, nt[1] - .06, .69), (nt[0] + .1, nt[1] + .1, .69)]), ('potion2', [P(-.57, .38, zt_), P(-.49, .44, zt_), P(.46, .42, zt_)]), ('potion3', [(dx + .2, BY + .12, 1.11), (dx + .3, BY + .15, 1.11), (dx + .41, BY + .11, 1.11)]), ('potion4', [(LX - .02, WT - .28, WS + .005), (LX - .01, WT - .18, WS + .005), (LX - .02, WT + .3, WS + .005)]))):
         for j, p in enumerate(pts): n = list(C)[(k * 2 + j) % 5]; hot(key, *V.phial(('tall', 'round', 'tall')[j], p, LQ('prv' + n, *C[n]), ck, None, (-PI / 2 if k == 1 else 0)))
+    # ---- the Wunderkammer, and the rest of it (Marie, 1 Jan: "maximalist, and very esoteric and odd. Think witchy, think medical")
+    black = mat('blackbase', (.015, .012, .012), rough=.2, coat=.7); waxf = mat('waxflesh', (.62, .4, .27), rough=.34, coat=.35); bark = mat('rootbark', (.14, .09, .05), rough=.9, tex=T['plaster'], scale=6, amt=.6)
+    MM = {'wood': mahv, 'carve': carve, 'brass': brass, 'bone': bone, 'silver': silver, 'iron': iron, 'wax': waxf, 'black': black, 'back': mat('cabinetback', (.07, .016, .045), rough=.95, sheen=.3), 'bark': bark, 'lean': lean}
+    for k, v in PW.cabinet(MM, (RX - .02, -2.17, 0), -PI / 2).items(): hot(k, *v)
+    hot('crocodile', *PW.crocodile((-.55, 1.05, Hh - .1), (.45, -1.3, Hh - .1), iron)); fw = mat('printframe', (.035, .02, .016), rough=.3, coat=.5)
+    for k, at, f, z_ in ((3, (1.35, BY, 1.9), (0, 1), 1.), (0, (1.85, BY, 1.9), (0, 1), 1.), (6, (.88, BY, 1.9), (0, 1), .92), (4, (1.6, BY, 2.44), (0, 1), .8), (1, (-2.2, BY, 1.95), (0, 1), 1.), (2, (LX, -2.95, 1.95), (1, 0), 1.), (5, (LX, -2.42, 1.95), (1, 0), 1.), (7, (1.0, FY, 1.62), (0, -1), 1.), (4, (1.0, FY, 2.24), (0, -1), .9), (2, (-2.22, FY, 2.3), (0, -1), .8), (6, (-2.22, FY, 1.45), (0, -1), .9), (3, (LX, 2.95, 1.95), (1, 0), .95)): hot('prints', *PW.framed(k, at, f, fw, z_))
+    # the circle she stands in, chalked on the boards, and the candles round it; the altar on the strongbox
+    chalk = mat('chalkline', (.62, .6, .54), rough=1.); cx, cy = -1.5, -2.45; ring = lambda R_, n=60: [(cx + R_ * math.cos(a), cy + R_ * math.sin(a)) for a in np.linspace(0, 2 * PI, n)]; zc = .0085; hot('circle', PM.chalk_line(ring(.5), .009, chalk, 1, zc), PM.chalk_line(ring(.62), .007, chalk, 2, zc), *[PM.chalk_line([(cx + .5 * math.cos(PI / 2 + k * 4 * PI / 7), cy + .5 * math.sin(PI / 2 + k * 4 * PI / 7)), (cx + .5 * math.cos(PI / 2 + (k + 1) * 4 * PI / 7), cy + .5 * math.sin(PI / 2 + (k + 1) * 4 * PI / 7))], .006, chalk, 3 + k, zc) for k in range(7)], *[PM.glyph('☉☽☿♀♂♃♄'[k], (cx + .56 * math.cos(PI / 2 + (k + .5) * 2 * PI / 7), cy + .56 * math.sin(PI / 2 + (k + .5) * 2 * PI / 7), zc), .085, chalk, (k + .5) * 2 * PI / 7) for k in range(7)])
+    for k in range(7):
+        a = PI / 2 + k * 2 * PI / 7; x, y, hh = cx + .7 * math.cos(a), cy + .7 * math.sin(a), .05 + .045 * ((k * 3) % 4)
+        if y < BY + .55 and x < -1.5: continue
+        f_ = flame((x, y, hh + .004)); f_.visible_shadow = False; hot('floorcandles', GL.turn([(.045, 0, 1), (.04, .004), (.024, .012), (.0215, .03), (.02, hh, 1), (.012, hh - .004), (0, hh - .005, 1)], (x, y, .002), mat('blackwax', (.03, .022, .028), rough=.35, coat=.4) if k % 2 else wax, 16, 2, 'taper'), f_)
+    light('L_candle2', (cx + .35, cy + .5, .5), 20, (1, .6, .27), .2); az = .53; ax, ay = bxx, byy
+    hot('altar', PC._grid('altarcloth', 40, 24, lambda u, v: (lambda x, y: Vector((x if abs(x) < .35 else math.copysign(.352 + .006 * math.sin(y * 50), x), min(y, .24), az + .004 - max(0, abs(x) - .35) - max(0, y - .24))))((u - .5) * 1.05, -.2 + .66 * v) + Vector((ax, ay, 0)), velvet, thick=.005, out=(0, 0, 1)), PM.chalice((ax - .22, ay + .02, az + .008), silver), *PM.open_book((ax + .03, ay + .03, az + .008), PI, PM.grimoire_pages(), .13, .18), *flat_(PM.skull((ax + .24, ay - .06, az + .008), PI - .3, .74)), rod_((ax - .12, ay + .17, az + .014), (ax - .02, ay + .19, az + .014), .006, black), H.extrude([(0, -.008), (.12, 0), (0, .008)], .003, steel, (ax - .02, ay + .19, az + .014), 'xy', 'blade', .001))
+    for k, (x, y, hh) in enumerate(((-.29, -.12, .2), (-.19, -.15, .27), (.1, -.15, .24))): f_ = flame((ax + x, ay + y, az + hh + .01)); f_.visible_shadow = False; hot('altar', GL.turn([(.036, 0, 1), (.03, .005), (.02, .014), (.019, hh - .01), (.02, hh, 1), (.01, hh - .005), (0, hh - .006, 1)], (ax + x, ay + y, az + .008), wax if k % 2 else mat('redwax', (.3, .015, .02), rough=.35, coat=.4), 16, 2, 'taper'), f_)
+    H.herb_mats(T)
+    for k, (x, y, q_) in enumerate(((-.87, -2.9, 'sage'), (-.87, -2.5, 'lavender'), (-.87, .5, 'rue'), (-.87, .95, 'night'), (.87, -2.95, 'yarrow'), (.87, -2.45, 'rose'), (.87, .3, 'tansy'), (.87, .8, 'lavender'), (-1.9, 0, 'night'), (-1.5, 0, 'sage'), (1.6, 0, 'rue'), (2.0, 0, 'rose'))): hot('herbs', *H.hang(q_, (x, y, Hh - .105), .3 + .03 * (k % 3), k + 21, .05 + .03 * (k % 2), k * 1.3))
+    hot('waxface', *PW.head_wax(P(.24, .2, zt_), PI / 2 + .25 - PI, waxf, mat('waxmuscle', (.4, .06, .04), rough=.35, coat=.5), mat('waxvein', (.06, .09, .28), rough=.3), bone, mat('glasseye', (.75, .72, .66), rough=.05, coat=1.), mat('glassiris', (.06, .16, .1), rough=.05, coat=1.), black)) if False else None
     s['info'] = json.dumps({'spots': {'petunia': [-1.5, -2.45, 0, 1.78]}}); boxes_from_hot(M_, skip=('doorleaf', 'windowframe')); finish(sh, None)
 
 
 def flat_(o): return [x for q in o for x in flat_(q)] if isinstance(o, (list, tuple)) and not isinstance(o, Vector) else [o] if isinstance(o, bpy.types.Object) else []
+
+def rod_(a, b, r, m): return PM.rod(a, b, r, m, 10)
 
 def ico_(r, p, m): return PM.ico(r, p, m, 1)
 

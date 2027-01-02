@@ -1107,7 +1107,7 @@ async function main(firstRoom) {
     const side = () => { const a = Math.atan2(pos.x - mesh.position.x, pos.z - mesh.position.z) - face; return ((Math.round(a / (Math.PI / 18)) + turned) % 36 + 36) % 36; };
     const show = i => { if (i === shown || R !== r && shown >= 0) return; if (got[i] === undefined) { got[i] = null; loadImg('assets/rooms/petunia-turn/' + ('0' + i).slice(-2) + '.webp?v=2').then(im => { if (r.disposed) return; got[i] = im; if (side() === i || shown < 0) show(i); }, () => { delete got[i]; }); return; }
       if (!got[i]) return; shown = i; g.clearRect(0, 0, 600, 1080); g.drawImage(got[i], 0, 0); tx.needsUpdate = true; mesh.visible = true; draw(); };
-    r.props.push({ k: 'sheeted', mesh, at: [x, y + 0.3, 1.25], turn: true, air: 0.3, look: () => show(side()) }); let busy_ = false;
+    r.props.push({ k: 'sheeted', mesh, at: [x, y + 0.3, 1.25], turn: true, air: 0.3, tint: [0.66, 0.63, 0.62], look: () => show(side()) }); let busy_ = false;
     SAY.sheeted = ['Petunia, under a dust sheet', () => { say(pick('sheet', ['Don’t stare. I’m between gowns. The burgundy is at the dressmaker’s, being argued with.', 'A dust sheet. It’s what one wears when one is being altered.', 'Go on, walk round. Everyone does. The back is just as finished as the front.', 'If one more person says “boo” to me, I shall say it back, and I’ve had more practice.', 'I am not a ghost. The ghosts have complained about it.', 'I’m told I look like a covered birdcage. Caruso agrees. Caruso can mind his own business.']));
       if (busy_) return; if (calm || still) { turned += 6; show(side()); return; } busy_ = true; let n = 6; (function step() { if (R !== r) return; if (!n--) { busy_ = false; return; } turned++; show(side()); setTimeout(step, 110); })(); }];
     out.push({ k: 'sheeted', id: 'sheeted', box: new THREE.Box3().setFromPoints([Y([x - 0.28, y - 0.28, z]), Y([x + 0.28, y + 0.28, z + h])]) }); show(side());
@@ -1961,6 +1961,33 @@ function linesFor(h) {
       cage: ['A birdcage with a very small skeleton in it', () => { h.tone(1800, 0.15, 'sine', 0.03); setTimeout(() => h.tone(2100, 0.15, 'sine', 0.03), 180); say('Pip. He still sings, on the anniversary. Don’t ask which anniversary.'); }],
       chaise: ['A chaise longue in wine velvet', ['For thinking. You’d be surprised how much of it I do lying down.']],
       poe: ['A book left face down: Poe', ['Poe: Tales of Mystery and Imagination. I keep him face down so he can’t see what I get up to.']],
+      wonders: ['A cabinet of wonders, floor to ceiling', ['My Wunderkammer. The Germans have a word for it. They’ve a word for what it does to the floorboards, too.', 'Other girls had dolls. I had a hinge, a key, and a great many questions.', 'Look with your eyes. Some of it looks back, so be civil.']],
+      crocodile: ['A stuffed crocodile, hung from the ceiling', ['Every proper cabinet has a crocodile on the ceiling. Nobody remembers why. I think it was to keep the apothecary humble.', 'He’s been up there since 1874. I’ve never caught him moving. I have caught him having moved.']],
+      prints: ['Pictures: signs, wounds, moons and hands', ['The one full of knives is for surgeons. It shows you every wound there is, all on one man, and he still looks only mildly put out.', 'The stars rule the parts of the body. The knees are Capricorn’s. I’ve never had a knee thank me for knowing it.', 'That hand isn’t anyone’s. It’s everyone’s. Have a look for yours.']],
+      circle: ['A chalk circle on the boards, seven signs round it', ['It’s to keep something in. Or out. I drew it years ago and I’d rather not rub it out to check.', 'I stand in it because it’s the warmest spot in the room. Don’t read too much into it. Read a little.']],
+      floorcandles: ['Candles round the circle', lampLine('candle', 'Seven, when I can get seven. Mind your hem.', 'Out. All at once, and I didn’t touch them.')],
+      altar: ['An altar, on top of the strongbox', ['A cup, a book, a blade and a friend. That’s all anybody needs for most things.', 'It’s chemistry with better candles. My aunt would say the same, the other way about.']],
+      herbs: ['Bunches of herbs along the beams', ['Rue for regret, sage for the house, nightshade for the look of it. Don’t eat anything you find in your hair.']],
+      egg: ['A great ball of agate', ['It came up the harbor in ballast. It’s cold on one side, always the same side, whichever way I turn it.']],
+      skulls: ['Two skulls, side by side', ['They were married. I didn’t like to part them.']],
+      phrenology: ['A china head, mapped in blue', ['You feel the bumps and it tells you who you are. Nonsense, of course. I’ve felt thousands, and they were all just cross.']],
+      wetjars: ['Specimens in jars: a heart, a pair of eyes, two kidneys, a tongue', ['Spares.', 'The tongue’s the only one I talk to. It’s a good listener now.']],
+      waxhead: ['A wax head, half asleep and half laid open', ['Wax, from Florence. They taught a century of surgeons off faces like hers, and she never once woke up.', 'This side’s how you look. That side’s how you work. I’ve always preferred that side.']],
+      waxhand: ['A wax hand with something the matter with it', ['A teaching piece. It’s what you get for shaking hands with sailors.']],
+      shells: ['A nautilus, mounted as a cup', ['You can drink from it. It holds exactly enough to be sorry about.']],
+      coral: ['A branch of red coral', ['It keeps off the evil eye. I keep mine in a jar, so we’re covered both ways.']],
+      ostrich: ['An ostrich egg on a brass foot', ['They told everyone it was a griffin’s. I let it think so.']],
+      meteorites: ['Stones that fell out of the sky', ['Three pieces of somewhere else. I do like a guest who makes an entrance.']],
+      mandrakes: ['Two mandrake roots, dried', ['They screamed for about a minute. Since then, not a word. I think they’re sulking.']],
+      owl: ['A stuffed owl', ['She died of old age, on that branch, halfway through an opinion.']],
+      crystal: ['A crystal ball', ['It shows you what’s behind you, upside down. That’s optics. It’s also most of the future.']],
+      chalice: ['A silver cup', ['For Sundays.']],
+      kapala: ['A small skull on a high shelf', ['He has the best view in the room and he’s earned it.']],
+      censer: ['A brass censer', ['Frankincense for the visitors, asafoetida for the ones who stay too long.']],
+      lungs: ['A pair of lungs in a jar', ['A tenor’s. You can tell. They’ve never quite gone flat.']],
+      nest: ['A nest with three blue eggs', ['Blown, all three. Nothing’s coming. I still keep them out of the draught.']],
+      phials: ['Little bottles, in among everything', ['If it’s got a label, it’s medicine. If it hasn’t, it’s mine.']],
+      books: ['Books, lying on their sides', ['They’re resting. They’ve been through a great deal, and so has everyone who read them.']],
       moths: ['Three cases of moths, pinned and named', ['They came to the lamp. Everything does, in the end.', 'One pin has nothing on it. It says “not yet”. I’m patient.']],
       radiator: ['A radiator, painted to look like something else', ['It knocks at four in the morning. I’ve stopped asking who it is.'], () => h.tone(400, 0.1, 'square', 0.02)],
       window: ['The window, curtains half drawn', ['Across the way, a window that’s always lit and never has anyone in it. I watch it as much as it watches me.']],

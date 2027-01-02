@@ -1513,7 +1513,7 @@
     "door": "door"
    },
    "out": "door",
-   "bright": 1.2,
+   "bright": 1.75,
    "open": "private",
    "flat": [
     [
