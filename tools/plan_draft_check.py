@@ -8,7 +8,7 @@ MEANT_DOOR = {('hall', 'N'), ('kitchen', 'E'), ('glass', 'W'), ('surgery', 'E'),
               ('land', 'E:-3.2'),                                      # the landing's secret east door: still open, Marie to say
               ('hall', 'S:1.15'), ('stair', 'N:1.15'),                 # the cellar door, under the stairs
               ('lab', 'S'), ('steps', 'N'), ('steps', 'S'), ('tunnels', 'N'), ('tunnels', 'S'), ('dark', 'N'),   # below, as it was
-              ('waiting', 'E'), ('surgery', 'W')}                      # the doctor's rooms, not designed yet
+              ('waiting', 'E'), ('surgery', 'W')}
 def say(*a):
     global bad; bad += 1; print('FAIL', *a)
 def edge(r, s):

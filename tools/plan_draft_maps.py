@@ -4,10 +4,10 @@ import matplotlib; matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib.patches import Rectangle, Circle, FancyArrow, Polygon
 out = sys.argv[1]; P = json.load(open(sys.argv[2] if len(sys.argv) > 2 else 'assets/house-plan/draft/plan.json')); R = P['rooms']
-NEW = {'backhall', 'wc', 'stairback', 'stair', 'stair2', 'backwell', 'backland', 'backtop', 'atticway', 'roof', 'towerhead', 'ridge', 'wingon'}
+NEW = {'backhall', 'wc', 'understair', 'cellarhead', 'receiver', 'servfoot', 'wash', 'canning', 'rootcellar', 'stair', 'stair2', 'backwell', 'backland', 'backtop', 'atticway', 'roof', 'towerhead', 'ridge', 'wingon'}
 MOVED = {'occult', 'seance', 'astro', 'towerway', 'towerstair', 'bath', 'crossway', 'study', 'waiting', 'surgery', 'max', 'spare', 'mine', 'cassidy', 'secretstair2', 'glass', 'socway'}
 INK = '#2b211a'; C = {'new': '#f2c14e', 'moved': '#a9cfe8', 'same': '#efe6d2', 'planned': '#e4dccb', 'out': '#cfe3c4'}
-NAMES = {'stair': 'Main stairs', 'stair2': 'Main stairs', 'backwell': 'Back stair\n(coming up)', 'backtop': '', 'atticway': 'Attic passage', 'stairback': '', 'stair': '', 'stair2': '', 'towerhead': 'Tower stair', 'ridge': 'Ridge walk from the attic hatch (a second way up: yours to keep or cut)',
+NAMES = {'stair': 'Main stairs', 'stair2': 'Main stairs', 'backwell': 'Back stair\n(coming up)', 'backtop': '', 'atticway': 'Attic passage', 'cellarhead': '', 'understair': '', 'servfoot': 'Service\nstair', 'receiver': '', 'wash': 'THE WASHROOM', 'canning': 'THE CANNING\nKITCHEN', 'rootcellar': 'ROOT\nCELLAR', 'stair': '', 'stair2': '', 'towerhead': 'Tower stair', 'ridge': 'Ridge walk from the attic hatch (a second way up: yours to keep or cut)',
          'towerstair': 'Tower\nstair', 'towerway': 'Passage', 'secretstair': 'Hidden\nstair', 'secretstair2': 'Hidden\nstair', 'crossway': 'Passage', 'wingon': 'Far corridor,\ntrimmed', 'libway': 'Passage', 'wingway': 'Arch', 'socway': 'Hidden way', 'steps': 'Steps', 'dark': 'The dark', 'dstair': 'Its stair',
          'lobby1': '', 'lobby2': '', 'mine': 'Marie', 'spare': 'A lodger\n(shut)', 'occult': 'Behind the\nchained case', 'astro': 'Celandine’s\nastrology room', 'seance': 'The séance\nparlor', 'wc': 'W.C.', 'backhall': 'Back\npassage', 'backland': 'Back\nlanding', 'waiting': 'Doctor’s\nwaiting room', 'surgery': 'Doctor’s\nsurgery',
          'private': 'Petunia’s rooms', 'society': 'The Society\nroom', 'refuge': 'Archway St\noffice', 'tunnels': 'Atticus’s\ntunnels', 'penelope': 'Penelope’s\nroom', 'roof': 'THE ROOF WALK\nand the telescope'}
@@ -17,10 +17,12 @@ def kind(r): return 'new' if r['id'] in NEW else 'moved' if r['id'] in MOVED els
 def mainstairs(ax, r, fs):
     T = dict(color=INK, lw=.5, zorder=3); lab = dict(ha='center', va='center', fontsize=6.4 * fs, color=INK, zorder=9, clip_on=True, fontweight='bold')
     if r['id'] == 'stair':                                            # ground: the lower flight going up south; the cellar steps under the upper flight
-        for k in range(7): ax.plot([-1.6, .02], [-4.55 - k * .27] * 2, **T)
-        ax.plot([.02, .02], [-6.3, -4.5], color=INK, lw=1.4, zorder=4); ax.add_patch(FancyArrow(-1.2, -4.75, 0, -1.2, width=.03, head_width=.22, color=INK, zorder=5))
-        ax.text(-.55, -5.4, 'MAIN\nSTAIRS\nup', **lab); ax.text(.86, -5.4, 'cellar steps,\nunder the\nupper flight', **{**lab, 'fontweight': 'normal'})
-    if r['id'] == 'stairback': ax.text(.62, -7.1, 'cupboard under\nthe half-landing', **{**lab, 'fontweight': 'normal'})
+        for k in range(6): ax.plot([-1.6, .02], [-4.55 - k * .27] * 2, **T)
+        ax.plot([.02, .02], [-5.9, -4.5], color=INK, lw=1.4, zorder=4); ax.add_patch(FancyArrow(-1.2, -4.75, 0, -1.2, width=.03, head_width=.22, color=INK, zorder=5))
+        ax.text(-.55, -5.25, 'MAIN\nSTAIRS\nup', **lab); ax.text(.86, -5.2, 'laboratory\nsteps (the\nhall’s door)', **{**lab, 'fontweight': 'normal'})
+    if r['id'] == 'cellarhead': ax.text(.85, -6.9, 'DOWN to the\nwashroom', **lab)
+    if r['id'] == 'understair': ax.text(-.8, -7.45, 'lobby under\nthe stairs', **{**lab, 'fontweight': 'normal'})
+    if r['id'] == 'receiver': ax.add_patch(Circle((-1.0, -9.4), .28, fc='#8a8f93', ec=INK, lw=1, zorder=5)); ax.text(-.55, -9.4, 'garbage receiver\n(lid in the ground)', ha='left', va='center', fontsize=6.4 * fs, color=INK, zorder=9, clip_on=True)
     if r['id'] == 'stair2':
         for k in range(10): ax.plot([-1.6, .02], [-4.55 - k * .27] * 2, **T)
         for k in range(6): ax.plot([.02, 1.6], [-5.8 + k * .27] * 2, **T)
@@ -30,7 +32,7 @@ def mainstairs(ax, r, fs):
 def draw(ax, r, fs=1., size=True, names=True, view=None):
     x0, y0, x1, y1 = r['box']; w, h = x1 - x0, y1 - y0; k = kind(r)
     ax.add_patch(Rectangle((x0, y0), w, h, fc=C[k], ec=INK, lw=1.6, zorder=2, clip_on=True, hatch='//' if r['kind'] in ('planned', 'idea') else None, alpha=.95))
-    if r['id'] in ('stair', 'stair2', 'stairback'): mainstairs(ax, r, fs)
+    if r['id'] in ('stair', 'stair2', 'cellarhead', 'understair', 'receiver'): mainstairs(ax, r, fs)
     elif r['kind'] == 'stairs':
         n = int(max(w, h) / .28); lng = h > w
         for i in range(1, n):
@@ -65,7 +67,7 @@ def draw(ax, r, fs=1., size=True, names=True, view=None):
         vx0, vx1, vy0, vy1 = max(x0, view[0]), min(x1, view[1]), max(y0, view[2]), min(y1, view[3])
         if vx1 - vx0 < 1.2 or vy1 - vy0 < .6: return
         cx, cy = (vx0 + vx1) / 2, (vy0 + vy1) / 2; txt = nm.replace('\n', ' ') if vx1 - vx0 > 2.5 else nm
-    if r['id'] == 'wc': txt = 'W.C.\n3 ft 9\n× 5 ft 3'
+    if r['id'] == 'wc': txt = 'W.C.  5 ft 3 × 3 ft 7'
     if r['id'] == 'backland': txt = 'Back landing'
     if r['id'] == 'backhall': txt = 'BACK PASSAGE  3 ft 11 × 17 ft 5'
     ax.text(cx, cy, txt, ha='center', va='center', fontsize=(8.5 if big else 6.2) * fs, color=INK, zorder=9, rotation=rot, linespacing=1.15, fontweight='bold' if k == 'new' else 'normal', clip_on=True)
@@ -84,7 +86,7 @@ FL = [('ground', 'Ground floor', 'The back passage is a room now; the back stair
       ('upstairs', 'Upstairs', 'The back stair comes up to its own small landing over the kitchen’s corner. The Lodger Wing’s far corridor stops just past Max’s door.', (-18, 21.5, -10, 7.2)),
       ('attic', 'Attic and tower', 'An iron spiral from the back landing, then a short passage to a new door in the attic’s south wall.', (-18, 6, -10, 3)),
       ('roof', 'Roof', 'The roof walk and its telescope are on top of the astrology room. The tower stair goes on up to it.', (-18, 6, -7, 4)),
-      ('cellar', 'Below', 'The room behind the chained case is down here now, a few steps below the library’s secret door.', (-19, 15.5, -18.5, 9))]
+      ('cellar', 'Below', 'New and planned: a service stair down from under the main stairs, the washroom, the canning kitchen, the root cellar. The chained-case room is down here now.', (-19, 15.5, -18.5, 9))]
 for n, (f, title, sub, box) in enumerate(FL):
     w = box[1] - box[0]; h = box[3] - box[2]; fig = plt.figure(figsize=(15, 15 * h / w + 1.7), dpi=150, facecolor='#fbf7ec'); ax = fig.add_axes([.02, .11, .96, .78])
     if f in ('upstairs', 'attic', 'roof'):                                # a ghost of the floor below
@@ -98,7 +100,7 @@ for n, (f, title, sub, box) in enumerate(FL):
 # the back of the house, close up: three floors side by side
 fig = plt.figure(figsize=(9, 15.5), dpi=150, facecolor='#fbf7ec')
 for i, (f, t) in enumerate([('ground', 'GROUND FLOOR'), ('upstairs', 'UPSTAIRS'), ('attic', 'ATTIC')]):
-    ax = fig.add_axes([.03, .665 - i * .315, .94, .285]); ax.set_clip_on(True); box = (-7.6, 2.6, -9.9, -2.2)
+    ax = fig.add_axes([.03, .665 - i * .315, .94, .285]); ax.set_clip_on(True); box = (-7.6, 2.6, -10.1, -2.2)
     for r in R:
         if r['floor'] == f: draw(ax, r, fs=1.45, view=box)
     ax.set_xlim(box[0], box[1]); ax.set_ylim(box[2], box[3]); ax.set_aspect('equal'); ax.axis('off'); ax.text(.01, .97, t, transform=ax.transAxes, fontsize=13, fontweight='bold', color=INK, va='top', bbox=dict(fc='#fbf7ec', ec='none', pad=2), zorder=20)
