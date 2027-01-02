@@ -106,7 +106,7 @@ def greens(T):
     k = dict(rough=.5, sheen=.25, coat=.15); M = {}
     for n, c in dict(fern=(.065, .2, .045), fern2=(.09, .25, .05), fern3=(.045, .15, .05), palm=(.04, .13, .035), palm2=(.055, .16, .04), deep=(.025, .085, .03), deep2=(.035, .105, .03), leaf=(.07, .17, .05), leaf2=(.1, .2, .055),
                      grey=(.2, .27, .2), grey2=(.16, .23, .18), aloe=(.17, .3, .2), lime=(.2, .32, .06), vine=(.06, .17, .04), vine2=(.09, .2, .04), moss=(.13, .22, .04), moss2=(.09, .16, .035), dark=(.03, .06, .035),
-                     stem=(.11, .15, .05), wood=(.17, .12, .07), trunk=(.09, .06, .04), fiddle=(.3, .2, .08),
+                     stem=(.11, .15, .05), wood=(.17, .12, .07), trunk=(.09, .06, .04), fiddle=(.3, .2, .08), deadfrond=(.2, .12, .045), deadfrond2=(.14, .08, .03),
                      fox=(.5, .16, .4), foxpale=(.74, .55, .62), aconite=(.14, .08, .42), poppy=(.72, .04, .03), poppyeye=(.03, .02, .03), pod=(.3, .4, .28), berry=(.012, .008, .018), calyx=(.1, .16, .05),
                      bell=(.32, .15, .3), trumpet=(.82, .66, .4), trumpet2=(.72, .5, .26), daisy=(.86, .86, .8), yolk=(.8, .6, .06), pitcher=(.34, .42, .1), pitcher2=(.5, .1, .07), throat=(.06, .02, .02),
                      orange=(.75, .32, .04), passion=(.82, .8, .86), corona=(.3, .12, .55), bud=(.28, .36, .12), orchid=(.86, .82, .86), lip=(.6, .08, .32), root=(.5, .38, .25), hollow=(.03, .02, .015)).items():
@@ -117,7 +117,7 @@ def greens(T):
 # ------------------------------------------------------------------------------------------------------------ plants
 def frond(G, M, base, az, L, e0=1.05, e1=-.45, n=11, pl=.15, narrow=.22, bare=.1, leaf='fern', r=.0055, droop=-.25, fwd=.45, each=2, rnd=None, sway=0.):
     """a fern's frond or a palm's leaf: a rib that arches over, leaflets down both sides"""
-    P = arc(base, az, L, e0, e1, n, 1.25, sway); G.tube(M['stem'] if leaf.startswith('fern') else M['palm'], P, r, r * .3, 5); lm = [M[leaf], M.get(leaf + '2', M[leaf])]
+    P = arc(base, az, L, e0, e1, n, 1.25, sway); G.tube(M['stem'] if leaf.startswith('fern') else M[leaf] if leaf == 'deadfrond' else M['palm'], P, r, r * .3, 5); lm = [M[leaf], M.get(leaf + '2', M[leaf])]
     for i in range(1, len(P)):
         tg = (P[i] - P[i - 1]).normalized(); side = tg.cross(UP); side = side.normalized() if side.length > .05 else Vector((1, 0, 0))
         for f in range(each):
@@ -133,8 +133,13 @@ def fern(G, M, at, n=10, L=.3, rnd=None, leaf='fern', e=(.95, -.5), pl=None, seg
 
 def tree_fern(G, M, at, h=1.45, n=15, L=1.15, rnd=None):
     rnd = rnd or random.Random(7); x, y, z = at; P = [(x + .03 * math.sin(i * .9), y + .02 * math.cos(i * 1.3), z + h * i / 7) for i in range(8)]
-    G.tube(M['trunk'], P, .085, None, 9, sheet=False, radii=[.1, .088, .08, .083, .078, .08, .083, .095]); top = Vector(P[-1])
-    for k in range(150): a = k * 2.4; zz = z + .04 + (h - .04) * k / 150; G.leaf(M['wood' if k % 3 else 'trunk'], (x + .075 * math.cos(a), y + .075 * math.sin(a), zz), (math.cos(a) * .5, math.sin(a) * .5, 1), rnd.uniform(.05, .09), .016, .012)   # the stubs of old fronds, up the trunk
+    G.tube(M['trunk'], P, .085, None, 9, sheet=False, radii=[.135, .112, .094, .084, .078, .078, .084, .1]); top = Vector(P[-1]); rad = lambda t: .135 - .057 * min(1, t / .55) + .02 * max(0, (t - .8) / .2)
+    for k in range(230):                                                      # the stubs of old fronds, in the spiral they grew in, each broken off at its own length
+        a = k * 2.39996; t = .03 + .95 * k / 230; c = P[0][0] + .03 * math.sin(t * 6.3), P[0][1] + .02 * math.cos(t * 9.1); rr = rad(t) - .012
+        G.leaf(M[('wood', 'trunk', 'hollow', 'trunk')[k * 7 % 4]], (c[0] + rr * math.cos(a), c[1] + rr * math.sin(a), z + h * t), (math.cos(a) * rnd.uniform(.35, .9), math.sin(a) * rnd.uniform(.35, .9), 1), rnd.uniform(.045, .12), rnd.uniform(.012, .02), .012)
+    for k in range(70):                                                       # the dark matted roots that run down it, thickest at the foot
+        a = rnd.uniform(0, 6.28); t0 = rnd.uniform(.05, .6); t1 = max(0, t0 - rnd.uniform(.1, .3)); w_ = rnd.uniform(-.25, .25); G.tube(M['hollow' if k % 2 else 'trunk'], [(P[0][0] + .03 * math.sin(t * 6.3) + (rad(t) + .004) * math.cos(a + w_ * i), P[0][1] + .02 * math.cos(t * 9.1) + (rad(t) + .004) * math.sin(a + w_ * i), z + h * t) for i, t in enumerate((t0, (t0 + t1) / 2, t1))], .005, .003, 3)
+    for k in range(5): frond(G, M, top + Vector((math.cos(k * 1.3), math.sin(k * 1.3), -.6)) * .07, k * 1.3 + rnd.uniform(-.2, .2), .62 * rnd.uniform(.8, 1.1), -.35, -1.5, 8, .11, .2, .1, leaf='deadfrond', rnd=rnd, r=.008, each=2)       # last year's, brown, hanging against the trunk
     for k in range(n): frond(G, M, top + Vector((math.cos(k * 2.4), math.sin(k * 2.4), 0)) * .05, k * 2.4 + rnd.uniform(-.2, .2), L * rnd.uniform(.8, 1.08), 1.05 + rnd.uniform(-.3, .12) - .25 * (k % 3 == 0), -.75 + rnd.uniform(-.25, .2), 13, .2, .2, .08, rnd=rnd, r=.011, each=3)
     for k in range(3):                                                        # croziers: new fronds still rolled up
         a = k * 2.1 + .5; b = top + Vector((math.cos(a), math.sin(a), 0)) * .03; ht = .16 + .07 * k; R_ = .035

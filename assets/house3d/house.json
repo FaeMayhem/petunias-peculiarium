@@ -1273,7 +1273,8 @@
      "label": "The green baize door, back to the hall"
     },
     "glassdoor": {
-     "page": "glass",
+     "to": "glass",
+     "at": "kitchendoor",
      "label": "The door to the glasshouse"
     },
     "pantry": {
@@ -1411,8 +1412,12 @@
      "label": "The glazed door, back to the kitchen"
     },
     "gardendoor": {
-     "page": "out",
-     "label": "The garden door"
+     "label": "The garden door",
+     "locked": [
+      "Not in this weather, and not in those shoes. There’s a path out there and it goes round to the wrong side of the sundial.",
+      "Bolted. The garden’s resting. Some of it more deeply than the rest.",
+      "It opens when I say so. You can see the whole of it from here, and it can see you."
+     ]
     }
    },
    "arrive": {
@@ -1420,7 +1425,109 @@
     "gardendoor": "garden"
    },
    "out": "kitchendoor",
-   "bright": 0.8
+   "bright": 0.8,
+   "garden": {
+    "v": 1,
+    "blocks": [
+     [
+      -4.25,
+      2.5,
+      -7.6,
+      -2.42,
+      -0.2,
+      4.6
+     ],
+     [
+      2.53,
+      8,
+      -6,
+      0.1,
+      -0.2,
+      10
+     ],
+     [
+      0.15,
+      4.75,
+      3.4,
+      8.0,
+      -0.2,
+      3.8
+     ],
+     [
+      2.5,
+      2.9,
+      0,
+      3.3,
+      -0.2,
+      2.8
+     ],
+     [
+      -13.4,
+      -13,
+      -9,
+      17,
+      -0.2,
+      2.2
+     ],
+     [
+      -13.4,
+      5,
+      17,
+      17.4,
+      -0.2,
+      2.2
+     ],
+     [
+      -30,
+      -24,
+      -19,
+      24,
+      -0.2,
+      10.5
+     ],
+     [
+      -26,
+      6,
+      27,
+      33,
+      -0.2,
+      10.5
+     ]
+    ]
+   },
+   "sun": {
+    "all": true
+   },
+   "spots": {
+    "kidneys": [
+     2.33,
+     -1.235,
+     0.965
+    ]
+   },
+   "open": true,
+   "flat": [
+    [
+     "door",
+     "From the kitchen door"
+    ],
+    [
+     "south",
+     "The poison bench"
+    ],
+    [
+     "west",
+     "The mandrake and the pitcher plants"
+    ],
+    [
+     "garden",
+     "Looking back at the house"
+    ],
+    [
+     "urn",
+     "The urn"
+    ]
+   ]
   }
  }
 }

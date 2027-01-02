@@ -54,7 +54,7 @@ STANDS = {'door': ((.25, -1.9, 1.55), (-1.1, 1.9, 1.45), 64),           # just i
           'tank': ((-.75, -.9, 1.52), (-2.0, -2.2, .95), 70),
           'up': ((.2, -.6, 1.52), (.1, .9, 3.6), 78)}                    # looking up at the roof, the vine and the lantern
 TAPS = {'kitchendoor': [DX - GW / 2 - .08, DX + GW / 2 + .08, BY - .06, BY + .14, 0, GH + .1], 'gardendoor': [GX - GDW / 2 - .05, GX + GDW / 2 + .05, FY - .14, FY + .06, 0, GDH + .05],
-        'diningwindow': [RX - .12, RX + .05, WY - WW / 2, WY + WW / 2, WS, WS + WH]}
+        'vine': [CA - .1, CA + .14, PY - .1, PY + .34, .35, 2.5], 'diningwindow': [RX - .12, RX + .05, WY - WW / 2, WY + WW / 2, WS, WS + WH]}
 SOLID = {'round': [[CA, PY, .13], [CB, PY, .13], [1.95, 1.72, .46], [2.0, -1.8, .36], [-1.95, 1.85, .34], [-1.92, -1.36, .3], [1.5, -.2, .34], [1.15, -.85, .3], [-.72, .5, .2], [1.3, -1.95, .3]],
          'box': [[-2.5, -1.5, -1.05, 1.45], [-.4, 1.4, 1.42, 2.3], [-2.5, -1.56, -2.3, -1.66], [-1.56, -.36, -2.3, -1.74], [1.9, 2.5, .15, 1.05], [2.15, 2.5, -1.8, -.2], [-2.5, -2.2, -2.3, 2.3], [-2.5, -1.5, 2.0, 2.3], [-.5, 2.5, 2.0, 2.3]]}
 FINER = (('houseglass', .06), ('label', 2.4), ('packet', 2.2), ('hidden', .2))
@@ -75,13 +75,13 @@ def skin(name, m, to3d, uv, w, h, holes, want):
 def build():
     s = reset(); T = gen_textures(); HOT.clear(); rnd = random.Random(1871); M = PG.greens(T); spots = {}
     # ---- what things are made of
-    ir = mat('ironpaint', (.05, .1, .075), rough=.42, metal=.25, tex=T['plaster'], scale=3, amt=.3); iron = mat('castiron', (.05, .05, .054), rough=.4, metal=.8, tex=T['plaster'], scale=3, amt=.2); lap = mat('glasslap', (.06, .09, .07), rough=.8)
+    ir = mat('ironpaint', (.022, .048, .034), rough=.42, metal=.15, tex=T['plaster'], scale=3, amt=.3); iron = mat('castiron', (.05, .05, .054), rough=.4, metal=.8, tex=T['plaster'], scale=3, amt=.2); lap = mat('glasslap', (.06, .09, .07), rough=.8)
     pane = GL.glass_m('houseglass-pane', (.2, .27, .24)); teak = mat('staging', (.34, .26, .17), rough=.75, tex=T['wood'], scale=.9, amt=.45); terra = mat('terracotta', (.5, .24, .14), rough=.85, tex=T['plaster'], scale=5, amt=.45)   # the pane is dark, because the page draws glass a fifth solid: a pale pane would lie over the garden like fog
     terra2 = mat('terracotta-old', (.38, .23, .16), rough=.9, tex=T['plaster'], scale=4, amt=.7); soil = M['soil']; stone = mat('sillstone', (.42, .4, .36), rough=.8, tex=T['stone'], scale=2.5, amt=.45); slate = mat('tankslate', (.1, .11, .12), rough=.45, tex=T['plaster'], scale=3, amt=.3)
     water = mat('tankwater', (.012, .03, .022), rough=.03, coat=1.); brass = mat('brass', (.62, .43, .17), rough=.28, metal=.95, tex=T['scratch'], scale=4, amt=.2); zinc = mat('zinc', (.5, .51, .5), rough=.42, metal=.85, tex=T['scratch'], scale=4, amt=.3)
     lead = mat('leadpipe', (.3, .31, .33), rough=.55, metal=.6); oak = mat('cabinetoak', (.24, .14, .07), rough=.45, coat=.35, tex=T['woodv'], scale=1.1, amt=.45); drawer = mat('drawerfront', (.3, .18, .09), rough=.45, coat=.35, tex=T['wood'], scale=1.4, amt=.4)
     card = mat('label-card', (.78, .74, .62), rough=.9); pine = mat('dealwood', (.5, .4, .26), rough=.8, tex=T['wood'], scale=.9, amt=.4); rubber = mat('hoserubber', (.1, .04, .03), rough=.6); steel = mat('toolsteel', (.42, .42, .43), rough=.35, metal=.9, tex=T['scratch'], scale=5, amt=.3)
-    green = mat('doorgreen', (.05, .13, .09), rough=.45, coat=.3, tex=T['woodv'], scale=1.2, amt=.3); cream = mat('sashpaint', (.62, .58, .46), rough=.5, coat=.2); china = mat('porcelain', (.86, .86, .82), rough=.2, coat=.6); urnm = mat('urnstone', (.33, .33, .3), rough=.75, tex=T['stone'], scale=3, amt=.5)
+    green = mat('doorgreen', (.022, .06, .04), rough=.45, coat=.3, tex=T['woodv'], scale=1.2, amt=.3); cream = mat('sashpaint', (.62, .58, .46), rough=.5, coat=.2); china = mat('porcelain', (.86, .86, .82), rough=.2, coat=.6); urnm = mat('urnstone', (.33, .33, .3), rough=.75, tex=T['stone'], scale=3, amt=.5)
     skin_m = mat('tentacleskin', (.15, .045, .11), rough=.22, coat=.8, tex=T['plaster'], scale=5, amt=.6); sucker = mat('tentaclepale', (.62, .42, .46), rough=.3, coat=.6); wire = mat('basketwire', (.07, .08, .07), rough=.5, metal=.6)
     # ---- the room itself: the floor, and the two walls that are the house's
     fl = imgmat('quarryfloor', PG.quarry_png(W, D, grate=(DX - .28 - LX, DX + .28 - LX, .55, 3.75)), rough=.5); eastm = imgmat('housebrick-east', V.brickwork('gh-east', W, Hh, seed=11, damp=.5, salts=.5, wash=.3), rough=.9)
@@ -120,11 +120,24 @@ def build():
                       PM.rod((vx + .1, BY + .11, 1.36), (vx + .1, BY + .17, 1.36), .009, teak, 6)] + [PM.rod((vx, BY + .11, 1.36), (vx + .1 * math.cos(a), BY + .11, 1.36 + .1 * math.sin(a)), .005, iron, 5) for a in (0, 1.57, 3.14, 4.71)]
     hot('vent', *vg)
     # ---- the house's side: the kitchen's door, the dining room's window
-    kd = door(BY, 'x', DX, GW, GH, green, green, brass, 'kitchendoor'); HOT.pop('kitchendoor', None); kp = glow('glow_house_kitchen', (.5, .36, .16), (1., .66, .3), 1.6, rough=.1); g = box((.6, .012, 1.3), (DX, BY + .088, 1.4), kp, .003); g.visible_shadow = False
-    hot('kitchendoorleaf', *kd, g, *[box((.58, .02, .022), (DX, BY + .085, z), green, .004) for z in (.74, 1.07, 1.4, 1.73, 2.06)], *[box((.022, .02, 1.32), (DX + q, BY + .085, 1.4), green, .004) for q in (-.3, 0, .3)]); light('L_house0', (DX, BY + .3, 1.5), 22, (1, .68, .36), .12)
+    net = mat('netcurtain', (.66, .6, .46), rough=.95, sheen=.4)
+    def gathered(P, w, h, waves, deep=.008):                                 # a little curtain in gathers: P(along, out, up) gives the place (1 Jan 2027: the two lit panes were flat cards)
+        nu, nv = waves * 8, 5; me = bpy.data.meshes.new('net'); V_ = []; F_ = []
+        for side in (0, -.003):
+            for j in range(nv + 1):
+                for i in range(nu + 1): u = i / nu; V_.append(P((u - .5) * w, side + deep * (1 + math.sin(u * waves * 2 * math.pi + .5 * math.sin(j * .9))) * (.55 + .45 * j / nv), h * (1 - j / nv)))
+        n_ = (nu + 1) * (nv + 1)
+        for j in range(nv):
+            for i in range(nu): a = j * (nu + 1) + i; F_ += [(a, a + 1, a + nu + 2, a + nu + 1), (n_ + a, n_ + a + nu + 1, n_ + a + nu + 2, n_ + a + 1)]
+        ring = [j * (nu + 1) for j in range(nv + 1)] + [nv * (nu + 1) + i for i in range(1, nu + 1)] + [j * (nu + 1) + nu for j in range(nv - 1, -1, -1)] + [i for i in range(nu - 1, 0, -1)]
+        for a, b_ in zip(ring, ring[1:] + ring[:1]): F_.append((a, b_, n_ + b_, n_ + a))
+        me.from_pydata(V_, [], F_); bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free(); o = bpy.data.objects.new('net', me); bpy.context.collection.objects.link(o); me.materials.append(net); return o
+    kd = door(BY, 'x', DX, GW, GH, green, green, brass, 'kitchendoor'); HOT.pop('kitchendoor', None); [bpy.data.objects.remove(o) for o in kd[4:8]]; kd = kd[:4] + kd[8:]; kp = glow('glow_house_kitchen', (.5, .36, .16), (1., .66, .3), 1.6, rough=.1); g = box((.66, .012, 1.34), (DX, BY + .082, 1.4), kp, .003); g.visible_shadow = False
+    hot('kitchendoorleaf', *kd, g, gathered(lambda a, o, z: (DX + a, BY + .0895 + o, .76 + z), .62, .62, 11, .006), PM.rod((DX - .32, BY + .1, 1.385), (DX + .32, BY + .1, 1.385), .005, brass, 6), *[box((.7, .035, .03), (DX, BY + .1, z), green, .006) for z in (.735, 2.065)], *[box((.64, .026, .018), (DX, BY + .1, z), green, .004) for z in (1.4, 1.73)], *[box((.03, .037, 1.35), (DX + q, BY + .1, 1.4), green, .006) for q in (-.335, .335)], box((.018, .028, 1.3), (DX, BY + .1, 1.4), green, .004)); light('L_house0', (DX, BY + .3, 1.5), 22, (1, .68, .36), .12)
     lace = glow('glow_house_dining', (.56, .5, .38), (1., .74, .42), 1.3, rough=.9); wl = box((.012, WW - .06, WH - .06), (RX + .05, WY, WS + WH / 2), lace, 0); wl.visible_shadow = False
     wn = [wl, box((.16, WW + .16, .07), (RX + .02, WY, WS - .035), stone, .008), box((.13, WW + .2, .16), (RX + .005, WY, WS + WH + .08), stone, .006)] + [box((.07, .05, WH), (RX + .025, WY + sg * (WW / 2 - .025), WS + WH / 2), cream, .004) for sg in (-1, 1)]
-    wn += [box((.07, WW, .05), (RX + .025, WY, z), cream, .004) for z in (WS + .025, WS + WH / 2, WS + WH - .025)] + [box((.03, .025, WH - .05), (RX + .02, WY + q, WS + WH / 2), cream, .002) for q in (-WW / 6, WW / 6)]
+    wn += [box((.063, WW - .004, .05), (RX + .025, WY, z), cream, .004) for z in (WS + .025, WS + WH / 2, WS + WH - .025)] + [box((.03, .025, WH - .05), (RX + .02, WY + q, WS + WH / 2), cream, .002) for q in (-WW / 6, WW / 6)]
+    wn += [gathered(lambda a, o, z, c=c: (RX + .036 - o, WY + c + a * (1 - .45 * max(0, 1 - z / 1.1) * (1 if z < 1.1 else 0)), WS + .06 + z), .36, WH - .12, 7, .005) for c in (-.43, .43)] + [PM.rod((RX + .03, WY - WW / 2 + .04, WS + WH - .07), (RX + .03, WY + WW / 2 - .04, WS + WH - .07), .006, brass, 6)]
     hot('diningwindowframe', *wn); light('L_house1', (RX - .3, WY, WS + WH * .55), 30, (1, .74, .44), .15)
     # ---- the sky's light: through the south glass, the west glass and the roof
     sky_light((LX - .25, 0, (KN + TOP) / 2 - .3), (0, -math.pi / 2, 0), D, 2.3, 200, 'L_sky0'); sky_light((0, FY + .25, (KN + EV) / 2), (-math.pi / 2, 0, 0), 2.0, W, 185, 'L_sky1'); sky_light((0, 0, (TOP + EV) / 2 + .35), (-ANG, 0, 0), D, W, 650, 'L_sky2')
@@ -203,7 +216,11 @@ def build():
     Gt.tube(pine, [(-.74, BY + .04, 1.86), (-.74, BY + .04, 1.7)], .017, .015, 7, sheet=False); Gt.tube(pine, [(-.74, BY + .04, 1.7), (-.74, BY + .04, 1.55)], .015, .003, 7, sheet=False)       # a dibber
     tb += [PM.ico(.05, (-.72 + .0, BY + .05, 1.42), mat('glove', (.4, .28, .14), rough=.9), 2, (.8, .45, 1.5), .15, 3), box((.012, .03, .012), (-1.38, BY + .04, 1.87), iron, 0), box((.012, .03, .012), (-.93, BY + .04, 1.87), iron, 0)]
     hot('tools', *tb, *Gt.done('tools'))
-    hot('bonemeal', *lean(HP.sack(1.32, BY + .36, 'BONE MEAL', False, face=math.pi), 2200, 'sack'))
+    sk_ = lean(HP.sack(1.32, BY + .36, 'BONE MEAL', False, face=math.pi), 3200, 'sack'); hess = mat('sackcloth', (.27, .185, .1), rough=1, sheen=.3, tex=T['nap'], scale=14, amt=.5)
+    for o in sk_:
+        for k, m in enumerate(o.data.materials):
+            if m and m.name.startswith('hessian'): o.data.materials[k] = hess
+    hot('bonemeal', *sk_)
     # ---- the middle: the vine, the lantern, the baskets, the chair
     pz = zr(PY) - .2; Gp = Green(); o = PG.pot((CA + .04, PY + .3, 0), .17, .28, terra2, soil, segs=18)
     up_ = [(CA + .04, PY + .3, .27)] + [(CA + .06 * math.cos(t * 1.7), PY + .06 * math.sin(t * 1.7) + .24 * max(0, 1 - t / 2.5), .35 + t * (pz - .4) / 11) for t in range(1, 12)]
@@ -221,7 +238,7 @@ def build():
         if o.type == 'MESH':
             for m in o.data.materials: assert m, o.name
     s['info'] = json.dumps({'spots': spots})
-    M_ = type('M', (), {'HOT': HOT}); boxes_from_hot(M_, skip=('walls', 'frame', 'panes', 'pipes', 'kitchendoorleaf', 'gardendoorleaf', 'diningwindowframe', 'empties', 'benchsouth', 'benchwest', 'columns', 'shelf', 'cabinettop', 'smallpots', 'smallpots2', 'smallpots3')); finish(shell, None)
+    M_ = type('M', (), {'HOT': HOT}); boxes_from_hot(M_, skip=('vine', 'walls', 'frame', 'panes', 'pipes', 'kitchendoorleaf', 'gardendoorleaf', 'diningwindowframe', 'empties', 'benchsouth', 'benchwest', 'columns', 'shelf', 'cabinettop', 'smallpots', 'smallpots2', 'smallpots3')); finish(shell, None)
 
 
 # ---------------------------------------------------------------------------------------------- a picture for Marie: the real sky and a winter garden behind the glass
