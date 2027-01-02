@@ -327,7 +327,7 @@ async function main(firstRoom) {
       if (coat) { m.clearcoat = d.coat * 0.6; m.clearcoatRoughness = 0.16; }
       if (/^coat\d|^duck/.test(name)) m.side = THREE.DoubleSide;                                     // hung cloth: its inside shows where a fold or a sleeve opens
       if (nap) { m.sheen = d.sheen * (+q.get('nap') || 0.4); m.sheenRoughness = 0.5; m.sheenColor = new THREE.Color(1, 1, 1); }
-      const glass = glassOf(name), drink = name.startsWith('liq');
+      const glass = spec.glass && name === 'clearglass' ? spec.glass : glassOf(name), drink = name.startsWith('liq');
       if (glass) { m.transparent = true; m.depthWrite = false; m.opacity = glass[0]; }
       m.onBeforeCompile = sh => {
         sh.uniforms.pbLmB = { value: lmOr(g, 1) }; sh.uniforms.pbLmC = { value: lmOr(g, 2) }; sh.uniforms.pbW = T[g].w; sh.uniforms.pbLmE = { value: lmOr(g, 3) }; sh.uniforms.pbLmD = { value: T[g].sky || black }; sh.uniforms.pbSky = T[g].skyw; sh.uniforms.pbDim = { value: d.dim || 1 };

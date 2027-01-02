@@ -1555,6 +1555,7 @@
   },
   "lab": {
    "dir": "assets/lab-baked/",
+   "glass": [0.16, 0.8],
    "v": "?v=2",
    "name": "The laboratory",
    "open": "lab",
