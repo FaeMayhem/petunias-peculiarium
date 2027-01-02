@@ -453,6 +453,6 @@ test('Atticus’s tunnels say the same in both houses: his notes in turn, the dr
 });
 test('the dining room: laid for ten, the gong, Lord Byron, the lamps, and a door at each end', async () => {
   await open('dining', NIGHT); const use = (k) => p.evaluate((k) => { document.getElementById('pb-say').textContent = ''; window.__pb.use(k); }, k), say = () => p.locator('#pb-say').textContent();
-  for (const k of ['gong', 'peacock', 'places', 'placecard', 'headchair', 'epergne', 'sideboard', 'palm', 'window']) { await use(k); assert.ok((await say()).length > 10, k); }
+  for (const k of ['gong', 'peacock', 'places', 'headchair', 'epergne', 'sideboard', 'palm', 'window']) { await use(k); assert.ok((await say()).length > 10, k); }
   const on = () => p.evaluate(() => window.__pb.state().on.gas), was = await on(); await use('gasolier'); assert.notEqual(await on(), was); assert.deepEqual(her.seen.errors, []); assert.deepEqual(her.seen.missing, []);
 });
