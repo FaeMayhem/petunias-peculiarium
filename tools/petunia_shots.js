@@ -3,7 +3,7 @@
 'use strict';
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), { serve } = require('../tests/lib/server');
 const OUT = process.argv[2] || '/home/claude/scratch/shots', Q = process.argv[3] || '';
-const VIEWS = { front: [0, 0.04, 3.9], tq: [0.7, 0.06, 3.9], side: [1.57, 0.05, 3.9], back: [3.14, 0.06, 3.9], tqb: [2.4, 0.08, 3.9], upper: [0.35, 0.02, 1.7], cuff: [1.0, 0.1, 1.5] };
+const VIEWS = process.env.VIEWS ? JSON.parse(process.env.VIEWS) : { front: [0, 0.04, 3.9], tq: [0.7, 0.06, 3.9], side: [1.57, 0.05, 3.9], back: [3.14, 0.06, 3.9], tqb: [2.4, 0.08, 3.9], upper: [0.35, 0.02, 1.7], cuff: [1.0, 0.1, 1.5] };
 (async () => {
   const site = await serve(), real = '/usr/bin/google-chrome';
   const browser = await chromium.launch({ executablePath: fs.existsSync(real) ? real : undefined, args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--no-proxy-server'] });
