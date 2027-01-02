@@ -15,7 +15,7 @@ import { Reflector } from '../vendor/three/Reflector.js';
 import { MeshoptDecoder } from '../vendor/three/meshopt_decoder.module.js';
 
 const $ = id => document.getElementById(id);
-const HV = '?v=20', MAXL = 4;                                             // MAXL: baked lights a room may add up besides the sky (the shader's vec4); group lamps in the bake if a room has more
+const HV = '?v=22', MAXL = 4;                                             // MAXL: baked lights a room may add up besides the sky (the shader's vec4); group lamps in the bake if a room has more
 /* how solid a glass is, seen straight on and at its edge, where you look through more of it (tools/props_glass.py names them). A lamp's shine on it is always solid. */
 const GLASS = { houseglass: [0.07, 0.3], clearglass: [0.07, 0.5], spiritglass: [0.16, 0.5], greenglass: [0.6, 0.97], brownglass: [0.62, 0.97], decanterglass: [0.12, 0.5], rubyglass: [0.42, 0.9], bottleglass: [0.12, 0.5], lanternglass: [0.1, 0.45] };
 /* a clear drink (see drinkBody): how much the room seen through it is blurred, how strongly light gathers on its far side and how tightly, and a little glow of its own */
@@ -198,7 +198,7 @@ async function main(firstRoom) {
     const base = a >= 1.2 ? (R ? R.fov : 52) : Math.min(70, 2 * THREE.MathUtils.radToDeg(Math.atan(Math.tan(THREE.MathUtils.degToRad(30)) / a)));
     camera.fov = base / zoom; camera.updateProjectionMatrix();
   }
-  function place() { camera.position.copy(pos); camera.rotation.set(pitch, yaw, 0, 'YXZ'); if (R) R.props.forEach(p => { if (p.turn) p.mesh.rotation.y = Math.atan2(pos.x - p.mesh.position.x, pos.z - p.mesh.position.z); }); }
+  function place() { camera.position.copy(pos); camera.rotation.set(pitch, yaw, 0, 'YXZ'); if (R) R.props.forEach(p => { if (p.turn) p.mesh.rotation.y = Math.atan2(pos.x - p.mesh.position.x, pos.z - p.mesh.position.z); if (p.look) p.look(); }); }
   function standAt(st) { home = Y(st.at); pos.copy(home); const l = Y(st.look).sub(home); yaw0 = yaw = Math.atan2(-l.x, -l.z); pitch0 = pitch = Math.atan2(l.y, Math.hypot(l.x, l.z)); zoom = 1; if (R) R.fov = st.fov || R.info.fov; lens(); }
 
   /* ---------- the lamps: each baked source has a level, 0 to 1; gas slides, the rest switch ---------- */
@@ -799,7 +799,7 @@ async function main(firstRoom) {
         use: () => { if (!S.collectOrgan(w.organ)) return; say(o[1]); takeAway(r, k); setTimeout(() => { if (R === r) say('Down to the laboratory with it. No. ' + w.n + ' of twenty-three. Your ledger has the chart.'); }, 6500); } })); });
     if (K && K.here && spots.bottle && HOUSEHOLD.keeping() && K.here(houseName(r.id))) out.push(stand3(r, SAY, { k: 'herbottle', at: spots.bottle, h: 0.13, shape: 0.5, pics: [['assets/house/vial-prussian.png?v=3d1', 0, 0, 1, 1]], label: 'Her potion bottle, full, the cork in',
       use: () => { const t = K.coax('potion'); if (t) say(t); if (!K.here(houseName(r.id))) takeAway(r, 'herbottle'); } }));
-    if (r.id === 'bath') plumbing(r, SAY, out); if (r.id === 'wing') lodgers(r, SAY, out); if (r.id === 'kitchen') kitchen(r, SAY, out); if (r.id === 'glass') glasshouse(r, SAY, out); if (r.id === 'lab') laboratory(r, SAY, out); if (r.id === 'tunnels') tunnels(r, SAY, out); if (r.id === 'pantry') { daily(r, SAY, out, 'slate', 3); standing(r, 'bin'); } if (spots.ball) ballFog(r, spots.ball); if (spots.story) story(r, spots.story); if (spots.press) out.push(press(r, SAY, spots.press));
+    if (r.id === 'bath') plumbing(r, SAY, out); if (r.id === 'wing') lodgers(r, SAY, out); if (r.id === 'kitchen') kitchen(r, SAY, out); if (r.id === 'glass') glasshouse(r, SAY, out); if (r.id === 'lab') laboratory(r, SAY, out); if (r.id === 'celkitchen') r.works = Object.assign(r.works || {}, { icecup }); if (r.id === 'tunnels') tunnels(r, SAY, out); if (r.id === 'private') sheeted(r, SAY, out); if (r.id === 'pantry') { daily(r, SAY, out, 'slate', 3); standing(r, 'bin'); } if (spots.ball) ballFog(r, spots.ball); if (spots.story) story(r, spots.story); if (spots.press) out.push(press(r, SAY, spots.press));
     return out;
   }
 
@@ -1107,7 +1107,7 @@ async function main(firstRoom) {
     W.ether = () => { veil(); say(pick('ether', ['Don’t sniff it! … Well. Sit down a moment.', 'Ether. They first used it for surgery across the river, at the Mass General, in 1846. Before that, they just held you down.'])); };
     W.mask = () => { veil(); say(pick('mask', ['The mask goes over the nose and mouth, the gauze takes the drops, and you count backwards from ten. Nobody gets past six.', 'Morton used a glass globe with a sponge in it. This is kinder. Lie down first.'])); };
     W.alembic = () => { tone(140, 1, 'sine', 0.02, 120); [0, 1, 2].forEach(i => later(() => tone(900 - i * 60, 0.08, 'sine', 0.03, 500), 300 + i * 420)); say(pick('alem', ['The alembic. Heat in the pot, vapour in the head, drops down the beak. The Pickmans have distilled everything in this house at least once.', 'Rosewater, spirits, and once, something from a chemist’s widow that she said was her husband. It wasn’t. Probably.'])); };
-    W.tunneldoor = () => { const info = HOUSEHOLD.kept('pec-member-info'); if (curator || info.tester || dayNow() >= TUNNELS) { creak(); HOUSEHOLD.leave('tunnels', 'Down the steps…'); return; } noise(0.3, 900, 0.08); say(pick('chain', ['Chained. Atticus keeps his own hours. After the tenth of January, he says.', 'His door, his chain, his padlock. January, he says. He’s very firm about January.'])); };
+    W.tunneldoor = () => { const info = HOUSEHOLD.kept('pec-member-info'); if (curator || info.tester || dayNow() >= TUNNELS) { through('tunneldoor', { to: 'tunnels', at: 'steps', label: 'Atticus’s door' }); return; } noise(0.3, 900, 0.08); say(pick('chain', ['Chained. Atticus keeps his own hours. After the tenth of January, he says.', 'His door, his chain, his padlock. January, he says. He’s very firm about January.'])); };
     if (have.length && !HOUSEHOLD.raw('pec-rm-bonesnote')) { HOUSEHOLD.keep('pec-rm-bonesnote', '1'); later(() => say('Look at that. Every specimen you found upstairs is a bone down here. ' + have.length + ' of 10, on the slab.'), 4200); }
   }
   /* ---------- Atticus's tunnels: the drip, his notes one after another, and the walk into the dark ---------- */
@@ -1132,15 +1132,34 @@ async function main(firstRoom) {
       const show = () => { p.textContent = ST[step]; plink(1 + step % 4); if (step === 2) tone(55, 2.4, 'sine', 0.04, 48); const shade = /second shadow/.test(ST[step]); sh.style.opacity = shade ? 1 : 0; if (shade) { if (!quiet) sh.style.transform = 'none'; tone(38, 3.5, 'sawtooth', 0.05, 30); noise(2.5, 120, 0.08); let l = HOUSEHOLD.kept('pec-lodger'); l = Array.isArray(l) ? l : []; l.push(['culvert', Date.now()]); HOUSEHOLD.keep('pec-lodger', l.slice(-30)); } go.textContent = shade ? 'Back away' : step === ST.length - 1 ? 'Step out' : 'Keep going'; back.hidden = step === ST.length - 1; if (back.hidden) back.style.display = 'none'; };
       addEventListener('keydown', esc, true); go.addEventListener('click', () => { if (step >= ST.length - 1) { done(); return; } step++; show(); }); back.addEventListener('click', done); requestAnimationFrame(() => requestAnimationFrame(() => { v.style.opacity = 1; })); show(); go.focus(); };
   }
-  function fridge() {
-    const d = clockNow().day + 3, n = q.get('ice') ? +q.get('ice') : (Math.floor(d / 7) * 2 + (d % 7 >= 3 ? 1 : 0)) % KITCHEN.ice.length, set_ = KITCHEN.ice[n], dish = KITCHEN.left[q.get('left')] ? q.get('left') : Object.keys(KITCHEN.left)[(Math.floor(d / 7) * 2 + (d % 7 >= 3 ? 1 : 0)) % Object.keys(KITCHEN.left).length], [dw, dh, dm] = KITCHEN.left[dish];      // day 0 was a Thursday: +3 starts the count on a Monday. Nineteen dishes of leftovers against three sets
-    HOUSEHOLD.card('The icebox', [], { list: 'ul', head: KITCHEN.icehead }); const c = document.querySelector('.pb-card > div'), box = document.createElement('div'), line = document.createElement('p'), hand = document.createElement('div'); box.className = 'pb-ice'; hand.className = 'pb-ice-hand'; line.setAttribute('aria-live', 'polite');
-    const im = document.createElement('img'); im.src = 'assets/rooms/icebox-electric-' + n + '.webp?v=3'; im.alt = 'The icebox standing open: ' + [[dish], ...set_].map(k => KITCHEN.things[k[0]][0].toLowerCase()).join('; '); box.append(im);
-    const at = [270 - dm, 460 - dh, 270 - dm + dw, 460], di = document.createElement('img'); di.src = 'assets/rooms/icebox-left-' + dish + '.webp?v=3'; di.alt = ''; di.className = 'left'; di.style.cssText = `left:${at[0] / 9}%;top:${at[1] / 13}%;width:${dw / 9}%`; box.append(di);      // the leftovers, stood on the left of the top shelf
-    const bk = q.get('basket') ? +q.get('basket') : (Math.floor(d / 7) * 2 + (d % 7 >= 3 ? 1 : 0)) % KITCHEN.baskets.length, [bw, bh, bm] = KITCHEN.baskets[bk], bat = [450 - bm, 815, 450 - bm + bw, 815 + bh], bi = document.createElement('img'); bi.src = 'assets/rooms/icebox-left-basket' + bk + '.webp?v=1'; bi.alt = ''; bi.className = 'left'; bi.style.cssText = `left:${bat[0] / 9}%;top:${bat[1] / 13}%;width:${bw / 9}%`; box.append(bi);      // the vegetables, in a wire basket hung under the second shelf; four fillings, so nineteen dishes, three sets and four baskets take more than two years to come round
-    [[dish, at], ['basket' + bk, bat], ...set_].forEach(([k, b]) => { const [name, words] = KITCHEN.things[k], e = document.createElement('button'); e.type = 'button'; e.setAttribute('aria-label', name); e.style.cssText = `left:${b[0] / 9}%;top:${b[1] / 13}%;width:${(b[2] - b[0]) / 9}%;height:${(b[3] - b[1]) / 13}%`;
+  /* ---------- Petunia's own room: Petunia, under a dust sheet until her gown fits (Marie, 27 Dec: "She's a mannequin... just let it be weird"). Thirty-six pictures of her from all round
+     (tools/parlor_petunia.py), one for every ten degrees; the card shows the side you are standing on, and a tap turns her a little. Each picture is fetched the first time it is wanted ---------- */
+  function sheeted(r, SAY, out) {
+    const [x, y, z, h] = r.info.spots.petunia, H = h * 1080 / 986, W = H * 600 / 1080, c = document.createElement('canvas'); c.width = 600; c.height = 1080; const g = c.getContext('2d'), tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4;
+    const q = new THREE.PlaneGeometry(W, H); q.translate(0, H / 2 - 8 / 1080 * H, 0); const m = new THREE.MeshBasicMaterial({ map: tx, transparent: true, alphaTest: 0.3 }), mesh = new THREE.Mesh(q, m); mesh.position.copy(Y([x, y, z])); mesh.visible = false; mesh.renderOrder = 2; r.disposables.push(tx, q, m); scene.add(mesh);
+    const face = Math.atan2(Y([0.5, 0.6, 0]).x - mesh.position.x, Y([0.5, 0.6, 0]).z - mesh.position.z), got = {}; let turned = 0, shown = -1;      // she faces the middle of the room
+    const side = () => { const a = Math.atan2(pos.x - mesh.position.x, pos.z - mesh.position.z) - face; return ((Math.round(a / (Math.PI / 18)) + turned) % 36 + 36) % 36; };
+    const show = i => { if (i === shown || R !== r && shown >= 0) return; if (got[i] === undefined) { got[i] = null; loadImg('assets/rooms/petunia-turn/' + ('0' + i).slice(-2) + '.webp?v=2').then(im => { if (r.disposed) return; got[i] = im; if (side() === i || shown < 0) show(i); }, () => { delete got[i]; }); return; }
+      if (!got[i]) return; shown = i; g.clearRect(0, 0, 600, 1080); g.drawImage(got[i], 0, 0); tx.needsUpdate = true; mesh.visible = true; draw(); };
+    r.props.push({ k: 'sheeted', mesh, at: [x, y + 0.3, 1.25], turn: true, air: 0.3, tint: [0.66, 0.63, 0.62], look: () => show(side()) }); let busy_ = false;
+    SAY.sheeted = ['Petunia, under a dust sheet', () => { say(pick('sheet', ['Don’t stare. I’m between gowns. The burgundy is at the dressmaker’s, being argued with.', 'A dust sheet. It’s what one wears when one is being altered.', 'Go on, walk round. Everyone does. The back is just as finished as the front.', 'If one more person says “boo” to me, I shall say it back, and I’ve had more practice.', 'I am not a ghost. The ghosts have complained about it.', 'I’m told I look like a covered birdcage. Caruso agrees. Caruso can mind his own business.']));
+      if (busy_) return; if (calm || still) { turned += 6; show(side()); return; } busy_ = true; let n = 6; (function step() { if (R !== r) return; if (!n--) { busy_ = false; return; } turned++; show(side()); setTimeout(step, 110); })(); }];
+    out.push({ k: 'sheeted', id: 'sheeted', box: new THREE.Box3().setFromPoints([Y([x - 0.28, y - 0.28, z]), Y([x + 0.28, y + 0.28, z + h])]) }); show(side());
+  }
+  /* an icebox's card: its picture, a button over each thing in it, and the thing to turn in the hand. `extra`: pictures stood in front of the first, each [src, its place] */
+  function coldCard(title, head, src, alt, rows, things, extra = []) {
+    HOUSEHOLD.card(title, [], { list: 'ul', head }); const c = document.querySelector('.pb-card > div'), box = document.createElement('div'), line = document.createElement('p'), hand = document.createElement('div'); box.className = 'pb-ice'; hand.className = 'pb-ice-hand'; line.setAttribute('aria-live', 'polite');
+    const im = document.createElement('img'); im.src = src; im.alt = alt; box.append(im); extra.forEach(([u, at]) => { const i = document.createElement('img'); i.src = u; i.alt = ''; i.className = 'left'; i.style.cssText = `left:${at[0] / 9}%;top:${at[1] / 13}%;width:${(at[2] - at[0]) / 9}%`; box.append(i); });
+    rows.forEach(([k, b]) => { const [name, words] = things[k], e = document.createElement('button'); e.type = 'button'; e.setAttribute('aria-label', name); e.style.cssText = `left:${b[0] / 9}%;top:${b[1] / 13}%;width:${(b[2] - b[0]) / 9}%;height:${(b[3] - b[1]) / 13}%`;
       e.addEventListener('click', () => { line.textContent = ''; const h = document.createElement('b'); h.textContent = name + '. '; line.append(h, words); HOUSEHOLD.tone(900, 0.06, 'sine', 0.02, 500); import(new URL('../turntable.js?v=2', import.meta.url).href).then(T => { if (!c.isConnected) return; T.spin(hand, 'assets/3d/ice-' + k + '.glb?v=5', { dim: 0.5 }); hand.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); }).catch(() => {}); }); box.append(e); });
     c.append(box, line, hand); new MutationObserver((m, o) => { if (!c.isConnected) { o.disconnect(); import(new URL('../turntable.js?v=2', import.meta.url).href).then(T => T.stop()).catch(() => {}); } }).observe(document.body, { childList: true, subtree: true });
+  }
+  const iceDay = (n, of) => q.get('ice') ? +q.get('ice') % of : (Math.floor(n / 7) * 2 + (n % 7 >= 3 ? 1 : 0)) % of;      // changed on Mondays and Thursdays
+  function icecup() { const n = iceDay(clockNow().day + 3, CUP.sets.length), set_ = CUP.sets[n]; HOUSEHOLD.tone(300, 0.1, 'square', 0.02); coldCard('The ice cupboard', CUP.head, 'assets/rooms/icecup-' + n + '.webp?v=1', 'The ice cupboard standing open: ' + set_.map(k => CUP.things[k[0]][0].toLowerCase()).join('; '), set_, CUP.things); }
+  function fridge() {
+    const d = clockNow().day + 3, n = iceDay(d, KITCHEN.ice.length), set_ = KITCHEN.ice[n], dish = KITCHEN.left[q.get('left')] ? q.get('left') : Object.keys(KITCHEN.left)[(Math.floor(d / 7) * 2 + (d % 7 >= 3 ? 1 : 0)) % Object.keys(KITCHEN.left).length], [dw, dh, dm] = KITCHEN.left[dish];      // day 0 was a Thursday: +3 starts the count on a Monday. Nineteen dishes of leftovers against three sets
+    const at = [270 - dm, 460 - dh, 270 - dm + dw, 460], bk = q.get('basket') ? +q.get('basket') : (Math.floor(d / 7) * 2 + (d % 7 >= 3 ? 1 : 0)) % KITCHEN.baskets.length, [bw, bh, bm] = KITCHEN.baskets[bk], bat = [450 - bm, 815, 450 - bm + bw, 815 + bh];      // the leftovers, stood on the left of the top shelf; the vegetables, in a wire basket hung under the second shelf; four fillings, so nineteen dishes, three sets and four baskets take more than two years to come round
+    coldCard('The icebox', KITCHEN.icehead, 'assets/rooms/icebox-electric-' + n + '.webp?v=3', 'The icebox standing open: ' + [[dish], ...set_].map(k => KITCHEN.things[k[0]][0].toLowerCase()).join('; '), [[dish, at], ['basket' + bk, bat], ...set_], KITCHEN.things, [['assets/rooms/icebox-left-' + dish + '.webp?v=3', at], ['assets/rooms/icebox-left-basket' + bk + '.webp?v=1', bat]]);
   }
 
   /* ---------- the lodgers' doors (as in rooms.js): whose name is on each card, and what happens when you try the door ---------- */
@@ -1193,7 +1212,7 @@ async function main(firstRoom) {
   const DOORWORDS = { refuge: 'Under Archway Street…', refuge1871: 'The winter of 1871…', beyond: 'Back into the snow…', street1871: 'Up into the snow…', seance: 'The bookcase swings back on its hinge…', astro: 'Up the tower stair…', occult: 'The chain falls loose for you. The case swings back…', society: 'The cupboard swings out from the wall…', attic: 'Up the ladder…', penelope: 'Penelope’s room…', bath: 'Into the bathroom…', wing: 'Into the Lodger Wing…', library: 'Into the library…', map: 'Into the map room…', music: 'Into the music room…',  hall: 'Through the door…', parlor: 'Into the parlor…', land: 'Up the stairs…', out: 'Out to the street…', lab: 'Down to the cellar…' };
   function taps(r) {
     const lines = LINES[r.id] || {}, doors = r.spec.doors || {};
-    const SAY = { ...lines };
+    const SAY = { ...lines }; if (r.id === 'dining' && !r.info.taps.placecard) delete SAY.placecard;
     Object.entries(doors).forEach(([k, d]) => { if (lines[k]) return; SAY[k] = d.locked ? [d.label, d.locked, rattle] : [d.label || 'The door', () => through(k, d)]; });   // locked: her lines about a door that doesn't open yet
     r.SAY = SAY;
     const extra = comings(r, SAY);                                                              // first: it may bring lines of its own (the lodgers' names)
@@ -1357,6 +1376,26 @@ const SEEDS = [['Mandragora officinarum', 'Mandrake', 'Plant it at night. When i
 const MANDRAKE = 'Don’t pull it up. The old herbals say its scream kills whoever hears it. I’ve never tested it. I’ve been tempted.', TENT = ['Atticus brought it back from somewhere he won’t name. It isn’t in any book. Don’t feed it.', 'It likes you. That’s not good news.', 'It ate a sparrow on Tuesday. And a glove. The glove was still on someone.'];
 /* ---------- Petunia's kitchen and pantry: what changes there, and what is said about it. `spread`, `bells`, `dw` and `dwdown` are rooms.js's own words (SPREAD, TAKE, BELLS, DW, DW_DOWN; a test compares them). Everything
    from `sets` down is new for the 3D kitchen, drafts for Marie (31 Dec 2026): the taps, the heater, the floor drain, the worktops, the electric icebox ---------- */
+/* Celandine's ice cupboard, 1871 (Marie, 2 Jan: "with dishes appropriate to the era"): two sets, changed on Mondays and Thursdays. The pictures, the places and the models are tools/props_icecup.py's */
+const CUP = {
+  head: 'The latch is stiff and the cold comes out along the floor. Ice on top, wrapped in flannel; the cold falls through the slats to what’s below.',
+  things: {
+    ice: ['A block of ice, in red flannel', 'Fresh Pond ice, cut last January and packed in sawdust. A hundred pounds of winter, and by Sunday it’s a pan of water.'],
+    fowl: ['A cold fowl, one leg gone', 'Roasted Sunday. It’s been supper, and it’ll be soup. She says a bird isn’t finished till it’s finished.'],
+    saltpork: ['Salt pork, in brine', 'It goes in the beans, the chowder and the greens. If she could get it in the tea, she would.'],
+    milkpan: ['A pan of milk, the cream risen', 'You leave it a night and the cream comes up by itself. So does most of what you need to know about people.'],
+    bundle: ['Something in a cloth', 'She says it’s cheese. She’s said so since the spring.'],
+    plumpudding: ['A plum pudding, cold', 'There isn’t a plum in it, and there never was. It’s raisins. Nobody’s ever been able to tell me why.'],
+    cranberries: ['A bowl of cranberries', 'From the Cape, by the barrel. They keep till March. They bounce, if they’re good. I’ve tested it.'],
+    creamjug: ['A redware jug of cream', 'For the porridge, and the cat, and anyone who’s had a fright.'],
+    cod: ['A cod’s head, on a plate', 'The cheeks are the best of it. The eyes are for people who didn’t get the cheeks.'],
+    foot: ['A calf’s foot, in muslin', 'For jelly. She gives it to the sick. They get better, and I think it’s so they won’t be given more.'],
+    pigeonpie: ['A pigeon pie, its feet up', 'The feet are so you’ll know. She doesn’t hold with a pie you have to ask about.']
+  },
+  sets: [
+    [['fowl', [145, 691, 398, 806]], ['creamjug', [422, 676, 550, 801]], ['cranberries', [564, 718, 719, 804]], ['milkpan', [158, 1089, 415, 1197]], ['bundle', [394, 1056, 524, 1195]], ['saltpork', [552, 1014, 750, 1195]], ['ice', [242, 181, 606, 379]]],
+    [['pigeonpie', [163, 691, 362, 805]], ['plumpudding', [382, 681, 590, 804]], ['creamjug', [618, 676, 746, 801]], ['cod', [141, 1086, 376, 1197]], ['foot', [381, 1070, 604, 1203]], ['saltpork', [565, 1013, 763, 1195]], ['ice', [242, 181, 606, 379]]]]
+};
 const KITCHEN = {
   spread: {
     morning0: ['Bread dough rising under a cloth, the coffee pot, eggs in a bowl. Don’t poke the dough. It pokes back.', 'an egg'],
@@ -1523,6 +1562,7 @@ const KITCHEN = {
     [['trays', [173, 157, 412, 272]], ['bottle', [455, 181, 535, 461]], ['milk', [649, 206, 737, 456]], ['heart', [127, 685, 369, 820]], ['jelly', [368, 702, 586, 817]], ['kidneys', [580, 735, 779, 817]], ['eyes', [138, 1017, 259, 1205]], ['brain', [262, 1026, 467, 1200]], ['hand', [497, 1127, 719, 1204]]]]
 };
 const JARS = {
+  spleen: ['A jar on the bench: a spleen', 'The spleen. The man who gave it dug eleven years on a ghost’s say-so and found clay. Vent it, the doctors said. He did, at length, and look where it got him.'],
   kidneys: ['A jar by the potions: a pair of kidneys', 'The kidneys. Poison leaves by way of them, which is how the nurse was caught, and how I know these two were in good order. Until they weren’t.'],
   stomach: ['A jar on the dresser, by the cups: a stomach', 'The stomach. Found full. It has sat on the dresser all these years with a spoon of molasses for company, and the molasses has not let go.'],
   tongue: ['A jar on the whatnot: a tongue', 'The tongue. It belonged to a lady who lent it to the dead at a dollar a sitting. Hold it to the light and you’ll see it still wants to say something.'],
@@ -1605,6 +1645,7 @@ const HUNG = {
 };
 const hung = (...kinds) => Object.fromEntries(kinds.map(k => ['hung-' + k, HUNG[k]]));
 function linesFor(h) {
+  const dose = i => { const id = ['wake', 'sleep', 'forget', 'nightshade'][i], w = 'Her restoratives. One to wake, one to sleep, one to forget she needs the other two. This is the ' + ['first', 'second', 'third', 'one she won’t talk about'][i] + '.'; if (window.PeculiariumPotion) window.PeculiariumPotion(id, w); else h.say(w); };
   const { R, set, say, pick, chord, chirp, lampLine, woke } = h, note = (type, m, dur, vol, o) => { const P = window.PeculiariumMusic; P.voice(type, P.mtof(m), dur, vol, o); };
   const frame = (t, u) => window.__pbOpen ? say('(Test copy) In the real house this opens: ' + t.toLowerCase() + '.') : h.frame(t, u);
   const shelf = () => { if (window.PeculiariumShelves && window.PeculiariumGames) window.PeculiariumShelves.open('library'); else say('Anatomy, law, folklore, ghost stories, and three copies of Gray’s.'); };
@@ -1884,7 +1925,7 @@ function linesFor(h) {
       kettle: ['A copper kettle on the hob', ['Always just short of the boil. Tea’s the first thing she offers, and the last thing she’d let you leave without.']],
       mantel: ['The mantel shelf, bunches drying under it', ['Yarrow, tansy, feverfew, rue. And the one at the end, which isn’t for tea, and which she’d rather you didn’t touch.']],
       settle: ['A high-backed settle by the fire, a shawl, a basket of herbs', ['Her seat. The shawl is still warm. The basket’s from the morning: she walks to the Common before light, while the dew’s on.', 'Sit. The settle keeps the draught off your back. Petunia used to fall asleep here as a child, when she was allowed to visit. She was not often allowed.']],
-      icebox: ['An upright ice cupboard, with tongs and a flannel on its lid', ['The ice goes in at the top, and the butter and the milk go in below. The pan catches what melts. Forget the pan and the floor will remind you.', 'Fresh Pond ice, cut last January and kept in sawdust. She wraps it in flannel and it lasts the week. It outlasts most promises, she says.', 'Butter, cream, a cold fowl. And at the back, something in a cloth that she says is cheese.'], () => h.tone(300, 0.1, 'square', 0.02)],      // new, a draft for Marie (31 Dec)
+      icebox: ['An upright ice cupboard, with tongs and a flannel on its lid. Tap to open it', () => act('icecup', 'The ice goes in at the top, and the butter and the milk go in below. The pan catches what melts. Forget the pan and the floor will remind you.')],      // it opens (Marie, 2 Jan)
       stool: ['A three-legged stool', ['Three legs, so it never rocks. Sit on it and she’ll hand you something to stir.']],
       dresser: ['The dresser: crocks, stoneware and pewter', ['Lard, honey, salt, goose grease, and a crock marked DON’T in her hand. Every jar on this dresser is food. Every jar on the other wall is not.']],
       jars: ['The jar wall: tinctures in brown and green glass, labelled by hand', ['Tinctures, steeped in brandy. Valerian, motherwort, skullcap, black cohosh, and a dozen with labels in a script that isn’t English.', 'Her labels say what it is, what it’s for, and who it’s for. Some just have a name. Some of the names are family.', 'Petunia keeps bottles. Her aunt keeps jars. Same shelves, a hundred years apart; one of them will tell you she learned nothing here.']],
@@ -2016,7 +2057,7 @@ function linesFor(h) {
       drip: ['Water dripping from the ceiling', () => act('drip', 'The Charles comes through the brick at high tide. You can see the line on the walls. Keep your books off the floor.')],
       bulb: ['A bare bulb on a wire', lampLine('wall', 'On. He wired it himself. Don’t touch the wire where the cloth’s worn through.', 'Out. He sees better without it. You don’t.')]
     },
-    // the laboratory (tools/lab_bake.py): rooms.js's words; from `leyden` down, drafts for Marie (1 Jan 2027)
+    // the laboratory (tools/lab_bake.py): rooms.js's words; from `leyden` down, drafts for Marie (1 Jan 2027),
     dining: {
       peacock: ['A stuffed peacock on a marble pedestal, tail down. The plate says LORD BYRON', ['Lord Byron. He was beautiful, he was unbearable, and he screamed under my window for eleven years. I miss him most mornings.', 'Real feathers, all his own. He dropped them every August, and I kept every one.', 'They say peacock feathers in the house bring bad luck. By the time anybody told me, it was a bit late.']],
       gong: ['The dinner gong', () => { h.tone(98, 3.2, 'sine', 0.09, 92); h.tone(147, 2.6, 'sine', 0.05, 143); h.tone(233, 1.8, 'triangle', 0.025, 228); h.noise(0.5, 900, 0.03); say(pick('gong', ['Dinner. Nobody’s cooked, but it’s nice to be asked.', 'They can hear that in the attic. They can hear it in Copp’s Hill.', 'Once for dinner. Twice for fire. Three times and we count the guests.'])); }],
@@ -2029,7 +2070,7 @@ function linesFor(h) {
       epergne: ['A silver centrepiece, with fruit', ['An épergne. You put it in the middle so you can’t see the person you’re not speaking to.', 'Peaches, plums and grapes. The feathers are the only part that won’t spoil.']],
       candelabra: ['Two candelabra', lampLine('candle', 'Everybody looks better by candlelight. Some of us insist on it.', 'Out. Mind the wax on the damask.')],
       gasolier: ['The gasolier', lampLine('gas', 'Up it goes. Now you can see what you’re eating.', 'Down. Some dishes want to be met in the dark.')],
-      sconce: ['A gas bracket by the chimney glass', lampLine('sconce', 'Lit. He glares in this light. That’s the bird, not the portrait. There isn’t a portrait.', 'Out.')],
+      sconce: ['A gas bracket by the chimney glass', lampLine('sconce', 'Lit. He glares in this light. That’s the bird, not the portrait. There isn’t a portrait.', 'Out it goes.')],
       fire: ['The fire', lampLine('fire', 'Lit. The guest nearest the fire gets the soup hot and the back scorched.', 'Out. It’ll hold its heat through the fish.')],
       mantel: ['A chimneypiece in green marble', ['Green marble, from Connecticut. The stone’s called serpentine. Put your hand on it. It’s always cold.']],
       mirrorframe: ['A tall glass over the fire', ['It doubles the candles, and it doubles the company. Count the guests in the room, not in the glass.']],
@@ -2196,6 +2237,7 @@ function flatRoom(id, why) {
   const show = i => { at = i; pic.src = spec.dir + 'flat-' + spec.flat[i][0] + '.webp' + (spec.v || ''); pic.alt = spec.name + ': ' + spec.flat[i][1]; [...views.children].forEach((b, k) => b.setAttribute('aria-pressed', k === i ? 'true' : 'false')); };
   spec.flat.forEach((f, i) => btn(f[1], () => show(i), views));
   Object.entries(spec.doors || {}).forEach(([k, d]) => { if (d.own) return; const b = btn(d.label, () => { if (d.locked) { say(pick(k, d.locked)); return; } const n = house.rooms[d.to]; location.href = n && letIn(d.to) ? 'lab/house.html?room=' + d.to + (d.at ? '&from=' + d.at : '') + (new URLSearchParams(location.search).get('flat') ? '&flat=1' : '') : 'index.html?room=' + (d.page || (n || {}).page || 'hall'); }, things); b.className = 'door'; });
+  if (id === 'dining') delete lines.placecard;      // until the card itself is in the room (it was under the cloche; tools/dining_bake.py stands it clear)
   if (id === 'kitchen') { delete lines.glasspanes; delete lines.pantryplate; Object.assign(lines, { spread: ['Supper on the table', [KITCHEN.spread.evening1[0]]], cat: ['Vesalius, the cat, on the floor by the dresser', ['Down on the floor, sulking. He likes the range warm, not on fire.', 'He’ll be back up the moment it’s banked. He keeps an eye on it.']] }); KITCHEN.bells.forEach((b, k) => { lines['bell' + k] = [k === 8 ? 'The ninth bell on the bell board' : 'The bell for ' + b[0], b[1]]; }); }      // the two door plates are doors already
   Object.entries(lines).forEach(([k, l]) => btn(l[0], () => { if (typeof l[1] === 'function') l[1](); else say(pick(k, l[1]), l[3]); }, things));
   const way = (spec.doors || {})[spec.out], a = document.querySelector('a[data-out]'), nx = way && house.rooms[way.to]; if (a && way) { a.href = nx && letIn(way.to) ? 'lab/house.html?room=' + way.to + '&from=' + way.at : 'index.html?room=' + (way.page || (nx || {}).page || 'hall'); a.textContent = '← ' + way.label; }
@@ -2245,7 +2287,7 @@ const HOUSEHOLD = (() => {
     tone, raw: ls, kept: k => { try { return JSON.parse(ls(k) || '{}') || {}; } catch (e) { return {}; } }, keep: (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); } catch (e) {} },
     me: () => { if (!member()) return null; try { return JSON.parse(ls('pec-member-info')); } catch (e) { return null; } }, noise: (dur, freq, vol) => sound(dur, freq, vol, t => 1 - t),
     water: (dur, freq, vol, away) => { const f = sound(dur, freq, vol, t => Math.min(1, t * 12) * (away ? Math.pow(1 - t, 1.4) : Math.min(1, (1 - t) * 6))); if (!f) return; f.Q.value = 0.7; if (away) { f.frequency.setValueAtTime(freq, ac.currentTime); f.frequency.exponentialRampToValueAtTime(freq * 0.25, ac.currentTime + dur); for (let k = 0; k < 7; k++) tone(180 + Math.random() * 260, 0.12, 'sine', 0.03, 90, 0.6 + k * 0.18 + Math.random() * 0.12); } },
-    found, keeping: () => on('house'), may: r => curator || (K() && K().holds && K().holds(r)) || (r === 'society' ? member() : ['penelope', 'astro', 'occult', 'refuge', 'refuge1871', 'street1871'].includes(r) ? member() && !!(JSON.parse(ls('pec-member-info') || '{}') || {}).tester : r === 'lab' ? member() || on('works') || found() >= 5 : false),
+    found, keeping: () => on('house'), may: r => curator || (K() && K().holds && K().holds(r)) || (r === 'society' ? member() : ['penelope', 'astro', 'occult', 'refuge', 'refuge1871', 'street1871'].includes(r) ? member() && !!(JSON.parse(ls('pec-member-info') || '{}') || {}).tester : r === 'lab' ? member() || on('works') || found() >= 5 : r === 'tunnels' ? dayNow() >= TUNNELS || (member() && !!(JSON.parse(ls('pec-member-info') || '{}') || {}).tester) : false),
     leave: (r, words) => { $('pb-wait').hidden = false; $('pb-wait').textContent = words; $('pb-dark').classList.add('on'); setTimeout(() => { location.href = 'index.html?room=' + r; }, 420); },
     // Marie's devices only: every lodger with a room, by their real name (the same list as Personal parcels on backstage)
     lodgers: () => { const key = ls('pec-curator-key'); if (!key) return Promise.reject(new Error('no key')); return fetch('data/notes.json', { cache: 'no-store' }).then(r => r.json()).then(c => fetch(String(c.api_url || '').replace(/\/$/, '') + '/tidy', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key, action: 'members' }) })).then(r => r.json()).then(j => { if (!j.ok) throw new Error('refused'); return j.members.filter(m => m.painted && m.status !== 'gone').map(m => ({ id: m.id, label: m.name })).reverse(); }); },
