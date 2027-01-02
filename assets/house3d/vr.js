@@ -180,17 +180,17 @@ export default function vr(H) {
     if (Math.abs(x) < 0.3) stick = 0; else if (!stick && Math.abs(x) > 0.7) { stick = 1; press(x < 0 ? 'left' : 'right'); } }
 
   /* ---------- the page's own clockwork, run from the headset's frames ---------- */
-  const raf0 = window.requestAnimationFrame, caf0 = window.cancelAnimationFrame, render0 = renderer.render; let pend = new Map(), native = 0, inFrame = false, t0 = 0;
+  const raf0 = window.requestAnimationFrame, caf0 = window.cancelAnimationFrame, render0 = renderer.render; let pend = new Map(), native = 0, inFrame = false, t0 = 0; const held = q.get('vrpump') === '1';
   function takeOver() {
-    window.requestAnimationFrame = cb => { const id = raf0.call(window, t => { native++; pend.delete(id); cb(t); }); pend.set(id, cb); return id; };
+    window.requestAnimationFrame = cb => { const id = raf0.call(window, t => { if (!pend.has(id)) return; native++; pend.delete(id); if (!held) cb(t); }); pend.set(id, cb); return id; };
     window.cancelAnimationFrame = id => { pend.delete(id); caf0.call(window, id); };
     renderer.render = function (s, c) { if (state.on && !inFrame && c === camera) return; return render0.call(renderer, s, c); };   // the page's own frame, if the browser still runs it, must not draw into the goggles between their frames
   }
   function giveBack() { window.requestAnimationFrame = raf0; window.cancelAnimationFrame = caf0; renderer.render = render0; pend = new Map(); }
 
   let fpsN = 0, fpsAt = 0, last = 0, awake = 0;
-  function loop(now, xf) {
-    if (!state.on || !renderer.xr.isPresenting) return; frameNo++; const dt = Math.min(0.1, (now - last) / 1000) || 0.014; last = now;
+  function loop(stamp, xf) {
+    if (!state.on || !renderer.xr.isPresenting) return; frameNo++; const now = performance.now() /* the page's own clock, whatever the headset stamps its frames with */, dt = Math.min(0.1, (now - last) / 1000) || 0.014; last = now;
     const pose = xf && xf.getViewerPose(renderer.xr.getReferenceSpace());
     if (pose) { const p = pose.transform.position, o = pose.transform.orientation; head.x = p.x; head.y = p.y; head.z = p.z; v1.set(0, 0, -1).applyQuaternion(qt.set(o.x, o.y, o.z, o.w)); head.yaw = Math.atan2(-v1.x, -v1.z); if (!head.got) { head.got = true; yOff = -head.y; vyaw = H.yaw - head.yaw; land(); } }
     const r = H.R; if (r && r !== lastR && head.got) arrived(r);
@@ -209,6 +209,7 @@ export default function vr(H) {
     if (!state.pump && now - t0 > 700 && native === 0) state.pump = true;      // the browser has stopped the page's own frames (a real headset): run what is waiting on them from here
     if (state.pump && pend.size) { const run = [...pend]; pend.clear(); run.forEach(([id, cb]) => { caf0.call(window, id); try { cb(now); } catch (e) { console.warn('house3d vr:', e); } }); }
     inFrame = true; try { if (r) { H.dirty = true; H.frame(now); } else render0.call(renderer, scene, camera); } finally { inFrame = false; }
+    if (window.__pbvr.after) window.__pbvr.after();                            // for the simulated headset's pictures (tools/house_vr.js)
     fpsN++; if (now - fpsAt > 2000) { state.fps = Math.round(fpsN * 1000 / (now - fpsAt)); fpsN = 0; fpsAt = now; belt.paint(); }
   }
 
@@ -220,9 +221,11 @@ export default function vr(H) {
       renderer.xr.setReferenceSpaceType('local'); renderer.xr.setFramebufferScaleFactor(S.scale); renderer.xr.enabled = true; await renderer.xr.setSession(s); try { renderer.xr.setFoveation(S.fov); } catch (e) {}
       session = s; s.addEventListener('end', stop);
     } catch (e) { renderer.xr.enabled = false; note('the headset wouldn’t start: ' + String(e && e.message || e).slice(0, 90)); H.say('The goggles wouldn’t start. ' + String(e && e.message || e).slice(0, 90)); return; }
-    state.on = true; state.pump = false; native = 0; t0 = performance.now(); head.got = false; lastR = null; frameNo = 0; walk = null; kick = 0; fpsN = 0; fpsAt = last = t0; state.hops = state.pulls = 0;
+    state.on = true; state.pump = q.get('vrpump') === '1';                       // ?vrpump=1: behave as a real headset's browser does, for the simulated one
+     native = 0; t0 = performance.now(); head.got = false; lastR = null; frameNo = 0; walk = null; kick = 0; fpsN = 0; fpsAt = last = t0; state.hops = state.pulls = 0;
     scene.add(rig); rig.add(camera); camera.add(fade); scene.add(belt.m, card.m); hands.forEach(h => scene.add(h.dot)); belt.paint(); belt.due = true;
-    takeOver(); renderer.setAnimationLoop(loop); if (btn) btn.textContent = 'Leave VR'; H.touched();
+    takeOver(); raf0.call(window, () => { native++; });      // one plain frame asked of the browser: if it never comes, the browser has stopped the page's frames (see `pump`)
+    renderer.setAnimationLoop(loop); if (btn) btn.textContent = 'Leave VR'; H.touched();
     setTimeout(() => { if (state.on && !card.m.visible) card.show('', 'Point at the floor and pull the trigger to go there. Point at a door or a thing and pull to use it. The buttons down to your left turn you round.', true); }, 900);
   }
   function stop() {

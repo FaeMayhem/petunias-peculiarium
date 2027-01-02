@@ -20,7 +20,11 @@ async function simulated(opts = {}) {
     const k = new Q().setFromRotationMatrix(new M4().lookAt(o, p, new V3(0, 1, 0))); c.quaternion.set(k.x, k.y, k.z, k.w); }, [hand, at]);
   const pull = async hand => { const n = await page.evaluate(() => window.__pbvr.state.pulls); await page.waitForTimeout(1200); await page.evaluate(h => window.__xrd.controllers[h].updateButtonValue('trigger', 1), hand);
     await page.waitForFunction(n => window.__pbvr.state.pulls > n, n, { timeout: 15000 }).catch(() => console.log('  (the pull was not felt)')); await page.evaluate(h => window.__xrd.controllers[h].updateButtonValue('trigger', 0), hand); await page.waitForTimeout(1200); };
-  const shot = async name => { fs.mkdirSync(OUT, { recursive: true }); await page.waitForTimeout(250); await page.screenshot({ path: path.join(OUT, name + '.png') }); };
+  /* both eyes, as the headset's own picture holds them, caught the moment a frame has been drawn (a screenshot of the page can be a frame behind, or empty) */
+  const shot = async name => { fs.mkdirSync(OUT, { recursive: true }); const on = await page.evaluate(() => window.__pbvr && window.__pbvr.state.on);
+    if (!on) { await page.waitForTimeout(400); await page.screenshot({ path: path.join(OUT, name + '.png') }); return; }
+    const url = await page.evaluate(() => new Promise(done => { let n = 0; window.__pbvr.after = () => { if (++n < 2) return; window.__pbvr.after = null; done(window.__pb.renderer.domElement.toDataURL('image/jpeg', 0.85)); }; }));
+    fs.writeFileSync(path.join(OUT, name + '.jpg'), Buffer.from(url.split(',')[1], 'base64')); };
   return { page, errors, open, point, pull, shot, close: async () => { await browser.close(); await site.close(); } };
 }
 module.exports = { simulated };
