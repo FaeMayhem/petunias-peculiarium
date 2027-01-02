@@ -217,21 +217,30 @@ export default function vr(H) {
   }
 
   /* ---------- in and out ---------- */
+  /* Marie's first try on her Quest (2 Jan, 2:37 p.m.) said "There is already an active immersive XR session". Two ways to that, both closed here:
+     a second press while the first was still starting (one pull can come through as two clicks), whose failure then switched the first one's
+     picture off; and a session that had started but then failed part way, left open behind a black picture. */
+  let starting = false; const tell = (step, e) => { const t = step + ': ' + String(e && e.message || e).slice(0, 110); state.why = t; note(t); try { H.say('The goggles wouldn’t start. ' + t); } catch (x) {} };
   async function start() {
-    if (session || !H.R) return; const S = SET[keep.level];
-    try {
-      const s = await xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor'] });
-      renderer.xr.setReferenceSpaceType('local'); renderer.xr.setFramebufferScaleFactor(S.scale); renderer.xr.enabled = true; await renderer.xr.setSession(s); try { renderer.xr.setFoveation(S.fov); } catch (e) {}
-      session = s; s.addEventListener('end', stop);
-    } catch (e) { renderer.xr.enabled = false; note('the headset wouldn’t start: ' + String(e && e.message || e).slice(0, 90)); H.say('The goggles wouldn’t start. ' + String(e && e.message || e).slice(0, 90)); return; }
+    if (session || starting || !H.R) return; starting = true; const S = SET[keep.level]; let s = null; if (btn) btn.textContent = 'Starting…';
+    try { s = await xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor'] }); }
+    catch (e) { starting = false; if (btn) btn.textContent = 'Enter VR'; tell('asking for the headset', e); return; }
+    try { renderer.xr.setReferenceSpaceType('local'); renderer.xr.setFramebufferScaleFactor(S.scale); renderer.xr.enabled = true; await renderer.xr.setSession(s); try { renderer.xr.setFoveation(S.fov); } catch (e) {} }
+    catch (e) { renderer.xr.enabled = false; starting = false; if (btn) btn.textContent = 'Enter VR'; tell('setting the picture up', e); try { await s.end(); } catch (x) {} return; }
+    session = s; s.addEventListener('end', stop); const n = $('pb-vrwhy'); if (n) n.remove();
+    try { begin(); } catch (e) { tell('laying the room out', e); starting = false; try { await s.end(); } catch (x) {} return; }
+    starting = false;
+  }
+  function begin() {
     state.on = true; state.pump = false; native = 0; t0 = performance.now(); head.got = false; lastR = null; frameNo = 0; walk = null; kick = 0; fpsN = 0; fpsAt = last = t0; state.hops = state.pulls = 0;
     scene.add(rig); rig.add(camera); camera.add(fade); scene.add(belt.m, card.m); hands.forEach(h => scene.add(h.dot)); belt.paint(); belt.due = true;
     takeOver(); raf0.call(window, () => { native++; });      // one plain frame asked of the browser: if it never comes, the browser has stopped the page's frames (see `pump`)
-    renderer.setAnimationLoop(loop); if (btn) btn.textContent = 'Leave VR'; H.touched();
+    let bad = 0; renderer.setAnimationLoop((t, f) => { try { loop(t, f); bad = 0; } catch (e) { if (++bad > 20 && session) { tell('drawing the room', e); const x = session; session = null; x.end().catch(() => {}); } } });   // a fault that comes back every frame ends VR and says why on the flat page, so nobody is left in the dark
+    if (btn) btn.textContent = 'Leave VR'; H.touched();
     setTimeout(() => { if (state.on && !card.m.visible) card.show('', 'Point at the floor and pull the trigger to go there. Point at a door or a thing and pull to use it. The buttons down to your left turn you round.', true); }, 900);
   }
   function stop() {
-    if (!state.on) return; state.on = false; session = null; renderer.setAnimationLoop(null); giveBack(); renderer.xr.enabled = false;
+    session = null; starting = false; if (btn) btn.textContent = 'Enter VR'; if (!state.on) return; state.on = false; renderer.setAnimationLoop(null); giveBack(); renderer.xr.enabled = false;
     const wy = vyaw + head.yaw; rig.remove(camera); camera.remove(fade); scene.remove(rig, belt.m, card.m); hands.forEach(h => scene.remove(h.dot)); card.m.visible = false; scene.background = null;
     eyes.forEach(m => { scene.remove(m); m.dispose(); }); eyes = [];
     const r = H.R; if (r) { if (r.mirror) r.mirror.layers.set(0); if (r.skyWas !== undefined) { r.skyPanels = r.skyWas; delete r.skyWas; } if (r.wayWas !== undefined && r.wayWas !== r.way) { H.setWay(r, r.wayWas); H.shine(r); } delete r.wayWas; if (walk && walk.then) walk.then(); }
